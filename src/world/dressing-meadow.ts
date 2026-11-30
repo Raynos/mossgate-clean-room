@@ -138,9 +138,16 @@ export function buildMill(ps: PropSet, H: Heights): void {
 
   // ---- the sluice: a timber gate across the outflow with a plank walk on top
   {
-    const zS = 53.2, x0 = 112.6, x1 = 129.0;
+    const zS = 53.2, x0 = 112.6, x1 = 130.5;
     const top = MILLPOND_Y + 1.15;
     walkway(ps, [x0, top, zS], [x1, top, zS], 0.75, { rails: 'wood', railWalls: true, legs: g, seed: 34 });
+    // steps down off each end to wherever the bank meets them
+    for (const [ex, dir] of [[x0, -1], [x1, 1]] as [number, number][]) {
+      let run = 1.2;
+      while (run < 6 && Math.abs(g(ex + dir * run, zS) - top) > 0.35 * run + 0.2) run += 0.4;
+      const fy = g(ex + dir * run, zS);
+      if (Math.abs(fy - top) > 0.15) walkway(ps, [ex + dir * 0.1, top, zS], [ex + dir * run, fy + 0.02, zS], 0.75, { legs: g, seed: 35 + dir });
+    }
     for (let i = 0; i < 6; i++) {
       const x = 117 + i * 1.6;
       W.box(1.5, 0.9, 0.12, [x + 0.8, MILLPOND_Y + 0.05 + (i === 2 || i === 3 ? 0.45 : 0), zS + 0.75], { color: 0x5b4028, colorTop: C.plank });
@@ -154,14 +161,14 @@ export function buildMill(ps: PropSet, H: Heights): void {
   // ---- the barrel stack and slipway at the start
   {
     const [sx0, sz0] = [COURSES_AT.millrace!.start[0], COURSES_AT.millrace!.start[1]];
-    const by = seat(g, sx0 - 1.4, sz0 - 3.6, 1.4);
-    ps.at(sx0 - 1.4, by, sz0 - 3.6, 0.3, 1, () => {
+    const by = seat(g, sx0 + 3.6, sz0 + 2.8, 1.4);
+    ps.at(sx0 + 3.6, by, sz0 + 2.8, 0.3, 1, () => {
       for (let i = 0; i < 3; i++) barrel(ps, (i - 1) * 0.82, 0);
       for (let i = 0; i < 2; i++) barrel(ps, (i - 0.5) * 0.82, 0, 0.9);
       barrel(ps, 0, 0, 1.8);
       ps.wood.box(2.8, 0.15, 1.0, [0, -0.05, 0], { color: C.timber });
     });
-    ps.at(sx0 + 2.2, g(sx0 + 2.2, sz0 + 1.6), sz0 + 1.6, -0.4, 1, () => { barrel(ps, 0, 0); crate(ps, 0.9, 0.3, 0, 0.6, 0.4); });
+    ps.at(sx0 - 2.6, g(sx0 - 2.6, sz0 + 2.4), sz0 + 2.4, -0.4, 1, () => { barrel(ps, 0, 0); crate(ps, 0.9, 0.3, 0, 0.6, 0.4); });
     // the slipway: two greased rails down to the water
     const a: V3 = [sx0 - 0.4, g(sx0, sz0) + 0.05, sz0], b: V3 = [127.0, MILLPOND_Y - 0.2, 57.1];
     for (const s of [-0.45, 0.45]) W.limb(a[0], a[1], a[2] + s, b[0], b[1], b[2] + s, 0.08, 0.08, 4, { color: 0x6b4e34 });
@@ -226,16 +233,19 @@ export function buildMill(ps: PropSet, H: Heights): void {
     const half = 3.4;
     const a: V3 = [p.x - nx * half, deck, p.z - nz * half], b: V3 = [p.x + nx * half, deck, p.z + nz * half];
     walkway(ps, a, b, 0.8, { rails: 'wood', railWalls: true, seed });
-    // stone abutments with steps down to each bank
+    // stone abutments with steps to each bank, up or down
     for (const side of [-1, 1]) {
       const ex = p.x + nx * side * half, ez = p.z + nz * side * half;
-      const fx = p.x + nx * side * (half + 3.2), fz = p.z + nz * side * (half + 3.2);
-      const fy = g(fx, fz);
-      if (deck - fy > 0.3) walkway(ps, [ex, deck, ez], [fx, fy, fz], 0.8, { rails: 'none', seed: seed + side + 3, legs: g });
-      S.box(1.6, deck - g(ex, ez) + 0.6, 1.8, [ex, (deck + g(ex, ez)) / 2 - 0.4, ez, 0, Math.atan2(nx, nz), 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.07, seed: seed + side });
+      let run = 2.0;
+      const bank = (d: number) => g(p.x + nx * side * (half + d), p.z + nz * side * (half + d));
+      while (run < 7 && Math.abs(bank(run) - deck) > 0.75 * run) run += 0.5;
+      const fx = p.x + nx * side * (half + run), fz = p.z + nz * side * (half + run), fy = bank(run);
+      if (Math.abs(deck - fy) > 0.3) walkway(ps, [ex, deck, ez], [fx, fy + 0.02, fz], 0.8, { rails: 'wood', seed: seed + side + 3, legs: g });
+      const ab = Math.max(0.8, deck - g(ex, ez) + 0.6);
+      S.box(1.6, ab, 1.8, [ex, deck - ab / 2 - 0.12, ez, 0, Math.atan2(nx, nz), 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.07, seed: seed + side });
     }
-    // timber struts under the deck, high enough to duck under
-    for (const t of [-0.5, 0.5]) W.limb(p.x + nx * t * half * 2, deck - 0.2, p.z + nz * t * half * 2, p.x, deck - 0.75, p.z, 0.08, 0.08, 4, { color: C.timber });
+    // braces from the abutments up under the deck, clear of a rider's head
+    for (const side of [-1, 1]) W.limb(p.x + nx * side * half, deck - 1.6, p.z + nz * side * half, p.x + nx * side * half * 0.35, deck - 0.2, p.z + nz * side * half * 0.35, 0.08, 0.08, 4, { color: C.timber });
   };
   bridge(31, 5.2, 140);
   bridge(57, 2.2, 150);

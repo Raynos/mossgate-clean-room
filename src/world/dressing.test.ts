@@ -14,6 +14,8 @@ import { MILLRACE_RAIL } from './dressing-meadow';
 import { CRAG_GOAT_PATH, CRAG_ROPES } from './dressing-ridge';
 import { OAK_HOLE } from './dressing-thicket';
 import { buildDressingParts } from './dressing';
+import { DRESSING_CLEARINGS } from './dressing-clearings';
+import { CLEARINGS } from './flora';
 import { FIRE_XZ } from './fires';
 import { Heights } from './heights';
 import { HALF, ROADS } from './layout';
@@ -219,6 +221,35 @@ describe('every course’s gates are joined up', () => {
     expect(st.filter((s) => s.wet).length).toBeGreaterThan(35);
   });
 
+  it('archery: every target can be seen from the shooting line, and nothing stands in a lane', () => {
+    const c = COURSES_AT.archery!;
+    const [sx, sz] = [c.start[0], c.start[1]];
+    const sy = H.h(sx, sz) + 1.4;
+    const bad: string[] = [];
+    for (const [tx, tz, ty] of c.targets!) {
+      const ey = H.h(tx, tz) + ty;
+      const len = Math.hypot(tx - sx, tz - sz);
+      for (let d = 1; d < len - 1.6; d += 0.25) {
+        const t = d / len, x = sx + (tx - sx) * t, z = sz + (tz - sz) * t, y = sy + (ey - sy) * t;
+        for (const [k, i] of near(x, z)) { const [b, top] = span(k, x, z); if (b < y && top > y) { bad.push(`target ${tx},${tz}: ${partOf(i)} ${k.type} at ${x.toFixed(1)},${z.toFixed(1)}`); break; } }
+      }
+    }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+
+  it('millrace: nothing solid in the barrel’s way', () => {
+    const p = MILLRACE_RAIL.pts;
+    const bad: string[] = [];
+    for (let i = 0; i < p.length - 1; i++) {
+      const n = Math.ceil(Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][2] - p[i][2]) / 0.4);
+      for (let j = 0; j <= n; j++) {
+        const t = j / n, x = p[i][0] + (p[i + 1][0] - p[i][0]) * t, z = p[i][2] + (p[i + 1][2] - p[i][2]) * t, y = p[i][1] + (p[i + 1][1] - p[i][1]) * t;
+        for (const [k, ci] of near(x, z, 0.4)) { const [b, top] = span(k, x, z); if (b < y + 1.6 && top > y + 0.2) bad.push(`${partOf(ci)} ${k.type} at ${x.toFixed(1)},${z.toFixed(1)}`); }
+      }
+    }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+
   it('millrace: the barrel rail passes through every gate at the water line', () => {
     const c = COURSES_AT.millrace!;
     const p = MILLRACE_RAIL.pts;
@@ -263,6 +294,21 @@ describe('the rigs this dressing registers', () => {
 
 // ------------------------------------------------------------------ seats, budget, determinism
 describe('the dressing as a whole', () => {
+  it('asks flora to keep clear of every set piece', () => {
+    const pieces = ['great_oak', 'canopy_walk', 'mill', 'archery', 'boar_run', 'tumbledown', 'crag', 'drift', 'sinkhole', 'barrow_door', 'ridge_shelter'];
+    const clear = [...CLEARINGS, ...DRESSING_CLEARINGS];
+    const bad: string[] = [];
+    for (const p of parts) {
+      if (!pieces.includes(p.name)) continue;
+      for (let i = p.colliders[0]; i < p.colliders[1]; i++) {
+        const c = cols[i];
+        const pts: [number, number][] = c.type === 'ramp' ? [[c.ax, c.az], [c.bx, c.bz]] : [[c.x, c.z]];
+        for (const [x, z] of pts) if (!clear.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r - 1)) bad.push(`${p.name} ${c.type} at ${x.toFixed(0)},${z.toFixed(0)}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('has seats for villagers, each on something solid', () => {
     const seats = [...ps.spots].filter(([k]) => k.startsWith('seat:'));
     expect(seats.length).toBeGreaterThanOrEqual(20);

@@ -135,10 +135,10 @@ export function buildTumbledown(ps: PropSet, H: Heights): void {
         ps.box(0, ly, e * hz, gap + 0.25, 0.18, 0.3);
       }
       // a fallen roof beam inside, a hearth, rubble and nettles
-      W.limb(-hx + 0.3, 0.1, -hz + 0.6, hx - 0.4, 1.4, -0.4, 0.14, 0.12, 5, { color: 0x4a3626 });
-      S.box(1.2, 1.0, 0.6, [-hx + 0.6, 0.5, hz * 0.4], { color: 0x5a5850, colorTop: 0x7a7870, lumpy: 0.05 });
-      for (let k = 0; k < 5; k++) S.ico(0.25 + r() * 0.2, 0, [(r() > 0.5 ? 1 : -1) * (hx - 0.8 - r() * 0.5), 0.1, (r() - 0.5) * len * 0.8], { color: C.stone, flat: true });
-      for (let k = 0; k < 4; k++) L.cone(0.35, 0.7, 5, [(r() > 0.5 ? 1 : -1) * (hx - 0.6), 0, (r() - 0.5) * len * 0.8], { color: 0x3f7a2e, colorTop: 0x7db548, sway: [0, 0.5] });
+      W.limb(-hx + 0.3, lg(f, -hx + 0.3, -hz + 0.6) + 0.1, -hz + 0.6, hx - 0.4, lg(f, hx - 0.4, -0.4) + 1.4, -0.4, 0.14, 0.12, 5, { color: 0x4a3626 });
+      S.box(1.2, 1.6, 0.6, [-hx + 0.6, lg(f, -hx + 0.6, hz * 0.4) + 0.2, hz * 0.4], { color: 0x5a5850, colorTop: 0x7a7870, lumpy: 0.05 });
+      for (let k = 0; k < 5; k++) { const x = (r() > 0.5 ? 1 : -1) * (hx - 0.8 - r() * 0.5), z = (r() - 0.5) * len * 0.8; S.ico(0.25 + r() * 0.2, 0, [x, lg(f, x, z) + 0.1, z], { color: C.stone, flat: true }); }
+      for (let k = 0; k < 4; k++) { const x = (r() > 0.5 ? 1 : -1) * (hx - 0.6), z = (r() - 0.5) * len * 0.8; L.cone(0.35, 0.7, 5, [x, lg(f, x, z), z], { color: 0x3f7a2e, colorTop: 0x7db548, sway: [0, 0.5] }); }
     });
   };
   /** An arch over the line. */

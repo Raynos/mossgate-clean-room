@@ -295,6 +295,16 @@ export function buildCanopyWalk(ps: PropSet, H: Heights): void {
     hangingLantern(ps, lx, d.top + 2.7, lz, 0.5, true);
     ps.spot(`canopy:deck${i + 1}`, d.gx, d.top, d.gz);
   });
+  // more of the oldest oaks standing round the walk, crowns at the bridges' height
+  const legs: [number, number, number, number][] = [];
+  const line: [number, number][] = [start, ...decks.map((d) => [d.gx, d.gz] as [number, number]), [last.x, last.z]];
+  for (let i = 0; i < line.length - 1; i++) legs.push([line[i][0], line[i][1], line[i + 1][0], line[i + 1][1]]);
+  const r = mulberry32(950);
+  for (const [x, z] of [[-127, 46], [-147, 44], [-151, 15], [-178, 54], [-136, 80], [-104, 50], [-166, 72]] as [number, number][]) {
+    const clear = Math.min(...legs.map(([ax, az, bx, bz]) => distSeg(x, z, ax, az, bx, bz)));
+    if (clear < 5.5 || roadDist(x, z) < 5 || decks.some((d) => Math.hypot(d.tx - x, d.tz - z) < 9)) continue;
+    bigTrunk(ps, x, g(x, z), z, 13 + r() * 5, 1.5 + r() * 0.3, 0.9, 960 + Math.round(x), true, 0.7);
+  }
 }
 
 // ------------------------------------------------------------------ the thicket's small stories
