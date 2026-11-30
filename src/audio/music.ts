@@ -387,8 +387,8 @@ export class Music {
         break;
       }
       case 'bells': {
-        harp(this.out, c[0] - 12, hum(t), 0.16, { bright: 0.25, wet: 'high' });
-        if (r() < 0.6) bellNote(this.out, c[1] + 24, hum(t + st.step * 3), 0.07, 0.3);
+        harp(this.out, c[0] - 12, hum(t), 0.22, { bright: 0.25, wet: 'high' });
+        if (r() < 0.6) bellNote(this.out, c[1] + 24, hum(t + st.step * 3), 0.1, 0.3);
         break;
       }
       case 'sparse': {
@@ -429,7 +429,7 @@ export class Music {
         const dur = n.len * st.step * 0.94;
         const accent = n.step % st.steps === 0 ? 1 : 0.85;
         if (st.lead === 'flute') flute(this.out, m, at, dur, leadVel * accent, { breath: this.base === 'mist' ? 2 : 1 });
-        else if (st.lead === 'bell') bellNote(this.out, m, at, 0.16 * accent, (r() - 0.5) * 0.5);
+        else if (st.lead === 'bell') bellNote(this.out, m, at, 0.26 * accent, (r() - 0.5) * 0.5);
         else harp(this.out, m, at, 0.16 * accent, { bright: 0.6, wet: 'high' });
       }
     }

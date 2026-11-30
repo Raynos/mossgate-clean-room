@@ -1,6 +1,6 @@
 // Movement, melee and ranged recipes. Each is a few filtered-noise and
 // oscillator gestures with small random variation; budget <= 9 nodes.
-import { hiss, jit, pick, pluck, rand, softClip, tone, wave, type Voice } from './synth';
+import { hiss, jit, pick, pluck, rand, softClip, tone, trem, wave, type Voice } from './synth';
 
 export type Recipe = (v: Voice) => void;
 
@@ -15,7 +15,7 @@ function stepBase(v: Voice, band: number, q: number, body: number, peak: number,
 export const movement = {
   step_grass: (v) => {
     const k = pick(V3);
-    hiss(v, { f: [2600, 3200, 3900][k], q: 0.8, a: 0.006, d: jit(0.07, 0.2), peak: jit(0.2, 0.2) });
+    hiss(v, { f: [2600, 3200, 3900][k], q: 0.8, a: 0.006, d: jit(0.07, 0.2), peak: jit(0.4, 0.2) });
     hiss(v, { type: 'highpass', f: 5200, at: v.t + 0.018, d: 0.045, peak: 0.07 });
   },
   step_stone: (v) => stepBase(v, pick([1700, 2100, 2500]), 3, 120, 0.22, 0.03),
@@ -24,7 +24,7 @@ export const movement = {
     hiss(v, { f: jit(900, 0.1), q: 4, d: 0.04, peak: 0.12 });
   },
   step_water: (v) => {
-    hiss(v, { f: 800, f1: jit(2400, 0.15), q: 1.2, a: 0.01, d: 0.14, peak: 0.22 });
+    hiss(v, { f: 800, f1: jit(2400, 0.15), q: 1.2, a: 0.01, d: 0.14, peak: 0.5 });
     tone(v, { f: jit(600, 0.2), f1: 1400, at: v.t + rand(0.03, 0.07), d: 0.04, peak: 0.05 });
   },
   step_moss: (v) => {
@@ -32,7 +32,7 @@ export const movement = {
     tone(v, { f: jit(70, 0.1), d: 0.06, peak: 0.08 });
   },
   jump: (v) => {
-    hiss(v, { f: 400, f1: jit(1400, 0.1), q: 1.4, a: 0.03, d: 0.15, peak: 0.2 });
+    hiss(v, { f: 400, f1: jit(1400, 0.1), q: 1.4, a: 0.03, d: 0.15, peak: 0.55 });
     hiss(v, { f: pick([2800, 3300]), q: 0.8, d: 0.04, peak: 0.1 });
   },
   land_soft: (v) => {
@@ -57,7 +57,7 @@ export const movement = {
     tone(v, { f: jit(700, 0.2), f1: 1800, at: v.t + rand(0.18, 0.26), d: 0.04, peak: 0.06 });
   },
   swim: (v) => {
-    hiss(v, { f: jit(700, 0.15), f1: 1300, q: 1.1, a: 0.12, d: 0.3, peak: 0.2 });
+    hiss(v, { f: jit(700, 0.15), f1: 1300, q: 1.1, a: 0.12, d: 0.3, peak: 0.5 });
     tone(v, { f: jit(450, 0.2), f1: 1100, at: v.t + 0.2, d: 0.04, peak: 0.05 });
   },
 } satisfies Record<string, Recipe>;
@@ -65,7 +65,7 @@ export const movement = {
 // ---------------------------------------------------------------- melee
 function whoosh(v: Voice, lo: number, hi: number, a: number, d: number, peak: number, q = 2): void {
   const at = v.t;
-  const { filter } = hiss(v, { kind: 'pink', f: lo, q, a, d, peak });
+  const { filter } = hiss(v, { kind: 'pink', f: lo, q, a, d, peak: Math.min(1, peak * 2.6) });
   filter.frequency.exponentialRampToValueAtTime(hi * v.p, at + a);
   filter.frequency.exponentialRampToValueAtTime(lo * 1.2 * v.p, at + a + d);
 }
@@ -84,7 +84,7 @@ export const melee = {
     whoosh(v, 550, jit(1800, 0.1), 0.07, 0.26, 0.28, 1.6);
     // flame flutter: low-passed noise tremoloed by a fast square
     const { gain } = hiss(v, { kind: 'pink', type: 'lowpass', f: 1300, a: 0.05, d: 0.35, peak: 0.16 });
-    v.lfo('square', jit(21, 0.15), 0.08, gain.gain);
+    trem(v, gain, 'square', jit(21, 0.15), 0.3);
   },
   hit_soft: (v) => {
     thump(v, pick([130, 145, 160]), 0.13, 0.55);
@@ -133,12 +133,12 @@ export const ranged = {
     v.sweep(osc.frequency, v.t, 85, 140, d);
     const f = v.filter('bandpass', jit(950, 0.1), 6);
     const g = v.gain();
-    v.env(g.gain, v.t, 0.15, 0.14, 0.1, d - 0.15);
-    v.lfo('square', jit(32, 0.2), 0.05, g.gain);
+    v.env(g.gain, v.t, 0.15, 0.5, 0.1, d - 0.15);
     v.out(v.chain(osc, f, g));
+    trem(v, g, 'square', jit(32, 0.2), 0.4);
   },
   bow_release: (v) => {
-    pluck(v, jit(98, 0.04), v.t, 0.5, 0.25);
+    pluck(v, jit(98, 0.04), v.t, 0.5, 0.25, 0.45);
     hiss(v, { f: 2500, f1: 5200, q: 1.4, d: 0.09, peak: 0.25 });
   },
   arrow_hit: (v) => {
@@ -152,8 +152,8 @@ export const ranged = {
     thump(v, pick([150, 165, 180]), 0.07, 0.25);
   },
   sling_whirl: (v) => {
-    const { gain } = hiss(v, { f: jit(700, 0.1), q: 3, a: 0.15, d: 0.2, hold: 0.35, peak: 0.12 });
-    v.lfo('sine', jit(7, 0.1), 0.1, gain.gain);
+    const { gain } = hiss(v, { f: jit(700, 0.1), q: 3, a: 0.15, d: 0.2, hold: 0.35, peak: 0.4 });
+    trem(v, gain, 'sine', jit(7, 0.1), 0.4);
   },
   sling_throw: (v) => {
     whoosh(v, 900, jit(2600, 0.1), 0.03, 0.11, 0.3);
@@ -162,7 +162,7 @@ export const ranged = {
   ember_burst: (v) => {
     tone(v, { f: jit(300, 0.1), f1: 80, d: 0.09, peak: 0.5 });
     const { gain } = hiss(v, { type: 'highpass', f: 4200, at: v.t + 0.03, a: 0.02, d: 0.55, peak: 0.14 });
-    v.lfo('square', jit(38, 0.2), 0.1, gain.gain);
+    trem(v, gain, 'square', jit(38, 0.2), 0.4);
   },
   kettle_fire: (v) => {
     hiss(v, { kind: 'pink', f: 400, f1: 1500, glide: 0.08, q: 0.8, a: 0.01, d: 0.35, peak: 0.55 });

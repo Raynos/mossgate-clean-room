@@ -2,7 +2,7 @@
 // coos, snorts and poofs, never gore.
 import { shimmerBuffer } from './bake';
 import { growl, type Recipe } from './sfx-action';
-import { hiss, jit, pick, pluck, rand, sample, tone, wave, type Voice } from './synth';
+import { hiss, jit, pick, pluck, rand, sample, tone, trem, wave, type Voice } from './synth';
 
 // A formant-filtered voiced sound (saw-ish wave -> band-pass -> gain), 4 nodes.
 function voiced(
@@ -34,7 +34,7 @@ export const creatures = {
     tone(v, { type: 'triangle', f: 900, f1: 1300, at: v.t + 0.09, d: 0.12, peak: 0.22 });
   },
   enemy_hurt: (v) => {
-    voiced(v, jit(520, 0.12), 300, 1100, 2, 0.01, 0.14, 0.3);
+    voiced(v, jit(520, 0.12), 300, 1100, 2, 0.01, 0.14, 0.5);
     hiss(v, { kind: 'pink', type: 'lowpass', f: 1200, d: 0.06, peak: 0.15 });
   },
   enemy_die: (v) => {
@@ -44,13 +44,13 @@ export const creatures = {
     v.wet('high');
   },
   snuffer_hiss: (v) => {
-    hiss(v, { f: jit(4800, 0.1), q: 1.5, a: 0.1, d: 0.55, peak: 0.3 });
+    hiss(v, { f: jit(4800, 0.1), q: 1.5, a: 0.1, d: 0.55, peak: 0.6 });
     hiss(v, { kind: 'pink', type: 'lowpass', f: 600, a: 0.15, d: 0.5, peak: 0.15 });
   },
   toad_croak: (v) => {
     const f = pick([105, 118, 130]);
-    const { gain } = voiced(v, f * 1.15, f, 420, 3, 0.03, 0.32, 0.35);
-    v.lfo('square', jit(26, 0.1), 0.15, gain.gain);
+    const { gain } = voiced(v, f * 1.15, f, 420, 3, 0.03, 0.32, 0.5);
+    trem(v, gain, 'square', jit(26, 0.1), 0.45);
   },
   wisp_zap: (v) => {
     const { osc } = tone(v, { f: 1500, f1: 3000, d: 0.25, peak: 0.15 });
@@ -72,16 +72,16 @@ export const creatures = {
     const g = v.gain();
     const at = v.t;
     g.gain.setValueAtTime(0.0001, at);
-    g.gain.linearRampToValueAtTime(0.28, at + 0.03);
+    g.gain.linearRampToValueAtTime(0.6, at + 0.03);
     g.gain.exponentialRampToValueAtTime(0.02, at + 0.2);
-    g.gain.linearRampToValueAtTime(0.24, at + 0.26);
+    g.gain.linearRampToValueAtTime(0.5, at + 0.26);
     g.gain.exponentialRampToValueAtTime(0.0001, at + 0.5);
     v.hold(at + 0.52);
     v.out(v.chain(osc, bp, g));
   },
   ram_bleat: (v) => {
     const f = jit(380, 0.08);
-    const { osc } = voiced(v, f, f * 0.92, 950, 3.5, 0.05, 0.65, 0.3);
+    const { osc } = voiced(v, f, f * 0.92, 950, 3.5, 0.05, 0.65, 0.6);
     v.lfo('sine', jit(9, 0.1), 22, osc.frequency);
   },
   ghost_ooo: (v) => {
@@ -98,12 +98,12 @@ export const creatures = {
     v.wet('high');
   },
   boar_snort: (v) => {
-    hiss(v, { kind: 'pink', f: jit(420, 0.1), q: 2, a: 0.01, d: 0.12, peak: 0.4 });
-    hiss(v, { kind: 'pink', f: 380, q: 2, at: v.t + rand(0.15, 0.2), a: 0.02, d: 0.18, peak: 0.35 });
+    hiss(v, { kind: 'pink', f: jit(420, 0.1), q: 2, a: 0.01, d: 0.12, peak: 0.9 });
+    hiss(v, { kind: 'pink', f: 380, q: 2, at: v.t + rand(0.15, 0.2), a: 0.02, d: 0.18, peak: 0.8 });
     voiced(v, 90, 75, 400, 2, 0.02, 0.2, 0.2);
   },
   boar_squeal: (v) => {
-    const { osc } = voiced(v, jit(900, 0.08), 1150, 1500, 2, 0.04, 0.38, 0.22);
+    const { osc } = voiced(v, jit(900, 0.08), 1150, 1500, 2, 0.04, 0.38, 0.45);
     v.lfo('sine', 11, 40, osc.frequency);
   },
   boar_charge: (v) => {

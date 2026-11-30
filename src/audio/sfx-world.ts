@@ -1,7 +1,7 @@
 // Fire and world-interaction recipes.
 import { shimmerBuffer, swirlBuffer } from './bake';
 import type { Recipe } from './sfx-action';
-import { bell, hiss, jit, pick, pluck, rand, sample, tone, wave, type Voice } from './synth';
+import { bell, hiss, jit, pick, pluck, rand, sample, tone, trem, wave, type Voice } from './synth';
 import { crackleTexture } from './textures';
 
 // Major pentatonic, used for climbing pickups and hoop runs.
@@ -53,7 +53,7 @@ export const fire = {
     v.wet('high');
   },
   flame_snuffed: (v) => {
-    hiss(v, { kind: 'pink', f: 1300, f1: 380, q: 1, a: 0.02, d: 0.35, peak: 0.35 });
+    hiss(v, { kind: 'pink', f: 1300, f1: 380, q: 1, a: 0.02, d: 0.35, peak: 0.8 });
     tone(v, { type: 'triangle', f: jit(520, 0.05), f1: 250, a: 0.04, d: 0.35, peak: 0.06 });
   },
   burn_tick: (v) => {
@@ -87,8 +87,8 @@ export const world = {
   },
   door_stone: (v) => {
     const d = jit(1.7, 0.08);
-    const { gain } = hiss(v, { kind: 'brown', f: jit(220, 0.1), q: 1.6, a: 0.25, d: 0.3, hold: d - 0.55, peak: 0.45 });
-    v.lfo('square', jit(13, 0.15), 0.12, gain.gain);
+    const { filter } = hiss(v, { kind: 'brown', f: jit(220, 0.1), q: 1.6, a: 0.25, d: 0.3, hold: d - 0.55, peak: 0.45 });
+    v.lfo('square', jit(13, 0.15), 70, filter.frequency);
     tone(v, { f: 42, a: 0.3, d: 0.4, hold: d - 0.7, peak: 0.25 });
     tone(v, { f: 80, f1: 40, at: v.t + d, d: 0.3, peak: 0.45 });
     v.wet('low');
@@ -100,9 +100,9 @@ export const world = {
     o.frequency.linearRampToValueAtTime(150 * v.p, at + 0.5);
     const f = v.filter('bandpass', 1100, 7);
     const g = v.gain();
-    v.env(g.gain, at, 0.08, 0.12, 0.42);
-    v.lfo('square', jit(42, 0.2), 0.05, g.gain);
+    v.env(g.gain, at, 0.08, 0.45, 0.42);
     v.out(v.chain(o, f, g));
+    trem(v, g, 'square', jit(42, 0.2), 0.4);
   },
   bounce: (v) => {
     const o = v.osc('triangle', 170);

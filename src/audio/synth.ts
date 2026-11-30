@@ -294,6 +294,17 @@ export function hiss(v: Voice, o: HissOpts): { filter: BiquadFilterNode; gain: G
   return { filter: f, gain: g };
 }
 
+// Series tremolo after `node` (usually an envelope gain): the stage swings
+// between 1 - 2*depth and 1, so it can never outlive the envelope. 3 nodes.
+export function trem(v: Voice, node: AudioNode, type: OscillatorType, rate: number, depth: number): GainNode {
+  const t = v.gain(1 - depth);
+  v.lfo(type, rate, depth, t.gain);
+  node.disconnect();
+  node.connect(t);
+  v.out(t);
+  return t;
+}
+
 // Baked buffer through a gain (2 nodes); `peak` scales the whole buffer.
 export function sample(v: Voice, buffer: AudioBuffer, at: number, peak: number, rate = 1): GainNode {
   const s = v.buf(buffer, at, rate);
@@ -304,10 +315,18 @@ export function sample(v: Voice, buffer: AudioBuffer, at: number, peak: number, 
 }
 
 // Plucked string at a frequency (Hz, before voice pitch), 2 nodes.
-export function pluck(v: Voice, hz: number, at: number, peak: number, bright = 0.5): GainNode {
+// `ring` (s) damps the string early instead of letting it sound out.
+export function pluck(v: Voice, hz: number, at: number, peak: number, bright = 0.5, ring?: number): GainNode {
   const midi = 69 + 12 * Math.log2(hz / 440);
   const m = Math.round(midi);
-  return sample(v, pluckBuffer(v.ctx, m, bright), at, peak, Math.pow(2, (midi - m) / 12));
+  const before = v.end;
+  const g = sample(v, pluckBuffer(v.ctx, m, bright), at, peak, Math.pow(2, (midi - m) / 12));
+  if (ring !== undefined) {
+    g.gain.setValueAtTime(peak, at + ring * 0.4);
+    g.gain.exponentialRampToValueAtTime(EPS, at + ring);
+    v.end = Math.max(before, at + ring + 0.02);
+  }
+  return g;
 }
 
 export function bell(v: Voice, hz: number, at: number, peak: number): GainNode {

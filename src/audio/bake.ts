@@ -139,6 +139,7 @@ export function noiseBuffer(ctx: Ctx, kind: NoiseKind): AudioBuffer {
         }
       }
       d.set(loopify(tmp, fade));
+      normalize(d, 0.9);
     }),
   );
 }

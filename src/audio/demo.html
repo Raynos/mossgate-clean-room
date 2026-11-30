@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mossgate Sound Board</title>
+  <style>
+    :root { --bg: #f3efe2; --ink: #2f3a2a; --soft: #6b7a5e; --card: #fffaf0; --moss: #5d8a4a; --ember: #d9822b; --line: #d8d0b8; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #1c2119; --ink: #e8e4d4; --soft: #a3b096; --card: #262d22; --moss: #86b46f; --ember: #f0a050; --line: #3a4434; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, sans-serif; }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 22px; margin: 4px 0 2px; }
+    h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 18px 0 8px; }
+    p.hint { margin: 0 0 8px; color: var(--soft); }
+    .grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 7px 11px; cursor: pointer; }
+    button:active { transform: translateY(1px); }
+    button.on { background: var(--moss); color: #fff; border-color: var(--moss); }
+    button.stinger { border-color: var(--ember); }
+    .sliders { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 16px; }
+    label { display: flex; align-items: center; gap: 8px; }
+    label span { width: 92px; color: var(--soft); flex: none; }
+    label output { width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
+    input[type=range] { flex: 1; min-width: 0; accent-color: var(--moss); }
+    select { font: inherit; padding: 4px; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; }
+    #stats { font: 12px ui-monospace, monospace; color: var(--soft); min-height: 1.4em; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 12px; margin-top: 12px; }
+    section h2 { margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mossgate Hollow sound board</h1>
+    <p class="hint">Everything here is synthesised live. Tap anywhere to wake the audio, then audition sounds and move the scene sliders.</p>
+    <div id="stats">locked: tap to start</div>
+    <section>
+      <h2>Scene</h2>
+      <div class="sliders" id="scene"></div>
+    </section>
+    <section>
+      <h2>Mix and position</h2>
+      <div class="sliders" id="mix"></div>
+    </section>
+    <section>
+      <h2>Stingers</h2>
+      <div class="grid" id="stingers"></div>
+    </section>
+    <section>
+      <h2>Loops</h2>
+      <p class="hint">Loops sit at the "sound x" position; wind_glide and boar_gallop follow the "loop pitch" slider.</p>
+      <div class="grid" id="loops"></div>
+    </section>
+    <div id="sfx"></div>
+  </main>
+  <script type="module" src="./demo.ts"></script>
+</body>
+</html>

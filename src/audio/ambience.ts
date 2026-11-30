@@ -4,7 +4,7 @@
 // actually fires.
 import type { ZoneId } from '../data/roster';
 import { bellBuffer } from './bake';
-import { EPS, Voice, clamp, pick, rand, wave, type Ctx, type WetBus } from './synth';
+import { EPS, Voice, clamp, pick, rand, trem, wave, type Ctx, type WetBus } from './synth';
 import { cricketTexture, rainTexture, riverTexture } from './textures';
 
 export interface AmbScene {
@@ -50,6 +50,8 @@ export class Ambience {
   private s: AmbScene = {
     zone: 'hollow', under: false, timeOfDay: 0.3, morning: 0, rain: 0, wind: 0.3, mist: 0, nearWater: 0, hub: true,
   };
+  private readonly targets = new Map<GainNode, number>();
+  private wasUnder = false;
   private windT = 0;
   private grassT = 0;
   private murmurT = 0;
@@ -137,18 +139,26 @@ export class Ambience {
     const night = 1 - day;
     const quiet = (1 - s.mist) * (1 - 0.7 * s.rain);
     const town = (s.zone === 'hollow' && !s.under) || s.zone === 'market' ? 1 : 0;
-    this.windT = surf * (0.22 + 0.7 * s.wind) * (1 - 0.3 * s.mist) * 0.55;
+    const windT = surf * (0.22 + 0.7 * s.wind) * (1 - 0.3 * s.mist) * 0.55;
+    // a big change (going underground, a storm rising) shouldn't wait for the next gust
+    if (Math.abs(windT - this.windT) > 0.04) this.gustIn = 0;
+    this.windT = windT;
     this.grassT = surf * (0.12 + 0.5 * s.wind) * (1 - 0.6 * s.rain) * 0.18;
     this.murmurT = town * (0.35 + 0.65 * day) * 0.22;
+    // only touch a param when its target really moves
     const set = (gn: GainNode, v: number, tc = 0.6): void => {
+      const prev = this.targets.get(gn);
+      if (prev !== undefined && Math.abs(prev - v) < 0.002) return;
+      this.targets.set(gn, v);
       gn.gain.setTargetAtTime(v, now, tc);
     };
-    set(this.waterG, s.nearWater * (s.under ? 0.5 : 0.6));
-    set(this.rainG, s.rain * (s.under ? 0.1 : 0.55), 1);
-    this.rainLp.frequency.setTargetAtTime(s.under ? 450 : 7000, now, 0.5);
+    set(this.waterG, s.nearWater * (s.under ? 0.3 : 0.35));
+    set(this.rainG, s.rain * (s.under ? 0.08 : 0.4), 1);
+    if (s.under !== this.wasUnder) this.rainLp.frequency.setTargetAtTime(s.under ? 450 : 7000, now, 0.5);
+    this.wasUnder = s.under;
     set(this.cricketG, surf * night * (1 - s.rain) * (1 - s.mist) * 0.16, 1.2);
-    set(this.caveG, s.under ? 0.5 : 0, 0.8);
-    set(this.mistG, s.mist * 0.32, 1);
+    set(this.caveG, s.under ? 0.22 : 0, 0.8);
+    set(this.mistG, s.mist * 0.065, 1);
     // event rates, per second
     const r = this.rates;
     const birds = surf * quiet * day * (0.06 + 0.9 * s.morning * s.morning);
@@ -289,8 +299,8 @@ export class Ambience {
         const bp = v.filter('bandpass', 420, 6);
         const g = v.gain();
         v.env(g.gain, v.t, 0.3, 0.7, 0.9, 0.2);
-        v.lfo('square', 17, 0.25, g.gain);
         v.out(v.chain(o, bp, g));
+        trem(v, g, 'square', 17, 0.4);
         v.wet('high');
         return v.finish();
       }
