@@ -52,13 +52,24 @@ void main() {
   // duckweed drifts on the bog
   float weed = smoothstep(0.56, 0.62, texture2D(uNoiseTex, vWp.xz * 0.045 + uTime * 0.0015).r + (b.r - 0.5) * 0.12) * murk;
   body = mix(body, uWeed * light * (0.85 + b.g * 0.3), weed * 0.85);
+  // and loose flecks of it between the mats, with peat-brown tea swirling slowly underneath
+  float fleck = step(0.83, texture2D(uNoiseTex, vWp.xz * 0.61 + rip * 0.05 + uTime * 0.004).g) * murk * (1.0 - weed);
+  float tea = smoothstep(0.38, 0.7, texture2D(uNoiseTex, vWp.xz * 0.021 - uTime * 0.0021).b + (a.g - 0.5) * 0.25) * murk * dz;
+  body = mix(body, uBogShallow * light * 1.25, tea * 0.4);
+  body = mix(body, uWeed * light * 1.2, fleck * 0.8);
+  // bubbles come up through the peat: a ring opens here, then there
+  vec2 bc = vWp.xz / 3.4, bi = floor(bc);
+  float bh = fract(sin(dot(bi, vec2(127.1, 311.7))) * 43758.5453), bt = fract(uTime * 0.13 + bh * 9.0);
+  float br = length(fract(bc) - 0.5 - (vec2(fract(bh * 7.3), fract(bh * 13.7)) - 0.5) * 0.5) * 3.4;
+  float ring = smoothstep(0.06, 0.0, abs(br - bt * 1.25)) * (1.0 - bt) * step(0.5, bh) * murk * (1.0 - weed) * smoothstep(0.25, 0.6, depth);
 
   // the sky lies on still water
   float fres = pow(1.0 - max(dot(N, V), 0.0), 3.2);
   vec3 R = reflect(-V, N);
   vec3 skyRef = mix(uFogColor, uSkyColor * 1.25, smoothstep(0.0, 0.6, R.y));
   skyRef += uFogSun * pow(max(dot(R, uSunDir), 0.0), 12.0) * 0.6 * sunVis;
-  vec3 col = mix(body, skyRef * 0.82, fres * mix(0.6, 0.35, murk) * (1.0 - weed));
+  vec3 col = mix(body, skyRef * 0.82, fres * mix(0.6, 0.5, murk) * (1.0 - weed));
+  col += skyRef * ring * 0.45;
 
   // toon sun glitter
   float spec = pow(max(dot(R, uSunDir), 0.0), 220.0);
@@ -147,7 +158,7 @@ export function buildWater(H: Heights, groundTex: THREE.Texture): THREE.Mesh {
     uniforms: {
       ...G, uGroundTex: { value: groundTex },
       uShallow: { value: hex(0x58c2b4) }, uDeep: { value: hex(0x1d5f86) },
-      uBogShallow: { value: hex(0x6f7b45) }, uBogDeep: { value: hex(0x2c3d2c) }, uWeed: { value: hex(0x7fae3c) },
+      uBogShallow: { value: hex(0x6f7b45) }, uBogDeep: { value: hex(0x2f4a3a) }, uWeed: { value: hex(0x7fae3c) },
     },
     vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, side: THREE.DoubleSide,
   });
