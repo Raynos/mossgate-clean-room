@@ -25,6 +25,8 @@ interface Lair {
   cx: number; cz: number; r: number;
   dungeon?: DungeonId;
   flag?: FlagId;
+  /** sleeps until a quest step asks for it (Old Hush, curled on the hearth) */
+  waits?: boolean;
   live: Enemy | null;
   entered: boolean;
 }
@@ -63,14 +65,14 @@ export class Trials implements GameSystem {
     add('grindle', QUAY.x - 2, QUAY.y + 0.1, QUAY.z + 1.5, QUAY.x, QUAY.z, 15, { dungeon: 'mill' });
     const k = spots.get('boss:barrow');
     if (k) add('sleeperking', k.x - 5, H.floorAt(k.x - 5, k.z) + 0.1, k.z, k.x - 9, k.z, 17, { dungeon: 'barrow' });
-    add('oldhush', 100, H.floorAt(100, 45) + 0.1, 45, 100, 32, 27, { flag: 'old_hush_beaten' });
+    add('oldhush', 100, H.floorAt(100, 45) + 0.1, 45, 100, 32, 27, { flag: 'old_hush_beaten', waits: true });
 
     const ev = g.foes.combat.events;
     ev.on('enemyDied', ({ enemy: e }) => {
       const l = this.lairs.find((q) => q.live === e);
       if (!l) return;
       l.live = null;
-      this.saved.beaten.push(l.elite);
+      if (!this.saved.beaten.includes(l.elite)) this.saved.beaten.push(l.elite);
       this.save();
       if (l.flag) g.bus.emit('flagSet', { flag: l.flag });
       if (l.dungeon) { g.bus.emit('dungeonCleared', { dungeon: l.dungeon }); g.bus.emit('toast', { text: 'The dark lets go of this place.', kind: 'good' }); }
@@ -114,10 +116,9 @@ export class Trials implements GameSystem {
   private updateLairs(): void {
     const g = this.g, p = g.player.pos, c = g.foes.combat;
     for (const l of this.lairs) {
-      if (this.saved.beaten.includes(l.elite)) continue;
       const d = Math.hypot(p.x - l.cx, p.z - l.cz), near = Math.abs(p.y - l.y) < 9;
       if (!l.live) {
-        if (d < l.r && near && g.player.alive) {
+        if (d < l.r && near && g.player.alive && this.stirs(l)) {
           l.live = c.spawnElite(l.elite, l.x, l.y, l.z, `lair:${l.elite}`);
           const def = ELITES[l.elite];
           g.audio.stinger('boss_intro');
@@ -131,6 +132,20 @@ export class Trials implements GameSystem {
         l.live = null;
       }
     }
+  }
+
+  /** A beaten boss stays down, unless a quest step still needs it beaten (it was beaten before the step came round). */
+  private stirs(l: Lair): boolean {
+    const want = this.wanted(l);
+    return l.waits ? want : want || !this.saved.beaten.includes(l.elite);
+  }
+
+  private wanted(l: Lair): boolean {
+    const q = this.g.quests;
+    return q.activeIds().some((id) => {
+      const at = q.describe(id), step = q.def(id)?.steps[at.step];
+      return !!step && step.objectives.some((o, i) => !at.objectives[i].done && (o.type === 'dungeon' ? o.dungeon === l.dungeon : o.type === 'kill' && o.elite === l.elite));
+    });
   }
 
   // ------------------------------------------------------------ Mistfall
