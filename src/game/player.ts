@@ -344,9 +344,14 @@ export class Player {
     g.physics.playerFeet(this.pos);
     // what the world allowed is what we are doing
     if (dt > 1e-4) {
-      const ax = r.x / dt, az = r.z / dt;
-      if (Math.abs(ax) < Math.abs(this.vel.x)) this.vel.x = lerp(this.vel.x, ax, 0.6);
-      if (Math.abs(az) < Math.abs(this.vel.z)) this.vel.z = lerp(this.vel.z, az, 0.6);
+      // ...but going up a hill is not being stopped. Only when less than half the ground asked for was made, counting
+      // the rise, has something solid got in the way; a climb keeps its run and the slope alone sets the pace.
+      const hz = Math.hypot(r.x, r.z), asked = Math.hypot(this.vel.x, this.vel.z) * dt;
+      if (Math.hypot(hz, Math.max(0, r.y)) < asked * 0.5) {
+        const ax = r.x / dt, az = r.z / dt;
+        if (Math.abs(ax) < Math.abs(this.vel.x)) this.vel.x = lerp(this.vel.x, ax, 0.6);
+        if (Math.abs(az) < Math.abs(this.vel.z)) this.vel.z = lerp(this.vel.z, az, 0.6);
+      }
       if (this.vel.y > 0 && r.y < this.vel.y * dt * 0.5) this.vel.y = 0; // bumped a ceiling
     }
     this.grounded = r.grounded && this.vel.y <= 0.01;
