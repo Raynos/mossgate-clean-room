@@ -469,7 +469,7 @@ export class Rigs implements GameSystem {
         this.steep = false;
         g.sfx('splash', x, y, z, 1, 0.9); cam.shake(0.3); g.hitstop(0.04);
         for (let i = 0; i < 16; i++) { const an = Math.random() * TAU, sp = 1.5 + Math.random() * 3; part.emit({ x: x + Math.cos(an) * 0.5, y: water + 0.1, z: z + Math.sin(an) * 0.5, vx: Math.cos(an) * sp, vy: 3 + Math.random() * 3, vz: Math.sin(an) * sp, life: 0.8, size: 0.15, sizeEnd: 0.05, color: 0xe8f6ff, alpha: 0.85, gravity: 12, shape: Shape.Drop, lit: true }); }
-        part.emit({ x, y: water + 0.04, z, life: 0.9, size: 0.6, sizeEnd: 3.5, color: 0xdff4ff, alpha: 0.6, shape: Shape.Ring, lit: true });
+        part.emit({ x, y: water + 0.04, z, life: 0.9, size: 0.6, sizeEnd: 3.5, color: 0xdff4ff, alpha: 0.6, shape: Shape.Ring, lit: true, flat: true });
       }
       this.fxT -= dt;
       if (this.fxT <= 0 && this.rs.v > 0.5) {
@@ -477,7 +477,7 @@ export class Rigs implements GameSystem {
         const rx = -fz, rz = fx, w = kind === 'raft' ? 0.75 : 0.55;
         for (let sd = -1; sd <= 1; sd += 2) {
           const bx = x - fx * (kind === 'raft' ? 1.4 : 0.4) + rx * w * sd, bz = z - fz * (kind === 'raft' ? 1.4 : 0.4) + rz * w * sd;
-          part.emit({ x: bx, y: water + 0.03, z: bz, vx: rx * sd * 0.8 - fx * 0.3, vy: 0, vz: rz * sd * 0.8 - fz * 0.3, life: kind === 'raft' ? 1.4 : 0.8, size: 0.25, sizeEnd: kind === 'raft' ? 1.6 : 1.0, color: 0xdff4ff, alpha: 0.5, drag: 0.8, shape: Shape.Ring, lit: true });
+          part.emit({ x: bx, y: water + 0.03, z: bz, vx: rx * sd * 0.8 - fx * 0.3, vy: 0, vz: rz * sd * 0.8 - fz * 0.3, life: kind === 'raft' ? 1.4 : 0.8, size: 0.25, sizeEnd: kind === 'raft' ? 1.6 : 1.0, color: 0xdff4ff, alpha: 0.5, drag: 0.8, shape: Shape.Ring, lit: true, flat: true });
         }
         if (kind === 'barrel' && Math.random() < 0.5) part.emit({ x: x + (Math.random() - 0.5) * 0.9, y: water + 0.05, z: z + (Math.random() - 0.5) * 0.9, vx: (Math.random() - 0.5) * 1.5, vy: 1.5 + Math.random() * 1.5, vz: (Math.random() - 0.5) * 1.5, life: 0.5, size: 0.09, sizeEnd: 0.03, color: 0xe8f6ff, alpha: 0.8, gravity: 12, shape: Shape.Drop, lit: true });
       }

@@ -25,6 +25,8 @@ export interface EmitOpts {
   stretch?: number;
   /** stays lit by the scene instead of self-lit (smoke, dust, leaves) */
   lit?: boolean;
+  /** lie flat on the ground or the water instead of facing the camera (ripples, shock rings) */
+  flat?: boolean;
   /** collide with y = floor */
   floor?: number;
 }
@@ -53,6 +55,7 @@ void main() {
   float c = cos(aMisc.x), s = sin(aMisc.x);
   vec2 q = vec2(c * position.x - s * position.y, s * position.x + c * position.y);
   vec3 off = (camR * q.x + camU * q.y) * aPos.w;
+  if (aMisc.z < 0.0) off = vec3(q.x, 0.0, -q.y) * aPos.w; // flat on the ground, face up
   if (aMisc.z > 0.0) {
     // stretch along the screen-space velocity
     vec3 vdir = normalize(aVel + vec3(0.0, 0.0001, 0.0));
@@ -62,7 +65,7 @@ void main() {
   vec3 wp = aPos.xyz + off;
   vWp = wp;
   // a sprite that would fill the lens fades out instead (first person, point-blank hits)
-  vCol.a *= smoothstep(0.5, 1.9, distance(aPos.xyz, cameraPosition) / max(aPos.w, 0.04));
+  if (aMisc.z >= 0.0) vCol.a *= smoothstep(0.5, 1.9, distance(aPos.xyz, cameraPosition) / max(aPos.w, 0.04));
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }
 `;
@@ -173,7 +176,7 @@ export class Particles {
     _c.setHex(o.color, THREE.SRGBColorSpace); p.r0 = _c.r * glow; p.g0 = _c.g * glow; p.b0 = _c.b * glow;
     _c.setHex(o.colorEnd ?? o.color, THREE.SRGBColorSpace); p.r1 = _c.r * glow; p.g1 = _c.g * glow; p.b1 = _c.b * glow;
     p.alpha = o.alpha ?? 1; p.grav = o.gravity ?? 0; p.drag = o.drag ?? 0; p.rot = Math.random() * 6.28; p.spin = o.spin ?? 0;
-    p.shape = o.shape ?? Shape.Soft; p.add = o.additive ?? false; p.stretch = o.stretch ?? 0; p.lit = o.lit ? 1 : 0; p.floor = o.floor ?? -1e9;
+    p.shape = o.shape ?? Shape.Soft; p.add = o.additive ?? false; p.stretch = o.flat ? -1 : o.stretch ?? 0; p.lit = o.lit ? 1 : 0; p.floor = o.floor ?? -1e9;
   }
 
   update(dt: number): void {

@@ -331,7 +331,7 @@ export class Player {
   private splash(wy: number, k: number): void {
     const g = this.g, x = this.pos.x, z = this.pos.z;
     g.sfx('splash', x, wy, z, 0.5 + k * 0.5);
-    for (let i = 0; i < 2; i++) g.world.particles.emit({ x, y: wy + 0.03, z, life: 0.8 + i * 0.35, size: 0.4 + i * 0.3, sizeEnd: 2.2 + k * 2 + i, color: 0xdff4ff, alpha: 0.6, shape: 3, lit: true });
+    for (let i = 0; i < 2; i++) g.world.particles.emit({ x, y: wy + 0.03, z, life: 0.8 + i * 0.35, size: 0.4 + i * 0.3, sizeEnd: 2.2 + k * 2 + i, color: 0xdff4ff, alpha: 0.6, shape: 3, lit: true, flat: true });
     g.world.particles.puff(x, wy + 0.15, z, Math.round(5 + k * 9), 0xdff4ff, 0.5 + k * 0.7, 0.3 + k * 0.25, 0.3);
   }
 
@@ -390,7 +390,7 @@ export class Player {
         this.swimT = 0.62;
         const wy = g.world.waterAt(this.pos.x, this.pos.z, this.pos.y);
         if (go > 0.2) g.sfx('swim', this.pos.x, wy, this.pos.z, 0.25 + go * 0.25, 0.92 + Math.random() * 0.16);
-        g.world.particles.emit({ x: this.pos.x, y: wy + 0.03, z: this.pos.z, life: 1.0, size: 0.5, sizeEnd: 1.9 + go * 0.8, color: 0xdff4ff, alpha: 0.42, shape: 3, lit: true });
+        g.world.particles.emit({ x: this.pos.x, y: wy + 0.03, z: this.pos.z, life: 1.0, size: 0.5, sizeEnd: 1.9 + go * 0.8, color: 0xdff4ff, alpha: 0.42, shape: 3, lit: true, flat: true });
       }
     }
 
@@ -410,7 +410,7 @@ export class Player {
         const wet = this.inWater > 0.1, under = g.world.under;
         const onProp = this.pos.y > g.world.H.h(this.pos.x, this.pos.z) + 0.25;
         g.sfx(wet ? 'step_water' : under ? 'step_stone' : onProp ? 'step_wood' : 'step_grass', this.pos.x, this.pos.y, this.pos.z, 0.35 + Math.min(0.4, sp / 16), 0.92 + Math.random() * 0.16);
-        if (wet) g.world.particles.emit({ x: this.pos.x, y: g.world.waterAt(this.pos.x, this.pos.z, this.pos.y) + 0.03, z: this.pos.z, life: 0.7, size: 0.3, sizeEnd: 1.5, color: 0xdff4ff, alpha: 0.55, shape: 3, lit: true });
+        if (wet) g.world.particles.emit({ x: this.pos.x, y: g.world.waterAt(this.pos.x, this.pos.z, this.pos.y) + 0.03, z: this.pos.z, life: 0.7, size: 0.3, sizeEnd: 1.5, color: 0xdff4ff, alpha: 0.55, shape: 3, lit: true, flat: true });
         else if (this.sprinting) g.world.particles.puff(this.pos.x, this.pos.y + 0.08, this.pos.z, 2, 0xd8d2bc, 0.2, 0.32, 0.2);
       }
     }

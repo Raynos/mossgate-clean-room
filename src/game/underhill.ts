@@ -406,7 +406,7 @@ export class UnderHill implements GameSystem {
       for (const s of [-1, 1]) if (Math.random() < dt * 22) {
         const x = WHEEL.x + (Math.random() - 0.5) * WHEEL.width, z = WHEEL.z + s * hz;
         part.emit({ x, y: water + 0.1, z, vx: (Math.random() - 0.5) * 1.5, vy: 1.5 + Math.random() * 2.2, vz: -s * (0.5 + Math.random()), life: 0.7, size: 0.22, sizeEnd: 0.5, color: 0xd8f4ee, alpha: 0.6, gravity: 7, lit: true });
-        if (Math.random() < 0.3) part.emit({ x, y: water + 0.04, z: z + s * 0.6, life: 1.1, size: 0.5, sizeEnd: 2.4, color: 0xbfe8e0, alpha: 0.35, shape: Shape.Ring, lit: true });
+        if (Math.random() < 0.3) part.emit({ x, y: water + 0.04, z: z + s * 0.6, life: 1.1, size: 0.5, sizeEnd: 2.4, color: 0xbfe8e0, alpha: 0.35, shape: Shape.Ring, lit: true, flat: true });
       }
     }
     // your flame finds it: the great wheel looms up out of the black

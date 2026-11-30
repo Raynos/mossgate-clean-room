@@ -237,7 +237,7 @@ export class Happenings implements GameSystem {
       }
       for (let i = Math.floor(this.rain * real * 26 + Math.random()); i > 0; i--) {
         const a = Math.random() * TAU, r = 1.5 + Math.sqrt(Math.random()) * 11, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
-        fx.emit({ x, y: w.H.h(x, z) + 0.06, z, vx: 0, vy: 0, vz: 0, life: 0.34, size: 0.05, sizeEnd: 0.55, color: 0xe6f0ff, alpha: 0.5, gravity: 0, drag: 0, shape: Shape.Ring, lit: false });
+        fx.emit({ x, y: w.H.h(x, z) + 0.08, z, vx: 0, vy: 0, vz: 0, life: 0.34, size: 0.05, sizeEnd: 0.55, color: 0xe6f0ff, alpha: 0.5, gravity: 0, drag: 0, shape: Shape.Ring, lit: false, flat: true });
       }
     }
 
