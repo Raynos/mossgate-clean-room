@@ -199,11 +199,35 @@ export function buildHollow(H: Heights): PropSet {
     if (i % 4 === 0) ps.leaf.cone(0.16, 0.2, 6, [x + 0.1, POND_Y + 0.05, z], { color: 0xfff0f6, colorTop: 0xf7a8c6 });
   }
 
-  // ---- the root lift: a great old root with a platform (it wakes later)
-  put(-36.5, 5.5, face(-36.5, 5.5), 1, () => {
-    const W = ps.wood;
-    for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.28; W.limb(Math.cos(a) * 2.4, -0.4, Math.sin(a) * 2.4, Math.cos(a + 0.5) * 1.1, 3.2 + (i % 2), Math.sin(a + 0.5) * 1.1, 0.42, 0.2, 6, { color: 0x4d3a2a, colorTop: 0x6f5a40, lumpy: 0.04 }); }
-    ps.leaf.ico(1.4, 1, [0, 4.6, 0, 0, 0, 0, 1.3, 0.6, 1.3], { color: 0x3b7c36, colorTop: 0x86bd4c, lumpy: 0.2, sway: [0.2, 0.5] });
+  // ---- the root lift: a great old root arched over its shaft (the deck and the haul are the game's; it wakes later)
+  ps.at(-36.5, gh(-36.5, 5.5), 5.5, 0, 1, () => {
+    const W = ps.wood, bark = { color: 0x4d3a2a, colorTop: 0x7a6144, lumpy: 0.06 };
+    // five roots climb out of the turf, knee, and knot together over the deck; the gap at 0.52 rad is the way on
+    for (let i = 0; i < 5; i++) {
+      const a = 0.52 + ((i + 0.5) / 5) * 6.2832, c = Math.cos(a), n = Math.sin(a), tw = a + (i % 2 ? 0.34 : -0.3);
+      const kx = Math.cos(tw) * 3.1, kz = Math.sin(tw) * 3.1, ky = 2.5 + (i % 3) * 0.35;
+      W.limb(c * 4.3, -0.5, n * 4.3, kx, ky, kz, 0.62, 0.44, 7, { ...bark, seed: 300 + i });
+      W.limb(kx, ky, kz, Math.cos(tw) * 0.5, 5.5, Math.sin(tw) * 0.5, 0.44, 0.3, 7, { ...bark, seed: 310 + i });
+      W.ico(0.52, 1, [kx, ky, kz, 0, a, 0, 1, 0.9, 1], { ...bark, seed: 320 + i });
+      // a toe of root running off into the grass, and moss in the crook of the knee
+      W.limb(c * 4.2, -0.2, n * 4.2, Math.cos(a + 0.5) * 5.9, -0.35, Math.sin(a + 0.5) * 5.9, 0.3, 0.1, 5, { ...bark, seed: 330 + i });
+      ps.leaf.ico(0.5, 1, [kx * 1.02, ky + 0.42, kz * 1.02, 0, a, 0, 1.25, 0.42, 1.25], { color: 0x3f7d33, colorTop: 0x9bcb55, lumpy: 0.22, seed: 340 + i });
+      ps.cyl(c * 4.1, 0.6, n * 4.1, 0.6, 0.7);
+    }
+    // the knot they make, with a tuft of old leaf still growing out of it
+    W.ico(0.95, 1, [0, 5.5, 0, 0, 0.4, 0, 1.15, 0.8, 1.15], { ...bark, seed: 350 });
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.7 + 0.4;
+      W.limb(Math.cos(a) * 0.5, 5.8, Math.sin(a) * 0.5, Math.cos(a) * 1.9, 7.1 + (i % 2) * 0.5, Math.sin(a) * 1.9, 0.2, 0.08, 5, { ...bark, seed: 360 + i });
+      ps.leaf.ico(1, 1, [Math.cos(a) * 2.0, 7.5 + (i % 2) * 0.5, Math.sin(a) * 2.0, 0, a, 0, 1.25, 0.8, 1.25], { color: 0x3b7c36, colorTop: 0x92c651, lumpy: 0.24, seed: 370 + i, sway: [0.2, 0.5] });
+    }
+    ps.leaf.ico(1.2, 1, [0, 7.3, 0, 0, 0, 0, 1.2, 0.8, 1.2], { color: 0x3b7c36, colorTop: 0x92c651, lumpy: 0.24, seed: 380, sway: [0.2, 0.5] });
+    // charms the Hollow has hung on it down the years
+    for (let i = 0; i < 3; i++) {
+      const a = 2.2 + i * 1.5, x = Math.cos(a) * 1.6, z = Math.sin(a) * 1.6, y = 4.25 - (i % 2) * 0.3;
+      W.limb(x, y + 0.75, z, x, y + 0.1, z, 0.012, 0.012, 3, { color: 0x3a2c1e });
+      ps.wood.ico(0.11, 0, [x, y, z, 0, a, 0], { color: [0xe6b84a, 0xd9694a, 0x7fb6d9][i]!, glow: 0.25 });
+    }
     ps.spot('poi:rootlift_top', 0, 0.3, 0);
   });
 
