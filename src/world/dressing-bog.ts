@@ -1,0 +1,197 @@
+// Sedgemere Bog: the Stepping Stones, the Sinkhole's rim, and the bog's small stories.
+import { mulberry32 } from '../core/math';
+import { C, PropSet, cottage, lanternPost } from '../art/kit';
+import { COURSES_AT } from '../game/data/population';
+import { FLAG_COLS, flowers, hangingLantern, leafBall, GREENS, ragPost, reeds, rock, seat, toadstool, walkway, type Ground, type V3 } from './dressing-kit';
+import { bootPost, eelTraps, fingerPost, peatStack, punt, sunkCart, wayShrine } from './dressing-props';
+import { Heights } from './heights';
+import { BOG_WATER_Y } from './layout';
+
+export const SINKHOLE = { x: 146, z: 186, r: 6.5, keep: 7 } as const;
+/** Stone tops stand this far above the bog water. */
+export const STONE_TOP = BOG_WATER_Y + 0.35;
+
+/** Every stepping stone [x, z] (dry land between them is left as it is), in course order. */
+export function steppingStones(H: Heights): { x: number; z: number; wet: boolean }[] {
+  const c = COURSES_AT.stones!;
+  const r = mulberry32(8080);
+  const pts: [number, number][] = [[c.start[0], c.start[1]], ...c.gates.map((q) => [q.x, q.z] as [number, number])];
+  const out: { x: number; z: number; wet: boolean }[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
+    const l = Math.hypot(bx - ax, bz - az);
+    const n = Math.ceil(l / 3.5);
+    const nx = -(bz - az) / l, nz = (bx - ax) / l;
+    for (let k = 1; k <= n; k++) {
+      const t = k / n, wig = k < n ? (r() - 0.5) * 0.6 : 0;
+      const x = ax + (bx - ax) * t + nx * wig, z = az + (bz - az) * t + nz * wig;
+      out.push({ x, z, wet: H.h(x, z) < STONE_TOP - 0.15 });
+    }
+  }
+  return out;
+}
+
+export function buildSteppingStones(ps: PropSet, H: Heights): void {
+  const g: Ground = (x, z) => H.h(x, z);
+  const r = mulberry32(8181);
+  const S = ps.stone, L = ps.leaf;
+  const stones = steppingStones(H);
+  stones.forEach((s, i) => {
+    if (!s.wet) return;
+    const bed = g(s.x, s.z) - 0.4;
+    const h = STONE_TOP - bed;
+    const rad = 0.82 + r() * 0.12;
+    S.cyl(rad, rad * 1.22, h, 8, [s.x, bed, s.z, (r() - 0.5) * 0.04, r() * 6, (r() - 0.5) * 0.04], { color: C.stoneDark, colorTop: C.stoneLight, flat: true, speckle: 0.06, seed: 8200 + i });
+    if (i % 3 === 0) L.cyl(rad * 0.7, rad * 0.75, 0.05, 7, [s.x + 0.1, STONE_TOP - 0.02, s.z - 0.05, 0, r() * 6, 0], { color: 0x4f8a3a, colorTop: 0x7db548, flat: true });
+    ps.cyl(s.x, (STONE_TOP + bed) / 2, s.z, rad, h / 2);
+    // marker posts with rag flags beside every third stone, and reeds about
+    if (i % 3 === 1) {
+      const n = stones[Math.min(stones.length - 1, i + 1)], p = stones[Math.max(0, i - 1)];
+      const l = Math.hypot(n.x - p.x, n.z - p.z) || 1;
+      const side = i % 2 ? 1 : -1;
+      const px = s.x - ((n.z - p.z) / l) * side * 1.9, pz = s.z + ((n.x - p.x) / l) * side * 1.9;
+      ragPost(ps, px, Math.min(g(px, pz), BOG_WATER_Y), pz, 1.9, FLAG_COLS[i % FLAG_COLS.length], 8300 + i);
+    }
+    if (i % 2 === 0) {
+      const a = r() * Math.PI * 2, d = 2.6 + r() * 1.2;
+      const x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d;
+      reeds(ps, x, Math.min(g(x, z), BOG_WATER_Y), z, 0.9, 8400 + i);
+    }
+  });
+  // the start: a little landing on Sedge's island with a post and lantern
+  const [sx0, sz0] = [COURSES_AT.stones!.start[0], COURSES_AT.stones!.start[1]];
+  ps.at(sx0 - 1.5, g(sx0 - 1.5, sz0 - 1.6), sz0 - 1.6, 0, 1, () => lanternPost(ps, 2.5, 8501));
+  ragPost(ps, sx0 - 1.2, g(sx0 - 1.2, sz0 + 1.8), sz0 + 1.8, 2.4, C.clothGold, 8502);
+  // two half-sunk carts out in the pools
+  for (const [x, z, ry] of [[164, 126, 0.6], [193, 98, -0.9]] as [number, number, number][]) ps.at(x, BOG_WATER_Y - 0.55, z, ry, 1, () => sunkCart(ps, 8600 + x));
+}
+
+export function buildSinkhole(ps: PropSet, H: Heights): void {
+  const g: Ground = (x, z) => H.h(x, z);
+  const r = mulberry32(9090);
+  const S = ps.stone, W = ps.wood;
+  const { x: cx, z: cz } = SINKHOLE;
+  const avoid: [number, number][] = [[141, 181], [154, 190], [140, 194], [156, 178]];
+  // a ring of leaning stones, tipping in toward the hole
+  for (let i = 0; i < 13; i++) {
+    const a = (i / 13) * Math.PI * 2 + 0.12;
+    const d = 9.3 + r() * 1.2;
+    const x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+    if (Math.abs(a - Math.PI * 1.48) < 0.25) continue; // the boardwalk comes in from the north
+    if (avoid.some(([ax, az]) => Math.hypot(ax - x, az - z) < 2.6)) continue;
+    const y = Math.min(g(x, z), g(x - Math.cos(a), z - Math.sin(a)));
+    const h = 2.0 + r() * 1.6;
+    const lean = 0.22 + r() * 0.15;
+    ps.at(x, y, z, Math.atan2(-Math.cos(a), -Math.sin(a)), 1, () => {
+      // local +z points at the hole: lean that way
+      S.cyl(0.32, 0.55, h, 6, [0, -0.5, 0, lean, 0, (r() - 0.5) * 0.1, 1, 1, 0.65], { color: 0x5d6058, colorTop: 0x8f8d80, lumpy: 0.08, flat: true, speckle: 0.06, seed: 9100 + i });
+      ps.leaf.cyl(0.5, 0.6, 0.25, 6, [0, -0.1, 0], { color: 0x3f6a2e, colorTop: 0x6f9a3e, lumpy: 0.05 });
+    });
+    ps.cyl(x, y + h / 2 - 0.3, z, 0.55, h / 2);
+  }
+  // reeds and toadstools round the lip (no colliders inside the keep line)
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * Math.PI * 2 + r() * 0.2, d = 6.9 + r() * 2.2;
+    const x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+    if (Math.abs(a - Math.PI * 1.48) < 0.15) continue;
+    if (i % 3 === 0) toadstool(ps, x, g(x, z), z, 0.8 + r(), r() < 0.5 ? 0x9fe8d0 : null, 9200 + i);
+    else reeds(ps, x, Math.min(g(x, z), BOG_WATER_Y + 0.1), z, 0.9, 9300 + i);
+  }
+  // the broken boardwalk, out to the lip from the end of the causeway
+  const deck = BOG_WATER_Y + 0.45;
+  const p0: V3 = [149.0, g(149.0, 154.6) + 0.02, 154.6], p1: V3 = [148.4, deck, 157.4], p2: V3 = [145.4, deck, 167.5], p3: V3 = [146.55, deck, 178.1];
+  walkway(ps, p0, p1, 0.75, { seed: 9401 });
+  walkway(ps, p1, p2, 0.75, { legs: g, seed: 9402, rails: 'wood' });
+  walkway(ps, p2, p3, 0.75, { legs: g, seed: 9403, gaps: 0.12 });
+  // its end: planks gone, a few hanging off toward the dark (visual only)
+  walkway(ps, [146.55, deck, 178.1], [146.75, deck - 0.5, 180.2], 0.7, { ghost: true, gaps: 0.45, seed: 9404 });
+  for (let i = 0; i < 3; i++) W.box(0.3, 0.06, 1.4, [146.2 + i * 0.4, deck - 0.8 - i * 0.3, 180.4 + i * 0.15, 0.4, 0.3 * i, 1.1], { color: C.plank });
+  // the warning post with its lantern and a skull-and-crossed-reeds board
+  {
+    const x = 148.5, z = 178.2, y = g(x, z);
+    W.limb(x, y - 0.5, z, x, y + 2.9, z, 0.1, 0.08, 5, { color: C.timber, colorTop: C.timberLight });
+    W.limb(x, y + 2.8, z, x - 0.8, y + 3.0, z + 0.1, 0.06, 0.05, 4, { color: C.timber });
+    hangingLantern(ps, x - 0.75, y + 2.95, z + 0.1, 0.4, true);
+    W.box(0.9, 0.6, 0.06, [x, y + 1.7, z - 0.1, 0, 0.3, -0.12], { color: 0xd8c08a, colorTop: 0xe8d6a8 });
+    W.box(0.5, 0.08, 0.02, [x, y + 1.75, z - 0.06, 0, 0.3, 0.6], { color: C.cloth });
+    W.box(0.5, 0.08, 0.02, [x, y + 1.75, z - 0.06, 0, 0.3, -0.6], { color: C.cloth });
+    ps.cyl(x, y + 1.2, z, 0.14, 1.4);
+    ps.spot('lamp:sinkhole', x - 0.75, y + 2.4, z + 0.1);
+  }
+  // the old mill stones the coffer hides behind
+  for (const [x, z, a] of [[138.0, 197.0, 0.4], [136.8, 195.4, 1.1]] as [number, number, number][]) {
+    const y = g(x, z);
+    S.cyl(1.0, 1.0, 0.32, 12, [x, y + 0.85, z, Math.PI / 2 - 0.25, a, 0], { color: 0xa8a290, colorTop: 0xc8c2ae, lumpy: 0.03 });
+    S.cyl(0.22, 0.22, 0.34, 8, [x, y + 0.85, z, Math.PI / 2 - 0.25, a, 0], { color: 0x4a4840 });
+    ps.cyl(x, y + 0.8, z, 0.9, 0.85);
+  }
+  // a dead willow leaning over the rim, hung with moss
+  {
+    const x = 156.5, z = 194.0, y = g(x, z);
+    W.limb(x, y - 0.3, z, x - 3.2, y + 4.6, z - 2.0, 0.42, 0.18, 7, { color: 0x4d4634, colorTop: 0x6e6549, lumpy: 0.05 });
+    W.limb(x - 2.4, y + 3.4, z - 1.5, x - 4.2, y + 5.2, z + 0.4, 0.14, 0.06, 5, { color: 0x6e6549 });
+    for (let i = 0; i < 5; i++) ps.leaf.cone(0.2, 1.4 + r(), 4, [x - 1.6 - i * 0.55, y + 2.7 + i * 0.4, z - 1.0 - i * 0.25, Math.PI, 0, 0], { color: 0x9aae6a, colorTop: 0x5f7440, sway: [0.8, 0.1] });
+    ps.cyl(x, y + 1.0, z, 0.45, 1.2);
+  }
+}
+
+export function buildBogDressing(ps: PropSet, H: Heights): void {
+  const g: Ground = (x, z) => H.h(x, z);
+  const put = (x: number, z: number, ry: number, fn: () => void, sink = 0, rad = 0) => ps.at(x, (rad ? seat(g, x, z, rad) : g(x, z)) - sink, z, ry, 1, fn);
+  const yaw = (dx: number, dz: number) => Math.atan2(dx, dz);
+  const r = mulberry32(9595);
+  put(107.5, 155.5, 0, () => fingerPost(ps, [yaw(1, 0.05), yaw(-0.63, -0.78), yaw(1.0, 0.9)], 951));
+  // lanterns along the causeway
+  for (const [x, z] of [[121, 147], [134, 147.6], [146, 148.2]] as [number, number][]) put(x, z, Math.PI, () => lanternPost(ps, 2.4, 950 + x));
+  // the bog-warden's stilt hut
+  {
+    const hx = 116, hz = 162;
+    const gy = g(hx, hz), deckY = Math.max(gy, BOG_WATER_Y) + 1.4;
+    ps.at(hx, deckY, hz, 0.35, 1, () => {
+      for (let i = 0; i < 9; i++) ps.wood.box(0.5, 0.1, 5.4, [-2.2 + i * 0.55, -0.05, 0.2], { color: i % 2 ? C.plank : C.plankLight });
+      ps.ramp(-2.5, 0, 0.2, 2.5, 0, 0.2, 2.7, 0.3);
+      for (const sx of [-2.3, 0, 2.3]) for (const sz of [-2.2, 0.2, 2.6]) ps.wood.limb(sx, -2.6, sz, sx, 0, sz, 0.12, 0.11, 5, { color: C.timber });
+      cottage(ps, { w: 4.2, d: 3.4, h: 2.2, rise: 1.5, seed: 952, name: 'bogwarden', shutter: 0x5a7a4a, doorColor: 0x4a5a3a, windows: 2 });
+      // steps down to the boardwalk in front
+      walkway(ps, [0.2, 0, 2.9], [0.2, -1.4, 5.6], 0.6, { rails: 'wood', seed: 953 });
+      hangingLantern(ps, 1.9, 2.4, 1.9, 0.4, true);
+      ps.spot('seat:bogwarden_porch', -1.6, 0.05, 2.4, 0);
+      ps.at(-1.7, 0, 1.9, 0, 1, () => eelTraps(ps));
+    });
+  }
+  put(97, 151, 0.5, () => peatStack(ps, 954), 0.05, 1.3);
+  put(219.5, 123, -0.8, () => eelTraps(ps), 0.05);
+  put(213, 131.5, 0.9, () => punt(ps, 'ferry_punt'), 0.1, 1.6);
+  put(160, 147, 0.2, () => bootPost(ps));
+  put(97, 160, yaw(1, -0.3), () => wayShrine(ps, 955, 0x6a7a4a), 0.05, 0.7);
+  // herons fishing in the shallows
+  for (const [x, z, a] of [[126, 172, 0.5], [178, 157, 2.4], [203, 113, -1.2]] as [number, number, number][]) {
+    ps.at(x, BOG_WATER_Y - 0.25, z, a, 1, () => {
+      const W = ps.wood;
+      for (const s of [-1, 1]) W.limb(s * 0.08, 0, 0, s * 0.06, 0.75, 0, 0.02, 0.02, 3, { color: 0xd8b860 });
+      W.ico(0.28, 1, [0, 0.95, 0, 0, 0, 0, 0.75, 0.8, 1.3], { color: 0x8a96a8, colorTop: 0xc8d0dc });
+      W.limb(0, 1.1, 0.25, 0, 1.6, 0.35, 0.07, 0.05, 4, { color: 0xe8ecf0 });
+      W.ico(0.11, 0, [0, 1.65, 0.38], { color: 0xf2f4f6 });
+      W.cone(0.04, 0.35, 4, [0, 1.63, 0.45, Math.PI / 2, 0, 0], { color: 0xe0a83a });
+      W.cone(0.15, 0.5, 4, [0, 0.95, -0.25, -Math.PI / 2 - 0.4, 0, 0], { color: 0x4a5668 });
+    });
+  }
+  // a dead stump glowing with fungus, and toadstools on a hummock
+  put(170, 170, 0, () => {
+    ps.wood.cyl(0.55, 0.75, 1.6, 8, [0, -0.2, 0], { color: 0x4d4634, colorTop: 0x6e6549, lumpy: 0.06, flat: true });
+    for (let i = 0; i < 5; i++) ps.glowG.cyl(0.25, 0.2, 0.06, 6, [Math.cos(i * 1.3) * 0.62, 0.3 + i * 0.22, Math.sin(i * 1.3) * 0.62], { color: 0x9fe8d0 });
+    ps.cyl(0, 0.6, 0, 0.6, 0.8);
+  }, 0.05);
+  for (let i = 0; i < 4; i++) toadstool(ps, 171.5 + r() * 1.5, g(171.5, 171.5), 171.5 + r(), 0.8 + r() * 0.6, i % 2 ? 0x9fe8d0 : null, 960 + i);
+  // duckboards over the south pools toward the tor
+  walkway(ps, [118, BOG_WATER_Y + 0.35, 176], [126, BOG_WATER_Y + 0.35, 184], 0.55, { legs: g, seed: 961, gaps: 0.06 });
+  walkway(ps, [126, BOG_WATER_Y + 0.35, 184], [131, BOG_WATER_Y + 0.35, 196], 0.55, { legs: g, seed: 962, gaps: 0.06 });
+  // tussocks with cotton grass
+  for (const [x, z] of [[188, 160], [206, 150], [124, 206], [168, 214], [102, 176]] as [number, number][]) {
+    leafBall(ps, x, Math.max(g(x, z), BOG_WATER_Y) - 0.1, z, 0.9, GREENS[4], Math.round(x * z), 0.5, 0.1);
+    for (let i = 0; i < 4; i++) ps.leaf.ico(0.08, 0, [x + (r() - 0.5) * 1.2, Math.max(g(x, z), BOG_WATER_Y) + 0.5 + r() * 0.2, z + (r() - 0.5) * 1.2], { color: 0xfafafa, sway: [0.5, 0.5] });
+    flowers(ps, x + 1, Math.max(g(x, z), BOG_WATER_Y), z + 0.6, Math.round(x + z), 3);
+  }
+  // a fallen rock with a heron's feather and a bog-oak log seat by the punt
+  put(209, 135, 0.4, () => { rock(ps, 0, 0.1, 0, 0.9, 970); ps.spot('seat:bog_rock', 0, 0.75, 0); });
+}
