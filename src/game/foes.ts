@@ -366,9 +366,10 @@ export class Foes implements GameSystem {
       m.scale.setScalar(look.size * (look.point ? 1 : Math.max(0.6, pr.radius / 0.2) ** 0.5));
       if (look.point) { _v.set(pr.vx, pr.vy, pr.vz); if (_v.lengthSq() > 0.01) m.quaternion.setFromUnitVectors(FWD, _v.normalize()); }
       else if (look.spin) { m.rotation.x += dt * look.spin; m.rotation.z += dt * look.spin * 0.7; }
-      if (look.light) g.world.lights.add(pr.x, pr.y, pr.z, 5, look.light[0], look.light[1], look.light[2]);
+      if (look.light) { const cq = g.engine.camera.position, dq = Math.min(1, ((pr.x - cq.x) ** 2 + (pr.y - cq.y) ** 2 + (pr.z - cq.z) ** 2) / 16); g.world.lights.add(pr.x, pr.y, pr.z, 5, look.light[0] * dq, look.light[1] * dq, look.light[2] * dq); }
       sh.trailT -= dt;
-      if (sh.trailT <= 0 && dt > 0) {
+      const cp = g.engine.camera.position, near = (pr.x - cp.x) ** 2 + (pr.y - cp.y) ** 2 + (pr.z - cp.z) ** 2 < 9;
+      if (sh.trailT <= 0 && dt > 0 && !near) {
         sh.trailT = 0.022;
         fx.emit({ x: pr.x, y: pr.y, z: pr.z, vx: 0, vy: 0.2, vz: 0, life: pr.friendly ? 0.28 : 0.4, size: look.trailSize, sizeEnd: 0, color: look.trail, glow: look.light || pr.onFire ? 2.2 : 0.9, additive: !!look.light || pr.onFire, drag: 2 });
         if (pr.onFire) fx.ember(pr.x, pr.y, pr.z, 0.08, 0.8);

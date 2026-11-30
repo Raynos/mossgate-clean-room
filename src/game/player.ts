@@ -583,7 +583,7 @@ export class Player {
       cam.kick(w === 'kettle' ? 0.05 : 0.02 + c * 0.022, (Math.random() - 0.5) * 0.012);
       cam.shake(w === 'kettle' ? 0.3 : 0.08 + c * 0.14);
       g.sfx(w === 'longbow' ? 'bow_release' : w === 'sling' ? 'sling_throw' : 'kettle_fire', ox, oy, oz, 0.9, 0.95 + c * 0.1);
-      if (w === 'kettle') { g.world.particles.flash(ox + _dir.x * 0.4, oy + _dir.y * 0.4, oz + _dir.z * 0.4, 0xffc27a, 1.1, 0.09, 4); g.world.particles.puff(ox + _dir.x * 0.6, oy + _dir.y * 0.6, oz + _dir.z * 0.6, 5, 0xe8e2d8, 0.3, 0.5, 0.6); }
+      if (w === 'kettle') { g.world.particles.flash(ox + _dir.x * 1.5, oy + _dir.y * 1.5 - 0.1, oz + _dir.z * 1.5, 0xffc27a, 0.6, 0.09, 3); g.world.particles.puff(ox + _dir.x * 1.6, oy + _dir.y * 1.6 - 0.1, oz + _dir.z * 1.6, 5, 0xe8e2d8, 0.3, 0.4, 0.6); }
     }
   }
 

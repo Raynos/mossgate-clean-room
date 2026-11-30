@@ -110,16 +110,17 @@ export class ViewModel implements GameSystem {
       this.muzzle.set(bx, by + 0.03, bz + 0.3);
     } else if (style === 'sling') {
       // a stave sling in the right hand: back over the shoulder as it charges, whipped forward to throw
-      const back = c * 1.25 * (1 - this.whip) - this.whip * 0.9;
-      const hx = (-0.17 + ads * 0.08) * nx, hy = -0.34 + c * 0.1, hz = 0.72 - c * 0.1;
+      const back = c * 0.75 * (1 - this.whip) - this.whip * 0.95;
+      const out = c * (1 - this.whip);
+      const hx = (-0.17 + ads * 0.05) * nx - out * 0.07, hy = -0.34 + c * 0.05, hz = 0.72 - c * 0.12;
       m.group.scale.setScalar(0.6);
       m.group.position.set(hx, hy, hz);
-      m.group.rotation.set(-0.55 - back, 0.12, 0.1 + Math.sin(t * 16) * 0.05 * c);
+      m.group.rotation.set(-0.5 - back, 0.12 - out * 0.5, 0.1 + Math.sin(t * 16) * 0.04 * c);
       this.handR.set(hx, hy, hz);
       this.handL.set(0.16 * nx, -0.47, 0.62);
       this.arm(this.armR, -0.3 * nx - 0.06, -0.8, 0.3, this.handR);
       this.arm(this.armL, 0.3 * nx + 0.08, -0.9, 0.3, this.handL);
-      this.muzzle.set(hx, hy + 0.36, hz + 0.34);
+      this.muzzle.set(hx - out * 0.2, hy + 0.36, hz + 0.3 - out * 0.2);
     } else {
       // the kettle: cradled in both hands, spout forward, rattling as the pressure builds
       const hx = (-0.1 + ads * 0.08) * nx, hy = -0.33 + ads * 0.03, hz = 0.72;
@@ -136,11 +137,12 @@ export class ViewModel implements GameSystem {
     }
     this.rig.updateWorldMatrix(true, false);
     this.rig.localToWorld(this.muzzle);
-    // a carried flame, or a full charge, glows at the business end
-    if (dt > 0 && (p.onFire || p.ranged === 'sling' || p.ranged === 'kettle') && (c > 0.5 || p.onFire)) {
-      g.world.lights.add(this.muzzle.x, this.muzzle.y, this.muzzle.z, 3, 1.0, 0.6, 0.25);
-      if (Math.random() < dt * 10) g.world.particles.ember(this.muzzle.x, this.muzzle.y, this.muzzle.z, 0.03, 0.6);
+    // a carried flame, or a full charge, glows at the business end: all tiny, this is right on the lens
+    const hot = p.onFire || ((p.ranged === 'sling' || p.ranged === 'kettle') && c > 0.5);
+    if (dt > 0 && hot) {
+      g.world.lights.add(this.muzzle.x, this.muzzle.y, this.muzzle.z, 2.2, 0.5, 0.3, 0.12);
+      if (Math.random() < dt * 12) g.world.particles.emit({ x: this.muzzle.x, y: this.muzzle.y, z: this.muzzle.z, vx: (Math.random() - 0.5) * 0.12, vy: 0.2 + Math.random() * 0.2, vz: (Math.random() - 0.5) * 0.12, life: 0.4 + Math.random() * 0.3, size: 0.018, sizeEnd: 0.004, color: 0xffc46b, colorEnd: 0xff5a1f, glow: 2.2, additive: true });
     }
-    if (this.kick > 0.85 && dt > 0) g.world.particles.flash(this.muzzle.x, this.muzzle.y, this.muzzle.z, p.ranged === 'longbow' && !p.onFire ? 0xfff6dc : 0xffb86a, p.ranged === 'kettle' ? 0.5 : 0.25, 0.07, 3);
+    if (this.kick > 0.85 && dt > 0 && p.ranged === 'kettle') g.world.particles.flash(this.muzzle.x, this.muzzle.y, this.muzzle.z, 0xffb86a, 0.16, 0.07, 2.5);
   }
 }

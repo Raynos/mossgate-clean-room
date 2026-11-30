@@ -61,6 +61,8 @@ void main() {
   }
   vec3 wp = aPos.xyz + off;
   vWp = wp;
+  // a sprite that would fill the lens fades out instead (first person, point-blank hits)
+  vCol.a *= smoothstep(0.5, 1.9, distance(aPos.xyz, cameraPosition) / max(aPos.w, 0.04));
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }
 `;
