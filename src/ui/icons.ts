@@ -54,3 +54,20 @@ export const ICON = {
   fire_btn: S('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.500" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>'),
 } as const;
 export type IconId = keyof typeof ICON;
+
+// ---- windows.ts additions: same hand, for the menu windows
+export const WICON = {
+  plus: S('<path d="M12 5v14M5 12h14"/>', 'stroke-width="2.800"'),
+  minus: S('<path d="M5 12h14"/>', 'stroke-width="2.800"'),
+  locate: S('<circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="2.200" fill="currentColor"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/>'),
+  sort: S('<path d="M7 4v15"/><path d="m4 16 3 3 3-3"/><path d="M13 6h7M13 11h5M13 16h3"/>'),
+  flag: S('<path d="M6 21V4"/><path d="M6 4h11l-2.500 4L17 12H6" fill="currentColor" fill-opacity=".3"/>'),
+  save: S('<path d="M5 4h11l3 3v13H5z" fill="currentColor" fill-opacity=".15"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>'),
+  pad: S('<path d="M7 8h10a4 4 0 0 1 4 4v1.500a3.500 3.500 0 0 1-6.300 2.100L13.500 14h-3l-1.200 1.600A3.500 3.500 0 0 1 3 13.500V12a4 4 0 0 1 4-4z" fill="currentColor" fill-opacity=".15"/><path d="M7.500 10.500v3M6 12h3"/><circle cx="16" cy="11" r=".6" fill="currentColor"/><circle cx="17.500" cy="13" r=".6" fill="currentColor"/>'),
+  sound: S('<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" fill-opacity=".2"/><path d="M16 9c1.300 1.500 1.300 4.500 0 6M18.500 6.500c2.800 3 2.800 8 0 11"/>'),
+  eye: S('<path d="M2 12c2.500-4.500 6-7 10-7s7.500 2.500 10 7c-2.500 4.500-6 7-10 7s-7.500-2.500-10-7z" fill="currentColor" fill-opacity=".15"/><circle cx="12" cy="12" r="3"/>'),
+  hand: S('<path d="M8 13V6a1.500 1.500 0 0 1 3 0v5"/><path d="M11 11V4.500a1.500 1.500 0 0 1 3 0V11"/><path d="M14 11V6a1.500 1.500 0 0 1 3 0v8c0 4-2 7-6 7s-5-2-7-6l-1-2a1.500 1.500 0 0 1 2.500-1.500L8 14"/>'),
+  bed: S('<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" fill="currentColor" fill-opacity=".15"/><circle cx="7" cy="11" r="2"/>'),
+  gate: S('<path d="M4 21V9a8 8 0 0 1 16 0v12" fill="currentColor" fill-opacity=".15"/><path d="M9 21v-8M15 21v-8M4 14h16"/>'),
+  lift: S('<path d="M12 2v6"/><rect x="6" y="8" width="12" height="11" rx="1.500" fill="currentColor" fill-opacity=".2"/><path d="M12 11v5M10 13l2-2 2 2"/>'),
+} as const;
