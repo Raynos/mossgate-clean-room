@@ -335,3 +335,71 @@ export class Flames {
     this.aAttr.needsUpdate = this.bAttr.needsUpdate = true;
   }
 }
+
+// ---------------------------------------------------------------- weapon trails
+/** A ribbon swept out by a weapon's edge: bright at the leading edge, gone in a blink. */
+export class Trail {
+  readonly mesh: THREE.Mesh;
+  private pos: Float32Array;
+  private alpha: Float32Array;
+  private age: Float32Array;
+  private n = 0;
+  private mat: THREE.ShaderMaterial;
+  private geo: THREE.BufferGeometry;
+  private live = false;
+
+  constructor(private segs = 18, private life = 0.16) {
+    this.pos = new Float32Array(segs * 2 * 3);
+    this.alpha = new Float32Array(segs * 2);
+    this.age = new Float32Array(segs);
+    const idx: number[] = [];
+    for (let i = 0; i < segs - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    this.geo = new THREE.BufferGeometry();
+    this.geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setAttribute('aAlpha', new THREE.BufferAttribute(this.alpha, 1).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setIndex(idx);
+    this.mat = new THREE.ShaderMaterial({
+      uniforms: { uColor: { value: new THREE.Color(1, 1, 1) }, uGlow: { value: 2 } },
+      vertexShader: 'attribute float aAlpha; varying float vA; void main(){ vA = aAlpha; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 uColor; uniform float uGlow; varying float vA; void main(){ gl_FragColor = vec4(uColor * uGlow * vA * vA, 1.0); }',
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, transparent: true,
+    });
+    this.mesh = new THREE.Mesh(this.geo, this.mat);
+    this.mesh.frustumCulled = false;
+    this.mesh.visible = false;
+  }
+
+  setColor(hex: number, glowAmt = 2): void { this.mat.uniforms.uColor.value.set(hex).convertSRGBToLinear(); this.mat.uniforms.uGlow.value = glowAmt; }
+
+  /** Feed the edge's two ends every frame while the weapon is swinging. */
+  feed(base: THREE.Vector3, tip: THREE.Vector3): void {
+    const s = this.segs;
+    // shift everything back one slot
+    this.pos.copyWithin(6, 0, (s - 1) * 6);
+    this.age.copyWithin(1, 0, s - 1);
+    this.pos[0] = base.x; this.pos[1] = base.y; this.pos[2] = base.z;
+    this.pos[3] = tip.x; this.pos[4] = tip.y; this.pos[5] = tip.z;
+    this.age[0] = 0;
+    this.n = Math.min(s, this.n + 1);
+    this.live = true;
+  }
+
+  update(dt: number): void {
+    if (!this.live) { this.mesh.visible = false; return; }
+    let any = false;
+    for (let i = 0; i < this.segs; i++) {
+      this.age[i] += dt;
+      const a = i < this.n ? Math.max(0, 1 - this.age[i] / this.life) : 0;
+      if (a > 0) any = true;
+      this.alpha[i * 2] = a * 0.25; this.alpha[i * 2 + 1] = a;
+    }
+    if (!any) { this.live = false; this.n = 0; this.mesh.visible = false; return; }
+    // collapse unused segments onto the last used one so no stray triangles show
+    for (let i = this.n; i < this.segs; i++) { const src = (this.n - 1) * 6, dst = i * 6; for (let k = 0; k < 6; k++) this.pos[dst + k] = this.pos[src + k]; }
+    this.geo.attributes.position.needsUpdate = true;
+    this.geo.attributes.aAlpha.needsUpdate = true;
+    this.mesh.visible = true;
+  }
+  /** Break the ribbon so the next swing does not join to the last. */
+  cut(): void { this.n = 0; }
+}

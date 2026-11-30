@@ -8,7 +8,7 @@ import { Flames, Particles } from '../render/fx';
 import { G, LightPool } from '../render/globals';
 import { Grass } from '../render/grass';
 import { Sky } from '../render/sky';
-import { buildWater } from '../render/water';
+import { buildWater, waterAt } from '../render/water';
 import { FireSystem } from '../world/fires';
 import { buildFlora, type TrunkCollider } from '../world/flora';
 import { Heights } from '../world/heights';
@@ -110,6 +110,9 @@ export class World {
     this.flames.update(dt, c);
     this.particles.update(dt);
   }
+
+  /** Water surface height at a point, or -Infinity. */
+  waterAt(x: number, z: number): number { return waterAt(this.H, x, z); }
 
   /** Call after gameplay has added its own lights for the frame. */
   endLights(): void { this.lights.end(); }

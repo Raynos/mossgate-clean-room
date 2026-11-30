@@ -1,0 +1,142 @@
+// The camera: a third-person boom that pulls in off walls, a first-person eye
+// for ranged weapons, and a slow, deliberate blend between the two.
+import * as THREE from 'three';
+import { clamp, damp, easeInOutCubic, lerp } from '../core/math';
+import type { Engine } from '../render/engine';
+import type { Physics } from './physics';
+
+const _f = new THREE.Vector3(), _p = new THREE.Vector3(), _e = new THREE.Vector3(), _d = new THREE.Vector3();
+
+export class CameraRig {
+  /** heading: looks along (sin yaw, cos yaw). pitch: up is positive. */
+  yaw = 0; pitch = -0.2;
+  /** 0 third person … 1 first person */
+  fp = 0;
+  wantFP = false;
+  /** boom length the player has chosen */
+  zoom = 1;
+  /** aiming down the weapon (charging a shot): tighter field of view */
+  ads = 0; wantAds = false;
+  /** eased camera-space sprint/charge kick */
+  fovKick = 0;
+  readonly forward = new THREE.Vector3(0, 0, 1);
+  /** flat forward for movement */
+  readonly flat = new THREE.Vector3(0, 0, 1);
+  readonly pos = new THREE.Vector3();
+  /** where a shot from the centre of the screen starts */
+  readonly eye = new THREE.Vector3();
+  private pivot = new THREE.Vector3();
+  private dist = 5;
+  private trauma = 0;
+  private kickPitch = 0; private kickYaw = 0; private kickVel = 0;
+  private bob = 0;
+  private t = 0;
+  private first = true;
+  private landDip = 0;
+  // scripted shots
+  private cine = 0; private cineWant = 0; private cineRate = 1;
+  private cinePos = new THREE.Vector3(); private cineLook = new THREE.Vector3(); private cineFov = 50;
+  private cinePosTo = new THREE.Vector3(); private cineLookTo = new THREE.Vector3();
+  private cineEase = 0;
+
+  constructor(private engine: Engine, private physics: Physics) {}
+
+  /** Shake: 0..1, adds up and dies away. */
+  shake(amount: number): void { this.trauma = Math.min(1, this.trauma + amount); }
+  /** Recoil: tips the view up and lets it settle. */
+  kick(pitch: number, yaw = 0): void { this.kickVel += pitch * 22; this.kickYaw += yaw; }
+  land(speed: number): void { this.landDip = Math.min(0.32, speed * 0.02); }
+
+  /** Take the camera for a scripted shot. It glides from wherever it is. */
+  cineShot(pos: THREE.Vector3, look: THREE.Vector3, fov = 50, seconds = 1.2): void {
+    if (this.cineWant === 0 && this.cine < 0.01) { this.cinePos.copy(this.pos); this.cineLook.copy(this.pos).addScaledVector(this.forward, 10); }
+    this.cinePosTo.copy(pos); this.cineLookTo.copy(look); this.cineFov = fov;
+    this.cineWant = 1; this.cineRate = 1 / Math.max(0.01, seconds); this.cineEase = 2.2 / Math.max(0.2, seconds);
+  }
+  /** Move the scripted camera while a shot plays (a slow push or pan). */
+  cineMove(pos: THREE.Vector3, look: THREE.Vector3): void { this.cinePosTo.copy(pos); this.cineLookTo.copy(look); }
+  cineEnd(seconds = 1): void { this.cineWant = 0; this.cineRate = 1 / Math.max(0.01, seconds); }
+  get inCine(): boolean { return this.cineWant > 0 || this.cine > 0.02; }
+
+  /** Point the camera straight at something (used after respawn and when a talk begins). */
+  face(yaw: number, pitch = -0.2): void { this.yaw = yaw; this.pitch = pitch; }
+
+  update(dt: number, feet: THREE.Vector3, o: { height: number; lookX: number; lookY: number; speed: number; grounded: boolean; mounted: boolean; sprint: number; under: boolean }): void {
+    this.t += dt;
+    const portrait = this.engine.height > this.engine.width;
+    this.yaw -= o.lookX;
+    this.pitch = clamp(this.pitch + o.lookY, this.fp > 0.5 ? -1.35 : -1.15, this.fp > 0.5 ? 1.35 : 0.95);
+
+    // blend third ↔ first person: unhurried, eased
+    this.fp = clamp(this.fp + (this.wantFP ? dt / 0.42 : -dt / 0.36), 0, 1);
+    const k = easeInOutCubic(this.fp);
+    this.ads = damp(this.ads, this.wantAds && this.wantFP ? 1 : 0, 9, dt);
+
+    // recoil spring
+    this.kickVel += (-this.kickPitch * 190 - this.kickVel * 17) * dt;
+    this.kickPitch += this.kickVel * dt;
+    this.kickYaw = damp(this.kickYaw, 0, 9, dt);
+    this.landDip = damp(this.landDip, 0, 9, dt);
+    this.trauma = Math.max(0, this.trauma - dt * 1.7);
+    const sh = this.trauma * this.trauma;
+    const n = (s: number) => Math.sin(this.t * s) * Math.sin(this.t * s * 0.73 + 1.3);
+    const pitch = this.pitch + this.kickPitch + sh * 0.045 * n(47);
+    const yaw = this.yaw + this.kickYaw + sh * 0.045 * n(53);
+    const roll = sh * 0.04 * n(41);
+
+    const cp = Math.cos(pitch);
+    _f.set(Math.sin(yaw) * cp, Math.sin(pitch), Math.cos(yaw) * cp);
+    this.forward.copy(_f);
+    this.flat.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+
+    // ---- third-person boom
+    const headY = o.height * (o.mounted ? 1.25 : 0.93) + (portrait ? 0.42 : 0.2);
+    _p.set(feet.x, feet.y + headY, feet.z);
+    if (this.first) { this.pivot.copy(_p); this.first = false; }
+    // the pivot trails the body a touch: it gives runs and landings their weight
+    this.pivot.x = damp(this.pivot.x, _p.x, 22, dt); this.pivot.z = damp(this.pivot.z, _p.z, 22, dt);
+    this.pivot.y = damp(this.pivot.y, _p.y, o.grounded ? 12 : 20, dt);
+    if (this.pivot.distanceToSquared(_p) > 36) this.pivot.copy(_p);
+    const want = (portrait ? 4.5 : 4.2) * this.zoom * (o.mounted ? 1.3 : 1) * (o.under ? 0.86 : 1) * (1 + Math.max(0, -pitch) * 0.2);
+    // shoulder offset: a little to the right in landscape, centred in portrait
+    const side = portrait ? 0 : -0.42;
+    _e.set(this.pivot.x + Math.cos(this.yaw) * side, this.pivot.y - this.landDip, this.pivot.z - Math.sin(this.yaw) * side);
+    _d.copy(_f).multiplyScalar(-1);
+    let room = this.physics.raycast(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, want + 0.3) - 0.3;
+    room = Math.max(0.5, Math.min(want, room));
+    this.dist = room < this.dist ? damp(this.dist, room, 40, dt) : damp(this.dist, room, 3.2, dt);
+    this.pos.copy(_e).addScaledVector(_d, this.dist);
+
+    // ---- first-person eye
+    this.bob += dt * Math.min(9, o.speed * 1.9) * (o.grounded ? 1 : 0);
+    const bobAmt = Math.min(1, o.speed / 6) * (o.grounded ? 1 : 0) * (1 - this.ads * 0.7);
+    this.eye.set(feet.x, feet.y + o.height * 0.9 - this.landDip * 0.8 + Math.sin(this.bob * 2) * 0.018 * bobAmt, feet.z);
+    this.eye.x += Math.cos(this.yaw) * Math.cos(this.bob) * 0.014 * bobAmt; this.eye.z -= Math.sin(this.yaw) * Math.cos(this.bob) * 0.014 * bobAmt;
+    this.pos.lerp(this.eye, k);
+
+    const cam = this.engine.camera;
+    cam.position.copy(this.pos);
+    cam.rotation.set(pitch, yaw + Math.PI, roll, 'YXZ');
+    // field of view: wider first-person, tighter when aiming, a kick when sprinting
+    this.fovKick = damp(this.fovKick, o.sprint, 5, dt);
+    let fov = lerp(56, 64, k) * (1 - this.ads * 0.2) + this.fovKick * 5 * (1 - k);
+
+    // ---- scripted shots take over smoothly
+    this.cine = clamp(this.cine + (this.cineWant > this.cine ? 1 : -1) * dt * this.cineRate, 0, 1);
+    if (this.cine > 0) {
+      this.cinePos.x = damp(this.cinePos.x, this.cinePosTo.x, this.cineEase, dt); this.cinePos.y = damp(this.cinePos.y, this.cinePosTo.y, this.cineEase, dt); this.cinePos.z = damp(this.cinePos.z, this.cinePosTo.z, this.cineEase, dt);
+      this.cineLook.x = damp(this.cineLook.x, this.cineLookTo.x, this.cineEase, dt); this.cineLook.y = damp(this.cineLook.y, this.cineLookTo.y, this.cineEase, dt); this.cineLook.z = damp(this.cineLook.z, this.cineLookTo.z, this.cineEase, dt);
+      const w = easeInOutCubic(this.cine);
+      _q0.copy(cam.quaternion);
+      cam.position.lerp(this.cinePos, w);
+      _m.lookAt(this.cinePos, this.cineLook, THREE.Object3D.DEFAULT_UP);
+      _q1.setFromRotationMatrix(_m);
+      cam.quaternion.copy(_q0).slerp(_q1, w);
+      fov = lerp(fov, this.cineFov, w);
+      this.pos.copy(cam.position);
+    }
+    cam.updateMatrixWorld();
+    this.engine.setFov(fov);
+  }
+}
+const _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _m = new THREE.Matrix4();

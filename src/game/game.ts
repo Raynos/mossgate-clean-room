@@ -1,0 +1,139 @@
+// The game: owns every system and runs the frame.
+import * as THREE from 'three';
+import { AudioEngine, type Sfx } from '../audio/audio';
+import { Bus, type GameBus, type GameEvents } from '../core/events';
+import { Engine, QUALITY } from '../render/engine';
+import { G } from '../render/globals';
+import { createQuestLog, type QuestLog } from '../sim/quests';
+import { Sim } from '../sim/sim';
+import { zoneAt } from '../world/layout';
+import { CameraRig } from './camera';
+import type { Hit, PlayerShot, PlayerStrike } from './combat/types';
+import { Input } from './input';
+import { Physics } from './physics';
+import { Player, type PlayerHost } from './player';
+import { World } from './world';
+
+export type GameSystem = { update(dt: number, real: number): void };
+
+export class Game implements PlayerHost {
+  readonly bus: GameBus = new Bus<GameEvents>();
+  readonly engine: Engine;
+  readonly world: World;
+  readonly input: Input;
+  readonly sim: Sim;
+  readonly quests: QuestLog;
+  readonly audio = new AudioEngine();
+  physics!: Physics;
+  cam!: CameraRig;
+  player!: Player;
+  /** gameplay seconds (stops in hitstop and pause) */
+  time = 0;
+  paused = false;
+  /** extra systems added by later slices, run in order each frame */
+  readonly systems: GameSystem[] = [];
+  private stop = 0;
+  private last = 0;
+  private zone = '';
+
+  // hooks filled in by the combat slice
+  strikeFn: (s: PlayerStrike) => Hit[] = () => [];
+  shootFn: (s: PlayerShot) => void = () => {};
+  softTargetFn: (x: number, y: number, z: number, yaw: number, range: number) => { x: number; y: number; z: number } | null = () => null;
+  aimDirFn: ((out: THREE.Vector3) => void) | null = null;
+  onHitsFn: (hits: Hit[], heavy: boolean, onFire: boolean) => void = () => {};
+  skillFn: (name: string) => void = () => {};
+
+  private constructor(readonly canvas: HTMLCanvasElement, readonly ui: HTMLElement) {
+    const touch = matchMedia('(pointer: coarse)').matches;
+    this.engine = new Engine(canvas, touch ? QUALITY.med : QUALITY.high);
+    this.sim = new Sim({ bus: this.bus, storage: window.localStorage });
+    this.sim.load();
+    this.quests = createQuestLog(this.sim);
+    this.world = new World(this.engine, this.bus);
+    this.input = new Input(ui, canvas);
+    const unlock = () => this.audio.unlock();
+    window.addEventListener('pointerdown', unlock); window.addEventListener('keydown', unlock);
+    window.addEventListener('resize', () => this.engine.resize());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.sim.save(); });
+  }
+
+  static async create(canvas: HTMLCanvasElement, ui: HTMLElement): Promise<Game> {
+    const g = new Game(canvas, ui);
+    g.physics = await Physics.create();
+    g.physics.addTerrain(g.world.H);
+    g.physics.addProps(g.world.colliders);
+    g.physics.addTrunks(g.world.trunks);
+    g.cam = new CameraRig(g.engine, g.physics);
+    const sx = 3, sz = 21;
+    g.physics.createPlayer(sx, g.world.H.h(sx, sz), sz);
+    g.player = new Player(g);
+    g.player.teleport(sx, g.world.H.h(sx, sz) + 0.05, sz, Math.PI);
+    g.cam.face(Math.PI, -0.12);
+    // fires that were burning when we last played
+    for (const id of g.sim.state.litFires) g.world.fires.light(id, true);
+    return g;
+  }
+
+  start(): void {
+    this.last = performance.now();
+    const frame = (now: number) => {
+      const real = Math.min((now - this.last) / 1000, 0.1);
+      this.last = now;
+      this.frame(real);
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  /** One frame. `real` is wall-clock seconds; gameplay may run slower (hitstop) or not at all (pause). */
+  frame(real: number): void {
+    const inp = this.input;
+    inp.beginFrame(real);
+    this.stop = Math.max(0, this.stop - real);
+    const dt = this.paused ? 0 : this.stop > 0 ? real * 0.04 : real;
+    this.time += dt;
+    G.uTime.value += real;
+
+    const p = this.player;
+    inp.aiming = p.drawn === 'ranged';
+    if (dt > 0) p.update(dt);
+    const sp = Math.hypot(p.vel.x, p.vel.z);
+    if (inp.wheel) this.cam.zoom = Math.min(1.7, Math.max(0.55, this.cam.zoom + inp.wheel * 0.08));
+    this.cam.update(real, p.pos, { height: p.height, lookX: this.paused ? 0 : inp.lookX, lookY: this.paused ? 0 : inp.lookY, speed: sp, grounded: p.grounded, mounted: p.target.mounted, sprint: p.sprinting ? 1 : 0, under: this.world.under });
+
+    G.uCamPos.value.copy(this.engine.camera.position);
+    G.uPlayer.value.set(p.pos.x, p.pos.y, p.pos.z, 1);
+    this.engine.shadowFocus.copy(p.pos);
+    this.world.update(dt, this.engine.camera, p.pos);
+    for (const s of this.systems) s.update(dt, real);
+    this.world.endLights();
+    this.sim.tick(dt);
+
+    // where are we?
+    const z = zoneAt(p.pos.x, p.pos.z);
+    if (z !== this.zone && !this.world.under) { this.zone = z; this.bus.emit('zoneEntered', { zone: z, first: !this.sim.state.zones.includes(z) }); }
+    this.audio.setListener(this.cam.pos.x, this.cam.pos.y, this.cam.pos.z, this.cam.yaw + Math.PI);
+    this.audio.update(real);
+    this.engine.render(real);
+    inp.endFrame();
+  }
+
+  // ------------------------------------------------------------ PlayerHost
+  strike(s: PlayerStrike): Hit[] { return this.strikeFn(s); }
+  shoot(s: PlayerShot): void { this.shootFn(s); }
+  softTarget(x: number, y: number, z: number, yaw: number, range: number) { return this.softTargetFn(x, y, z, yaw, range); }
+  aimDir(out: THREE.Vector3): void { if (this.aimDirFn) this.aimDirFn(out); else out.copy(this.cam.forward); }
+  hitstop(seconds: number): void { this.stop = Math.max(this.stop, seconds); }
+  sfx(id: Sfx, x?: number, y?: number, z?: number, volume = 1, pitch = 1): void { this.audio.play(id, { x, y, z, volume, pitch }); }
+  onHits(hits: Hit[], heavy: boolean, onFire: boolean): void { this.onHitsFn(hits, heavy, onFire); }
+  skillCalled(name: string): void { this.skillFn(name); }
+  kindleNear(x: number, y: number, z: number, r: number): number {
+    let n = 0;
+    for (const f of this.world.fires.all()) {
+      if (f.lit || f.kind === 'beacon') continue;
+      if ((f.pos.x - x) ** 2 + (f.pos.z - z) ** 2 < r * r && Math.abs(f.pos.y - y) < 6 && this.world.fires.light(f.id)) n++;
+    }
+    return n;
+  }
+}
