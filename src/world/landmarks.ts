@@ -7,6 +7,33 @@ import { FIRE_XZ } from './fires';
 import { Heights } from './heights';
 import { P } from './layout';
 
+/** A stone of the Thornring: a tall tapered slab with flat faces in and out (+z looks at the fire), cut with its ring's sign, capped with moss and bound at the foot with dead briar. */
+function ringStone(ps: PropSet, h: number, seed: number, k: number, sign: number): void {
+  const r = mulberry32(seed * 7 + 3), w = h * (0.19 + r() * 0.04), S = ps.stone, W = ps.wood;
+  S.cyl(w * 0.7, w, h, 6, [0, -0.3, 0, 0, Math.PI / 2, 0, 0.62, 1, 1], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.03, flat: true, seed, speckle: 0.05 });
+  ps.cyl(0, h / 2, 0, w * 0.8, h / 2);
+  const rad = (y: number) => w * (1 - 0.3 * ((y + 0.3) / h)), face = (y: number) => rad(y) * 0.537;
+  // the sign: three rings one inside another, and under them a tally for the first, second or third ring
+  const gy = h * 0.62, hw = rad(gy) * 0.5;
+  for (let q = 0; q < 3; q++) {
+    const rr = hw * (0.3 + q * 0.28);
+    ps.glowG.lathe([[rr - 0.03, -0.012], [rr + 0.03, -0.012], [rr + 0.03, 0.012], [rr - 0.03, 0.012], [rr - 0.03, -0.012]], 12, [0, gy, face(gy) + 0.045, Math.PI / 2, 0, 0], { color: sign });
+  }
+  for (let j = 0; j <= k; j++) { const y = gy - hw - 0.3 - j * 0.17; ps.glowG.box(hw * 0.9, 0.055, 0.02, [0, y, face(y) + 0.04], { color: sign }); }
+  // last year's briar still has hold of the foot
+  for (const s of [-1, 1]) {
+    if (r() < 0.25) continue;
+    const y1 = 0.7 + r() * 0.6, y2 = 1.4 + r() * 0.9, d = rad(0) * 0.6;
+    W.limb(s * w * 1.25, -0.1, d * 0.4, s * w * 0.5, y1, d + 0.12, 0.09, 0.07, 5, { color: 0x3a2a22, colorTop: 0x5c3d2a });
+    W.limb(s * w * 0.5, y1, d + 0.12, -s * w * 0.75, y2, d * 0.62, 0.07, 0.03, 5, { color: 0x5c3d2a, colorTop: 0x7a4a34 });
+    for (let q = 0; q < 3; q++) {
+      const u = 0.25 + q * 0.3;
+      W.cone(0.045, 0.32, 4, [s * w * (1.25 - 0.75 * u), -0.1 + (y1 + 0.1) * u, d * 0.4 + (d * 0.6 + 0.12) * u + 0.05, 0.9 + r() * 0.8, r() * 6.28, 0], { color: 0x3a2a22, colorTop: 0xc0503a });
+    }
+  }
+  if (r() < 0.7) ps.leaf.ico(w * 0.55, 1, [(r() - 0.5) * w * 0.8, h - 0.42, 0, 0, r() * 6, 0, 1.3, 0.4, 0.8], { color: 0x4d7a36, colorTop: 0x8cb850, lumpy: 0.2, seed });
+}
+
 export function buildLandmarks(H: Heights): PropSet {
   const ps = new PropSet();
   const r = mulberry32(909);
@@ -66,14 +93,29 @@ export function buildLandmarks(H: Heights): PropSet {
     }
   }
 
-  // the Thornring: three rings of standing stones on the downs
+  // the Thornring: three rings of standing stones on the downs, every stone cut with its ring's sign on the face that looks at the fire
   {
-    const [cx, cz] = P.thornring;
-    const rings: [number, number, number][] = [[11, 9, 3.2], [18.5, 13, 4.2], [26.5, 17, 5.2]];
-    rings.forEach(([rad, n, h], k) => {
+    const [cx, cz] = P.thornring, SIGN = [0xffc66e, 0xff8aa0, 0xbfe8ff];
+    const rings: [number, number, number, number][] = [[11, 9, 4.0, 0], [18.5, 13, 5.2, 0.4], [26.5, 17, 6.4, 1.016]];
+    rings.forEach(([rad, n, h0, ph], k) => {
       for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + k * 0.4;
-        put(cx + Math.cos(a) * rad, cz + Math.sin(a) * rad, a, 1, () => menhir(ps, h * (0.85 + r() * 0.3), k * 40 + i, 0.08));
+        const a = (i / n) * Math.PI * 2 + ph, tall = k === 2 && i === 10; // the tallest stands due north, where the song-stone leans
+        const h = tall ? h0 * 1.3 : h0 * (0.85 + r() * 0.3);
+        put(cx + Math.cos(a) * rad, cz + Math.sin(a) * rad, Math.atan2(-Math.cos(a), -Math.sin(a)) + (tall ? 0 : (r() - 0.5) * 0.24), 1, () => ringStone(ps, h, k * 40 + i, k, SIGN[k]));
+      }
+      // a kerb of small set stones joins each ring up between its standing stones
+      const m = Math.round((Math.PI * 2 * rad) / 1.5), gap = (Math.PI * 2) / n;
+      for (let j = 0; j < m; j++) {
+        const a = (j / m) * Math.PI * 2 + ph, u = (a - ph) / gap;
+        if (Math.abs(u - Math.round(u)) * gap * rad < 1.7) continue;
+        put(cx + Math.cos(a) * rad, cz + Math.sin(a) * rad, r() * 6.28, 1, () => ps.stone.ico(0.3 + r() * 0.12, 0, [0, 0.03, 0, 0, 0, 0, 1.25, 0.5, 0.85], { color: 0x6f7069, colorTop: 0xa9a892, lumpy: 0.1, flat: true, seed: 700 + k * 200 + j }));
+      }
+    });
+    // the heart is paved: two rounds of worn setts about the brazier, a few still holding the fire's colour
+    put(cx, cz, 0, 1, () => {
+      for (const [R, n] of [[2.5, 11], [3.7, 16]] as const) for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + R, warm = (i * 7 + n) % 5 === 0;
+        ps.stone.box(0.72 + r() * 0.3, 0.14, 1.0 + r() * 0.16, [Math.cos(a) * R, 0, Math.sin(a) * R, 0, Math.PI / 2 - a + (r() - 0.5) * 0.12, 0], warm ? { color: 0xffb060, glow: 0.3 } : { color: 0x77766c, colorTop: 0xa9a892, lumpy: 0.03, flat: true, seed: 660 + i });
       }
     });
   }
