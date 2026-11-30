@@ -140,8 +140,32 @@ export function buildHollow(H: Heights): PropSet {
     kiln(ps);
     ps.at(-3.4, 0, 0.6, 0.4, 1, () => woodPile(ps));
     ps.at(3.2, 0, 1.2, -0.5, 1, () => woodPile(ps));
-    for (let i = 0; i < 3; i++) ps.wood.box(0.7, 0.55, 0.5, [-2.2 + i * 0.1, 0.28 + i * 0.0, 2.6 + i * 0.65, 0, 0.2 * i, 0], { color: 0x2c2826, colorTop: 0x45403c, lumpy: 0.05 }); // charcoal sacks
-    ps.wood.box(1.3, 0.75, 0.7, [2.4, 0.38, 3.1, 0, -0.4, 0], { color: C.iron, colorTop: 0x5c6068 }); // anvil block
+    // charcoal sacks: two tied, one open with its load showing
+    for (let i = 0; i < 3; i++) {
+      const x = -2.25 + i * 0.12, z = 2.5 + i * 0.72, ry = 0.5 * i;
+      ps.wood.ico(1, 1, [x, 0.4, z, 0, ry, 0.06 * (i - 1), 0.38, 0.46, 0.31], { color: 0x76623f, colorTop: 0xa9926a, lumpy: 0.1, seed: 60 + i });
+      if (i < 2) {
+        ps.wood.cyl(0.05, 0.12, 0.2, 6, [x, 0.8, z], { color: 0x8f7a58, colorTop: 0xb39d76 });
+        ps.wood.cyl(0.085, 0.085, 0.04, 6, [x, 0.86, z], { color: 0x4a3a28 });
+      } else {
+        ps.wood.cyl(0.24, 0.27, 0.07, 8, [x, 0.8, z], { color: 0x8f7a58, colorTop: 0xb39d76 });
+        for (let k = 0; k < 5; k++) ps.stone.ico(0.085 + (k % 2) * 0.03, 0, [x + Math.cos(k * 1.3) * 0.11, 0.88 + (k % 3) * 0.02, z + Math.sin(k * 1.3) * 0.11, k, k * 2, 0], { color: 0x1d1a19, colorTop: 0x38322f });
+      }
+    }
+    // a spilled heap of charcoal by the sacks, a few lumps still holding a glow
+    for (let k = 0; k < 11; k++) {
+      const a = k * 2.4, d = 0.12 + (k % 4) * 0.13, hot = k === 3 || k === 8;
+      ps.stone.ico(0.09 + (k % 3) * 0.035, 0, [-1.25 + Math.cos(a) * d, 0.07 + (k < 4 ? 0.1 : 0), 3.5 + Math.sin(a) * d, k, a, 0], hot ? { color: 0xff7a2c, colorTop: 0xffb45a, glow: 0.9 } : { color: 0x1d1a19, colorTop: 0x38322f });
+    }
+    // the anvil on its stump
+    ps.at(2.4, 0, 3.1, -0.4, 1, () => {
+      ps.wood.cyl(0.36, 0.42, 0.52, 9, [0, 0, 0], { color: C.timber, colorTop: C.plank, lumpy: 0.04, seed: 71 });
+      ps.wood.box(0.5, 0.1, 0.3, [0, 0.57, 0], { color: C.iron, colorTop: 0x5c6068 });
+      ps.wood.box(0.24, 0.16, 0.2, [0, 0.7, 0], { color: C.iron, colorTop: 0x5c6068 });
+      ps.wood.box(0.62, 0.15, 0.28, [0.02, 0.855, 0], { color: 0x4d5159, colorTop: 0x9096a0 });
+      ps.wood.cone(0.12, 0.36, 6, [-0.29, 0.86, 0, 0, 0, Math.PI / 2], { color: 0x4d5159, colorTop: 0x80868f });
+      ps.cyl(0, 0.45, 0, 0.42, 0.45);
+    });
   });
 
   // ---- Old Ashby's, with a stone he is fond of
