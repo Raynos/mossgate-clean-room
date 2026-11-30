@@ -170,6 +170,11 @@ export class Sky {
       l(sky, grey * 0.5); l(sun, grey * 0.6);
       (u.uSunDisk.value as THREE.Color).multiplyScalar(1 - grey * 0.85);
     }
+    if (this.mistfall > 0) {
+      // Mistfall: the sky itself goes to mist
+      const m = this.mistfall;
+      zen.lerp(fog, m * 0.72); hor.lerp(fog, m * 0.92); hs.lerp(fog, m * 0.92); cl.lerp(fog, m * 0.5); cs.lerp(fog, m * 0.35);
+    }
     sun.multiplyScalar(sunI * (1 - grey * 0.6));
     sky.multiplyScalar(skyI * (1 - this.mistfall * 0.15));
     gr.multiplyScalar(grI);
@@ -182,9 +187,9 @@ export class Sky {
     const swap = Math.abs(day - 0.5) * 2;
     sun.multiplyScalar(0.25 + 0.75 * swap);
 
-    u.uCover.value = clamp(this.cover + this.overcast * 0.4 + this.mistfall * 0.45, 0, 0.98);
+    u.uCover.value = clamp(this.cover + this.overcast * 0.4 + this.mistfall * 0.6, 0, 0.98);
     u.uStars.value = lerp(a.stars, b.stars, t) * (1 - grey);
-    u.uVeil.value = this.veil;
+    u.uVeil.value = Math.max(this.veil, this.mistfall * 0.9);
     u.uCave.value = this.cave;
   }
 

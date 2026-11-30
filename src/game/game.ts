@@ -17,6 +17,7 @@ import { Things } from './things';
 import { Courses } from './courses';
 import { Rigs } from './rigs';
 import { Travel } from './travel';
+import { Trials } from './trials';
 import { UnderHill } from './underhill';
 import { ViewModel } from './viewmodel';
 import { zoneAt } from '../world/layout';
@@ -59,6 +60,7 @@ export class Game implements PlayerHost {
   travel!: Travel;
   rigs!: Rigs;
   courses!: Courses;
+  trials!: Trials;
   view!: ViewModel;
   zoo: { update(dt: number): void; list: unknown[] } | null = null;
   /** gameplay seconds (stops in hitstop and pause) */
@@ -117,7 +119,8 @@ export class Game implements PlayerHost {
     g.systems.push(g.travel);
     g.rigs = new Rigs(g);
     g.courses = new Courses(g, g.rigs);
-    g.systems.push(g.rigs, g.courses, new UnderHill(g));
+    g.trials = new Trials(g);
+    g.systems.push(g.rigs, g.courses, new UnderHill(g), g.trials);
     g.view = new ViewModel(g);
     g.systems.push(g.view);
     const win = new Windows(g);

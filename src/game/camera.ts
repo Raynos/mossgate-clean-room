@@ -118,6 +118,9 @@ export class CameraRig {
     room = Math.max(0.5, Math.min(reach, room));
     this.dist = room < this.dist ? damp(this.dist, room, 40, dt) : damp(this.dist, room, 3.2, dt);
     this.pos.copy(_e).addScaledVector(_d, this.dist);
+    // never skim so close to the ground that the near plane cuts it open
+    const under = this.physics.raycast(this.pos.x, this.pos.y + 1.6, this.pos.z, 0, -1, 0, 2.2);
+    if (under < 2.15) this.pos.y += 2.15 - under;
 
     // ---- first-person eye
     this.bob += dt * Math.min(9, o.speed * 1.9) * (o.grounded ? 1 : 0);

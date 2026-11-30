@@ -1,0 +1,329 @@
+// The big fights: the bosses that wait in their lairs, Mistfall and its four
+// beacons, and the Thornring on the downs.
+import * as THREE from 'three';
+import type RAPIER from '@dimforge/rapier3d-compat';
+import { Geo } from '../art/geo';
+import { clamp, damp, mulberry32 } from '../core/math';
+import { BEACONS, ELITES, type DungeonId, type EliteId, type FireId, type FlagId } from '../data/roster';
+import { Shape } from '../render/fx';
+import { G } from '../render/globals';
+import { toon } from '../render/toon';
+import { P } from '../world/layout';
+import { QUAY } from '../world/mill';
+import { Encounter, MISTFALL_BEACON_WAVES, THORNRING_WAVES } from './combat/encounters';
+import type { Enemy } from './combat/types';
+import type { Game, GameSystem } from './game';
+
+const KEY = 'mossgate.trials.v1';
+const RING_R = [11, 18.5, 26.5];
+
+interface Lair {
+  elite: EliteId;
+  x: number; y: number; z: number;
+  /** where the player must be for the boss to stir */
+  cx: number; cz: number; r: number;
+  dungeon?: DungeonId;
+  flag?: FlagId;
+  line: string;
+  live: Enemy | null;
+  entered: boolean;
+}
+
+interface Saved { beaten: string[]; rings: number }
+
+export class Trials implements GameSystem {
+  private lairs: Lair[] = [];
+  private saved: Saved = { beaten: [], rings: 0 };
+
+  // Mistfall
+  private mist = 0;
+  private mistT = -1;
+  private mistEnc = new Map<FireId, Encounter>();
+  private mistEndT = -1;
+  private wallT = 0;
+
+  // the Thornring
+  private ring: Encounter | null = null;
+  private ringN = 0;
+  private hedges: THREE.Mesh[] = [];
+  private hedgeUp = [0, 0, 0];
+  private hedgeWant = [0, 0, 0];
+  private hedgeCols: RAPIER.Collider[] = [];
+  private ringCool = 0;
+
+  constructor(private g: Game) {
+    this.load();
+    const H = g.world.H, spots = g.world.spots;
+    const add = (elite: EliteId, x: number, y: number, z: number, cx: number, cz: number, r: number, line: string, more: Partial<Lair> = {}): void => {
+      this.lairs.push({ elite, x, y, z, cx, cz, r, line, live: null, entered: false, ...more });
+    };
+    add('grindle', QUAY.x - 2, QUAY.y + 0.1, QUAY.z + 1.5, QUAY.x, QUAY.z, 15, 'Who lights a fire in MY mill?', { dungeon: 'mill' });
+    const k = spots.get('boss:barrow');
+    if (k) add('sleeperking', k.x - 5, H.floorAt(k.x - 5, k.z) + 0.1, k.z, k.x - 9, k.z, 17, 'Who wakes the king under the downs?', { dungeon: 'barrow' });
+    add('oldhush', 100, H.floorAt(100, 45) + 0.1, 45, 100, 32, 27, 'Shhh. Let it all go quiet.', { flag: 'old_hush_beaten' });
+
+    const ev = g.foes.combat.events;
+    ev.on('enemyDied', ({ enemy: e }) => {
+      const l = this.lairs.find((q) => q.live === e);
+      if (!l) return;
+      l.live = null;
+      this.saved.beaten.push(l.elite);
+      this.save();
+      if (l.flag) g.bus.emit('flagSet', { flag: l.flag });
+      if (l.dungeon) { g.bus.emit('dungeonCleared', { dungeon: l.dungeon }); g.bus.emit('toast', { text: 'The dark lets go of this place.', kind: 'good' }); }
+    });
+    g.bus.on('playerDied', () => this.onDeath());
+    g.bus.on('fireLit', (e) => { if (e.id === 'thornring') this.startRing(); });
+
+    this.buildHedges();
+    if (g.sim.state.mistfall === 'active') this.mist = 1;
+  }
+
+  /** Register a boss whose lair someone else built (the Foreman up in the Giant's head). */
+  addLair(elite: EliteId, x: number, y: number, z: number, r: number, line: string, dungeon?: DungeonId): void {
+    this.lairs.push({ elite, x, y, z, cx: x, cz: z, r, line, live: null, entered: false, ...(dungeon ? { dungeon } : {}) });
+  }
+
+  private load(): void {
+    try {
+      const fresh = this.g.sim.level() <= 1 && !this.g.sim.hasFlag('got_first_flame');
+      const raw = fresh ? null : localStorage.getItem(KEY);
+      if (raw) { const s = JSON.parse(raw) as Saved; this.saved = { beaten: Array.isArray(s.beaten) ? s.beaten : [], rings: s.rings | 0 }; }
+      else if (fresh) localStorage.removeItem(KEY);
+    } catch { /* private mode: nothing is kept */ }
+  }
+
+  private save(): void {
+    try { localStorage.setItem(KEY, JSON.stringify(this.saved)); } catch { /* private mode */ }
+  }
+
+  private onDeath(): void {
+    const c = this.g.foes.combat;
+    for (const l of this.lairs) if (l.live) { c.despawnGroup(`lair:${l.elite}`); l.live = null; }
+    for (const e of this.mistEnc.values()) if (e.state === 'running') e.abort();
+    if (this.ring) this.endRing(false);
+  }
+
+  // ------------------------------------------------------------ lairs
+  private updateLairs(): void {
+    const g = this.g, p = g.player.pos, c = g.foes.combat;
+    for (const l of this.lairs) {
+      if (this.saved.beaten.includes(l.elite)) continue;
+      const d = Math.hypot(p.x - l.cx, p.z - l.cz), near = Math.abs(p.y - l.y) < 9;
+      if (!l.live) {
+        if (d < l.r && near && g.player.alive) {
+          l.live = c.spawnElite(l.elite, l.x, l.y, l.z, `lair:${l.elite}`);
+          const def = ELITES[l.elite];
+          g.audio.stinger('boss_intro');
+          g.hud.banner(def.title, def.name, '', false);
+          g.hud.subtitle(def.name, l.line, 4.5);
+          g.cam.shake(0.5);
+          if (l.dungeon && !l.entered) { l.entered = true; g.bus.emit('dungeonEntered', { dungeon: l.dungeon }); }
+        }
+      } else if (d > l.r + 46 || !near && Math.abs(p.y - l.y) > 30) {
+        // you walked away: it goes back to sleep, whole again
+        c.despawnGroup(`lair:${l.elite}`);
+        l.live = null;
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ Mistfall
+  private beaconFoot(id: FireId): { x: number; y: number; z: number } {
+    const g = this.g, s = g.world.spots.get(`beaconfoot:${id}`), f = g.world.fires.fires.get(id)!;
+    const x = s ? s.x : f.pos.x, z = s ? s.z : f.pos.z;
+    return { x, y: g.world.H.h(x, z), z };
+  }
+
+  private updateMistfall(dt: number): void {
+    const g = this.g, sim = g.sim, fires = g.world.fires, pl = g.player;
+    const state = sim.state.mistfall;
+    // the quest calls it down
+    if (state === 'before' && this.mistT < 0 && g.quests.isActive('main_mistfall') && g.quests.describe('main_mistfall').step >= 1) {
+      this.mistT = 0;
+      g.audio.stinger('mistfall');
+      g.hud.banner('The mist comes back', 'Mistfall', 'Relight the four old beacons', false);
+      g.cam.shake(0.4);
+    }
+    if (this.mistT >= 0) {
+      const was = this.mistT;
+      this.mistT += dt;
+      this.wall(dt, this.mistT);
+      if (was < 3.6 && this.mistT >= 3.6) {
+        for (const id of BEACONS) fires.snuff(id);
+        g.sfx('flame_snuffed', pl.pos.x, pl.pos.y, pl.pos.z, 1);
+        g.cam.shake(0.3);
+      }
+      if (was < 5 && this.mistT >= 5) g.bus.emit('flagSet', { flag: 'mistfall_begun' });
+      if (this.mistT > 9) this.mistT = -1;
+    }
+    // the world stays bright until the wall reaches you, then it closes over
+    const opening = this.mistT >= 0 ? clamp((this.mistT - 3.9) / 2.2, 0, 1) : 0;
+    const want = this.mistEndT >= 0 ? 0 : state === 'active' ? (this.mistT >= 0 ? opening : 1) : opening;
+    this.mist = damp(this.mist, want, want > this.mist ? 2.2 : 0.3, dt);
+    g.world.sky.mistfall = this.mist;
+    G.uFog.value.z = this.mist * 0.9;
+    if (state !== 'active') return;
+
+    // every dark beacon is held against you when you come near it
+    let lit = 0, held = 0;
+    for (const id of BEACONS) {
+      if (fires.isLit(id)) lit++;
+      let enc = this.mistEnc.get(id);
+      if (enc?.state === 'done') { held++; continue; }
+      const foot = this.beaconFoot(id);
+      const d = Math.hypot(pl.pos.x - foot.x, pl.pos.z - foot.z);
+      if ((!enc || enc.state === 'ready' || enc.state === 'failed') && d < 42 && pl.alive) {
+        enc = new Encounter(g.foes.combat, { waves: MISTFALL_BEACON_WAVES[id as 'beacon_bog'], x: foot.x, y: foot.y, z: foot.z, radius: 15, group: `mist:${id}` });
+        this.mistEnc.set(id, enc);
+        enc.events.on('waveStarted', (e) => { if (e.bark) g.hud.subtitle('', e.bark, 4.5); g.bus.emit('toast', { text: `Snuffers at the beacon: wave ${e.index + 1} of ${e.total}`, kind: 'warn' }); });
+        enc.events.on('done', () => { g.audio.stinger('victory'); g.bus.emit('toast', { text: 'The beacon is yours. Keep it lit.', kind: 'good' }); });
+        enc.start();
+      }
+      if (enc?.state === 'running') {
+        enc.update(dt, pl.target);
+        if (d > 90) enc.abort();
+      }
+    }
+    if (lit === BEACONS.length && held === BEACONS.length && this.mistEndT < 0) {
+      this.mistEndT = 0;
+      g.audio.stinger('morning_breaks');
+      g.hud.banner('The four beacons burn', 'The morning floods back', '', true);
+      g.cam.shake(0.3);
+    }
+    if (this.mistEndT >= 0) {
+      this.mistEndT += dt;
+      if (this.mistEndT > 2.5) { this.mistEndT = -1; g.bus.emit('flagSet', { flag: 'mistfall_ended' }); }
+    }
+  }
+
+  /** The wall of mist: a grey front rolls down off the ridge and over you. */
+  private wall(dt: number, t: number): void {
+    if (dt <= 0 || t > 7.5) return;
+    const g = this.g, p = g.player.pos, parts = g.world.particles;
+    const front = 175 - t * 36; // metres north of the player, sweeping south past them
+    this.wallT += dt * 110;
+    while (this.wallT > 1) {
+      this.wallT -= 1;
+      const x = p.x + (Math.random() - 0.5) * 240, z = p.z - front - Math.random() * 26;
+      if (Math.abs(x) > 262 || Math.abs(z) > 262) continue;
+      const up = Math.random(), y = g.world.H.h(clamp(x, -249, 249), clamp(z, -249, 249)) + 2 + up * up * 52;
+      const shade = up > 0.6 ? 0xe4e9f0 : 0xb9c2cf;
+      parts.emit({ x, y, z, vx: (Math.random() - 0.5) * 3, vy: 0.6 + up, vz: 34 + Math.random() * 6, life: 2.4 + Math.random(), size: 20 + Math.random() * 16, sizeEnd: 44, color: shade, colorEnd: 0xaab2c0, alpha: 0.62, shape: Shape.Puff, drag: 0.05 });
+    }
+  }
+
+  // ------------------------------------------------------------ the Thornring
+  private buildHedges(): void {
+    const g = this.g, [cx, cz] = P.thornring, H = g.world.H;
+    const mat = toon({ vertexColors: true, rim: 0.3, wind: 0.25 });
+    RING_R.forEach((R, k) => {
+      const geo = new Geo(), r = mulberry32(900 + k);
+      const n = Math.round((Math.PI * 2 * (R + 1.6)) / 1.5), rad = R + 1.6;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + r() * 0.1, x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+        const y = H.h(cx + x, cz + z) - H.h(cx, cz) - 0.3;
+        const tx = -Math.sin(a), tz = Math.cos(a), h = 2.6 + r() * 1.4 + k * 0.5;
+        // two briars arching along the ring, crossing their neighbours
+        for (const s of [-1, 1]) {
+          const lean = s * (1.2 + r() * 0.9), out = (r() - 0.5) * 0.8;
+          const mx = x + tx * lean * 0.5 + Math.cos(a) * out, mz = z + tz * lean * 0.5 + Math.sin(a) * out;
+          const ex = x + tx * lean * 1.5, ez = z + tz * lean * 1.5;
+          geo.limb(x, y, z, mx, y + h * 0.62, mz, 0.2, 0.14, 5, { color: 0x3a2a22, colorTop: 0x5c3d2a, lumpy: 0.04 });
+          geo.limb(mx, y + h * 0.62, mz, ex, y + h, ez, 0.14, 0.05, 5, { color: 0x5c3d2a, colorTop: 0x7a4a34 });
+          for (let q = 0; q < 4; q++) {
+            const u = 0.2 + q * 0.2 + r() * 0.1, px = x + (mx - x) * u * 1.4, pz = z + (mz - z) * u * 1.4, py = y + h * 0.62 * u * 1.4;
+            geo.cone(0.07, 0.55, 4, [px, py, pz, r() * 6.28, r() * 6.28, 1.2 + r() * 0.8], { color: 0x3a2a22, colorTop: 0xc0503a });
+          }
+        }
+        geo.ico(0.75 + r() * 0.35, 1, [x + (r() - 0.5) * 0.6, y + h * (0.45 + r() * 0.3), z + (r() - 0.5) * 0.6, 0, r() * 6.28, 0, 1.2, 0.8, 1.2], { color: 0x2c5a34, colorTop: 0x5c9a48, lumpy: 0.22, sway: [0.2, 0.6], seed: i });
+        if (i % 3 === 0) geo.ico(0.16, 0, [x + (r() - 0.5) * 0.9, y + h * 0.7, z + (r() - 0.5) * 0.9], { color: 0xd8405a, colorTop: 0xff8aa0, glow: 0.4 });
+      }
+      const m = new THREE.Mesh(geo.build(), mat);
+      m.position.set(cx, H.h(cx, cz), cz);
+      m.scale.y = 0.001; m.visible = false; m.castShadow = true;
+      g.engine.scene.add(m);
+      this.hedges.push(m);
+    });
+  }
+
+  private startRing(): void {
+    const g = this.g;
+    if (this.ring || this.ringCool > 0) return;
+    const n = Math.min(3, this.saved.rings + 1), R = RING_R[n - 1];
+    const [cx, cz] = P.thornring, y = g.world.H.h(cx, cz);
+    this.ringN = n;
+    this.hedgeWant[n - 1] = 1;
+    g.sfx('root_part', cx, y, cz, 1, 0.8);
+    g.cam.shake(0.45);
+    g.hud.banner(['The first ring', 'The second ring', 'The last ring'][n - 1], 'The Thornring', 'Hold the flame through five waves', false);
+    // the hedge is a wall while the fight lasts
+    const seg = Math.ceil((Math.PI * 2 * (R + 1.6)) / 2.6);
+    for (let i = 0; i < seg; i++) {
+      const a = (i / seg) * Math.PI * 2, x = cx + Math.cos(a) * (R + 1.6), z = cz + Math.sin(a) * (R + 1.6);
+      this.hedgeCols.push(g.physics.addBox(x, g.world.H.h(x, z) + 2.4, z, 0.5, 3.4, 1.5, -a));
+    }
+    const enc = new Encounter(g.foes.combat, { waves: THORNRING_WAVES[n - 1], x: cx, y, z: cz, radius: R - 2.2, group: `thornring:${n}` });
+    enc.events.on('waveStarted', (e) => {
+      if (e.bark) g.hud.subtitle('', e.bark, 4.5);
+      g.bus.emit('toast', { text: `Wave ${e.index + 1} of ${e.total}`, kind: 'warn' });
+      g.sfx('countdown_go', cx, y, cz, 0.7, 0.7);
+    });
+    enc.events.on('waveCleared', () => { g.world.particles.ring(cx, y + 0.3, cz, 0xffc66e, R * 1.6, 0.7, 2.2); });
+    enc.events.on('done', () => {
+      this.saved.rings = Math.max(this.saved.rings, n);
+      this.save();
+      g.bus.emit('arenaCleared', { ring: n });
+      g.audio.stinger('victory');
+      g.hud.banner('The Thornring', n === 3 ? 'The Thorn Queen bows' : `Ring ${n} held`, n < 3 ? 'Light the heart again for a wider ring' : 'The heart-fire is yours', true);
+      this.endRing(true);
+    });
+    this.ring = enc;
+    enc.start();
+  }
+
+  private endRing(won: boolean): void {
+    const g = this.g;
+    if (this.ring && this.ring.state === 'running') this.ring.abort();
+    this.ring = null;
+    this.hedgeWant = [0, 0, 0];
+    for (const c of this.hedgeCols) g.physics.remove(c);
+    this.hedgeCols.length = 0;
+    // the heart goes cold so it can be lit for the next ring
+    this.ringCool = won ? 4 : 1.5;
+  }
+
+  private updateRing(dt: number): void {
+    const g = this.g;
+    if (this.ring) {
+      this.ring.update(dt, g.player.target);
+      if (this.ring?.state === 'failed') this.endRing(false);
+      // step outside and the thorns let go
+      const [cx, cz] = P.thornring;
+      if (this.ring && Math.hypot(g.player.pos.x - cx, g.player.pos.z - cz) > RING_R[this.ringN - 1] + 14) this.endRing(false);
+    }
+    if (this.ringCool > 0) {
+      this.ringCool -= dt;
+      if (this.ringCool <= 0 && (this.saved.rings < 3 || !this.ring)) g.world.fires.snuff('thornring');
+    }
+    for (let k = 0; k < 3; k++) {
+      const m = this.hedges[k];
+      this.hedgeUp[k] = clamp(this.hedgeUp[k] + (this.hedgeWant[k] > this.hedgeUp[k] ? dt / 1.1 : -dt / 1.6), 0, 1);
+      const u = this.hedgeUp[k], e = 1 - (1 - u) * (1 - u);
+      m.visible = u > 0.001;
+      // the briars shoot up with a little overshoot
+      m.scale.set(1, Math.max(0.001, e * (1 + 0.12 * Math.sin(u * Math.PI))), 1);
+      if (u > 0 && u < 1 && this.hedgeWant[k] === 1 && dt > 0 && Math.random() < 0.7) {
+        const a = Math.random() * Math.PI * 2, R = RING_R[k] + 1.6;
+        g.world.particles.leaves(m.position.x + Math.cos(a) * R, m.position.y + 0.6, m.position.z + Math.sin(a) * R, 3, 0x5c9a48, 1.6);
+        g.world.particles.puff(m.position.x + Math.cos(a) * R, m.position.y + 0.2, m.position.z + Math.sin(a) * R, 1, 0x8a7458, 0.8, 0.9, 0.8);
+      }
+    }
+  }
+
+  update(dt: number): void {
+    this.updateLairs();
+    this.updateMistfall(dt);
+    this.updateRing(dt);
+  }
+}
