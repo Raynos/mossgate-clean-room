@@ -7,8 +7,11 @@ import { G } from '../render/globals';
 import { createQuestLog, type QuestLog } from '../sim/quests';
 import { Sim } from '../sim/sim';
 import { ZONES, type NpcId, type ZoneId } from '../data/roster';
+import type { Dialogue } from '../sim/quests/dialogue';
 import { Hud } from '../ui/hud';
+import { Windows } from '../ui/windows';
 import { Foes } from './foes';
+import { ViewModel } from './viewmodel';
 import { zoneAt } from '../world/layout';
 import { CameraRig } from './camera';
 import type { Hit, PlayerShot, PlayerStrike } from './combat/types';
@@ -18,6 +21,19 @@ import { Player, type PlayerHost } from './player';
 import { World } from './world';
 
 export type GameSystem = { update(dt: number, real: number): void };
+
+/** What the rest of the game may ask of the menu layer. */
+export interface WindowsApi {
+  readonly isOpen: boolean;
+  open(id: 'bag' | 'quests' | 'map' | 'char' | 'menu'): void;
+  close(): void;
+  talk(npc: NpcId): void;
+  shop(npc: NpcId): void;
+  bounty(): void;
+  trophies(): void;
+  scene(d: Dialogue, done?: () => void): void;
+  update(real: number): void;
+}
 
 export class Game implements PlayerHost {
   readonly bus: GameBus = new Bus<GameEvents>();
@@ -32,6 +48,7 @@ export class Game implements PlayerHost {
   player!: Player;
   hud!: Hud;
   foes!: Foes;
+  view!: ViewModel;
   zoo: { update(dt: number): void; list: unknown[] } | null = null;
   /** gameplay seconds (stops in hitstop and pause) */
   time = 0;
@@ -80,6 +97,12 @@ export class Game implements PlayerHost {
     g.hud = new Hud(g);
     g.foes = new Foes(g);
     g.systems.push(g.foes);
+    g.view = new ViewModel(g);
+    g.systems.push(g.view);
+    const win = new Windows(g);
+    g.windows = win;
+    g.hud.onMenu = (id) => win.open(id);
+    g.systems.push({ update: (_dt, real) => win.update(real) });
     if (location.search.includes('zoo=')) void import('./zoo').then((m) => { g.zoo = m.buildZoo(g); });
     // fires that were burning when we last played
     for (const id of g.sim.state.litFires) g.world.fires.light(id, true);
@@ -134,6 +157,8 @@ export class Game implements PlayerHost {
   }
 
   // ------------------------------------------------------------ for the UI
+  /** the menu and dialogue layer (src/ui/windows.ts), once it is mounted */
+  windows: WindowsApi | null = null;
   /** World position of an npc, poi, fire or course by id (for map pins and the compass), or null. */
   locate: (id: string) => { x: number; y: number; z: number } | null = () => null;
   /** An NPC's job was chosen in their talk menu and it needs the world (stable, lift, course, inn rest). True if handled. */

@@ -191,7 +191,7 @@ export class Hud {
   // ------------------------------------------------------------ messages
   toast(text: string, kind = 'info'): void {
     this.log(text, kind);
-    if (this.toasts.childElementCount > 3) this.toasts.firstElementChild!.remove();
+    if (this.toasts.childElementCount > (this.mode === 'desktop' ? 3 : 1)) this.toasts.firstElementChild!.remove();
     const t = el(`toast sh ${kind}`, text);
     this.toasts.appendChild(t);
     setTimeout(() => t.remove(), 3500);
