@@ -210,7 +210,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
     bones: [bone('hips', -1, 0, 0.6, -0.3), bone('chest', 0, 0, 0.62, 0.22), bone('head', 1, 0, 0.78, 0.52), bone('jaw', 2, 0, 0.72, 0.62), bone('tail', 0, 0, 0.68, -0.52), bone('fl', 1, 0.2, 0.5, 0.3), bone('fr', 1, -0.2, 0.5, 0.3), bone('bl', 0, 0.2, 0.5, -0.36), bone('br', 0, -0.2, 0.5, -0.36)],
     build(g: Geo, v: Variant): void {
       const queen = v.elite === 'thornqueen', mother = v.elite === 'brindle', rose = v.rare || queen || mother;
-      const bark = queen ? 0x4a3340 : mother ? 0x5c4a34 : 0x5a4632, belly = queen ? 0x7a5568 : 0x8a7350, leaf = queen ? 0x5a7a4a : 0x6f9a48, eye = queen ? 0xff7ab8 : 0xff6a5a;
+      const bark = queen ? 0x624658 : mother ? 0x7a6244 : 0x745a40, belly = queen ? 0x93697e : 0x9c8259, leaf = queen ? 0x5a7a4a : 0x6f9a48, eye = queen ? 0xff7ab8 : 0xff6a5a;
       g.ico(0.31, 2, [0, 0.64, 0.24, 0, 0, 0, 0.95, 1, 1.25], { color: bark, colorTop: shadeHex(bark, 0.8), lumpy: 0.03, bone: CHEST });
       g.ico(0.24, 1, [0, 0.61, -0.3, 0, 0, 0, 0.95, 0.95, 1.2], { color: bark, lumpy: 0.02, bone: HIPS });
       g.limb(0, 0.6, -0.3, 0, 0.6, 0.2, 0.21, 0.26, 7, { color: belly, bone: HIPS, bone2: CHEST });
