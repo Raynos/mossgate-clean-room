@@ -76,11 +76,15 @@ void main() {
   float la = smoothstep(0.035, 0.012, abs(fract(ja) - 0.5)) * step(0.45, fract(sin((floor(ja) + sb * 17.0) * 12.9898) * 43758.5453)) * smoothstep(0.35, 0.7, abs(hn.x - hn.y) * 0.707);
   float lb = smoothstep(0.035, 0.012, abs(fract(jb) - 0.5)) * step(0.45, fract(sin((floor(jb) + sb * 23.0) * 78.233) * 43758.5453)) * smoothstep(0.35, 0.7, abs(hn.x + hn.y) * 0.707);
   rock *= 1.0 - 0.2 * max(la, lb) * near * smoothstep(0.3, 0.5, 1.0 - N.y);
-  float rockAmt = smoothstep(0.34, 0.41, slope + (n2 - 0.5) * 0.2 + (mask.a - 0.5) * 0.1 + (r1 - 0.5) * 0.06);
+  // where turf gives way to rock the ragged edge is cut on the leaned map too, so it breaks in clumps instead of running down the face in streaks
+  float r3 = texture2D(uNoiseTex, rp * 0.063).g;
+  float rockAmt = smoothstep(0.362, 0.388, slope + (mix(n2, r3, smoothstep(0.2, 0.36, slope)) - 0.5) * 0.24 + (mask.a - 0.5) * 0.1 + (r1 - 0.5) * 0.13);
   // steep grass goes tawny and breaks into sheep-track terraces before it gives way to rock
   float steep = smoothstep(0.1, 0.26, slope);
   float terr = smoothstep(0.3, 0.42, abs(fract(vWp.y * 0.46 + n1 * 1.6 + n2 * 0.35) - 0.5));
   grass = mix(grass, grass * mix(vec3(0.74, 0.82, 0.66), vec3(1.07, 1.0, 0.8), terr), steep * 0.85);
+  // and the light and dark patches of a steep bank are painted on the leaned map
+  grass *= mix(1.0, mix(0.9, 1.08, smoothstep(0.42, 0.58, r3 * 0.8 + r2 * 0.4)) / mix(0.84, 1.1, pv), smoothstep(0.2, 0.36, slope));
   // close to, painted tufts keep the turf from going to a blank wash where the blades thin out: little fans
   // of three strokes, each turned its own way, some lit and some in shade, on a map leaned over with height
   // so they hold their shape on a bank
@@ -103,7 +107,7 @@ void main() {
     grass *= 1.0 + tuft * mix(-0.15, 0.2, step(0.66, th));
   }
   // turf sits on the ledges where the face lies back
-  float ledge = smoothstep(0.7, 0.77, fr + (n2 - 0.5) * 0.6 + (r1 - 0.5) * 0.16) * smoothstep(0.7, 0.4, slope);
+  float ledge = smoothstep(0.7, 0.77, fr + (r3 - 0.5) * 0.6 + (r1 - 0.5) * 0.16) * smoothstep(0.7, 0.4, slope);
   rock = mix(rock, mix(uRockMoss, grass, 0.5) * (0.85 + n2 * 0.3), ledge * 0.9);
 
   // trodden earth and yard cobble
