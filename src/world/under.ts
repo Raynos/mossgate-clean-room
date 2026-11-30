@@ -95,7 +95,9 @@ export const TUNNELS: Tunnel[] = [
   { id: 'road_king', zone: 'barrowroads', pts: [[-188, 110, 262], [-162, 118, 259]], w: 3.6, head: 6.4, rough: 0.1 },
   { id: 'road_west', zone: 'barrowroads', pts: [[-210, 106, 262], [-226, 104, 262]], w: 2.6, head: 4.6, rough: 0.1 },
   { id: 'road_side', zone: 'barrowroads', pts: [[-216, 152, 271.6], [-229, 152, 271.5]], w: 2.6, head: 4.6, rough: 0.1 },
-  { id: 'stair_mouth', zone: 'deep', pts: [[WELL[0], WELL[1], NaN], [WELL[0] + 9, WELL[1] - 0.6, 226.6]], w: 2.3, head: 4.4, rough: 0.05, stairs: true },
+  // (bent, and run on into the stair, so where it blends into the stair's level head it stays under the hero's 56° climb:
+  // straight, 9 m down in 9 m, the blend made a 58° pitch nobody could walk up)
+  { id: 'stair_mouth', zone: 'deep', pts: [[WELL[0], WELL[1], NaN], [WELL[0] + 4.5, WELL[1] - 0.3, 230.2], [WELL[0] + 12, WELL[1] - 0.8, 226.3]], w: 2.3, head: 4.4, rough: 0.05, stairs: true },
   { id: 'stair_1', zone: 'deep', pts: [[WELL[0] + 9, WELL[1] - 0.6, 226.6], [60, -11, 211], [146, -39, 166]], w: 4.4, head: 8, rough: 0.12, stairs: true },
   { id: 'stair_2', zone: 'deep', pts: [[158, -34, 165], [185, 54, 110]], w: 4.4, head: 8, rough: 0.12, stairs: true },
   { id: 'stair_3', zone: 'deep', pts: [[181, 62, 109], [140, 44, 79]], w: 4.6, head: 9, rough: 0.12, stairs: true },
