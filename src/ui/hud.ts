@@ -159,6 +159,12 @@ export class Hud {
     L.appendChild((this.toasts = el('toasts')));
     L.appendChild((this.lootEl = el('loot')));
     L.appendChild((this.logEl = el('log sh')));
+    // the desktop log never opens as an empty box: where you are, what to do, and the keys
+    for (const [kind, html] of [
+      ['', 'Mist lies on <b>Mossgate Hollow</b>, and the fires are cold.'],
+      ['quest', 'Find <b>Wren Tallow</b> by the hearth.'],
+      ['', '<b>WASD</b> walk · <b>Space</b> jump · <b>Shift</b> dodge · <b>E</b> talk'],
+    ]) this.logEl.appendChild(el(kind, html));
     L.appendChild((this.bossEl = el('boss sh', `<small></small><b></b><div class="bar"><i class="ghost"></i><i class="fill"></i></div>`)));
     this.bossFill = this.bossEl.querySelector('.fill')!; this.bossGhost = this.bossEl.querySelector('.ghost')!;
     L.appendChild((this.courseEl = el('course sh', `<small></small><b></b><br><em></em>`)));
