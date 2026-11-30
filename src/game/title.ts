@@ -1,0 +1,66 @@
+// The title: the camera drifts round the sleeping Hollow at first light until
+// you tap, then settles in behind the lamplighter.
+import * as THREE from 'three';
+import { P } from '../world/layout';
+import type { Game, GameSystem } from './game';
+
+const _p = new THREE.Vector3(), _l = new THREE.Vector3();
+
+export class Title implements GameSystem {
+  private el: HTMLDivElement | null = null;
+  private t = 0;
+  private leaving = -1;
+  private a0: number;
+
+  constructor(private g: Game) {
+    const q = location.search;
+    // automated looks go straight to the game unless they ask for the title
+    const skip = q.includes('title=0') || (navigator.webdriver && !q.includes('title=1'));
+    this.a0 = 2.5;
+    if (skip) return;
+    const started = g.sim.hasFlag('got_first_flame');
+    const el = document.createElement('div');
+    el.className = 'title';
+    el.innerHTML = `<div class="t-logo"><small>A lamplighter’s morning</small><b>Mossgate <br>Hollow</b><i></i></div>`
+      + `<div class="t-go">${started ? 'Tap to carry on' : 'Tap to begin'}</div>`;
+    g.ui.appendChild(el);
+    this.el = el;
+    g.hud.hidden(true);
+    g.player.override = () => { /* the lamplighter waits */ };
+    this.frame(0.01);
+    const go = (e: Event) => {
+      if (this.leaving >= 0) return;
+      e.preventDefault();
+      this.leaving = 0;
+      el.classList.add('out');
+      g.cam.cineEnd(1.9);
+      g.audio.unlock();
+      g.sfx('ui_open');
+      window.removeEventListener('pointerdown', go, true);
+      window.removeEventListener('keydown', go, true);
+    };
+    window.addEventListener('pointerdown', go, true);
+    window.addEventListener('keydown', go, true);
+  }
+
+  get showing(): boolean { return this.el !== null; }
+
+  /** A slow arc round the pond, low enough that the ridge and its beacon stand over the roofs. */
+  private frame(seconds: number): void {
+    const g = this.g, [px, pz] = P.pond, a = this.a0 + this.t * 0.028;
+    const r = 34 + Math.sin(this.t * 0.07) * 3, wide = g.engine.width > g.engine.height, y = g.world.H.h(px, pz) + (wide ? 11 : 7.5) + Math.sin(this.t * 0.05) * 1.2;
+    _p.set(px + Math.sin(a) * r, y, pz + Math.cos(a) * r);
+    _l.set(px - Math.sin(a) * 30, g.world.H.h(px, pz) + (wide ? 6 : 9), pz - Math.cos(a) * 30);
+    if (seconds > 0) g.cam.cineShot(_p, _l, 46, seconds); else g.cam.cineMove(_p, _l);
+  }
+
+  update(_dt: number, real: number): void {
+    if (!this.el) return;
+    const g = this.g;
+    this.t += real;
+    if (this.leaving < 0) { this.frame(0); return; }
+    this.leaving += real;
+    if (this.leaving > 1.1 && g.player.override) { g.player.override = null; g.hud.hidden(false); }
+    if (this.leaving > 2.2) { this.el.remove(); this.el = null; }
+  }
+}
