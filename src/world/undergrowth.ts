@@ -173,8 +173,8 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
   for (const k of Object.values(UNDER_NPCS)) keep.push([k[0], k[1], 3]);
   for (const s of SHAFTS) keep.push([s.x, s.z, s.r + 5]);
   keep.push([100, 32, 30], [-52, 14, 15], [-140, 120, 15], [-198, 108, 7], [196, -92, 9], [194, 214, 14]);
-  // the shrines and pilgrims' camps on the Long Stair's landings, the bier and the toll table at the Crossroads
-  keep.push([154, -48.6, 4.6], [159.8, -42.6, 4], [192.2, 67.3, 4.6], [193.5, 60.3, 3.6], [-192.4, 101.6, 3.6], [-206, 103, 3]);
+  // the shrines and pilgrims' camps on the Long Stair's landings, the bier and the toll table at the Crossroads, the two crypts
+  keep.push([154, -48.6, 4.6], [159.8, -42.6, 4], [192.2, 67.3, 4.6], [193.5, 60.3, 3.6], [-192.4, 101.6, 3.6], [-206, 103, 3], [-232, 104, 6.5], [-235, 152, 6.5]);
   // the Sunken Mill's quay, its wheel and the mill wall
   keep.push([182, 228, 7.5], [189, 228, 7.5], [196, 228, 7.5], [206.5, 212, 13], [210, 200, 6], [210, 224, 6]);
   const axis = (x: number, z: number): number => {
@@ -670,6 +670,120 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       ps.cyl(0, 0.8, 0, 0.2, 0.8); ps.box(1.7, 0.45, -0.5, 0.7, 0.45, 0.4);
     });
     pool(tx + 1.7, tz - 0.5, 6, 0xffc66e, 0.6);
+  }
+
+  // ---- the two crypts off the roads: the Tollkeeper's counting-house in the west, a chamber of sleepers in the south
+  {
+    const ps = set('barrowroads'), S = ps.stone, W = ps.wood, Gl = ps.glowG, cr = mulberry32(5733);
+    const fy = (x: number, z: number): number => H.floorAt(x, z);
+    const rockO = { color: 0x7a725e, colorTop: 0xb0a88e, lumpy: 0.06, flat: true }, tim = { color: 0x5a4430, colorTop: 0x8a6a48 };
+    const JAR: [number, number][] = [[0, 0], [0.2, 0], [0.34, 0.3], [0.3, 0.62], [0.16, 0.74], [0.2, 0.84], [0, 0.84]];
+    const candle = (x: number, y: number, z: number, h: number): void => {
+      W.cyl(0.05, 0.06, h, 6, [x, y, z], { color: 0xe9dfc2, colorTop: 0xfaf3dc });
+      Gl.ico(0.055, 0, [x, y + h + 0.07, z, 0, 0, 0, 0.8, 1.5, 0.8], { color: C.glowHot });
+    };
+    const coins = (x: number, y: number, z: number, n: number, spread: number): void => {
+      for (let k = 0; k < n; k++) { const t = cr() * TAU, d = Math.sqrt(cr()) * spread; W.cyl(0.055, 0.055, 0.02, 6, [x + Math.cos(t) * d, y + (spread - d) * 0.35 + cr() * 0.02, z + Math.sin(t) * d, cr() * 0.5, 0, cr() * 0.5], { color: 0xe8c04a, glow: 0.25 }); }
+    };
+    const wall = (R: { x: number; z: number; r: number }, a: number, d: number, fn: (top: number) => void): boolean => {
+      const x = R.x + Math.cos(a) * d, z = R.z + Math.sin(a) * d;
+      if (!H.caveOpen(x, z) || axis(x, z) < 1.15) return false;
+      ps.at(x, fy(x, z), z, Math.atan2(-Math.cos(a), -Math.sin(a)), 1, () => fn(H.ceilAt(x, z) - fy(x, z)));
+      return true;
+    };
+    const lamp = (R: { x: number; z: number }, dx: number, dz: number, col: number): void => {
+      const x = R.x + dx, z = R.z + dz;
+      if (!H.caveOpen(x, z)) return;
+      const f = fy(x, z), c = H.ceilAt(x, z), y = f + Math.min(c - f - 1.2, 3.5);
+      ps.at(x, 0, z, 0, 1, () => { W.limb(0, c + 0.3, 0, 0, y + 0.2, 0, 0.02, 0.02, 3, { color: C.iron }); hangLantern(ps, 0, y, 0, col, 1.4); });
+    };
+
+    // -- the counting-house
+    const T = U.room('crypt_west');
+    // the strong wall: coffers stacked three high, sacks, and a spill of what he has taken
+    wall(T, Math.PI, 6.0, () => {
+      for (const [bx, by, bw, sd] of [[-1.2, 0, 1.3, 1], [0.2, 0, 1.2, 2], [1.5, 0, 1.1, 3], [-0.6, 0.72, 1.2, 4], [0.8, 0.72, 1.25, 5], [0.1, 1.44, 1.1, 6]] as const) {
+        W.box(bw, 0.7, 0.8, [bx, by + 0.35, 0, 0, (cr() - 0.5) * 0.12, 0], { color: 0x4a3626, colorTop: 0x7a5a3a, seed: sd });
+        for (const q of [-1, 1]) W.box(0.07, 0.72, 0.82, [bx + q * bw * 0.32, by + 0.35, 0], { color: C.iron });
+        W.box(0.16, 0.18, 0.06, [bx, by + 0.42, 0.42], { color: C.brass });
+      }
+      W.box(1.1, 0.5, 0.78, [0.1, 2.3, -0.05, -0.5, 0, 0], { color: 0x4a3626, colorTop: 0x7a5a3a });
+      S.ico(0.55, 1, [0.1, 2.12, 0.05, 0, 0, 0, 0.85, 0.3, 0.6], { color: 0xb8922e, colorTop: 0xf0cf62, lumpy: 0.1, flat: true, glow: 0.15 });
+      for (const [sx, sz, sc] of [[-2.2, 0.4, 1], [2.4, 0.3, 0.85], [2.0, 0.9, 0.7]] as const) { W.ico(0.42 * sc, 1, [sx, 0.3 * sc, sz, 0, 0, 0, 1, 0.85, 1], { color: 0x9a8a62, colorTop: 0xc8b88a }); W.cone(0.14 * sc, 0.2 * sc, 5, [sx, 0.62 * sc, sz], { color: 0x8a7a52 }); }
+      S.ico(0.7, 1, [-0.4, 0.04, 1.1, 0, 0.4, 0, 1.2, 0.3, 0.8], { color: 0xb8922e, colorTop: 0xf0cf62, lumpy: 0.12, flat: true, glow: 0.12 });
+      coins(-0.4, 0.06, 1.1, 16, 1.0);
+      ps.box(0.1, 0.9, 0, 2.0, 0.9, 0.5);
+    });
+    pool(T.x - 5, T.z, 7, 0xffc66e, 0.9);
+    // the counting desk: scales, the book, a row of tallies notched on the board behind
+    wall(T, -1.05, 6.0, (top) => {
+      W.box(2.0, 0.1, 0.9, [0, 0.9, 0], tim);
+      for (const qx of [-0.85, 0.85]) W.box(0.12, 0.9, 0.8, [qx, 0.45, 0], tim);
+      W.box(2.3, Math.min(2.6, top - 1.2), 0.1, [0, 1.0 + Math.min(2.6, top - 1.2) / 2, -0.6, -0.04, 0, 0], { color: 0x4a3626, colorTop: 0x6a4e34 });
+      for (let k = 0; k < 14; k++) Gl.box(0.035, 0.26 + (k % 5 === 4 ? 0.14 : 0), 0.02, [-0.95 + k * 0.146, 2.2 + (k % 5 === 4 ? 0.07 : 0), -0.54, 0, 0, k % 5 === 4 ? 0.9 : 0], { color: 0xffc66e });
+      // the scales
+      W.cyl(0.03, 0.05, 0.8, 6, [-0.45, 0.95, 0], { color: C.brass }); W.cyl(0.16, 0.2, 0.05, 8, [-0.45, 0.95, 0], { color: C.brass });
+      W.limb(-0.95, 1.7, 0, 0.05, 1.8, 0, 0.02, 0.02, 4, { color: C.brass });
+      for (const [qx, qy, full] of [[-0.95, 1.7, 1], [0.05, 1.8, 0]] as const) {
+        for (const t of [0, 2.1, 4.2]) W.limb(qx, qy, 0, qx + Math.cos(t) * 0.16, qy - 0.42, Math.sin(t) * 0.16, 0.008, 0.008, 3, { color: C.iron });
+        W.lathe([[0, 0], [0.1, 0], [0.2, 0.05], [0.18, 0.07], [0, 0.03]], 8, [qx, qy - 0.46, 0], { color: C.brass });
+        if (full) for (let k = 0; k < 5; k++) W.cyl(0.05, 0.05, 0.018, 6, [qx + (cr() - 0.5) * 0.14, qy - 0.4 + k * 0.012, (cr() - 0.5) * 0.14], { color: 0xe8c04a, glow: 0.25 });
+      }
+      W.box(0.44, 0.08, 0.6, [0.55, 0.99, 0.05, 0, -0.25, 0], { color: 0x6a3a32, colorTop: 0x9a5a48 });
+      W.box(0.4, 0.02, 0.56, [0.55, 1.04, 0.05, 0, -0.25, 0], { color: 0xe9dfc2 });
+      candle(0.9, 0.95, -0.25, 0.3); candle(0.75, 0.95, -0.32, 0.18);
+      W.cyl(0.24, 0.22, 0.5, 8, [0.2, 0, 1.0], tim);
+      ps.box(0, 0.5, -0.1, 1.05, 0.5, 0.55);
+    });
+    pool(T.x + 3, T.z - 5.2, 6, 0xffc66e, 0.8);
+    // what the dead paid with, shelved along the south wall
+    for (const a of [1.2, 2.05]) wall(T, a, 6.2, (top) => {
+      const h = Math.min(3.4, top + 0.2);
+      S.box(2.6, h, 0.7, [0, h / 2 - 0.2, -0.1], { ...rockO, seed: 5740 + Math.round(a * 10) });
+      for (const sh of [0.9, 1.8, 2.65]) {
+        if (sh > h - 0.8) continue;
+        S.box(2.4, 0.13, 0.6, [0, sh, 0.45], { color: 0x8a826c, colorTop: 0xc4bca0, flat: true });
+        for (let k = 0; k < 3; k++) {
+          const qx = -0.8 + k * 0.8 + (cr() - 0.5) * 0.12, pick = cr();
+          if (pick < 0.3) candle(qx, sh + 0.07, 0.5, 0.12 + cr() * 0.2);
+          else if (pick < 0.55) { W.lathe([[0, 0], [0.12, 0], [0.24, 0.08], [0.22, 0.11], [0, 0.04]], 8, [qx, sh + 0.07, 0.48], { color: C.brass }); coins(qx, sh + 0.12, 0.48, 4, 0.12); }
+          else { const sc = 0.5 + cr() * 0.24; W.lathe(JAR, 8, [qx, sh + 0.07, 0.46, 0, 0, 0, sc, sc, sc], { color: [0x9a6a4a, 0x7a5a48, 0xa87a52][Math.floor(cr() * 3)], colorTop: 0xc49a6a, flat: true }); }
+        }
+      }
+      ps.box(0, h / 2, 0.1, 1.3, h / 2, 0.6);
+    });
+    lamp(T, 1.5, 2.2, 0xffd08a); lamp(T, -2.6, -2.4, 0xffd08a);
+    pool(T.x, T.z + 1, 10, 0xffc66e, 0.6);
+
+    // -- the chamber of sleepers
+    const D = U.room('crypt_south');
+    let n = 0;
+    for (const a of [Math.PI, -2.05, -0.95, 1.05]) wall(D, a, 5.6, () => {
+      const k = n++;
+      S.box(1.5, 0.3, 3.0, [0, 0.1, 0, 0, Math.PI / 2, 0], rockO);
+      S.box(1.15, 0.6, 2.6, [0, 0.52, 0, 0, Math.PI / 2, 0], { ...rockO, seed: 5760 + k });
+      S.box(1.3, 0.16, 2.75, [0, 0.9, 0, 0, Math.PI / 2, 0], { color: 0x8a826c, colorTop: 0xc4bca0, flat: true });
+      Gl.box(2.79, 0.035, 1.34, [0, 0.82, 0], { color: 0x8fd8ff });
+      S.ico(0.2, 1, [1.02, 1.12, 0, 0, 0, 0, 1.1, 0.8, 1], { color: 0x9a927a, colorTop: 0xc8c0a6 });
+      S.ico(0.34, 1, [0.42, 1.06, 0, 0, 0, 0, 1.5, 0.5, 1.15], { color: 0x9a927a, colorTop: 0xc8c0a6 });
+      S.ico(0.28, 1, [-0.55, 1.02, 0, 0, 0, 0, 2.6, 0.45, 1.0], { color: 0x9a927a, colorTop: 0xc8c0a6 });
+      W.cyl(0.36, 0.36, 0.07, 10, [0.3, 1.2, 0, 0, 0, -0.08], { color: k % 2 ? 0x3f6fae : 0x8a3f3a, colorTop: k % 2 ? 0x5a8fd0 : 0xb85a4a });
+      W.cyl(0.09, 0.11, 0.06, 6, [0.3, 1.27, 0, 0, 0, -0.08], { color: C.brass });
+      W.box(1.5, 0.03, 0.07, [-0.2, 1.12, 0.34], { color: 0xb8bcc4 }); W.box(0.07, 0.04, 0.3, [0.42, 1.13, 0.34], { color: C.brass });
+      candle(1.2, 0.98, -0.5, 0.2 + cr() * 0.15); candle(-1.2, 0.98, 0.52, 0.16 + cr() * 0.15);
+      // the wall behind: the sleeper's own stone, his spiral cut in it
+      S.box(2.6, 3.2, 0.6, [0, 1.4, -1.25, 0.03, 0, 0], { ...rockO, seed: 5770 + k });
+      for (let q = 0; q < 26; q++) { const t = q * 0.5, rr = 0.06 + q * 0.02; Gl.box(0.06, 0.06, 0.03, [Math.cos(t) * rr, 2.2 + Math.sin(t) * rr, -0.93, 0, 0, t], { color: 0x6fc8e8 }); }
+      ps.box(0, 0.5, 0, 1.5, 0.5, 0.75); ps.box(0, 1.6, -1.25, 1.3, 1.6, 0.35);
+    });
+    // a banner hung either side of the door, and a cold lamp over the middle
+    for (const q of [-1, 1]) wall(D, q * 0.62, 6.6, () => {
+      W.box(1.25, 0.08, 0.08, [0, 3.9, 0.1], { color: 0x4a3626 });
+      W.box(1.05, 2.3, 0.04, [0, 2.7, 0.12, 0.03, 0, 0], { color: q > 0 ? 0x2f5590 : 0xb8882e, colorTop: q > 0 ? 0x4d7fc4 : 0xe2b23c, sway: [0.5, 0.04] });
+      for (let k = 0; k < 3; k++) W.cone(0.19, 0.42, 3, [-0.35 + k * 0.35, 1.56, 0.12, Math.PI, 0, 0, 1, 1, 0.12], { color: q > 0 ? 0x2f5590 : 0xb8882e });
+    });
+    lamp(D, 0.4, 0.3, 0x9ad0ff); lamp(D, -3.2, 2.6, 0xd8f4ff);
+    pool(D.x, D.z, 11, 0x8fc8f0, 0.9);
   }
 
   // ---- the Long Stair's landings: where those who carried flame down stopped to rest
