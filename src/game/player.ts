@@ -88,7 +88,9 @@ export class Player {
   private buffer = 0; private bufferHeavy = false;
   private rollT = 0; private rollDir = new THREE.Vector3(); private rollCd = 0;
   private hurtT = 0; private safeT = 0;
-  private coyote = 0; private jumpBuf = 0; private airT = 0;
+  private coyote = 0; private jumpBuf = 0;
+  /** seconds off the ground */
+  airT = 0;
   private runT = 0;
   private stepPhase = 0;
   private busyT = 0; private busyDur = 1; private busyAt = 0; private busyCb: (() => void) | null = null;
@@ -132,7 +134,7 @@ export class Player {
     const m = this.weaponM, r = this.weaponR, rig = this.rig;
     const back = (obj: THREE.Object3D, tilt: number, x: number) => { rig.bones[B.Spine].add(obj); obj.position.set(x, 0.02, -0.17); obj.rotation.set(-Math.PI / 2, 0, tilt); };
     if (m) {
-      if (this.drawn === 'melee') {
+      if (this.drawn === 'melee' && !this.stowed) {
         rig.bones[B.WeapR].add(m.group); m.group.position.set(0, 0, 0); m.group.rotation.set(0, 0, 0);
         if (m.off) { rig.bones[B.WeapL].add(m.off); m.off.position.set(0, 0, 0); m.off.rotation.set(0, 0, 0); }
       } else { back(m.group, 0.5, 0.04); if (m.off) back(m.off, -0.5, -0.04); }
@@ -144,6 +146,9 @@ export class Player {
       if (r.off) r.group.visible = false;
     }
   }
+  /** hands free (gliding, riding): the weapon rides on the back */
+  stowed = false;
+  stow(on: boolean): void { if (this.stowed !== on) { this.stowed = on; this.attach(); } }
   get weapon(): WeaponId { return this.drawn === 'ranged' && this.ranged ? this.ranged : this.melee; }
   get onFire(): boolean { return this.flame > 0; }
   get alive(): boolean { return this.state !== 'dead'; }

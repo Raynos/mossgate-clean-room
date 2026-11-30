@@ -43,7 +43,7 @@ void main() {
   vec3 V = normalize(uCamPos - vWp);
   Place pl = placeAt(vWp);
   float sh = sunShadow(vWp, vec3(0.0, 1.0, 0.0));
-  float sunVis = mix(0.34, 1.0, pl.wake);
+  float sunVis = mix(0.5, 1.0, pl.wake);
   vec3 light = mix(uGroundColor, uSkyColor, 0.9) + uSunColor * sh * sunVis * max(uSunDir.y, 0.0) * 0.8 + pointLights(vWp, N);
 
   vec3 shallow = mix(uShallow, uBogShallow, murk), deep = mix(uDeep, uBogDeep, murk);

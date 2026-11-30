@@ -174,7 +174,8 @@ export class Hud {
 
   private wire(): void {
     const bus = this.g.bus, g = this.g;
-    bus.on('toast', (e) => this.toast(e.text, e.kind ?? 'info'));
+    // places and zones announce themselves with a banner, not a toast as well
+    bus.on('toast', (e) => { if (e.kind !== 'zone' && !e.text.startsWith('Discovered: ')) this.toast(e.text, e.kind ?? 'info'); });
     bus.on('itemGained', (e) => this.loot(`<b>+${e.count}</b> ${e.name}`, ICON.bag));
     bus.on('acornsChanged', (e) => { if (e.delta > 0) this.loot(`<b>+${e.delta}</b> brass acorn${e.delta === 1 ? '' : 's'}`, ICON.acorn); });
     bus.on('xpGained', (e) => { const p = g.player.pos; this.number(p.x, p.y + 2.1, p.z, `+${e.amount} xp`, 'xp', 1.4); this.log(`<b>+${e.amount}</b> experience`); });

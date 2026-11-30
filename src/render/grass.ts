@@ -65,7 +65,7 @@ vec4 fogAt(vec3 wp, float wake, float hollow, float ground) {
 vec3 lightAt(vec3 wp, vec3 N, float wake, float sh) {
   float ndl = dot(N, uSunDir);
   float band = smoothstep(-0.02, 0.16, ndl) * 0.82 + smoothstep(0.5, 0.72, ndl) * 0.18;
-  float sunVis = mix(0.34, 1.0, wake);
+  float sunVis = mix(0.5, 1.0, wake);
   vec3 amb = mix(uGroundColor, uSkyColor, N.y * 0.5 + 0.5) + uSunColor * 0.06 * (1.0 - band) * sunVis;
   vec3 light = amb + uSunColor * band * sh * sunVis;
   for (int i = 0; i < 4; i++) {
@@ -77,7 +77,7 @@ vec3 lightAt(vec3 wp, vec3 N, float wake, float sh) {
 }
 vec3 dewy(vec3 albedo, float wake) {
   float l = dot(albedo, vec3(0.299, 0.587, 0.114));
-  return mix(mix(vec3(l), albedo, 0.5) * vec3(0.74, 0.92, 1.02), albedo, wake);
+  return mix(mix(vec3(l), albedo, 0.62) * vec3(0.82, 0.95, 1.0), albedo, wake);
 }
 `;
 

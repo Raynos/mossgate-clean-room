@@ -530,7 +530,7 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
   switch (a.mode) {
     case 'glide': {
       const sw = Math.sin(t * 2.3) * 0.12;
-      rig.set(B.ArmL, -2.95, 0, 0.2, 1); rig.set(B.ArmR, -2.95, 0, -0.2, 1); rig.set(B.ForeL, -0.12, 0, 0, 1); rig.set(B.ForeR, -0.12, 0, 0, 1);
+      rig.set(B.ArmL, -2.95, 0, -0.2, 1); rig.set(B.ArmR, -2.95, 0, 0.2, 1); rig.set(B.ForeL, -0.12, 0, 0, 1); rig.set(B.ForeR, -0.12, 0, 0, 1);
       rig.set(B.Spine, 0.1 + run * 0.12, 0, a.lean * -0.25, 1); rig.set(B.Hips, 0.12 + run * 0.2, 0, a.lean * -0.35, 1);
       rig.set(B.LegL, 0.25 + sw, 0, 0.1, 1); rig.set(B.ShinL, 0.5 - sw, 0, 0, 1); rig.set(B.LegR, 0.05 - sw, 0, -0.1, 1); rig.set(B.ShinR, 0.75 + sw, 0, 0, 1);
       rig.set(B.Head, -0.25, 0, 0, 1); rig.set(B.WeapR, 0, 0, 0, 1);

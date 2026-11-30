@@ -87,7 +87,7 @@ vec3 pointLights(vec3 wp, vec3 N) {
 // The mist greys and cools colour where the land is still asleep.
 vec3 dewy(vec3 albedo, float wake) {
   float l = luma(albedo);
-  vec3 asleep = mix(vec3(l), albedo, 0.5) * vec3(0.74, 0.92, 1.02);
+  vec3 asleep = mix(vec3(l), albedo, 0.62) * vec3(0.82, 0.95, 1.0);
   return mix(asleep, albedo, wake);
 }
 
@@ -97,7 +97,7 @@ vec3 shade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim, fl
   float ndl = dot(N, uSunDir);
   // two soft bands, a painter's light: a core shadow edge and a lighter half-tone
   float band = smoothstep(-0.02, 0.16, ndl) * 0.82 + smoothstep(0.5, 0.72, ndl) * 0.18;
-  float sunVis = mix(0.34, 1.0, pl.wake);
+  float sunVis = mix(0.5, 1.0, pl.wake);
   vec3 amb = mix(uGroundColor, uSkyColor, N.y * 0.5 + 0.5);
   // bounce: a little warm light from the lit side creeping into the shade
   amb += uSunColor * 0.06 * (1.0 - band) * sunVis;

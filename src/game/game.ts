@@ -11,6 +11,10 @@ import type { Dialogue } from '../sim/quests/dialogue';
 import { Hud } from '../ui/hud';
 import { Windows } from '../ui/windows';
 import { Foes } from './foes';
+import { Interact } from './interact';
+import { Folk } from './folk';
+import { Things } from './things';
+import { Travel } from './travel';
 import { ViewModel } from './viewmodel';
 import { zoneAt } from '../world/layout';
 import { CameraRig } from './camera';
@@ -48,6 +52,8 @@ export class Game implements PlayerHost {
   player!: Player;
   hud!: Hud;
   foes!: Foes;
+  interact!: Interact;
+  travel!: Travel;
   view!: ViewModel;
   zoo: { update(dt: number): void; list: unknown[] } | null = null;
   /** gameplay seconds (stops in hitstop and pause) */
@@ -95,8 +101,14 @@ export class Game implements PlayerHost {
     g.player.teleport(sx, g.world.H.h(sx, sz) + 0.05, sz, Math.PI);
     g.cam.face(Math.PI, -0.12);
     g.hud = new Hud(g);
+    g.interact = new Interact(g);
+    g.systems.push(g.interact);
+    g.systems.push(new Folk(g, g.interact));
+    g.systems.push(new Things(g, g.interact));
     g.foes = new Foes(g);
     g.systems.push(g.foes);
+    g.travel = new Travel(g);
+    g.systems.push(g.travel);
     g.view = new ViewModel(g);
     g.systems.push(g.view);
     const win = new Windows(g);
