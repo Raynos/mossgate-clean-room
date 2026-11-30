@@ -8,6 +8,7 @@ import { clamp, damp, mulberry32 } from '../core/math';
 import { BEACONS, ELITES, type DungeonId, type EliteId, type FireId, type FlagId } from '../data/roster';
 import { Shape } from '../render/fx';
 import { G } from '../render/globals';
+import { EPILOGUE_DIALOGUE } from '../sim/quests';
 import { toon } from '../render/toon';
 import { P } from '../world/layout';
 import { QUAY } from '../world/mill';
@@ -78,6 +79,8 @@ export class Trials implements GameSystem {
       if (l.dungeon) { g.bus.emit('dungeonCleared', { dungeon: l.dungeon }); g.bus.emit('toast', { text: 'The dark lets go of this place.', kind: 'good' }); }
     });
     g.bus.on('playerDied', () => this.onDeath());
+    // the last chapter handed in: everyone has a word to say
+    g.bus.on('questCompleted', (e) => { const d = e.quest === 'main_last_ember' ? g.quests.dialogue(EPILOGUE_DIALOGUE) : undefined; if (d) g.windows?.scene(d); });
     g.bus.on('fireLit', (e) => {
       if (e.id === 'thornring') this.startRing();
       else if (e.id === 'cold_hearth') { this.finaleT = 0; g.audio.stinger('morning_breaks'); g.hud.banner('The Cold Hearth burns', 'Morning, all the way down', 'Carry the news up to Wren', true); g.cam.shake(0.6); }
