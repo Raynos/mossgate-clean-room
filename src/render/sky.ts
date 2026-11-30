@@ -160,7 +160,7 @@ export class Sky {
     (u.uSunDisk.value as THREE.Color).copy(sun).multiplyScalar(e > -0.08 ? 1 : 0);
 
     // overcast and Mistfall flatten and cool everything
-    const grey = Math.max(this.overcast * 0.75, this.mistfall);
+    const grey = Math.max(this.overcast * 0.9, this.mistfall);
     if (grey > 0) {
       const l = (c: THREE.Color, amt: number, r = 0.82, g = 0.87, bl = 0.95) => {
         const y = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
@@ -175,7 +175,7 @@ export class Sky {
       const m = this.mistfall;
       zen.lerp(fog, m * 0.72); hor.lerp(fog, m * 0.92); hs.lerp(fog, m * 0.92); cl.lerp(fog, m * 0.5); cs.lerp(fog, m * 0.35);
     }
-    sun.multiplyScalar(sunI * (1 - grey * 0.6));
+    sun.multiplyScalar(sunI * (1 - grey * 0.6) * (1 - this.overcast * 0.4));
     sky.multiplyScalar(skyI * (1 - this.mistfall * 0.15));
     gr.multiplyScalar(grI);
 
@@ -187,7 +187,7 @@ export class Sky {
     const swap = Math.abs(day - 0.5) * 2;
     sun.multiplyScalar(0.25 + 0.75 * swap);
 
-    u.uCover.value = clamp(this.cover + this.overcast * 0.4 + this.mistfall * 0.6, 0, 0.98);
+    u.uCover.value = clamp(this.cover + this.overcast * 0.55 + this.mistfall * 0.6, 0, 0.98);
     u.uStars.value = lerp(a.stars, b.stars, t) * (1 - grey);
     u.uVeil.value = Math.max(this.veil, this.mistfall * 0.9);
     u.uCave.value = this.cave;

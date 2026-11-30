@@ -1,4 +1,5 @@
 // Trees, boulders, bushes, reeds: modelled here and scattered over the zones.
+import { STAMPEDE_CLEARINGS } from './stampede';
 import * as THREE from 'three';
 import { Geo } from '../art/geo';
 import { fbm, mulberry32, type Rng } from '../core/math';
@@ -22,7 +23,7 @@ export const CLEARINGS: [number, number, number][] = [
   [P.stile[0], P.stile[1], 8], [P.ford[0], P.ford[1], 10], [P.causeway[0], P.causeway[1], 8], [P.thicket_edge[0], P.thicket_edge[1], 9],
   // the barrow door's trench
   [-186, 178, 9],
-  ...DRESSING_CLEARINGS,
+  ...DRESSING_CLEARINGS, ...STAMPEDE_CLEARINGS,
 ];
 
 export function inClearing(x: number, z: number, pad = 0): boolean {
