@@ -51,19 +51,31 @@ export function buildBarrowDoor(ps: PropSet, H: Heights): void {
       Gl.box(0.08, 0.08, 0.03, [Math.cos(a) * rr, capY - base + 0.55 + Math.sin(a) * rr * 0.8, -0.92, 0, 0, a], { color: 0x4a9a94 });
     }
   });
-  // kerb stones along both lips of the first ten metres
+  // corbel slabs oversail both lips of the cutting from the firm ground outside it, hiding the ragged edge of
+  // the dig, and three more roof its head where it goes under; a kerb stone stands on every other one
+  const slab = { color: 0x6e6f68, colorTop: 0xa09b8a, lumpy: 0.06, flat: true, speckle: 0.06 };
+  let flags = 0;
+  /** A slab centred at (s, t), level across the cutting, lying to the hill along it at the height of the ground at (s, tRef). */
+  const lay = (s: number, t: number, w: number, d: number, tRef: number): number => {
+    const [x, z] = at(s, t), y = g(...at(s, tRef)) + 0.12;
+    const rx = -Math.atan((g(...at(s + d / 2, tRef)) - g(...at(s - d / 2, tRef))) / d);
+    S.box(w, 0.6, d, [x, y - 0.3, z, rx + (r() - 0.5) * 0.02, ry + (r() - 0.5) * 0.05, (r() - 0.5) * 0.03], { ...slab, seed: 2320 + flags++ });
+    return y;
+  };
   for (const side of [-1, 1]) {
-    for (let s = 0.6; s <= T.len + 0.2; s += 1.45) {
-      const [x, z] = at(s, side * 3.0);
-      const y = g(x, z);
-      const h = 0.8 + r() * 0.5;
-      S.box(1.25, h + 0.4, 0.72, [x, y + h / 2 - 0.2, z, (r() - 0.5) * 0.06, -3 * Math.PI / 4 + (r() - 0.5) * 0.1, (r() - 0.5) * 0.06], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.08, flat: true, seed: 2320 + Math.round(s * 10) + side, speckle: 0.05 });
-      if (Math.round(s * 10) % 3 === 0) {
-        for (let k = 0; k < 14; k++) { const a = k * 0.6, rr = 0.04 + k * 0.014; Gl.box(0.06, 0.06, 0.02, [x + Math.cos(a) * rr * 0.7, y + h - 0.05, z + Math.sin(a) * rr * 0.7, 0, a, 0], { color: 0x3f8a86 }); }
+    let i = 0;
+    for (let s = 0.9; s <= T.len - 0.6; s += 1.58, i++) {
+      const w = 2.9 + r() * 0.3, y = lay(s, side * (5.2 - w / 2), w, 1.66, side * 5.0);
+      if (i % 2) continue;
+      const [kx, kz] = at(s, side * 3.0), h = 0.8 + r() * 0.5;
+      S.box(0.72, h, 1.2, [kx, y + h / 2 - 0.05, kz, (r() - 0.5) * 0.06, ry + (r() - 0.5) * 0.1, (r() - 0.5) * 0.06], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.08, flat: true, seed: 2360 + i * 2 + side, speckle: 0.06 });
+      ps.box(kx, y + h / 2, kz, 0.36, h / 2, 0.6, ry);
+      if (i % 4 === 0) {
+        for (let k = 0; k < 14; k++) { const a = k * 0.6, rr = 0.04 + k * 0.014; Gl.box(0.06, 0.06, 0.02, [kx + Math.cos(a) * rr * 0.7, y + h - 0.03, kz + Math.sin(a) * rr * 0.7, 0, a, 0], { color: 0x3f8a86 }); }
       }
-      ps.box(x, y + h / 2 - 0.2, z, 0.62, h / 2 + 0.2, 0.36, -3 * Math.PI / 4);
     }
   }
+  for (const t of [-3.5, 0, 3.5]) lay(T.len + 0.9, t, 3.6, 3.4 + r() * 0.3, t < 0 ? -5.0 : t > 0 ? 5.0 : 5.0);
   // offerings before the door: bowls, flowers, candles, a little cairn, a bronze blade
   for (const [s, t, kind] of [[-2.4, -1.6, 0], [-2.0, 1.4, 1], [-2.8, 2.6, 2], [-2.6, -2.8, 3], [-3.2, 0.4, 4]] as [number, number, number][]) {
     const [x, z] = at(s, t);
