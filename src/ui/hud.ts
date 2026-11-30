@@ -17,7 +17,7 @@ import type { Game } from '../game/game';
 import type { Btn } from '../game/input';
 import { WEAPON_DATA } from '../sim/data/weapons';
 import { ICON, type IconId } from './icons';
-import { MAP_PX, mapX, paintZoneMap } from './mapart';
+import { MAP_PX, mapX, paintUnderMap, paintZoneMap } from './mapart';
 
 export type HudMode = 'portrait' | 'landscape' | 'desktop';
 export interface TagOpts { name?: string; sub?: string; hp?: number; cls?: string; marker?: 'yellow' | 'grey' | 'turnin' | 'active' | 'none'; con?: string }
@@ -41,6 +41,8 @@ export class Hud {
   /** where the tracked quest wants the player to go */
   waypoint: { x: number; y: number; z: number; label: string } | null = null;
   readonly mapArt: HTMLCanvasElement;
+  /** the chart of the land under the hills */
+  readonly mapArtUnder: HTMLCanvasElement;
   /** quick-slot item ids and counts, set by the game */
   quick: [{ icon: string; n: number } | null, { icon: string; n: number } | null] = [null, null];
   canMount = false;
@@ -71,6 +73,7 @@ export class Hud {
     this.layer = el('hud');
     ui.appendChild(this.layer);
     this.mapArt = paintZoneMap(g.world.H, g.world.maps);
+    this.mapArtUnder = paintUnderMap(g.world.H, g.world.caves);
     this.build();
     this.layout();
     window.addEventListener('resize', () => this.layout());
@@ -412,7 +415,7 @@ export class Hud {
     const src = (span / 500) * MAP_PX, k = s / span;
     ctx.fillStyle = g.world.under ? '#2a2630' : '#b9a97c';
     ctx.fillRect(0, 0, s, s);
-    if (!g.world.under) ctx.drawImage(this.mapArt, mapX(p.x) - src / 2, mapX(p.z) - src / 2, src, src, 0, 0, s, s);
+    ctx.drawImage(g.world.under ? this.mapArtUnder : this.mapArt, mapX(p.x) - src / 2, mapX(p.z) - src / 2, src, src, 0, 0, s, s);
     const px = (x: number) => (x - p.x) * k + s / 2;
     const r = s * 0.5, u = s / 96;
     for (const d of this.dots) {
