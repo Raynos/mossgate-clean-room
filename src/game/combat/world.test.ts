@@ -455,6 +455,17 @@ describe('robustness', () => {
     });
   }
 
+  it('is deterministic given env.rng', () => {
+    const sim = (): string => {
+      const r = makeRig(9, 77);
+      for (const kind of ['mossling', 'bogtoad', 'wisp', 'pelter', 'thornhound'] as EnemyId[]) r.world.spawn({ kind, level: 9, x: kind.length * 2 - 10, y: 0, z: 9, instant: true });
+      r.world.spawnElite('gulper', 0, 0, -12);
+      run(r, 20, 1 / 60, { each: (t) => void (t % 1 < 1 / 60 && r.world.strike({ weapon: 'staff', x: 0, y: 0, z: 0, yaw: t, range: 3, arc: 2, power: 0.5, onFire: true })) });
+      return r.world.enemies.map((e) => `${e.uid}:${e.state}:${e.x.toFixed(4)},${e.z.toFixed(4)}:${e.hp}`).join('|');
+    };
+    expect(sim()).toBe(sim());
+  });
+
   it('40 awake enemies update well under a millisecond', () => {
     const r = makeRig(12, 8);
     const kinds: EnemyId[] = ['mossling', 'thornhound', 'pelter', 'cobble', 'wisp', 'bogle', 'snuffer', 'galecrow'];

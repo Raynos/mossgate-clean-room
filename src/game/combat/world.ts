@@ -188,10 +188,7 @@ class Hazard {
   marker: MarkerImpl | null = null;
 }
 
-let uidSeq = 1;
-
 class Mob implements Enemy {
-  readonly uid = uidSeq++;
   x = 0; y = 0; z = 0;
   vx = 0; vy = 0; vz = 0;
   yaw = 0;
@@ -268,6 +265,7 @@ class Mob implements Enemy {
   fireMult: number;
 
   constructor(
+    readonly uid: number,
     readonly kind: EnemyId,
     readonly elite: EliteId | null,
     readonly tier: EnemyTier,
@@ -326,6 +324,7 @@ export class CombatWorld {
   private rangedTokens = 0;
   private serialSeq = 1;
   private markUid = 1;
+  private mobUid = 1;
   private projUid = 1;
   private gy = 0;
   private time = 0;
@@ -374,7 +373,7 @@ export class CombatWorld {
     const name = elite ? ELITES[elite].name : tier === 'rare' ? ENEMIES[kind].rare : ENEMIES[kind].name;
     const st = enemyStats(kind, level, tier);
     const m = new Mob(
-      kind, elite, tier, level, name, scale, prof.radius * scale, prof.height * scale, prof.flying, o.group ?? (elite ? `elite:${elite}` : kind),
+      this.mobUid++, kind, elite, tier, level, name, scale, prof.radius * scale, prof.height * scale, prof.flying, o.group ?? (elite ? `elite:${elite}` : kind),
       prof, boss, attacks, st.maxHp, st.damage, st.poise, st.moveSpeed, boss?.attackEvery ?? st.attackEvery,
       o.leash ?? boss?.leash ?? TUNING.leash, !!o.relentless,
     );
