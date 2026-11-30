@@ -531,37 +531,72 @@ export class Under {
         }
       }
     }
-    // the Hollow's well-house, over the top of the Long Stair
-    {
-      const [wx, wz] = WELL, y = H.h(wx - 2, wz);
-      const x0 = wx - 2.4, x1 = wx + 11.4, zc = wz - 0.3, hw = 3.5, wall = 3.1;
-      ps.at(0, y, 0, 0, 1, () => {
-        const S = ps.stone, W = ps.wood, L = x1 - x0, xc = (x0 + x1) / 2;
-        const sc = { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.07 };
-        // long walls, the far gable, and the door gable with its opening
-        for (const s of [-1, 1]) { S.box(L, wall, 0.6, [xc, wall / 2 - 0.2, zc + s * hw], { ...sc, seed: 3 + s }); ps.box(xc, wall / 2, zc + s * hw, L / 2, wall / 2 + 0.4, 0.3); }
-        S.box(0.6, wall, hw * 2, [x1, wall / 2 - 0.2, zc], { ...sc, seed: 7 }); ps.box(x1, wall / 2, zc, 0.3, wall / 2 + 0.4, hw);
-        for (const s of [-1, 1]) { S.box(0.6, wall, hw - 1.25, [x0, wall / 2 - 0.2, zc + s * (hw + 1.25) / 2], { ...sc, seed: 9 + s }); ps.box(x0, wall / 2, zc + s * (hw + 1.25) / 2, 0.3, wall / 2 + 0.4, (hw - 1.25) / 2); }
-        S.box(0.7, 0.5, 3.1, [x0, 2.75, zc], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.04 });
-        // gables
-        for (const gx of [x0, x1]) for (let i = 0; i < 4; i++) S.box(0.6, 0.62, (hw * 2 + 0.6) * (1 - (i + 0.5) / 4.4), [gx, wall - 0.2 + 0.31 + i * 0.6, zc], { ...sc, seed: 20 + i });
-        // a mossy slate roof with a lantern in the gable
-        for (const s of [-1, 1]) {
-          W.box(L + 1.4, 0.16, hw * 1.32 + 0.5, [xc, wall + 1.12, zc + s * (hw * 0.5 + 0.12), s * 0.62, 0, 0], { color: 0x4b5566, colorTop: 0x66738a });
-          ps.leaf.box(L * 0.5, 0.1, 1.5, [xc - 1.5 + s * 2, wall + 0.75, zc + s * (hw * 0.8), s * 0.62, 0, 0], { color: 0x4f8a45, colorTop: 0x86bd4c, lumpy: 0.12 });
+    return ps;
+  }
+
+  /** The Hollow's well-house, over the top of the Long Stair: stone, timber and a turf roof like its neighbours. */
+  buildWellHouse(): PropSet {
+    const H = this.H, ps = new PropSet();
+    const [wx, wz] = WELL, y = H.h(wx - 2, wz);
+    const x0 = wx - 2.4, x1 = wx + 11.4, zc = wz - 0.3, hw = 3.5, wall = 3.1;
+    ps.at(0, y, 0, 0, 1, () => {
+      const S = ps.stone, W = ps.wood, L = x1 - x0, xc = (x0 + x1) / 2;
+      const sc = { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.09 };
+      const beam = { color: C.timber, colorTop: C.timberLight, lumpy: 0.02 };
+      // long walls on a dark plinth, the far gable, and the door gable with its opening
+      for (const s of [-1, 1]) {
+        S.box(L, wall, 0.6, [xc, wall / 2 - 0.2, zc + s * hw], { ...sc, seed: 3 + s });
+        S.box(L + 0.5, 0.7, 0.85, [xc, 0.15, zc + s * hw], { color: 0x5a5c58, colorTop: C.stone, lumpy: 0.1, seed: 5 + s });
+        ps.box(xc, wall / 2, zc + s * hw, L / 2, wall / 2 + 0.4, 0.3);
+        // buttresses and little shuttered windows
+        for (const u of [0.22, 0.5, 0.78]) S.box(0.7, wall * 0.8, 0.5, [x0 + L * u, wall * 0.36, zc + s * (hw + 0.4), s * -0.12, 0, 0], { ...sc, seed: Math.round(u * 40) + s });
+        for (const u of [0.36, 0.64]) {
+          W.box(1.0, 0.9, 0.12, [x0 + L * u, 1.9, zc + s * (hw + 0.32)], { color: 0x2a2f38 });
+          for (const q of [-1, 1]) W.box(0.5, 1.0, 0.07, [x0 + L * u + q * 0.78, 1.9, zc + s * (hw + 0.36), 0, q * s * 0.5, 0], { color: C.clothGreen, colorTop: 0x6aa860 });
+          W.box(1.3, 0.12, 0.26, [x0 + L * u, 1.36, zc + s * (hw + 0.36)], beam);
         }
-        W.box(L + 1.6, 0.2, 0.3, [xc, wall + 2.32, zc], { color: C.timber });
-        W.box(0.16, 0.5, 0.16, [x0 - 0.42, 3.55, zc], { color: C.iron });
-        ps.glowG.cyl(0.15, 0.17, 0.34, 6, [x0 - 0.42, 3.2, zc], { color: C.glowHot, colorTop: C.glowWarm });
-        // the door stands open: two leaves folded back against the wall
-        for (const s of [-1, 1]) W.box(0.1, 2.5, 1.2, [x0 - 0.5, 1.2, zc + s * 2.0, 0, s * 0.35, 0], { color: C.plank, colorTop: C.plankLight });
-        // a roof you can stand on, and a kerb by the first step
-        ps.box(xc, wall + 0.5, zc, L / 2 + 0.5, 0.25, hw + 0.4);
-        S.box(0.5, 0.2, 2.6, [x0 + 0.1, 0.02, zc], { color: C.stone, colorTop: C.stoneLight });
-        ps.spot('poi:long_stair', x0 - 2.5, 0.2, zc);
-        ps.spot('lamp:wellhouse', x0 - 0.42, 3.2, zc);
-      });
-    }
+      }
+      S.box(0.6, wall, hw * 2, [x1, wall / 2 - 0.2, zc], { ...sc, seed: 7 }); ps.box(x1, wall / 2, zc, 0.3, wall / 2 + 0.4, hw);
+      for (const s of [-1, 1]) { S.box(0.6, wall, hw - 1.25, [x0, wall / 2 - 0.2, zc + s * (hw + 1.25) / 2], { ...sc, seed: 9 + s }); ps.box(x0, wall / 2, zc + s * (hw + 1.25) / 2, 0.3, wall / 2 + 0.4, (hw - 1.25) / 2); }
+      // coursed gables
+      for (const gx of [x0, x1]) for (let i = 0; i < 8; i++) S.box(0.6, 0.32, (hw * 2 + 0.6) * (1 - (i + 0.6) / 8.6), [gx, wall - 0.2 + 0.16 + i * 0.3, zc], { ...sc, lumpy: 0.05, seed: 20 + i });
+      // the doorway: timber posts, a heavy lintel and a carved keystone
+      for (const s of [-1, 1]) W.box(0.3, 2.7, 0.3, [x0 - 0.2, 1.25, zc + s * 1.38], beam);
+      W.box(0.36, 0.36, 3.5, [x0 - 0.2, 2.72, zc], beam);
+      S.box(0.3, 0.7, 0.8, [x0 - 0.26, 3.3, zc], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.04 });
+      for (let i = 0; i < 3; i++) ps.leaf.box(0.05, 0.1, 0.1, [x0 - 0.43, 3.14 + i * 0.16, zc + (i - 1) * 0.16, 0.785, 0, 0], { color: 0xffd27a, glow: 1.2 });
+      // a turf roof with timber eaves and a ridge log
+      for (const s of [-1, 1]) {
+        ps.leaf.box(L + 1.5, 0.36, hw * 1.32 + 0.7, [xc, wall + 1.1, zc + s * (hw * 0.5 + 0.14), s * 0.62, 0, 0], { color: C.turf, colorTop: C.turfLight, lumpy: 0.14, seed: 40 + s });
+        W.box(L + 1.7, 0.2, 0.3, [xc, wall + 0.02, zc + s * (hw + 0.72), s * 0.62, 0, 0], beam);
+        for (const gx of [x0 - 0.75, x1 + 0.75]) W.box(0.16, 0.26, hw * 1.32 + 0.9, [gx, wall + 1.2, zc + s * (hw * 0.5 + 0.14), s * 0.62, 0, 0], beam);
+        for (let i = 0; i < 9; i++) {
+          const u = (i + 0.5) / 9, k = ((i * 7 + (s > 0 ? 3 : 0)) % 5) / 5;
+          ps.leaf.cone(0.16, 0.5 + k * 0.3, 4, [x0 + L * u, wall + 0.6 + k * 1.3, zc + s * (hw * (1.0 - k * 0.75)), 0, i, 0], { color: C.turf, colorTop: 0xb4dc66, sway: [0.3, 0.8] });
+        }
+      }
+      W.cyl(0.17, 0.17, L + 1.9, 6, [xc, wall + 2.36, zc, 0, 0, Math.PI / 2], beam);
+      // a lantern on a bracket over the door, and one hung inside over the stair
+      W.box(0.7, 0.08, 0.08, [x0 - 0.6, 3.72, zc + 1.9], { color: C.iron });
+      W.box(0.06, 0.4, 0.06, [x0 - 0.9, 3.52, zc + 1.9], { color: C.iron });
+      ps.leaf.cyl(0.15, 0.17, 0.34, 6, [x0 - 0.9, 3.2, zc + 1.9], { color: 0xffc66e, glow: 1.3 });
+      W.cone(0.24, 0.2, 6, [x0 - 0.9, 3.46, zc + 1.9], { color: C.iron });
+      W.box(0.06, 0.9, 0.06, [x0 + 3.2, 3.6, zc], { color: C.iron });
+      ps.leaf.cyl(0.17, 0.19, 0.38, 6, [x0 + 3.2, 3.0, zc], { color: 0xffc66e, glow: 1.3 });
+      // the doors stand open: two plank leaves with iron straps, folded back against the wall
+      for (const s of [-1, 1]) {
+        W.box(0.12, 2.5, 1.25, [x0 - 0.62, 1.2, zc + s * 2.15, 0, s * 0.3, 0], { color: C.plank, colorTop: C.plankLight, lumpy: 0.02, seed: s + 60 });
+        for (const yy of [0.5, 1.9]) W.box(0.04, 0.12, 1.1, [x0 - 0.7, yy, zc + s * 2.15, 0, s * 0.3, 0], { color: C.iron });
+      }
+      // a roof you can stand on, a worn sill, a bucket and a coil of rope by the door
+      ps.box(xc, wall + 0.5, zc, L / 2 + 0.5, 0.25, hw + 0.4);
+      S.box(0.9, 0.22, 2.9, [x0 - 0.1, 0.02, zc], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.03 });
+      W.cyl(0.26, 0.2, 0.44, 8, [x0 - 1.1, 0.26, zc - 2.5], { color: C.plank, colorTop: C.plankLight });
+      W.cyl(0.3, 0.3, 0.14, 8, [x0 - 1.4, 0.1, zc + 2.7], { color: C.rope });
+      ps.spot('poi:long_stair', x0 - 2.5, 0.2, zc);
+      ps.spot('lamp:wellhouse', x0 - 0.9, 3.2, zc + 1.9);
+      ps.spot('lamp:wellstair', x0 + 3.2, 3.0, zc);
+    });
     return ps;
   }
 }

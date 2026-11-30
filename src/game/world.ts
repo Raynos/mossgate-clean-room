@@ -83,6 +83,7 @@ export class World {
     this.surfaceGroups.push(terrain, water, this.grass.group, this.flora.field.group);
     this.surfaceGroups.push(this.addProps(buildHollow(this.H), 'hollow'), this.addProps(buildLandmarks(this.H), 'landmarks', false, 84), this.addProps(buildDressing(this.H), 'dressing', false, 64));
     this.addProps(this.caves.buildProps(), 'underfires', true);
+    this.surfaceGroups.push(this.addProps(this.caves.buildWellHouse(), 'wellhouse'));
     const ug = buildUndergrowth(this.H, this.caves);
     for (const [zone, ps] of ug.sets) this.underGroups.push(this.addProps(ps, `under:${zone}`, true, 56));
     this.glowworms = ug.stars;

@@ -43,6 +43,11 @@ export class UnderHill implements GameSystem {
   private liftY: number; private liftFrom = 0; private liftTo = 0; private liftT = 1; private liftDur = 9;
   private riding = false;
   private creak = 0;
+  // the last place you stood, in case the world drops you
+  private safe = new THREE.Vector3();
+  private safeT = 0;
+  private fallT = 0;
+  private hasSafe = false;
   // the wheel in the dark
   private wheelGlow = 0;
   private wheelHeld = 0;
@@ -352,7 +357,32 @@ export class UnderHill implements GameSystem {
     }
   }
 
+  // ------------------------------------------------------------ a hand back up
+  /** Nobody is lost through a crack in the world: slip under the floor and you are set back where you last stood. */
+  private updateRescue(dt: number): void {
+    const g = this.g, p = g.player, H = g.world.H, x = p.pos.x, z = p.pos.z;
+    if (p.override || !p.alive) { this.fallT = 0; return; }
+    if (p.grounded) {
+      this.safeT += dt;
+      if (this.safeT > 0.6) { this.safeT = 0; this.safe.copy(p.pos); this.hasSafe = true; }
+    }
+    let low = H.h(clamp(x, -249, 249), clamp(z, -249, 249));
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const sx = clamp(x + i * 2.2, -249, 249), sz = clamp(z + j * 2.2, -249, 249);
+      if (H.caveOpen(sx, sz)) low = Math.min(low, H.floorAt(sx, sz));
+    }
+    const lost = p.pos.y < low - 9 || Math.abs(x) > 258 || Math.abs(z) > 258;
+    this.fallT = lost ? this.fallT + dt : 0;
+    if (this.fallT > 0.5 && this.hasSafe) {
+      this.fallT = 0;
+      p.teleport(this.safe.x, this.safe.y + 0.25, this.safe.z, p.yaw);
+      g.world.particles.puff(this.safe.x, this.safe.y + 0.4, this.safe.z, 8, 0xe8dcc0, 1, 0.8, 0.8);
+      g.bus.emit('toast', { text: 'You catch yourself and scramble back.', kind: 'info' });
+    }
+  }
+
   update(dt: number): void {
+    this.updateRescue(dt);
     this.updateWay(dt);
     this.updateLift(dt);
     this.updateSky(dt);

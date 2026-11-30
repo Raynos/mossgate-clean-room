@@ -17,7 +17,7 @@ export const BIOME_TINT: Record<string, [number, number]> = {
   bog: [0x6c7a3c, 0x8a8744],
   quarry: [0x8c9a58, 0xa9a468],
   ridge: [0x7c9f62, 0x9aae74],
-  downs: [0x8fae48, 0xb9bd58],
+  downs: [0x7ea34e, 0xa2b254],
 };
 
 export interface Maps {
