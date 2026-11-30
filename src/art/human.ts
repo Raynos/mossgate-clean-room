@@ -24,7 +24,7 @@ const BONES: BoneDef[] = [
   { name: 'weapR', parent: B.ForeR, at: [-0.25, 0.545, 0.03] },
   { name: 'weapL', parent: B.ForeL, at: [0.25, 0.545, 0.03] },
   { name: 'cape', parent: B.Spine, at: [0, 1.0, -0.13] },
-  { name: 'hat', parent: B.Head, at: [0, 1.45, -0.03] },
+  { name: 'hat', parent: B.Head, at: [0, 1.78, -0.2] },
 ];
 
 export interface HumanLook {
@@ -158,9 +158,10 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   if (hat === 'hood') {
     g.sphere(0.262, [0, hy + 0.02, -0.035, -0.32, 0, 0, 1.03, 0.98, 1.02], { color: shade(hc, 0.8), colorTop: hc, bone: B.Head }, 10, 7);
     g.lathe([[0.27, 0], [0.262, 0.05]], 9, [0, hy - 0.03, 0.02, 1.25, 0, 0, 1, 1, 1], { color: trim, bone: B.Head });
-    g.cone(0.15, 0.5, 6, [0, hy + 0.19, -0.17, -1.85, 0, 0], { color: shade(hc, 0.92), colorTop: shade(hc, 0.72), bone: B.Hat });
-    g.ico(0.055, 0, [0, hy + 0.05, -0.67], { color: 0xd0a444, bone: B.Hat });
-    g.cone(0.05, 0.05, 5, [0, hy + 0.09, -0.66, 0, 0, 0], { color: 0x6a4a2c, bone: B.Hat });
+    // a tall pointed hood that curls over backwards, with a brass acorn on the tip
+    g.cone(0.25, 0.62, 8, [0, hy + 0.03, -0.04, -0.36, 0, 0], { color: hc, colorTop: shade(hc, 0.88), bone: B.Head });
+    g.cone(0.09, 0.34, 6, [0, hy + 0.5, -0.2, -1.95, 0, 0], { color: shade(hc, 0.88), colorTop: shade(hc, 0.72), bone: B.Hat });
+    g.ico(0.055, 0, [0, hy + 0.36, -0.54], { color: 0xd0a444, bone: B.Hat });
   } else if (hat === 'wide') {
     g.cyl(0.4, 0.42, 0.03, 10, [0, hy + 0.15, 0, -0.08, 0, 0], { color: shade(hc, 0.8), colorTop: hc, bone: B.Head });
     g.lathe([[0.21, 0], [0.17, 0.12], [0.06, 0.2], [0, 0.21]], 8, [0, hy + 0.16, 0, -0.08, 0, 0], { color: hc, bone: B.Head });
@@ -187,12 +188,12 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   }
   if (L.cape !== undefined) {
     const c = L.cape;
-    g.add(capeGeo(0.27, L.capeLen ?? 0.52), { color: shade(c, 0.7), colorTop: c, bone: B.Cape }, new THREE.Matrix4().makeTranslation(0, 1.02, -0.13));
+    g.add(capeGeo(0.27, L.capeLen ?? 0.52), { color: shade(c, 0.86), colorTop: c, bone: B.Cape }, new THREE.Matrix4().makeTranslation(0, 1.02, -0.13));
   }
   if (L.pack !== undefined) {
     g.box(0.26, 0.26, 0.15, [0, 0.82, -0.2], { color: shade(L.pack, 0.8), colorTop: L.pack, bone: B.Spine });
     g.box(0.28, 0.07, 0.17, [0, 0.93, -0.2], { color: shade(L.pack, 1.2), bone: B.Spine });
-    g.cyl(0.065, 0.065, 0.32, 6, [-0.16, 1.01, -0.2, 0, 0, Math.PI / 2], { color: 0xd9c08a, bone: B.Spine });
+    g.cyl(0.065, 0.065, 0.32, 6, [0.16, 1.01, -0.2, 0, 0, Math.PI / 2], { color: 0xd9c08a, bone: B.Spine });
     g.box(0.05, 0.05, 0.02, [0, 0.9, -0.285], { color: 0xd0a444, bone: B.Spine });
   }
   if (L.lantern) {
@@ -200,7 +201,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     g.cone(0.06, 0.04, 6, [-tw * 0.95, 0.65, 0.08], { color: 0x3c3f45, bone: B.Hips });
     g.cyl(0.055, 0.055, 0.015, 6, [-tw * 0.95, 0.55, 0.08], { color: 0x3c3f45, bone: B.Hips });
   }
-  const rig = new Rig(BONES, g, { outline: 0.013 });
+  const rig = new Rig(BONES, g, { outline: 0.013, mat: toon({ vertexColors: true, rim: 0.35, side: THREE.DoubleSide }) });
   rig.root.scale.setScalar(L.size ?? 1);
   return rig;
 }
@@ -216,7 +217,7 @@ function capeGeo(halfW: number, len: number): THREE.BufferGeometry {
   }
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const a = j * (cols + 1) + i, b = a + 1, c = a + cols + 1, d = c + 1;
-    idx.push(a, b, c, b, d, c, a, c, b, b, c, d);
+    idx.push(a, b, c, b, d, c);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

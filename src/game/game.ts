@@ -6,6 +6,8 @@ import { Engine, QUALITY } from '../render/engine';
 import { G } from '../render/globals';
 import { createQuestLog, type QuestLog } from '../sim/quests';
 import { Sim } from '../sim/sim';
+import { ZONES, type NpcId, type ZoneId } from '../data/roster';
+import { Hud } from '../ui/hud';
 import { zoneAt } from '../world/layout';
 import { CameraRig } from './camera';
 import type { Hit, PlayerShot, PlayerStrike } from './combat/types';
@@ -27,6 +29,7 @@ export class Game implements PlayerHost {
   physics!: Physics;
   cam!: CameraRig;
   player!: Player;
+  hud!: Hud;
   /** gameplay seconds (stops in hitstop and pause) */
   time = 0;
   paused = false;
@@ -34,7 +37,8 @@ export class Game implements PlayerHost {
   readonly systems: GameSystem[] = [];
   private stop = 0;
   private last = 0;
-  private zone = '';
+  zone: ZoneId = 'hollow';
+  get zoneName(): string { return ZONES[this.zone].name; }
 
   // hooks filled in by the combat slice
   strikeFn: (s: PlayerStrike) => Hit[] = () => [];
@@ -51,7 +55,7 @@ export class Game implements PlayerHost {
     this.sim.load();
     this.quests = createQuestLog(this.sim);
     this.world = new World(this.engine, this.bus);
-    this.input = new Input(ui, canvas);
+    this.input = new Input(document.body, canvas);
     const unlock = () => this.audio.unlock();
     window.addEventListener('pointerdown', unlock); window.addEventListener('keydown', unlock);
     window.addEventListener('resize', () => this.engine.resize());
@@ -70,6 +74,7 @@ export class Game implements PlayerHost {
     g.player = new Player(g);
     g.player.teleport(sx, g.world.H.h(sx, sz) + 0.05, sz, Math.PI);
     g.cam.face(Math.PI, -0.12);
+    g.hud = new Hud(g);
     // fires that were burning when we last played
     for (const id of g.sim.state.litFires) g.world.fires.light(id, true);
     return g;
@@ -112,12 +117,27 @@ export class Game implements PlayerHost {
 
     // where are we?
     const z = zoneAt(p.pos.x, p.pos.z);
-    if (z !== this.zone && !this.world.under) { this.zone = z; this.bus.emit('zoneEntered', { zone: z, first: !this.sim.state.zones.includes(z) }); }
+    if (z !== this.zone && !this.world.under && this.time > 0.5) { this.zone = z; this.bus.emit('zoneEntered', { zone: z, first: !this.sim.state.zones.includes(z) }); }
     this.audio.setListener(this.cam.pos.x, this.cam.pos.y, this.cam.pos.z, this.cam.yaw + Math.PI);
     this.audio.update(real);
+    this.hud.update(real);
     this.engine.render(real);
     inp.endFrame();
   }
+
+  // ------------------------------------------------------------ for the UI
+  /** World position of an npc, poi, fire or course by id (for map pins and the compass), or null. */
+  locate: (id: string) => { x: number; y: number; z: number } | null = () => null;
+  /** An NPC's job was chosen in their talk menu and it needs the world (stable, lift, course, inn rest). True if handled. */
+  service: (npc: NpcId, job: string) => boolean = () => false;
+  /** Use a pack item on the player (the Sim applies healing; this adds the world's side of it). */
+  useItem(id: string): boolean {
+    const fx = this.sim.useItem(id);
+    if (!fx) { this.sfx('ui_error'); return false; }
+    this.itemFx(fx);
+    return true;
+  }
+  itemFx: (fx: NonNullable<ReturnType<Sim['useItem']>>) => void = () => {};
 
   // ------------------------------------------------------------ PlayerHost
   strike(s: PlayerStrike): Hit[] { return this.strikeFn(s); }
