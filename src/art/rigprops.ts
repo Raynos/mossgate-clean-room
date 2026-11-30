@@ -156,7 +156,8 @@ export function buildTarget(look: TargetLook): THREE.Group {
     for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI; g.box(2.02, 0.07, 0.04, [0, 0, 0.36, 0, 0, a], { color: C.rope }); }
     face(0.37);
   } else {
-    // a wicker bird on a string, a target on its breast
+    // a wicker bird on a string (1.5 m of it at radius 0.5), a target on its breast
+    g.limb(0, 0.5, 0, 0, 3.5, 0, 0.03, 0.03, 4, { color: C.rope });
     g.sphere(0.75, [0, 0, -0.1, 0, 0, 0, 1, 0.8, 1.2], { color: 0xa8854e, colorTop: 0xc9a46a, flat: true, speckle: 0.2, seed: 4 });
     g.sphere(0.4, [0, 0.45, 0.65], { color: 0xb8945a, flat: true });
     g.cone(0.12, 0.35, 5, [0, 0.42, 1.0, Math.PI / 2, 0, 0], { color: C.clothGold });
@@ -173,8 +174,8 @@ export function buildTargetSlide(look: TargetLook, half: number, h: number): THR
   const g = new Geo();
   if (look === 'bird') {
     // two tall poles and a line between their tops
-    for (const s of [-1, 1]) g.limb(s * (half + 0.6), -0.3, 0, s * (half + 0.5), h + 1.6, 0, 0.08, 0.06, 5, { color: C.timber, colorTop: C.timberLight });
-    g.limb(-(half + 0.5), h + 1.5, 0, half + 0.5, h + 1.5, 0, 0.02, 0.02, 4, { color: C.rope });
+    for (const s of [-1, 1]) g.limb(s * (half + 0.6), -0.3, 0, s * (half + 0.5), h + 1.95, 0, 0.08, 0.06, 5, { color: C.timber, colorTop: C.timberLight });
+    g.limb(-(half + 0.5), h + 1.75, 0, half + 0.5, h + 1.75, 0, 0.02, 0.02, 4, { color: C.rope });
   } else {
     // a low wooden track with stops at each end
     for (const z of [-0.45, 0.45]) g.box(half * 2 + 1.6, 0.12, 0.12, [0, 0.06, z], { color: C.plank, colorTop: C.plankLight });
