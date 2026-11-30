@@ -179,6 +179,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .portrait .trk { right: var(--sar); top: calc(13.6rem + var(--sat)); }
 .portrait .toasts { top: calc(13.4rem + var(--sat)); width: 26rem; left: 1.2rem; transform: none; align-items: flex-start; }
 .portrait .boss { top: calc(13.4rem + var(--sat)); }
+.portrait:has(.boss.on) .toasts { top: calc(21.6rem + var(--sat)); }
 .portrait .banner { top: 30%; } .portrait .banner b { font-size: 3.6rem; }
 .portrait .sub { bottom: calc(35rem + var(--sab)); }
 .portrait .loot { left: calc(1.2rem + var(--sal)); bottom: calc(33rem + var(--sab)); }
@@ -205,6 +206,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .landscape .plate .bar { width: 26rem; } .landscape .plate .lvl { width: 3.8rem; height: 3.8rem; font-size: 1.9rem; line-height: 3.6rem; }
 .landscape .toasts { top: 1.2rem; }
 .landscape .boss { top: 5.6rem; }
+.landscape:has(.boss.on) .toasts { top: 13.6rem; }
 .landscape .banner { top: 20%; }
 .landscape .sub { bottom: 7.5rem; }
 .landscape .loot { left: calc(1.6rem + var(--sal)); bottom: 21rem; }
@@ -239,7 +241,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .desktop .barback { position: absolute; left: 50%; bottom: 1.8rem; width: 70rem; height: 9.6rem; transform: translateX(-50%); border-radius: 2rem; background: linear-gradient(rgba(34, 25, 17, 0.35), rgba(34, 25, 17, 0.7)); border: 0.2rem solid rgba(255, 243, 208, 0.25); }
 .desktop .prompt { left: 50%; bottom: 22rem; transform: translateX(-50%); right: auto; font-size: 1.8rem; } .desktop .prompt.off { transform: translateX(-50%) translateY(1rem); }
 .desktop .toasts { top: 3rem; width: 60rem; } .desktop .toast { font-size: 1.7rem; }
-.desktop .boss { top: 9rem; } .desktop .banner { top: 22%; } .desktop .banner b { font-size: 6.4rem; } .desktop .banner em { font-size: 2.2rem; }
+.desktop .boss { top: 9rem; } .desktop:has(.boss.on) .toasts { top: 17.4rem; } .desktop .banner { top: 22%; } .desktop .banner b { font-size: 6.4rem; } .desktop .banner em { font-size: 2.2rem; }
 .desktop .sub { bottom: 24rem; font-size: 2.4rem; }
 .desktop .loot { display: none; }
 .desktop .log { display: flex; flex-direction: column; justify-content: flex-end; left: 2.4rem; bottom: 2.4rem; width: 40rem; height: 20rem; padding: 1rem 1.4rem; border-radius: 1.2rem; background: linear-gradient(rgba(34, 25, 17, 0), rgba(34, 25, 17, 0.55)); font: 600 1.45rem/1.5 var(--body); overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 35%); mask: linear-gradient(transparent, #000 35%); }

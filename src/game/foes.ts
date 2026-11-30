@@ -208,7 +208,7 @@ export class Foes implements GameSystem {
     });
     ev.on('phase', ({ enemy: e }) => { fx.ring(e.x, e.y + 0.2, e.z, 0xd8c8ff, e.radius * 9, 0.7, 2.5); g.cam.shake(0.5); g.sfx('boss_roar', e.x, e.y, e.z); });
     ev.on('bark', ({ enemy: e, text }) => hud.subtitle(e.name, text, Math.min(7, 2.4 + text.length * 0.05)));
-    ev.on('fireSnuffedBy', ({ enemy: e, fire }) => { g.bus.emit('toast', { text: `${e.name} put out the ${FIRES[fire].name} fire!`, kind: 'warn' }); g.sfx('flame_snuffed', e.x, e.y, e.z); });
+    ev.on('fireSnuffedBy', ({ enemy: e, fire }) => { g.bus.emit('toast', { text: `${e.name} put out the ${FIRES[fire].name.replace(/^The /, '')}!`, kind: 'warn' }); g.sfx('flame_snuffed', e.x, e.y, e.z); });
   }
 
   private struck(e: Enemy, a: AttackDef): void {
