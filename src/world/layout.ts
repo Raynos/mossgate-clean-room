@@ -72,7 +72,7 @@ const ZONE_SEEDS: [ZoneId, number, number, number][] = [
   ['bog', 150, 152, 26], ['bog', 196, 104, 0], ['bog', 104, 196, 0],
   ['quarry', 160, -140, 26], ['quarry', 204, -74, 0], ['quarry', 110, -196, 0],
   ['ridge', -120, -170, 20], ['ridge', -204, -124, 6], ['ridge', -40, -188, 10], ['ridge', -70, -108, 0], ['ridge', 30, -204, 0],
-  ['downs', -150, 150, 22], ['downs', -204, 100, 0], ['downs', -80, 204, 4], ['downs', -24, 216, 0],
+  ['downs', -150, 150, 22], ['downs', -204, 100, 0], ['downs', -80, 204, 4], ['downs', -24, 216, 0], ['downs', -150, 106, -10],
 ];
 
 /** Which surface zone a point is in. */
