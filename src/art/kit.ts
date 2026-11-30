@@ -15,6 +15,7 @@ export type Collider =
 export interface Spot { x: number; y: number; z: number; ry: number; }
 
 let _mats: { stone: THREE.Material; wood: THREE.Material; leaf: THREE.Material; glow: THREE.Material } | null = null;
+let _bare: THREE.Material | null = null;
 function mats() {
   if (!_mats) {
     _mats = {
@@ -72,10 +73,11 @@ export class PropSet {
     this.spots.set(name, { x: p.x, y: p.y, z: p.z, ry: this.yaw + ry });
   }
 
-  build(name: string): THREE.Group {
+  /** `bare`: stone with no moss on it (under the hills, indoors). */
+  build(name: string, bare = false): THREE.Group {
     const g = new THREE.Group();
     g.name = name;
-    const m = mats();
+    const m = bare ? { ...mats(), stone: (_bare ??= toon({ vertexColors: true, mottle: 0.45 })) } : mats();
     const add = (geo: Geo, mat: THREE.Material, shadow: boolean) => {
       if (!geo.vertexCount) return;
       const mesh = new THREE.Mesh(geo.build(), mat);

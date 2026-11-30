@@ -14,6 +14,7 @@ import { itemDef } from '../sim/data/items';
 import { ICON } from '../ui/icons';
 import { itemIcon } from '../ui/itemicons';
 import type { MapDot } from '../ui/hud';
+import { UNDER_POI } from '../world/under';
 import { CHESTS, COLLECTIBLE_SPOTS, POI_AT, VISTAS, type ChestSpot, type CollectibleSpot } from './data/population';
 import type { Game, GameSystem } from './game';
 import type { Interact, InteractHandle, InteractPrompt } from './interact';
@@ -50,7 +51,7 @@ interface PickSlot {
   fxT: number;
 }
 
-interface PoiSlot { id: PoiId; x: number; z: number; r: number; inside: boolean; vista: string | null }
+interface PoiSlot { id: PoiId; x: number; z: number; r: number; inside: boolean; vista: string | null; /** set for places under the hills: the height they are at */ y?: number }
 
 const PICK_COLOR = { dewdrop: 0xa8f6ff, glowstone: 0xffc35a, songstone: 0x9ff5ff } as const;
 
@@ -108,6 +109,11 @@ export class Things implements GameSystem {
       // already standing in one at boot: no fanfare until we leave and come back
       const p = g.player.pos;
       this.pois.push({ id, x, z, r, inside: (p.x - x) ** 2 + (p.z - z) ** 2 < r * r, vista: vistas.get(id) ?? null });
+    }
+    // the places under the hills only count when you are down there with them
+    for (const id of Object.keys(UNDER_POI) as PoiId[]) {
+      const [x, z, r] = UNDER_POI[id]!;
+      this.pois.push({ id, x, z, r, inside: false, vista: null, y: id === 'long_stair' ? g.world.H.h(x, z) : g.world.H.floorAt(x, z) });
     }
     this.wire();
     this.catchUp();
@@ -488,8 +494,9 @@ export class Things implements GameSystem {
     const surface = !g.world.under && p.y > g.world.H.h(p.x, p.z) - 4;
     for (const s of this.pois) {
       const d2 = (p.x - s.x) ** 2 + (p.z - s.z) ** 2;
-      if (s.inside) { if (d2 > (s.r + 3) ** 2 || !surface) s.inside = false; continue; }
-      if (d2 > s.r * s.r || !surface) continue;
+      const here = s.y === undefined ? surface : p.y > s.y - 3 && p.y < s.y + 14;
+      if (s.inside) { if (d2 > (s.r + 3) ** 2 || !here) s.inside = false; continue; }
+      if (d2 > s.r * s.r || !here) continue;
       s.inside = true;
       const first = !g.sim.state.pois.includes(s.id);
       g.bus.emit('poiReached', { poi: s.id, first });

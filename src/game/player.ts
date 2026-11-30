@@ -241,7 +241,7 @@ export class Player {
     if (inp.pressed('swap') && free) this.swap();
 
     // ---- water
-    const wy = g.world.waterAt(this.pos.x, this.pos.z);
+    const wy = g.world.waterAt(this.pos.x, this.pos.z, this.pos.y);
     const depth = wy - this.pos.y;
     this.inWater = depth > 0.15 ? Math.min(1, depth / 0.9) : 0;
 
@@ -376,7 +376,7 @@ export class Player {
         const wet = this.inWater > 0.1, under = g.world.under;
         const onProp = this.pos.y > g.world.H.h(this.pos.x, this.pos.z) + 0.25;
         g.sfx(wet ? 'step_water' : under ? 'step_stone' : onProp ? 'step_wood' : 'step_grass', this.pos.x, this.pos.y, this.pos.z, 0.35 + Math.min(0.4, sp / 16), 0.92 + Math.random() * 0.16);
-        if (wet) g.world.particles.emit({ x: this.pos.x, y: g.world.waterAt(this.pos.x, this.pos.z) + 0.03, z: this.pos.z, life: 0.7, size: 0.3, sizeEnd: 1.5, color: 0xdff4ff, alpha: 0.55, shape: 3, lit: true });
+        if (wet) g.world.particles.emit({ x: this.pos.x, y: g.world.waterAt(this.pos.x, this.pos.z, this.pos.y) + 0.03, z: this.pos.z, life: 0.7, size: 0.3, sizeEnd: 1.5, color: 0xdff4ff, alpha: 0.55, shape: 3, lit: true });
         else if (this.sprinting) g.world.particles.puff(this.pos.x, this.pos.y + 0.08, this.pos.z, 2, 0xd8d2bc, 0.2, 0.32, 0.2);
       }
     }

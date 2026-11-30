@@ -13,6 +13,8 @@ import { outlineMaterial, toon } from '../render/toon';
 import type { NpcMarker } from '../sim/quests';
 import type { MapDot, TagOpts } from '../ui/hud';
 import { HOLLOW_NPCS } from '../world/hollow';
+import { UNDER_POI } from '../world/under';
+import { UNDER_NPCS } from '../world/undergrowth';
 import { COURSES_AT, FIELD_NPCS, POI_AT } from './data/population';
 import type { Game, GameSystem } from './game';
 import type { Interact, InteractPrompt } from './interact';
@@ -67,6 +69,7 @@ export class Folk implements GameSystem {
     const all: [NpcId, [number, number, number]][] = [
       ...(Object.entries(HOLLOW_NPCS) as [NpcId, [number, number, number]][]),
       ...(Object.entries(FIELD_NPCS) as [NpcId, [number, number, number]][]),
+      ...(Object.entries(UNDER_NPCS) as [NpcId, [number, number, number]][]),
     ];
     const H = g.world.H;
     const colliders: { type: 'cyl'; x: number; y: number; z: number; r: number; hh: number }[] = [];
@@ -76,7 +79,7 @@ export class Folk implements GameSystem {
       const rig = buildHuman(look);
       const anim = newAnim(i * 1.37 + 0.4);
       const p: Person = {
-        id, rig, anim, x, y: H.h(x, z), z, home: facing, yaw: facing, work: WORK[id] ?? 'none', seated: false, size,
+        id, rig, anim, x, y: id in UNDER_NPCS ? H.floorAt(x, z) + (id === 'rootwhistle' ? 0.3 : 0) : H.h(x, z), z, home: facing, yaw: facing, work: WORK[id] ?? 'none', seated: false, size,
         plate: 1.95 * size, look: 0, gestureT: 3 + (i % 5) * 1.7, gestureLeft: 0, rng: mulberry32(101 + i * 17), marker: 'none',
         tag: { name: NPCS[id].name, sub: NPCS[id].role, marker: 'none' }, markOnly: { marker: 'none' },
         dot: { x, z, kind: 'npc' }, shown: true,
@@ -91,7 +94,7 @@ export class Folk implements GameSystem {
       if (!p.seated) colliders.push({ type: 'cyl', x: p.x, y: p.y + 0.8 * size, z: p.z, r: 0.3 * size * Math.max(1, (look.bulk ?? 1) * 0.9), hh: 0.8 * size });
       this.prompts.set(id, { label: 'Talk', sub: NPCS[id].name, icon: 'talk' });
       interact.add({
-        id: `npc:${id}`, x: p.x, y: p.seated ? H.h(p.x, p.z) : p.y, z: p.z, radius: p.seated ? 2.4 : 2.7, priority: 1,
+        id: `npc:${id}`, x: p.x, y: p.seated && !(id in UNDER_NPCS) ? H.h(p.x, p.z) : p.y, z: p.z, radius: p.seated ? 2.4 : 2.7, priority: 1,
         prompt: () => this.prompts.get(id)!,
         act: () => this.talk(p),
       });
@@ -163,6 +166,8 @@ export class Folk implements GameSystem {
     if (p) return { x: p.x, y: p.y, z: p.z };
     const poi = POI_AT[id as PoiId];
     if (poi) return { x: poi[0], y: this.g.world.H.h(poi[0], poi[1]), z: poi[1] };
+    const deep = UNDER_POI[id as PoiId];
+    if (deep) return { x: deep[0], y: id === 'long_stair' ? this.g.world.H.h(deep[0], deep[1]) : this.g.world.H.floorAt(deep[0], deep[1]), z: deep[1] };
     if (id in FIRES) {
       const f = this.g.world.fires.fires.get(id as FireId);
       if (f) return { x: f.pos.x, y: f.pos.y, z: f.pos.z };

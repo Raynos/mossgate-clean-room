@@ -87,6 +87,9 @@ export class Physics {
     return this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setRotation({ x: 0, y: Math.sin(ry / 2), z: 0, w: Math.cos(ry / 2) }).setCollisionGroups(groups(GROUP_WORLD, 0xffff)));
   }
 
+  /** Take a collider back out of the world (a lid that opens, a gate that falls). */
+  remove(c: RAPIER.Collider): void { this.world.removeCollider(c, false); }
+
   /** A kinematic platform body (lifts, rafts, sinking stones). */
   addKinematicBox(x: number, y: number, z: number, hx: number, hy: number, hz: number): RAPIER.RigidBody {
     const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(x, y, z));

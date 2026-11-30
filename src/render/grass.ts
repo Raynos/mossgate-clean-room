@@ -21,7 +21,13 @@ export function buildGroundTex(H: Heights): THREE.DataTexture {
     d[k] = THREE.DataUtils.toHalfFloat(H.surf[j * n + i]);
     d[k + 1] = THREE.DataUtils.toHalfFloat(nrm.x);
     d[k + 2] = THREE.DataUtils.toHalfFloat(nrm.z);
-    d[k + 3] = THREE.DataUtils.toHalfFloat(H.hole[Math.min(j, n - 2) * (n - 1) + Math.min(i, n - 2)] ? 0 : 1);
+    // no grass in or right at the lip of a hole
+    let holed = false;
+    for (let dj = -2; dj <= 1 && !holed; dj++) for (let di = -2; di <= 1 && !holed; di++) {
+      const ci = i + di, cj = j + dj;
+      if (ci >= 0 && cj >= 0 && ci < n - 1 && cj < n - 1 && H.hole[cj * (n - 1) + ci]) holed = true;
+    }
+    d[k + 3] = THREE.DataUtils.toHalfFloat(holed ? 0 : 1);
   }
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.HalfFloatType);
   t.minFilter = t.magFilter = THREE.LinearFilter;
@@ -117,7 +123,7 @@ void main() {
   vec3 p = position;
   p.xz = vec2(ca * p.x - sa * p.z, sa * p.x + ca * p.z);
   p.y *= hgt;
-  p.xz *= 0.42 + 0.5 * hgt;
+  p.xz *= (0.42 + 0.5 * hgt) * step(0.004, hgt);
   p.xz += wdir * bend * t * t * hgt * 0.9;
   // the grass parts round your feet
   vec2 away = base - uPlayer.xz;

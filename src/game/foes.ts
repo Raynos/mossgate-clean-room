@@ -98,15 +98,15 @@ export class Foes implements GameSystem {
 
   constructor(private g: Game) {
     const w = g.world;
-    this.groundAt = (x, _y, z) => w.H.h(x, z);
+    this.groundAt = (x, y, z) => w.H.ground(x, y, z);
     g.engine.scene.add(this.root);
     this.combat = new CombatWorld({
       sim: g.sim, bus: g.bus,
       env: {
         ground: (x, y, z) => this.groundAt(x, y, z),
-        water: (x, z) => { const wy = w.waterAt(x, z); return wy > w.H.h(x, z) ? wy : -Infinity; },
+        water: (x, z) => { const wy = w.waterAt(x, z); return wy > w.H.h(x, z) ? wy : -Infinity; }, // surface water only: nothing under the hills swims yet
         blocked: (ax, ay, az, bx, by, bz) => { const dx = bx - ax, dy = by - ay, dz = bz - az, d = Math.hypot(dx, dy, dz); return d > 0.01 && g.physics.raycast(ax, ay, az, dx / d, dy / d, dz / d, d) < d - 0.05; },
-        zone: (x, y, z) => (y < w.H.h(x, z) - 9 ? g.zone : zoneAt(x, z)),
+        zone: (x, y, z) => (y < w.H.h(x, z) - 9 ? w.caves.zoneAt(x, z) ?? g.zone : zoneAt(x, z)),
         litFiresNear: (x, y, z, r) => { const out: { id: FireId; x: number; y: number; z: number }[] = []; for (const f of w.fires.all()) if (f.lit && Math.abs(f.pos.y - y) < 14 && Math.hypot(f.pos.x - x, f.pos.z - z) < r) out.push({ id: f.id as FireId, x: f.pos.x, y: f.pos.y, z: f.pos.z }); return out; },
         snuffFire: (id) => w.fires.snuff(id),
         rng: Math.random,

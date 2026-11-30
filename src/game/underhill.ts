@@ -1,0 +1,320 @@
+// The ways between the two lands, and the wonders under the hills:
+//  - the way down: the Great Oak's roots part beneath you and you fall
+//  - the root lift between the Lantern Market and the Hollow
+//  - the glowworm sky: raise a flame and the roof lifts off in one swirling cloud
+//  - warm vents in the Updraft Hall
+import type RAPIER from '@dimforge/rapier3d-compat';
+import * as THREE from 'three';
+import { Geo } from '../art/geo';
+import { C } from '../art/kit';
+import { clamp, damp, lerp } from '../core/math';
+import { glow, toon } from '../render/toon';
+import type { Game, GameSystem } from './game';
+import type { InteractPrompt } from './interact';
+
+const ease = (t: number): number => t * t * (3 - 2 * t);
+const WAY = { x: -170, z: -28 };
+const LIFT = { x: -36.5, z: 5.5 };
+const SKY = { x: 115, z: -110, r: 24 };
+/** the Updraft Hall's vents: [x, z, radius, height, power] */
+export const VENTS: [number, number, number, number, number][] = [
+  [196, -92, 6.5, 70, 9.5], [182, -100, 4.5, 48, 8], [208, -82, 4.5, 56, 8.5], [200, -108, 4, 40, 8], [186, -78, 4, 62, 8.5],
+];
+
+export class UnderHill implements GameSystem {
+  // the way down
+  private lid = new THREE.Group();
+  private roots: THREE.Mesh[] = [];
+  private litter: THREE.Mesh;
+  private lidBody: RAPIER.Collider | null = null;
+  private lidY = 0;
+  private way: 'shut' | 'rumble' | 'falling' | 'open' = 'shut';
+  private wayT = 0;
+  private part = 0;
+  private wind: { set(o: { volume?: number; pitch?: number }): void; stop(): void } | null = null;
+  // the root lift
+  private deck = new THREE.Group();
+  private haul!: THREE.Mesh;
+  private deckBody: RAPIER.RigidBody;
+  private lampMat = glow(0xffc46b, 0.25);
+  private topY: number; private botY: number;
+  private liftY: number; private liftFrom = 0; private liftTo = 0; private liftT = 1; private liftDur = 9;
+  private riding = false;
+  private creak = 0;
+  // the glowworm sky
+  private swirl = 0;
+  private swirlHeld = 0;
+  private skySeen = false;
+
+  constructor(private g: Game) {
+    const H = g.world.H, scene = g.engine.scene;
+    const wood = toon({ vertexColors: true, mottle: 0.3, rim: 0.1 });
+
+    // ---- the lid of roots over the way down
+    let top = -1e9;
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; top = Math.max(top, H.h(WAY.x + Math.cos(a) * 5.4, WAY.z + Math.sin(a) * 5.4)); }
+    this.lidY = top + 0.05;
+    const rg = new Geo();
+    rg.limb(0, -0.5, -0.9, 0.25, 0.26, 2.0, 0.36, 0.27, 6, { color: 0x4a3626, colorTop: 0x6e5236, lumpy: 0.05 });
+    rg.limb(0.25, 0.26, 2.0, -0.15, 0.2, 3.9, 0.27, 0.18, 6, { color: 0x5a422c, colorTop: 0x7a5a3a, lumpy: 0.03 });
+    rg.limb(-0.15, 0.2, 3.9, 0.1, 0.12, 5.7, 0.18, 0.06, 5, { color: 0x5a422c, colorTop: 0x7a5a3a });
+    rg.ico(0.34, 1, [0.2, 0.42, 1.6, 0, 0, 0, 1.5, 0.45, 2.2], { color: 0x4f8a45, colorTop: 0x86bd4c, lumpy: 0.15 });
+    rg.ico(0.22, 1, [-0.1, 0.34, 3.6, 0, 0, 0, 1.4, 0.45, 2.0], { color: 0x4f8a45, colorTop: 0x9ac85a, lumpy: 0.15 });
+    rg.limb(0.2, 0.3, 1.9, 1.4, 0.2, 3.6, 0.16, 0.05, 4, { color: 0x5a422c });
+    rg.limb(0.0, 0.25, 3.4, -1.2, 0.14, 4.6, 0.13, 0.04, 4, { color: 0x5a422c });
+    const rootGeo = rg.build();
+    for (let i = 0; i < 15; i++) {
+      const a = (i / 15) * Math.PI * 2 + 0.2, m = new THREE.Mesh(rootGeo, wood);
+      m.position.set(Math.cos(a) * 5.3, (i % 2) * 0.16, Math.sin(a) * 5.3);
+      m.rotation.order = 'YXZ';
+      m.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)) + (i % 3 - 1) * 0.12;
+      m.scale.setScalar(0.9 + (i % 4) * 0.07);
+      m.castShadow = true;
+      this.roots.push(m); this.lid.add(m);
+    }
+    const lg = new Geo();
+    lg.cyl(4.7, 4.9, 0.18, 14, [0, 0.0, 0], { color: 0x5a6a34, colorTop: 0x8a9a4a, lumpy: 0.12, flat: true });
+    for (let i = 0; i < 16; i++) { const a = i * 2.4, d = 0.6 + ((i * 0.618) % 1) * 3.6; lg.ico(0.35 + ((i * 0.37) % 1) * 0.3, 0, [Math.cos(a) * d, 0.2, Math.sin(a) * d, 0, a, 0, 1, 0.3, 1], { color: [0xc8862e, 0x8a9a4a, 0xd8a83a, 0x6a8a3a][i % 4] }); }
+    this.litter = new THREE.Mesh(lg.build(), toon({ vertexColors: true }));
+    this.lid.add(this.litter);
+    this.lid.position.set(WAY.x, this.lidY, WAY.z);
+    scene.add(this.lid);
+    if (g.sim.hasFlag('fell_the_way_down')) { this.way = 'open'; this.part = 1; this.poseLid(); }
+    else this.lidBody = g.physics.addBox(WAY.x, this.lidY - 0.2, WAY.z, 4.9, 0.3, 4.9);
+
+    // ---- the root lift
+    this.topY = H.h(LIFT.x, LIFT.z) + 0.16;
+    this.botY = H.floorAt(LIFT.x, LIFT.z) + 0.16;
+    const dg = new Geo();
+    dg.cyl(1.95, 2.05, 0.24, 12, [0, -0.24, 0], { color: C.plank, colorTop: C.plankLight, flat: true });
+    dg.cyl(2.1, 2.1, 0.1, 12, [0, -0.3, 0], { color: 0x4a3626 });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.52;
+      if (i === 0) continue; // the gap you step on by
+      dg.limb(Math.cos(a) * 1.8, -0.1, Math.sin(a) * 1.8, Math.cos(a) * 1.85, 1.05, Math.sin(a) * 1.85, 0.07, 0.06, 5, { color: C.timber });
+      const b = ((i + 1) / 6) * Math.PI * 2 + 0.52;
+      if (i < 5) dg.limb(Math.cos(a) * 1.85, 1.0, Math.sin(a) * 1.85, Math.cos(b) * 1.85, 1.0, Math.sin(b) * 1.85, 0.04, 0.04, 4, { color: 0x8a6a42 });
+    }
+    // four roots gather overhead into the one that hauls it
+    for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.3; dg.limb(Math.cos(a) * 1.9, 0.9, Math.sin(a) * 1.9, 0, 4.4, 0, 0.09, 0.14, 5, { color: 0x4a3626, colorTop: 0x6e5236 }); }
+    dg.cone(0.26, 0.2, 6, [0, 3.72, 0], { color: C.iron });
+    const deckMesh = new THREE.Mesh(dg.build(), wood);
+    deckMesh.castShadow = true;
+    const lamp = new THREE.Mesh(new THREE.IcosahedronGeometry(0.24, 1), this.lampMat);
+    lamp.scale.y = 1.3; lamp.position.y = 3.42;
+    this.deck.add(deckMesh, lamp);
+    scene.add(this.deck);
+    // the root that hauls it: it pays out from the old root up in the Hollow
+    this.haul = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 1, 6).translate(0, -0.5, 0), toon({ color: 0x4a3626 }));
+    this.haul.position.set(LIFT.x, this.topY + 4.5, LIFT.z);
+    scene.add(this.haul);
+    const below = g.player.pos.y < H.h(g.player.pos.x, g.player.pos.z) - 20;
+    this.liftY = below && g.sim.hasFlag('rootlift_unlocked') ? this.botY : this.topY;
+    this.deckBody = g.physics.addKinematicBox(LIFT.x, this.liftY - 0.14, LIFT.z, 1.85, 0.12, 1.85);
+    this.deck.position.set(LIFT.x, this.liftY, LIFT.z);
+    for (const end of ['top', 'bottom'] as const) {
+      const y = end === 'top' ? this.topY : this.botY;
+      g.interact.add({
+        id: `rootlift:${end}`, x: LIFT.x, y, z: LIFT.z, radius: 3.6, priority: 2, reachY: 4,
+        prompt: () => this.liftPrompt(end),
+        act: () => this.liftAct(end),
+      });
+    }
+    g.bus.on('flagSet', (e) => { if (e.flag === 'rootlift_unlocked') this.sendLift(this.botY, 11); });
+
+    // ---- warm vents
+    for (const [x, z, r, h, power] of VENTS) g.travel.updrafts.push({ x, y: H.floorAt(x, z), z, r, h, power });
+    this.skySeen = g.sim.hasFlag('glowworm_sky_seen');
+  }
+
+  // ------------------------------------------------------------ the way down
+  private poseLid(): void {
+    const k = ease(clamp(this.part, 0, 1));
+    this.roots.forEach((m, i) => {
+      const shiver = this.way === 'rumble' ? Math.sin(this.g.time * 31 + i * 2.1) * 0.035 * Math.min(1, this.wayT * 2) : 0;
+      m.rotation.x = -k * (1.15 + (i % 3) * 0.14) + shiver;
+      m.rotation.z = k * ((i % 2) - 0.5) * 0.5;
+    });
+    this.litter.scale.setScalar(Math.max(0.001, 1 - k * 1.6));
+    this.litter.visible = k < 0.6;
+  }
+
+  private updateWay(dt: number): void {
+    const g = this.g, p = g.player, pp = p.pos;
+    if (this.way === 'shut') {
+      const d = Math.hypot(pp.x - WAY.x, pp.z - WAY.z);
+      if (d < 4.4 && pp.y > this.lidY - 1.5 && pp.y < this.lidY + 2.5 && p.alive && !p.override && g.quests.isActive('main_way_down') && !g.windows?.isOpen) {
+        this.way = 'rumble'; this.wayT = 0;
+        const fx = pp.x, fz = pp.z;
+        g.sfx('root_part', WAY.x, this.lidY, WAY.z, 1, 0.9);
+        g.hud.toast('The roots are moving…');
+        p.override = (ddt) => {
+          // the roots draw you to the middle, then let go
+          const k = clamp(this.wayT / 1.25, 0, 1), e = ease(k);
+          const x = lerp(fx, WAY.x, e), z = lerp(fz, WAY.z, e), y = this.lidY + 0.12 - e * 0.25;
+          p.vel.set(0, 0, 0); p.pos.set(x, y, z);
+          g.physics.teleportPlayer(x, y, z); g.physics.step(ddt);
+          p.grounded = true;
+        };
+      }
+    } else if (this.way === 'rumble') {
+      this.wayT += dt;
+      g.cam.shake(dt * 0.9);
+      if (Math.random() < dt * 30) g.world.particles.leaves(WAY.x + (Math.random() - 0.5) * 8, this.lidY + 0.3, WAY.z + (Math.random() - 0.5) * 8, 1, 0xc8862e);
+      if (Math.random() < dt * 20) g.world.particles.puff(WAY.x + (Math.random() - 0.5) * 9, this.lidY + 0.1, WAY.z + (Math.random() - 0.5) * 9, 1, 0x8a7a5a, 0.4, 0.5, 0.5);
+      if (this.wayT > 1.3) {
+        this.way = 'falling'; this.wayT = 0;
+        if (this.lidBody) { g.physics.remove(this.lidBody); this.lidBody = null; }
+        p.override = null; p.grounded = false; p.vel.set(0, -3, 0);
+        g.sfx('door_stone', WAY.x, this.lidY, WAY.z, 0.8, 0.7);
+        g.cam.shake(0.5);
+        g.world.particles.leaves(WAY.x, this.lidY + 0.4, WAY.z, 40, 0xd8a83a);
+        this.wind = g.audio.loop('wind_glide', { volume: 0, pitch: 0.8 });
+      }
+    } else if (this.way === 'falling') {
+      this.wayT += dt;
+      this.part = Math.min(1, this.part + dt * 1.6);
+      const fl = g.world.H.floorAt(WAY.x, WAY.z);
+      const speed = clamp(-p.vel.y / 38, 0, 1);
+      this.wind?.set({ volume: speed * 0.8, pitch: 0.7 + speed * 0.6 });
+      // leaves fall with you, and the wind of it streaks past
+      if (pp.y > fl + 14 && Math.random() < dt * 26) {
+        const a = Math.random() * 6.28, d = 1 + Math.random() * 2.6;
+        g.world.particles.emit({ x: pp.x + Math.cos(a) * d, y: pp.y - 4 - Math.random() * 8, z: pp.z + Math.sin(a) * d, vx: 0, vy: -p.vel.y * -0.55, vz: 0, life: 0.5, size: 0.05, sizeEnd: 0.02, color: 0xdff6ff, alpha: 0.5, stretch: 5, additive: true, glow: 1 });
+        g.world.particles.leaves(pp.x + Math.cos(a) * d, pp.y - 2, pp.z + Math.sin(a) * d, 1, 0xd8a83a);
+      }
+      if (pp.y < fl + 9 || this.wayT > 14) {
+        this.way = 'open';
+        this.wind?.stop(); this.wind = null;
+        if (!g.sim.hasFlag('fell_the_way_down')) g.bus.emit('flagSet', { flag: 'fell_the_way_down' });
+        g.audio.stinger('discover');
+      }
+    } else if (this.part < 1) this.part = Math.min(1, this.part + dt * 1.6);
+    if (this.way === 'rumble' || this.part > 0 && this.part < 1 || this.way === 'falling') this.poseLid();
+  }
+
+  // ------------------------------------------------------------ the root lift
+  private get awake(): boolean { return this.g.sim.hasFlag('rootlift_unlocked'); }
+  private at(end: 'top' | 'bottom'): boolean { return this.liftT >= 1 && Math.abs(this.liftY - (end === 'top' ? this.topY : this.botY)) < 0.3; }
+
+  private liftPrompt(end: 'top' | 'bottom'): InteractPrompt | null {
+    if (this.riding) return null;
+    if (!this.awake) {
+      if (end === 'top') return { label: 'The root lift', sub: 'Fast asleep. Something below must wake it.' };
+      return this.g.quests.isActive('main_way_down') || this.g.sim.hasFlag('fell_the_way_down') ? { label: 'Wake the root lift', sub: this.g.player.onFire ? 'Touch your flame to its lantern' : 'It wants a flame from the hearth', icon: 'flame' } : null;
+    }
+    if (this.liftT < 1) return { label: 'The root lift', sub: 'On its way…' };
+    if (this.at(end)) return { label: end === 'top' ? 'Ride the root lift down' : 'Ride the root lift up', sub: end === 'top' ? 'To the Lantern Market' : 'To the Hollow', icon: 'jump' };
+    return { label: 'Call the root lift', sub: 'Pull the bell-root' };
+  }
+
+  private liftAct(end: 'top' | 'bottom'): void {
+    const g = this.g, p = g.player;
+    if (this.riding || this.liftT < 1) return;
+    if (!this.awake) {
+      if (end === 'bottom' && p.onFire) {
+        p.busy('kindle', 0.9, 0.5, () => {
+          g.bus.emit('flagSet', { flag: 'rootlift_unlocked' });
+          g.world.particles.flash(LIFT.x, this.botY + 2, LIFT.z, 0xffd27a, 2.5, 0.3, 4);
+          g.sfx('brazier_light', LIFT.x, this.botY + 2, LIFT.z, 1);
+          g.hud.banner('The roots remember', 'The Root Lift wakes', '', true);
+          g.audio.stinger('discover');
+        });
+      } else {
+        g.sfx('ui_error', p.pos.x, p.pos.y, p.pos.z, 0.6);
+        g.hud.toast(end === 'top' ? 'The root lift is fast asleep.' : 'It wants a flame. Take one from the Market Hearth.');
+      }
+      return;
+    }
+    if (!this.at(end)) { this.sendLift(end === 'top' ? this.topY : this.botY, 7); g.sfx('lever', LIFT.x, p.pos.y + 2, LIFT.z, 0.8); return; }
+    // step aboard and ride
+    this.riding = true;
+    const fx = p.pos.x, fz = p.pos.z;
+    let t = 0;
+    this.sendLift(end === 'top' ? this.botY : this.topY, 9.5, 0.7);
+    p.stow(true);
+    p.override = (dt) => {
+      t += dt;
+      const k = ease(clamp(t / 0.6, 0, 1));
+      const x = lerp(fx, LIFT.x, k), z = lerp(fz, LIFT.z, k), y = this.liftY + 0.02;
+      if (dt > 1e-4) p.vel.set(0, 0, 0);
+      p.pos.set(x, y, z);
+      g.physics.teleportPlayer(x, y, z); g.physics.step(dt);
+      p.grounded = true;
+      if (this.liftT >= 1 && t > 1) {
+        p.override = null; this.riding = false; p.stow(false);
+        g.sfx('land_soft', x, y, z, 0.8);
+        g.cam.shake(0.15);
+      }
+    };
+  }
+
+  private sendLift(to: number, seconds: number, delay = 0): void {
+    this.liftFrom = this.liftY; this.liftTo = to; this.liftDur = seconds; this.liftT = -delay / seconds;
+    this.g.sfx('rope_creak', LIFT.x, this.liftY, LIFT.z, 0.9, 0.6);
+  }
+
+  private updateLift(dt: number): void {
+    const g = this.g;
+    if (this.liftT < 1) {
+      this.liftT = Math.min(1, this.liftT + dt / this.liftDur);
+      const k = clamp(this.liftT, 0, 1);
+      // ease out of the start and into the stop, steady in between
+      const e = k < 0.15 ? (k * k) / 0.255 : k > 0.85 ? 1 - ((1 - k) * (1 - k)) / 0.255 : (k - 0.075) / 0.85;
+      this.liftY = lerp(this.liftFrom, this.liftTo, e);
+      this.creak -= dt;
+      if (this.creak <= 0 && k > 0) { this.creak = 1.1 + Math.random() * 0.8; g.sfx('rope_creak', LIFT.x, this.liftY + 3, LIFT.z, 0.5, 0.8 + Math.random() * 0.3); }
+      if (this.liftT >= 1) g.sfx('land_hard', LIFT.x, this.liftY, LIFT.z, 0.6, 0.7);
+    }
+    const sway = this.liftT < 1 ? Math.sin(g.time * 1.7) * 0.012 : 0;
+    this.deck.position.set(LIFT.x, this.liftY, LIFT.z);
+    this.deck.rotation.set(sway, 0, sway * 0.7);
+    this.deckBody.setNextKinematicTranslation({ x: LIFT.x, y: this.liftY - 0.14, z: LIFT.z });
+    this.haul.scale.y = Math.max(0.05, this.topY + 4.5 - (this.liftY + 4.35));
+    this.lampMat.uniforms.uTint.value.setRGB(1.0, 0.77, 0.42).multiplyScalar(this.awake ? 1.7 + Math.sin(g.time * 5) * 0.12 : 0.2);
+    if (this.awake && dt > 0) g.world.lights.add(LIFT.x, this.liftY + 3.2, LIFT.z, 9, 1.0, 0.72, 0.4);
+  }
+
+  // ------------------------------------------------------------ the glowworm sky
+  private updateSky(dt: number): void {
+    const g = this.g, p = g.player, u = (g.world.glowworms.material as THREE.ShaderMaterial).uniforms;
+    const H = g.world.H;
+    const inHall = Math.hypot(p.pos.x - SKY.x, p.pos.z - SKY.z) < SKY.r && p.pos.y < H.h(p.pos.x, p.pos.z) - 30;
+    const raise = inHall && p.onFire;
+    if (raise) this.swirlHeld += dt; else this.swirlHeld = Math.max(0, this.swirlHeld - dt * 0.5);
+    const want = raise ? 1 : 0;
+    const before = this.swirl;
+    this.swirl = damp(this.swirl, want, want ? 0.55 : 0.3, dt);
+    u.uSwirl.value = this.swirl;
+    u.uSwirlAt.value.set(SKY.x, H.floorAt(SKY.x, SKY.z) + 26, SKY.z, 27);
+    if (raise && before < 0.02 && this.swirl >= 0.02) {
+      g.sfx('glowworm_swirl', SKY.x, p.pos.y + 20, SKY.z, 1);
+      g.cam.shake(0.1);
+    }
+    if (this.swirl > 0.03 && dt > 0) {
+      // the whole hall brightens as they wheel
+      g.world.lights.add(SKY.x, H.floorAt(SKY.x, SKY.z) + 24, SKY.z, 70, 0.3 * this.swirl, 0.75 * this.swirl, 1.0 * this.swirl);
+    }
+    if (!this.skySeen && this.swirlHeld > 3.2) {
+      this.skySeen = true;
+      g.bus.emit('flagSet', { flag: 'glowworm_sky_seen' });
+      g.hud.banner('A wonder', 'The Glowworm Sky', '', true);
+      g.audio.stinger('discover');
+    }
+  }
+
+  update(dt: number): void {
+    this.updateWay(dt);
+    this.updateLift(dt);
+    this.updateSky(dt);
+    // warm air you can see: motes rising over each vent when you are near
+    const p = this.g.player.pos;
+    if (dt > 0 && p.x > 150 && p.z < -50 && p.y < 200) {
+      for (const [x, z, r, h] of VENTS) {
+        if (Math.random() > dt * 14) continue;
+        const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * r, y = this.g.world.H.floorAt(x, z);
+        this.g.world.particles.emit({ x: x + Math.cos(a) * d, y: y + Math.random() * h * 0.5, z: z + Math.sin(a) * d, vx: 0, vy: 5 + Math.random() * 4, vz: 0, life: 1.6 + Math.random(), size: 0.07, sizeEnd: 0.02, color: 0xffd8a0, colorEnd: 0x8fd8ff, alpha: 0.7, glow: 1.4, additive: true, stretch: 2.5 });
+      }
+    }
+  }
+}

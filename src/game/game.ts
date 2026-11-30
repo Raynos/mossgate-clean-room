@@ -14,7 +14,10 @@ import { Foes } from './foes';
 import { Interact } from './interact';
 import { Folk } from './folk';
 import { Things } from './things';
+import { Courses } from './courses';
+import { Rigs } from './rigs';
 import { Travel } from './travel';
+import { UnderHill } from './underhill';
 import { ViewModel } from './viewmodel';
 import { zoneAt } from '../world/layout';
 import { CameraRig } from './camera';
@@ -54,6 +57,8 @@ export class Game implements PlayerHost {
   foes!: Foes;
   interact!: Interact;
   travel!: Travel;
+  rigs!: Rigs;
+  courses!: Courses;
   view!: ViewModel;
   zoo: { update(dt: number): void; list: unknown[] } | null = null;
   /** gameplay seconds (stops in hitstop and pause) */
@@ -92,6 +97,7 @@ export class Game implements PlayerHost {
     const g = new Game(canvas, ui);
     g.physics = await Physics.create();
     g.physics.addTerrain(g.world.H);
+    for (const c of g.world.caveColliders) g.physics.addTrimesh(c.verts, c.idx);
     g.physics.addProps(g.world.colliders);
     g.physics.addTrunks(g.world.trunks);
     g.cam = new CameraRig(g.engine, g.physics);
@@ -109,6 +115,9 @@ export class Game implements PlayerHost {
     g.systems.push(g.foes);
     g.travel = new Travel(g);
     g.systems.push(g.travel);
+    g.rigs = new Rigs(g);
+    g.courses = new Courses(g, g.rigs);
+    g.systems.push(g.rigs, g.courses, new UnderHill(g));
     g.view = new ViewModel(g);
     g.systems.push(g.view);
     const win = new Windows(g);
@@ -158,8 +167,9 @@ export class Game implements PlayerHost {
     this.sim.tick(dt);
 
     // where are we?
-    const z = zoneAt(p.pos.x, p.pos.z);
-    if (z !== this.zone && !this.world.under && this.time > 0.5) { this.zone = z; this.bus.emit('zoneEntered', { zone: z, first: !this.sim.state.zones.includes(z) }); }
+    const below = this.world.caves.isUnder(p.pos.x, p.pos.y, p.pos.z);
+    const z = below ? this.world.caves.zoneAt(p.pos.x, p.pos.z) ?? this.zone : zoneAt(p.pos.x, p.pos.z);
+    if (z !== this.zone && (below || p.pos.y > this.world.H.h(p.pos.x, p.pos.z) - 3) && this.time > 0.5) { this.zone = z; this.bus.emit('zoneEntered', { zone: z, first: !this.sim.state.zones.includes(z) }); }
     this.audio.setListener(this.cam.pos.x, this.cam.pos.y, this.cam.pos.z, this.cam.yaw + Math.PI);
     this.audio.update(real);
     this.zoo?.update(dt);

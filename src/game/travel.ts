@@ -197,7 +197,7 @@ export class Travel implements GameSystem {
         part.emit({ x: p.pos.x + fx * 4 + Math.cos(th) * r * fz, y: p.pos.y + 1.2 + Math.sin(th) * r, z: p.pos.z + fz * 4 - Math.cos(th) * r * fx, vx: -p.vel.x * 0.6, vy: lift > 0 ? 6 : -p.vel.y * 0.3, vz: -p.vel.z * 0.6, life: 0.35, size: 0.07, sizeEnd: 0.02, color: 0xffffff, alpha: 0.5, shape: Shape.Spark, stretch: 2.2 });
       }
     }
-    const wet = g.world.waterAt(p.pos.x, p.pos.z) - p.pos.y;
+    const wet = g.world.waterAt(p.pos.x, p.pos.z, p.pos.y) - p.pos.y;
     if (!p.alive) this.endGlide('dead');
     else if (p.grounded) this.endGlide('land');
     else if (wet > 0.2) { g.sfx('splash', p.pos.x, p.pos.y, p.pos.z); this.endGlide('water'); }
@@ -336,7 +336,7 @@ export class Travel implements GameSystem {
     const ix = inp.moveX, iy = inp.moveY, want = Math.min(1, Math.hypot(ix, iy));
     const charge = (inp.is('sprint') || inp.is('dodge') || this.boost > 0) && want > 0.3;
     let target = want > 0.12 ? (charge ? CHARGE + (this.boost > 0 ? 3 : 0) : TROT * Math.max(0.35, want)) : 0;
-    const wet = clamp((g.world.waterAt(p.pos.x, p.pos.z) - p.pos.y) / 0.9, 0, 1);
+    const wet = clamp((g.world.waterAt(p.pos.x, p.pos.z, p.pos.y) - p.pos.y) / 0.9, 0, 1);
     target *= 1 - wet * 0.5;
     let turn = 0;
     if (want > 0.12) {

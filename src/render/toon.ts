@@ -23,6 +23,8 @@ export interface ToonOpts {
   /** Moss creeping over upward faces (0..1). */
   moss?: number;
   mossColor?: THREE.ColorRepresentation;
+  /** Bands of darker and lighter rock across steep faces (0..1). */
+  strata?: number;
 }
 
 const vert = /* glsl */ `
@@ -64,6 +66,7 @@ uniform vec4 uFlash;
 uniform float uOpacity;
 uniform float uMottle;
 uniform float uMoss;
+uniform float uStrata;
 uniform vec3 uMossCol;
 varying vec3 vWp;
 varying vec3 vN;
@@ -99,6 +102,12 @@ void main() {
     float n = texture2D(uNoiseTex, vWp.xz * 0.09 + vWp.y * 0.05).r + texture2D(uNoiseTex, vWp.xy * 0.31 + vWp.z * 0.17).g * 0.5;
     albedo *= 1.0 + (n - 0.75) * uMottle;
   #endif
+  #ifdef STRATA
+    float sw = texture2D(uNoiseTex, vWp.xz * 0.013).r;
+    float sb = texture2D(uNoiseTex, vec2(vWp.y * 0.021 + sw * 0.16, 0.37 + sw * 0.05)).g;
+    float steep = 1.0 - smoothstep(0.45, 0.85, abs(N.y));
+    albedo *= 1.0 + (smoothstep(0.42, 0.5, sb) * 0.6 + smoothstep(0.62, 0.66, sb) * 0.4 - 0.5) * uStrata * steep;
+  #endif
   #ifdef MOSS
     float mn = texture2D(uNoiseTex, vWp.xz * 0.17 + vWp.y * 0.11).g;
     float mossy = smoothstep(0.62, 0.9, N.y + (mn - 0.5) * 0.5) * uMoss;
@@ -120,6 +129,7 @@ export function toon(o: ToonOpts = {}): ToonMaterial {
   if (o.noShadow) defines.NO_SHADOW = '';
   if (o.mottle) defines.MOTTLE = '';
   if (o.moss) defines.MOSS = '';
+  if (o.strata) defines.STRATA = '';
   const m = new THREE.ShaderMaterial({
     uniforms: {
       ...G,
@@ -131,6 +141,7 @@ export function toon(o: ToonOpts = {}): ToonMaterial {
       uWindAmt: { value: o.wind ?? 0 },
       uMottle: { value: o.mottle ?? 0 },
       uMoss: { value: o.moss ?? 0 },
+      uStrata: { value: o.strata ?? 0 },
       uMossCol: { value: new THREE.Color().set(o.mossColor ?? 0x5f8f3a) },
     },
     defines,

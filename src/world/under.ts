@@ -1,0 +1,556 @@
+// The land under the hills: root halls, the Lantern Market, drowned places,
+// glowworm caves, barrow roads, and the Long Stair down to the Cold Hearth.
+//
+// The caves are a second pair of height grids (floor and ceiling). A place is
+// open where the ceiling stands above the floor. Rooms and tunnels are listed
+// below as plain shapes and baked into the grids; shafts cut round holes in
+// the land above, and "mouths" are tunnels that climb until they break the
+// surface, so you can walk (or fall) between the two lands with no seam.
+import * as THREE from 'three';
+import { fbm, ridged } from '../core/math';
+import type { FireId, PoiId, ZoneId } from '../data/roster';
+import { C, PropSet } from '../art/kit';
+import { FIRES } from '../data/roster';
+import { castShadow } from '../render/engine';
+import { G } from '../render/globals';
+import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
+import { toon } from '../render/toon';
+import { CELL, GRID_N, type Heights } from './heights';
+import { HALF } from './layout';
+
+export type UnderZone = Extract<ZoneId, 'roothalls' | 'market' | 'drowned' | 'glowworm' | 'barrowroads' | 'deep' | 'coldhearth'>;
+
+export interface Room {
+  id: string; zone: UnderZone;
+  x: number; z: number; r: number; rz?: number;
+  floor: number;
+  /** headroom at the middle */
+  head: number;
+  /** floor lumpiness in metres (default 0.5) */
+  rough?: number;
+  /** the middle sits this much lower (a pool) or higher (a mound) */
+  bowl?: number;
+  /** a sheer-sided pit or shaft: no blending with its neighbours */
+  pit?: boolean;
+}
+export interface Tunnel {
+  id: string; zone: UnderZone;
+  /** x, z, floor height. A NaN floor on the first point means "the surface here": a walk-in mouth. */
+  pts: [number, number, number][];
+  /** half width */
+  w: number;
+  head: number;
+  rough?: number;
+  /** floor painted as worn steps */
+  stairs?: boolean;
+}
+export interface Shaft { id: string; x: number; z: number; r: number }
+
+// ---------------------------------------------------------------- the map
+/** Where the Long Stair's top step is: inside the Hollow's well-house. */
+export const WELL: [number, number] = [18.5, -4];
+export const ROOMS: Room[] = [
+  // the Root Halls, under the Thicket
+  { id: 'root_fall', zone: 'roothalls', x: -170, z: -28, r: 27, floor: 150, head: 34, bowl: 1.2 },
+  { id: 'root_arch', zone: 'roothalls', x: -192, z: 32, r: 20, floor: 148, head: 18 },
+  { id: 'root_pool', zone: 'roothalls', x: -128, z: 52, r: 24, floor: 145, head: 20, bowl: -2.6 },
+  { id: 'toad_top', zone: 'roothalls', x: -210, z: -70, r: 15, floor: 150, head: 20 },
+  { id: 'toad_pit', zone: 'roothalls', x: -224, z: -98, r: 13, floor: 64, head: 108, pit: true, rough: 0.3 },
+  // the Lantern Market, under the Hollow
+  { id: 'market', zone: 'market', x: -50, z: 10, r: 40, floor: 150, head: 34, rough: 0.2 },
+  // the Glowworm Caves, under the quarry road
+  { id: 'glow_sky', zone: 'glowworm', x: 115, z: -110, r: 38, floor: 100, head: 62, bowl: -1.5 },
+  { id: 'updraft', zone: 'glowworm', x: 196, z: -92, r: 26, floor: 86, head: 92 },
+  { id: 'swing_pit', zone: 'glowworm', x: 60, z: -147, r: 16, floor: 58, head: 98, pit: true },
+  { id: 'swing_end', zone: 'glowworm', x: 36, z: -170, r: 12, floor: 97, head: 16 },
+  // the Drowned Places, under the bog
+  { id: 'drowned_steps', zone: 'drowned', x: 146, z: 186, r: 30, floor: 118.9, head: 40, rough: 1.1 },
+  { id: 'flooded_hall', zone: 'drowned', x: 198, z: 156, r: 25, floor: 118.9, head: 26, rough: 1.1 },
+  { id: 'sunken_mill', zone: 'drowned', x: 194, z: 214, r: 24, floor: 118.8, head: 38, rough: 0.9 },
+  // the Barrow Roads, under the downs
+  { id: 'crossroads', zone: 'barrowroads', x: -198, z: 108, r: 13, floor: 262, head: 9, rough: 0.12 },
+  { id: 'crypt_west', zone: 'barrowroads', x: -232, z: 104, r: 8, floor: 262, head: 6, rough: 0.12 },
+  { id: 'crypt_south', zone: 'barrowroads', x: -235, z: 152, r: 8, floor: 271.5, head: 6, rough: 0.12 },
+  { id: 'kings_hall', zone: 'barrowroads', x: -140, z: 120, r: 24, floor: 258, head: 15, rough: 0.12 },
+  // the Long Stair and the Cold Hearth, under everything
+  { id: 'landing_1', zone: 'deep', x: 154, z: -42, r: 11, floor: 165, head: 11, rough: 0.2 },
+  { id: 'landing_2', zone: 'deep', x: 188, z: 62, r: 11, floor: 109, head: 11, rough: 0.2 },
+  { id: 'cold_hearth', zone: 'coldhearth', x: 100, z: 32, r: 42, floor: 76, head: 62, rough: 0.25, bowl: -1 },
+];
+
+export const TUNNELS: Tunnel[] = [
+  { id: 'fall_arch', zone: 'roothalls', pts: [[-178, -4, 150], [-190, 14, 149]], w: 5, head: 7.5 },
+  { id: 'arch_pool', zone: 'roothalls', pts: [[-176, 40, 148], [-150, 48, 146]], w: 5, head: 7.5 },
+  { id: 'fall_toad', zone: 'roothalls', pts: [[-186, -46, 150], [-202, -62, 150]], w: 4.5, head: 7 },
+  { id: 'toad_lip', zone: 'roothalls', pts: [[-214, -80, 150], [-219, -89, 150]], w: 5, head: 12 },
+  { id: 'pool_market', zone: 'roothalls', pts: [[-106, 48, 146], [-84, 30, 149]], w: 5, head: 8 },
+  { id: 'market_glow', zone: 'glowworm', pts: [[-50, -26, 150], [-32, -72, 138], [18, -108, 118], [78, -110, 101]], w: 5.5, head: 8.5 },
+  { id: 'sky_updraft', zone: 'glowworm', pts: [[150, -100, 98], [172, -95, 90]], w: 6, head: 11 },
+  { id: 'swing_chasm', zone: 'glowworm', pts: [[86, -126, 100], [44, -162, 97]], w: 9, head: 34 },
+  { id: 'market_drowned', zone: 'drowned', pts: [[-46, 46, 150], [-10, 96, 140], [56, 134, 128], [118, 164, 120.6]], w: 5.5, head: 8.5 },
+  { id: 'steps_hall', zone: 'drowned', pts: [[168, 176, 118.9], [182, 166, 118.9]], w: 7, head: 12, rough: 0.8 },
+  { id: 'hall_mill', zone: 'drowned', pts: [[198, 178, 118.9], [196, 194, 118.8]], w: 6, head: 10, rough: 0.8 },
+  { id: 'barrow_mouth', zone: 'barrowroads', pts: [[-182, 174, NaN], [-190, 182, 294.5]], w: 2.5, head: 4.6, rough: 0.08 },
+  { id: 'barrow_road', zone: 'barrowroads', pts: [[-190, 182, 294.5], [-203, 190, 288], [-214, 176, 280], [-214, 140, 268], [-204, 114, 262]], w: 3.4, head: 5.6, rough: 0.1, stairs: true },
+  { id: 'road_king', zone: 'barrowroads', pts: [[-188, 110, 262], [-162, 118, 259]], w: 3.6, head: 6.4, rough: 0.1 },
+  { id: 'road_west', zone: 'barrowroads', pts: [[-210, 106, 262], [-226, 104, 262]], w: 2.6, head: 4.6, rough: 0.1 },
+  { id: 'road_side', zone: 'barrowroads', pts: [[-216, 152, 271.6], [-229, 152, 271.5]], w: 2.6, head: 4.6, rough: 0.1 },
+  { id: 'stair_mouth', zone: 'deep', pts: [[WELL[0], WELL[1], NaN], [WELL[0] + 9, WELL[1] - 0.6, 226.6]], w: 2.3, head: 4.4, rough: 0.05, stairs: true },
+  { id: 'stair_1', zone: 'deep', pts: [[WELL[0] + 9, WELL[1] - 0.6, 226.6], [60, -11, 211], [146, -39, 166]], w: 4.4, head: 8, rough: 0.12, stairs: true },
+  { id: 'stair_2', zone: 'deep', pts: [[158, -34, 165], [185, 54, 110]], w: 4.4, head: 8, rough: 0.12, stairs: true },
+  { id: 'stair_3', zone: 'deep', pts: [[181, 62, 109], [140, 44, 79]], w: 4.6, head: 9, rough: 0.12, stairs: true },
+];
+
+export const SHAFTS: Shaft[] = [
+  { id: 'way_down', x: -170, z: -28, r: 4.2 },
+  { id: 'sinkhole', x: 146, z: 186, r: 6.5 },
+  { id: 'root_lift', x: -36.5, z: 5.5, r: 2.3 },
+];
+
+/** Still water under the hills: wherever the floor inside the circle lies below `y`. */
+export const POOLS: { x: number; z: number; r: number; y: number }[] = [
+  { x: -128, z: 52, r: 27, y: 143.6 },
+  { x: 172, z: 188, r: 82, y: 120.5 },
+];
+
+/** Where each under-hill fire stands (x, z); it sits on the floor there. */
+export const UNDER_FIRE_XZ: Partial<Record<FireId, [number, number]>> = {
+  root_fall: [-156, -18], root_arch: [-194, 28], root_pool: [-140, 40],
+  market_hearth: [-52, 18],
+  drowned_steps: [130, 172], drowned_hall: [200, 146], drowned_wheel: [190, 226],
+  glow_swings: [88, -124], glow_sky: [112, -84], glow_updraft: [182, -82],
+  barrow_road1: [-216.4, 158], barrow_road2: [-198, 112], barrow_king: [-138, 132],
+  deep_stair1: [154, -44], deep_stair2: [189, 64], cold_hearth: [100, 32],
+};
+
+/** Places under the hills: [x, z, radius]. Found only when you are down there. */
+export const UNDER_POI: Partial<Record<PoiId, [number, number, number]>> = {
+  root_fall: [-170, -28, 16], lantern_market: [-50, 10, 24], rootlift_bottom: [-36.5, 5.5, 6],
+  glowworm_sky: [115, -110, 22], root_swings: [70, -138, 14], updraft_hall: [196, -92, 16],
+  drowned_steps: [146, 186, 18], sunken_mill: [194, 214, 16],
+  barrow_crossroads: [-198, 108, 10], kings_hall: [-140, 120, 16],
+  cold_hearth: [100, 32, 26],
+  // the top step, in the well-house up in the Hollow
+  long_stair: [WELL[0] - 1, WELL[1] - 0.3, 5],
+};
+
+const ZONES: UnderZone[] = ['roothalls', 'market', 'drowned', 'glowworm', 'barrowroads', 'deep', 'coldhearth'];
+/** floor, floor patches, walls and roof; then the glow the place has of its own before any fire is lit */
+const PALETTE: Record<UnderZone, [floor: number, patch: number, wall: number]> = {
+  roothalls: [0x6a5638, 0x4d7040, 0x5a4a3a],
+  market: [0x86694a, 0x9a7c58, 0x6a5240],
+  drowned: [0x70806a, 0x4c7468, 0x465a5e],
+  glowworm: [0x4c5484, 0x3e6a8a, 0x3c4272],
+  barrowroads: [0x948a72, 0x7c8468, 0x7a705e],
+  deep: [0x6c6878, 0x5a6480, 0x565264],
+  coldhearth: [0x5a6078, 0x6a7896, 0x474c64],
+};
+export const ZONE_GLOW: Record<UnderZone, [number, number, number]> = {
+  roothalls: [0.2, 0.32, 0.24],
+  market: [0.4, 0.28, 0.18],
+  drowned: [0.12, 0.3, 0.3],
+  glowworm: [0.14, 0.24, 0.46],
+  barrowroads: [0.26, 0.26, 0.3],
+  deep: [0.2, 0.18, 0.32],
+  coldhearth: [0.14, 0.2, 0.36],
+};
+
+// ---------------------------------------------------------------- baking
+const dome = (p: number): number => Math.pow(p, 0.36);
+/** tunnels that climb until they break the surface */
+const MOUTHS = new Set(['barrow_mouth', 'barrow_road', 'stair_mouth', 'stair_1']);
+const WALL = 3.2; // how far the floor climbs and the roof drops to meet at a wall
+
+export class Under {
+  /** zone index + 1 per grid sample (0: solid rock) */
+  readonly zone = new Uint8Array(GRID_N * GRID_N);
+  /** 1 where the floor is a stair */
+  readonly stair = new Uint8Array(GRID_N * GRID_N);
+  private rooms = new Map<string, Room>();
+
+  constructor(readonly H: Heights) {
+    for (const r of ROOMS) this.rooms.set(r.id, r);
+    this.bake();
+  }
+
+  room(id: string): Room { return this.rooms.get(id)!; }
+
+  /** Which under-hill zone lies at (x,z), if any. */
+  zoneAt(x: number, z: number): UnderZone | null {
+    const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL);
+    if (i < 0 || j < 0 || i >= GRID_N || j >= GRID_N) return null;
+    const k = this.zone[j * GRID_N + i];
+    return k ? ZONES[k - 1] : null;
+  }
+  /** True when a body at this height is in the caves (not on the land above). */
+  isUnder(x: number, y: number, z: number): boolean {
+    return y < this.H.h(x, z) - 3 && this.H.caveOpen(x, z) && y < this.H.ceilAt(x, z) + 1.5;
+  }
+
+  /** Level of the still water under the hills at (x,z), or -Infinity where the cave is dry. */
+  waterAt(x: number, z: number): number {
+    for (const p of POOLS) {
+      if (Math.hypot(x - p.x, z - p.z) < p.r && this.H.caveOpen(x, z) && this.H.floorAt(x, z) < p.y) return p.y;
+    }
+    return -Infinity;
+  }
+
+  private bake(): void {
+    const H = this.H, n = GRID_N;
+    const sky = new Uint8Array(n * n); // samples of a mouth tunnel that break the surface
+    // resolve mouths: a NaN floor is the surface there
+    for (const t of TUNNELS) if (Number.isNaN(t.pts[0][2])) t.pts[0][2] = H.h(t.pts[0][0], t.pts[0][1]) + 0.05;
+    for (let j = 0; j < n; j++) {
+      const z = -HALF + j * CELL;
+      for (let i = 0; i < n; i++) {
+        const x = -HALF + i * CELL, k = j * n + i;
+        let best = 0, zone = 0, fsum = 0, wsum = 0, top = -1e9, rough = 0.5, near = 9, nearF = 0, pit: Room | null = null, mouth = false, stairs = false, nearMouth = false;
+        for (let s = 0; s < ROOMS.length; s++) {
+          const R = ROOMS[s];
+          const ex = (x - R.x) / R.r, ez = (z - R.z) / (R.rz ?? R.r);
+          if (Math.abs(ex) > 1.5 || Math.abs(ez) > 1.5) continue;
+          const wob = R.pit ? 1 + fbm(x * 0.09 + s * 7, z * 0.09, 2, 40 + s) * 0.06 : 1 + fbm(x * 0.045 + s * 7, z * 0.045, 3, 40 + s) * 0.14;
+          const dn = Math.hypot(ex, ez) / wob, p = 1 - dn * dn;
+          const f = R.floor + (R.bowl ?? 0) * Math.max(0, p);
+          if (dn < near) { near = dn; nearF = f; nearMouth = false; }
+          if (p <= 0) continue;
+          if (R.pit) pit = R;
+          const w = p * p;
+          fsum += f * w; wsum += w;
+          top = Math.max(top, f + R.head * dome(p));
+          if (p > best) { best = p; zone = ZONES.indexOf(R.zone) + 1; rough = R.rough ?? 0.5; stairs = false; }
+        }
+        for (let s = 0; s < TUNNELS.length; s++) {
+          const T = TUNNELS[s];
+          let dmin = 1e9, fAt = 0;
+          for (let q = 0; q < T.pts.length - 1; q++) {
+            const a = T.pts[q], b = T.pts[q + 1];
+            const vx = b[0] - a[0], vz = b[1] - a[1], l2 = vx * vx + vz * vz;
+            const u = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / l2));
+            const d = Math.hypot(x - a[0] - vx * u, z - a[1] - vz * u);
+            if (d < dmin) { dmin = d; fAt = a[2] + (b[2] - a[2]) * u; }
+          }
+          if (dmin > T.w * 1.5) continue;
+          const wob = 1 + fbm(x * 0.07 + s * 3, z * 0.07, 2, 90 + s) * (T.stairs ? 0.04 : 0.12);
+          const dn = dmin / (T.w * wob), p = 1 - dn * dn;
+          const isMouth = MOUTHS.has(T.id) && H.surf[k] - fAt < 9.5;
+          if (dn < near) { near = dn; nearF = fAt; nearMouth = isMouth; }
+          if (p <= 0) continue;
+          const w = p * p;
+          fsum += fAt * w; wsum += w;
+          top = Math.max(top, fAt + T.head * dome(p));
+          if (p > best) { best = p; zone = ZONES.indexOf(T.zone) + 1; rough = T.rough ?? 0.4; stairs = !!T.stairs; }
+          if (isMouth) mouth = true;
+        }
+        if (wsum <= 0) {
+          // solid rock. Next to a cave the two grids meet partway up the wall.
+          // Beside a mouth the wall is the cut bank itself, right up to the turf.
+          const v = near < 1.7 ? (nearMouth ? H.surf[k] : nearF + WALL) : 0;
+          H.floor[k] = v; H.ceil[k] = v;
+          continue;
+        }
+        let f = pit ? pit.floor : fsum / wsum;
+        const edge = (1 - best) * (1 - best) * (1 - best);
+        f += (pit ? 0 : edge * (mouth && H.surf[k] - f < 9 ? Math.max(0, H.surf[k] - f) : WALL)) + (fbm(x * 0.12, z * 0.12, 3, 7) * rough + (stairs ? 0 : ridged(x * 0.05, z * 0.05, 2, 9) * rough * 0.5 - rough * 0.25)) * Math.min(1, best * 3);
+        let c = Math.max(top, f) - ridged(x * 0.085, z * 0.085, 3, 21) * Math.min(6, (top - f) * 0.16) * (stairs ? 0.3 : 1);
+        if (mouth && H.surf[k] - f < 9) { sky[k] = 1; f = Math.min(f, H.surf[k]); }
+        else c = Math.min(c, H.surf[k] - 3.5);
+        if (c - f < 1.2 && !sky[k]) { const m = (c + f) / 2; H.floor[k] = m; H.ceil[k] = m; continue; }
+        H.floor[k] = f; H.ceil[k] = c;
+        this.zone[k] = zone;
+        this.stair[k] = stairs ? 1 : 0;
+      }
+    }
+    // holes in the land above: shafts, and wherever a mouth breaks the surface
+    const m = n - 1;
+    for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+      const k = j * n + i;
+      if (sky[k] || sky[k + 1] || sky[k + n] || sky[k + n + 1]) { H.hole[j * m + i] = 1; continue; }
+      const cx = -HALF + (i + 0.5) * CELL, cz = -HALF + (j + 0.5) * CELL;
+      for (const s of SHAFTS) if (Math.hypot(cx - s.x, cz - s.z) < s.r) H.hole[j * m + i] = 1;
+    }
+    // where a mouth is open to the sky there is no roof
+    for (let k = 0; k < n * n; k++) if (sky[k]) H.ceil[k] = Math.max(H.ceil[k], H.surf[k] + 0.5);
+  }
+
+  // -------------------------------------------------------------- meshes
+  /** Floor, roof and shaft walls as render meshes, plus the same triangles for the physics. */
+  build(): { group: THREE.Group; colliders: { verts: Float32Array; idx: Uint32Array }[] } {
+    const H = this.H, n = GRID_N, m = n - 1;
+    const group = new THREE.Group();
+    group.name = 'under';
+    const mat = toon({ vertexColors: true, flat: true, mottle: 0.6, strata: 0.55, rim: 0.1 });
+    const colliders: { verts: Float32Array; idx: Uint32Array }[] = [];
+    const open = (k: number) => H.ceil[k] - H.floor[k] > 0.6;
+    const col = new THREE.Color(), col2 = new THREE.Color();
+    const CH = 32;
+    const colour = (k: number, x: number, z: number, y: number, roof: boolean, out: number[]): void => {
+      const pal = PALETTE[ZONES[Math.max(0, this.zone[k] - 1)]];
+      const tall = H.ceil[k] - H.floor[k];
+      let v = 0.9 + fbm(x * 0.21, z * 0.21, 2, 5) * 0.16;
+      if (roof) { col.setHex(pal[2]); v *= 0.82; }
+      else {
+        // soft patches (moss, sand, worn flags) over the open floor; bare rock where it climbs into a wall
+        const patch = Math.min(1, Math.max(0, fbm(x * 0.045, z * 0.045, 3, 31) * 2.2 + 0.35));
+        col.setHex(pal[0]).lerp(col2.setHex(pal[1]), this.stair[k] ? 0 : patch);
+        col.lerp(col2.setHex(pal[2]), Math.max(0, Math.min(1, 1.25 - tall / 4)));
+        if (this.stair[k]) v *= 0.8 + 0.3 * (Math.floor(y / 0.42) % 2 ? 1 : 0.4);
+      }
+      out.push(col.r * v, col.g * v, col.b * v);
+    };
+    for (let cj = 0; cj < m; cj += CH) for (let ci = 0; ci < m; ci += CH) {
+      for (const roof of [false, true]) {
+        const pos: number[] = [], colr: number[] = [], idx: number[] = [];
+        const map = new Map<number, number>();
+        const grid = roof ? H.ceil : H.floor;
+        const vert = (i: number, j: number): number => {
+          const k = j * n + i;
+          let v = map.get(k);
+          if (v === undefined) {
+            v = pos.length / 3; map.set(k, v);
+            const x = -HALF + i * CELL, z = -HALF + j * CELL;
+            pos.push(x, grid[k], z);
+            colour(k, x, z, grid[k], roof, colr);
+          }
+          return v;
+        };
+        for (let j = cj; j < Math.min(m, cj + CH); j++) for (let i = ci; i < Math.min(m, ci + CH); i++) {
+          const k = j * n + i, hole = H.hole[j * m + i] === 1;
+          if (!(open(k) || open(k + 1) || open(k + n) || open(k + n + 1))) continue;
+          if (roof && hole) continue;
+          const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
+          if (roof) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
+        }
+        if (!idx.length) continue;
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+        geo.setIndex(idx);
+        geo.computeVertexNormals();
+        geo.computeBoundingBox(); geo.computeBoundingSphere();
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.matrixAutoUpdate = false;
+        group.add(mesh);
+        colliders.push({ verts: new Float32Array(pos), idx: new Uint32Array(idx) });
+      }
+    }
+    // walls round every hole in the land above: from the surface down to the cave roof
+    {
+      const pos: number[] = [], colr: number[] = [], idx: number[] = [];
+      const hole = (i: number, j: number) => i >= 0 && j >= 0 && i < m && j < m && H.hole[j * m + i] === 1;
+      const quad = (i0: number, j0: number, i1: number, j1: number): void => {
+        const k0 = j0 * n + i0, k1 = j1 * n + i1;
+        const x0 = -HALF + i0 * CELL, z0 = -HALF + j0 * CELL, x1 = -HALF + i1 * CELL, z1 = -HALF + j1 * CELL;
+        const t0 = H.surf[k0], t1 = H.surf[k1], b0 = Math.min(t0, H.ceil[k0]), b1 = Math.min(t1, H.ceil[k1]);
+        if (t0 - b0 < 0.05 && t1 - b1 < 0.05) return;
+        // split tall walls into bands so the colour can fade from turf to rock
+        const bands = Math.max(1, Math.ceil(Math.max(t0 - b0, t1 - b1) / 6));
+        for (let q = 0; q < bands; q++) {
+          const u0 = q / bands, u1 = (q + 1) / bands, v = pos.length / 3;
+          pos.push(x0, t0 + (b0 - t0) * u0, z0, x1, t1 + (b1 - t1) * u0, z1, x0, t0 + (b0 - t0) * u1, z0, x1, t1 + (b1 - t1) * u1, z1);
+          for (const [kk, u, xx, zz] of [[k0, u0, x0, z0], [k1, u0, x1, z1], [k0, u1, x0, z0], [k1, u1, x1, z1]] as const) {
+            const depth = u * Math.max(t0 - b0, t1 - b1);
+            col.setHex(0x6a5a44).lerp(col2.setHex(PALETTE[ZONES[Math.max(0, (this.zone[kk] || 1) - 1)]][2]), Math.min(1, depth / 7));
+            const s = 0.85 + fbm(xx * 0.3 + depth * 0.2, zz * 0.3, 2, 3) * 0.2;
+            colr.push(col.r * s, col.g * s, col.b * s);
+          }
+          idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3);
+        }
+      };
+      for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+        if (!hole(i, j)) continue;
+        // each wall faces into the hole
+        if (!hole(i, j - 1)) quad(i, j, i + 1, j);
+        if (!hole(i, j + 1)) quad(i + 1, j + 1, i, j + 1);
+        if (!hole(i - 1, j)) quad(i, j + 1, i, j);
+        if (!hole(i + 1, j)) quad(i + 1, j, i + 1, j + 1);
+      }
+      if (idx.length) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+        geo.setIndex(idx);
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, toon({ vertexColors: true, flat: true, mottle: 0.6, strata: 0.55, side: THREE.DoubleSide }));
+        mesh.matrixAutoUpdate = false; mesh.frustumCulled = false;
+        group.add(castShadow(mesh));
+        colliders.push({ verts: new Float32Array(pos), idx: new Uint32Array(idx) });
+      }
+    }
+    group.add(this.buildPools());
+    return { group, colliders };
+  }
+
+  private buildPools(): THREE.Mesh {
+    const H = this.H, n = GRID_N, m = n - 1;
+    const pos: number[] = [], dep: number[] = [], idx: number[] = [];
+    for (const p of POOLS) {
+      const map = new Map<number, number>();
+      const vert = (i: number, j: number): number => {
+        const k = j * n + i;
+        let v = map.get(k);
+        if (v === undefined) { v = pos.length / 3; map.set(k, v); pos.push(-HALF + i * CELL, p.y, -HALF + j * CELL); dep.push(H.ceil[k] - H.floor[k] > 0.6 ? p.y - H.floor[k] : -1); }
+        return v;
+      };
+      const i0 = Math.max(0, Math.floor((p.x - p.r + HALF) / CELL)), i1 = Math.min(m - 1, Math.ceil((p.x + p.r + HALF) / CELL));
+      const j0 = Math.max(0, Math.floor((p.z - p.r + HALF) / CELL)), j1 = Math.min(m - 1, Math.ceil((p.z + p.r + HALF) / CELL));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const k = j * n + i;
+        if (Math.hypot(-HALF + (i + 0.5) * CELL - p.x, -HALF + (j + 0.5) * CELL - p.z) > p.r) continue;
+        let wet = false, open = false;
+        for (const q of [k, k + 1, k + n, k + n + 1]) { if (H.ceil[q] - H.floor[q] > 0.6) { open = true; if (H.floor[q] < p.y + 0.05) wet = true; } }
+        if (!open || !wet) continue;
+        const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('aDepth', new THREE.Float32BufferAttribute(dep, 1));
+    g.setIndex(idx);
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { ...G },
+      vertexShader: /* glsl */ `
+        attribute float aDepth; varying vec3 vWp; varying float vDepth;
+        void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vWp = wp.xyz; vDepth = aDepth; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+      fragmentShader: /* glsl */ `
+        ${UNIFORMS}
+        varying vec3 vWp; varying float vDepth;
+        ${COMMON}
+        ${LIGHTING}
+        ${FOG}
+        void main() {
+          vec2 u1 = vWp.xz * 0.11 + vec2(uTime * 0.010, uTime * 0.006);
+          vec2 u2 = vWp.xz * 0.29 - vec2(uTime * 0.013, -uTime * 0.009);
+          vec3 a = texture2D(uNoiseTex, u1).rgb, b = texture2D(uNoiseTex, u2).rgb;
+          vec2 rip = (a.rg - 0.5) * 0.6 + (b.gb - 0.5) * 0.4;
+          float calm = 1.0 / (1.0 + distance(vWp, uCamPos) * 0.04);
+          vec3 N = normalize(vec3(rip.x * 0.22 * calm, 1.0, rip.y * 0.22 * calm));
+          vec3 V = normalize(uCamPos - vWp);
+          Place pl = placeAt(vWp);
+          vec3 pts = pointLights(vWp, N);
+          vec3 light = uCaveAmb * 1.6 + pl.caveLight + pts;
+          float dz = smoothstep(0.0, 1.5, vDepth);
+          vec3 body = mix(vec3(0.16, 0.5, 0.48), vec3(0.02, 0.09, 0.14), dz) * light;
+          float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+          // the roof's glow lies on still water, and firelight breaks into glints
+          vec3 ref = uCaveAmb * 2.2 + pl.caveLight * 1.1 + pts * 0.8;
+          vec3 col = mix(body, ref, fres * 0.75);
+          float glint = step(0.9, texture2D(uNoiseTex, vWp.xz * 0.7 + rip * 0.5 + uTime * 0.015).a * (0.7 + 0.3 * a.r));
+          col += (pl.caveLight + pts) * glint * 0.35;
+          float edge = vDepth + (a.r - 0.5) * 0.12;
+          float foam = smoothstep(0.14, 0.04, edge);
+          col = mix(col, (vec3(0.5, 0.95, 0.85) * 0.35 + light * 0.6), foam * 0.7);
+          float alpha = max(mix(0.5, 0.93, dz), max(foam, fres * 0.8)) * smoothstep(-0.03, 0.03, vDepth);
+          col = applyFog(col, vWp, pl);
+          gl_FragColor = vec4(col, alpha);
+        }`,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(g, mat);
+    mesh.name = 'underwater'; mesh.frustumCulled = false; mesh.renderOrder = 5;
+    return mesh;
+  }
+
+  /** Each place under the hills has a little light of its own, so nothing down there is ever simply black. */
+  ambientLights(): { x: number; z: number; radius: number; r: number; g: number; b: number }[] {
+    const out: { x: number; z: number; radius: number; r: number; g: number; b: number }[] = [];
+    for (const R of ROOMS) { const c = ZONE_GLOW[R.zone]; out.push({ x: R.x, z: R.z, radius: Math.max(R.r, R.rz ?? 0) * 1.45 + 6, r: c[0], g: c[1], b: c[2] }); }
+    for (const T of TUNNELS) {
+      const c = ZONE_GLOW[T.zone];
+      for (let q = 0; q < T.pts.length - 1; q++) {
+        const a = T.pts[q], b = T.pts[q + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(len / 9));
+        for (let i = 0; i <= n; i++) out.push({ x: a[0] + ((b[0] - a[0]) * i) / n, z: a[1] + ((b[1] - a[1]) * i) / n, radius: T.w * 2 + 9, r: c[0] * 0.5, g: c[1] * 0.5, b: c[2] * 0.5 });
+      }
+    }
+    return out;
+  }
+
+  /** The stands the under-hill fires burn in. */
+  buildProps(): PropSet {
+    const ps = new PropSet(), H = this.H;
+    for (const id of Object.keys(UNDER_FIRE_XZ) as FireId[]) {
+      const [x, z] = UNDER_FIRE_XZ[id]!;
+      const y = H.floorAt(x, z);
+      const kind = FIRES[id].kind;
+      ps.at(x, y, z, (x * 0.37 + z * 0.11) % 6.28, 1, () => {
+        const S = ps.stone, W = ps.wood;
+        if (id === 'cold_hearth') {
+          // a hearth as wide as the Hollow pond: three worn rings and a great cold bowl
+          S.cyl(10.5, 11.2, 0.3, 26, [0, 0.0, 0], { color: 0x4a4c5c, colorTop: 0x6b6e80, lumpy: 0.04, flat: true });
+          S.cyl(8.2, 8.8, 0.3, 22, [0, 0.25, 0], { color: 0x53566a, colorTop: 0x777a8e, lumpy: 0.04, flat: true });
+          S.lathe([[0, 0.38], [3.2, 0.4], [4.0, 0.62], [4.5, 1.0], [4.2, 1.06], [3.6, 0.78], [0, 0.66]], 18, [0, 0, 0], { color: 0x3b3d4c, colorTop: 0x6a6d82, flat: true });
+          for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; S.box(0.9, 1.5 + (i % 3) * 0.35, 0.6, [Math.cos(a) * 6.6, 1.0, Math.sin(a) * 6.6, 0, -a, 0.06], { color: 0x45475a, colorTop: 0x7c7f96, lumpy: 0.08, seed: i }); ps.cyl(Math.cos(a) * 6.6, 1, Math.sin(a) * 6.6, 0.5, 1); }
+          for (let i = 0; i < 7; i++) { const a = i * 0.9; W.limb(Math.cos(a) * 1.6, 0.7, Math.sin(a) * 1.6, -Math.cos(a) * 1.2, 0.95, -Math.sin(a) * 1.2, 0.2, 0.16, 5, { color: 0x2a2630 }); }
+          ps.cyl(0, 0.2, 0, 8.6, 0.2);
+          ps.spot(`ufire:${id}`, 0, 1.5, 0);
+        } else if (kind === 'hearth') {
+          S.cyl(2.1, 2.3, 0.35, 12, [0, 0.1, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.05, flat: true });
+          S.lathe([[0, 0.3], [1.1, 0.32], [1.5, 0.62], [1.62, 1.0], [1.5, 1.04], [1.25, 0.76], [0, 0.6]], 12, [0, 0, 0], { color: C.stone, colorTop: C.stoneLight, flat: true });
+          for (let i = 0; i < 6; i++) { const a = i * 1.1; W.limb(Math.cos(a) * 0.7, 0.72, Math.sin(a) * 0.7, -Math.cos(a) * 0.5, 0.9, -Math.sin(a) * 0.5, 0.1, 0.09, 5, { color: 0x4a3423 }); }
+          ps.cyl(0, 0.5, 0, 1.7, 0.55);
+          ps.spot(`ufire:${id}`, 0, 1.3, 0);
+        } else {
+          // a squat stone lantern: four little pillars and a mossy cap
+          S.cyl(0.7, 0.85, 0.3, 6, [0, 0.0, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.05, flat: true });
+          S.cyl(0.36, 0.5, 0.62, 6, [0, 0.42, 0, 0, 0.5, 0], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.04, flat: true });
+          S.cyl(0.62, 0.5, 0.16, 6, [0, 0.8, 0], { color: C.stone, colorTop: C.stoneLight, flat: true });
+          W.cyl(0.36, 0.36, 0.06, 8, [0, 0.92, 0], { color: C.coal });
+          for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.283 + 0.78; S.box(0.12, 0.95, 0.12, [Math.cos(a) * 0.5, 1.36, Math.sin(a) * 0.5, 0, -a, 0], { color: C.stone, colorTop: C.stoneLight }); }
+          S.cone(1.0, 0.55, 6, [0, 2.1, 0, 0, 0.5, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.05, flat: true });
+          ps.leaf.ico(0.42, 1, [0.2, 2.2, 0.1, 0, 0, 0, 1.3, 0.45, 1.2], { color: 0x3f7a4a, colorTop: 0x7fc06a, lumpy: 0.2 });
+          ps.cyl(0, 0.9, 0, 0.6, 1.0);
+          ps.spot(`ufire:${id}`, 0, 1.3, 0);
+        }
+      });
+    }
+    // worn steps down every stair: the floor under them is the ramp you actually walk on
+    for (const T of TUNNELS) {
+      if (!T.stairs) continue;
+      for (let q = 0; q < T.pts.length - 1; q++) {
+        const a = T.pts[q], b = T.pts[q + 1];
+        const run = Math.hypot(b[0] - a[0], b[1] - a[1]), drop = a[2] - b[2];
+        if (Math.abs(drop) / run < 0.2) continue;
+        const n = Math.max(1, Math.round(Math.abs(drop) / 0.42)), yaw = Math.atan2(b[0] - a[0], b[1] - a[1]), tread = run / n;
+        for (let i = 0; i < n; i++) {
+          const u = (i + 0.5) / n, x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u;
+          const y = H.floorAt(x, z);
+          const wide = T.w * 1.5 * (0.94 + ((i * 7) % 5) * 0.03);
+          ps.stone.box(wide, 0.5, tread * 1.12, [x, y - 0.14, z, 0, yaw, 0], { color: i % 3 ? 0x6e6a78 : 0x625e6c, colorTop: i % 2 ? 0x9a96a6 : 0x8c8898, lumpy: 0.025, seed: i });
+        }
+      }
+    }
+    // the Hollow's well-house, over the top of the Long Stair
+    {
+      const [wx, wz] = WELL, y = H.h(wx - 2, wz);
+      const x0 = wx - 2.4, x1 = wx + 11.4, zc = wz - 0.3, hw = 3.5, wall = 3.1;
+      ps.at(0, y, 0, 0, 1, () => {
+        const S = ps.stone, W = ps.wood, L = x1 - x0, xc = (x0 + x1) / 2;
+        const sc = { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.07 };
+        // long walls, the far gable, and the door gable with its opening
+        for (const s of [-1, 1]) { S.box(L, wall, 0.6, [xc, wall / 2 - 0.2, zc + s * hw], { ...sc, seed: 3 + s }); ps.box(xc, wall / 2, zc + s * hw, L / 2, wall / 2 + 0.4, 0.3); }
+        S.box(0.6, wall, hw * 2, [x1, wall / 2 - 0.2, zc], { ...sc, seed: 7 }); ps.box(x1, wall / 2, zc, 0.3, wall / 2 + 0.4, hw);
+        for (const s of [-1, 1]) { S.box(0.6, wall, hw - 1.25, [x0, wall / 2 - 0.2, zc + s * (hw + 1.25) / 2], { ...sc, seed: 9 + s }); ps.box(x0, wall / 2, zc + s * (hw + 1.25) / 2, 0.3, wall / 2 + 0.4, (hw - 1.25) / 2); }
+        S.box(0.7, 0.5, 3.1, [x0, 2.75, zc], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.04 });
+        // gables
+        for (const gx of [x0, x1]) for (let i = 0; i < 4; i++) S.box(0.6, 0.62, (hw * 2 + 0.6) * (1 - (i + 0.5) / 4.4), [gx, wall - 0.2 + 0.31 + i * 0.6, zc], { ...sc, seed: 20 + i });
+        // a mossy slate roof with a lantern in the gable
+        for (const s of [-1, 1]) {
+          W.box(L + 1.4, 0.16, hw * 1.32 + 0.5, [xc, wall + 1.12, zc + s * (hw * 0.5 + 0.12), s * 0.62, 0, 0], { color: 0x4b5566, colorTop: 0x66738a });
+          ps.leaf.box(L * 0.5, 0.1, 1.5, [xc - 1.5 + s * 2, wall + 0.75, zc + s * (hw * 0.8), s * 0.62, 0, 0], { color: 0x4f8a45, colorTop: 0x86bd4c, lumpy: 0.12 });
+        }
+        W.box(L + 1.6, 0.2, 0.3, [xc, wall + 2.32, zc], { color: C.timber });
+        W.box(0.16, 0.5, 0.16, [x0 - 0.42, 3.55, zc], { color: C.iron });
+        ps.glowG.cyl(0.15, 0.17, 0.34, 6, [x0 - 0.42, 3.2, zc], { color: C.glowHot, colorTop: C.glowWarm });
+        // the door stands open: two leaves folded back against the wall
+        for (const s of [-1, 1]) W.box(0.1, 2.5, 1.2, [x0 - 0.5, 1.2, zc + s * 2.0, 0, s * 0.35, 0], { color: C.plank, colorTop: C.plankLight });
+        // a roof you can stand on, and a kerb by the first step
+        ps.box(xc, wall + 0.5, zc, L / 2 + 0.5, 0.25, hw + 0.4);
+        S.box(0.5, 0.2, 2.6, [x0 + 0.1, 0.02, zc], { color: C.stone, colorTop: C.stoneLight });
+        ps.spot('poi:long_stair', x0 - 2.5, 0.2, zc);
+        ps.spot('lamp:wellhouse', x0 - 0.42, 3.2, zc);
+      });
+    }
+    return ps;
+  }
+}

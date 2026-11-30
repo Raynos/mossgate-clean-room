@@ -12,6 +12,8 @@ import { buildWater, waterAt } from '../render/water';
 import { FireSystem } from '../world/fires';
 import { buildFlora, type TrunkCollider } from '../world/flora';
 import { Heights } from '../world/heights';
+import { SHAFTS, Under } from '../world/under';
+import { buildUndergrowth } from '../world/undergrowth';
 import { buildHollow } from '../world/hollow';
 import { buildLandmarks } from '../world/landmarks';
 import { buildMaps, WorldMap, type Maps } from '../world/maps';
@@ -19,6 +21,10 @@ import { buildTerrain } from '../world/terrainMesh';
 
 export class World {
   readonly H = new Heights();
+  /** the land under the hills */
+  readonly caves: Under;
+  /** cave floors, roofs and shaft walls, for the physics */
+  readonly caveColliders: { verts: Float32Array; idx: Uint32Array }[];
   readonly maps: Maps;
   readonly map: WorldMap;
   readonly sky = new Sky();
@@ -33,17 +39,25 @@ export class World {
   private flora: ReturnType<typeof buildFlora>;
   private smokeSpots: Spot[] = [];
   private smokeT = 0;
+  /** everything that only shows from under the hills (or down a hole) */
+  private underGroups: THREE.Object3D[] = [];
+  /** the glowworms on the cave roofs: `material.uniforms.uSwirl` lifts them off */
+  glowworms!: THREE.Points;
   /** True while the camera is under the hills. */
   under = false;
 
   constructor(readonly engine: Engine, readonly bus: GameBus) {
     const t0 = performance.now();
     this.H.bakeSurface();
+    this.caves = new Under(this.H);
     this.maps = buildMaps(this.H);
     this.map = new WorldMap();
     const scene = engine.scene;
     scene.add(this.sky.mesh);
     scene.add(buildTerrain(this.H, this.maps));
+    const cv = this.caves.build();
+    scene.add(cv.group);
+    this.caveColliders = cv.colliders;
     this.grass = new Grass(this.H, this.maps, engine.quality.grassDensity);
     scene.add(this.grass.group);
     scene.add(buildWater(this.H, this.grass.groundTex));
@@ -54,12 +68,21 @@ export class World {
     this.fires = new FireSystem(this.flames, this.particles, this.map, bus);
     this.addProps(buildHollow(this.H), 'hollow');
     this.addProps(buildLandmarks(this.H), 'landmarks');
+    this.addProps(this.caves.buildProps(), 'underfires', true);
+    const ug = buildUndergrowth(this.H, this.caves);
+    for (const [zone, ps] of ug.sets) this.underGroups.push(this.addProps(ps, `under:${zone}`, true));
+    this.glowworms = ug.stars;
+    this.map.ambient.push(...ug.glows);
+    scene.add(ug.stars);
+    this.underGroups.push(ug.stars);
+    this.map.ambient.push(...this.caves.ambientLights());
     scene.add(this.flames.mesh, this.particles.group);
     console.log(`world built in ${(performance.now() - t0).toFixed(0)}ms`);
   }
 
-  private addProps(ps: PropSet, name: string): void {
-    this.engine.scene.add(ps.build(name));
+  private addProps(ps: PropSet, name: string, bare = false): THREE.Group {
+    const group = ps.build(name, bare);
+    this.engine.scene.add(group);
     this.colliders.push(...ps.colliders);
     for (const [k, s] of ps.spots) {
       this.spots.set(k, s);
@@ -67,8 +90,11 @@ export class World {
         const id = k.slice(5);
         if (id.startsWith('ninewick')) this.flames.list.push(this.wick(s));
         else this.fires.add(id as FireId, s.x, s.y, s.z);
+      } else if (k.startsWith('ufire:')) {
+        this.fires.add(k.slice(6) as FireId, s.x, s.y, s.z, true);
       } else if (k.startsWith('smoke:')) this.smokeSpots.push(s);
     }
+    return group;
   }
 
   /** The nine little wicks burn with the Nine Wicks fire. */
@@ -89,6 +115,10 @@ export class World {
     this.sky.cave += ((this.under ? 1 : 0) - this.sky.cave) * Math.min(1, dt * 3);
     this.sky.veil += ((1 - this.map.wakeAt(c.x, c.z)) * 0.9 - this.sky.veil) * Math.min(1, dt * 0.8);
     this.engine.shadowsOn = !this.under;
+    // the caves only draw when you could see them: from below, or looking down a hole
+    let see = this.under || c.y < this.H.h(c.x, c.z) - 2;
+    if (!see) for (const s of SHAFTS) if ((c.x - s.x) ** 2 + (c.z - s.z) ** 2 < 70 * 70) see = true;
+    for (const o of this.underGroups) o.visible = see;
 
     this.lights.begin();
     this.fires.update(dt, c, this.lights, G.uWind.value, t);
@@ -111,8 +141,11 @@ export class World {
     this.particles.update(dt);
   }
 
-  /** Water surface height at a point, or -Infinity. */
-  waterAt(x: number, z: number): number { return waterAt(this.H, x, z); }
+  /** Water surface height at a point, or -Infinity. Pass `y` for a body that may be under the hills. */
+  waterAt(x: number, z: number, y = 1e9): number {
+    if (y < this.H.h(x, z) - 6) return this.caves.waterAt(x, z);
+    return waterAt(this.H, x, z);
+  }
 
   /** Call after gameplay has added its own lights for the frame. */
   endLights(): void { this.lights.end(); }

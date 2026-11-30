@@ -70,7 +70,7 @@ export class FireSystem {
       this.world.dirty = true;
     } else if (f.under) {
       const big = f.kind === 'hearth';
-      this.world.cave.push({ x: f.pos.x, z: f.pos.z, radius: big ? 70 : 42, r: 1.25, g: 0.72, b: 0.32 });
+      this.world.cave.push({ x: f.pos.x, z: f.pos.z, radius: big ? 84 : 56, r: 0.95, g: 0.72, b: 0.46 });
       this.world.invalidateCave();
     }
     if (!quiet) {

@@ -102,7 +102,9 @@ vec3 shade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim, fl
   // bounce: a little warm light from the lit side creeping into the shade
   amb += uSunColor * 0.06 * (1.0 - band) * sunVis;
   vec3 over = amb + uSunColor * band * shadowed * sunVis;
-  vec3 under = uCaveAmb * (0.6 + 0.4 * N.y) + pl.caveLight * (0.55 + 0.45 * smoothstep(-0.6, 0.6, N.y));
+  // under the hills light comes down off the roof and pools on the floor; a little side light gives rock its form
+  float side = dot(N.xz, vec2(0.6, 0.8));
+  vec3 under = uCaveAmb * (0.6 + 0.4 * N.y) + pl.caveLight * (0.32 + 0.72 * smoothstep(-0.7, 0.9, N.y) + 0.26 * side);
   vec3 light = mix(over, under, pl.under) + pointLights(wp, N);
   vec3 a = mix(dewy(albedo, pl.wake), albedo, pl.under);
   vec3 col = a * light;
@@ -132,8 +134,8 @@ vec3 applyFog(vec3 col, vec3 wp, Place pl) {
   f = 1.0 - (1.0 - f) * (1.0 - m);
   vec3 fc = mix(uFogColor, uFogSun, sunAmt * (0.35 + 0.65 * pl.wake));
   // under the hills: dark, close fog with the cave's own glow in it
-  float uf = 1.0 - exp(-dist * 0.011);
-  vec3 ufc = uCaveFog + pl.caveLight * 0.06;
+  float uf = 1.0 - exp(-dist * 0.0085);
+  vec3 ufc = uCaveFog + pl.caveLight * 0.16;
   float camUnder = step(uCamPos.y, texture2D(uHeightTex, uCamPos.xz / 500.0 + 0.5).r - 9.0) * step(abs(uCamPos.x), 250.0) * step(abs(uCamPos.z), 250.0);
   float under = max(pl.under, camUnder);
   return mix(mix(col, fc, f), mix(col, ufc, uf), under);

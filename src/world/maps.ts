@@ -182,6 +182,8 @@ export class WorldMap {
   readonly tex: THREE.DataTexture;
   readonly wake: WakeSource[] = [];
   readonly cave: CaveLight[] = [];
+  /** the caves' own dim glow: never changes, and never adds up past its brightest source */
+  readonly ambient: CaveLight[] = [];
   /** Added to wake everywhere (0 normally; 1 when the whole zone has woken). */
   baseWake = 0;
   dirty = true;
@@ -211,6 +213,18 @@ export class WorldMap {
     const n = this.n, d = this.data;
     if (!this.caveStatic) {
       const cs = (this.caveStatic = new Float32Array(n * n * 3));
+      for (const L of this.ambient) {
+        const r = L.radius;
+        const i0 = Math.max(0, Math.floor(((L.x - r + HALF) / 500) * n)), i1 = Math.min(n - 1, Math.ceil(((L.x + r + HALF) / 500) * n));
+        const j0 = Math.max(0, Math.floor(((L.z - r + HALF) / 500) * n)), j1 = Math.min(n - 1, Math.ceil(((L.z + r + HALF) / 500) * n));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const x = -HALF + ((i + 0.5) / n) * 500, z = -HALF + ((j + 0.5) / n) * 500;
+          const t = 1 - Math.hypot(x - L.x, z - L.z) / r;
+          if (t <= 0) continue;
+          const a = Math.min(1, t * 2.2), k = (j * n + i) * 3;
+          cs[k] = Math.max(cs[k], L.r * a); cs[k + 1] = Math.max(cs[k + 1], L.g * a); cs[k + 2] = Math.max(cs[k + 2], L.b * a);
+        }
+      }
       for (const L of this.cave) {
         const r = L.radius;
         const i0 = Math.max(0, Math.floor(((L.x - r + HALF) / 500) * n)), i1 = Math.min(n - 1, Math.ceil(((L.x + r + HALF) / 500) * n));

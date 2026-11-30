@@ -179,7 +179,6 @@ export function buildHollow(H: Heights): PropSet {
   put(-36.5, 5.5, face(-36.5, 5.5), 1, () => {
     const W = ps.wood;
     for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.28; W.limb(Math.cos(a) * 2.4, -0.4, Math.sin(a) * 2.4, Math.cos(a + 0.5) * 1.1, 3.2 + (i % 2), Math.sin(a + 0.5) * 1.1, 0.42, 0.2, 6, { color: 0x4d3a2a, colorTop: 0x6f5a40, lumpy: 0.04 }); }
-    W.cyl(1.7, 1.8, 0.22, 10, [0, 0.12, 0], { color: C.plank, colorTop: C.plankLight, flat: true });
     ps.leaf.ico(1.4, 1, [0, 4.6, 0, 0, 0, 0, 1.3, 0.6, 1.3], { color: 0x3b7c36, colorTop: 0x86bd4c, lumpy: 0.2, sway: [0.2, 0.5] });
     ps.spot('poi:rootlift_top', 0, 0.3, 0);
   });
@@ -202,7 +201,7 @@ export function buildHollow(H: Heights): PropSet {
   const fenceRuns = ([[-23.5, 8.6, -23.0, 17.4], [21.5, -38.0, 25.6, -31.2]] as [number, number, number, number][]).map((f) => f.map((v) => v * K));
   for (const f of fenceRuns) fence(ps, f[0], f[1], f[2], f[3], gh);
   put(-8.6, 37.5, 0.4, 1, () => { crate(ps, 0, 0); crate(ps, 0.9, 0.2, 0, 0.55, 0.5); barrel(ps, -0.9, 0.3); });
-  put(24.6, -9.4, 0.2, 1, () => { hayBale(ps, 0, 0, 0, 0.2); hayBale(ps, 1.3, 0.4, 0, 1.1); });
+  put(21.5, -13.2, 0.2, 1, () => { hayBale(ps, 0, 0, 0, 0.2); hayBale(ps, 1.3, 0.4, 0, 1.1); });
   put(38.2, 6.2, -0.4, 1, () => { hayBale(ps, 0, 0, 0, 0.6); crate(ps, 1.2, -0.6, 0, 0.6, 0.2); });
 
   return ps;
