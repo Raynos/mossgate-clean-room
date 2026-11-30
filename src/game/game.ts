@@ -214,7 +214,8 @@ export class Game implements PlayerHost {
     let n = 0;
     for (const f of this.world.fires.all()) {
       if (f.lit || f.kind === 'beacon') continue;
-      if ((f.pos.x - x) ** 2 + (f.pos.z - z) ** 2 < r * r && Math.abs(f.pos.y - y) < 6 && this.world.fires.light(f.id)) n++;
+      // the Nine Wicks are one fire but nine flames: catching them all in a sweep counts as nine
+      if ((f.pos.x - x) ** 2 + (f.pos.z - z) ** 2 < r * r && Math.abs(f.pos.y - y) < 6 && this.world.fires.light(f.id)) n += f.id === 'downs_ninewicks' ? 9 : 1;
     }
     return n;
   }
