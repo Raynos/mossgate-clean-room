@@ -1,0 +1,286 @@
+// The folk of the Hollow and the hills, standing where their work is: breathing,
+// fidgeting, getting on with their jobs, turning to look when you come close,
+// and turning to face you when you talk. Also answers "where is ...?" for the
+// map and the compass, and runs the services that need the world (inn rest).
+import * as THREE from 'three';
+import { Geo } from '../art/geo';
+import { B, buildHuman, NPC_LOOKS, newAnim, poseHuman, type HumanAnim } from '../art/human';
+import type { Rig } from '../art/rig';
+import { angleDelta, clamp, damp, dampAngle, mulberry32 } from '../core/math';
+import { FIRES, NPCS, type CourseId, type FireId, type NpcId, type PoiId } from '../data/roster';
+import { castShadow } from '../render/engine';
+import { outlineMaterial, toon } from '../render/toon';
+import type { NpcMarker } from '../sim/quests';
+import type { MapDot, TagOpts } from '../ui/hud';
+import { HOLLOW_NPCS } from '../world/hollow';
+import { COURSES_AT, FIELD_NPCS, POI_AT } from './data/population';
+import type { Game, GameSystem } from './game';
+import type { Interact, InteractPrompt } from './interact';
+
+type Mode = HumanAnim['mode'];
+
+interface Person {
+  id: NpcId;
+  rig: Rig;
+  anim: HumanAnim;
+  x: number; y: number; z: number;
+  /** the way they face when nobody is about */
+  home: number;
+  yaw: number;
+  /** what they do with their hands all day */
+  work: Mode;
+  seated: boolean;
+  size: number;
+  /** height of the nameplate above their feet */
+  plate: number;
+  look: number;
+  gestureT: number;
+  gestureLeft: number;
+  rng: () => number;
+  marker: NpcMarker;
+  tag: TagOpts;
+  markOnly: TagOpts;
+  dot: MapDot;
+  shown: boolean;
+}
+
+/** Working folk: what they do and what they hold while they do it. */
+const WORK: Partial<Record<NpcId, Mode>> = { maeve: 'hammer', dunmow: 'sweep', teasel: 'sit' };
+/** Folk who talk with their hands a lot. */
+const CHATTY: Partial<Record<NpcId, number>> = { marigold: 0.55, fennick: 0.15, wren: 0.3, tuft: 0.35, pip: 0.4, miller: 0.35 };
+
+const LOOK_AT = 5, TURN_TO = 3.4, CULL = 70, PLATE = 16, MARK = 40;
+const _v = new THREE.Vector3();
+
+export class Folk implements GameSystem {
+  readonly people = new Map<NpcId, Person>();
+  private list: Person[] = [];
+  private talking: Person | null = null;
+  private talkAge = 0;
+  private markT = 0;
+  private rest: { t: number; stage: number } | null = null;
+  private prompts = new Map<NpcId, InteractPrompt>();
+  private propMat = toon({ vertexColors: true, rim: 0.3 });
+  private propInk = outlineMaterial(0x2b2118, 0.012, true);
+
+  constructor(private g: Game, private interact: Interact) {
+    const all: [NpcId, [number, number, number]][] = [
+      ...(Object.entries(HOLLOW_NPCS) as [NpcId, [number, number, number]][]),
+      ...(Object.entries(FIELD_NPCS) as [NpcId, [number, number, number]][]),
+    ];
+    const H = g.world.H;
+    const colliders: { type: 'cyl'; x: number; y: number; z: number; r: number; hh: number }[] = [];
+    all.forEach(([id, [x, z, facing]], i) => {
+      const look = NPC_LOOKS[id];
+      const size = look.size ?? 1;
+      const rig = buildHuman(look);
+      const anim = newAnim(i * 1.37 + 0.4);
+      const p: Person = {
+        id, rig, anim, x, y: H.h(x, z), z, home: facing, yaw: facing, work: WORK[id] ?? 'none', seated: false, size,
+        plate: 1.95 * size, look: 0, gestureT: 3 + (i % 5) * 1.7, gestureLeft: 0, rng: mulberry32(101 + i * 17), marker: 'none',
+        tag: { name: NPCS[id].name, sub: NPCS[id].role, marker: 'none' }, markOnly: { marker: 'none' },
+        dot: { x, z, kind: 'npc' }, shown: true,
+      };
+      if (p.work === 'sit' && !this.seat(p)) p.work = 'none';
+      this.dress(p);
+      rig.root.position.set(p.x, p.y, p.z);
+      rig.root.rotation.y = p.yaw;
+      g.engine.scene.add(rig.root);
+      this.people.set(id, p);
+      this.list.push(p);
+      if (!p.seated) colliders.push({ type: 'cyl', x: p.x, y: p.y + 0.8 * size, z: p.z, r: 0.3 * size * Math.max(1, (look.bulk ?? 1) * 0.9), hh: 0.8 * size });
+      this.prompts.set(id, { label: 'Talk', sub: NPCS[id].name, icon: 'talk' });
+      interact.add({
+        id: `npc:${id}`, x: p.x, y: p.seated ? H.h(p.x, p.z) : p.y, z: p.z, radius: p.seated ? 2.4 : 2.7, priority: 1,
+        prompt: () => this.prompts.get(id)!,
+        act: () => this.talk(p),
+      });
+    });
+    g.physics.addProps(colliders);
+
+    // where things are, for the map and the compass
+    const prevLocate = g.locate;
+    g.locate = (id: string) => this.locate(id) ?? prevLocate(id);
+    // services that need the world
+    const prevService = g.service;
+    g.service = (npc, job) => this.service(npc, job) || prevService(npc, job);
+  }
+
+  // ------------------------------------------------------------ setting up
+  /** Granny Teasel sits on the bench by her door. Found from the door the Hollow built. */
+  private seat(p: Person): boolean {
+    const door = this.g.world.spots.get('door:teasel');
+    if (!door) return false;
+    // the bench stands at (2.6, 3.4) in the cottage's own frame, the door at (-0.744, 3.8), both scaled 1.15
+    const s = 1.15, lx = (2.6 + 0.744) * s, lz = (3.4 - 3.8) * s, c = Math.cos(door.ry), sn = Math.sin(door.ry);
+    const by = door.ry - 0.3;
+    // sit a hand's width back from the middle of the seat
+    p.x = door.x + lx * c + lz * sn - Math.sin(by) * 0.04;
+    p.z = door.z - lx * sn + lz * c - Math.cos(by) * 0.04;
+    const seatTop = door.y + 0.51 * s;
+    p.y = seatTop - 0.36 * p.size;
+    p.home = p.yaw = by;
+    p.seated = true;
+    p.plate = 1.5 * p.size;
+    return true;
+  }
+
+  /** Tools in hand for the folk who work. */
+  private dress(p: Person): void {
+    const g = new Geo();
+    if (p.id === 'maeve') {
+      // a charcoal burner's mallet: the handle runs on from the fist, the head across it
+      g.limb(0, 0.07, 0.0, 0, -0.3, 0.0, 0.022, 0.026, 6, { color: 0x6a4a2c, colorTop: 0x8a643c });
+      g.cyl(0.055, 0.06, 0.17, 7, [0, -0.32, -0.085, Math.PI / 2, 0, 0], { color: 0x3c3f45, colorTop: 0x6a6e76 });
+      g.cyl(0.066, 0.066, 0.025, 7, [0, -0.32, 0.07, Math.PI / 2, 0, 0], { color: 0x2c2826 });
+    } else if (p.id === 'dunmow') {
+      // a besom broom, reaching from his hands to the cobbles
+      // (in the forearm's frame the floor lies down and behind, while he leans into the sweep)
+      const dy = -0.7, dz = -0.714, L = 0.76, B0 = 0.3;
+      const tilt = Math.atan2(-dz, -dy); // turns +y to point back up the handle
+      g.limb(0, -dy * 0.12, -dz * 0.12, 0, dy * L, dz * L, 0.02, 0.022, 6, { color: 0x8a643c, colorTop: 0xa07a48 });
+      g.cyl(0.032, 0.032, 0.06, 6, [0, dy * (L + 0.02), dz * (L + 0.02), tilt, 0, 0], { color: 0xb99a66 });
+      g.cone(0.13, B0, 7, [0, dy * (L + B0), dz * (L + B0), tilt, 0, 0], { color: 0xc9a85a, colorTop: 0xa8843e });
+    } else return;
+    const geo = g.build({ smooth: true });
+    const grp = new THREE.Group();
+    grp.add(castShadow(new THREE.Mesh(geo, this.propMat)), new THREE.Mesh(geo, this.propInk));
+    p.rig.bones[B.WeapR].add(grp);
+  }
+
+  // ------------------------------------------------------------ talking
+  private talk(p: Person): void {
+    const g = this.g;
+    this.interact.face(p.x, p.z, 0.6);
+    this.talking = p;
+    this.talkAge = 0;
+    g.windows?.talk(p.id);
+  }
+
+  // ------------------------------------------------------------ where is
+  locate(id: string): { x: number; y: number; z: number } | null {
+    const p = this.people.get(id as NpcId);
+    if (p) return { x: p.x, y: p.y, z: p.z };
+    const poi = POI_AT[id as PoiId];
+    if (poi) return { x: poi[0], y: this.g.world.H.h(poi[0], poi[1]), z: poi[1] };
+    if (id in FIRES) {
+      const f = this.g.world.fires.fires.get(id as FireId);
+      if (f) return { x: f.pos.x, y: f.pos.y, z: f.pos.z };
+    }
+    const c = COURSES_AT[id as CourseId];
+    if (c) return { x: c.start[0], y: this.g.world.H.h(c.start[0], c.start[1]), z: c.start[1] };
+    return null;
+  }
+
+  // ------------------------------------------------------------ services
+  service(npc: NpcId, job: string): boolean {
+    if (job === 'inn') {
+      if (!this.rest) { this.rest = { t: 0, stage: 0 }; this.g.hud.fade(true); }
+      return true;
+    }
+    return false;
+  }
+
+  private restUpdate(real: number): void {
+    const r = this.rest;
+    if (!r) return;
+    const g = this.g;
+    r.t += real;
+    if (r.stage === 0 && r.t > 1.0) {
+      r.stage = 1;
+      g.sim.healPlayer(g.sim.stats().maxHp);
+      const sky = g.world.sky;
+      // sleep through to morning, unless it is morning already
+      if (sky.tod < 0.255 || sky.tod > 0.42) sky.tod = 0.285;
+      g.sim.save();
+      g.bus.emit('toast', { text: 'You doze by the Kettle and Wick’s hearth and wake to the smell of toast. Fully rested.', kind: 'good' });
+    } else if (r.stage === 1 && r.t > 1.9) {
+      g.hud.fade(false);
+      g.sfx('ui_equip', undefined, undefined, undefined, 0.5);
+      this.rest = null;
+    }
+  }
+
+  // ------------------------------------------------------------ frame
+  update(dt: number, real: number): void {
+    const g = this.g, pl = g.player.pos, cam = g.engine.camera.position, hud = g.hud;
+    this.restUpdate(real);
+    // the world holds still behind a pause menu, but whoever you are talking to keeps breathing
+    const step = Math.min(dt > 0 ? dt : this.talking ? real : 0, 0.05);
+
+    // who we are talking to stays turned to us while the window is up
+    if (this.talking) {
+      this.talkAge += real;
+      if (!g.windows?.isOpen && this.talkAge > 0.6) this.talking = null;
+    }
+
+    // markers change rarely: a few times a second is plenty
+    this.markT -= real;
+    const refresh = this.markT <= 0;
+    if (refresh) this.markT = 0.25;
+
+    for (const p of this.list) {
+      if (refresh) {
+        p.marker = g.quests.markerFor(p.id);
+        p.tag.marker = p.marker; p.markOnly.marker = p.marker;
+        p.dot.kind = p.marker === 'yellow' ? 'quest' : p.marker === 'turnin' ? 'turnin' : 'npc';
+      }
+      const dx = pl.x - p.x, dz = pl.z - p.z;
+      const d = Math.hypot(dx, dz);
+      // the minimap: folk nearby, and quest givers from anywhere (pinned to the rim)
+      if (d < 120 || p.dot.kind !== 'npc') hud.dots.push(p.dot);
+
+      const cd2 = (cam.x - p.x) ** 2 + (cam.z - p.z) ** 2;
+      const show = cd2 < CULL * CULL;
+      if (show !== p.shown) { p.shown = show; p.rig.root.visible = show; if (show) p.rig.snap(); }
+      if (!show) continue;
+
+      // ---- what to do
+      const talking = this.talking === p;
+      const toPlayer = Math.atan2(dx, dz);
+      const near = d < LOOK_AT && g.player.alive;
+      let mode: Mode = p.work;
+      if (talking) mode = p.seated ? 'sit' : 'talk';
+      else if (p.work !== 'sit' && p.work !== 'none' && d < TURN_TO) mode = 'none'; // down tools to greet you
+      if (mode === 'none' && !talking) {
+        p.gestureT -= step;
+        if (p.gestureT <= 0) {
+          p.gestureLeft = 1.4 + p.rng() * 1.4;
+          p.gestureT = p.gestureLeft + 5 + p.rng() * 9 * (1 - (CHATTY[p.id] ?? 0));
+        }
+        if (p.gestureLeft > 0) { p.gestureLeft -= step; mode = 'talk'; }
+      }
+      // ---- turning: the body to you when talking or close by, back home when you leave
+      if (!p.seated) {
+        const want = talking || (near && d < TURN_TO) ? toPlayer : p.home;
+        p.yaw = dampAngle(p.yaw, want, talking ? 6 : near ? 2.6 : 1.2, step);
+      }
+      const headWant = talking || near ? clamp(angleDelta(p.yaw, toPlayer), -1.1, 1.1) : 0;
+      p.look = damp(p.look, headWant, 5, step);
+
+      // ---- pose
+      const a = p.anim;
+      a.time += step;
+      a.mode = mode;
+      const rate = poseHuman(p.rig, a);
+      const r = p.rig;
+      // a slow shift of weight from foot to foot, and the head turned toward you
+      if (!p.seated) { const sway = Math.sin(a.time * 0.45 + a.seed) * 0.03; r.r(B.Hips, 0, 0, sway); r.r(B.Spine, 0, 0, -sway * 0.8); }
+      r.r(B.Head, -0.05 * Math.min(1, Math.abs(p.look)), p.look * 0.78, 0);
+      r.r(B.Spine, 0, p.look * 0.22, 0);
+      r.apply(step, rate);
+      r.root.position.set(p.x, p.y, p.z);
+      r.root.rotation.y = p.yaw;
+
+      // ---- names over heads
+      if (d < PLATE) hud.tag(p.x, p.y + p.plate, p.z, p.tag);
+      else if (d < MARK && p.marker !== 'none') hud.tag(p.x, p.y + p.plate, p.z, p.markOnly);
+    }
+  }
+
+  /** World position of a folk's head, for cameras that want to frame them. */
+  headOf(id: NpcId, out: THREE.Vector3 = _v): THREE.Vector3 | null {
+    const p = this.people.get(id);
+    return p ? out.set(p.x, p.y + p.plate - 0.35, p.z) : null;
+  }
+}
