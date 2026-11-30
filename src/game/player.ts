@@ -305,7 +305,7 @@ export class Player {
       this.vel.y -= (this.vel.y > 0 ? GRAV_UP : GRAV_DOWN) * dt;
       this.vel.y = Math.max(this.vel.y, -38);
       this.airT += dt;
-    } else this.vel.y = Math.max(this.vel.y, -3);
+    } else this.vel.y = Math.max(this.vel.y, -0.8); // just a lean on the ground (snapping keeps us on it): a hard push down a slope cancels walking up it
     // deep water holds you up
     if (depth > 1.05) { this.vel.y = damp(this.vel.y, (depth - 1.05) * 6, 8, dt); }
 
