@@ -358,6 +358,7 @@ export class Foes implements GameSystem {
       if (dist < 80 && !a.dormant) hud.dots.push({ x: e.x, z: e.z, kind: big ? 'elite' : 'enemy' });
     }
     this.bossOnBar = boss;
+    g.cam.assist = boss && bossD < 18 && g.input.touch ? boss : null;
     hud.boss(boss ? { name: boss.name, sub: boss.elite ? ELITES[boss.elite].title : '', frac: boss.hp / boss.maxHp } : null);
 
     // ---- things in the air

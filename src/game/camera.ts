@@ -63,6 +63,10 @@ export class CameraRig {
   cineEnd(seconds = 1): void { this.cineWant = 0; this.cineRate = 1 / Math.max(0.01, seconds); }
   get inCine(): boolean { return this.cineWant > 0 || this.cine > 0.02; }
 
+  /** A foe worth keeping in frame (touch only): with the look thumb at rest the camera eases round to hold it near the middle. */
+  assist: { x: number; z: number } | null = null;
+  private lookIdle = 0;
+
   /** Point the camera straight at something (used after respawn and when a talk begins). */
   face(yaw: number, pitch = -0.2): void { this.yaw = yaw; this.pitch = pitch; }
 
@@ -70,6 +74,17 @@ export class CameraRig {
     this.t += dt;
     const portrait = this.engine.height > this.engine.width;
     this.yaw -= o.lookX;
+    this.lookIdle = Math.abs(o.lookX) + Math.abs(o.lookY) > 0.0005 ? 0 : this.lookIdle + dt;
+    if (this.assist && this.fp < 0.3 && this.cine < 0.01 && this.lookIdle > 0.8) {
+      const dx = this.assist.x - feet.x, dz = this.assist.z - feet.z;
+      if (dx * dx + dz * dz > 2.2 * 2.2) {
+        let d = Math.atan2(dx, dz) - this.yaw;
+        d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2;
+        // a portrait screen sees a narrow slice: hold the foe closer to the middle there
+        const free = portrait ? 0.13 : 0.34, over = Math.abs(d) - free;
+        if (over > 0) this.yaw += Math.sign(d) * over * Math.min(1, dt * 2.6) * Math.min(1, (this.lookIdle - 0.8) * 2);
+      }
+    }
     this.pitch = clamp(this.pitch + o.lookY, this.fp > 0.5 ? -1.35 : -1.15, this.fp > 0.5 ? 1.35 : 0.95);
 
     // blend third ↔ first person: unhurried, eased

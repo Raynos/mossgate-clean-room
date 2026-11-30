@@ -180,6 +180,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .portrait .toasts { top: calc(13.4rem + var(--sat)); width: 26rem; left: 1.2rem; transform: none; align-items: flex-start; }
 .portrait .boss { top: calc(13.4rem + var(--sat)); }
 .portrait:has(.boss.on) .toasts { top: calc(21.6rem + var(--sat)); }
+/* a boss's bar takes the tracker's place for as long as the fight lasts */
+.portrait .trk { transition: opacity 0.3s; }
+.portrait:has(.boss.on) .trk { opacity: 0; pointer-events: none; }
 .portrait .banner { top: 30%; } .portrait .banner b { font-size: 3.6rem; }
 .portrait .sub { bottom: calc(35rem + var(--sab)); }
 .portrait .loot { left: calc(1.2rem + var(--sal)); bottom: calc(33rem + var(--sab)); }
