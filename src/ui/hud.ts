@@ -329,6 +329,7 @@ export class Hud {
       this.xhRing.style.strokeDashoffset = String(170 - p.charge * 170);
       const sp = Math.hypot(p.vel.x, p.vel.z);
       this.xh.style.setProperty('--gap', `${(1.2 + sp * 0.12 - p.charge * 0.6).toFixed(2)}rem`);
+      this.xh.classList.toggle('hot', g.foes.crosshairOnEnemy());
     }
 
     // banners, one at a time

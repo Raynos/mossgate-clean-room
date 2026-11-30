@@ -25,7 +25,8 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       g.sphere(0.25, [0, 0.33, 0.17, 0, 0, 0, 1, 0.88, 0.62], { color: belly, bone: BODY });
       eyes(g, 0.13, 0.46, 0.3, 0.072, BODY, 0x1c1a14, gloom ? 0 : 0);
       for (const s of [1, -1]) g.sphere(0.05, [0.22 * s, 0.37, 0.27, 0, 0.5 * s, 0, 1, 0.8, 0.35], { color: 0xf09a8a, bone: BODY });
-      g.box(0.08, 0.025, 0.02, [0, 0.36, 0.352], { color: 0x3a2a20, bone: BODY });
+      // a small round pout
+      g.sphere(0.03, [0, 0.355, 0.345, 0, 0, 0, 1.25, 0.8, 0.4], { color: 0x3a2a20, bone: BODY }, 8, 6);
       // the cap, sitting low over the brow like a hat too big for it
       if (gloom) {
         g.cone(0.4, 0.5, 9, [0, 0.56, -0.02, -0.12, 0, 0], { color: cap, colorTop: capTop, bone: CAP, glow: capGlow });
