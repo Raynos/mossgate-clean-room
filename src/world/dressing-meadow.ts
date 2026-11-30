@@ -448,7 +448,7 @@ export function buildBoarRun(ps: PropSet, H: Heights): void {
   across(7, 0.5, 3.6, 'hedge');
   across(8, 0.5, 4.2, 'wall');
   // hay ricks inside the far bend (leaving the coffer's nook clear) and round the paddock
-  const ricks: [number, number, number][] = [[47.5, 162.5, 1], [41, 157, 0.85], [46, 155, 0.8], [30, 140, 0.9], [-4, 172, 0.9], [20, 186, 0.8]];
+  const ricks: [number, number, number][] = [[47.5, 162.5, 1], [41, 157, 0.85], [46, 155, 0.8], [38, 151, 0.9], [-4, 172, 0.9], [20, 186, 0.8]];
   ricks.forEach(([x, z, s], i) => hayRick(ps, x, g(x, z), z, s, 5600 + i));
   hayBale(ps, 24, 166, g(24, 166) - 0.05, 0.4); // a bale to jump from (there is a dewdrop over it)
   hayBale(ps, 25.3, 166.6, g(25.3, 166.6) - 0.05, 1.2);
