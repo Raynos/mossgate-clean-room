@@ -50,6 +50,18 @@ export class Geo {
   /** Merge any geometry at the current transform (plus optional local placement). */
   add(g: THREE.BufferGeometry, o: PartOpts = {}, at?: THREE.Matrix4): this {
     let geo = g;
+    if (o.lumpy) {
+      // weld first so neighbouring faces move together, then push each vertex along its smooth normal
+      geo = mergeVerts(geo);
+      const lp = geo.getAttribute('position'), ln = geo.getAttribute('normal');
+      const seed0 = o.seed ?? 1;
+      for (let i = 0; i < lp.count; i++) {
+        const x = lp.getX(i), y = lp.getY(i), z = lp.getZ(i);
+        const h = (hash2(Math.round(x * 911), Math.round(y * 757 + z * 1291), seed0) - 0.5) * 2 * o.lumpy;
+        lp.setXYZ(i, x + ln.getX(i) * h, y + ln.getY(i) * h, z + ln.getZ(i) * h);
+      }
+      geo.computeVertexNormals();
+    }
     if (o.flat && geo.index) geo = geo.toNonIndexed();
     if (o.flat) geo.computeVertexNormals();
     const p = geo.getAttribute('position'), nrm = geo.getAttribute('normal');
@@ -65,10 +77,6 @@ export class Geo {
       _v.fromBufferAttribute(p, i);
       _n.fromBufferAttribute(nrm, i);
       const t = (_v.y - y0) / dy;
-      if (o.lumpy) {
-        const h = hash2(Math.round(_v.x * 911), Math.round(_v.y * 757 + _v.z * 1291), seed) - 0.5;
-        _v.addScaledVector(_n, h * 2 * o.lumpy);
-      }
       let r = _c.r, gg = _c.g, b = _c.b;
       if (o.colorTop !== undefined) { r += (_c2.r - r) * t; gg += (_c2.g - gg) * t; b += (_c2.b - b) * t; }
       if (o.speckle) {

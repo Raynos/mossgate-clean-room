@@ -60,7 +60,7 @@ export function buildMaps(H: Heights): Maps {
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = -HALF + ((i + 0.5) / n) * 500, z = -HALF + ((j + 0.5) / n) * 500;
     zoneWeights(x, z, w);
-    const hub = 1 - smoothstep(44, 70, Math.hypot(x, z));
+    const hub = 1 - smoothstep(32, 56, Math.hypot(x, z));
     acc.setRGB(0, 0, 0);
     const patch = sat(fbm(x * 0.02, z * 0.02, 3, 201) * 0.9 + 0.5);
     let sum = 0;
@@ -99,7 +99,8 @@ export function buildMaps(H: Heights): Maps {
     let road = 1 - smoothstep(-0.6, 0.7, rd);
     // the yard of the Hollow is trodden earth and cobble around the pond
     const dh = Math.hypot(x, z);
-    const yard = (1 - smoothstep(30, 37, dh + wob * 2)) * smoothstep(14.5, 17, Math.hypot(x - P.pond[0], (z - P.pond[1]) * 1.15) + wob);
+    const dp = Math.hypot(x - P.pond[0], (z - P.pond[1]) * 1.15);
+    const yard = smoothstep(10.4, 11.6, dp + wob * 0.6) * (1 - smoothstep(14.6, 16.6, dp + wob * 1.6));
     road = Math.max(road, yard * 0.8);
     const h = H.h(x, z);
     const [sd] = streamDist(x, z);

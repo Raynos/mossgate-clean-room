@@ -1,0 +1,209 @@
+// Mossgate Hollow itself: the walled yard round the pond, and everyone's place in it.
+import { mulberry32 } from '../core/math';
+import { PropSet, C, barrel, basket, bench, brazier, cottage, crate, fence, hayBale, kiln, lanternPost, menhir, pedlarCart, signPost, stall, stoneWall, woodPile } from '../art/kit';
+import type { NpcId } from '../data/roster';
+import { Heights } from './heights';
+import { P, POND_Y } from './layout';
+
+export const YARD_R = 31.5;
+/** The yard is laid out on a 43 m plan and drawn in closer, so the Hollow feels snug. */
+const K = 0.735;
+
+/** Where the Hollow's folk stand: [x, z, facing (radians, 0 = +z)]. */
+const NPC_PLAN: Partial<Record<NpcId, [number, number, number]>> = {
+  wren: [12.5, -9.5, -2.2],
+  teasel: [-25.2, 15.6, 1.9],
+  fennick: [36.5, 8.5, -1.9],
+  ashby: [10.8, -27.2, 0.2],
+  marigold: [16.6, 27.2, -2.7],
+  maeve: [27.4, -18.6, -2.3],
+  bryony: [26.2, 17.8, -2.0],
+  osier: [-13.0, 27.6, 2.6],
+  dunmow: [-13.2, -23.4, 0.6],
+  tuft: [-27.6, -17.6, 1.0],
+};
+export const HOLLOW_NPCS: Partial<Record<NpcId, [number, number, number]>> = Object.fromEntries(
+  Object.entries(NPC_PLAN).map(([k, v]) => [k, [v[0] * K, v[1] * K, v[2]]]),
+);
+
+export function buildHollow(H: Heights): PropSet {
+  const ps = new PropSet();
+  const r = mulberry32(77);
+  const gh = (x: number, z: number) => H.h(x, z);
+  const face = (x: number, z: number, tx = P.pond[0], tz = P.pond[1]) => Math.atan2(tx - x * K, tz - z * K);
+  const put = (x: number, z: number, ry: number, s: number, fn: () => void) => ps.at(x * K, gh(x * K, z * K), z * K, ry, s, fn);
+
+  // ---- the yard wall: a ring of dry stone with four gaps where the roads leave
+  const gaps = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+  const segs = 60;
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2, am = (a0 + a1) / 2;
+    let open = false;
+    for (const g of gaps) { let d = Math.abs(am - g) % (Math.PI * 2); if (d > Math.PI) d = Math.PI * 2 - d; if (d < 0.14) open = true; }
+    if (open) continue;
+    const wob = (k: number) => YARD_R + Math.sin(k * 3.0) * 0.8 + Math.sin(k * 7.0 + 1) * 0.4;
+    stoneWall(ps, Math.cos(a0) * wob(a0), Math.sin(a0) * wob(a0), Math.cos(a1) * wob(a1), Math.sin(a1) * wob(a1), gh, r, 1.25);
+  }
+  // gateposts with lanterns at each gap
+  for (const g of gaps) for (const s of [-1, 1]) {
+    const a = g + s * 0.155;
+    const x = Math.cos(a) * YARD_R, z = Math.sin(a) * YARD_R;
+    ps.at(x, gh(x, z), z, 0, 1, () => {
+      ps.stone.box(1.0, 2.5, 1.0, [0, 1.1, 0, 0, a, 0], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.09, seed: Math.round(a * 10) });
+      ps.stone.box(1.25, 0.25, 1.25, [0, 2.45, 0, 0, a, 0], { color: C.stone, lumpy: 0.05 });
+      ps.glowG.cyl(0.14, 0.16, 0.32, 6, [0, 2.62, 0], { color: C.glowHot, colorTop: C.glowWarm });
+      ps.wood.cone(0.24, 0.2, 6, [0, 2.94, 0], { color: C.iron });
+      ps.cyl(0, 1.2, 0, 0.6, 1.3);
+      ps.spot(`lamp:gate${Math.round(a * 100)}`, 0, 2.7, 0);
+    });
+  }
+
+  // ---- the Kettle and Wick
+  put(-17, -31, face(-17, -31), 1.12, () => {
+    cottage(ps, { w: 11, d: 6.4, h: 3.0, rise: 2.7, seed: 11, windows: 3, doorX: -1.0, wall: C.plasterWarm, shutter: C.cloth, name: 'inn', doorColor: 0x8a3b2c });
+    // sign: a kettle over a candle
+    ps.at(4.4, 0, 3.9, 0, 1, () => {
+      signPost(ps, 0xe8d6a8, 3.0);
+      ps.wood.lathe([[0, 0], [0.16, 0.02], [0.2, 0.14], [0.14, 0.26], [0, 0.28]], 7, [0.1, 2.48, 0.12], { color: C.brass });
+    });
+    // tables out front
+    for (const tx of [-3.6, 2.2]) {
+      ps.wood.cyl(0.62, 0.62, 0.08, 9, [tx, 0.82, 5.2], { color: C.plankLight, flat: true });
+      ps.wood.cyl(0.12, 0.2, 0.82, 6, [tx, 0, 5.2], { color: C.timber });
+      ps.cyl(tx, 0.45, 5.2, 0.6, 0.45);
+      for (let k = 0; k < 3; k++) { const a = k * 2.1 + tx; ps.wood.cyl(0.2, 0.22, 0.45, 7, [tx + Math.cos(a) * 1.0, 0, 5.2 + Math.sin(a) * 1.0], { color: C.plank, flat: true }); }
+    }
+    barrel(ps, 5.9, 2.2); barrel(ps, 6.6, 2.7); barrel(ps, 6.2, 2.5, 0.9, 0.8);
+    crate(ps, -6.3, 3.4, 0, 0.8, 0.3); crate(ps, -6.2, 3.5, 0.8, 0.6, 0.9);
+    ps.spot('poi:inn', -1.0, 0, 4.6);
+    ps.spot('trophywall', 0, 0, 3.4);
+  });
+
+  // ---- the moss shrine, with its brazier
+  put(-31, -18, face(-31, -18), 1, () => {
+    const S = ps.stone, L = ps.leaf;
+    S.cyl(2.6, 2.9, 0.4, 9, [0, -0.1, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.07, flat: true });
+    for (const s of [-1, 1]) S.box(0.6, 2.4, 0.6, [s * 1.3, 1.4, -0.9], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.08, seed: s + 5 });
+    S.box(3.6, 0.5, 1.0, [0, 2.75, -0.9], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.08 });
+    L.ico(1.0, 1, [0, 3.1, -0.9, 0, 0, 0, 1.9, 0.5, 0.7], { color: C.turf, colorTop: C.turfLight, lumpy: 0.12, sway: [0.1, 0.3] });
+    S.box(1.1, 0.9, 0.9, [0, 0.7, -0.9], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.06 });
+    ps.glowG.ico(0.16, 1, [0, 1.35, -0.9], { color: 0xbfffb0 });
+    for (let i = 0; i < 5; i++) { const a = -0.6 + i * 0.3; S.ico(0.22, 0, [Math.sin(a) * 2.2, 0.38, Math.cos(a) * 2.2], { color: C.stoneLight, flat: true, lumpy: 0.05, seed: i }); }
+    ps.box(0, 1.4, -0.9, 1.9, 1.6, 0.6);
+    ps.spot('poi:shrine', 0, 0, 2.6);
+  });
+  put(-27.4, -22.6, 0, 1, () => brazier(ps, 'hollow_shrine'));
+
+  // ---- Granny Teasel's, with the washing out
+  put(-31, 13, face(-31, 13), 1.15, () => {
+    cottage(ps, { w: 6.2, d: 4.8, seed: 21, name: 'teasel', shutter: C.clothBlue, doorColor: 0x3f6f8a });
+    ps.at(2.6, 0, 3.4, -0.3, 1, () => bench(ps));
+  });
+  put(-25.6, 18.6, face(-25.6, 18.6) + 0.5, 1, () => {
+    // washing line
+    const W = ps.wood;
+    W.limb(-2.4, 0, 0, -2.4, 2.1, 0, 0.06, 0.05, 4, { color: C.timber });
+    W.limb(2.4, 0, 0, 2.4, 2.1, 0, 0.06, 0.05, 4, { color: C.timber });
+    W.limb(-2.4, 2.05, 0, 2.4, 2.05, 0, 0.012, 0.012, 3, { color: C.rope });
+    const cols = [0xf2ead8, C.cloth, 0xf2ead8, C.clothBlue, C.clothGold];
+    cols.forEach((c, i) => ps.leaf.box(0.62, 0.8 - (i % 2) * 0.2, 0.03, [-1.7 + i * 0.85, 1.6 + (i % 2) * 0.1, 0], { color: c, sway: [0.5, 0.0], flat: true }));
+  });
+
+  // ---- Osier the basket weaver
+  put(-14.5, 30.5, face(-14.5, 30.5), 1, () => {
+    stall(ps, 0xb08a4e, 0xf2ead8);
+    for (let i = 0; i < 4; i++) basket(ps, -0.8 + i * 0.52, 0.1, 1.0, 0.8 + (i % 2) * 0.25);
+    basket(ps, 1.7, 0.9, 0, 1.6); basket(ps, -1.8, 0.8, 0, 1.3); basket(ps, -1.9, 0.9, 0.42, 0.9);
+    ps.wood.cone(0.5, 1.5, 7, [2.2, 0, -0.3], { color: 0xb99a66, colorTop: 0xd9c08a, flat: true }); // a sheaf of withies
+  });
+
+  // ---- Marigold's painted cart, and the south gate brazier
+  put(15.5, 30.5, face(15.5, 30.5) + 0.25, 1, () => pedlarCart(ps));
+  put(-6.2, 40.2, 0, 1, () => brazier(ps, 'hollow_gate'));
+
+  // ---- Bryony's boar stable and sty
+  put(33, 16, face(33, 16), 1.1, () => {
+    cottage(ps, { w: 8, d: 5, h: 2.5, rise: 2.0, seed: 31, open: true, chimney: false, name: 'stable' });
+    hayBale(ps, -2.6, -1.0); hayBale(ps, -2.5, -1.1, 1.05, 1.2); hayBale(ps, 2.9, 3.6, 0, 0.4);
+    ps.wood.box(1.6, 0.5, 0.6, [1.6, 0.25, 1.2], { color: C.plank }); // trough
+    ps.spot('boar_stall', 0.6, 0, 0.0, 0);
+    ps.spot('poi:stable', 0, 0, 4.0);
+  });
+  {
+    // the sty: a fenced pen east of the stable
+    const pts: [number, number][] = ([[36.5, 25.0], [41.0, 21.0], [40.2, 13.0], [38.0, 12.0]] as [number, number][]).map(([x, z]) => [x * K, z * K]);
+    for (let i = 0; i < pts.length - 1; i++) fence(ps, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], gh);
+  }
+
+  // ---- Cinder Maeve's kiln
+  put(31, -22, face(31, -22), 1, () => {
+    kiln(ps);
+    ps.at(-3.4, 0, 0.6, 0.4, 1, () => woodPile(ps));
+    ps.at(3.2, 0, 1.2, -0.5, 1, () => woodPile(ps));
+    for (let i = 0; i < 3; i++) ps.wood.box(0.7, 0.55, 0.5, [-2.2 + i * 0.1, 0.28 + i * 0.0, 2.6 + i * 0.65, 0, 0.2 * i, 0], { color: 0x2c2826, colorTop: 0x45403c, lumpy: 0.05 }); // charcoal sacks
+    ps.wood.box(1.3, 0.75, 0.7, [2.4, 0.38, 3.1, 0, -0.4, 0], { color: C.iron, colorTop: 0x5c6068 }); // anvil block
+  });
+
+  // ---- Old Ashby's, with a stone he is fond of
+  put(15, -34, face(15, -34), 1.15, () => {
+    cottage(ps, { w: 5.6, d: 4.4, seed: 41, name: 'ashby', shutter: 0x7a5aa6, doorColor: 0x5a4a7a, wall: 0xe4dccb });
+    ps.at(-4.6, 0, 2.6, 0, 1, () => menhir(ps, 2.6, 17, 0.12));
+    ps.at(-5.6, 0, 1.2, 0, 1, () => menhir(ps, 1.5, 19, 0.2));
+  });
+
+  // ---- the pond: stones round the bank, a jetty, a bench, the first brazier
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * Math.PI * 2 + r() * 0.15, rr = 10.7 + r() * 0.8;
+    const x = P.pond[0] + Math.cos(a) * rr, z = P.pond[1] + (Math.sin(a) * rr) / 1.15;
+    if (Math.abs(a - 1.57) < 0.25) continue; // leave the jetty clear
+    ps.stone.ico(0.38 + r() * 0.42, 1, [x, gh(x, z) + 0.05, z, r(), r() * 6, r(), 1, 0.55, 1], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.1, flat: true, seed: i });
+  }
+  {
+    const jx = P.pond[0], jz = P.pond[1] + 8.3;
+    for (let i = 0; i < 7; i++) ps.wood.box(1.9, 0.1, 0.62, [jx, POND_Y + 0.42, jz + 2.2 - i * 0.68, 0, (r() - 0.5) * 0.06, 0], { color: i % 2 ? C.plank : C.plankLight });
+    for (const s of [-1, 1]) for (const k of [0, 1, 2]) ps.wood.limb(jx + s * 0.9, POND_Y - 2.4, jz + 2.0 - k * 1.9, jx + s * 0.9, POND_Y + 0.75, jz + 2.0 - k * 1.9, 0.09, 0.08, 5, { color: C.timber });
+    ps.box(jx, POND_Y + 0.2, jz - 0.0, 0.95, 0.28, 2.6);
+  }
+  put(10, -7.4, 0, 1.1, () => brazier(ps, 'hollow_pond'));
+  put(-13.5, -4.5, face(-13.5, -4.5), 1, () => bench(ps));
+  put(14.8, 14.6, face(14.8, 14.6), 1, () => bench(ps));
+  // lily pads
+  for (let i = 0; i < 14; i++) {
+    const a = r() * 6.28, rr = 2 + r() * 6.2;
+    const x = P.pond[0] + Math.cos(a) * rr, z = P.pond[1] + (Math.sin(a) * rr) / 1.15;
+    ps.leaf.cyl(0.42 + r() * 0.25, 0.42, 0.03, 7, [x, POND_Y + 0.02, z, 0, r() * 6, 0], { color: 0x4f9a48, colorTop: 0x6fbf55, flat: true });
+    if (i % 4 === 0) ps.leaf.cone(0.16, 0.2, 6, [x + 0.1, POND_Y + 0.05, z], { color: 0xfff0f6, colorTop: 0xf7a8c6 });
+  }
+
+  // ---- the root lift: a great old root with a platform (it wakes later)
+  put(-36.5, 5.5, face(-36.5, 5.5), 1, () => {
+    const W = ps.wood;
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.28; W.limb(Math.cos(a) * 2.4, -0.4, Math.sin(a) * 2.4, Math.cos(a + 0.5) * 1.1, 3.2 + (i % 2), Math.sin(a + 0.5) * 1.1, 0.42, 0.2, 6, { color: 0x4d3a2a, colorTop: 0x6f5a40, lumpy: 0.04 }); }
+    W.cyl(1.7, 1.8, 0.22, 10, [0, 0.12, 0], { color: C.plank, colorTop: C.plankLight, flat: true });
+    ps.leaf.ico(1.4, 1, [0, 4.6, 0, 0, 0, 0, 1.3, 0.6, 1.3], { color: 0x3b7c36, colorTop: 0x86bd4c, lumpy: 0.2, sway: [0.2, 0.5] });
+    ps.spot('poi:rootlift_top', 0, 0.3, 0);
+  });
+
+  // ---- the bounty board, out by the south gate
+  put(7.4, 47.6, Math.PI + 0.25, 1, () => {
+    const W = ps.wood;
+    for (const s of [-1, 1]) W.limb(s * 1.2, -0.2, 0, s * 1.2, 2.5, 0, 0.09, 0.08, 5, { color: C.timber });
+    W.box(2.7, 1.5, 0.1, [0, 1.6, 0], { color: C.plank, colorTop: C.plankLight });
+    W.box(3.0, 0.14, 0.5, [0, 2.5, 0.05, 0.25, 0, 0], { color: C.timber });
+    const notes = [0xf2ead8, 0xe8d6a8, 0xf2ead8, 0xd9c79a, 0xf2ead8, 0xe8d6a8];
+    notes.forEach((c, i) => W.box(0.5, 0.62, 0.02, [-0.9 + (i % 3) * 0.9, 1.9 - Math.floor(i / 3) * 0.7, 0.07, 0, 0, (r() - 0.5) * 0.2], { color: c }));
+    ps.box(0, 1.2, 0, 1.4, 1.3, 0.15);
+    ps.spot('poi:bounty_board', 0, 0, 1.6, Math.PI);
+  });
+
+  // ---- lantern posts along the ways, and small clutter
+  const lamps: [number, number][] = [[4, -24], [-4, 30], [26, 3], [-22, -2], [20, -16], [-9, -14], [22, 26], [-20, 24]];
+  lamps.forEach(([x, z], i) => put(x, z, face(x, z) + 1.57, 1, () => lanternPost(ps, 2.7, 100 + i)));
+  const fenceRuns = ([[-23.5, 8.6, -23.0, 17.4], [21.5, -38.0, 25.6, -31.2]] as [number, number, number, number][]).map((f) => f.map((v) => v * K));
+  for (const f of fenceRuns) fence(ps, f[0], f[1], f[2], f[3], gh);
+  put(-8.6, 37.5, 0.4, 1, () => { crate(ps, 0, 0); crate(ps, 0.9, 0.2, 0, 0.55, 0.5); barrel(ps, -0.9, 0.3); });
+  put(24.6, -9.4, 0.2, 1, () => { hayBale(ps, 0, 0, 0, 0.2); hayBale(ps, 1.3, 0.4, 0, 1.1); });
+  put(38.2, 6.2, -0.4, 1, () => { hayBale(ps, 0, 0, 0, 0.6); crate(ps, 1.2, -0.6, 0, 0.6, 0.2); });
+
+  return ps;
+}

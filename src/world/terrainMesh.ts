@@ -52,8 +52,9 @@ void main() {
   // rock where it is steep: banded strata, moss on the ledges
   float slope = 1.0 - N.y;
   float st = texture2D(uNoiseTex, vec2(vWp.y * 0.085 + n1 * 0.35, vWp.y * 0.017 + (vWp.x - vWp.z) * 0.004)).r;
-  vec3 rock = mix(uRockB, uRockA, smoothstep(0.3, 0.5, st));
-  rock = mix(rock, uRockC, smoothstep(0.66, 0.74, st) * 0.6);
+  vec3 rock = mix(uRockB, uRockA, 0.55 + 0.45 * smoothstep(0.3, 0.55, st));
+  rock = mix(rock, uRockC, smoothstep(0.68, 0.8, st) * 0.3);
+  rock *= 0.92 + 0.16 * smoothstep(0.35, 0.65, n1);
   rock *= 0.9 + n3 * 0.2;
   float rockAmt = smoothstep(0.36, 0.5, slope + (n2 - 0.5) * 0.2 + (mask.a - 0.5) * 0.08);
   // steep grass goes thin and tawny before it gives way to rock
@@ -61,9 +62,9 @@ void main() {
   rock = mix(rock, uRockMoss * (0.8 + n2 * 0.4), smoothstep(0.62, 0.44, slope) * 0.55);
 
   // trodden earth and yard cobble
-  vec3 dirt = mix(uDirtA, uDirtB, smoothstep(0.35, 0.65, n2));
-  float cob = smoothstep(0.52, 0.6, texture2D(uNoiseTex, vWp.xz * 0.23).b);
-  dirt = mix(dirt, uCobble * (0.8 + 0.4 * n3), cob * 0.55 * mask.r);
+  vec3 dirt = mix(uDirtA, uDirtB, smoothstep(0.3, 0.7, n2) * 0.6 + n3 * 0.25);
+  float cob = smoothstep(0.55, 0.62, texture2D(uNoiseTex, vWp.xz * 0.23).b);
+  dirt = mix(dirt, uCobble * (0.85 + 0.3 * n3), cob * 0.3 * mask.r);
   float road = smoothstep(0.35, 0.6, mask.r + (n3 - 0.5) * 0.25);
 
   vec3 albedo = mix(grass, dirt, road * 0.94);
@@ -91,8 +92,8 @@ export function terrainMaterial(maps: Maps): THREE.ShaderMaterial {
       uRockB: { value: hexLin(0x6b6f69) },
       uRockC: { value: hexLin(0xb3a88c) },
       uRockMoss: { value: hexLin(0x5d7f3f) },
-      uDirtA: { value: hexLin(0x8a6a44) },
-      uDirtB: { value: hexLin(0xa8875a) },
+      uDirtA: { value: hexLin(0x77664d) },
+      uDirtB: { value: hexLin(0x968264) },
       uMud: { value: hexLin(0x4b4630) },
       uCobble: { value: hexLin(0x9a968a) },
     },

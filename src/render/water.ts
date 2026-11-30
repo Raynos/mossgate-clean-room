@@ -38,7 +38,8 @@ void main() {
   vec2 u2 = vWp.xz * 0.31 - flow * uTime * 0.19 - vec2(uTime * 0.017, -uTime * 0.011);
   vec3 a = texture2D(uNoiseTex, u1).rgb, b = texture2D(uNoiseTex, u2).rgb;
   vec2 rip = (a.rg - 0.5) * 0.7 + (b.gb - 0.5) * 0.5;
-  vec3 N = normalize(vec3(rip.x * (0.35 + speed * 0.25), 1.0, rip.y * (0.35 + speed * 0.25)));
+  float calm = 1.0 / (1.0 + distance(vWp, uCamPos) * 0.035);
+  vec3 N = normalize(vec3(rip.x * (0.26 + speed * 0.25) * calm, 1.0, rip.y * (0.26 + speed * 0.25) * calm));
   vec3 V = normalize(uCamPos - vWp);
   Place pl = placeAt(vWp);
   float sh = sunShadow(vWp, vec3(0.0, 1.0, 0.0));
@@ -57,7 +58,7 @@ void main() {
   vec3 R = reflect(-V, N);
   vec3 skyRef = mix(uFogColor, uSkyColor * 1.25, smoothstep(0.0, 0.6, R.y));
   skyRef += uFogSun * pow(max(dot(R, uSunDir), 0.0), 12.0) * 0.6 * sunVis;
-  vec3 col = mix(body, skyRef, fres * mix(0.75, 0.4, murk) * (1.0 - weed));
+  vec3 col = mix(body, skyRef * 0.82, fres * mix(0.6, 0.35, murk) * (1.0 - weed));
 
   // toon sun glitter
   float spec = pow(max(dot(R, uSunDir), 0.0), 220.0);
@@ -95,7 +96,7 @@ export function buildWater(H: Heights, groundTex: THREE.Texture): THREE.Mesh {
       if (i > 0) idx.push(b, b + i + 1, b + i);
     }
   };
-  disc(P.pond[0], P.pond[1], 19, POND_Y, 0.05);
+  disc(P.pond[0], P.pond[1], 12.5, POND_Y, 0.05);
   disc(P.millpond[0], P.millpond[1], 27, MILLPOND_Y, 0.12);
   disc(P.tarn[0], P.tarn[1], 22, TARN_Y, 0);
   // the bog: a coarse grid, only where the ground is near or under the water line
@@ -164,7 +165,7 @@ export function waterAt(H: Heights, x: number, z: number): number {
   const test = (cx: number, cz: number, r: number, wy: number) => {
     if (wy > g && Math.hypot(x - cx, z - cz) < r) y = Math.max(y, wy);
   };
-  test(P.pond[0], P.pond[1], 19, POND_Y);
+  test(P.pond[0], P.pond[1], 12.5, POND_Y);
   test(P.millpond[0], P.millpond[1], 27, MILLPOND_Y);
   test(P.tarn[0], P.tarn[1], 22, TARN_Y);
   if (x > 40 && z > 40 && BOG_WATER_Y > g) y = Math.max(y, BOG_WATER_Y);

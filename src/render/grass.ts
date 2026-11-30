@@ -102,7 +102,9 @@ void main() {
   keep *= step(seed2, biome.a * 1.15);
   float dist = distance(base, uCenter);
   float fade = 1.0 - smoothstep(uPatch * 0.36, uPatch * 0.49, dist);
-  float hgt = mix(0.2, 0.5, seed) * (0.75 + biome.a * 0.4) * fade * keep;
+  // blades right under the camera shrink away so they never fill the screen
+  float nearCam = smoothstep(0.5, 3.2, distance(vec3(base.x, gt.r, base.y), uCamPos));
+  float hgt = mix(0.2, 0.5, seed) * (0.75 + biome.a * 0.4) * fade * keep * nearCam;
 
   // big slow gusts roll over the hills; each blade also has its own shiver
   float t = aBlade.x;

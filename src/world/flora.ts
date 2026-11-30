@@ -10,7 +10,7 @@ import { BOG_WATER_Y, P, roadDist, streamDist, zoneAt, type V2 } from './layout'
 
 /** Places kept clear of scattered scenery: [x, z, radius]. */
 export const CLEARINGS: [number, number, number][] = [
-  [0, 0, 55],
+  [0, 0, 42],
   [P.archery[0], P.archery[1] + 10, 30], [P.millpond[0], P.millpond[1], 35], [P.boar_paddock[0], P.boar_paddock[1], 36],
   [P.thornring[0], P.thornring[1], 38], [P.nine_wicks[0], P.nine_wicks[1], 17], [P.barrow[0], P.barrow[1], 30],
   [P.great_oak[0], P.great_oak[1], 21], [P.tumbledown[0], P.tumbledown[1], 24], [P.quarry_floor[0], P.quarry_floor[1], 62],
@@ -161,7 +161,7 @@ export function buildFlora(H: Heights): Flora {
   const field = new InstanceField();
   const trunks: TrunkCollider[] = [];
   const leaf = toon({ vertexColors: true, wind: 0.22, rim: 0.25 });
-  const rock = toon({ vertexColors: true, flat: true, moss: 0.8, mossColor: 0x557f36, mottle: 0.5 });
+  const rock = toon({ vertexColors: true, moss: 0.8, mossColor: 0x557f36, mottle: 0.5 });
   const low = toon({ vertexColors: true, wind: 0.1, noShadow: false });
 
   const trees: TreeKind[] = ['oak', 'birch', 'pine', 'willow', 'hawthorn', 'apple'];

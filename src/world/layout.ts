@@ -77,7 +77,7 @@ const ZONE_SEEDS: [ZoneId, number, number, number][] = [
 
 /** Which surface zone a point is in. */
 export function zoneAt(x: number, z: number): ZoneId {
-  if (x * x + z * z < 50 * 50) return 'hollow';
+  if (x * x + z * z < 38 * 38) return 'hollow';
   const wx = x + fbm(x * 0.013, z * 0.013, 2, 91) * 26;
   const wz = z + fbm(x * 0.013 + 40, z * 0.013 - 17, 2, 92) * 26;
   let best: ZoneId = 'meadow', bd = 1e9;
@@ -107,10 +107,10 @@ export function zoneWeights(x: number, z: number, out: Record<string, number>): 
 // ------------------------------------------------------------------ roads
 // Polylines; terrain is smoothed along them and they are painted as dirt.
 export const ROADS: { pts: V2[]; w: number }[] = [
-  { w: 3.2, pts: [[0, -46], [6, -84], [16, -128], [14, -176], [6, -214], [0, -244]] }, // north road, through the pass
-  { w: 3.2, pts: [[0, 46], [10, 84], [12, 132], [4, 190], [0, 244]] }, // south road
-  { w: 3.2, pts: [[46, 0], [84, 8], [128, 4], [180, -8], [244, 0]] }, // east road (past the mill pond turning)
-  { w: 3.2, pts: [[-46, 0], [-84, 22], [-128, 18], [-186, 6], [-244, 0]] }, // west road, through the thicket
+  { w: 3.2, pts: [[0, -9], [0, -34], [6, -84], [16, -128], [14, -176], [6, -214], [0, -244]] }, // north road, through the pass
+  { w: 3.2, pts: [[0, 22], [0, 36], [10, 84], [12, 132], [4, 190], [0, 244]] }, // south road
+  { w: 3.2, pts: [[15, 5], [36, 0], [84, 8], [128, 4], [180, -8], [244, 0]] }, // east road (past the mill pond turning)
+  { w: 3.2, pts: [[-15, 5], [-36, 0], [-84, 22], [-128, 18], [-186, 6], [-244, 0]] }, // west road, through the thicket
   { w: 2.4, pts: [[84, 8], [104, -62], [122, -100], [150, -134]] }, // quarry road, down the ramp
   { w: 2.2, pts: [[16, -128], [-28, -172], [-74, -192], [-118, -182], [-152, -180], [-184, -192], [-204, -204]] }, // ridge trail
   { w: 2.2, pts: [[10, 84], [38, 78], [86, 118], [112, 150], [150, 152]] }, // meadow lane to the ford and the causeway
@@ -272,7 +272,7 @@ export function surfaceHeight(x: number, z: number): number {
   }
 
   // --- flats
-  h = flat(h, x, z, 0, 0, 50, 34, HOLLOW_Y + fbm(x * 0.05, z * 0.05, 2, 5) * 0.35);
+  h = flat(h, x, z, 0, 0, 38, 32, HOLLOW_Y + fbm(x * 0.05, z * 0.05, 2, 5) * 0.35);
   h = basin(h, x, z, P.millpond[0], P.millpond[1], 24, MILLPOND_Y, 2.4);
   h = basin(h, x, z, P.tarn[0], P.tarn[1], 19, TARN_Y, 2.0);
   h = flat(h, x, z, P.thornring[0], P.thornring[1], 30, 16, 272);
@@ -303,7 +303,7 @@ export function surfaceHeight(x: number, z: number): number {
   // --- the Hollow pond
   {
     const d = Math.hypot(x - P.pond[0], (z - P.pond[1]) * 1.15);
-    h -= (1 - smoothstep(6, 15.5, d)) * 2.6;
+    h -= (1 - smoothstep(3.5, 10.5, d)) * 2.4;
   }
   return h;
 }
