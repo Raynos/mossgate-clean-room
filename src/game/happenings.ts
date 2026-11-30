@@ -33,7 +33,7 @@ function spiritInto(g: Geo, s = 1): void {
     g.sphere(0.07, [sx * 0.33, 0.3, 0.02, 0, 0, 0, 0.8, 1.2, 0.8], { color: 0x5f9e45 });
     g.sphere(0.1, [sx * 0.11, 0.86, 0, 0, 0, sx * -0.6, 1.5, 0.22, 0.8], { color: 0x7cc247, colorTop: 0xc8f07a, glow: 0.2 });
   }
-  g.cyl(0.018, 0.024, 0.2, 5, [0, 0.76, 0], { color: 0x6aa83e });
+  g.cyl(0.018, 0.024, 0.2, 5, [0, 0.68, 0], { color: 0x6aa83e });
   g.pop();
 }
 let spiritGeo: THREE.BufferGeometry | null = null;
@@ -61,7 +61,7 @@ function buildHillBody(): { body: THREE.BufferGeometry; head: THREE.BufferGeomet
   g.sphere(1, [0, -0.6, 0, 0, 0, 0, 11.6, 4.2, 16], { color: 0x4d3b2a, colorTop: 0x7a6242, lumpy: 0.05, seed: 5 }, 16, 8);
   for (let i = 0; i < 18; i++) {
     const a = r() * TAU, d = Math.sqrt(r()), x = Math.cos(a) * d * 9, z = Math.sin(a) * d * 13, len = 1.2 + r() * 2.6;
-    g.cone(0.2 + r() * 0.2, len, 5, [x, -4.3 + (d * d) * 2.6 - len / 2, z, Math.PI + (r() - 0.5) * 0.3, 0, (r() - 0.5) * 0.3], { color: 0x9a7c52, colorTop: 0x6a5238, sway: [0, 1.2] });
+    g.cone(0.2 + r() * 0.2, len, 5, [x, -4.0 + (d * d) * 2.6, z, Math.PI + (r() - 0.5) * 0.3, 0, (r() - 0.5) * 0.3], { color: 0x9a7c52, colorTop: 0x6a5238, sway: [0, 1.2] });
   }
   // the tail: a low spur of turf
   g.sphere(1, [0, 0.6, -17.5, 0.2, 0, 0, 4.2, 3, 7], turf, 10, 7);
@@ -70,14 +70,14 @@ function buildHillBody(): { body: THREE.BufferGeometry; head: THREE.BufferGeomet
   const trees: [number, number, number][] = [[-5, -8, 6.5], [4.5, -10.5, 5.2], [-2, -3, 7.6], [6, -2.5, 5.6], [-7, 1.5, 4.8], [2.5, -13.5, 4.2], [7.5, 3.5, 4.4]];
   for (const [x, z, h] of trees) {
     const y = top(x, z) - 0.4;
-    g.cyl(0.22, 0.36, h * 0.6, 6, [x, y + h * 0.3, z, 0, r() * 6, (r() - 0.5) * 0.12], { color: 0x4f3826, colorTop: 0x7a5a3c });
+    g.cyl(0.22, 0.36, h * 0.66, 6, [x, y, z, 0, r() * 6, (r() - 0.5) * 0.12], { color: 0x4f3826, colorTop: 0x7a5a3c });
     for (let k = 0; k < 3; k++) g.ico(h * (0.3 - k * 0.04), 1, [x + (r() - 0.5) * h * 0.24, y + h * (0.62 + k * 0.17), z + (r() - 0.5) * h * 0.24, 0, r() * 6, 0, 1, 0.82, 1], { color: [0x3f8a3a, 0x58a544, 0x7cc04a][k], colorTop: 0xb4dc66, lumpy: 0.12, seed: k + 1, sway: [0.3, 1] });
   }
   for (const [x, z, h] of [[3, 3, 2.6], [-3.5, 4.5, 2.0], [0.5, -7, 3.2]] as [number, number, number][]) {
     g.box(0.9, h, 0.55, [x, top(x, z) + h / 2 - 0.5, z, 0.05, r() * 6, 0.07], { color: 0x8f8d80, colorTop: 0xb8b3a0, lumpy: 0.08, seed: h * 10 | 0 });
   }
   // a wayside lantern on a crooked post, and three small passengers
-  { const x = -1.5, z = 8.5, y = top(x, z) - 0.3; g.cyl(0.07, 0.09, 2.6, 5, [x, y + 1.3, z, 0, 0, 0.1], { color: 0x4f3826 }); g.box(0.7, 0.07, 0.07, [x + 0.2, y + 2.55, z], { color: 0x4f3826 }); g.cyl(0.14, 0.16, 0.34, 6, [x + 0.5, y + 2.25, z], { color: 0xffc66e, glow: 1.6 }); }
+  { const x = -1.5, z = 8.5, y = top(x, z) - 0.3; g.cyl(0.07, 0.09, 2.6, 5, [x, y, z, 0, 0, 0.04], { color: 0x4f3826 }); g.box(0.7, 0.07, 0.07, [x + 0.2, y + 2.55, z], { color: 0x4f3826 }); g.cyl(0.14, 0.16, 0.34, 6, [x + 0.5, y + 2.1, z], { color: 0xffc66e, glow: 1.6 }); }
   for (const [x, z, ry] of [[3.4, 9.5, 0.4], [-4.2, 8.2, -0.5], [1.2, 12.2, 0.1]] as [number, number, number][]) { g.push().move(x, top(x, z) - 0.25, z).rot(0, ry, 0); spiritInto(g, 1.5); g.pop(); }
   for (let i = 0; i < 40; i++) {
     const a = r() * TAU, d = Math.sqrt(r()) * 0.92, x = Math.cos(a) * d * 12, z = Math.sin(a) * d * 16.5;
@@ -103,13 +103,13 @@ function buildHillBody(): { body: THREE.BufferGeometry; head: THREE.BufferGeomet
 
   const limb = (len: number, r0: number, r1: number, seed: number): THREE.BufferGeometry => {
     const l = new Geo();
-    l.cyl(r1, r0, len, 9, [0, len / 2, 0], { color: 0x5d5346, colorTop: 0x8a8573, lumpy: 0.16, seed });
+    l.cyl(r1, r0, len, 9, [0, 0, 0], { color: 0x5d5346, colorTop: 0x8a8573, lumpy: 0.16, seed });
     l.sphere(r0 * 1.25, [0, 0, 0], { color: 0x4a8a36, colorTop: 0x8cc050, lumpy: 0.12, seed: seed + 1 }, 9, 7);
     for (let i = 0; i < 5; i++) { const a = i * 1.9 + seed; l.sphere(r0 * 0.5, [Math.cos(a) * r0 * 0.8, len * (0.2 + 0.15 * i), Math.sin(a) * r0 * 0.8, 0, 0, 0, 1, 1.4, 1], { color: 0x4a8a36, colorTop: 0x9ccc58, lumpy: 0.08, seed: seed + i }); }
     return l.build({ smooth: true });
   };
   const pg = new Geo();
-  pg.cyl(2.3, 2.9, 1.6, 10, [0, 0.8, 0], { color: 0x6e6f68, colorTop: 0x9a9686, lumpy: 0.25, seed: 31 });
+  pg.cyl(2.3, 2.9, 1.6, 10, [0, 0, 0], { color: 0x6e6f68, colorTop: 0x9a9686, lumpy: 0.25, seed: 31 });
   for (let i = 0; i < 4; i++) { const a = -0.9 + i * 0.6; pg.sphere(0.8, [Math.sin(a) * 2.5, 0.5, Math.cos(a) * 2.5, 0, 0, 0, 1, 0.8, 1.2], { color: 0x8f8d80, colorTop: 0xb5b09c, lumpy: 0.1, seed: 33 + i }); }
   pg.sphere(2.4, [0, 1.6, 0, 0, 0, 0, 1, 0.35, 1], { color: 0x4a8a36, colorTop: 0x8cc050, lumpy: 0.04, seed: 37 });
   return { body, head, upper: limb(L1, 2.5, 1.9, 41), lower: limb(L2, 1.9, 2.3, 51), pad: pg.build({ smooth: true }) };
@@ -265,7 +265,7 @@ export class Happenings implements GameSystem {
     };
     if (!this.leaf) {
       const lg = new Geo();
-      lg.cyl(0.035, 0.05, 2.5, 6, [0, 1.25, 0, 0, 0, 0.05], { color: 0x5a8a3a, colorTop: 0x7cb04a });
+      lg.cyl(0.035, 0.05, 2.5, 6, [0, 0, 0, 0, 0, 0.05], { color: 0x5a8a3a, colorTop: 0x7cb04a });
       lg.sphere(1, [0.25, 2.5, 0, 0.12, 0, -0.2, 1.5, 0.09, 1.15], { color: 0x4f9a3c, colorTop: 0x8fd055, lumpy: 0.05 }, 12, 6);
       lg.box(2.7, 0.03, 0.05, [0.25, 2.6, 0, 0.12, 0, -0.2], { color: 0xb8e07a });
       this.leaf = new THREE.Mesh(lg.build({ smooth: true }), toon({ vertexColors: true, rim: 0.4, wind: 0.05, side: THREE.DoubleSide }));
@@ -335,7 +335,7 @@ export class Happenings implements GameSystem {
     if (this.driftK < 0.01) { for (const d of this.drift) { d.m.visible = false; d.puff.visible = false; } return; }
     if (!this.drift.length) {
       const pg = new Geo();
-      pg.cyl(0.012, 0.012, 0.75, 4, [0, 0.38, 0], { color: 0xd8d0b8 });
+      pg.cyl(0.012, 0.012, 0.75, 4, [0, 0.12, 0], { color: 0xd8d0b8 });
       for (let i = 0; i < 14; i++) { const a = i * 2.4, e = 0.25 + (i % 5) * 0.14; pg.cone(0.05, 0.4, 4, [Math.cos(a) * 0.14 * e * 3, 0.85 + Math.sin(e * 3) * 0.1, Math.sin(a) * 0.14 * e * 3, Math.sin(a) * e * 1.6, 0, -Math.cos(a) * e * 1.6], { color: 0xfff8e6, colorTop: 0xffffff, glow: 0.5 }); }
       const puffGeo = pg.build(), puffMat = toon({ vertexColors: true, rim: 0.7, side: THREE.DoubleSide, noShadow: true });
       for (let i = 0; i < 6; i++) {

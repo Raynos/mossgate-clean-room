@@ -132,7 +132,10 @@ vec3 applyFog(vec3 col, vec3 wp, Place pl) {
   float pool = (0.25 + pl.hollow * 1.6) * exp(-above * 0.16) * asleep * uFog.y;
   float m = 1.0 - exp(-dist * 0.012 * pool);
   f = 1.0 - (1.0 - f) * (1.0 - m);
-  vec3 fc = mix(uFogColor, uFogSun, sunAmt * (0.35 + 0.65 * pl.wake));
+  // sleeping mist is lit from behind: the whole bank glows toward the sun
+  float sunWide = max(dot(dir, uSunDir), 0.0);
+  sunWide *= sunWide;
+  vec3 fc = mix(uFogColor, uFogSun, min(1.0, sunAmt * (0.35 + 0.65 * pl.wake) + sunWide * asleep * 0.75));
   // under the hills: dark, close fog with the cave's own glow in it
   float uf = 1.0 - exp(-dist * 0.0085);
   vec3 ufc = uCaveFog + pl.caveLight * 0.16;

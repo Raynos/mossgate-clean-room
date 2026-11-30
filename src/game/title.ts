@@ -16,7 +16,7 @@ export class Title implements GameSystem {
     const q = location.search;
     // automated looks go straight to the game unless they ask for the title
     const skip = q.includes('title=0') || (navigator.webdriver && !q.includes('title=1'));
-    this.a0 = 2.5;
+    this.a0 = 4.5;
     if (skip) return;
     const started = g.sim.hasFlag('got_first_flame');
     const el = document.createElement('div');
@@ -45,13 +45,13 @@ export class Title implements GameSystem {
 
   get showing(): boolean { return this.el !== null; }
 
-  /** A slow arc round the pond, low enough that the ridge and its beacon stand over the roofs. */
+  /** From the pond's west bank, looking east into the first light: the camera sways slowly, the roofs and lamps stand dark against the glowing mist. */
   private frame(seconds: number): void {
-    const g = this.g, [px, pz] = P.pond, a = this.a0 + this.t * 0.028;
-    const r = 34 + Math.sin(this.t * 0.07) * 3, wide = g.engine.width > g.engine.height, y = g.world.H.h(px, pz) + (wide ? 11 : 7.5) + Math.sin(this.t * 0.05) * 1.2;
-    _p.set(px + Math.sin(a) * r, y, pz + Math.cos(a) * r);
-    _l.set(px - Math.sin(a) * 30, g.world.H.h(px, pz) + (wide ? 6 : 9), pz - Math.cos(a) * 30);
-    if (seconds > 0) g.cam.cineShot(_p, _l, 46, seconds); else g.cam.cineMove(_p, _l);
+    const g = this.g, [px, pz] = P.pond, a = this.a0 + Math.sin(this.t * 0.045) * 0.34;
+    const wide = g.engine.width > g.engine.height, r = 17 + Math.cos(this.t * 0.045) * 2, gy = g.world.H.h(px, pz);
+    _p.set(px + Math.sin(a) * r, gy + (wide ? 4.2 : 4.6) + Math.sin(this.t * 0.06) * 0.5, pz + Math.cos(a) * r);
+    _l.set(px - Math.sin(a) * 30, gy + (wide ? 5.5 : 9.5), pz - Math.cos(a) * 30);
+    if (seconds > 0) g.cam.cineShot(_p, _l, wide ? 42 : 50, seconds); else g.cam.cineMove(_p, _l);
   }
 
   update(_dt: number, real: number): void {

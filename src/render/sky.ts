@@ -13,7 +13,7 @@ void main() {
 `;
 const skyFrag = /* glsl */ `
 uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uHorizonSun; uniform vec3 uSunDisk; uniform vec3 uTrueSun;
-uniform vec3 uCloudLit; uniform vec3 uCloudShade; uniform vec3 uFogColor; uniform vec3 uMoonDir;
+uniform vec3 uCloudLit; uniform vec3 uCloudShade; uniform vec3 uFogColor; uniform vec3 uFogSun; uniform vec3 uMoonDir;
 uniform float uTime; uniform float uCover; uniform float uStars; uniform float uVeil; uniform float uCave;
 uniform sampler2D uNoiseTex;
 varying vec3 vDir;
@@ -61,7 +61,8 @@ void main() {
     col = mix(col, cc, m * fade * 0.94);
   }
   // the veil of mist over unwoken land eats the lower sky
-  col = mix(col, uFogColor, uVeil * (1.0 - smoothstep(0.0, 0.42, h)) );
+  float sw = sat(sd); sw *= sw;
+  col = mix(col, mix(uFogColor, uFogSun, sw * 0.75), uVeil * (1.0 - smoothstep(0.0, 0.42, h)) );
   col = mix(col, uFogColor, smoothstep(0.03, -0.1, h));
   col = mix(col, vec3(0.0), uCave);
   gl_FragColor = vec4(col, 1.0);
@@ -117,7 +118,7 @@ export class Sky {
     this.u = {
       uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uHorizonSun: { value: new THREE.Color() },
       uSunDisk: { value: new THREE.Color() }, uTrueSun: { value: this.trueSun }, uMoonDir: { value: this.moon },
-      uCloudLit: { value: new THREE.Color() }, uCloudShade: { value: new THREE.Color() }, uFogColor: G.uFogColor,
+      uCloudLit: { value: new THREE.Color() }, uCloudShade: { value: new THREE.Color() }, uFogColor: G.uFogColor, uFogSun: G.uFogSun,
       uTime: G.uTime, uCover: { value: 0.4 }, uStars: { value: 0 }, uVeil: { value: 0 }, uCave: { value: 0 }, uNoiseTex: G.uNoiseTex,
     };
     const geo = new THREE.IcosahedronGeometry(1, 4);

@@ -147,7 +147,7 @@ export const C = {
 
 // ---------------------------------------------------------------- roofs
 /** Half-ellipse turf roof, ridge along X. Returns geometry centred on the ridge line's midpoint at eave height. */
-function archRoof(len: number, half: number, rise: number, seg = 9, droop = 0.25): THREE.BufferGeometry {
+function archRoof(len: number, half: number, rise: number, seg = 9, droop = 0.25, inside = false): THREE.BufferGeometry {
   const pos: number[] = [], idx: number[] = [];
   const a0 = -droop, a1 = Math.PI + droop;
   for (let e = 0; e < 2; e++) {
@@ -158,7 +158,8 @@ function archRoof(len: number, half: number, rise: number, seg = 9, droop = 0.25
     }
   }
   const n = seg + 1;
-  for (let i = 0; i < seg; i++) idx.push(i, i + 1, n + i, i + 1, n + i + 1, n + i);
+  // wound to face the sky, or the room below
+  for (let i = 0; i < seg; i++) { if (inside) idx.push(i, i + 1, n + i, i + 1, n + i + 1, n + i); else idx.push(i, n + i, i + 1, i + 1, n + i, n + i + 1); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
@@ -227,6 +228,8 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   // the turf roof, thick, with a plank fascia
   const half = d / 2 + 0.75, len = w + 1.1;
   L.add(archRoof(len, half, rise + 0.35), { color: C.turf, colorTop: C.turfLight, lumpy: 0.09, speckle: 0.08, seed: o.seed }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
+  // the underside: dark boards, for anyone standing in a doorway looking up
+  W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 9, 0.25, true), { color: C.timber, colorTop: C.plank }, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
   for (const sx of [-1, 1]) {
     W.add(gableFan(half, rise + 0.35), { color: 0x5b4028, colorTop: 0x7c5a3a }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (len / 2), base + h - 0.05, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
     W.add(gableFan(half - 0.3, rise + 0.02), { color: wall, colorTop: C.plasterWarm }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (len / 2 + 0.02), base + h - 0.02, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));

@@ -575,14 +575,14 @@ export class Under {
           ps.leaf.cone(0.16, 0.5 + k * 0.3, 4, [x0 + L * u, wall + 0.6 + k * 1.3, zc + s * (hw * (1.0 - k * 0.75)), 0, i, 0], { color: C.turf, colorTop: 0xb4dc66, sway: [0.3, 0.8] });
         }
       }
-      W.cyl(0.17, 0.17, L + 1.9, 6, [xc, wall + 2.36, zc, 0, 0, Math.PI / 2], beam);
+      W.cyl(0.19, 0.19, L + 1.9, 6, [x1 + 0.95, wall + 2.66, zc, 0, 0, Math.PI / 2], beam);
       // a lantern on a bracket over the door, and one hung inside over the stair
       W.box(0.7, 0.08, 0.08, [x0 - 0.6, 3.72, zc + 1.9], { color: C.iron });
       W.box(0.06, 0.4, 0.06, [x0 - 0.9, 3.52, zc + 1.9], { color: C.iron });
-      ps.leaf.cyl(0.15, 0.17, 0.34, 6, [x0 - 0.9, 3.2, zc + 1.9], { color: 0xffc66e, glow: 1.3 });
-      W.cone(0.24, 0.2, 6, [x0 - 0.9, 3.46, zc + 1.9], { color: C.iron });
+      ps.leaf.cyl(0.15, 0.17, 0.34, 6, [x0 - 0.9, 3.0, zc + 1.9], { color: 0xffc66e, glow: 1.3 });
+      W.cone(0.24, 0.2, 6, [x0 - 0.9, 3.34, zc + 1.9], { color: C.iron });
       W.box(0.06, 0.9, 0.06, [x0 + 3.2, 3.6, zc], { color: C.iron });
-      ps.leaf.cyl(0.17, 0.19, 0.38, 6, [x0 + 3.2, 3.0, zc], { color: 0xffc66e, glow: 1.3 });
+      ps.leaf.cyl(0.17, 0.19, 0.38, 6, [x0 + 3.2, 2.78, zc], { color: 0xffc66e, glow: 1.3 });
       // the doors stand open: two plank leaves with iron straps, folded back against the wall
       for (const s of [-1, 1]) {
         W.box(0.12, 2.5, 1.25, [x0 - 0.62, 1.2, zc + s * 2.15, 0, s * 0.3, 0], { color: C.plank, colorTop: C.plankLight, lumpy: 0.02, seed: s + 60 });
@@ -591,8 +591,8 @@ export class Under {
       // a roof you can stand on, a worn sill, a bucket and a coil of rope by the door
       ps.box(xc, wall + 0.5, zc, L / 2 + 0.5, 0.25, hw + 0.4);
       S.box(0.9, 0.22, 2.9, [x0 - 0.1, 0.02, zc], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.03 });
-      W.cyl(0.26, 0.2, 0.44, 8, [x0 - 1.1, 0.26, zc - 2.5], { color: C.plank, colorTop: C.plankLight });
-      W.cyl(0.3, 0.3, 0.14, 8, [x0 - 1.4, 0.1, zc + 2.7], { color: C.rope });
+      W.cyl(0.26, 0.2, 0.44, 8, [x0 - 1.1, 0.03, zc - 2.5], { color: C.plank, colorTop: C.plankLight });
+      W.cyl(0.3, 0.3, 0.14, 8, [x0 - 1.4, 0.02, zc + 2.7], { color: C.rope });
       ps.spot('poi:long_stair', x0 - 2.5, 0.2, zc);
       ps.spot('lamp:wellhouse', x0 - 0.9, 3.2, zc + 1.9);
       ps.spot('lamp:wellstair', x0 + 3.2, 3.0, zc);
