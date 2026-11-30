@@ -182,7 +182,7 @@ export class Hud {
     bus.on('levelUp', (e) => { this.banner('Level up', `Level ${e.level}`, 'You feel the morning in your bones.', true); g.audio.stinger('level_up'); });
     bus.on('zoneEntered', (e) => {
       const z = ZONES[e.zone as ZoneId];
-      if (e.first) this.banner(z.band ? `Levels ${z.band[0]}–${z.band[1]}` : 'A safe place', z.name, '', false);
+      if (e.first) this.banner(z.band ? (z.band[0] === z.band[1] ? `Level ${z.band[0]}` : `Levels ${z.band[0]}–${z.band[1]}`) : 'A safe place', z.name, '', false);
       else this.toast(z.name, 'zone');
     });
     bus.on('weaponUnlocked', (e) => this.banner('New weapon', WEAPONS[e.weapon].name, WEAPON_DATA[e.weapon].skill.blurb, true));

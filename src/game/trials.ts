@@ -50,6 +50,9 @@ export class Trials implements GameSystem {
   private hedgeCols: RAPIER.Collider[] = [];
   private ringCool = 0;
 
+  // the Cold Hearth catching: the end of the long dark
+  private finaleT = -1;
+
   constructor(private g: Game) {
     this.load();
     const H = g.world.H, spots = g.world.spots;
@@ -72,7 +75,10 @@ export class Trials implements GameSystem {
       if (l.dungeon) { g.bus.emit('dungeonCleared', { dungeon: l.dungeon }); g.bus.emit('toast', { text: 'The dark lets go of this place.', kind: 'good' }); }
     });
     g.bus.on('playerDied', () => this.onDeath());
-    g.bus.on('fireLit', (e) => { if (e.id === 'thornring') this.startRing(); });
+    g.bus.on('fireLit', (e) => {
+      if (e.id === 'thornring') this.startRing();
+      else if (e.id === 'cold_hearth') { this.finaleT = 0; g.audio.stinger('morning_breaks'); g.hud.banner('The Cold Hearth burns', 'Morning, all the way down', 'Carry the news up to Wren', true); g.cam.shake(0.6); }
+    });
 
     this.buildHedges();
     if (g.sim.state.mistfall === 'active') this.mist = 1;
@@ -319,7 +325,25 @@ export class Trials implements GameSystem {
     }
   }
 
+  private updateFinale(dt: number): void {
+    if (this.finaleT < 0 || dt <= 0) return;
+    const g = this.g, f = g.world.fires.fires.get('cold_hearth');
+    if (!f) { this.finaleT = -1; return; }
+    const was = this.finaleT, t = (this.finaleT += dt), parts = g.world.particles, { x, y, z } = f.pos;
+    const k = Math.min(1, t / 2.5) * clamp((12 - t) / 3, 0, 1);
+    // a column of embers climbs to the roof and rings of light roll out across the floor
+    for (let i = 0; i < 5; i++) {
+      const a = Math.random() * 6.28, r = Math.random() * (2 + t * 2.4);
+      parts.emit({ x: x + Math.cos(a) * r, y: y + Math.random() * 2, z: z + Math.sin(a) * r, vx: Math.cos(a) * 0.6, vy: 5 + Math.random() * 9, vz: Math.sin(a) * 0.6, life: 2.4 + Math.random() * 1.6, size: 0.16 + Math.random() * 0.2, sizeEnd: 0.04, color: 0xffd27a, colorEnd: 0xff7a2a, glow: 3, shape: Shape.Soft, additive: true, drag: 0.4 });
+    }
+    for (const at of [0.2, 1.1, 2.2, 3.6]) if (was < at && t >= at) parts.ring(x, y + 0.3, z, 0xffc66e, 30 + at * 22, 1.6, 2.6);
+    g.world.lights.add(x, y + 6, z, 70, 2.4 * k, 1.5 * k, 0.7 * k);
+    g.world.lights.add(x, y + 30, z, 90, 1.1 * k, 0.8 * k, 0.45 * k);
+    if (t > 12) this.finaleT = -1;
+  }
+
   update(dt: number): void {
+    this.updateFinale(dt);
     this.updateLairs();
     this.updateMistfall(dt);
     this.updateRing(dt);
