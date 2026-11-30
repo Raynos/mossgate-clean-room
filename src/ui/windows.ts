@@ -67,6 +67,12 @@ export class Windows {
 
     applySettings(g, loadSettings());
     g.quests.onScene((_id, d) => { if (d) this.scene(d); });
+    // a dot on the menu-row button until that window is next opened
+    const mark = (id: MenuId): void => { if (this.cur?.id !== id) g.hud.markMenu(id, true); };
+    g.bus.on('questAvailable', () => mark('quests'));
+    g.bus.on('itemGained', () => mark('bag'));
+    g.bus.on('weaponUnlocked', () => mark('char'));
+    g.bus.on('titleEarned', () => mark('char'));
 
     let rt = 0;
     const relayout = (): void => { clearTimeout(rt); rt = window.setTimeout(() => this.cur?.render(), 120); };
@@ -147,6 +153,7 @@ export class Windows {
   private mode(): Mode { return this.g.hud.mode; }
 
   private openAny(id: WinId): void {
+    if (id === 'bag' || id === 'quests' || id === 'char') this.g.hud.markMenu(id, false);
     switch (id) {
       case 'bag': this.show(new BagWin(this.host)); break;
       case 'char': this.show(new CharWin(this.host)); break;

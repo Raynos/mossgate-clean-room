@@ -52,7 +52,7 @@ export class MenuWin extends Win {
     const body = this.tab === 'settings' ? this.settings() : this.tab === 'controls' ? this.controls() : this.game();
     return header(this.mode, '<h2>Paused</h2>', '', strip) +
       `<div class="body"><div class="scroll">${body}</div></div>` +
-      `<div class="acts"><div class="btn green" data-t="close">Back to the hills</div></div>`;
+      `<div class="acts"><div class="btn green" data-t="close">Resume</div></div>`;
   }
 
   private rng(group: 'input' | 'volume', key: SensKey | VolKey, label: string, min: number, max: number, step: number): string {
