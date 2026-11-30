@@ -13,6 +13,7 @@ import { Shape } from '../render/fx';
 import { G } from '../render/globals';
 import { toon } from '../render/toon';
 import { STAMPEDE_RUN, STAMPEDE_WALL } from '../world/stampede';
+import { Encounter, snufferRaidWaves } from './combat/encounters';
 import type { Game, GameSystem } from './game';
 import type { InteractHandle } from './interact';
 import type { WakeSource } from '../world/maps';
@@ -135,6 +136,9 @@ export class Happenings implements GameSystem {
   // morning breaks
   private clearAir = 0;
   private mornT = -1; private mornAt = new THREE.Vector3(); private mornWake: WakeSource | null = null; private mornTod = 0;
+
+  // the snuffer raid on the Gate Brazier
+  private raid: Encounter | null = null; private raidCool = 45;
 
   // the long drift
   private drift: { m: THREE.Mesh; puff: THREE.Mesh; k: number; a: number; r: number; h: number; ph: number }[] = [];
@@ -379,6 +383,48 @@ export class Happenings implements GameSystem {
       w.map.baseWake = 1; w.map.dirty = true; G.uWave.value.w = 0;
       g.cam.cineEnd(1.6); g.hud.hidden(false); g.player.override = null;
     }
+  }
+
+  // ------------------------------------------------------------ the snuffer raid
+  private updateRaid(dt: number): void {
+    const g = this.g, p = g.player;
+    if (this.raid) {
+      this.raid.update(dt, p.target);
+      if (this.raid.state !== 'running') this.raid = null;
+      return;
+    }
+    this.raidCool -= dt;
+    if (this.raidCool > 0) return;
+    this.raidCool = 4;
+    const st = g.quests.status('happening_snuffer_raid');
+    if (st !== 'available' && st !== 'active') return;
+    if (g.world.under || p.override || g.travel.riding || g.travel.gliding || g.world.sky.mistfall > 0.05 || this.rain > 0.05) return;
+    const f = g.world.fires.fires.get('hollow_gate');
+    if (!f || !f.lit) return;
+    const d = Math.hypot(p.pos.x - f.pos.x, p.pos.z - f.pos.z);
+    if (d > 26) return;
+    // not on top of another fight
+    for (const e of g.foes.combat.enemies) if (e.state !== 'dead' && e.state !== 'idle' && e.state !== 'wander' && (e.x - p.pos.x) ** 2 + (e.z - p.pos.z) ** 2 < 900) return;
+    if (st === 'available') g.quests.accept('happening_snuffer_raid');
+    const x = f.pos.x, z = f.pos.z, y = g.world.H.h(x, z);
+    const enc = new Encounter(g.foes.combat, { waves: snufferRaidWaves(g.sim.state.level), x, y, z, radius: 18, group: 'raid', delay: 2.5 });
+    enc.events.on('waveStarted', (e) => {
+      if (e.bark) g.hud.subtitle('', e.bark, 4.5);
+      g.sfx('countdown_go', x, y, z, 0.7, 0.7);
+      g.world.particles.ring(x, y + 0.3, z, 0xb49cff, 20, 0.8, 1.6);
+    });
+    enc.events.on('waveCleared', () => { g.world.particles.ring(x, y + 0.3, z, 0xffc66e, 16, 0.7, 2.2); });
+    enc.events.on('done', () => {
+      g.audio.stinger('victory');
+      g.hud.banner('A happening', 'The Gate Brazier holds', 'Wren will want to hear of it', true);
+      this.raidCool = 240;
+    });
+    enc.events.on('failed', () => { this.raidCool = 150; });
+    this.raid = enc;
+    g.hud.banner('A happening', 'Snuffer Raid', 'Drive them off the Gate Brazier', false);
+    g.audio.stinger('mistfall');
+    g.cam.shake(0.2);
+    enc.start();
   }
 
   // ------------------------------------------------------------ the long drift
@@ -752,6 +798,7 @@ export class Happenings implements GameSystem {
     this.updateDrift(dt);
     this.updateStampede(dt);
     this.updateHill(dt);
+    this.updateRaid(dt);
     // a happening whose wonder you saw before it was offered still counts
     this.checkT -= dt;
     if (this.checkT <= 0) {
