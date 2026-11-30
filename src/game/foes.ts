@@ -230,7 +230,15 @@ export class Foes implements GameSystem {
         }
         break;
       }
-      case 'beam': this.beam(e, a); g.sfx(fam === 'toad' ? 'toad_croak' : 'wisp_zap', e.x, e.y, e.z, 0.9, 1.3); break;
+      case 'beam':
+        if (a.anim === 'topple') {
+          // a giant coming down full length is no beam of light: the ground jumps and dust runs out along where he fell
+          const fx = Math.sin(e.yaw), fz = Math.cos(e.yaw), len = a.range ?? 8;
+          for (let d = 1.5; d < len; d += 1.4) g.world.particles.puff(e.x + fx * d, e.y + 0.2, e.z + fz * d, 5, 0xd8d2bc, 1.4, 0.8, 0.5);
+          g.sfx('slam', e.x + fx * len * 0.5, e.y, e.z + fz * len * 0.5, 1, 0.7);
+          g.cam.shake(0.5);
+        } else { this.beam(e, a); g.sfx(fam === 'toad' ? 'toad_croak' : 'wisp_zap', e.x, e.y, e.z, 0.9, 1.3); }
+        break;
       case 'lunge': g.sfx(fam === 'ram' ? 'boar_charge' : 'swing_heavy', e.x, e.y, e.z, 0.8); break;
       case 'swipe': g.sfx('swing_light', e.x, e.y, e.z, 0.7, 0.8 + Math.random() * 0.2); break;
       case 'shot': case 'volley': case 'lob': g.sfx(fam === 'imp' ? 'sling_throw' : 'swing_staff', e.x, e.y, e.z, 0.7); break;
@@ -240,9 +248,22 @@ export class Foes implements GameSystem {
 
   private beam(e: Enemy, a: AttackDef): void {
     const tongue = ENEMIES[e.kind].shape === 'toad';
-    const geo = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true);
+    // a tongue is a tongue; a lantern's beam is a cone of light that opens and thins as it goes, round a hot thread
+    const geo = tongue ? new THREE.CylinderGeometry(1, 1, 1, 8, 1, true) : new THREE.CylinderGeometry(1, 0.26, 1, 14, 6, true);
     geo.translate(0, 0.5, 0); geo.rotateX(Math.PI / 2);
-    const mesh = new THREE.Mesh(geo, tongue ? toon({ color: 0xe86a8a, rim: 0.4 }) : glow(0xffe9a0, 3, { additive: true, opacity: 0.8 }));
+    let mesh: THREE.Mesh;
+    if (tongue) mesh = new THREE.Mesh(geo, toon({ color: 0xe86a8a, rim: 0.4 }));
+    else {
+      const pos = geo.attributes.position, col = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) col.fill(Math.pow(1 - pos.getZ(i), 1.4) * 0.94 + 0.04, i * 3, i * 3 + 3);
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      mesh = new THREE.Mesh(geo, glow(0xffdf90, 1.1, { additive: true, opacity: 0.3, vertexColors: true, side: THREE.DoubleSide }));
+      const cg = new THREE.CylinderGeometry(0.1, 0.16, 1, 6, 1, true);
+      cg.translate(0, 0.5, 0); cg.rotateX(Math.PI / 2);
+      const core = new THREE.Mesh(cg, glow(0xfff4cc, 2.6, { additive: true, opacity: 0.85 }));
+      core.frustumCulled = false;
+      mesh.add(core);
+    }
     mesh.frustumCulled = false;
     this.root.add(mesh);
     this.beams.push({ mesh, t: 0, dur: Math.max(0.18, a.active + 0.12), e, range: a.range ?? 6, width: (a.width ?? 0.5) * (tongue ? 0.32 : 0.7) });
@@ -431,7 +452,7 @@ export class Foes implements GameSystem {
       const b = this.beams[i], e = b.e;
       b.t += dt;
       const u = b.t / b.dur;
-      if (u >= 1 || e.state === 'dead') { b.mesh.removeFromParent(); b.mesh.geometry.dispose(); this.beams.splice(i, 1); continue; }
+      if (u >= 1 || e.state === 'dead') { b.mesh.removeFromParent(); b.mesh.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.beams.splice(i, 1); continue; }
       const reach = b.range * Math.sin(Math.min(1, u * 1.6) * Math.PI * 0.5) * (u > 0.6 ? 1 - (u - 0.6) / 0.4 : 1);
       b.mesh.position.set(e.x + Math.sin(e.yaw) * e.radius * 0.8, e.y + e.height * 0.55, e.z + Math.cos(e.yaw) * e.radius * 0.8);
       b.mesh.rotation.set(0, e.yaw, 0);
