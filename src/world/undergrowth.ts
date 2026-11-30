@@ -147,13 +147,21 @@ function lanternString(ps: PropSet, ax: number, ay: number, az: number, bx: numb
   }
 }
 
+/** A ring cut in a stone's face and lit: a flat band you can read from in front, standing in the plane z = at[2]. */
+function ringGlyph(ps: PropSet, r: number, x: number, y: number, z: number, color: number, band = 0.028): void {
+  ps.glowG.lathe([[r - band, -0.015], [r + band, -0.015], [r + band, 0.015], [r - band, 0.015], [r - band, -0.015]], 12, [x, y, z, Math.PI / 2, 0, 0], { color });
+}
+
 /** Two uprights and a lintel across a barrow road, with a carved sign that glows a little. */
 function rib(ps: PropSet, w: number, head: number, seed: number): void {
   const S = ps.stone, o = { color: 0x7a725e, colorTop: 0xb0a88e, lumpy: 0.07, seed };
   for (const s of [-1, 1]) { S.box(0.8, head + 0.4, 0.95, [s * w, head / 2 - 0.2, 0, 0, 0, s * 0.03], o); ps.box(s * w, head / 2, 0, 0.4, head / 2, 0.48); }
   S.box(w * 2 + 1.5, 0.75, 1.1, [0, head + 0.2, 0, 0, 0, 0.012 * ((seed % 5) - 2)], { ...o, seed: seed + 1 });
-  // a spiral: three rings
-  for (let i = 0; i < 3; i++) ps.glowG.cyl(0.11 + i * 0.1, 0.11 + i * 0.1, 0.03, 9, [0, head + 0.2, 0.56 + i * 0.002, Math.PI / 2, 0, 0], { color: i % 2 ? 0x8fd8ff : 0xc8f0ff }, true);
+  // a spiral, three rings, on the face you meet going down and the face you meet coming back; and a pale line down each post at the height of a hand
+  for (const f of [-1, 1]) {
+    for (let i = 0; i < 3; i++) ringGlyph(ps, 0.11 + i * 0.1, 0, head + 0.2, f * 0.56, i % 2 ? 0x8fd8ff : 0xc8f0ff);
+    for (const q of [-1, 1]) ps.glowG.box(0.05, 0.5, 0.02, [q * w, 1.25, f * 0.485], { color: 0x8fd8ff });
+  }
 }
 
 // ---------------------------------------------------------------- the planting
@@ -821,11 +829,11 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
         Gl.box(0.46, 0.06, 0.03, [P[0][0], P[0][1] + 0.38, zf], { color: 0xb8a4ff });
         // the two landings
         for (const k of [1, 2]) {
-          Gl.cyl(0.2, 0.2, 0.03, 10, [P[k][0], P[k][1], zf - 0.015, Math.PI / 2, 0, 0], { color: k === here ? C.glowHot : 0xb8a4ff }, true);
+          ringGlyph(ps, 0.2, P[k][0], P[k][1], zf, k === here ? C.glowHot : 0xb8a4ff);
           if (k === here) Gl.ico(0.11, 1, [P[k][0], P[k][1], zf + 0.02], { color: C.glowHot });
         }
         // and the hearth at the foot
-        Gl.cyl(0.3, 0.3, 0.03, 10, [P[3][0], P[3][1] - 0.2, zf - 0.015, Math.PI / 2, 0, 0], { color: 0xffc66e }, true);
+        ringGlyph(ps, 0.3, P[3][0], P[3][1] - 0.2, zf, 0xffc66e);
         Gl.ico(0.15, 1, [P[3][0], P[3][1] - 0.12, zf, 0, 0, 0, 0.8, 1.5, 0.3], { color: C.glowHot });
         // what was left on the step
         for (let k = 0; k < 9; k++) candle(-2.3 + k * 0.56 + (dr() - 0.5) * 0.2, 0.2, 0.75 + (dr() - 0.5) * 0.9, 0.12 + dr() * 0.28);
@@ -915,7 +923,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       const h = 7 + (i % 3) * 2.5;
       ps.at(x, H.floorAt(x, z), z, -a, 1, () => {
         ps.stone.box(2.2, h, 1.3, [0, h / 2 - 0.5, 0, 0.03 * ((i % 5) - 2), 0, 0.04 * ((i % 3) - 1)], { color: 0x3e4258, colorTop: 0x7c84a4, lumpy: 0.14, seed: i });
-        for (let q = 0; q < 3; q++) ps.glowG.cyl(0.16 + q * 0.14, 0.16 + q * 0.14, 0.03, 9, [0, h * 0.62, 0.68, Math.PI / 2, 0, 0], { color: 0x9ad0ff }, true);
+        for (let q = 0; q < 3; q++) ringGlyph(ps, 0.16 + q * 0.14, 0, h * 0.62, 0.68, 0x9ad0ff, 0.035);
         ps.box(0, h / 2, 0, 1.1, h / 2, 0.65);
       });
     }
