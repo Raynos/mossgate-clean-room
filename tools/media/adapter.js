@@ -1,0 +1,377 @@
+// The media adapter for Mossgate Hollow: the one file in tools/media that
+// knows this game. shoot.mjs and trailer/shoot.mjs read its plain fields in
+// node; the page gets it after runner.js.
+//
+// Conventions for shots.js and clips.js:
+//   - Coordinates are game metres (src/world/layout.ts): x east, z south, y up,
+//     the zone cube [-250, 250] on every axis, the Hollow at (0, 0). North is
+//     -z. The land under the hills is the same x and z, far below the surface
+//     (src/world/under.ts); A.floor(x, z) is its floor there.
+//   - Yaw: a body or a camera facing (dx, dz) has yaw atan2(dx, dz); yaw 0
+//     faces south (+z). The hero and the camera rig share it
+//     (src/game/camera.ts).
+//   - M.cam(hold) takes one of two shapes:
+//       { yaw, pitch, zoom }               the game's own third-person boom,
+//                                          held at that yaw and pitch
+//                                          (radians, up positive); zoom
+//                                          scales the boom (0.55..1.7)
+//       { pos: [x,y,z], at: [x,y,z], fov } a fixed lens through the rig's own
+//                                          scripted shot (cineShot, the one
+//                                          the title and set pieces use); pos
+//                                          and at may be functions of the
+//                                          frame for moves
+//   - The query is `title=0`, the game's own "no title screen" switch
+//     (src/game/title.ts), and on desktop `hud=desktop`, its own HUD layout
+//     switch (src/ui/hud.ts). Neither changes play.
+//   - Time: the game takes its frame time from the rAF timestamp
+//     (src/game/game.ts), so init.js's fixed 60 Hz clock steps it exactly.
+//     performance.now() and Date.now() follow that clock (the Walking Hill's
+//     place on its round reads Date.now()), and the HUD's own setTimeout
+//     removals (toasts, loot lines, window fades) are moved onto it too.
+//   - Story state is staged through the game's own save and quest log:
+//     A.story({ chapter, level, fires, ... }) writes the save the way play
+//     would have left it (level, weapons, flags, lit fires, the main quest
+//     at that chapter) and lights those fires in the world, quietly.
+window.MEDIA_ADAPTER = {
+  // ======================================================== node side (data)
+
+  query(item, view) {
+    const q = [item && item.titleScreen ? 'title=1' : 'title=0'];
+    if (view === 'd') q.push('hud=desktop');
+    return q.join('&');
+  },
+
+  views: { p: [402, 874, 2], l: [874, 402, 2], d: [1440, 900, 1] },
+
+  // the phone tier everywhere (the game picks it from a coarse pointer), and
+  // performance.now / Date.now on the fixed clock
+  init: { touch: true, virtualNow: true },
+
+  inject: [],
+
+  // ====================================================== page side (verbs)
+
+  get g() { return window.__mg; },
+
+  defaults: { hour: 9.5, weather: 'clear' },
+
+  // every chapter of the main quest, in order (src/sim/quests/content/main.ts)
+  MAINS: ['main_first_light', 'main_meadow_wakes', 'main_wick_missing', 'main_way_down', 'main_thistle_tusk', 'main_wheel_dark',
+    'main_glowworm_sky', 'main_unfinished_giant', 'main_great_barrow', 'main_morning_breaks', 'main_mistfall', 'main_long_stair', 'main_last_ember'],
+  // weapons and the level the pedlar sells them at (src/data/roster.ts)
+  WEAPONS: { staff: ['melee', 1], sling: ['ranged', 2], axe: ['melee', 4], longbow: ['ranged', 6], greatsword: ['melee', 9], kettle: ['ranged', 12], billhooks: ['melee', 15] },
+
+  ready(item) {
+    const g = window.__mg;
+    if (!g || !g.hud || !g.windows || !(g.time > 0.2)) return false;
+    if (item && item.titleScreen) return !!document.querySelector('.title');
+    return true;
+  },
+
+  _view: 'p',
+  _god: false,
+  _shake: false,
+  _hour: null,
+  _rain: null,
+  _stick: null,
+  _timers: [],
+  _camps: null,
+
+  async freshStart(item, view, M) {
+    const g = this.g;
+    this._shake = !!item.shake;
+    this._god = false;
+    this._hour = null;
+    this._rain = null;
+    this._stick = null;
+    this.patch();
+    g.audio.unlock && g.audio.unlock();
+    // natural camps stay out of the frame unless an item asks for them
+    const C = g.foes.combat;
+    if (this._camps === null) this._camps = C.camps;
+    C.camps = item.natural ? this._camps : [];
+    if (!item.natural) this.clear();
+    await M.frames(10);
+    this.hideClutter();
+  },
+
+  /** the game's own handles, patched from the page once per load */
+  patch() {
+    const g = this.g;
+    if (g.__media) return;
+    g.__media = true;
+    const A = this, H = window.__media;
+    // the resolution governor reads frame time; on the fixed clock it would only ever see 16.7 ms, but keep it still anyway
+    g.engine.governor = () => {};
+    // god mode: the blow lands (numbers, flinch, red edge) but health never falls below 85%
+    const S = g.sim, dmg = S.damagePlayer.bind(S);
+    S.damagePlayer = (amount) => {
+      if (!A._god) return dmg(amount);
+      const max = S.stats().maxHp;
+      dmg(amount);
+      if (S.state.hp < max * 0.85) S.state.hp = max * 0.85;
+    };
+    // camera shake only when an item asks for it
+    const shake = g.cam.shake.bind(g.cam);
+    g.cam.shake = (k) => { if (A._shake) shake(k); };
+    // the HUD's own timers (toasts, loot lines, window fades) on the fixed clock
+    const realST = window.setTimeout.bind(window), realCT = window.clearTimeout.bind(window);
+    let tid = 1e6;
+    window.setTimeout = (fn, ms, ...args) => {
+      if (typeof fn !== 'function') return realST(fn, ms, ...args);
+      const id = ++tid;
+      A._timers.push({ id, due: H.now() + (Number(ms) || 0), fn, args });
+      return id;
+    };
+    window.clearTimeout = (id) => {
+      const i = A._timers.findIndex((t) => t.id === id);
+      if (i >= 0) A._timers.splice(i, 1); else realCT(id);
+    };
+  },
+
+  /** p portrait touch, l landscape touch, d desktop mouse: the HUD reads the window (and ?hud=desktop) */
+  layout(view) {
+    this._view = view;
+    const g = this.g;
+    if (!g) return;
+    g.input.touch = view !== 'd';
+    window.dispatchEvent(new Event('resize'));
+  },
+
+  // ----------------------------------------------------------- clock and weather
+
+  /** hold the hour (0..24); the sky's day runs 0 midnight, 0.25 sunrise, 0.5 noon (src/render/sky.ts) */
+  async hour(h) {
+    this._hour = ((h / 24) % 1 + 1) % 1;
+    this.g.world.sky.tod = this._hour;
+  },
+  /** the land's own happenings system (src/game/happenings.ts): it owns the rain */
+  get hap() { return this.g.systems.find((s) => s && 'rainOn' in s && 'hillU' in s); },
+  /** 'clear', or 'rain': the soft rain the Moss Shrine happening brings, held over the whole land */
+  async weather(kind) {
+    const h = this.hap;
+    if (kind === 'rain') { this._rain = 1; h.rainOn = true; h.rainT = 0; h.rain = 1; return; }
+    this._rain = 0; h.rainOn = false; h.rain = 0; h.rainCool = 1e9;
+  },
+  /** run the sky, fog and fires until they settle on the held hour and weather */
+  async settle() { await window.MEDIA.frames(40); },
+
+  // ----------------------------------------------------------- camera
+
+  _v(x, y, z) { return new (this.g.player.pos.constructor)(x, y, z); },
+
+  camera(hold, snap) {
+    const g = this.g, cam = g.cam;
+    if (hold.pos) {
+      const f = window.__media.frame;
+      const pos = typeof hold.pos === 'function' ? hold.pos(f) : hold.pos;
+      const at = typeof hold.at === 'function' ? hold.at(f) : hold.at;
+      const fov = hold.fov ?? (this._view === 'p' ? 62 : 48);
+      if (snap || cam.cineWant !== 1) cam.cineShot(this._v(...pos), this._v(...at), fov, 0.01);
+      cam.cinePos.set(pos[0], pos[1], pos[2]); cam.cinePosTo.set(pos[0], pos[1], pos[2]);
+      cam.cineLook.set(at[0], at[1], at[2]); cam.cineLookTo.set(at[0], at[1], at[2]);
+      cam.cineFov = fov;
+      cam.cine = 1; cam.cineWant = 1;
+    } else {
+      if (cam.cineWant > 0 || cam.cine > 0) { cam.cineWant = 0; cam.cine = 0; }
+      if (hold.yaw !== undefined) cam.yaw = hold.yaw;
+      if (hold.pitch !== undefined) cam.pitch = hold.pitch;
+      if (hold.zoom !== undefined) cam.zoom = hold.zoom;
+      cam.assist = null;
+      if (snap) cam.first = true;
+    }
+  },
+  cameraFree() {
+    const cam = this.g.cam;
+    cam.cineWant = 0; cam.cine = 0;
+    cam.zoom = 1;
+  },
+
+  pre(frame) {
+    const g = this.g;
+    if (!g || !g.__media) return;
+    if (this._hour !== null) g.world.sky.tod = this._hour;
+    if (this._rain !== null) { const h = this.hap; if (h) { h.rainOn = this._rain > 0; h.rain = this._rain; h.rainT = 0; if (!this._rain) h.rainCool = 1e9; } }
+    if (this._god) { const S = g.sim, max = S.stats().maxHp; if (S.state.hp < max * 0.85) S.state.hp = max * 0.85; }
+    if (this._stick) g.input.auto = { x: this._stick.x ?? 0, y: this._stick.y ?? 0 };
+    if (window.MEDIA && window.MEDIA.hold && !window.MEDIA.hold.pos) g.cam.assist = null;
+    // fire the HUD timers that are due on the fixed clock
+    const now = window.__media.now(), T = this._timers;
+    for (let i = 0; i < T.length; i++) {
+      const t = T[i];
+      if (t.due <= now) { T.splice(i--, 1); try { t.fn(...t.args); } catch (e) { /* the element is gone */ } }
+    }
+  },
+
+  god(on = true) { this._god = on; },
+
+  // ----------------------------------------------------------- places
+
+  /** the land's height at (x, z) */
+  ground(x, z) { return this.g.world.H.h(x, z); },
+  /** the floor of the land under the hills at (x, z) */
+  floor(x, z) { return this.g.world.H.floorAt(x, z); },
+  /** a named spot: an npc, poi, fire or course id (the map pins' own lookup) */
+  at(id) { return this.g.locate(id); },
+  /** P from src/world/layout.ts is not exported to the page; the few named places shots use */
+  P: { hollow: [0, 0], pond: [0, 7], archery: [78, -42], millpond: [120, 36], weir: [124, 96], ford: [86, 118], boar_paddock: [10, 150], stile: [38, 78],
+    thicket_edge: [-84, 26], great_oak: [-170, -28], canopy: [-140, 40], toadstool_dell: [-118, 92], bog: [150, 152], causeway: [112, 150], stepping_stones: [150, 128],
+    sinkhole: [146, 186], sedge_tor: [204, 204], reedbed: [196, 138], quarry_road: [104, -62], quarry_floor: [150, -134], giant: [186, -170], quarry_rim: [108, -176],
+    quarry_top: [204, -204], pass: [14, -176], hobs_crag: [-66, -104], saddle: [-28, -172], tarn: [-118, -150], drift_start: [-152, -180], high_beacon: [-204, -204],
+    downs_wall: [-70, 96], tumbledown: [-64, 124], nine_wicks: [-142, 96], thornring: [-108, 152], barrow: [-186, 188], barrow_hill: [-212, 214],
+    gate_north: [0, -244], gate_south: [0, 244], gate_east: [244, 0], gate_west: [-244, 0] },
+
+  /**
+   * The hero at (x, z) facing yaw. On the land unless `y` is given ('under'
+   * puts him on the floor of the land under the hills; a number is a height).
+   */
+  place(x, z, yaw = 0, y = null) {
+    const g = this.g, p = g.player, T = g.travel;
+    if (T.riding) T.dismount();
+    if (T.gliding) T.endGlide('drop');
+    p.override = null;
+    const gy = y === 'under' ? this.floor(x, z) : typeof y === 'number' ? y : this.ground(x, z);
+    p.teleport(x, gy + 0.05, z, yaw);
+    g.cam.face(yaw, g.cam.pitch);
+    g.cam.first = true;
+    return gy;
+  },
+
+  /** spawn an enemy near (x, z): kind is an enemy id, or { elite: id }; o.level, o.rare, o.y, o.yaw, o.instant, o.group */
+  spawn(kind, x, z, o = {}) {
+    const g = this.g, C = g.foes.combat;
+    const y = o.y ?? (o.under ? this.floor(x, z) : this.ground(x, z));
+    const spec = typeof kind === 'string' ? { kind } : kind;
+    const e = C.spawn({ ...spec, x, y, z, level: o.level, tier: o.rare ? 'rare' : o.tier, yaw: o.yaw, instant: o.instant ?? true, group: o.group ?? 'media', relentless: o.relentless });
+    return e;
+  },
+  /** put an elite or boss on the HUD's boss bar */
+  onBar(e) { this.g.foes.bossOnBar = e; },
+
+  clear() {
+    const C = this.g.foes.combat;
+    for (const m of [...C.mobs]) C.removeMob(m);
+    this.g.foes.bossOnBar = null;
+  },
+
+  openPanel(name) {
+    const W = this.g.windows;
+    if (['bag', 'quests', 'map', 'char', 'menu'].includes(name)) W.open(name);
+    else if (name === 'bounty') W.bounty();
+    else if (name === 'trophies') W.trophies();
+    else if (name.startsWith('shop:')) W.shop(name.slice(5));
+    else if (name.startsWith('talk:')) W.talk(name.slice(5));
+  },
+  closePanels() { this.g.windows.close(); },
+
+  hideClutter() {
+    const h = this.g.hud;
+    h.toasts.innerHTML = ''; h.lootEl.innerHTML = '';
+    h.banners.length = 0; h.bannerT = 0; h.bannerEl.classList.remove('show');
+    h.subEl.classList.remove('show'); h.subT = 0;
+    for (const d of h.dmgs) { d.on = false; d.e.style.display = 'none'; }
+  },
+
+  // ----------------------------------------------------------- the thumbs
+
+  /** hold the stick every frame ({ x, y }: y 1 is forward); null lets go */
+  stick(s) {
+    this._stick = s;
+    if (!s) this.g.input.auto = null;
+  },
+  /** hold or let go of a button */
+  hold(b, down) { const I = this.g.input; if (down) I.press(b); else I.release(b); },
+  /** one press of a button, as a tap on the HUD does, counted in frames */
+  async tap(b, M, frames = 3) {
+    const I = this.g.input;
+    I.press(b);
+    await M.frames(frames);
+    I.release(b);
+    await M.frames(1);
+  },
+
+  // ----------------------------------------------------------- story state
+
+  /**
+   * Stage the save as play would have left it:
+   *   chapter  the main quest in hand (every chapter before it is done); 'end' for all done
+   *   step     its step (default 0)
+   *   level    default the chapter's own level
+   *   fires    'all', 'surface', 'none' or a list of fire ids lit (default: none before the
+   *            Way Down, the surface from it on, all once the morning has broken)
+   *   melee, ranged  the weapons in hand (default the best owned)
+   *   flags    extra flags; tier the weapon upgrade tier; acorns
+   */
+  story(o = {}) {
+    const g = this.g, S = g.sim, s = S.state, Q = g.quests, MAINS = this.MAINS;
+    const ci = o.chapter === 'end' ? MAINS.length : Math.max(0, MAINS.indexOf(o.chapter ?? 'main_first_light'));
+    const done = MAINS.slice(0, ci);
+    const def = ci < MAINS.length ? Q.def(MAINS[ci]) : null;
+    const level = o.level ?? (def ? Math.max(1, def.minLevel) : 20);
+    s.level = level; s.xp = 0;
+    s.acorns = o.acorns ?? Math.round(40 + level * level * 9);
+    // weapons: everything the pedlar would have sold by now
+    const tier = o.tier ?? Math.min(5, Math.floor(level / 4));
+    s.weapons = {};
+    for (const [w, [, at]] of Object.entries(this.WEAPONS)) if (at <= level) s.weapons[w] = tier;
+    const best = (k) => Object.entries(this.WEAPONS).filter(([w, [kk]]) => kk === k && s.weapons[w] !== undefined).map(([w]) => w).pop() ?? null;
+    s.equipped = { melee: o.melee ?? best('melee') ?? 'staff', ranged: o.ranged === undefined ? best('ranged') : o.ranged };
+    s.kilnTier = Math.min(3, Math.floor(level / 6));
+    // flags: what each finished chapter set, plus any asked for
+    const flags = new Set(['got_first_flame', ...(o.flags || [])]);
+    if (ci === 0 && !o.started) flags.delete('got_first_flame');
+    for (const id of done) for (const st of Q.def(id).steps) for (const ob of st.objectives) if (ob.type === 'flag') flags.add(ob.flag);
+    s.flags = [...flags];
+    s.boar = { tamed: flags.has('boar_tamed'), name: flags.has('boar_tamed') ? 'Turnip' : null };
+    s.mistfall = done.includes('main_mistfall') ? 'done' : o.mistfall ?? 'before';
+    for (const z of ['hollow', 'meadow', 'thicket', 'bog', 'quarry', 'ridge', 'downs', 'roothalls', 'market', 'drowned', 'glowworm', 'barrowroads', 'deep', 'coldhearth']) if (!s.zones.includes(z)) s.zones.push(z);
+    // fires
+    const all = [...g.world.fires.all()];
+    let lit = o.fires ?? (flags.has('morning_broke') ? 'all' : ci >= 3 ? 'surface' : ci >= 1 ? ['hollow_pond', 'hollow_gate', 'hollow_shrine', 'meadow_stile', 'meadow_green', 'meadow_mill', 'meadow_ford'] : 'none');
+    if (lit === 'all') lit = all.map((f) => f.id);
+    else if (lit === 'surface') lit = all.filter((f) => !f.under && f.kind !== 'beacon' && f.id !== 'thornring').map((f) => f.id);
+    else if (lit === 'none') lit = [];
+    if (o.unlit) lit = lit.filter((id) => !o.unlit.includes(id));
+    for (const f of all) if (f.lit && !lit.includes(f.id)) g.world.fires.snuff(f.id, true);
+    for (const id of lit) g.world.fires.light(id, true);
+    s.litFires = [...lit]; s.firesEverLit = [...lit];
+    if (flags.has('morning_broke')) { g.world.map.baseWake = 1; g.world.map.dirty = true; } else { g.world.map.baseWake = 0; g.world.map.dirty = true; }
+    // the quest log
+    const active = {};
+    if (def) active[def.id] = { step: o.step ?? 0, have: [], sets: {} };
+    Q.restore({ v: 1, done, active, tracked: def ? def.id : null, snuffed: [] });
+    s.hp = S.stats().maxHp;
+    g.player.syncWeapons(true);
+    if (o.drawn === 'ranged' && g.player.ranged) g.player.drawn = 'ranged';
+    this.hideClutter();
+    return level;
+  },
+
+  async afterSetup(item, view, M) {
+    if (!item.keep) this.hideClutter();
+    if (item.hud === false) this.trailer.hud(false);
+  },
+
+  // ============================================================== trailer
+  trailer: {
+    canvas() { return document.getElementById('game'); },
+    hud(on) {
+      const h = window.__mg && window.__mg.hud;
+      if (h) h.layer.style.visibility = on ? '' : 'hidden';
+      for (const sel of ['.stick', '.knob', '.banner', '.sub', '.cine']) for (const e of document.querySelectorAll(sel)) e.style.visibility = on ? '' : 'hidden';
+    },
+    reset() {
+      const A = window.MEDIA_ADAPTER, g = A.g;
+      if (g) { A.cameraFree(); A.stick(null); }
+    },
+    card: { title: 'MOSSGATE HOLLOW', sub: 'A lamplighter’s morning in the hills', end: 'Light the fires. Wake the land.' },
+    async cardScene(M, A) {
+      A.story({ chapter: 'end', level: 20 });
+      A.clear();
+      A.place(2, 30, Math.PI);
+      const t0 = window.__media.frame;
+      M.cam({ pos: (f) => { const t = (f - t0) / 60; return [-22 + t * 1.2, 9 + t * 0.15, 34 - t * 0.5]; }, at: [6, 4, -6], fov: 50 });
+      await M.secs(0.5);
+    },
+  },
+};
