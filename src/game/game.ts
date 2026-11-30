@@ -108,6 +108,7 @@ export class Game implements PlayerHost {
     g.physics.addTrunks(g.world.trunks);
     g.cam = new CameraRig(g.engine, g.physics);
     g.cam.cave = g.world.H;
+    g.cam.water = (x, z, y) => g.world.waterAt(x, z, y);
     const sx = 3, sz = 21;
     g.physics.createPlayer(sx, g.world.H.h(sx, sz), sz);
     g.player = new Player(g);

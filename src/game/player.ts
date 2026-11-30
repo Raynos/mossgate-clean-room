@@ -76,6 +76,9 @@ export class Player {
   shotCount = 0;
   sprinting = false;
   inWater = 0;
+  /** afloat in water too deep to stand in */
+  swimming = false;
+  private swimT = 0;
   /** movement and actions are frozen (dialogue, set pieces) */
   frozen = false;
   /** other systems (glide, ride) take the body over */
@@ -244,6 +247,9 @@ export class Player {
     const wy = g.world.waterAt(this.pos.x, this.pos.z, this.pos.y);
     const depth = wy - this.pos.y;
     this.inWater = depth > 0.15 ? Math.min(1, depth / 0.9) : 0;
+    // too deep to stand in: you float chest-deep and swim
+    const afloat = depth > 0.98 && wy > -1e8;
+    if (afloat) this.sprinting = false;
 
     // ---- actions
     if (free) {
@@ -300,17 +306,33 @@ export class Player {
       g.sfx('jump', this.pos.x, this.pos.y, this.pos.z, 0.6);
       g.world.particles.puff(this.pos.x, this.pos.y + 0.1, this.pos.z, 4, 0xd8d2bc, 0.35, 0.35, 0.3);
     }
-    if (!this.grounded) {
+    if (afloat) {
+      // deep water holds you up, and gravity has no say in it; a plunge is braked hard, and a kick sends you clean out onto a bank
+      if (!this.swimming && this.vel.y < -4) this.splash(wy, Math.min(1, -this.vel.y / 14));
+      if (this.jumpBuf > 0 && this.vel.y < 1.5 && depth < 1.5 && (this.state === 'normal' || this.state === 'attack')) {
+        this.vel.y = JUMP * 1.1; this.jumpBuf = 0; this.grounded = false;
+        this.splash(wy, 0.55);
+      } else if (this.vel.y < 6) this.vel.y = damp(this.vel.y, clamp((depth - 1.04) * 6, -2.5, 3.2), this.vel.y < -3 ? 6 : 10, dt);
+      else this.vel.y -= GRAV_UP * dt;
+      this.airT = 0;
+    } else if (!this.grounded) {
       if (this.vel.y > 3 && inp.released('jump')) this.vel.y *= 0.55;
       this.vel.y -= (this.vel.y > 0 ? GRAV_UP : GRAV_DOWN) * dt;
       this.vel.y = Math.max(this.vel.y, -38);
       this.airT += dt;
     } else this.vel.y = Math.max(this.vel.y, -0.8); // just a lean on the ground (snapping keeps us on it): a hard push down a slope cancels walking up it
-    // deep water holds you up
-    if (depth > 1.05) { this.vel.y = damp(this.vel.y, (depth - 1.05) * 6, 8, dt); }
+    this.swimming = afloat && !this.grounded && depth > 0.98 && this.vel.y < 5;
 
     this.move(dt);
     this.finish(dt, fp);
+  }
+
+  /** Water thrown up where the hero breaks the surface. */
+  private splash(wy: number, k: number): void {
+    const g = this.g, x = this.pos.x, z = this.pos.z;
+    g.sfx('splash', x, wy, z, 0.5 + k * 0.5);
+    for (let i = 0; i < 2; i++) g.world.particles.emit({ x, y: wy + 0.03, z, life: 0.8 + i * 0.35, size: 0.4 + i * 0.3, sizeEnd: 2.2 + k * 2 + i, color: 0xdff4ff, alpha: 0.6, shape: 3, lit: true });
+    g.world.particles.puff(x, wy + 0.15, z, Math.round(5 + k * 9), 0xdff4ff, 0.5 + k * 0.7, 0.3 + k * 0.25, 0.3);
   }
 
   /** Push the capsule through the world and read back where it got to. */
@@ -347,7 +369,8 @@ export class Player {
     const g = this.g, a = this.anim, rig = this.rig;
     const sp = Math.hypot(this.vel.x, this.vel.z);
     a.time += dt; a.speed = this.state === 'roll' ? 0 : sp; a.vy = this.vel.y; a.lean = this.lean; a.landed += dt;
-    a.air = damp(a.air, this.grounded ? 0 : 1, this.grounded ? 22 : 9, dt);
+    a.air = damp(a.air, this.grounded || this.swimming ? 0 : 1, this.grounded ? 22 : 9, dt);
+    a.swim = damp(a.swim ?? 0, this.swimming ? 1 : 0, this.swimming ? 7 : 12, dt);
     const stride = 0.52 + Math.min(1, sp / SPRINT) * 0.62;
     a.phase += (sp / stride) * dt * (this.grounded ? 1 : 0.35);
     const style = this.weaponM?.style;
@@ -358,8 +381,18 @@ export class Player {
     rig.apply(dt, rate);
     rig.root.position.copy(this.pos);
     rig.root.rotation.y = this.yaw;
-    // wading: sink a little
-    if (this.inWater > 0.3 && this.grounded) rig.root.position.y -= 0.0;
+    // swimming: a stroke lifts the shoulders, and every stroke leaves its ring on the water
+    if (this.swimming) {
+      const go = Math.min(1, sp / 2.2);
+      rig.root.position.y += a.swim * (go * 0.2 + Math.sin(a.time * (3.2 + go * 3.4) * 2) * 0.025);
+      this.swimT -= dt * (0.5 + go);
+      if (this.swimT <= 0) {
+        this.swimT = 0.62;
+        const wy = g.world.waterAt(this.pos.x, this.pos.z, this.pos.y);
+        if (go > 0.2) g.sfx('swim', this.pos.x, wy, this.pos.z, 0.25 + go * 0.25, 0.92 + Math.random() * 0.16);
+        g.world.particles.emit({ x: this.pos.x, y: wy + 0.03, z: this.pos.z, life: 1.0, size: 0.5, sizeEnd: 1.9 + go * 0.8, color: 0xdff4ff, alpha: 0.42, shape: 3, lit: true });
+      }
+    }
 
     // first person hides the body from the eye but keeps its shadow
     // (and so does a boom squeezed right up against the back of the hat in a tight spot)

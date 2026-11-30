@@ -461,6 +461,8 @@ export interface HumanAnim {
   speed: number; phase: number;
   /** 0 on the ground → 1 in the air */
   air: number; vy: number;
+  /** 0 → 1 afloat and swimming */
+  swim?: number;
   time: number;
   /** current clip name ('' for none) and progress 0..1 */
   action: string; actionT: number;
@@ -518,6 +520,22 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
     rig.set(B.ArmL, -0.5 * up + 0.2 * down, 0, 0.5 + down * 0.95, w * (1 - carryL * 0.5)); rig.set(B.ArmR, -0.5 * up + 0.2 * down, 0, -0.5 - down * 0.95, w * (1 - carryR * 0.6));
     rig.set(B.Spine, 0.12 * up - 0.12 * down, 0, 0, w);
     rate = 14;
+  }
+  // ---- swimming: treading water upright, laid out along the surface and pulling when you move
+  const swim = a.swim ?? 0;
+  if (swim > 0.01) {
+    const w = swim, go = Math.min(1, sp / 2.2), k = t * (3.2 + go * 3.4), st = Math.sin(k), u = Math.sin(k * 0.5) * 0.5 + 0.5, mix = (p: number, q: number): number => p + (q - p) * go;
+    rig.set(B.Hips, mix(0.12, 0.95) + st * 0.03, 0, a.lean * -0.25, w);
+    rig.set(B.Spine, mix(0.06, 0.18), 0, a.lean * -0.12, w);
+    rig.set(B.Head, mix(-0.12, -0.85) + breath * 0.02, 0, 0, w);
+    rig.set(B.LegL, mix(0.1, 0.12) + st * mix(0.3, 0.5), 0, 0.1, w); rig.set(B.ShinL, 0.5 - st * 0.35, 0, 0, w);
+    rig.set(B.LegR, mix(0.1, 0.12) - st * mix(0.3, 0.5), 0, -0.1, w); rig.set(B.ShinR, 0.5 + st * 0.35, 0, 0, w);
+    // arms: sculling out at the sides, or a breaststroke: reach forward together, sweep out and back
+    const ax = mix(-0.95 + st * 0.12, -2.55 + u * 1.45), az = mix(0.95 + Math.cos(k) * 0.22, 0.14 + u * 1.05), fx = mix(-0.55, -0.15 - (1 - u) * 0.55);
+    rig.set(B.ArmL, ax, 0, az, w); rig.set(B.ArmR, ax, 0, -az, w);
+    rig.set(B.ForeL, fx, 0, 0, w); rig.set(B.ForeR, fx, 0, 0, w);
+    rig.set(B.Cape, mix(0.9, 1.25) + Math.sin(t * 2.1) * 0.08, 0, 0, w);
+    rate = 12;
   }
   // landing squash
   if (a.landed < 0.3) {

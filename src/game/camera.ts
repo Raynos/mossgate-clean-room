@@ -43,6 +43,8 @@ export class CameraRig {
 
   /** the cave's own floor and roof, for keeping the camera inside it (set once the world is built) */
   cave: { floorAt(x: number, z: number): number; ceilAt(x: number, z: number): number } | null = null;
+  /** The water level over a spot (very negative where there is none), so the lens never dips under it. */
+  water: ((x: number, z: number, y: number) => number) | null = null;
 
   constructor(private engine: Engine, private physics: Physics) {}
 
@@ -154,6 +156,12 @@ export class CameraRig {
       }
       const f = cave.floorAt(this.pos.x, this.pos.z), c = cave.ceilAt(this.pos.x, this.pos.z);
       if (c - f > 0.9) this.pos.y = Math.min(Math.max(this.pos.y, f + 0.4), c - 0.45);
+    }
+
+    // the lens stays out of the water: a hero wading or swimming is watched from above the surface, never from under it
+    if (this.water) {
+      const wy = this.water(this.pos.x, this.pos.z, feet.y + 0.5);
+      if (wy > -1e8 && this.pos.y < wy + 0.32 && this.pos.y > wy - 3 && feet.y + o.height > wy) { const lift = wy + 0.32 - this.pos.y; this.pos.y += up >= 1.75 ? lift : Math.min(lift, Math.max(0, up - 0.3)); }
     }
 
     this.squeezed = this.dist < (this.squeezed ? 1.05 : 0.8);
