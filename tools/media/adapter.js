@@ -325,6 +325,9 @@ window.MEDIA_ADAPTER = {
     s.boar = { tamed: flags.has('boar_tamed'), name: flags.has('boar_tamed') ? 'Turnip' : null };
     s.mistfall = done.includes('main_mistfall') ? 'done' : o.mistfall ?? 'before';
     for (const z of ['hollow', 'meadow', 'thicket', 'bog', 'quarry', 'ridge', 'downs', 'roothalls', 'market', 'drowned', 'glowworm', 'barrowroads', 'deep', 'coldhearth']) if (!s.zones.includes(z)) s.zones.push(z);
+    // every place already found, so no 'Discovered' banner lands on a staged frame
+    const things = g.systems.find((x) => x && Array.isArray(x.pois) && typeof x.updatePois === 'function');
+    if (things && o.pois !== false) for (const q of things.pois) if (!s.pois.includes(q.id)) s.pois.push(q.id);
     // fires
     const all = [...g.world.fires.all()];
     let lit = o.fires ?? (flags.has('morning_broke') ? 'all' : ci >= 3 ? 'surface' : ci >= 1 ? ['hollow_pond', 'hollow_gate', 'hollow_shrine', 'meadow_stile', 'meadow_green', 'meadow_mill', 'meadow_ford'] : 'none');
@@ -342,7 +345,8 @@ window.MEDIA_ADAPTER = {
     Q.restore({ v: 1, done, active, tracked: def ? def.id : null, snuffed: [] });
     s.hp = S.stats().maxHp;
     g.player.syncWeapons(true);
-    if (o.drawn === 'ranged' && g.player.ranged) g.player.drawn = 'ranged';
+    if (o.drawn === 'ranged' && g.player.ranged && g.player.drawn !== 'ranged') g.player.swap();
+    else if (o.drawn !== 'ranged' && g.player.drawn === 'ranged') g.player.swap();
     this.hideClutter();
     return level;
   },

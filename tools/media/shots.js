@@ -49,6 +49,21 @@ const MS = {
     await M.secs(o.secs ?? 1.5);
     A.hideClutter();
   },
+  /** a point d m from (x, z) along yaw */
+  ahead(x, z, yaw, d, side = 0) { return [x + Math.sin(yaw) * d + Math.cos(yaw) * side, z + Math.cos(yaw) * d - Math.sin(yaw) * side]; },
+  /** hero at (x, z) facing yaw, boom held behind */
+  async stand(M, A, x, z, yaw, o = {}) {
+    A.place(x, z, yaw, o.under ? 'under' : null);
+    M.cam({ yaw: o.camYaw ?? yaw, pitch: o.pitch ?? -0.15, zoom: o.zoom ?? 1.4 });
+    await M.secs(o.secs ?? 0.8);
+  },
+  /** open a window, optionally on a tab, and let it settle */
+  async win(M, A, name, tab) {
+    A.openPanel(name); await M.secs(0.6);
+    const w = A.g.windows.cur;
+    if (tab && w) { w.tab = tab; w.render(); }
+    await M.secs(0.6);
+  },
 };
 
 const MEDIA_SECTIONS = {
@@ -412,4 +427,153 @@ const MEDIA_SHOTS = [
     why: 'Where the way down lands (src/game/underhill.ts).',
     async setup(M, A) { MS.late(A); await MS.boom(M, A, -158, -42, -170, -28, { under: true, zoom: 1.5, pitch: 0.2 }); },
     what: 'Giant toadstools glowing orange and teal round the hero.' },
+
+  // ================================================================ hud
+  { id: 'hud/exploring', views: ['p', 'l', 'd'], hour: 9.5, title: 'Walking into the Hollow',
+    where: 'The south road into Mossgate Hollow at (0, 50), walking north; late save, level 19.',
+    why: 'The resting HUD: health, acorns, menu row, minimap, the tracked quest and the waypoint (src/ui/hud.ts).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 50, Math.PI, { zoom: 1.3, pitch: -0.1 }); A.stick({ x: 0, y: 1 }); await M.secs(1.2); A.stick(null); A.hideClutter(); },
+    what: 'The hero walking up the road into the Hollow, the HUD at rest round the edges.' },
+  { id: 'hud/fight', views: ['p', 'l', 'd'], hour: 9.5, title: 'In a fight',
+    where: 'Dewfall Meadow at (60, 70), two level 18 Tor Rams spawned 3-4 m ahead; three staff blows.',
+    why: 'Enemy names, levels and health over their heads, coloured by level (src/game/foes.ts, the tag pass).',
+    async setup(M, A) {
+      MS.late(A); await MS.stand(M, A, 60, 70, 0, { zoom: 1.6, pitch: -0.22, secs: 0.2 });
+      for (const [k, sd] of [[3.2, 0.9], [3.8, -1.1]]) { const [x, z] = MS.ahead(60, 70, 0, k, sd); A.spawn('torram', x, z, { level: 18, relentless: true, yaw: Math.PI }); }
+      await M.secs(0.8);
+      for (let i = 0; i < 3; i++) await A.tap('attack', M, 9);
+      await M.frames(4);
+    },
+    what: 'Two Tor Rams closing on the hero with name plates and health over their heads, an orange charge mark on the grass under him.' },
+  { id: 'hud/elite-bar', views: ['p', 'l', 'd'], hour: 9.5, title: 'An elite on the big bar',
+    where: 'Dewfall Meadow at (60, 70), the Bellwether (level 16 gate elite) spawned 9 m ahead.',
+    why: 'An elite in a fight takes the bar at the top with its name and title (src/ui/hud.ts, boss()).',
+    async setup(M, A) {
+      MS.late(A); await MS.stand(M, A, 60, 70, 0, { zoom: 1.7, pitch: -0.2, secs: 0.2 });
+      const [x, z] = MS.ahead(60, 70, 0, 10); A.spawn({ elite: 'bellwether' }, x, z, { relentless: true, yaw: Math.PI });
+      await M.secs(1.6); await A.tap('attack', M, 10); await M.frames(6);
+    },
+    what: 'The Bellwether coming in over an orange charge mark, his line on screen, the purple bar at the top with "Ram of the High Pass".' },
+  { id: 'hud/aiming', views: ['p', 'l', 'd'], hour: 9.5, title: 'Aiming the longbow',
+    where: 'Dewfall Meadow at (60, 70), the longbow drawn, a Gale Crow 14 m ahead; the draw held 0.7 s.',
+    why: 'Ranged weapons go first person with a crosshair (src/game/camera.ts, fp).',
+    async setup(M, A) {
+      MS.late(A, { ranged: 'longbow', drawn: 'ranged' }); await MS.stand(M, A, 60, 70, 0, { pitch: 0.05, secs: 0.8 });
+      const [x, z] = MS.ahead(60, 70, 0, 14); A.spawn('galecrow', x, z, { level: 18, relentless: true });
+      await M.secs(0.8); A.hold('attack', true); await M.secs(0.7);
+    },
+    what: 'First person over the drawn longbow, the crosshair up, the crow\'s name plate ahead.' },
+  { id: 'hud/riding', views: ['p', 'l'], hour: 9.5, title: 'Riding the boar',
+    where: 'Dewfall Meadow at (40, 90), on the boar, sprinting north-east.',
+    why: 'The boar is the zone\'s mount (src/game/travel.ts).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 40, 90, 0.5, { zoom: 1.5, pitch: -0.15, secs: 0.2 }); A.g.travel.mount(true); await M.secs(0.6); A.stick({ x: 0, y: 1 }); A.hold('sprint', true); await M.secs(1.6); },
+    what: 'The hero riding the boar over the grass, the HUD round the edges.' },
+  { id: 'hud/gliding', views: ['p', 'l'], hour: 9.5, title: 'Gliding on thistledown',
+    where: 'Over Beacon Ridge below the Thistledown Leap, 25 m up, gliding south-east.',
+    why: 'A seed head held over the head is a glider (src/game/travel.ts).',
+    async setup(M, A) {
+      MS.late(A); A.place(-140, -168, 0.7, A.ground(-140, -168) + 25); A.g.travel.holding = true; A.g.travel.startGlide();
+      M.cam({ yaw: 0.7, pitch: -0.25, zoom: 1.4 }); A.stick({ x: 0, y: 1 }); await M.secs(1.8);
+    },
+    what: 'The hero hanging under a thistle head high over the ridge, the land far below.' },
+  { id: 'hud/course-clock', views: ['p', 'l', 'd'], hour: 9.5, title: 'A course clock running',
+    where: 'The Archery Green, the course started and run for 5 s.',
+    why: 'Courses run a clock with the course name and a note (src/ui/hud.ts, course()).',
+    async setup(M, A) { MS.late(A); const c = A.at('archery'); await MS.stand(M, A, c.x, c.z, 0, { secs: 0.3 }); A.g.courses.start('archery'); await M.secs(5); },
+    what: 'The course clock and points at the top, the hero on the green with the sling out and a "Give up" button.' },
+  { id: 'hud/prompt', hour: 9.5, title: 'Walking up to talk',
+    where: 'Mossgate Hollow, 2.3 m north-west of Wren Tallow by the Pondside Brazier.',
+    why: 'Standing near someone offers the act button\'s prompt (src/ui/hud.ts, setPrompt()).',
+    async setup(M, A) { MS.late(A); const c = A.at('wren'); await MS.stand(M, A, c.x - 1.6, c.z - 1.6, Math.PI * 0.25, { camYaw: Math.PI * 0.25 + 0.45, zoom: 1.3, pitch: -0.12, secs: 1.2 }); },
+    what: 'The hero by Wren Tallow at her cottage, her quest mark over her head and the "Talk" prompt on screen.' },
+  { id: 'hud/talk', views: ['p', 'l', 'd'], hour: 9.5, title: 'Talking with Wren Tallow',
+    where: 'Mossgate Hollow, the talk box open on Wren Tallow; late save.',
+    why: 'Folk talk in a box with choices: new quests, quests under way, farewell (src/ui/win-dialogue.ts).',
+    async setup(M, A) { MS.late(A); const c = A.at('wren'); await MS.stand(M, A, c.x - 1.6, c.z - 1.6, Math.PI * 0.25, { camYaw: Math.PI * 0.25 + 0.45, zoom: 1.3, pitch: -0.12, secs: 0.4 }); A.openPanel('talk:wren'); await M.secs(1.6); },
+    what: 'Wren\'s line in the talk box ("Morning\'s back. I\'m not taking it for granted ever again.") and three choices under it.' },
+  { id: 'hud/shop', views: ['p', 'l', 'd'], hour: 9.5, title: 'Marigold Quill\'s cart',
+    where: 'Mossgate Hollow, Marigold Quill\'s shop open.',
+    why: 'Shops sell weapons and goods for acorns (src/ui/win-shop.ts).',
+    async setup(M, A) { MS.late(A, { level: 14 }); await MS.stand(M, A, 14, 27, -2.2, { secs: 0.4 }); await MS.win(M, A, 'shop:marigold'); },
+    what: 'Marigold\'s window: weapons marked "Already yours", Honey Cake picked with its detail and a Buy button.' },
+  { id: 'hud/shop-kiln', hour: 9.5, title: 'Cinder Maeve\'s kiln',
+    where: 'Mossgate Hollow, Cinder Maeve\'s shop open.',
+    why: 'The kiln tempers weapons (src/sim/data/shops.ts).',
+    async setup(M, A) { MS.late(A, { level: 14 }); await MS.stand(M, A, 14, 27, -2.2, { secs: 0.4 }); await MS.win(M, A, 'shop:maeve'); },
+    what: 'Maeve\'s kiln: the kiln tier and weapon upgrades with acorn costs, the kiln detail with what it needs.' },
+  { id: 'hud/bag', views: ['p', 'l', 'd'], hour: 9.5, title: 'The pack',
+    where: 'The pack window on a late save.',
+    why: 'Goods, keepsakes and food (src/ui/win-bag.ts).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); await MS.win(M, A, 'bag'); },
+    what: 'Twelve pack slots with honey cakes in the first, key items and treasure counts, the cake\'s detail.' },
+  { id: 'hud/quests', views: ['p', 'l', 'd'], hour: 9.5, title: 'The quest log',
+    where: 'The quest log on a late save, The Long Stair tracked.',
+    why: 'Main, side and done quests with steps (src/ui/win-quests.ts).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); await MS.win(M, A, 'quests'); },
+    what: 'The main chapters ticked off, The Long Stair open with its step, rewards and an Untrack button.' },
+  { id: 'hud/map', views: ['p', 'l', 'd'], hour: 9.5, title: 'The map of the hills',
+    where: 'The map window, standing in the Hollow; late save.',
+    why: 'The painted zone map with fires, folk and courses (src/ui/win-map.ts).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); await MS.win(M, A, 'map'); },
+    what: 'The painted map of the hills with fires, folk, places and courses marked, the legend along the bottom.' },
+  { id: 'hud/map-under', hour: 9.5, title: 'The map under the hills',
+    where: 'The map window, standing in the Lantern Market; late save.',
+    why: 'Under the hills the map turns to the caves (src/ui/win-map.ts, the under tab).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, -38, 32, Math.PI, { under: true, secs: 0.6 }); await MS.win(M, A, 'map'); },
+    what: 'The under-the-hills map: the caves in blue round the root halls, the hero\'s mark in the market.' },
+  { id: 'hud/character', views: ['p', 'l', 'd'], hour: 9.5, title: 'The character window',
+    where: 'The character window, You tab; late save, level 19.',
+    why: 'Level, stats and titles (src/ui/win-char.ts).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); await MS.win(M, A, 'char'); },
+    what: 'Level 19 with its xp bar, fires lit 55 of 55, the morning at 100%, and the stats list.' },
+  { id: 'hud/character-weapons', hour: 9.5, title: 'The weapons tab',
+    where: 'The character window, Weapons tab; late save.',
+    why: 'Seven weapons, melee and ranged (src/data/roster.ts, WEAPONS).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); await MS.win(M, A, 'char', 'weapons'); },
+    what: 'The melee weapons with temper pips and damage, the billhooks equipped and their detail.' },
+  { id: 'hud/menu', views: ['p', 'd'], hour: 9.5, title: 'Settings',
+    where: 'The menu window, Settings tab.',
+    why: 'Quality, sound and camera settings (src/ui/win-menu.ts).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); await MS.win(M, A, 'menu'); },
+    what: 'The Paused window\'s settings: look speed, invert, aim assist, the sound sliders and picture quality.' },
+  { id: 'hud/menu-controls', views: ['d'], hour: 9.5, title: 'Controls',
+    where: 'The menu window, Controls tab, desktop.',
+    why: 'The keys and mouse (src/ui/win-menu.ts).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); await MS.win(M, A, 'menu', 'controls'); },
+    what: 'The desktop keys and mouse listed one per line.' },
+  { id: 'hud/bounty', views: ['p', 'd'], hour: 9.5, title: 'The bounty board',
+    where: 'The bounty board window at the south gate; late save.',
+    why: 'Bounties on elites and pests (src/ui/win-shop.ts, BountyWin).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 5, 36, Math.PI, { secs: 0.4 }); await MS.win(M, A, 'bounty'); },
+    what: 'Hunts posted with their notices, rewards, progress bars and the title each earns.' },
+  { id: 'hud/trophies', hour: 9.5, title: 'The trophy wall',
+    where: 'The trophy wall window; late save, fourteen trophies hung by hand (seven hunts, seven notices).',
+    why: 'Course medals and bested elites (src/ui/win-shop.ts, TrophyWin).',
+    async setup(M, A) { MS.late(A); A.g.sim.state.trophies = ['mossling', 'burrback', 'snuffer', 'thornhound', 'bogtoad', 'wisp', 'cobble', 'burrbeard', 'brindle', 'gulper', 'snipwick', 'grindle', 'rubblejack', 'foreman']; await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); await MS.win(M, A, 'trophies'); },
+    what: '"14 of 33 hooks filled", each trophy with its bounty and the title it gave.' },
+  { id: 'hud/level-up', hour: 9.5, keep: true, title: 'Level up',
+    where: 'The Hollow road, the level-up banner fired for level 20.',
+    why: 'The level-up banner and stinger (src/ui/hud.ts, the levelUp handler).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); A.g.bus.emit('levelUp', { level: 20 }); await M.secs(1.0); },
+    what: 'The gold "Level up / Level 20" banner over the road into the Hollow (the Dewfall Meadow place tag sits just above it).' },
+  { id: 'hud/title', views: ['p', 'l', 'd'], titleScreen: true, env: false, title: 'The title screen',
+    where: 'A new visit, before the tap.',
+    why: 'The game\'s front door (src/game/title.ts).',
+    async setup(M, A) { await M.secs(3); },
+    what: 'The title over the Hollow at first light, "Tap to begin".' },
+  { id: 'hud/under-hills', hour: 9.5, title: 'The HUD under the hills',
+    where: 'The Lantern Market under the Hollow.',
+    why: 'Under the hills the minimap draws the caves (src/ui/hud.ts, drawMinimap()).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, -38, 32, -2.5, { under: true, zoom: 1.5, pitch: 0.02, secs: 1.2 }); },
+    what: 'The hero among the market\'s lanterns and caps, the cave minimap and the Lantern Market zone line at the top.' },
+  { id: 'hud/new-save', hour: 6.3, title: 'A new save',
+    where: 'A new save by the Gate Brazier at level 1, before the first flame.',
+    why: 'The first step: take the flame (src/data/quests, main_first_light).',
+    async setup(M, A) { A.story({ chapter: 'main_first_light', level: 1 }); const c = A.at('hollow_gate') || { x: 6, z: 42 }; await MS.stand(M, A, c.x, c.z - 2.5, Math.PI * 0, { secs: 1.2 }); },
+    what: 'Level 1 with 100 health and 49 acorns, the tracker on "Take the first flame", the hero by the Hollow\'s gate.' },
+  { id: 'hud/boss-mill', hour: 9.5, title: 'Grindle wakes',
+    where: 'The Sunken Mill\'s quay; the Grindle lair wakes when the hero walks in.',
+    why: 'Dungeon bosses wake with a line and take the bar (src/game/trials.ts, lairs).',
+    async setup(M, A) { MS.late(A); await MS.stand(M, A, 185, 226, Math.atan2(21, -14), { under: true, zoom: 1.7, pitch: -0.05, secs: 3 }); },
+    what: 'Grindle on the quay before his wheel, his line ("Who lit a lamp in MY mill?") and his bar at the top.' },
 ];
