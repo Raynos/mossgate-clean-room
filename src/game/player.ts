@@ -362,7 +362,8 @@ export class Player {
     if (this.inWater > 0.3 && this.grounded) rig.root.position.y -= 0.0;
 
     // first person hides the body from the eye but keeps its shadow
-    const hide = g.cam.fp > 0.72;
+    // (and so does a boom squeezed right up against the back of the hat in a tight spot)
+    const hide = g.cam.fp > 0.72 || g.cam.squeezed;
     if (hide !== this.fpHidden) {
       this.fpHidden = hide;
       rig.root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { if (hide) o.layers.disable(0); else o.layers.enable(0); } });

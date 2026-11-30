@@ -27,6 +27,8 @@ export class CameraRig {
   readonly eye = new THREE.Vector3();
   private pivot = new THREE.Vector3();
   private dist = 5;
+  /** the boom has been pushed in so close that the hero would fill the frame (with a little hysteresis) */
+  squeezed = false;
   private trauma = 0;
   private kickPitch = 0; private kickYaw = 0; private kickVel = 0;
   private bob = 0;
@@ -38,6 +40,9 @@ export class CameraRig {
   private cinePos = new THREE.Vector3(); private cineLook = new THREE.Vector3(); private cineFov = 50;
   private cinePosTo = new THREE.Vector3(); private cineLookTo = new THREE.Vector3();
   private cineEase = 0;
+
+  /** the cave's own floor and roof, for keeping the camera inside it (set once the world is built) */
+  cave: { floorAt(x: number, z: number): number; ceilAt(x: number, z: number): number } | null = null;
 
   constructor(private engine: Engine, private physics: Physics) {}
 
@@ -119,8 +124,24 @@ export class CameraRig {
     this.dist = room < this.dist ? damp(this.dist, room, 40, dt) : damp(this.dist, room, 3.2, dt);
     this.pos.copy(_e).addScaledVector(_d, this.dist);
     // never skim so close to the ground that the near plane cuts it open
-    const under = this.physics.raycast(this.pos.x, this.pos.y + 1.6, this.pos.z, 0, -1, 0, 2.2);
-    if (under < 2.15) this.pos.y += 2.15 - under;
+    // (and never lift through a low roof to do it: under the hills the probe starts below the ceiling and the lift stops short of it)
+    const up = Math.min(1.75, this.physics.raycast(this.pos.x, this.pos.y, this.pos.z, 0, 1, 0, 1.75));
+    const top = Math.max(0.05, Math.min(1.6, up - 0.15));
+    const under = this.physics.raycast(this.pos.x, this.pos.y + top, this.pos.z, 0, -1, 0, top + 0.6) - top;
+    if (under < 0.55) this.pos.y += Math.min(0.55 - under, Math.max(0, up - 0.3));
+    // under the hills the cave is a shell with nothing behind it: the camera stays inside the open cave whatever the colliders say
+    const cave = this.cave;
+    if (o.under && cave && cave.ceilAt(feet.x, feet.z) - cave.floorAt(feet.x, feet.z) > 1.1 && feet.y > cave.floorAt(feet.x, feet.z) - 1 && feet.y < cave.ceilAt(feet.x, feet.z)) {
+      for (let i = 0; i < 7 && this.dist > 0.35; i++) {
+        if (cave.ceilAt(this.pos.x, this.pos.z) - cave.floorAt(this.pos.x, this.pos.z) > 1.1) break;
+        this.dist *= 0.72;
+        this.pos.copy(_e).addScaledVector(_d, this.dist);
+      }
+      const f = cave.floorAt(this.pos.x, this.pos.z), c = cave.ceilAt(this.pos.x, this.pos.z);
+      if (c - f > 0.9) this.pos.y = Math.min(Math.max(this.pos.y, f + 0.4), c - 0.45);
+    }
+
+    this.squeezed = this.dist < (this.squeezed ? 1.05 : 0.8);
 
     // ---- first-person eye
     this.bob += dt * Math.min(9, o.speed * 1.9) * (o.grounded ? 1 : 0);

@@ -106,6 +106,7 @@ export class Game implements PlayerHost {
     g.physics.addProps(g.world.colliders);
     g.physics.addTrunks(g.world.trunks);
     g.cam = new CameraRig(g.engine, g.physics);
+    g.cam.cave = g.world.H;
     const sx = 3, sz = 21;
     g.physics.createPlayer(sx, g.world.H.h(sx, sz), sz);
     g.player = new Player(g);
