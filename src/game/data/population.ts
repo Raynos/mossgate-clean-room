@@ -234,7 +234,8 @@ export const POI_AT: Partial<Record<PoiId, [x: number, z: number, radius: number
   shrine: [-20.8, -11.5, 8],
   bounty_board: [5.0, 33.4, 8],
   stable: [19.9, 10.9, 8],
-  rootlift_top: [-26.8, 4.0, 8],
+  // on the lift's deck (underhill.ts LIFT), where the ride up leaves you, not on the old root hollow.ts draws
+  rootlift_top: [-36.5, 5.5, 8],
   // the four old gates (the trigger reaches under each arch)
   gate_north: [0, -236, 12],
   gate_south: [0, 236, 12],
