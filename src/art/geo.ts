@@ -1,0 +1,226 @@
+// A tiny modelling kit: build low-poly models out of coloured primitives and
+// merge them into one geometry (optionally rigged, one bone per part).
+import * as THREE from 'three';
+import { hash2 } from '../core/math';
+
+export interface PartOpts {
+  /** sRGB hex. */
+  color?: number;
+  /** Second colour, blended bottom (color) → top (colorTop) along the part's local Y. */
+  colorTop?: number;
+  /** Faceted shading for this part. */
+  flat?: boolean;
+  /** Wind sway weight at the bottom and top of the part. */
+  sway?: [number, number];
+  /** Bone index for rigid skinning. */
+  bone?: number;
+  /** Second bone + how much of it, blended over the part's local Y (0 at bottom → `blend` at top). */
+  bone2?: number;
+  /** Lumpiness: displace vertices along their normals by up to this much. */
+  lumpy?: number;
+  /** Brighten/darken per vertex at random, for a hand-painted look. */
+  speckle?: number;
+  seed?: number;
+}
+
+const _c = new THREE.Color(), _c2 = new THREE.Color(), _v = new THREE.Vector3(), _n = new THREE.Vector3();
+const _nm = new THREE.Matrix3();
+
+export class Geo {
+  private pos: number[] = [];
+  private nor: number[] = [];
+  private col: number[] = [];
+  private sway: number[] = [];
+  private skinI: number[] = [];
+  private skinW: number[] = [];
+  private idx: number[] = [];
+  private stack: THREE.Matrix4[] = [];
+  private m = new THREE.Matrix4();
+  rigged = false;
+  hasSway = false;
+
+  // ---- transform stack
+  push(): this { this.stack.push(this.m.clone()); return this; }
+  pop(): this { this.m = this.stack.pop() ?? new THREE.Matrix4(); return this; }
+  reset(): this { this.m.identity(); return this; }
+  move(x: number, y: number, z: number): this { this.m.multiply(_t.makeTranslation(x, y, z)); return this; }
+  rot(x: number, y: number, z: number): this { this.m.multiply(_t.makeRotationFromEuler(_e.set(x, y, z, 'YXZ'))); return this; }
+  scale(x: number, y = x, z = x): this { this.m.multiply(_t.makeScale(x, y, z)); return this; }
+
+  /** Merge any geometry at the current transform (plus optional local placement). */
+  add(g: THREE.BufferGeometry, o: PartOpts = {}, at?: THREE.Matrix4): this {
+    let geo = g;
+    if (o.flat && geo.index) geo = geo.toNonIndexed();
+    if (o.flat) geo.computeVertexNormals();
+    const p = geo.getAttribute('position'), nrm = geo.getAttribute('normal');
+    const mat = at ? _t2.multiplyMatrices(this.m, at) : this.m;
+    _nm.getNormalMatrix(mat);
+    geo.computeBoundingBox();
+    const y0 = geo.boundingBox!.min.y, y1 = geo.boundingBox!.max.y, dy = Math.max(1e-6, y1 - y0);
+    const base = this.pos.length / 3;
+    _c.setHex(o.color ?? 0xffffff, THREE.SRGBColorSpace);
+    if (o.colorTop !== undefined) _c2.setHex(o.colorTop, THREE.SRGBColorSpace);
+    const seed = o.seed ?? 1;
+    for (let i = 0; i < p.count; i++) {
+      _v.fromBufferAttribute(p, i);
+      _n.fromBufferAttribute(nrm, i);
+      const t = (_v.y - y0) / dy;
+      if (o.lumpy) {
+        const h = hash2(Math.round(_v.x * 911), Math.round(_v.y * 757 + _v.z * 1291), seed) - 0.5;
+        _v.addScaledVector(_n, h * 2 * o.lumpy);
+      }
+      let r = _c.r, gg = _c.g, b = _c.b;
+      if (o.colorTop !== undefined) { r += (_c2.r - r) * t; gg += (_c2.g - gg) * t; b += (_c2.b - b) * t; }
+      if (o.speckle) {
+        const s = 1 + (hash2(Math.round(_v.x * 613), Math.round(_v.y * 419 + _v.z * 877), seed + 5) - 0.5) * 2 * o.speckle;
+        r *= s; gg *= s; b *= s;
+      }
+      _v.applyMatrix4(mat);
+      _n.applyMatrix3(_nm).normalize();
+      this.pos.push(_v.x, _v.y, _v.z);
+      this.nor.push(_n.x, _n.y, _n.z);
+      this.col.push(r, gg, b);
+      const sw = o.sway ? o.sway[0] + (o.sway[1] - o.sway[0]) * t : 0;
+      if (sw) this.hasSway = true;
+      this.sway.push(sw);
+      if (o.bone !== undefined) {
+        this.rigged = true;
+        const w2 = o.bone2 !== undefined ? t * t * 0.5 : 0;
+        this.skinI.push(o.bone, o.bone2 ?? 0, 0, 0);
+        this.skinW.push(1 - w2, w2, 0, 0);
+      } else {
+        this.skinI.push(0, 0, 0, 0);
+        this.skinW.push(1, 0, 0, 0);
+      }
+    }
+    if (geo.index) {
+      const ix = geo.index;
+      for (let i = 0; i < ix.count; i++) this.idx.push(base + ix.getX(i));
+    } else {
+      for (let i = 0; i < p.count; i++) this.idx.push(base + i);
+    }
+    // mirrored transforms flip winding
+    if (mat.determinant() < 0) {
+      for (let i = this.idx.length - (geo.index ? geo.index.count : p.count); i < this.idx.length; i += 3) {
+        const a = this.idx[i]; this.idx[i] = this.idx[i + 1]; this.idx[i + 1] = a;
+      }
+    }
+    return this;
+  }
+
+  private place(x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx): THREE.Matrix4 {
+    return _pm.compose(_pv.set(x, y, z), _pq.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _ps.set(sx, sy, sz)).clone();
+  }
+
+  box(w: number, h: number, d: number, at: Placement, o: PartOpts = {}): this {
+    return this.add(new THREE.BoxGeometry(w, h, d), { flat: true, ...o }, this.pl(at));
+  }
+  /** Cylinder standing on its base at the placement point. */
+  cyl(rTop: number, rBot: number, h: number, seg: number, at: Placement, o: PartOpts = {}, open = false): this {
+    const g = new THREE.CylinderGeometry(rTop, rBot, h, seg, 1, open);
+    g.translate(0, h / 2, 0);
+    return this.add(g, o, this.pl(at));
+  }
+  cone(r: number, h: number, seg: number, at: Placement, o: PartOpts = {}): this {
+    const g = new THREE.ConeGeometry(r, h, seg, 1);
+    g.translate(0, h / 2, 0);
+    return this.add(g, o, this.pl(at));
+  }
+  sphere(r: number, at: Placement, o: PartOpts = {}, w = 10, h = 7): this {
+    return this.add(new THREE.SphereGeometry(r, w, h), o, this.pl(at));
+  }
+  ico(r: number, detail: number, at: Placement, o: PartOpts = {}): this {
+    // merged vertices so lumps and smooth normals work
+    const g = mergeVerts(new THREE.IcosahedronGeometry(r, detail));
+    return this.add(g, o, this.pl(at));
+  }
+  /** A capsule-ish limb from a to b. */
+  limb(ax: number, ay: number, az: number, bx: number, by: number, bz: number, r0: number, r1: number, seg: number, o: PartOpts = {}): this {
+    const d = _v.set(bx - ax, by - ay, bz - az);
+    const len = d.length();
+    const g = new THREE.CylinderGeometry(r1, r0, len, seg, 1);
+    g.translate(0, len / 2, 0);
+    const q = new THREE.Quaternion().setFromUnitVectors(_up, d.clone().normalize());
+    const mat = new THREE.Matrix4().compose(new THREE.Vector3(ax, ay, az), q, new THREE.Vector3(1, 1, 1));
+    return this.add(g, o, mat);
+  }
+  /** Surface of revolution: points are [radius, y]. */
+  lathe(pts: [number, number][], seg: number, at: Placement, o: PartOpts = {}): this {
+    const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+    return this.add(g, o, this.pl(at));
+  }
+  /** Flat quad in the XY plane, centred. */
+  quad(w: number, h: number, at: Placement, o: PartOpts = {}): this {
+    return this.add(new THREE.PlaneGeometry(w, h), o, this.pl(at));
+  }
+
+  private pl(at: Placement): THREE.Matrix4 {
+    const [x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx] = at;
+    return this.place(x, y, z, rx, ry, rz, sx, sy, sz);
+  }
+
+  get vertexCount(): number { return this.pos.length / 3; }
+
+  build(opts: { smooth?: boolean } = {}): THREE.BufferGeometry {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    if (this.hasSway) g.setAttribute('aSway', new THREE.Float32BufferAttribute(this.sway, 1));
+    if (this.rigged) {
+      g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(this.skinI, 4));
+      g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(this.skinW, 4));
+    }
+    g.setIndex(this.idx);
+    if (opts.smooth) g.setAttribute('aSmooth', new THREE.Float32BufferAttribute(smoothNormals(this.pos, this.nor), 3));
+    g.computeBoundingSphere();
+    g.computeBoundingBox();
+    return g;
+  }
+}
+
+export type Placement = [x: number, y: number, z: number, rx?: number, ry?: number, rz?: number, sx?: number, sy?: number, sz?: number];
+
+const _t = new THREE.Matrix4(), _t2 = new THREE.Matrix4(), _pm = new THREE.Matrix4();
+const _e = new THREE.Euler(), _pv = new THREE.Vector3(), _ps = new THREE.Vector3(), _pq = new THREE.Quaternion();
+const _up = new THREE.Vector3(0, 1, 0);
+
+/** Averaged normals per position, for outline hulls that do not split at hard edges. */
+function smoothNormals(pos: number[], nor: number[]): Float32Array {
+  const map = new Map<string, [number, number, number]>();
+  const key = (i: number) => `${Math.round(pos[i] * 400)},${Math.round(pos[i + 1] * 400)},${Math.round(pos[i + 2] * 400)}`;
+  for (let i = 0; i < pos.length; i += 3) {
+    const k = key(i);
+    const a = map.get(k);
+    if (a) { a[0] += nor[i]; a[1] += nor[i + 1]; a[2] += nor[i + 2]; } else map.set(k, [nor[i], nor[i + 1], nor[i + 2]]);
+  }
+  const out = new Float32Array(pos.length);
+  for (let i = 0; i < pos.length; i += 3) {
+    const a = map.get(key(i))!;
+    const l = Math.hypot(a[0], a[1], a[2]) || 1;
+    out[i] = a[0] / l; out[i + 1] = a[1] / l; out[i + 2] = a[2] / l;
+  }
+  return out;
+}
+
+/** Weld vertices that share a position (drops uv). */
+export function mergeVerts(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const p = g.getAttribute('position');
+  const map = new Map<string, number>();
+  const pos: number[] = [], idx: number[] = [];
+  const src = g.index;
+  const count = src ? src.count : p.count;
+  for (let i = 0; i < count; i++) {
+    const vi = src ? src.getX(i) : i;
+    const x = p.getX(vi), y = p.getY(vi), z = p.getZ(vi);
+    const k = `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`;
+    let id = map.get(k);
+    if (id === undefined) { id = pos.length / 3; map.set(k, id); pos.push(x, y, z); }
+    idx.push(id);
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setIndex(idx);
+  out.computeVertexNormals();
+  return out;
+}

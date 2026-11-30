@@ -1,0 +1,253 @@
+// Baked lookup textures the shaders read: heights, biome tint, road/shore masks,
+// tiling noise, and the live "world" map (how awake the land is + light under the hills).
+import * as THREE from 'three';
+import { fbm, hash2, sat, smoothstep, vnoise } from '../core/math';
+import { G } from '../render/globals';
+import { Heights } from './heights';
+import { BOG_WATER_Y, HALF, MILLPOND_Y, P, POND_Y, TARN_Y, roadDist, streamDist, zoneWeights } from './layout';
+
+export const MAP_N = 256;
+export const MASK_N = 512;
+
+// Biome ground tints (sRGB hex): [grass, dry/alt grass]
+export const BIOME_TINT: Record<string, [number, number]> = {
+  hollow: [0x6aa63f, 0x86b84a],
+  meadow: [0x66a83e, 0x93bf4c],
+  thicket: [0x3f8238, 0x5c9440],
+  bog: [0x6c7a3c, 0x8a8744],
+  quarry: [0x8c9a58, 0xa9a468],
+  ridge: [0x7c9f62, 0x9aae74],
+  downs: [0x8fae48, 0xb9bd58],
+};
+
+export interface Maps {
+  heightTex: THREE.DataTexture;
+  biomeTex: THREE.DataTexture;
+  maskTex: THREE.DataTexture;
+  noiseTex: THREE.DataTexture;
+  /** CPU copies for gameplay lookups. */
+  biome: Uint8Array;
+  mask: Uint8Array;
+  hollow: Float32Array;
+}
+
+export function buildMaps(H: Heights): Maps {
+  const n = MAP_N;
+  // ---- heights, blurred heights, hollowness
+  const hs = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    hs[j * n + i] = H.h(-HALF + ((i + 0.5) / n) * 500, -HALF + ((j + 0.5) / n) * 500);
+  }
+  const blur = boxBlur(boxBlur(hs, n, 9), n, 9);
+  const hollow = new Float32Array(n * n);
+  const hdata = new Uint16Array(n * n * 4);
+  for (let k = 0; k < n * n; k++) {
+    hollow[k] = sat((blur[k] - hs[k] + 1.5) / 9);
+    hdata[k * 4] = THREE.DataUtils.toHalfFloat(hs[k]);
+    hdata[k * 4 + 1] = THREE.DataUtils.toHalfFloat(blur[k]);
+    hdata[k * 4 + 2] = THREE.DataUtils.toHalfFloat(hollow[k]);
+    hdata[k * 4 + 3] = THREE.DataUtils.toHalfFloat(1);
+  }
+  const heightTex = new THREE.DataTexture(hdata, n, n, THREE.RGBAFormat, THREE.HalfFloatType);
+  heightTex.minFilter = heightTex.magFilter = THREE.LinearFilter;
+  heightTex.wrapS = heightTex.wrapT = THREE.ClampToEdgeWrapping;
+  heightTex.needsUpdate = true;
+
+  // ---- biome tint
+  const biome = new Uint8Array(n * n * 4);
+  const w: Record<string, number> = {};
+  const c = new THREE.Color(), c2 = new THREE.Color(), acc = new THREE.Color();
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = -HALF + ((i + 0.5) / n) * 500, z = -HALF + ((j + 0.5) / n) * 500;
+    zoneWeights(x, z, w);
+    const hub = 1 - smoothstep(44, 70, Math.hypot(x, z));
+    acc.setRGB(0, 0, 0);
+    const patch = sat(fbm(x * 0.02, z * 0.02, 3, 201) * 0.9 + 0.5);
+    let sum = 0;
+    for (const key in w) {
+      const t = BIOME_TINT[key];
+      if (!t) continue;
+      c.setHex(t[0], THREE.SRGBColorSpace); c2.setHex(t[1], THREE.SRGBColorSpace);
+      c.lerp(c2, patch);
+      const ww = w[key] * (1 - hub);
+      acc.r += c.r * ww; acc.g += c.g * ww; acc.b += c.b * ww; sum += ww;
+    }
+    c.setHex(BIOME_TINT.hollow[0], THREE.SRGBColorSpace).lerp(c2.setHex(BIOME_TINT.hollow[1], THREE.SRGBColorSpace), patch);
+    acc.r += c.r * hub; acc.g += c.g * hub; acc.b += c.b * hub; sum += hub;
+    acc.multiplyScalar(1 / sum);
+    // store in sRGB bytes; the texture is tagged sRGB so the GPU hands back linear
+    c.copy(acc).convertLinearToSRGB();
+    const k = (j * n + i) * 4;
+    biome[k] = Math.round(sat(c.r) * 255); biome[k + 1] = Math.round(sat(c.g) * 255); biome[k + 2] = Math.round(sat(c.b) * 255);
+    // alpha: how lush (grass/flower density) — thin on the quarry and the high ridge
+    const lush = 1 - 0.55 * (w.quarry ?? 0) - 0.3 * (w.ridge ?? 0) - 0.25 * (w.bog ?? 0);
+    biome[k + 3] = Math.round(sat(lush) * 255);
+  }
+  const biomeTex = new THREE.DataTexture(biome, n, n, THREE.RGBAFormat, THREE.UnsignedByteType);
+  biomeTex.colorSpace = THREE.SRGBColorSpace;
+  biomeTex.minFilter = biomeTex.magFilter = THREE.LinearFilter;
+  biomeTex.needsUpdate = true;
+
+  // ---- masks: r road, g shore/wet, b flowers, a bare rock/scree
+  const m = MASK_N;
+  const mask = new Uint8Array(m * m * 4);
+  for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
+    const x = -HALF + ((i + 0.5) / m) * 500, z = -HALF + ((j + 0.5) / m) * 500;
+    const k = (j * m + i) * 4;
+    const wob = fbm(x * 0.21, z * 0.21, 2, 301) * 0.9;
+    const rd = roadDist(x, z) + wob;
+    let road = 1 - smoothstep(-0.6, 0.7, rd);
+    // the yard of the Hollow is trodden earth and cobble around the pond
+    const dh = Math.hypot(x, z);
+    const yard = (1 - smoothstep(30, 37, dh + wob * 2)) * smoothstep(14.5, 17, Math.hypot(x - P.pond[0], (z - P.pond[1]) * 1.15) + wob);
+    road = Math.max(road, yard * 0.8);
+    const h = H.h(x, z);
+    const [sd] = streamDist(x, z);
+    let wet = 1 - smoothstep(1.5, 5.5, sd + wob);
+    wet = Math.max(wet, 1 - smoothstep(0.0, 1.6, h - BOG_WATER_Y));
+    wet = Math.max(wet, (1 - smoothstep(0.0, 1.2, h - POND_Y)) * (dh < 60 ? 1 : 0));
+    wet = Math.max(wet, (1 - smoothstep(0.0, 1.2, h - MILLPOND_Y)) * (Math.hypot(x - P.millpond[0], z - P.millpond[1]) < 40 ? 1 : 0));
+    wet = Math.max(wet, (1 - smoothstep(0.0, 1.2, h - TARN_Y)) * (Math.hypot(x - P.tarn[0], z - P.tarn[1]) < 34 ? 1 : 0));
+    const fl = sat(fbm(x * 0.035, z * 0.035, 3, 311) * 1.6 + 0.15) * (1 - road) * (1 - wet);
+    const scree = sat(fbm(x * 0.05, z * 0.05, 3, 321) * 1.4 - 0.25);
+    mask[k] = Math.round(road * 255); mask[k + 1] = Math.round(wet * 255); mask[k + 2] = Math.round(fl * 255); mask[k + 3] = Math.round(scree * 255);
+  }
+  const maskTex = new THREE.DataTexture(mask, m, m, THREE.RGBAFormat, THREE.UnsignedByteType);
+  maskTex.minFilter = THREE.LinearMipmapLinearFilter; maskTex.magFilter = THREE.LinearFilter;
+  maskTex.generateMipmaps = true;
+  maskTex.needsUpdate = true;
+
+  // ---- tiling noise: r,g,b = three decorrelated smooth noises, a = white-ish
+  const q = 128;
+  const nd = new Uint8Array(q * q * 4);
+  const tile = (x: number, y: number, per: number, seed: number) => {
+    // 4-corner blend makes value noise tile
+    const u = x / per, v = y / per;
+    const a = vnoise(x, y, seed), b = vnoise(x - per, y, seed), cc = vnoise(x, y - per, seed), d = vnoise(x - per, y - per, seed);
+    return a * (1 - u) * (1 - v) + b * u * (1 - v) + cc * (1 - u) * v + d * u * v;
+  };
+  for (let j = 0; j < q; j++) for (let i = 0; i < q; i++) {
+    const k = (j * q + i) * 4;
+    const f = (s: number, fr: number) => {
+      const per = fr;
+      const x = (i / q) * per, y = (j / q) * per;
+      return tile(x, y, per, s) * 0.6 + tile(x * 2, y * 2, per * 2, s + 7) * 0.28 + tile(x * 4, y * 4, per * 4, s + 13) * 0.12;
+    };
+    nd[k] = Math.round(sat(f(401, 6)) * 255);
+    nd[k + 1] = Math.round(sat(f(411, 9)) * 255);
+    nd[k + 2] = Math.round(sat(f(421, 16)) * 255);
+    nd[k + 3] = Math.round(hash2(i, j, 431) * 255);
+  }
+  // stretch each smooth channel to the full range so shader thresholds have something to bite on
+  for (let ch = 0; ch < 3; ch++) {
+    let lo = 255, hi = 0;
+    for (let k = ch; k < nd.length; k += 4) { if (nd[k] < lo) lo = nd[k]; if (nd[k] > hi) hi = nd[k]; }
+    for (let k = ch; k < nd.length; k += 4) nd[k] = Math.round(((nd[k] - lo) / (hi - lo)) * 255);
+  }
+  const noiseTex = new THREE.DataTexture(nd, q, q, THREE.RGBAFormat, THREE.UnsignedByteType);
+  noiseTex.wrapS = noiseTex.wrapT = THREE.RepeatWrapping;
+  noiseTex.minFilter = THREE.LinearMipmapLinearFilter; noiseTex.magFilter = THREE.LinearFilter;
+  noiseTex.generateMipmaps = true;
+  noiseTex.needsUpdate = true;
+
+  G.uHeightTex.value = heightTex;
+  G.uNoiseTex.value = noiseTex;
+  return { heightTex, biomeTex, maskTex, noiseTex, biome, mask, hollow };
+}
+
+function boxBlur(src: Float32Array, n: number, r: number): Float32Array {
+  const tmp = new Float32Array(n * n), out = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    let s = 0, c = 0;
+    for (let d = -r; d <= r; d++) { const ii = i + d; if (ii >= 0 && ii < n) { s += src[j * n + ii]; c++; } }
+    tmp[j * n + i] = s / c;
+  }
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    let s = 0, c = 0;
+    for (let d = -r; d <= r; d++) { const jj = j + d; if (jj >= 0 && jj < n) { s += tmp[jj * n + i]; c++; } }
+    out[j * n + i] = s / c;
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ the live world map
+export interface WakeSource { x: number; z: number; radius: number; /** 0..1, grows as the light spreads */ grow: number; }
+export interface CaveLight { x: number; z: number; radius: number; r: number; g: number; b: number; }
+
+/** rgb = light under the hills, a = how awake the land above is. Redrawn when fires change. */
+export class WorldMap {
+  readonly n = MAP_N;
+  readonly data = new Uint8Array(MAP_N * MAP_N * 4);
+  readonly tex: THREE.DataTexture;
+  readonly wake: WakeSource[] = [];
+  readonly cave: CaveLight[] = [];
+  /** Added to wake everywhere (0 normally; 1 when the whole zone has woken). */
+  baseWake = 0;
+  dirty = true;
+  private caveStatic: Float32Array | null = null;
+
+  constructor() {
+    this.tex = new THREE.DataTexture(this.data, MAP_N, MAP_N, THREE.RGBAFormat, THREE.UnsignedByteType);
+    this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter;
+    this.tex.needsUpdate = true;
+    G.uWorldTex.value = this.tex;
+  }
+
+  /** How awake the land is at a point, from the CPU copy. */
+  wakeAt(x: number, z: number): number {
+    const n = this.n;
+    const i = Math.min(n - 1, Math.max(0, Math.floor(((x + HALF) / 500) * n)));
+    const j = Math.min(n - 1, Math.max(0, Math.floor(((z + HALF) / 500) * n)));
+    return this.data[(j * n + i) * 4 + 3] / 255;
+  }
+
+  /** Call after changing cave lights. */
+  invalidateCave(): void { this.caveStatic = null; this.dirty = true; }
+
+  update(): void {
+    if (!this.dirty) return;
+    this.dirty = false;
+    const n = this.n, d = this.data;
+    if (!this.caveStatic) {
+      const cs = (this.caveStatic = new Float32Array(n * n * 3));
+      for (const L of this.cave) {
+        const r = L.radius;
+        const i0 = Math.max(0, Math.floor(((L.x - r + HALF) / 500) * n)), i1 = Math.min(n - 1, Math.ceil(((L.x + r + HALF) / 500) * n));
+        const j0 = Math.max(0, Math.floor(((L.z - r + HALF) / 500) * n)), j1 = Math.min(n - 1, Math.ceil(((L.z + r + HALF) / 500) * n));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const x = -HALF + ((i + 0.5) / n) * 500, z = -HALF + ((j + 0.5) / n) * 500;
+          const t = 1 - Math.hypot(x - L.x, z - L.z) / r;
+          if (t <= 0) continue;
+          const a = t * t * (3 - 2 * t);
+          const k = (j * n + i) * 3;
+          cs[k] += L.r * a; cs[k + 1] += L.g * a; cs[k + 2] += L.b * a;
+        }
+      }
+      for (let k = 0; k < n * n; k++) {
+        d[k * 4] = Math.min(255, cs[k * 3] * 127.5);
+        d[k * 4 + 1] = Math.min(255, cs[k * 3 + 1] * 127.5);
+        d[k * 4 + 2] = Math.min(255, cs[k * 3 + 2] * 127.5);
+      }
+    }
+    const base = this.baseWake * 255;
+    for (let k = 0; k < n * n; k++) d[k * 4 + 3] = base;
+    for (const s of this.wake) {
+      const r = s.radius * s.grow;
+      if (r <= 0.5) continue;
+      const i0 = Math.max(0, Math.floor(((s.x - r + HALF) / 500) * n)), i1 = Math.min(n - 1, Math.ceil(((s.x + r + HALF) / 500) * n));
+      const j0 = Math.max(0, Math.floor(((s.z - r + HALF) / 500) * n)), j1 = Math.min(n - 1, Math.ceil(((s.z + r + HALF) / 500) * n));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const x = -HALF + ((i + 0.5) / n) * 500, z = -HALF + ((j + 0.5) / n) * 500;
+        const t = Math.hypot(x - s.x, z - s.z) / r;
+        if (t >= 1) continue;
+        // a wide bright heart with a soft edge
+        const a = 1 - smoothstep(0.55, 1, t);
+        const k = (j * n + i) * 4 + 3;
+        const v = a * 255;
+        // overlapping lights add up a little, so two braziers clear more than one
+        d[k] = Math.min(255, Math.max(d[k], v) + Math.min(d[k], v) * 0.5);
+      }
+    }
+    this.tex.needsUpdate = true;
+  }
+}

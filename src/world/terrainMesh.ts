@@ -1,0 +1,193 @@
+// The land above: chunked heightfield mesh + its painterly ground shader, and the
+// far country beyond the cube's edge (scenery only).
+import * as THREE from 'three';
+import { fbm, ridged, smoothstep } from '../core/math';
+import { castShadow } from '../render/engine';
+import { G } from '../render/globals';
+import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
+import { CELL, GRID_N, Heights } from './heights';
+import { HALF } from './layout';
+import type { Maps } from './maps';
+
+const vert = /* glsl */ `
+varying vec3 vWp;
+varying vec3 vN;
+void main() {
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWp = wp.xyz;
+  vN = normal;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+
+const frag = /* glsl */ `
+#define SURFACE
+${UNIFORMS}
+uniform sampler2D uBiomeTex;
+uniform sampler2D uMaskTex;
+uniform vec3 uRockA; uniform vec3 uRockB; uniform vec3 uRockC; uniform vec3 uRockMoss;
+uniform vec3 uDirtA; uniform vec3 uDirtB; uniform vec3 uMud; uniform vec3 uCobble;
+varying vec3 vWp;
+varying vec3 vN;
+${COMMON}
+${LIGHTING}
+${FOG}
+void main() {
+  vec3 N = normalize(vN);
+  vec2 uv = clamp(worldUv(vWp), 0.002, 0.998);
+  vec4 biome = texture2D(uBiomeTex, uv);
+  vec4 mask = texture2D(uMaskTex, uv);
+  float n1 = texture2D(uNoiseTex, vWp.xz * 0.011).r;
+  float n2 = texture2D(uNoiseTex, vWp.xz * 0.063).g;
+  float n3 = texture2D(uNoiseTex, vWp.xz * 0.41).b;
+  Place pl = placeAt(vWp);
+
+  // grass in painted patches: a light and a dark tone with a soft stepped edge
+  vec3 grass = biome.rgb;
+  float pv = smoothstep(0.44, 0.56, n2 * 0.75 + n1 * 0.45 - 0.08);
+  grass *= mix(0.84, 1.1, pv);
+  grass = mix(grass, grass * vec3(1.16, 1.1, 0.74), smoothstep(0.58, 0.74, n1) * 0.55 * pl.wake);
+  grass *= 0.93 + n3 * 0.14;
+
+  // rock where it is steep: banded strata, moss on the ledges
+  float slope = 1.0 - N.y;
+  float st = texture2D(uNoiseTex, vec2(vWp.y * 0.085 + n1 * 0.35, vWp.y * 0.017 + (vWp.x - vWp.z) * 0.004)).r;
+  vec3 rock = mix(uRockB, uRockA, smoothstep(0.3, 0.5, st));
+  rock = mix(rock, uRockC, smoothstep(0.66, 0.74, st) * 0.6);
+  rock *= 0.9 + n3 * 0.2;
+  float rockAmt = smoothstep(0.36, 0.5, slope + (n2 - 0.5) * 0.2 + (mask.a - 0.5) * 0.08);
+  // steep grass goes thin and tawny before it gives way to rock
+  grass = mix(grass, grass * vec3(1.05, 0.96, 0.78), smoothstep(0.2, 0.4, slope));
+  rock = mix(rock, uRockMoss * (0.8 + n2 * 0.4), smoothstep(0.62, 0.44, slope) * 0.55);
+
+  // trodden earth and yard cobble
+  vec3 dirt = mix(uDirtA, uDirtB, smoothstep(0.35, 0.65, n2));
+  float cob = smoothstep(0.52, 0.6, texture2D(uNoiseTex, vWp.xz * 0.23).b);
+  dirt = mix(dirt, uCobble * (0.8 + 0.4 * n3), cob * 0.55 * mask.r);
+  float road = smoothstep(0.35, 0.6, mask.r + (n3 - 0.5) * 0.25);
+
+  vec3 albedo = mix(grass, dirt, road * 0.94);
+  albedo = mix(albedo, uMud * (0.8 + n2 * 0.5), smoothstep(0.25, 0.8, mask.g) * 0.85);
+  albedo = mix(albedo, rock, rockAmt);
+  // dew: a cool sheen on flat ground where the land is still asleep
+  albedo += vec3(0.02, 0.035, 0.05) * (1.0 - pl.wake) * (1.0 - rockAmt);
+
+  float sh = sunShadow(vWp, N);
+  vec3 col = shade(albedo, N, vWp, pl, sh, 0.0, 0.0);
+  col = applyFog(col, vWp, pl);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+const hexLin = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
+
+export function terrainMaterial(maps: Maps): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      ...G,
+      uBiomeTex: { value: maps.biomeTex },
+      uMaskTex: { value: maps.maskTex },
+      uRockA: { value: hexLin(0x8f8d80) },
+      uRockB: { value: hexLin(0x6b6f69) },
+      uRockC: { value: hexLin(0xb3a88c) },
+      uRockMoss: { value: hexLin(0x5d7f3f) },
+      uDirtA: { value: hexLin(0x8a6a44) },
+      uDirtB: { value: hexLin(0xa8875a) },
+      uMud: { value: hexLin(0x4b4630) },
+      uCobble: { value: hexLin(0x9a968a) },
+    },
+    vertexShader: vert,
+    fragmentShader: frag,
+  });
+}
+
+export function buildTerrain(H: Heights, maps: Maps): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'terrain';
+  const mat = terrainMaterial(maps);
+  const n = GRID_N;
+  const CH = 40; // cells per chunk side
+  const chunks = (n - 1) / CH;
+  const nrm = { x: 0, y: 1, z: 0 };
+  for (let cj = 0; cj < chunks; cj++) for (let ci = 0; ci < chunks; ci++) {
+    const vs = CH + 1;
+    const pos = new Float32Array(vs * vs * 3), nor = new Float32Array(vs * vs * 3);
+    let minY = 1e9, maxY = -1e9;
+    for (let j = 0; j < vs; j++) for (let i = 0; i < vs; i++) {
+      const gi = ci * CH + i, gj = cj * CH + j;
+      const x = -HALF + gi * CELL, z = -HALF + gj * CELL;
+      const y = H.surf[gj * n + gi];
+      const k = (j * vs + i) * 3;
+      pos[k] = x; pos[k + 1] = y; pos[k + 2] = z;
+      H.normal(x, z, nrm);
+      nor[k] = nrm.x; nor[k + 1] = nrm.y; nor[k + 2] = nrm.z;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    const idx: number[] = [];
+    for (let j = 0; j < CH; j++) for (let i = 0; i < CH; i++) {
+      const gi = ci * CH + i, gj = cj * CH + j;
+      if (H.hole[gj * (n - 1) + gi]) continue;
+      const a = j * vs + i, b = a + 1, c = a + vs, d = c + 1;
+      idx.push(a, c, b, b, c, d);
+    }
+    if (!idx.length) continue;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    geo.setIndex(idx);
+    const x0 = -HALF + ci * CH * CELL, z0 = -HALF + cj * CH * CELL, s = CH * CELL;
+    geo.boundingBox = new THREE.Box3(new THREE.Vector3(x0, minY, z0), new THREE.Vector3(x0 + s, maxY, z0 + s));
+    geo.boundingSphere = geo.boundingBox.getBoundingSphere(new THREE.Sphere());
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.matrixAutoUpdate = false;
+    group.add(mesh);
+  }
+  castShadow(group);
+  group.add(buildFarCountry(H, mat));
+  return group;
+}
+
+/** Scenery beyond the cube: hills rolling away into the haze. You can never go there. */
+function buildFarCountry(H: Heights, mat: THREE.Material): THREE.Mesh {
+  const rings = 26, segs = 128;
+  const pos: number[] = [], nor: number[] = [], idx: number[] = [];
+  const hAt = (x: number, z: number): number => {
+    // distance outside the square
+    const ex = Math.max(Math.abs(x) - HALF, 0), ez = Math.max(Math.abs(z) - HALF, 0);
+    const out = Math.hypot(ex, ez);
+    const cx = Math.max(-HALF, Math.min(HALF, x)), cz = Math.max(-HALF, Math.min(HALF, z));
+    const edge = H.h(cx, cz);
+    const far = 232 + fbm(x * 0.0021, z * 0.0021, 4, 601) * 70 + ridged(x * 0.0016, z * 0.0016, 4, 611) * smoothstep(250, 900, out) * 230;
+    const t = smoothstep(0, 140, out);
+    return edge + (far - edge) * t;
+  };
+  // rings of a "squircle" growing outward from the cube's edge
+  for (let r = 0; r <= rings; r++) {
+    const t = r / rings;
+    const out = t * t * 1500;
+    for (let s = 0; s <= segs; s++) {
+      const a = (s / segs) * Math.PI * 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      // point on the square boundary in direction a
+      const k = HALF / Math.max(Math.abs(ca), Math.abs(sa));
+      const x = ca * (k + out), z = sa * (k + out);
+      pos.push(x, hAt(x, z), z);
+      nor.push(0, 1, 0);
+    }
+  }
+  for (let r = 0; r < rings; r++) for (let s = 0; s < segs; s++) {
+    const a = r * (segs + 1) + s, b = a + 1, c = a + segs + 1, d = c + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat);
+  m.name = 'far-country';
+  m.matrixAutoUpdate = false;
+  m.frustumCulled = false;
+  return m;
+}

@@ -1,0 +1,354 @@
+// The map of Mossgate Hollow: where everything is. Pure data + pure functions.
+// x = east, z = south (north is -z), y = up. The zone is the cube
+// x,z ∈ [-250,250], y ∈ [0,500]. The four gates sit at y = 250.
+import { fbm, hash2, segDist, smoothstep } from '../core/math';
+import type { ZoneId } from '../data/roster';
+
+export const HALF = 250;
+export const GATE_Y = 250;
+export const HOLLOW_Y = 236;
+export const POND_Y = 235.15;
+export const BOG_WATER_Y = 212.4;
+export const MILLPOND_Y = 262.0;
+export const TARN_Y = 367.6;
+export const QUARRY_FLOOR_Y = 192;
+
+export type V2 = readonly [number, number];
+
+// ------------------------------------------------------------------ places
+export const P = {
+  hollow: [0, 0],
+  pond: [0, 7],
+  gate_north: [0, -244],
+  gate_south: [0, 244],
+  gate_east: [244, 0],
+  gate_west: [-244, 0],
+  // meadow
+  archery: [78, -42],
+  millpond: [120, 36],
+  weir: [124, 96],
+  ford: [86, 118],
+  boar_paddock: [10, 150],
+  stile: [38, 78],
+  // thicket
+  thicket_edge: [-84, 26],
+  great_oak: [-170, -28],
+  canopy: [-140, 40],
+  toadstool_dell: [-118, 92],
+  // bog
+  bog: [150, 152],
+  causeway: [112, 150],
+  stepping_stones: [150, 128],
+  sinkhole: [146, 186],
+  sedge_tor: [204, 204],
+  reedbed: [196, 138],
+  // quarry
+  quarry_road: [104, -62],
+  quarry_floor: [150, -134],
+  giant: [186, -170],
+  quarry_rim: [108, -176],
+  quarry_top: [204, -204],
+  // ridge
+  pass: [14, -176],
+  hobs_crag: [-66, -104],
+  saddle: [-28, -172],
+  tarn: [-118, -150],
+  drift_start: [-152, -180],
+  high_beacon: [-204, -204],
+  // downs
+  downs_wall: [-70, 96],
+  tumbledown: [-64, 124],
+  nine_wicks: [-142, 96],
+  thornring: [-108, 152],
+  barrow: [-186, 188],
+  barrow_hill: [-212, 214],
+} as const satisfies Record<string, V2>;
+
+// ------------------------------------------------------------------ zones
+const ZONE_SEEDS: [ZoneId, number, number, number][] = [
+  // zone, x, z, bias (bigger bias = zone reaches further)
+  ['meadow', 0, 0, 62], ['meadow', 62, 72, 10], ['meadow', 104, 10, 8], ['meadow', 12, 138, 6], ['meadow', 20, -84, 0], ['meadow', 70, -40, 6],
+  ['thicket', -156, 0, 14], ['thicket', -116, 42, 6], ['thicket', -204, -44, 6], ['thicket', -120, 92, 0],
+  ['bog', 150, 152, 26], ['bog', 196, 104, 0], ['bog', 104, 196, 0],
+  ['quarry', 160, -140, 26], ['quarry', 204, -74, 0], ['quarry', 110, -196, 0],
+  ['ridge', -120, -170, 20], ['ridge', -204, -124, 6], ['ridge', -40, -188, 10], ['ridge', -70, -108, 0], ['ridge', 30, -204, 0],
+  ['downs', -150, 150, 22], ['downs', -204, 100, 0], ['downs', -80, 204, 4], ['downs', -24, 216, 0],
+];
+
+/** Which surface zone a point is in. */
+export function zoneAt(x: number, z: number): ZoneId {
+  if (x * x + z * z < 50 * 50) return 'hollow';
+  const wx = x + fbm(x * 0.013, z * 0.013, 2, 91) * 26;
+  const wz = z + fbm(x * 0.013 + 40, z * 0.013 - 17, 2, 92) * 26;
+  let best: ZoneId = 'meadow', bd = 1e9;
+  for (const [id, sx, sz, bias] of ZONE_SEEDS) {
+    const d = Math.hypot(wx - sx, wz - sz) - bias;
+    if (d < bd) { bd = d; best = id; }
+  }
+  return best;
+}
+
+/** Soft 0..1 weights for each surface biome at a point (for colour blending). */
+export function zoneWeights(x: number, z: number, out: Record<string, number>): void {
+  const wx = x + fbm(x * 0.013, z * 0.013, 2, 91) * 26;
+  const wz = z + fbm(x * 0.013 + 40, z * 0.013 - 17, 2, 92) * 26;
+  const d: Record<string, number> = {};
+  for (const [id, sx, sz, bias] of ZONE_SEEDS) {
+    const dd = Math.hypot(wx - sx, wz - sz) - bias;
+    if (d[id] === undefined || dd < d[id]) d[id] = dd;
+  }
+  let min = 1e9;
+  for (const k in d) if (d[k] < min) min = d[k];
+  let sum = 0;
+  for (const k in d) { const w = Math.exp(-(d[k] - min) / 14); out[k] = w; sum += w; }
+  for (const k in d) out[k] /= sum;
+}
+
+// ------------------------------------------------------------------ roads
+// Polylines; terrain is smoothed along them and they are painted as dirt.
+export const ROADS: { pts: V2[]; w: number }[] = [
+  { w: 3.2, pts: [[0, -46], [6, -84], [16, -128], [14, -176], [6, -214], [0, -244]] }, // north road, through the pass
+  { w: 3.2, pts: [[0, 46], [10, 84], [12, 132], [4, 190], [0, 244]] }, // south road
+  { w: 3.2, pts: [[46, 0], [84, 8], [128, 4], [180, -8], [244, 0]] }, // east road (past the mill pond turning)
+  { w: 3.2, pts: [[-46, 0], [-84, 22], [-128, 18], [-186, 6], [-244, 0]] }, // west road, through the thicket
+  { w: 2.4, pts: [[84, 8], [104, -62], [122, -100], [150, -134]] }, // quarry road, down the ramp
+  { w: 2.2, pts: [[16, -128], [-28, -172], [-74, -192], [-118, -182], [-152, -180], [-184, -192], [-204, -204]] }, // ridge trail
+  { w: 2.2, pts: [[10, 84], [38, 78], [86, 118], [112, 150], [150, 152]] }, // meadow lane to the ford and the causeway
+  { w: 2.2, pts: [[10, 84], [-36, 100], [-70, 96], [-108, 152], [-150, 170], [-186, 188]] }, // downs track to the barrow
+  { w: 2.0, pts: [[-128, 18], [-150, -8], [-170, -28]] }, // to the Great Oak
+  { w: 2.0, pts: [[128, 4], [126, 14]] }, // mill lane
+];
+
+// The mill stream: mill pond → weir → ford → bog. Height falls along it.
+export const STREAM: V2[] = [[120, 52], [126, 74], [124, 96], [108, 108], [86, 118], [96, 136], [118, 144], [138, 140]];
+
+export function roadDist(x: number, z: number): number {
+  let best = 1e9;
+  for (const r of ROADS) {
+    for (let i = 0; i < r.pts.length - 1; i++) {
+      const [d] = segDist(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1]);
+      const dd = d - r.w;
+      if (dd < best) best = dd;
+    }
+  }
+  return best; // < 0 on the road
+}
+
+export function streamDist(x: number, z: number): [number, number] {
+  let best = 1e9, bt = 0;
+  const n = STREAM.length - 1;
+  for (let i = 0; i < n; i++) {
+    const [d, t] = segDist(x, z, STREAM[i][0], STREAM[i][1], STREAM[i + 1][0], STREAM[i + 1][1]);
+    if (d < best) { best = d; bt = (i + t) / n; }
+  }
+  return [best, bt];
+}
+
+// ------------------------------------------------------------------ surface height
+const smax = (a: number, b: number, k: number) => {
+  const h = Math.max(0, Math.min(1, 0.5 + (a - b) / (2 * k)));
+  return b + (a - b) * h + k * h * (1 - h);
+};
+const smin = (a: number, b: number, k: number) => -smax(-a, -b, k);
+const bump = (x: number, z: number, cx: number, cz: number, r: number) => {
+  const d = Math.hypot(x - cx, z - cz) / r;
+  if (d >= 1) return 0;
+  const t = 1 - d * d;
+  return t * t;
+};
+/** Blend `h` toward `y` inside radius r, easing out over `edge` metres. */
+const flat = (h: number, x: number, z: number, cx: number, cz: number, r: number, edge: number, y: number) => {
+  const d = Math.hypot(x - cx, z - cz);
+  const w = 1 - smoothstep(r, r + edge, d);
+  return h + (y - h) * w;
+};
+
+/** A pond: a bed below the water line and a bank that always stands above it. */
+const basin = (h: number, x: number, z: number, cx: number, cz: number, r: number, waterY: number, depth: number) => {
+  const d = Math.hypot(x - cx, z - cz);
+  if (d > r + 26) return h;
+  // the bank: at least a little above the water for a few metres, then falls away to the land
+  const bank = waterY + 0.7 - Math.max(0, d - (r + 5)) * 0.55;
+  let out = d > r - 2 ? Math.max(h, bank) : h;
+  // the bed
+  const bedW = 1 - smoothstep(r - 6, r + 1.5, d);
+  out = out + (Math.min(out, waterY - depth) - out) * bedW;
+  if (d < r + 4) out = Math.min(out, waterY + 0.9 + Math.max(0, d - r) * 0.5 + (out - waterY > 3 ? (out - waterY - 3) * 0.6 : 0));
+  return out;
+};
+
+// Crest lines: [x, z, y]. Mountains are the smooth-max of cones along these.
+type Crest = { pts: [number, number, number][]; slope: number; rough: number };
+const CRESTS: Crest[] = [
+  // Beacon Ridge: climbs west from the pass to the High Beacon, then a spur south.
+  { slope: 0.95, rough: 1, pts: [[-6, -150, 296], [-28, -176, 330], [-74, -196, 372], [-118, -186, 402], [-152, -186, 428], [-186, -196, 440], [-206, -206, 452]] },
+  { slope: 1.0, rough: 1, pts: [[-206, -206, 452], [-232, -150, 388], [-240, -92, 330], [-236, -52, 292]] },
+  { slope: 1.1, rough: 0.8, pts: [[-118, -186, 402], [-120, -130, 356], [-96, -108, 318]] }, // shoulder down to the tarn and the crag
+  // Giant's Quarry massif.
+  { slope: 1.05, rough: 1, pts: [[92, -216, 318], [140, -222, 372], [204, -206, 398], [226, -150, 372], [232, -96, 322], [226, -52, 284]] },
+  { slope: 1.2, rough: 0.7, pts: [[204, -206, 398], [196, -176, 372]] }, // the giant's shoulders
+  // Barrow Hill and the high downs.
+  { slope: 0.5, rough: 0.35, pts: [[-212, 214, 318], [-176, 226, 296], [-140, 222, 284]] },
+  { slope: 0.42, rough: 0.3, pts: [[-212, 214, 318], [-226, 170, 300], [-220, 120, 286]] },
+  // Sedge Tor in the bog.
+  { slope: 1.02, rough: 1.3, pts: [[198, 200, 280], [208, 208, 288]] },
+  // Rim hills behind the gates' flanks so the world has edges that feel like hills, not walls.
+  { slope: 0.8, rough: 0.6, pts: [[-244, 60, 292], [-240, 30, 276]] },
+  { slope: 0.8, rough: 0.6, pts: [[64, 246, 280], [130, 246, 262]] },
+  { slope: 0.8, rough: 0.6, pts: [[246, 44, 288], [246, 96, 262]] },
+  { slope: 0.7, rough: 0.5, pts: [[-70, 246, 290], [-30, 246, 272]] },
+  // Hob's Crag: a stubby tooth of rock north-west of the Hollow.
+  { slope: 2.6, rough: 0.3, pts: [[-66, -108, 334], [-72, -116, 336]] },
+];
+
+function crestHeight(c: Crest, x: number, z: number): number {
+  let best = -1e9;
+  for (let i = 0; i < c.pts.length - 1; i++) {
+    const a = c.pts[i], b = c.pts[i + 1];
+    const [d, t] = segDist(x, z, a[0], a[1], b[0], b[1]);
+    const y = a[2] + (b[2] - a[2]) * t;
+    // steeper near the crest, easing out at the foot
+    const fall = c.slope * d * (0.72 + 0.28 * Math.min(1, d / 60));
+    const h = y - fall;
+    if (h > best) best = h;
+  }
+  return best;
+}
+
+/** The lay of the land before roads, flats and water are cut in. */
+function rawHeight(x: number, z: number): number {
+  // rolling base
+  let h = 250 + fbm(x * 0.0058, z * 0.0058, 4, 3) * 26 + fbm(x * 0.021, z * 0.021, 3, 11) * 6.5;
+  // meadow hills and the archery hillside
+  h += bump(x, z, 86, -52, 62) * 26 + bump(x, z, 58, 96, 70) * 10 + bump(x, z, -30, 150, 60) * 8;
+  h += bump(x, z, 120, 30, 60) * 16; // the mill pond sits up on a shelf
+  // thicket rises and gets lumpy
+  const th = bump(x, z, -150, 10, 110);
+  h += th * 22 + th * fbm(x * 0.045, z * 0.045, 3, 23) * 7;
+  // rolling downs
+  h += bump(x, z, -150, 150, 105) * 30 + bump(x, z, -100, 196, 60) * 12 + bump(x, z, -60, 120, 46) * 10;
+  // the Hollow is a bowl
+  h -= bump(x, z, 0, 0, 120) * 18;
+  // mountains
+  for (const c of CRESTS) {
+    let m = crestHeight(c, x, z);
+    if (m > 236) {
+      const lift = Math.min(1, (m - 236) / 90);
+      m += (fbm(x * 0.03, z * 0.03, 4, 51) * 13 + Math.abs(fbm(x * 0.07, z * 0.07, 3, 57)) * 9 - 3) * lift * c.rough;
+    }
+    h = smax(h, m, 9);
+  }
+  // the bog lies low
+  const bg = Math.max(bump(x, z, 152, 154, 112), bump(x, z, 196, 110, 60) * 0.8, bump(x, z, 108, 198, 60) * 0.8);
+  const bogY = BOG_WATER_Y - 0.9 + fbm(x * 0.06, z * 0.06, 3, 71) * 2.2 + Math.max(0, fbm(x * 0.022, z * 0.022, 2, 77)) * 3.4;
+  const torKeep = bump(x, z, 204, 204, 70);
+  h += (bogY - h) * smoothstep(0.1, 0.62, bg) * (1 - torKeep);
+  return h;
+}
+
+/** Surface height at (x,z). Slow: call through the baked Heights grid at runtime. */
+export function surfaceHeight(x: number, z: number): number {
+  let h = rawHeight(x, z);
+
+  // --- the quarry pit: a flat floor with sheer walls, open to the south-west by the ramp road
+  {
+    const [qx, qz] = P.quarry_floor;
+    const dx = x - qx, dz = z - qz;
+    // squarish pit, rotated a little
+    const u = dx * 0.86 + dz * 0.5, v = -dx * 0.5 + dz * 0.86;
+    const d = Math.max(Math.abs(u) / 50, Math.abs(v) / 40);
+    const wob = fbm(x * 0.05, z * 0.05, 2, 131) * 0.08;
+    const w = 1 - smoothstep(0.92 + wob, 1.06 + wob, d);
+    // benches: the walls step up in quarry terraces
+    const floor = QUARRY_FLOOR_Y + fbm(x * 0.08, z * 0.08, 2, 133) * 0.5;
+    h = h + (Math.min(h, floor) - h) * w;
+  }
+
+  // --- roads: ease the ground toward a smoothed height so they are walkable ledges
+  const rd = roadDist(x, z);
+  if (rd < 7) {
+    const w = 1 - smoothstep(-0.5, 7, rd);
+    h += (roadHeight(x, z) - h) * w * 0.9;
+  }
+
+  // --- flats
+  h = flat(h, x, z, 0, 0, 50, 34, HOLLOW_Y + fbm(x * 0.05, z * 0.05, 2, 5) * 0.35);
+  h = basin(h, x, z, P.millpond[0], P.millpond[1], 24, MILLPOND_Y, 2.4);
+  h = basin(h, x, z, P.tarn[0], P.tarn[1], 19, TARN_Y, 2.0);
+  h = flat(h, x, z, P.thornring[0], P.thornring[1], 30, 16, 272);
+  h = flat(h, x, z, P.nine_wicks[0], P.nine_wicks[1], 13, 12, 270.5);
+  h = flat(h, x, z, P.archery[0], P.archery[1] + 16, 16, 14, 258);
+  h = flat(h, x, z, P.boar_paddock[0], P.boar_paddock[1], 26, 30, 249);
+  h = flat(h, x, z, P.high_beacon[0], P.high_beacon[1], 9, 8, 452);
+  h = flat(h, x, z, P.drift_start[0], P.drift_start[1], 7, 8, 428);
+  h = flat(h, x, z, P.quarry_top[0], P.quarry_top[1], 8, 8, 398);
+  h = flat(h, x, z, P.sedge_tor[0], P.sedge_tor[1], 8, 6, 286);
+  h = flat(h, x, z, P.barrow_hill[0], P.barrow_hill[1], 9, 10, 318);
+  h = flat(h, x, z, P.great_oak[0], P.great_oak[1], 16, 14, 266);
+  h = flat(h, x, z, P.hobs_crag[0] - 3, P.hobs_crag[1] - 8, 5, 4, 335);
+  for (const g of [P.gate_north, P.gate_south, P.gate_east, P.gate_west]) h = flat(h, x, z, g[0], g[1], 12, 20, GATE_Y);
+
+  // the great barrow: a long mound
+  h += bump(x, z, P.barrow[0] - 6, P.barrow[1] + 5, 30) * 13;
+
+  // --- the mill stream cuts a channel that only ever runs downhill
+  const [sd, st] = streamDist(x, z);
+  if (sd < 10) {
+    const bed = streamBed(st);
+    const w = 1 - smoothstep(2.2, 10, sd);
+    h = h + (Math.min(h, bed + 0.5 + sd * 0.3) - h) * w;
+    if (sd < 3.6) h = Math.min(h, bed - 1.0 * (1 - smoothstep(1.5, 3.6, sd)));
+  }
+
+  // --- the Hollow pond
+  {
+    const d = Math.hypot(x - P.pond[0], (z - P.pond[1]) * 1.15);
+    h -= (1 - smoothstep(6, 15.5, d)) * 2.6;
+  }
+  return h;
+}
+
+const BED_N = 96;
+let bedCache: Float32Array | null = null;
+function bedProfile(): Float32Array {
+  if (bedCache) return bedCache;
+  const b = new Float32Array(BED_N + 1);
+  const n = STREAM.length - 1;
+  b[0] = MILLPOND_Y - 0.5;
+  for (let i = 1; i <= BED_N; i++) {
+    const t = i / BED_N;
+    const f = t * n, k = Math.min(n - 1, Math.floor(f)), u = f - k;
+    const x = STREAM[k][0] + (STREAM[k + 1][0] - STREAM[k][0]) * u, z = STREAM[k][1] + (STREAM[k + 1][1] - STREAM[k][1]) * u;
+    // follow the land down, never up; the weir is a step the miller built
+    let v = Math.min(b[i - 1] - 0.03, rawHeight(x, z) - 1.1);
+    if (t > 0.27 && t <= 0.3) v = Math.min(v, b[i - 1] - 1.6);
+    b[i] = Math.max(v, BOG_WATER_Y + 0.15);
+  }
+  return (bedCache = b);
+}
+/** Height of the stream bed's water line, 0..1 from the mill pond to the bog. */
+export function streamBed(t: number): number {
+  const b = bedProfile();
+  const f = Math.max(0, Math.min(1, t)) * BED_N;
+  const i = Math.min(BED_N - 1, Math.floor(f));
+  return b[i] + (b[i + 1] - b[i]) * (f - i);
+}
+
+// Road heights: a coarse, cached, heavily smoothed copy of the raw land.
+function roadHeight(x: number, z: number): number {
+  let s = 0, n = 0;
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { s += rawHeightCached(x + i * 5, z + j * 5); n++; }
+  return s / n;
+}
+const rawCache = new Map<number, number>();
+function rawHeightCached(x: number, z: number): number {
+  const gx = Math.round(x / 2.5), gz = Math.round(z / 2.5);
+  const key = (gx + 400) * 1000 + (gz + 400);
+  let v = rawCache.get(key);
+  if (v === undefined) { v = rawHeight(gx * 2.5, gz * 2.5); rawCache.set(key, v); }
+  return v;
+}
+export function clearLayoutCaches(): void { rawCache.clear(); }
+
+/** Deterministic per-cell jitter used when scattering things. */
+export const jitter = (ix: number, iz: number, seed: number) => hash2(ix, iz, seed);

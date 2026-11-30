@@ -1,0 +1,193 @@
+// Sky dome and the turning day: one place that decides every light colour.
+import * as THREE from 'three';
+import { clamp, lerp, sat, smoothstep } from '../core/math';
+import { G } from './globals';
+
+const skyVert = /* glsl */ `
+varying vec3 vDir;
+void main() {
+  vDir = position;
+  vec4 p = projectionMatrix * viewMatrix * vec4(position * 1800.0 + cameraPosition, 1.0);
+  gl_Position = p.xyww;
+}
+`;
+const skyFrag = /* glsl */ `
+uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uHorizonSun; uniform vec3 uSunDisk; uniform vec3 uTrueSun;
+uniform vec3 uCloudLit; uniform vec3 uCloudShade; uniform vec3 uFogColor; uniform vec3 uMoonDir;
+uniform float uTime; uniform float uCover; uniform float uStars; uniform float uVeil; uniform float uCave;
+uniform sampler2D uNoiseTex;
+varying vec3 vDir;
+#define sat(x) clamp(x, 0.0, 1.0)
+float hash13(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+void main() {
+  vec3 d = normalize(vDir);
+  float h = d.y;
+  float sd = dot(d, uTrueSun);
+  // horizon glows toward the sun
+  vec3 hor = mix(uHorizon, uHorizonSun, pow(sat(sd * 0.5 + 0.5), 3.0));
+  vec3 col = mix(hor, uZenith, pow(sat(h * 1.05 + 0.02), 0.5));
+  // stars
+  if (uStars > 0.01) {
+    vec3 sp = d * 120.0;
+    vec3 g = floor(sp);
+    float s = hash13(g);
+    float r = length(fract(sp) - 0.5);
+    float tw = 0.6 + 0.4 * sin(uTime * 2.0 + s * 80.0);
+    col += vec3(0.9, 0.95, 1.0) * step(0.975, s) * smoothstep(0.22, 0.05, r) * tw * uStars * sat(h * 3.0) * 1.8;
+  }
+  // moon
+  float md = dot(d, uMoonDir);
+  col += vec3(0.85, 0.9, 1.0) * (smoothstep(0.9990, 0.9993, md) * 1.4 + pow(sat(md), 220.0) * 0.25) * uStars;
+  // sun: a soft storybook disc with a wide glow
+  float disc = smoothstep(0.99905, 0.99935, sd);
+  col += uSunDisk * (disc * 6.0 + pow(sat(sd), 900.0) * 1.5 + pow(sat(sd), 48.0) * 0.32 + pow(sat(sd), 7.0) * 0.12);
+  // clouds: two drifting layers, lit on the side that faces the sun
+  if (h > -0.02) {
+    vec2 p = d.xz / (h + 0.16);
+    vec2 w = vec2(uTime * 0.0035, uTime * 0.0012);
+    float a = texture2D(uNoiseTex, p * 0.21 + w).r;
+    float b = texture2D(uNoiseTex, p * 0.37 - w * 1.7).g;
+    float c = texture2D(uNoiseTex, p * 0.63 + w * 2.3).b;
+    float dens = a * 0.62 + b * 0.28 + c * 0.14;
+    float cov = 0.86 - uCover * 0.6;
+    float m = smoothstep(cov, cov + 0.1, dens);
+    // lit edge: compare with density a step toward the sun
+    vec2 sdir = normalize(uTrueSun.xz + 0.0001) * 0.045;
+    float a2 = texture2D(uNoiseTex, (p + sdir) * 0.21 + w).r * 0.62 + texture2D(uNoiseTex, (p + sdir) * 0.37 - w * 1.7).g * 0.28 + c * 0.14;
+    float lit = smoothstep(-0.02, 0.07, dens - a2) * 0.75 + 0.25 * smoothstep(cov + 0.02, cov + 0.25, dens);
+    vec3 cc = mix(uCloudShade, uCloudLit, lit);
+    cc += uSunDisk * pow(sat(sd), 10.0) * 0.5;
+    float fade = smoothstep(-0.02, 0.2, h);
+    col = mix(col, cc, m * fade * 0.94);
+  }
+  // the veil of mist over unwoken land eats the lower sky
+  col = mix(col, uFogColor, uVeil * (1.0 - smoothstep(0.0, 0.42, h)) );
+  col = mix(col, uFogColor, smoothstep(0.03, -0.1, h));
+  col = mix(col, vec3(0.0), uCave);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+interface Key {
+  e: number; // sun elevation (sin)
+  zenith: number; horizon: number; horizonSun: number;
+  sun: number; sunI: number; sky: number; skyI: number; ground: number; groundI: number;
+  fog: number; fogSun: number; cloudLit: number; cloudShade: number; stars: number;
+}
+// Morning side of the day. Dusk borrows these and blushes them.
+const KEYS: Key[] = [
+  { e: -0.5, zenith: 0x070b22, horizon: 0x16213f, horizonSun: 0x1b2748, sun: 0x7f9fe0, sunI: 0.5, sky: 0x2a3d70, skyI: 0.55, ground: 0x10161f, groundI: 0.45, fog: 0x141d36, fogSun: 0x1c2a4c, cloudLit: 0x3a4a78, cloudShade: 0x141b33, stars: 1 },
+  { e: -0.12, zenith: 0x0f1838, horizon: 0x2a3560, horizonSun: 0x5a4a78, sun: 0x8fa8e0, sunI: 0.45, sky: 0x33487e, skyI: 0.6, ground: 0x151c28, groundI: 0.5, fog: 0x232e52, fogSun: 0x4a4470, cloudLit: 0x54598c, cloudShade: 0x1b2340, stars: 0.8 },
+  { e: -0.02, zenith: 0x27407c, horizon: 0x8a8fb8, horizonSun: 0xffa56b, sun: 0xff9a55, sunI: 0.75, sky: 0x5c75ae, skyI: 0.72, ground: 0x2b3440, groundI: 0.6, fog: 0x8d98bd, fogSun: 0xffb184, cloudLit: 0xffb597, cloudShade: 0x5a5f8e, stars: 0.0 },
+  { e: 0.1, zenith: 0x3f77c6, horizon: 0xbfd2ea, horizonSun: 0xffd9a0, sun: 0xffc27a, sunI: 2.1, sky: 0x7d9fd6, skyI: 0.8, ground: 0x4a5a3c, groundI: 0.62, fog: 0xb8c9de, fogSun: 0xffdcaa, cloudLit: 0xfff0d6, cloudShade: 0x8fa3c9, stars: 0 },
+  { e: 0.34, zenith: 0x2f7fda, horizon: 0xc4e2f6, horizonSun: 0xf4f0da, sun: 0xfff0cc, sunI: 2.5, sky: 0x8db6ea, skyI: 0.86, ground: 0x5d7340, groundI: 0.66, fog: 0xbfdcf0, fogSun: 0xfff2d2, cloudLit: 0xffffff, cloudShade: 0xa9bfdc, stars: 0 },
+  { e: 0.8, zenith: 0x2a76d8, horizon: 0xbfe0f8, horizonSun: 0xe8f2f8, sun: 0xfff8e6, sunI: 2.65, sky: 0x97c0f0, skyI: 0.9, ground: 0x647a44, groundI: 0.7, fog: 0xc4e0f4, fogSun: 0xfff8e4, cloudLit: 0xffffff, cloudShade: 0xb4c8e0, stars: 0 },
+];
+const DUSK_TINT = { horizonSun: 0xff8f6a, sun: 0xff9160, fogSun: 0xffa888, cloudLit: 0xffb09a, zenith: 0x4a4fa6 };
+
+const _a = new THREE.Color(), _b = new THREE.Color();
+function mixHex(out: THREE.Color, a: number, b: number, t: number): THREE.Color {
+  _a.setHex(a, THREE.SRGBColorSpace); _b.setHex(b, THREE.SRGBColorSpace);
+  return out.copy(_a).lerp(_b, t);
+}
+
+export class Sky {
+  readonly mesh: THREE.Mesh;
+  /** 0..1, 0 = midnight, 0.25 = sunrise, 0.5 = noon. */
+  tod = 0.262;
+  /** Seconds for a whole day. */
+  dayLength = 26 * 60;
+  running = true;
+  cover = 0.42;
+  /** 0..1 rain/overcast: greys the light and thickens cloud. */
+  overcast = 0;
+  /** 0..1 Mistfall: cold flat light everywhere. */
+  mistfall = 0;
+  /** 0..1 how much of the lower sky the mist hides around the camera. */
+  veil = 0;
+  /** 0..1 camera is under the hills. */
+  cave = 0;
+  readonly trueSun = new THREE.Vector3();
+  readonly moon = new THREE.Vector3();
+  /** Sun elevation (sine). */
+  elevation = 0;
+  private u: Record<string, THREE.IUniform>;
+
+  constructor() {
+    this.u = {
+      uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uHorizonSun: { value: new THREE.Color() },
+      uSunDisk: { value: new THREE.Color() }, uTrueSun: { value: this.trueSun }, uMoonDir: { value: this.moon },
+      uCloudLit: { value: new THREE.Color() }, uCloudShade: { value: new THREE.Color() }, uFogColor: G.uFogColor,
+      uTime: G.uTime, uCover: { value: 0.4 }, uStars: { value: 0 }, uVeil: { value: 0 }, uCave: { value: 0 }, uNoiseTex: G.uNoiseTex,
+    };
+    const geo = new THREE.IcosahedronGeometry(1, 4);
+    const mat = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: skyVert, fragmentShader: skyFrag, side: THREE.BackSide, depthWrite: false, depthTest: true });
+    this.mesh = new THREE.Mesh(geo, mat);
+    this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = -1000;
+    this.mesh.name = 'sky';
+    this.update(0);
+  }
+
+  update(dt: number): void {
+    if (this.running) this.tod = (this.tod + dt / this.dayLength) % 1;
+    const th = (this.tod - 0.25) * Math.PI * 2;
+    // the sun rises in the east (+x), swings through the south (+z) and sets in the west
+    this.trueSun.set(Math.cos(th), Math.sin(th) * 0.86, Math.sin(th) * 0.42 + 0.22).normalize();
+    this.moon.set(-Math.cos(th) * 0.9, -Math.sin(th) * 0.8 + 0.25, -0.35).normalize();
+    const e = (this.elevation = this.trueSun.y);
+
+    let i = 0;
+    while (i < KEYS.length - 2 && e > KEYS[i + 1].e) i++;
+    const a = KEYS[i], b = KEYS[i + 1];
+    const t = sat((e - a.e) / (b.e - a.e));
+    const dusk = this.tod > 0.5 ? smoothstep(0.42, 0.05, Math.abs(e - 0.02)) : 0;
+    const u = this.u;
+    const k = <K extends keyof Key>(key: K, out: THREE.Color) => mixHex(out, a[key] as number, b[key] as number, t);
+
+    const zen = k('zenith', u.uZenith.value), hor = k('horizon', u.uHorizon.value), hs = k('horizonSun', u.uHorizonSun.value);
+    const sun = k('sun', G.uSunColor.value), sky = k('sky', G.uSkyColor.value), gr = k('ground', G.uGroundColor.value);
+    const fog = k('fog', G.uFogColor.value), fs = k('fogSun', G.uFogSun.value);
+    const cl = k('cloudLit', u.uCloudLit.value), cs = k('cloudShade', u.uCloudShade.value);
+    if (dusk > 0) {
+      hs.lerp(_a.setHex(DUSK_TINT.horizonSun, THREE.SRGBColorSpace), dusk * 0.8);
+      sun.lerp(_a.setHex(DUSK_TINT.sun, THREE.SRGBColorSpace), dusk * 0.7);
+      fs.lerp(_a.setHex(DUSK_TINT.fogSun, THREE.SRGBColorSpace), dusk * 0.7);
+      cl.lerp(_a.setHex(DUSK_TINT.cloudLit, THREE.SRGBColorSpace), dusk * 0.7);
+      zen.lerp(_a.setHex(DUSK_TINT.zenith, THREE.SRGBColorSpace), dusk * 0.4);
+    }
+    const sunI = lerp(a.sunI, b.sunI, t), skyI = lerp(a.skyI, b.skyI, t), grI = lerp(a.groundI, b.groundI, t);
+    (u.uSunDisk.value as THREE.Color).copy(sun).multiplyScalar(e > -0.08 ? 1 : 0);
+
+    // overcast and Mistfall flatten and cool everything
+    const grey = Math.max(this.overcast * 0.75, this.mistfall);
+    if (grey > 0) {
+      const l = (c: THREE.Color, amt: number, r = 0.82, g = 0.87, bl = 0.95) => {
+        const y = c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
+        c.lerp(_a.setRGB(y * r, y * g, y * bl), amt);
+      };
+      l(zen, grey * 0.8); l(hor, grey * 0.8); l(hs, grey * 0.9); l(fog, grey * 0.7); l(fs, grey * 0.9); l(cl, grey * 0.6); l(cs, grey * 0.5);
+      l(sky, grey * 0.5); l(sun, grey * 0.6);
+      (u.uSunDisk.value as THREE.Color).multiplyScalar(1 - grey * 0.85);
+    }
+    sun.multiplyScalar(sunI * (1 - grey * 0.6));
+    sky.multiplyScalar(skyI * (1 - this.mistfall * 0.15));
+    gr.multiplyScalar(grI);
+
+    // shading uses the sun by day and the moon by night, swapping while both are dim
+    const day = smoothstep(-0.1, -0.02, e);
+    if (day > 0.5) G.uSunDir.value.copy(this.trueSun); else G.uSunDir.value.copy(this.moon);
+    if (G.uSunDir.value.y < 0.06) { G.uSunDir.value.y = 0.06; G.uSunDir.value.normalize(); }
+    // dip the light through the swap so it never pops
+    const swap = Math.abs(day - 0.5) * 2;
+    sun.multiplyScalar(0.25 + 0.75 * swap);
+
+    u.uCover.value = clamp(this.cover + this.overcast * 0.4 + this.mistfall * 0.45, 0, 0.98);
+    u.uStars.value = lerp(a.stars, b.stars, t) * (1 - grey);
+    u.uVeil.value = this.veil;
+    u.uCave.value = this.cave;
+  }
+
+  /** 0 at night, 1 in full day. */
+  get daylight(): number { return smoothstep(-0.08, 0.2, this.elevation); }
+}

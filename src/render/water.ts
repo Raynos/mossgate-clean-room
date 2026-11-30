@@ -1,0 +1,174 @@
+// Ponds, the tarn, the bog and the mill stream.
+import * as THREE from 'three';
+import { G } from './globals';
+import { COMMON, FOG, LIGHTING, UNIFORMS } from './glsl';
+import { GRID_N, Heights } from '../world/heights';
+import { BOG_WATER_Y, MILLPOND_Y, P, POND_Y, STREAM, TARN_Y, streamBed, streamDist } from '../world/layout';
+
+const vert = /* glsl */ `
+attribute vec3 aFlow; // xy: flow direction * speed, z: murk (0 clear pond .. 1 bog)
+varying vec3 vWp;
+varying vec3 vFlow;
+void main() {
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWp = wp.xyz;
+  vFlow = aFlow;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+const frag = /* glsl */ `
+#define SURFACE
+${UNIFORMS}
+uniform sampler2D uGroundTex;
+uniform vec3 uShallow; uniform vec3 uDeep; uniform vec3 uBogShallow; uniform vec3 uBogDeep; uniform vec3 uWeed;
+varying vec3 vWp;
+varying vec3 vFlow;
+${COMMON}
+${LIGHTING}
+${FOG}
+vec2 groundUv(vec2 xz) { return (xz + 250.0) / 500.0 * (${(GRID_N - 1).toFixed(1)} / ${GRID_N.toFixed(1)}) + 0.5 / ${GRID_N.toFixed(1)}; }
+void main() {
+  float ground = texture2D(uGroundTex, groundUv(vWp.xz)).r;
+  float depth = vWp.y - ground;
+  float murk = vFlow.z;
+  vec2 flow = vFlow.xy;
+  float speed = length(flow);
+  // two ripple layers sliding over each other (and downstream, where there is a current)
+  vec2 u1 = vWp.xz * 0.13 - flow * uTime * 0.11 + vec2(uTime * 0.012, uTime * 0.007);
+  vec2 u2 = vWp.xz * 0.31 - flow * uTime * 0.19 - vec2(uTime * 0.017, -uTime * 0.011);
+  vec3 a = texture2D(uNoiseTex, u1).rgb, b = texture2D(uNoiseTex, u2).rgb;
+  vec2 rip = (a.rg - 0.5) * 0.7 + (b.gb - 0.5) * 0.5;
+  vec3 N = normalize(vec3(rip.x * (0.35 + speed * 0.25), 1.0, rip.y * (0.35 + speed * 0.25)));
+  vec3 V = normalize(uCamPos - vWp);
+  Place pl = placeAt(vWp);
+  float sh = sunShadow(vWp, vec3(0.0, 1.0, 0.0));
+  float sunVis = mix(0.34, 1.0, pl.wake);
+  vec3 light = mix(uGroundColor, uSkyColor, 0.9) + uSunColor * sh * sunVis * max(uSunDir.y, 0.0) * 0.8 + pointLights(vWp, N);
+
+  vec3 shallow = mix(uShallow, uBogShallow, murk), deep = mix(uDeep, uBogDeep, murk);
+  float dz = smoothstep(0.0, mix(1.7, 0.7, murk), depth);
+  vec3 body = mix(shallow, deep, dz) * light;
+  // duckweed drifts on the bog
+  float weed = smoothstep(0.56, 0.62, texture2D(uNoiseTex, vWp.xz * 0.045 + uTime * 0.0015).r + (b.r - 0.5) * 0.12) * murk;
+  body = mix(body, uWeed * light * (0.85 + b.g * 0.3), weed * 0.85);
+
+  // the sky lies on still water
+  float fres = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+  vec3 R = reflect(-V, N);
+  vec3 skyRef = mix(uFogColor, uSkyColor * 1.25, smoothstep(0.0, 0.6, R.y));
+  skyRef += uFogSun * pow(max(dot(R, uSunDir), 0.0), 12.0) * 0.6 * sunVis;
+  vec3 col = mix(body, skyRef, fres * mix(0.75, 0.4, murk) * (1.0 - weed));
+
+  // toon sun glitter
+  float spec = pow(max(dot(R, uSunDir), 0.0), 220.0);
+  float glint = smoothstep(0.35, 0.5, spec + (a.b - 0.5) * 0.5 * step(0.02, spec));
+  col += uSunColor * glint * sh * sunVis * 1.6 * (1.0 - weed);
+  // little moving sparkles across open water
+  float sp = step(0.93, texture2D(uNoiseTex, vWp.xz * 0.9 + rip * 0.4 + uTime * 0.02).a * (0.7 + 0.3 * a.r));
+  col += uSunColor * sp * 0.25 * sh * sunVis * pl.wake * (1.0 - murk);
+
+  // foam: a wobbling line at the bank, and streaks in fast water
+  float edge = depth + (a.r - 0.5) * 0.14;
+  float foam = smoothstep(0.16, 0.05, edge) + smoothstep(0.34, 0.3, edge) * smoothstep(0.22, 0.26, edge) * 0.5;
+  foam += smoothstep(0.62, 0.7, b.r * 0.6 + a.g * 0.5) * smoothstep(0.8, 2.4, speed);
+  foam = clamp(foam, 0.0, 1.0) * (1.0 - murk * 0.6);
+  col = mix(col, vec3(0.95, 0.98, 1.0) * light, foam * 0.85);
+
+  float alpha = mix(0.5, 0.94, dz);
+  alpha = max(max(alpha, foam), max(weed, fres * 0.8));
+  alpha *= smoothstep(-0.02, 0.03, depth);
+  col = applyFog(col, vWp, pl);
+  gl_FragColor = vec4(col, alpha);
+}
+`;
+
+const hex = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
+
+export function buildWater(H: Heights, groundTex: THREE.Texture): THREE.Mesh {
+  const pos: number[] = [], flow: number[] = [], idx: number[] = [];
+  const disc = (cx: number, cz: number, r: number, y: number, murk: number, seg = 28) => {
+    const b = pos.length / 3;
+    pos.push(cx, y, cz); flow.push(0, 0, murk);
+    for (let i = 0; i <= seg; i++) {
+      const a = (i / seg) * Math.PI * 2;
+      pos.push(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r); flow.push(0, 0, murk);
+      if (i > 0) idx.push(b, b + i + 1, b + i);
+    }
+  };
+  disc(P.pond[0], P.pond[1], 19, POND_Y, 0.05);
+  disc(P.millpond[0], P.millpond[1], 27, MILLPOND_Y, 0.12);
+  disc(P.tarn[0], P.tarn[1], 22, TARN_Y, 0);
+  // the bog: a coarse grid, only where the ground is near or under the water line
+  {
+    const x0 = 40, z0 = 40, x1 = 250, z1 = 250, step = 10;
+    for (let z = z0; z < z1; z += step) for (let x = x0; x < x1; x += step) {
+      let wet = false;
+      for (let j = 0; j <= 2 && !wet; j++) for (let i = 0; i <= 2 && !wet; i++) {
+        if (H.h(x + (i * step) / 2, z + (j * step) / 2) < BOG_WATER_Y + 0.4) wet = true;
+      }
+      if (!wet) continue;
+      // keep clear of the mill stream's upper reaches (they have their own water)
+      const b = pos.length / 3;
+      for (const [dx, dz] of [[0, 0], [step, 0], [0, step], [step, step]] as const) { pos.push(x + dx, BOG_WATER_Y, z + dz); flow.push(0, 0, 1); }
+      idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
+    }
+  }
+  // the mill stream: a ribbon that follows the bed downhill
+  {
+    const steps = 150, n = STREAM.length - 1;
+    let prev = -1;
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const f = t * n, i = Math.min(n - 1, Math.floor(f)), u = f - i;
+      const ax = STREAM[i][0], az = STREAM[i][1], bx = STREAM[i + 1][0], bz = STREAM[i + 1][1];
+      // soften the corners
+      const x = ax + (bx - ax) * u, z = az + (bz - az) * u;
+      let dx = bx - ax, dz = bz - az;
+      const l = Math.hypot(dx, dz); dx /= l; dz /= l;
+      const y = streamBed(t) + 0.32;
+      const drop = Math.max(0, streamBed(Math.max(0, t - 0.01)) - streamBed(Math.min(1, t + 0.01)));
+      const speed = 1.2 + drop * 4;
+      const w = 3.4;
+      if (y < BOG_WATER_Y + 0.6 && t > 0.5) break; // the stream has reached the bog
+      const murk = t > 0.9 ? (t - 0.9) * 10 : 0.1;
+      const b = pos.length / 3;
+      pos.push(x - dz * w, y, z + dx * w, x + dz * w, y, z - dx * w);
+      flow.push(dx * speed, dz * speed, murk, dx * speed, dz * speed, murk);
+      if (prev >= 0) idx.push(prev, b, prev + 1, prev + 1, b, b + 1);
+      prev = b;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aFlow', new THREE.Float32BufferAttribute(flow, 3));
+  g.setIndex(idx);
+  const m = new THREE.ShaderMaterial({
+    uniforms: {
+      ...G, uGroundTex: { value: groundTex },
+      uShallow: { value: hex(0x58c2b4) }, uDeep: { value: hex(0x1d5f86) },
+      uBogShallow: { value: hex(0x6f7b45) }, uBogDeep: { value: hex(0x2c3d2c) }, uWeed: { value: hex(0x7fae3c) },
+    },
+    vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(g, m);
+  mesh.name = 'water';
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 5;
+  return mesh;
+}
+
+/** Height of the water surface at (x,z) on the land above, or -Infinity where it is dry. */
+export function waterAt(H: Heights, x: number, z: number): number {
+  const g = H.h(x, z);
+  let y = -Infinity;
+  const test = (cx: number, cz: number, r: number, wy: number) => {
+    if (wy > g && Math.hypot(x - cx, z - cz) < r) y = Math.max(y, wy);
+  };
+  test(P.pond[0], P.pond[1], 19, POND_Y);
+  test(P.millpond[0], P.millpond[1], 27, MILLPOND_Y);
+  test(P.tarn[0], P.tarn[1], 22, TARN_Y);
+  if (x > 40 && z > 40 && BOG_WATER_Y > g) y = Math.max(y, BOG_WATER_Y);
+  const [sd, st] = streamDist(x, z);
+  if (sd < 3.4) { const wy = streamBed(st) + 0.32; if (wy > g) y = Math.max(y, wy); }
+  return y;
+}

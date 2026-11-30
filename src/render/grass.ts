@@ -1,0 +1,347 @@
+// Grass and wildflowers: one instanced patch that wraps around the camera.
+// Everything (ground height, colour, light, fog) is worked out per vertex so the
+// fragment shader is nearly free: this is the densest thing on screen on a phone.
+import * as THREE from 'three';
+import { mulberry32 } from '../core/math';
+import { G } from './globals';
+import { UNIFORMS } from './glsl';
+import { GRID_N, Heights } from '../world/heights';
+import { HALF } from '../world/layout';
+import type { Maps } from '../world/maps';
+
+/** Height + ground normal on the terrain grid, for exact footing in vertex shaders. */
+export function buildGroundTex(H: Heights): THREE.DataTexture {
+  const n = GRID_N;
+  const d = new Uint16Array(n * n * 4);
+  const nrm = { x: 0, y: 1, z: 0 };
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = -HALF + i * H.cell, z = -HALF + j * H.cell;
+    H.normal(x, z, nrm);
+    const k = (j * n + i) * 4;
+    d[k] = THREE.DataUtils.toHalfFloat(H.surf[j * n + i]);
+    d[k + 1] = THREE.DataUtils.toHalfFloat(nrm.x);
+    d[k + 2] = THREE.DataUtils.toHalfFloat(nrm.z);
+    d[k + 3] = THREE.DataUtils.toHalfFloat(H.hole[Math.min(j, n - 2) * (n - 1) + Math.min(i, n - 2)] ? 0 : 1);
+  }
+  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
+const shared = /* glsl */ `
+${UNIFORMS}
+uniform sampler2D uGroundTex;
+uniform sampler2D uBiomeTex;
+uniform sampler2D uMaskTex;
+uniform float uPatch;
+uniform vec2 uCenter;
+attribute vec3 aOff;
+varying vec3 vCol;
+varying vec4 vFog;
+
+vec2 groundUv(vec2 xz) { return (xz + 250.0) / 500.0 * (${(GRID_N - 1).toFixed(1)} / ${GRID_N.toFixed(1)}) + 0.5 / ${GRID_N.toFixed(1)}; }
+
+float shadowAt(vec3 wp) {
+  vec4 sc = uShadowMatrix * vec4(wp, 1.0);
+  vec3 p = sc.xyz / sc.w;
+  if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0) return 1.0;
+  float s = texture(uShadowMap, vec3(p.xy, p.z - 0.0016));
+  float fade = smoothstep(uShadow.z, uShadow.w, distance(wp.xz, uPlayer.xz));
+  return mix(mix(1.0, s, uShadow.y), 1.0, fade);
+}
+
+vec4 fogAt(vec3 wp, float wake, float hollow, float ground) {
+  vec3 toP = wp - uCamPos;
+  float dist = length(toP);
+  float sunAmt = pow(max(dot(toP / max(dist, 0.001), uSunDir), 0.0), 6.0);
+  float asleep = 1.0 - wake;
+  float f = 1.0 - exp(-dist * uFog.x * (1.0 + asleep * 2.6 * uFog.y));
+  float pool = (0.25 + hollow * 1.6) * exp(-max(wp.y - ground, 0.0) * 0.16) * asleep * uFog.y;
+  f = 1.0 - (1.0 - f) * exp(-dist * 0.012 * pool);
+  return vec4(mix(uFogColor, uFogSun, sunAmt * (0.35 + 0.65 * wake)), f);
+}
+
+vec3 lightAt(vec3 wp, vec3 N, float wake, float sh) {
+  float ndl = dot(N, uSunDir);
+  float band = smoothstep(-0.02, 0.16, ndl) * 0.82 + smoothstep(0.5, 0.72, ndl) * 0.18;
+  float sunVis = mix(0.34, 1.0, wake);
+  vec3 amb = mix(uGroundColor, uSkyColor, N.y * 0.5 + 0.5) + uSunColor * 0.06 * (1.0 - band) * sunVis;
+  vec3 light = amb + uSunColor * band * sh * sunVis;
+  for (int i = 0; i < 4; i++) {
+    vec3 L = uLightPos[i].xyz - wp;
+    float a = clamp(1.0 - length(L) / uLightPos[i].w, 0.0, 1.0);
+    light += uLightCol[i] * a * a;
+  }
+  return light;
+}
+vec3 dewy(vec3 albedo, float wake) {
+  float l = dot(albedo, vec3(0.299, 0.587, 0.114));
+  return mix(mix(vec3(l), albedo, 0.5) * vec3(0.74, 0.92, 1.02), albedo, wake);
+}
+`;
+
+const grassVert = /* glsl */ `
+${shared}
+attribute vec2 aBlade; // x: 0 at the root → 1 at the tip, y: per-blade random
+void main() {
+  vec2 base = mod(aOff.xy - uCenter, uPatch) - uPatch * 0.5 + uCenter;
+  vec2 uv = base / 500.0 + 0.5;
+  vec4 gt = texture2D(uGroundTex, groundUv(base));
+  vec4 biome = texture2D(uBiomeTex, uv);
+  vec4 mask = texture2D(uMaskTex, uv);
+  vec4 wt = texture2D(uWorldTex, uv);
+  vec4 ht = texture2D(uHeightTex, uv);
+  float wake = max(wt.a, smoothstep(262.0, 338.0, gt.r) * 0.9) * (1.0 - uFog.z);
+  vec3 gn = normalize(vec3(gt.g, sqrt(max(1.0 - gt.g * gt.g - gt.b * gt.b, 0.0)), gt.b));
+  float seed = aOff.z;
+  float seed2 = fract(seed * 43.37);
+
+  float inside = step(abs(base.x), 249.0) * step(abs(base.y), 249.0);
+  float keep = (1.0 - smoothstep(0.25, 0.6, mask.r)) * (1.0 - smoothstep(0.3, 0.7, mask.g)) * smoothstep(0.72, 0.8, gn.y) * gt.a * inside;
+  keep *= step(seed2, biome.a * 1.15);
+  float dist = distance(base, uCenter);
+  float fade = 1.0 - smoothstep(uPatch * 0.36, uPatch * 0.49, dist);
+  float hgt = mix(0.2, 0.5, seed) * (0.75 + biome.a * 0.4) * fade * keep;
+
+  // big slow gusts roll over the hills; each blade also has its own shiver
+  float t = aBlade.x;
+  vec2 wdir = uWind.xy;
+  float gust = texture2D(uNoiseTex, base * 0.012 - wdir * uTime * 0.055).r;
+  float shiver = sin(uTime * 3.1 + seed * 40.0 + base.x * 0.7) * 0.12;
+  float bend = ((gust - 0.35) * 1.5 + shiver) * uWind.z;
+  float ang = seed * 6.2831;
+  float ca = cos(ang), sa = sin(ang);
+  vec3 p = position;
+  p.xz = vec2(ca * p.x - sa * p.z, sa * p.x + ca * p.z);
+  p.y *= hgt;
+  p.xz *= 0.42 + 0.5 * hgt;
+  p.xz += wdir * bend * t * t * hgt * 0.9;
+  // the grass parts round your feet
+  vec2 away = base - uPlayer.xz;
+  float pd = length(away);
+  float push = (1.0 - smoothstep(0.25, 1.25, pd)) * step(abs(uPlayer.y - gt.r), 2.0);
+  p.xz += (away / max(pd, 0.05)) * push * t * 0.42;
+  p.y *= 1.0 - push * 0.45;
+
+  vec3 wp = vec3(base.x, gt.r - 0.03, base.y) + p;
+
+  // colour: the ground's own tone at the root, sunlit at the tip
+  float n1 = texture2D(uNoiseTex, base * 0.011).r;
+  float n2 = texture2D(uNoiseTex, base * 0.063).g;
+  float pv = smoothstep(0.44, 0.56, n2 * 0.75 + n1 * 0.45 - 0.08);
+  vec3 ground = biome.rgb * mix(0.84, 1.1, pv);
+  ground = mix(ground, ground * vec3(1.16, 1.1, 0.74), smoothstep(0.58, 0.74, n1) * 0.55 * wake);
+  vec3 tip = ground * vec3(1.42, 1.34, 0.86) + vec3(0.03, 0.04, 0.0);
+  vec3 albedo = mix(ground * 0.9, tip, t * (0.55 + 0.45 * aBlade.y));
+  albedo *= 0.93 + gust * 0.2 * t;
+  albedo = dewy(albedo, wake);
+
+  float sh = shadowAt(vec3(base.x, gt.r + 0.25, base.y));
+  vec3 light = lightAt(wp, normalize(gn + vec3(0.0, 0.6, 0.0)), wake, sh);
+  // light coming through the blades when you look toward the sun
+  vec3 V = normalize(uCamPos - wp);
+  float back = pow(max(dot(-V, uSunDir), 0.0), 4.0) * t * sh * mix(0.3, 1.0, wake);
+  vCol = albedo * (light + uSunColor * back * 0.45);
+  vFog = fogAt(wp, wake, ht.b, ht.r);
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+}
+`;
+
+const flowerVert = /* glsl */ `
+${shared}
+attribute vec3 aPart; // x: 0 stem .. 1 head, y: petal colour amount (0 = stem/centre, 1 = petal), z: centre amount
+uniform vec3 uPalette[12];
+void main() {
+  vec2 base = mod(aOff.xy - uCenter, uPatch) - uPatch * 0.5 + uCenter;
+  vec2 uv = base / 500.0 + 0.5;
+  vec4 gt = texture2D(uGroundTex, groundUv(base));
+  vec4 biome = texture2D(uBiomeTex, uv);
+  vec4 mask = texture2D(uMaskTex, uv);
+  vec4 wt = texture2D(uWorldTex, uv);
+  vec4 ht = texture2D(uHeightTex, uv);
+  float wake = max(wt.a, smoothstep(262.0, 338.0, gt.r) * 0.9) * (1.0 - uFog.z);
+  vec3 gn = normalize(vec3(gt.g, sqrt(max(1.0 - gt.g * gt.g - gt.b * gt.b, 0.0)), gt.b));
+  float seed = aOff.z;
+  float seed2 = fract(seed * 91.17);
+  float inside = step(abs(base.x), 249.0) * step(abs(base.y), 249.0);
+  // flowers grow in drifts
+  float drift = texture2D(uNoiseTex, base * 0.021).g;
+  float keep = (1.0 - smoothstep(0.2, 0.5, mask.r)) * (1.0 - smoothstep(0.3, 0.7, mask.g)) * smoothstep(0.76, 0.84, gn.y) * gt.a * inside;
+  keep *= step(seed2, (mask.b * 0.8 + smoothstep(0.5, 0.75, drift) * 0.9) * biome.a);
+  float dist = distance(base, uCenter);
+  float fade = 1.0 - smoothstep(uPatch * 0.34, uPatch * 0.47, dist);
+  float size = mix(0.7, 1.25, seed) * fade * keep;
+  // closed and nodding while the land sleeps; open when the morning reaches them
+  float open = smoothstep(0.25, 0.75, wake + (seed2 - 0.5) * 0.3);
+
+  float t = aPart.x;
+  float ang = seed * 6.2831;
+  float ca = cos(ang), sa = sin(ang);
+  vec3 p = position;
+  // the head shrinks to a bud
+  float headScale = mix(0.42, 1.0, open);
+  vec3 headC = vec3(0.0, 0.42, 0.0);
+  p = mix(p, headC + (p - headC) * headScale, step(0.5, t));
+  p.xz = vec2(ca * p.x - sa * p.z, sa * p.x + ca * p.z);
+  p *= size;
+  float gust = texture2D(uNoiseTex, base * 0.012 - uWind.xy * uTime * 0.055).r;
+  float bend = ((gust - 0.35) * 1.2 + sin(uTime * 2.3 + seed * 30.0) * 0.15) * uWind.z;
+  p.xz += uWind.xy * bend * t * 0.22 * size;
+  p.xz += vec2(ca, sa) * (1.0 - open) * t * 0.09;
+  vec2 away = base - uPlayer.xz;
+  float pd = length(away);
+  float push = (1.0 - smoothstep(0.25, 1.2, pd)) * step(abs(uPlayer.y - gt.r), 2.0);
+  p.xz += (away / max(pd, 0.05)) * push * t * 0.3;
+  vec3 wp = vec3(base.x, gt.r - 0.02, base.y) + p;
+
+  // which flower: palette by biome zone-ish hash
+  float zoneSel = floor(fract(seed * 7.13 + drift * 2.0) * 3.0);
+  // pick a row of the palette from the ground's own colour: thicket (3), thin country (2), downs (1), meadow (0)
+  float yel = biome.r / max(biome.g, 0.01);
+  float row = biome.g < 0.33 ? 3.0 : (biome.a < 0.85 ? 2.0 : (yel > 0.6 ? 1.0 : 0.0));
+  vec3 petal = uPalette[int(row * 3.0 + zoneSel)];
+  vec3 stem = biome.rgb * 0.85;
+  vec3 centre = vec3(1.0, 0.72, 0.12);
+  vec3 albedo = mix(stem, petal, aPart.y);
+  albedo = mix(albedo, centre, aPart.z);
+  albedo = mix(albedo, dewy(albedo, wake) * 0.85, 1.0 - open);
+  float sh = shadowAt(vec3(base.x, gt.r + 0.3, base.y));
+  vec3 light = lightAt(wp, normalize(gn + vec3(0.0, 1.0, 0.0)), wake, sh);
+  vCol = albedo * light * (1.0 + aPart.y * 0.15);
+  vFog = fogAt(wp, wake, ht.b, ht.r);
+  gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+}
+`;
+
+const frag = /* glsl */ `
+varying vec3 vCol;
+varying vec4 vFog;
+void main() { gl_FragColor = vec4(mix(vCol, vFog.rgb, vFog.a), 1.0); }
+`;
+
+export class Grass {
+  readonly group = new THREE.Group();
+  private uniforms: Record<string, THREE.IUniform>;
+  readonly groundTex: THREE.DataTexture;
+
+  constructor(H: Heights, maps: Maps, density: number) {
+    this.groundTex = buildGroundTex(H);
+    const patch = density >= 1 ? 68 : density > 0.6 ? 58 : 46;
+    const tufts = Math.round(64000 * density);
+    const flowers = Math.round(5200 * density);
+    const pal = [
+      // meadow: daisy, buttercup, clover
+      0xffffff, 0xffd93b, 0xf58fc0,
+      // downs: poppy, buttercup, cornflower
+      0xf2452e, 0xffe055, 0x6f9bf5,
+      // bog / ridge: heather, cotton grass, marsh marigold
+      0xb884e8, 0xf4f1e6, 0xffc93d,
+      // thicket: bluebell, wood anemone, foxglove
+      0x6a7cf0, 0xf2f6ff, 0xd86fc0,
+    ].map((h) => new THREE.Color().setHex(h, THREE.SRGBColorSpace));
+    this.uniforms = {
+      ...G,
+      uGroundTex: { value: this.groundTex },
+      uBiomeTex: { value: maps.biomeTex },
+      uMaskTex: { value: maps.maskTex },
+      uPatch: { value: patch },
+      uCenter: { value: new THREE.Vector2() },
+      uPalette: { value: pal },
+    };
+    this.group.add(this.make(tuftGeometry(), tufts, patch, grassVert, 11));
+    this.group.add(this.make(flowerGeometry(), flowers, patch, flowerVert, 23));
+    this.group.name = 'grass';
+  }
+
+  private make(base: THREE.BufferGeometry, count: number, patch: number, vert: string, seed: number): THREE.Mesh {
+    const g = new THREE.InstancedBufferGeometry();
+    g.index = base.index;
+    for (const k in base.attributes) g.setAttribute(k, base.attributes[k]);
+    const off = new Float32Array(count * 3);
+    const r = mulberry32(seed);
+    // jittered grid, so cover is even with no clumps or bald spots
+    const side = Math.ceil(Math.sqrt(count));
+    const cell = patch / side;
+    for (let i = 0; i < count; i++) {
+      const gx = i % side, gz = Math.floor(i / side);
+      off[i * 3] = (gx + r()) * cell;
+      off[i * 3 + 1] = (gz + r()) * cell;
+      off[i * 3 + 2] = r();
+    }
+    g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 3));
+    g.instanceCount = count;
+    const m = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(g, m);
+    mesh.frustumCulled = false;
+    return mesh;
+  }
+
+  /** Centre the patch a little ahead of the camera so most blades are in view. */
+  update(cam: THREE.Camera, visible: boolean): void {
+    this.group.visible = visible;
+    if (!visible) return;
+    cam.getWorldDirection(_d);
+    const patch = this.uniforms.uPatch.value as number;
+    const l = Math.hypot(_d.x, _d.z) || 1;
+    const ahead = patch * 0.3 * Math.min(1, l * 1.4);
+    (this.uniforms.uCenter.value as THREE.Vector2).set(cam.position.x + (_d.x / l) * ahead, cam.position.z + (_d.z / l) * ahead);
+  }
+}
+const _d = new THREE.Vector3();
+
+function tuftGeometry(): THREE.BufferGeometry {
+  const pos: number[] = [], blade: number[] = [], idx: number[] = [];
+  const blades = 3;
+  for (let b = 0; b < blades; b++) {
+    const a = (b / blades) * Math.PI + 0.3 * b;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const lean = 0.12 + 0.1 * b, w = 0.075 - b * 0.008, ox = (b - 1) * 0.07, oz = (b % 2) * 0.05;
+    const rnd = b / (blades - 1);
+    const v = (x: number, y: number, t: number) => {
+      // x across the blade, lean pushes the blade outward as it rises
+      const lx = x * ca + lean * t * t * -sa, lz = x * sa + lean * t * t * ca;
+      pos.push(ox + lx, y, oz + lz);
+      blade.push(t, rnd);
+    };
+    const base = pos.length / 3;
+    v(-w, 0, 0); v(w, 0, 0);
+    v(-w * 0.8, 0.5, 0.5); v(w * 0.8, 0.5, 0.5);
+    v(0, 1, 1);
+    idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2, base + 2, base + 3, base + 4);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aBlade', new THREE.Float32BufferAttribute(blade, 2));
+  g.setIndex(idx);
+  return g;
+}
+
+function flowerGeometry(): THREE.BufferGeometry {
+  const pos: number[] = [], part: number[] = [], idx: number[] = [];
+  // stem: a thin crossed pair
+  const sw = 0.012, sh = 0.42;
+  for (const [dx, dz] of [[1, 0], [0, 1]] as const) {
+    const b = pos.length / 3;
+    pos.push(-sw * dx, 0, -sw * dz, sw * dx, 0, sw * dz, -sw * dx, sh, -sw * dz, sw * dx, sh, sw * dz);
+    part.push(0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0.5, 0, 0);
+    idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+  }
+  // head: a six-petal fan tilted a little toward the sky, plus a raised centre
+  const petals = 6, r = 0.085;
+  const c = pos.length / 3;
+  pos.push(0, sh + 0.012, 0); part.push(1, 0.2, 1);
+  for (let i = 0; i < petals; i++) {
+    const a0 = (i / petals) * Math.PI * 2, a1 = ((i + 0.72) / petals) * Math.PI * 2, am = (a0 + a1) / 2;
+    const b = pos.length / 3;
+    pos.push(Math.cos(a0) * r * 0.55, sh + 0.004, Math.sin(a0) * r * 0.55); part.push(1, 1, 0);
+    pos.push(Math.cos(am) * r, sh + 0.022, Math.sin(am) * r); part.push(1, 1, 0);
+    pos.push(Math.cos(a1) * r * 0.55, sh + 0.004, Math.sin(a1) * r * 0.55); part.push(1, 1, 0);
+    idx.push(c, b, b + 1, c, b + 1, b + 2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 3));
+  g.setIndex(idx);
+  return g;
+}

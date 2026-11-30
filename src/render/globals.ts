@@ -1,0 +1,52 @@
+// Uniforms shared (by reference) by every material in the game.
+import * as THREE from 'three';
+
+export const MAX_LIGHTS = 4;
+
+export const G = {
+  uTime: { value: 0 },
+  uSunDir: { value: new THREE.Vector3(0.5, 0.6, 0.3).normalize() },
+  uSunColor: { value: new THREE.Color(1, 0.9, 0.7) },
+  uSkyColor: { value: new THREE.Color(0.4, 0.5, 0.7) },
+  uGroundColor: { value: new THREE.Color(0.2, 0.25, 0.2) },
+  uFogColor: { value: new THREE.Color(0.6, 0.7, 0.8) },
+  uFogSun: { value: new THREE.Color(1, 0.8, 0.6) },
+  /** x: distance density, y: mist strength in unwoken land, z: Mistfall 0..1, w: rain wetness 0..1 */
+  uFog: { value: new THREE.Vector4(0.0015, 1, 0, 0) },
+  /** cave ambient colour (rgb) */
+  uCaveAmb: { value: new THREE.Color(0.05, 0.08, 0.1) },
+  uCaveFog: { value: new THREE.Color(0.01, 0.03, 0.04) },
+  uCamPos: { value: new THREE.Vector3() },
+  uShadowMap: { value: null as THREE.Texture | null },
+  uShadowMatrix: { value: new THREE.Matrix4() },
+  /** x: texel size, y: strength, z: fade start (m), w: fade end (m) */
+  uShadow: { value: new THREE.Vector4(1 / 2048, 1, 60, 75) },
+  /** rgb: light under the hills (x2), a: how awake the land above is */
+  uWorldTex: { value: null as THREE.Texture | null },
+  /** r: surface height, g: blurred surface height, b: hollowness (mist pools here) */
+  uHeightTex: { value: null as THREE.Texture | null },
+  uNoiseTex: { value: null as THREE.Texture | null },
+  uLightPos: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector4(0, -999, 0, 1)) },
+  uLightCol: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Color(0, 0, 0)) },
+  /** xyz: player position, w: unused */
+  uPlayer: { value: new THREE.Vector4() },
+  /** xy: wind direction, z: strength, w: gust phase */
+  uWind: { value: new THREE.Vector4(0.8, 0.6, 1, 0) },
+};
+
+export type Globals = typeof G;
+
+/** Per-frame dynamic point lights (the flame you carry, bursts, lanterns close by). */
+export class LightPool {
+  private n = 0;
+  begin(): void { this.n = 0; }
+  add(x: number, y: number, z: number, radius: number, r: number, g: number, b: number): void {
+    if (this.n >= MAX_LIGHTS) return;
+    G.uLightPos.value[this.n].set(x, y, z, radius);
+    G.uLightCol.value[this.n].setRGB(r, g, b);
+    this.n++;
+  }
+  end(): void {
+    for (let i = this.n; i < MAX_LIGHTS; i++) { G.uLightPos.value[i].set(0, -999, 0, 1); G.uLightCol.value[i].setRGB(0, 0, 0); }
+  }
+}

@@ -1,0 +1,222 @@
+// The toon material every solid thing in the world uses.
+import * as THREE from 'three';
+import { G } from './globals';
+import { COMMON, FOG, LIGHTING, UNIFORMS, VERT_BODY, VERT_COMMON } from './glsl';
+
+export interface ToonOpts {
+  color?: THREE.ColorRepresentation;
+  vertexColors?: boolean;
+  /** Faceted low-poly shading from screen-space derivatives. */
+  flat?: boolean;
+  rim?: number;
+  emissive?: number;
+  /** Sway in the wind. Needs an `aSway` float attribute (0 at the root, 1 at the tips). */
+  wind?: number;
+  side?: THREE.Side;
+  transparent?: boolean;
+  opacity?: number;
+  depthWrite?: boolean;
+  /** Skip the shadow lookup (far scenery, tiny props). */
+  noShadow?: boolean;
+  /** Soft colour variation painted over the surface from the shared noise texture. */
+  mottle?: number;
+  /** Moss creeping over upward faces (0..1). */
+  moss?: number;
+  mossColor?: THREE.ColorRepresentation;
+}
+
+const vert = /* glsl */ `
+${VERT_COMMON}
+varying vec3 vWp;
+varying vec3 vN;
+varying vec3 vCol;
+#ifdef WIND
+attribute float aSway;
+uniform float uWindAmt;
+#endif
+void main() {
+  ${VERT_BODY}
+  #ifdef WIND
+    float ph = uTime * 1.5 + wp.x * 0.09 + wp.z * 0.12;
+    float gust = sin(ph) * 0.6 + sin(ph * 2.3 + 1.7) * 0.28 + sin(ph * 5.3 + wp.y) * 0.1;
+    wp.xz += uWind.xy * gust * uWind.z * aSway * uWindAmt;
+    wp.y -= abs(gust) * aSway * uWindAmt * 0.12;
+  #endif
+  vWp = wp.xyz;
+  vN = wn;
+  vCol = vec3(1.0);
+  #ifdef USE_COLOR
+    vCol *= color.rgb;
+  #endif
+  #ifdef USE_INSTANCING_COLOR
+    vCol *= instanceColor;
+  #endif
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+
+const frag = /* glsl */ `
+${UNIFORMS}
+uniform vec3 uTint;
+uniform float uRim;
+uniform float uEmissive;
+uniform vec4 uFlash;
+uniform float uOpacity;
+uniform float uMottle;
+uniform float uMoss;
+uniform vec3 uMossCol;
+varying vec3 vWp;
+varying vec3 vN;
+varying vec3 vCol;
+${COMMON}
+${LIGHTING}
+${FOG}
+void main() {
+  vec3 N = normalize(vN);
+  #ifdef FLAT
+    N = normalize(cross(dFdx(vWp), dFdy(vWp)));
+  #endif
+  #ifdef DOUBLE_SIDED
+    if (!gl_FrontFacing) N = -N;
+  #endif
+  Place pl = placeAt(vWp);
+  #ifdef NO_SHADOW
+    float sh = 1.0;
+  #else
+    float sh = sunShadow(vWp, N);
+  #endif
+  vec3 albedo = vCol * uTint;
+  #ifdef MOTTLE
+    float n = texture2D(uNoiseTex, vWp.xz * 0.09 + vWp.y * 0.05).r + texture2D(uNoiseTex, vWp.xy * 0.31 + vWp.z * 0.17).g * 0.5;
+    albedo *= 1.0 + (n - 0.75) * uMottle;
+  #endif
+  #ifdef MOSS
+    float mn = texture2D(uNoiseTex, vWp.xz * 0.17 + vWp.y * 0.11).g;
+    float mossy = smoothstep(0.62, 0.9, N.y + (mn - 0.5) * 0.5) * uMoss;
+    albedo = mix(albedo, uMossCol * (0.8 + mn * 0.45), mossy);
+  #endif
+  vec3 col = shade(albedo, N, vWp, pl, sh, uRim, uEmissive);
+  col = mix(col, uFlash.rgb, uFlash.a);
+  col = applyFog(col, vWp, pl);
+  gl_FragColor = vec4(col, uOpacity);
+}
+`;
+
+export type ToonMaterial = THREE.ShaderMaterial & { uniforms: { uTint: { value: THREE.Color }; uFlash: { value: THREE.Vector4 }; uOpacity: { value: number }; uEmissive: { value: number }; uRim: { value: number } } };
+
+export function toon(o: ToonOpts = {}): ToonMaterial {
+  const defines: Record<string, string> = {};
+  if (o.flat) defines.FLAT = '';
+  if (o.wind) defines.WIND = '';
+  if (o.noShadow) defines.NO_SHADOW = '';
+  if (o.mottle) defines.MOTTLE = '';
+  if (o.moss) defines.MOSS = '';
+  const m = new THREE.ShaderMaterial({
+    uniforms: {
+      ...G,
+      uTint: { value: new THREE.Color(o.color ?? 0xffffff) },
+      uRim: { value: o.rim ?? 0 },
+      uEmissive: { value: o.emissive ?? 0 },
+      uFlash: { value: new THREE.Vector4(1, 1, 1, 0) },
+      uOpacity: { value: o.opacity ?? 1 },
+      uWindAmt: { value: o.wind ?? 0 },
+      uMottle: { value: o.mottle ?? 0 },
+      uMoss: { value: o.moss ?? 0 },
+      uMossCol: { value: new THREE.Color().set(o.mossColor ?? 0x5f8f3a) },
+    },
+    defines,
+    vertexShader: vert,
+    fragmentShader: frag,
+    vertexColors: o.vertexColors ?? false,
+    side: o.side ?? THREE.FrontSide,
+    transparent: o.transparent ?? false,
+    depthWrite: o.depthWrite ?? true,
+  });
+  return m as unknown as ToonMaterial;
+}
+
+// ---------------------------------------------------------------- outlines (inverted hull)
+const outlineVert = /* glsl */ `
+${VERT_COMMON}
+uniform float uWidth;
+uniform vec3 uCamPos;
+#ifdef SMOOTH_N
+attribute vec3 aSmooth;
+#endif
+varying vec3 vWp;
+void main() {
+  #ifdef SMOOTH_N
+    #define normal aSmooth
+  #endif
+  ${VERT_BODY}
+  float d = distance(wp.xyz, uCamPos);
+  wp.xyz += wn * uWidth * clamp(d * 0.085, 0.55, 3.2);
+  vWp = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}
+`;
+const outlineFrag = /* glsl */ `
+${UNIFORMS}
+uniform vec3 uTint;
+varying vec3 vWp;
+${COMMON}
+${LIGHTING}
+${FOG}
+void main() {
+  Place pl = placeAt(vWp);
+  vec3 col = applyFog(uTint * (0.55 + 0.45 * pl.wake), vWp, pl);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+/** Dark hull drawn behind a mesh. Use on characters. `smooth` = geometry has an `aSmooth` attribute. */
+export function outlineMaterial(color: THREE.ColorRepresentation = 0x2a2118, width = 0.022, smooth = true): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { ...G, uTint: { value: new THREE.Color(color) }, uWidth: { value: width } },
+    defines: smooth ? { SMOOTH_N: '' } : {},
+    vertexShader: outlineVert,
+    fragmentShader: outlineFrag,
+    side: THREE.BackSide,
+  });
+}
+
+// ---------------------------------------------------------------- unlit glow (fire cores, glowworms, magic)
+const glowFrag = /* glsl */ `
+${UNIFORMS}
+uniform vec3 uTint;
+uniform float uOpacity;
+varying vec3 vWp;
+varying vec3 vCol;
+varying vec3 vN;
+${COMMON}
+${LIGHTING}
+${FOG}
+void main() {
+  Place pl = placeAt(vWp);
+  vec3 col = vCol * uTint;
+  float f = 1.0 - exp(-distance(vWp, uCamPos) * uFog.x * 0.6);
+  col = mix(col, uFogColor * luma(col), f * (1.0 - pl.under));
+  gl_FragColor = vec4(col, uOpacity);
+}
+`;
+/** Self-lit colour (HDR: values above 1 bloom). */
+export function glow(color: THREE.ColorRepresentation, strength = 2, o: { additive?: boolean; opacity?: number; vertexColors?: boolean; side?: THREE.Side } = {}): THREE.ShaderMaterial {
+  const c = new THREE.Color(color).multiplyScalar(strength);
+  return new THREE.ShaderMaterial({
+    uniforms: { ...G, uTint: { value: c }, uOpacity: { value: o.opacity ?? 1 }, uWindAmt: { value: 0 } },
+    vertexShader: vert,
+    fragmentShader: glowFrag,
+    vertexColors: o.vertexColors ?? false,
+    side: o.side ?? THREE.FrontSide,
+    transparent: o.additive || (o.opacity ?? 1) < 1,
+    blending: o.additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    depthWrite: !o.additive,
+  });
+}
+
+/** sRGB hex → linear rgb triple, for baking vertex colours. */
+const _c = new THREE.Color();
+export function lin(hex: number): [number, number, number] {
+  _c.setHex(hex);
+  return [_c.r, _c.g, _c.b];
+}

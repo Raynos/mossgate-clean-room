@@ -1,0 +1,246 @@
+// Trees, boulders, bushes, reeds: modelled here and scattered over the zones.
+import * as THREE from 'three';
+import { Geo } from '../art/geo';
+import { fbm, mulberry32, type Rng } from '../core/math';
+import { InstanceField } from '../render/instances';
+import { toon } from '../render/toon';
+import { waterAt } from '../render/water';
+import { Heights } from './heights';
+import { BOG_WATER_Y, P, roadDist, streamDist, zoneAt, type V2 } from './layout';
+
+/** Places kept clear of scattered scenery: [x, z, radius]. */
+export const CLEARINGS: [number, number, number][] = [
+  [0, 0, 55],
+  [P.archery[0], P.archery[1] + 10, 30], [P.millpond[0], P.millpond[1], 35], [P.boar_paddock[0], P.boar_paddock[1], 36],
+  [P.thornring[0], P.thornring[1], 38], [P.nine_wicks[0], P.nine_wicks[1], 17], [P.barrow[0], P.barrow[1], 30],
+  [P.great_oak[0], P.great_oak[1], 21], [P.tumbledown[0], P.tumbledown[1], 24], [P.quarry_floor[0], P.quarry_floor[1], 62],
+  [P.sinkhole[0], P.sinkhole[1], 15], [P.high_beacon[0], P.high_beacon[1], 11], [P.drift_start[0], P.drift_start[1], 9],
+  [P.tarn[0], P.tarn[1], 27], [P.hobs_crag[0], P.hobs_crag[1], 14], [P.quarry_top[0], P.quarry_top[1], 10],
+  [P.sedge_tor[0], P.sedge_tor[1], 10], [P.barrow_hill[0], P.barrow_hill[1], 11], [P.toadstool_dell[0], P.toadstool_dell[1], 16],
+  [P.gate_north[0], P.gate_north[1], 15], [P.gate_south[0], P.gate_south[1], 15], [P.gate_east[0], P.gate_east[1], 15], [P.gate_west[0], P.gate_west[1], 15],
+  [P.stile[0], P.stile[1], 8], [P.ford[0], P.ford[1], 10], [P.causeway[0], P.causeway[1], 8], [P.thicket_edge[0], P.thicket_edge[1], 9],
+];
+
+export function inClearing(x: number, z: number, pad = 0): boolean {
+  for (const [cx, cz, r] of CLEARINGS) if ((x - cx) * (x - cx) + (z - cz) * (z - cz) < (r + pad) * (r + pad)) return true;
+  return false;
+}
+
+export interface TrunkCollider { x: number; y: number; z: number; r: number; h: number; }
+
+// ------------------------------------------------------------------ tree models
+type TreeKind = 'oak' | 'birch' | 'pine' | 'willow' | 'hawthorn' | 'apple';
+
+function canopy(g: Geo, r: Rng, blobs: [number, number, number, number][], bottom: number, top: number, detail: number, squash = 0.82): void {
+  for (const [x, y, z, rad] of blobs) {
+    g.ico(rad, detail, [x, y, z, 0, r() * 6.28, 0, 1, squash, 1], { color: bottom, colorTop: top, lumpy: detail > 0 ? rad * 0.13 : 0, sway: [0.25, 0.7], speckle: 0.07, seed: Math.floor(r() * 9999) });
+  }
+}
+
+function buildTree(kind: TreeKind, lod: 0 | 1, seed: number): THREE.BufferGeometry {
+  const g = new Geo();
+  const r = mulberry32(seed);
+  const det = lod === 0 ? 1 : 0;
+  const seg = lod === 0 ? 7 : 5;
+  if (kind === 'oak') {
+    const bark = 0x5c4630, barkTop = 0x7d6447;
+    g.cyl(0.42, 0.78, 3.4, seg, [0, 0, 0], { color: bark, colorTop: barkTop, speckle: 0.08 });
+    if (lod === 0) {
+      // root flare
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.28 + r(); g.limb(Math.cos(a) * 0.35, 0.5, Math.sin(a) * 0.35, Math.cos(a) * 1.15, -0.2, Math.sin(a) * 1.15, 0.3, 0.12, 5, { color: bark }); }
+      g.limb(0, 3.0, 0, 1.7, 5.2, 0.6, 0.34, 0.2, 5, { color: barkTop, sway: [0, 0.15] });
+      g.limb(0, 3.0, 0, -1.5, 5.4, -0.9, 0.34, 0.2, 5, { color: barkTop, sway: [0, 0.15] });
+      g.limb(0, 3.2, 0, 0.2, 6.0, -1.2, 0.3, 0.18, 5, { color: barkTop, sway: [0, 0.15] });
+    }
+    const blobs: [number, number, number, number][] = lod === 0
+      ? [[0, 6.9, 0, 2.9], [2.4, 6.0, 0.8, 2.2], [-2.3, 6.2, -1.0, 2.3], [0.4, 6.0, -2.4, 2.1], [-0.6, 5.8, 2.3, 2.1], [1.5, 8.0, -0.6, 1.9], [-1.4, 8.1, 0.7, 1.8]]
+      : [[0, 6.8, 0, 3.3], [2.2, 6.0, 0.4, 2.4], [-2.1, 6.2, -0.4, 2.5], [0, 8.0, 0, 2.2]];
+    canopy(g, r, blobs, 0x3b7c36, 0x86bd4c, det);
+  } else if (kind === 'birch') {
+    g.cyl(0.11, 0.2, 5.2, seg, [0, 0, 0, 0.03, 0, 0.04], { color: 0xdedacb, colorTop: 0xf3f0e6 });
+    if (lod === 0) for (let i = 0; i < 6; i++) g.box(0.26, 0.07, 0.26, [0.01 * i, 0.6 + i * 0.75 + r() * 0.3, 0.02 * i, 0, r() * 3, 0], { color: 0x3b382f });
+    const blobs: [number, number, number, number][] = lod === 0
+      ? [[0.1, 5.8, 0.1, 1.5], [0.9, 5.0, 0.3, 1.1], [-0.8, 5.2, -0.3, 1.15], [0.1, 4.6, -0.9, 1.0], [0.2, 6.9, 0, 1.0]]
+      : [[0.1, 5.6, 0.1, 1.7], [0.2, 6.8, 0, 1.1]];
+    canopy(g, r, blobs, 0x5ea33a, 0xcbe069, det, 0.95);
+  } else if (kind === 'pine') {
+    g.cyl(0.14, 0.34, 2.2, seg, [0, 0, 0], { color: 0x4f3b2a, colorTop: 0x6b513a });
+    const tiers = lod === 0 ? 5 : 3;
+    for (let i = 0; i < tiers; i++) {
+      const t = i / (tiers - 1);
+      const rad = 2.3 - t * 1.6, y = 1.5 + t * 5.2;
+      g.cone(rad, 2.6 - t * 0.7, lod === 0 ? 8 : 6, [0, y, 0, 0, r() * 3, 0], { color: 0x1c5142, colorTop: 0x55a06a, sway: [0.1 + t * 0.2, 0.3 + t * 0.4], lumpy: lod === 0 ? 0.12 : 0, speckle: 0.06, seed: i + 3 });
+    }
+  } else if (kind === 'willow') {
+    g.cyl(0.3, 0.55, 2.8, seg, [0, 0, 0, 0, 0, 0.12], { color: 0x4d4634, colorTop: 0x6e6549 });
+    canopy(g, r, lod === 0 ? [[0.3, 4.4, 0, 2.4], [1.6, 3.9, 0.5, 1.7], [-1.3, 4.0, -0.4, 1.8]] : [[0.3, 4.3, 0, 2.6]], 0x4f8236, 0xb4cf62, det, 0.7);
+    // hanging curtains
+    const n = lod === 0 ? 9 : 5;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.28 + r() * 0.4, rr = 2.0 + r() * 0.9;
+      g.cone(0.55, 3.0 + r() * 1.1, 5, [Math.cos(a) * rr + 0.3, 4.3, Math.sin(a) * rr, Math.PI, a, 0], { color: 0xbdd66a, colorTop: 0x5f9440, sway: [0.9, 0.2] });
+    }
+  } else if (kind === 'hawthorn') {
+    // bent by a hundred years of west wind
+    g.limb(0, 0, 0, 0.5, 1.6, 0.1, 0.3, 0.2, seg, { color: 0x4b3b2c });
+    g.limb(0.5, 1.6, 0.1, 1.5, 2.7, 0.3, 0.2, 0.13, seg, { color: 0x5f4b37 });
+    canopy(g, r, lod === 0 ? [[1.9, 3.1, 0.3, 1.5], [3.0, 3.0, 0.6, 1.2], [0.9, 3.0, -0.2, 1.1], [2.4, 3.7, 0.2, 1.0]] : [[2.0, 3.1, 0.3, 1.8]], 0x356f30, 0x9cc457, det, 0.62);
+    if (lod === 0) canopy(g, r, [[2.2, 3.75, 0.5, 0.7], [3.1, 3.4, 0.2, 0.55], [1.2, 3.5, 0.0, 0.5]], 0xf6d8e2, 0xffffff, 1, 0.5);
+  } else {
+    // apple, in blossom
+    g.cyl(0.2, 0.32, 1.9, seg, [0, 0, 0, 0, 0, 0.06], { color: 0x5a4533, colorTop: 0x77604a });
+    g.limb(0, 1.7, 0, 0.9, 2.7, 0.3, 0.16, 0.09, 5, { color: 0x77604a });
+    g.limb(0, 1.7, 0, -0.8, 2.8, -0.3, 0.16, 0.09, 5, { color: 0x77604a });
+    canopy(g, r, [[0, 3.4, 0, 1.7], [1.3, 3.0, 0.4, 1.2], [-1.2, 3.1, -0.4, 1.25]], 0x3f8236, 0x93c552, det, 0.8);
+    if (lod === 0) canopy(g, r, [[0.5, 4.1, 0.3, 0.8], [-0.7, 3.8, 0.5, 0.7], [1.5, 3.5, -0.2, 0.65], [-1.3, 3.6, -0.8, 0.6], [0.1, 3.4, -1.3, 0.6]], 0xf7b8cc, 0xfff0f4, 1, 0.6);
+  }
+  return g.build();
+}
+
+function buildBoulder(seed: number): THREE.BufferGeometry {
+  const g = new Geo();
+  const r = mulberry32(seed);
+  g.ico(1, 1, [0, 0.35, 0, r(), r() * 6, r(), 1, 0.68 + r() * 0.2, 0.85 + r() * 0.3], { color: 0x77766c, colorTop: 0x9d9b8c, lumpy: 0.2, flat: true, seed, speckle: 0.05 });
+  if (r() > 0.4) g.ico(0.55, 1, [0.8, 0.1, 0.35, r(), r() * 6, r(), 1, 0.7, 1], { color: 0x6f6e66, colorTop: 0x94927f, lumpy: 0.12, flat: true, seed: seed + 1 });
+  return g.build();
+}
+
+function buildBush(seed: number, berries: boolean): THREE.BufferGeometry {
+  const g = new Geo();
+  const r = mulberry32(seed);
+  canopy(g, r, [[0, 0.5, 0, 0.75], [0.6, 0.38, 0.2, 0.55], [-0.5, 0.4, -0.3, 0.6], [0.1, 0.36, -0.6, 0.5]], 0x2f6d2e, 0x7db548, 1, 0.85);
+  if (berries) for (let i = 0; i < 9; i++) { const a = r() * 6.28, e = r() * 1.2; g.ico(0.06, 0, [Math.cos(a) * Math.cos(e) * 0.72, 0.5 + Math.sin(e) * 0.62, Math.sin(a) * Math.cos(e) * 0.72], { color: 0xd8344a }); }
+  return g.build();
+}
+
+function buildReeds(seed: number): THREE.BufferGeometry {
+  const g = new Geo();
+  const r = mulberry32(seed);
+  for (let i = 0; i < 9; i++) {
+    const x = (r() - 0.5) * 0.9, z = (r() - 0.5) * 0.9, h = 1.3 + r() * 1.1, lean = (r() - 0.5) * 0.25;
+    g.limb(x, 0, z, x + lean, h, z + lean * 0.6, 0.03, 0.014, 3, { color: 0x5d7a36, colorTop: 0xa8b860, sway: [0, 0.8] });
+    if (i % 3 === 0) g.cyl(0.05, 0.05, 0.3, 5, [x + lean * 0.92, h * 0.86, z + lean * 0.55], { color: 0x5b3d24, sway: [0.7, 0.8] });
+  }
+  return g.build();
+}
+
+function buildFern(seed: number): THREE.BufferGeometry {
+  const g = new Geo();
+  const r = mulberry32(seed);
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * 6.28 + r() * 0.5;
+    g.cone(0.16, 1.0 + r() * 0.3, 3, [0, 0.05, 0, 0.95 + r() * 0.25, a, 0, 1, 1, 0.3], { color: 0x2e6b33, colorTop: 0x84b84a, sway: [0, 0.6] });
+  }
+  return g.build();
+}
+
+function buildToadstool(seed: number): THREE.BufferGeometry {
+  const g = new Geo();
+  const r = mulberry32(seed);
+  for (let i = 0; i < 3; i++) {
+    const x = (r() - 0.5) * 0.5, z = (r() - 0.5) * 0.5, s = 0.5 + r() * 0.8;
+    g.cyl(0.035 * s, 0.05 * s, 0.22 * s, 5, [x, 0, z], { color: 0xf1e9d6 });
+    g.lathe([[0.0, 0.1], [0.11, 0.08], [0.17, 0.02], [0.16, -0.01], [0.0, 0.0]], 7, [x, 0.21 * s, z, 0, 0, 0, s], { color: 0xb4382c, colorTop: 0xe8553c });
+    g.ico(0.022 * s, 0, [x + 0.07 * s, 0.26 * s, z + 0.03], { color: 0xffffff });
+    g.ico(0.018 * s, 0, [x - 0.06 * s, 0.27 * s, z - 0.05], { color: 0xffffff });
+  }
+  return g.build();
+}
+
+function buildHeather(seed: number): THREE.BufferGeometry {
+  const g = new Geo();
+  const r = mulberry32(seed);
+  canopy(g, r, [[0, 0.22, 0, 0.5], [0.45, 0.18, 0.1, 0.36], [-0.35, 0.2, -0.25, 0.4]], 0x4f6b3a, 0xb07fd6, 1, 0.6);
+  return g.build();
+}
+
+// ------------------------------------------------------------------ scatter
+export interface Flora { field: InstanceField; trunks: TrunkCollider[]; }
+
+export function buildFlora(H: Heights): Flora {
+  const field = new InstanceField();
+  const trunks: TrunkCollider[] = [];
+  const leaf = toon({ vertexColors: true, wind: 0.22, rim: 0.25 });
+  const rock = toon({ vertexColors: true, flat: true, moss: 0.8, mossColor: 0x557f36, mottle: 0.5 });
+  const low = toon({ vertexColors: true, wind: 0.1, noShadow: false });
+
+  const trees: TreeKind[] = ['oak', 'birch', 'pine', 'willow', 'hawthorn', 'apple'];
+  for (const k of trees) for (let v = 0; v < 2; v++) {
+    field.define(`${k}${v}`, { geo: buildTree(k, 0, 100 + v * 7 + k.length), far: buildTree(k, 1, 100 + v * 7 + k.length), mat: leaf, lodAt: 105, shadow: true });
+  }
+  for (let v = 0; v < 3; v++) field.define(`boulder${v}`, { geo: buildBoulder(40 + v), mat: rock, maxDist: 330, shadow: true });
+  field.define('bush', { geo: buildBush(5, false), mat: low, maxDist: 190, shadow: true });
+  field.define('berry', { geo: buildBush(6, true), mat: low, maxDist: 190, shadow: true });
+  field.define('reeds', { geo: buildReeds(7), mat: low, maxDist: 150 });
+  field.define('fern', { geo: buildFern(8), mat: low, maxDist: 120 });
+  field.define('toadstool', { geo: buildToadstool(9), mat: toon({ vertexColors: true }), maxDist: 80 });
+  field.define('heather', { geo: buildHeather(10), mat: low, maxDist: 150 });
+
+  const r = mulberry32(20240);
+  const tree = (kind: TreeKind, x: number, z: number, scale: number) => {
+    const y = H.h(x, z) - 0.15;
+    const v = r() < 0.5 ? 0 : 1;
+    const sy = scale * (0.9 + r() * 0.25);
+    field.add(`${kind}${v}`, x, y, z, r() * 6.28, scale, sy, scale, 0.86 + r() * 0.28, (r() - 0.5) * 0.08, r() * 6.28);
+    const tr = kind === 'oak' ? 0.62 : kind === 'willow' ? 0.45 : kind === 'pine' ? 0.28 : 0.2;
+    trunks.push({ x, y, z, r: tr * scale, h: 3.2 * sy });
+  };
+
+  // one pass over a jittered grid; each zone decides what, if anything, grows in a cell
+  const step = 6.5;
+  for (let gz = -246; gz < 246; gz += step) for (let gx = -246; gx < 246; gx += step) {
+    const x = gx + r() * step, z = gz + r() * step;
+    const roll = r(), roll2 = r(), size = r();
+    const h = H.h(x, z);
+    const slope = H.slope(x, z);
+    const zone = zoneAt(x, z);
+    const rd = roadDist(x, z);
+    const [sd] = streamDist(x, z);
+    const wet = waterAt(H, x, z) > -1e8;
+    const clear = inClearing(x, z);
+    const copse = fbm(x * 0.018, z * 0.018, 3, 811); // -1..1: where woods gather
+    const onRoad = rd < 2.2 || sd < 5;
+
+    // ---- small things first (they can live nearer the roads)
+    if (!wet && !clear && rd > 0.8 && slope < 0.3) {
+      if (zone === 'thicket' && roll2 < 0.32) field.add('fern', x, h - 0.05, z, r() * 6.28, 0.8 + size * 0.8);
+      else if (zone === 'thicket' && roll2 < 0.37) field.add('toadstool', x, h - 0.02, z, r() * 6.28, 1 + size * 1.6);
+      else if ((zone === 'ridge' || zone === 'downs') && roll2 < 0.2 && copse < 0.2) field.add('heather', x, h - 0.05, z, r() * 6.28, 0.9 + size * 0.9, 0.9 + size * 0.5, 0.9 + size * 0.9, zone === 'downs' ? 0xfff1c0 : 1);
+      else if (zone === 'meadow' && roll2 < 0.035) field.add(roll2 < 0.012 ? 'berry' : 'bush', x, h - 0.1, z, r() * 6.28, 0.9 + size * 0.9);
+      else if (zone === 'downs' && roll2 > 0.975) field.add('bush', x, h - 0.1, z, r() * 6.28, 0.8 + size * 0.6, 0.6 + size * 0.4, 0.8 + size * 0.6);
+    }
+    if (zone === 'bog' && h < BOG_WATER_Y + 0.5 && h > BOG_WATER_Y - 0.7 && roll2 < 0.42 && !clear) field.add('reeds', x, Math.min(h, BOG_WATER_Y) - 0.1, z, r() * 6.28, 0.9 + size * 0.7);
+
+    // ---- boulders
+    const rocky = zone === 'quarry' ? 0.07 : zone === 'ridge' ? 0.075 : zone === 'downs' ? 0.022 : zone === 'bog' ? 0.012 : zone === 'thicket' ? 0.03 : 0.012;
+    if (!onRoad && !wet && !clear && roll > 1 - rocky && slope < 0.55) {
+      const s = 0.5 + size * size * 2.6;
+      field.add(`boulder${Math.floor(roll2 * 3)}`, x, h - 0.25 * s, z, r() * 6.28, s, s * (0.7 + r() * 0.5), s, 0.9 + r() * 0.2, (r() - 0.5) * 0.4, r() * 6.28);
+      continue;
+    }
+
+    // ---- trees
+    if (onRoad || wet || clear || slope > 0.3) continue;
+    if (zone === 'thicket') {
+      if (roll < 0.36 + copse * 0.12) tree(roll2 < 0.86 ? 'oak' : 'birch', x, z, 0.95 + size * 0.85);
+      else if (roll < 0.47) field.add('bush', x, h - 0.1, z, r() * 6.28, 1 + size);
+    } else if (zone === 'meadow') {
+      const d = Math.hypot(x, z);
+      if (copse > 0.28 && roll < 0.2) tree(roll2 < 0.55 ? 'birch' : roll2 < 0.85 ? 'oak' : 'apple', x, z, 0.85 + size * 0.5);
+      else if (roll < 0.012 && d > 62) tree(roll2 < 0.6 ? 'birch' : 'apple', x, z, 0.9 + size * 0.4);
+    } else if (zone === 'bog') {
+      if (h > BOG_WATER_Y + 0.6 && roll < 0.075) tree('willow', x, z, 0.9 + size * 0.7);
+    } else if (zone === 'quarry') {
+      if (roll < 0.03 + Math.max(0, copse) * 0.1 && h > 215) tree('pine', x, z, 0.8 + size * 0.7);
+    } else if (zone === 'ridge') {
+      if (h < 400 && roll < 0.05 + Math.max(0, copse) * 0.3) tree('pine', x, z, 0.85 + size * 0.9);
+    } else if (zone === 'downs') {
+      if (roll < 0.011) tree('hawthorn', x, z, 0.9 + size * 0.6);
+    }
+  }
+  field.build();
+  field.group.name = 'flora';
+  return { field, trunks };
+}
+
+export type { V2 };
