@@ -119,7 +119,7 @@ export class Things implements GameSystem {
       const [x, z, r] = POI_AT[id]!;
       // already standing in one at boot: no fanfare until we leave and come back
       const p = g.player.pos;
-      this.pois.push({ id, x, z, r, inside: (p.x - x) ** 2 + (p.z - z) ** 2 < r * r, vista: vistas.get(id) ?? null, ...(id === 'giant_crown' ? { y: GIANT.crown[1] } : {}) });
+      this.pois.push({ id, x, z, r, inside: (p.x - x) ** 2 + (p.z - z) ** 2 < r * r, vista: vistas.get(id) ?? null, ...(id === 'giant_crown' ? { y: GIANT.crown[1] } : id === 'giant_boots' ? { y: GIANT.entry[1] } : {}) });
     }
     // the places under the hills only count when you are down there with them
     for (const id of Object.keys(UNDER_POI) as PoiId[]) {

@@ -408,7 +408,26 @@ function giantFace(ps: PropSet): void {
   for (const sx of [-1, 1]) L.ico(1, 1, [6 + sx * 1.6, 70.1, 21.1, 0, 0, sx * 0.25, 1.9, 0.75, 0.9], { color: HS.beard, colorTop: HS.beardHi, flat: true });
 
   // the crown: a thick round platform ringed by unfinished blocks
-  S.cyl(11.5, 11, 2.4, 18, [6, 85.6, 12], { color: HS.lo, colorTop: HS.hi, flat: true, lumpy: 0.12, seed: 90 });
+  S.cyl(11.5, 11, 2.4, 18, [6, 85.6, 12], { color: HS.lo, colorTop: HS.mid, flat: true, lumpy: 0.12, seed: 90 });
+  // the floor the masons did finish: a dark kerb, a paved field with radial joints, and a sun wheel at the centre
+  S.cyl(10.2, 10.2, 0.01, 28, [6, 88, 12], { color: HS.roughLo, colorTop: HS.roughLo, flat: true });
+  S.cyl(9.5, 9.5, 0.02, 28, [6, 88, 12], { color: HS.lo, colorTop: 0xb3a88e, flat: true, speckle: 0.06 });
+  S.cyl(6.3, 6.3, 0.03, 24, [6, 88, 12], { color: HS.chisel, colorTop: HS.chisel, flat: true });
+  S.cyl(6.1, 6.1, 0.04, 24, [6, 88, 12], { color: HS.lo, colorTop: 0xbfb096, flat: true, speckle: 0.06 });
+  S.cyl(3.2, 3.2, 0.05, 18, [6, 88, 12], { color: HS.chisel, colorTop: HS.chisel, flat: true });
+  S.cyl(2.95, 2.95, 0.06, 18, [6, 88, 12], { color: 0x9c8460, colorTop: 0xb99f78, flat: true });
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2 + 0.2, inner = i % 2 === 0 ? 3.2 : 6.3, len = 9.5 - inner, mid = inner + len / 2;
+    S.box(0.1, 0.03, len, [6 + Math.sin(a) * mid, 88.033, 12 + Math.cos(a) * mid, 0, a, 0], { color: HS.chisel });
+  }
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    S.box(0.16, 0.03, 1.5, [6 + Math.sin(a) * 1.75, 88.052, 12 + Math.cos(a) * 1.75, 0, a, 0], { color: HS.mark, glow: FAINT });
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    S.box(0.16, 0.03, 0.72, [6 + Math.sin(a) * 0.62, 88.052, 12 + Math.cos(a) * 0.62, 0, a + Math.PI / 2, 0], { color: HS.mark, glow: FAINT });
+  }
   S.cyl(11.9, 11.6, 0.6, 18, [6, 85.4, 12], { color: HS.roughLo, colorTop: HS.mid, flat: true });
   ps.cyl(6, 86.8, 12, 11.5, 1.2);
   const r = mulberry32(91);
