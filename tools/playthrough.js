@@ -22,7 +22,10 @@
   let resume = null;
   try { resume = JSON.parse(localStorage.getItem('pt.resume') || 'null'); localStorage.removeItem('pt.resume'); } catch { resume = null; }
 
-  const pt = window.__pt = { log: [], sent: 0, done: false, running: true, talking: false, rows: [], counts: { OK: 0, FAILED: 0, BYPASSED: 0 } };
+  // ?walk=1 (play.sh --walk): every trip between objectives is walked by tools/walk.js
+  // through the game's input; a leg that cannot be walked is logged BLOCKED, then teleported
+  const WALK = Q.get('walk') === '1' && !!window.__walk;
+  const pt = window.__pt = { log: [], sent: 0, done: false, running: true, talking: false, rows: [], counts: { OK: 0, FAILED: 0, BYPASSED: 0 }, walk: WALK };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const now = () => performance.now();
   const H = g.world.H;
@@ -111,6 +114,27 @@
     p.teleport(x, y, z, yaw ?? p.yaw);
     await gsec(0.25, 3);
   }
+  // ------------------------------------------------------------ walking (?walk=1)
+  let curQ = null, legN = 0;
+  const v3 = (p) => p && [r1(p.x), r1(p.y), r1(p.z)];
+  /** One walked leg, logged; resolves the walker's verdict. */
+  async function leg(label, goal, o = {}) {
+    await settle();
+    const r = await window.__walk.walkTo(goal, o);
+    legN++;
+    const row = pt.rows.find((x) => x.q === curQ);
+    if (row) { row.legs = (row.legs || 0) + 1; if (r.ok) row.legOK = (row.legOK || 0) + 1; else row.legBlocked = (row.legBlocked || 0) + 1; }
+    line({ leg: legN, q: curQ, label, res: r.ok ? 'OK' : 'BLOCKED', ...(r.why ? { why: r.why } : {}), from: v3(r.from), to: v3(r.to), at: v3(r.at), t: r1(r.t), walked: Math.round(r.walked), replans: r.replans, jumps: r.jumps, ...(r.falls ? { falls: r.falls } : {}), ...(r.notes.length ? { notes: r.notes.slice(0, 4) } : {}) });
+    return r;
+  }
+  /** Get to a place: walked in walk mode (teleported there if the walk fails), else teleported. */
+  async function travel(x, y, z, o = {}, label) {
+    if (!WALK) return tp(x, y + 0.3, z, o.yaw);
+    const r = await leg(label ?? `to (${r1(x)}, ${r1(z)})`, { x, y, z }, o);
+    if (!r.ok) await tp(x, y + 0.3, z, o.yaw);
+    return r;
+  }
+
   /** Stand still in the air or on the floor where we are put (no walking, no falling). */
   async function hover(x, y, z) {
     await settle();
@@ -132,13 +156,28 @@
     const e = entry(id);
     if (!e) return { ok: false, why: `no interaction ${id}` };
     await until(() => !g.windows.isOpen, 8);
+    if (WALK) {
+      // walk up to it (it may wander), then use it from where we stand
+      const reachY = Math.min(e.reachY ?? 2.2, 3);
+      const w = await leg(`to ${id}`, () => ({ x: e.x, y: e.y, z: e.z }), { near: Math.max(0.8, Math.min(e.radius - 0.4, 2.2)), dy: reachY - 0.2 });
+      if (w.ok) {
+        const p = P().pos;
+        P().yaw = Math.atan2(e.x - p.x, e.z - p.z);
+        await until(() => g.interact.canUse(), 4);
+        const pr = g.interact.canUse() && e.prompt();
+        if (pr && want && !want(pr)) return { ok: false, why: `prompt "${pr.label}${pr.sub ? ' / ' + pr.sub : ''}"`, prompt: pr };
+        if (pr) { e.act(); return { ok: true, prompt: `${pr.label}${pr.sub ? ' / ' + pr.sub : ''}`, d: r1(Math.hypot(p.x - e.x, p.z - e.z)) }; }
+      }
+    }
     const r = Math.min(e.radius * 0.55, 1.5);
     let why = 'never in reach';
     for (let k = 0; k < tries; k++) {
       const a = k * (Math.PI / 4) + 0.4;
       const x = e.x + Math.sin(a) * r, z = e.z + Math.cos(a) * r;
       await settle();
-      P().teleport(x, e.y + 0.2, z, Math.atan2(e.x - x, e.z - z));
+      // (a surface thing on a steep face: never set the hero down inside the rock beside it)
+      const gy = g.world.H.h(x, z), y = e.y > gy - 3 ? Math.max(e.y, gy) : e.y;
+      P().teleport(x, y + 0.2, z, Math.atan2(e.x - x, e.z - z));
       await gsec(0.35, 3);
       const p = P().pos, d = Math.hypot(p.x - e.x, p.z - e.z), dy = Math.abs(p.y - e.y);
       if (d > e.radius || dy > (e.reachY ?? 2.2)) { why = `out of reach d=${r1(d)} dy=${r1(dy)} (r=${e.radius}, reachY=${e.reachY ?? 2.2})`; continue; }
@@ -210,6 +249,18 @@
   /** Stand beside it and land one huge ring blow after another until it falls (or `enough` says stop). */
   async function smite(e, enough = () => false) {
     let n = 0;
+    if (WALK) {
+      // walking is the test here, not fighting: strike it from wherever we stand
+      while (alive(e) && !enough() && n < 600) {
+        if (!P().alive) { await until(() => P().alive, 10); continue; }
+        if (e.hidden || e.state === 'spawn') { await sleep(120); continue; }
+        const p = P().pos, d = Math.hypot(e.x - p.x, e.z - p.z);
+        g.strike({ weapon: P().melee, x: p.x, y: p.y, z: p.z, yaw: Math.atan2(e.x - p.x, e.z - p.z), range: d + 2, arc: Math.PI * 2, reach: Math.abs(e.y - p.y) + 3 + e.height, power: 80, heavy: true, onFire: false, knock: 0 });
+        n++;
+        await sleep(e.tier === 'boss' || e.tier === 'elite' ? 260 : 90);
+      }
+      return e.state === 'dead';
+    }
     while (alive(e) && !enough() && n < 400) {
       if (!P().alive) { await until(() => P().alive, 10); continue; }
       if (e.hidden || e.state === 'spawn') { await sleep(120); continue; }
@@ -227,6 +278,12 @@
   /** Wake a camp the way walking up to it does: from forty-odd metres off (straight above), then drop in. */
   async function wakeCamp(c) {
     const filled = () => c.awake && c.slots.every((s) => s.mob || s.timer > 0);
+    if (WALK) {
+      await travel(c.x, c.y, c.z, { near: 5, dy: 4 }, `to camp ${c.id}`);
+      await until(filled, 5);
+      await gsec(0.6, 3);
+      return;
+    }
     if (!filled()) {
       await hover(c.x, c.y + 46, c.z);
       await until(filled, 5);
@@ -240,6 +297,8 @@
     const cs = cw.camps.filter((c) => c.kind === kind && !c.id.includes('_rare_') && (!zone || campZone(c) === zone));
     const used = [];
     for (let lap = 0; lap < 3 && got() < need; lap++) {
+      // on foot, the nearest camp first
+      if (WALK) { const p = P().pos; cs.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)); }
       for (const c of cs) {
         if (got() >= need) break;
         await wakeCamp(c);
@@ -269,7 +328,8 @@
     if (g.trials.saved.beaten.includes(id)) return { ok: false, how: `${id} already marked beaten: the lair will never wake again` };
     const [x, y, z] = at ?? [l.cx, l.y, l.cz];
     free();
-    await tp(x, y + 0.3, z);
+    if (WALK) await travel(x, y, z, { near: Math.max(2, Math.min(6, l.r - 3)), dy: 3 }, `into ${id}'s lair`);
+    else await tp(x, y + 0.3, z);
     const e = await until(() => alive(l.live) && l.live, 8);
     if (!e) return { ok: false, how: `stood at (${r1(x)}, ${r1(y)}, ${r1(z)}) in ${id}'s lair; it never woke` };
     const ok = await smite(e);
@@ -349,6 +409,7 @@
   }
   /** Reload the page mid-chain (no explicit save: whatever the game keeps by itself), then compare. */
   async function reload(tag, next, extra = {}) {
+    if (WALK) return; // the walk is about the way, not the save
     await gsec(1.5, 4);
     const before = state();
     localStorage.setItem('pt.resume', JSON.stringify({ tag, next, before, ...extra }));
@@ -366,6 +427,7 @@
 
   // ------------------------------------------------------------ dying
   async function die(tag) {
+    if (WALK) return; // waking at a fire would start the next leg somewhere else
     const before = { pos: where(), q: ql.activeIds().map((id) => `${id}@${desc(id).step}`), fire: g.sim.respawnFire() };
     pt.mortal = true;
     free();
@@ -383,7 +445,8 @@
   const floor = (x, z) => H.floorAt(x, z);
   const land = (x, z) => H.h(x, z);
   async function reach(poi, x, y, z) {
-    await tp(x, y + 0.3, z);
+    if (WALK) await travel(x, y, z, { near: 3, dy: 3 }, `to the ${poi} place`);
+    else await tp(x, y + 0.3, z);
     const ok = await until(() => g.sim.state.pois.includes(poi) || false, 4);
     return { ok: !!ok, how: `stood at (${r1(x)}, ${r1(y)}, ${r1(z)})` };
   }
@@ -420,7 +483,8 @@
     async (h) => {
       // stand on the litter of leaves over the roots and wait for them to part
       const u = g.systems.find((x) => x.roots && x.lid);
-      await tp(-168, u.lidY + 0.3, -27);
+      if (WALK) await travel(-170, u.lidY, -28, { near: 3, dy: 2 }, 'onto the roots over the way down');
+      else await tp(-168, u.lidY + 0.3, -27);
       const rumble = await until(() => u.way !== 'shut', 4);
       const fell = await until(() => g.sim.hasFlag('fell_the_way_down'), 25);
       h[0] = `stood on the roots at (-168, ${r1(u.lidY)}, -27): ${rumble ? 'they parted' : 'nothing happened (way=' + u.way + ')'}; ${fell ? 'fell to ' + where().join(',') : 'never landed'}`;
@@ -449,7 +513,7 @@
       h[0] = `${r.ok ? `rode the lift (${r.prompt})` : r.why}; landed at ${where().join(',')}; ${got ? 'POI reached on landing' : 'POI not reached on landing'}`;
       if (!got && up) {
         // step off the deck toward the yard, as a player would
-        await tp(-30, H.h(-30, 4.5) + 0.2, 4.5);
+        await travel(-30, H.h(-30, 4.5), 4.5, { near: 1.5 }, 'off the lift toward the yard');
         const late = await until(() => g.sim.state.pois.includes('rootlift_top'), 3);
         h[0] += late ? '; reached after stepping 6 m off the deck toward the yard' : '; still not reached';
         note('finding', { what: 'root lift lands outside the rootlift_top POI', lift: [-36.5, 5.5], poi: [-26.8, 4.0, 8] });
@@ -460,7 +524,10 @@
     async (h) => {
       const tv = g.travel;
       const ts = entries().filter((e) => e.id.startsWith('thistle:'));
-      ts.sort((a, b) => b.y - a.y);
+      // the highest seed heads glide furthest; on foot, the nearest hilltop will do
+      const p0 = P().pos;
+      if (WALK) ts.sort((a, b) => Math.hypot(a.x - p0.x, a.z - p0.z) - Math.hypot(b.x - p0.x, b.z - p0.z));
+      else ts.sort((a, b) => b.y - a.y);
       const tries = [];
       for (const t of ts.slice(0, 4)) {
         const r = await use(t.id, (pr) => pr.label === 'Pick a seed head');
@@ -490,7 +557,10 @@
         await until(() => tv.tame === 'graze' || tv.tame === 'sniff', 20);
         const a = tv.wildAt;
         free();
-        await tp(a.x + 2.2, H.h(a.x + 2.2, a.z) + 0.1, a.z);
+        if (WALK) {
+          const w = await leg('to the wild boar', () => ({ x: tv.wildAt.x + 2.2, y: H.h(tv.wildAt.x + 2.2, tv.wildAt.z), z: tv.wildAt.z }), { near: 2.5 });
+          if (!w.ok) await tp(a.x + 2.2, H.h(a.x + 2.2, a.z) + 0.1, a.z);
+        } else await tp(a.x + 2.2, H.h(a.x + 2.2, a.z) + 0.1, a.z);
         await until(() => !!e.prompt(), 4);
         const pr = e.prompt();
         if (!pr || !g.interact.canUse()) { log.push(`no prompt (tame=${tv.tame})`); continue; }
@@ -525,7 +595,7 @@
     async (h) => { h[0] = (await talk('morel')).how; },
     async (h) => {
       const f = await takeFlame('market_hearth');
-      await tp(115, floor(115, -110) + 0.2, -110);
+      await travel(115, floor(115, -110), -110, { near: 4, dy: 3 }, 'under the Glowworm Sky');
       const ok = await until(() => g.sim.hasFlag('glowworm_sky_seen'), 10);
       h[0] = `${f.how}; stood under the sky at (115, ${r1(floor(115, -110))}, -110) burning ${ok ? '-> they lifted' : '-> nothing (onFire=' + P().onFire + ')'}`;
     },
@@ -548,7 +618,8 @@
       const gc = giant(), went = [];
       for (const b of gc.beats) {
         const a = b.arena;
-        await tp(a.x, a.y + 0.4, a.z);
+        if (WALK) await travel(a.x, a.y, a.z, { near: Math.max(2, a.r - 1.5), dy: 2 }, `up the Giant to ${a.id}`);
+        else await tp(a.x, a.y + 0.4, a.z);
         await gsec(0.8, 3);
         went.push(`${a.id}${gc.saved.reached.includes(a.id) ? '' : '(not reached)'}${b.mobs.length ? `:${b.mobs.filter(alive).length} guards` : ''}`);
         if (a.id === 'knee') await die('on the Giant (the Knee)');
@@ -567,7 +638,8 @@
       await gsec(0.2);
       const f = fire('downs_ninewicks');
       free();
-      await tp(f.pos.x + 4, land(f.pos.x + 4, f.pos.z) + 0.2, f.pos.z, -Math.PI / 2);
+      if (WALK) await travel(f.pos.x + 4, land(f.pos.x + 4, f.pos.z), f.pos.z, { near: 1.5 }, 'beside the Nine Wicks');
+      else await tp(f.pos.x + 4, land(f.pos.x + 4, f.pos.z) + 0.2, f.pos.z, -Math.PI / 2);
       await until(() => P().state === 'normal' && P().grounded, 3);
       const wasLit = lit('downs_ninewicks');
       g.input.press('skill'); await gsec(0.05); g.input.release('skill');
@@ -598,7 +670,7 @@
     async (h) => { h[0] = (await talk('ashby')).how; },
     async (h) => {
       const b = g.world.spots.get('beaconfoot:beacon_ridge');
-      await tp(b.x + 3, land(b.x + 3, b.z) + 0.2, b.z);
+      await travel(b.x + 3, land(b.x + 3, b.z), b.z, { near: 2.5 }, 'to the foot of the High Beacon');
       const ok = await until(() => g.sim.hasFlag('mistfall_begun'), 15);
       h[0] = `waited at the High Beacon's foot: ${ok ? 'the wall of mist came' : 'nothing came'} (mistfall=${g.sim.state.mistfall})`;
     },
@@ -632,7 +704,7 @@
   /** Go to a dark beacon in Mistfall: fight off its waves, relight it. */
   async function holdBeacon(id) {
     const foot = g.trials.beaconFoot(id);
-    await tp(foot.x + 2, foot.y + 0.3, foot.z);
+    await travel(foot.x + 2, foot.y, foot.z, { near: 3, dy: 3 }, `to ${id} in the mist`);
     const enc = await until(() => g.trials.mistEnc.get(id), 5);
     if (!enc) return 'no waves started';
     const t0 = now();
@@ -658,16 +730,19 @@
       const woke = await until(() => alive(lair('oldhush').live), 3);
       if (woke) note('finding', { what: 'Old Hush wakes during The Long Stair, just for looking at the Cold Hearth', lair: [100, 32, 27], poi: [100, 32, 26] });
       h[0] += woke ? '; Old Hush woke and came for us' : '; Old Hush slept on';
-      free();
-      await tp(-40, H.floorAt(-40, 10) + 0.3, 10); // back up out of the hall, as you would to go home
-      await gsec(1, 3);
+      if (!WALK) {
+        free();
+        await tp(-40, H.floorAt(-40, 10) + 0.3, 10); // back up out of the hall, as you would to go home
+        await gsec(1, 3);
+      }
     },
   ];
   CH.main_last_ember = [
     async (h) => {
       const l = lair('oldhush');
       free();
-      await tp(l.cx, l.y + 0.3, l.cz);
+      if (WALK) await travel(l.cx, l.y, l.cz, { near: 6, dy: 3 }, 'down to Old Hush');
+      else await tp(l.cx, l.y + 0.3, l.cz);
       const e = await until(() => alive(l.live) && l.live, 8);
       if (e) {
         // knock it about a bit, then fall to it, then come back and finish it
@@ -689,7 +764,8 @@
   // ------------------------------------------------------------ one chapter
   async function chapter(q) {
     const def = ql.def(q), arrive = g.sim.level();
-    const row = { q, arrive, min: def.minLevel, short: Math.max(0, def.minLevel - arrive), OK: 0, FAILED: 0, BYPASSED: 0 };
+    curQ = q;
+    const row = { q, arrive, min: def.minLevel, short: Math.max(0, def.minLevel - arrive), OK: 0, FAILED: 0, BYPASSED: 0, legs: 0, legOK: 0, legBlocked: 0 };
     pt.rows.push(row);
     if (ql.isDone(q)) { row.skipped = true; return; }
     const fresh = !ql.isActive(q);
@@ -715,7 +791,7 @@
     rec(q, def.steps.length, `turn in to ${who}`, t.how, done ? 'OK' : 'FAILED');
     if (!done) { ql.turnIn(q); rec(q, def.steps.length, `turn in to ${who}`, 'QuestLog.turnIn()', ql.isDone(q) ? 'BYPASSED' : 'FAILED'); }
     row.leave = g.sim.level();
-    line({ chapter: q, arrive, min: def.minLevel, leave: row.leave, OK: row.OK, FAILED: row.FAILED, BYPASSED: row.BYPASSED });
+    line({ chapter: q, arrive, min: def.minLevel, leave: row.leave, OK: row.OK, FAILED: row.FAILED, BYPASSED: row.BYPASSED, ...(WALK ? { legs: row.legs, legOK: row.legOK, legBlocked: row.legBlocked } : {}) });
   }
   function xpShort(to) {
     let need = 0;
@@ -746,7 +822,7 @@
     const lines = [];
     // can play go on? move, talk, light
     free();
-    await tp(3, land(3, 21) + 0.2, 21);
+    await travel(3, land(3, 21), 21, { near: 2 }, 'home to the yard');
     g.input.auto = { x: 0, y: 1 };
     const p0 = { ...P().pos };
     await gsec(1.2, 4);

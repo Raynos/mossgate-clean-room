@@ -2,21 +2,24 @@
 # Play the main chain in the real game, First Light to the Last Ember, in a
 # headless phone-sized browser, and print one JSON line per objective.
 #
-# usage: tools/play.sh [--from <quest id>] [--no-build]
+# usage: tools/play.sh [--from <quest id>] [--walk] [--no-build]
 #   --from main_wheel_dark   start at that chapter, from the save stored before it
 #                            the last time a run passed it (in $PLAY_STATE)
+#   --walk                   walk every trip between objectives on foot (tools/walk.js)
+#                            instead of teleporting, and log each leg OK or BLOCKED
 #   --no-build               reuse the last build in $PLAY_DIST
 #
 # Builds to a scratch dir and serves it on its own port (never the dev server),
 # drives its own browser session, and closes the browser at the end.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-FROM=""; BUILD=1
+FROM=""; BUILD=1; WALK=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --from) FROM="$2"; shift 2 ;;
     --from=*) FROM="${1#--from=}"; shift ;;
     --no-build) BUILD=0; shift ;;
+    --walk) WALK=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -53,6 +56,7 @@ if ! curl -s -o /dev/null "http://localhost:$PORT/"; then
 fi
 
 URL="http://localhost:$PORT/?title=0${FROM:+&from=$FROM}"
+[ "$WALK" = 1 ] && URL="$URL&walk=1"
 boot() { for i in 1 2 3 4 5 6; do ab wait --fn "window.__mg !== undefined && window.__mg.time > 0.5" >/dev/null 2>&1 && return 0; done; return 1; }
 ab open "$URL" >/dev/null
 ab set viewport 402 874 2 >/dev/null
@@ -72,14 +76,15 @@ ab eval "window.__mg && (window.__mg.sim.save = () => {}); document.addEventList
 ab eval --stdin <"$SEED" | unq; echo
 ab open "$URL" >/dev/null
 boot || { echo "game never started" >&2; ab close >/dev/null; exit 1; }
-ab eval --stdin <tools/playthrough.js | unq; echo
+harness() { if [ "$WALK" = 1 ]; then ab eval --stdin <tools/walk.js | unq; echo; fi; ab eval --stdin <tools/playthrough.js | unq; }
+harness; echo
 
 T0=$(date +%s)
 while :; do
   OUT=$(ab eval "window.__pt ? window.__pt.wait(20) : '__NOPT__'" 2>&1 | unq)
   if [[ "$OUT" == *"__NOPT__"* || "$OUT" == *"rror"*"ontext"* || "$OUT" == *"Target closed"* || "$OUT" == *"navigat"* ]]; then
     # the harness reloaded the page (a save/restore check): start it again on the new page
-    boot && ab eval --stdin <tools/playthrough.js | unq && echo
+    boot && harness && echo
     continue
   fi
   [ -n "$OUT" ] && printf '%s\n' "$OUT" | grep -v '^__DONE__$' | sift | tee -a "$LOG"
@@ -90,8 +95,9 @@ done
 node -e '
   const rows = require("fs").readFileSync(process.argv[1], "utf8").split("\n").filter((l) => l.startsWith("{\"chapter\"")).map((l) => JSON.parse(l));
   const pad = (s, n) => String(s).padEnd(n);
-  console.log(pad("chapter", 24) + pad("arrive", 7) + pad("min", 5) + pad("leave", 6) + pad("OK", 4) + pad("FAIL", 5) + "BYPASS");
-  for (const r of rows) console.log(pad(r.chapter.replace(/^main_/, ""), 24) + pad(r.arrive, 7) + pad(r.min, 5) + pad(r.leave, 6) + pad(r.OK, 4) + pad(r.FAILED, 5) + r.BYPASSED);
+  const walk = rows.some((r) => r.legs !== undefined);
+  console.log(pad("chapter", 24) + pad("arrive", 7) + pad("min", 5) + pad("leave", 6) + pad("OK", 4) + pad("FAIL", 5) + pad("BYPASS", 7) + (walk ? pad("legs", 5) + pad("ok", 4) + "blocked" : ""));
+  for (const r of rows) console.log(pad(r.chapter.replace(/^main_/, ""), 24) + pad(r.arrive, 7) + pad(r.min, 5) + pad(r.leave, 6) + pad(r.OK, 4) + pad(r.FAILED, 5) + pad(r.BYPASSED, 7) + (walk ? pad(r.legs, 5) + pad(r.legOK, 4) + r.legBlocked : ""));
 ' "$LOG" | tee -a "$LOG"
 ab screenshot "$STATE/end.png" >/dev/null 2>&1 || true
 ab errors 2>/dev/null | head -20 | tee -a "$LOG" || true
