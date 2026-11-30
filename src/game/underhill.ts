@@ -30,6 +30,8 @@ export class UnderHill implements GameSystem {
   private litter: THREE.Mesh;
   private lidBody: RAPIER.Collider | null = null;
   private lidY = 0;
+  private shaftTop = 0;
+  private shaftBot = 0;
   private way: 'shut' | 'rumble' | 'falling' | 'open' = 'shut';
   private wayT = 0;
   private part = 0;
@@ -93,6 +95,67 @@ export class UnderHill implements GameSystem {
     scene.add(this.lid);
     if (g.sim.hasFlag('fell_the_way_down')) { this.way = 'open'; this.part = 1; this.poseLid(); }
     else this.lidBody = g.physics.addBox(WAY.x, this.lidY - 0.2, WAY.z, 4.9, 0.3, 4.9);
+
+    // ---- the shaft under the lid: the oak's roots wind down its walls, hung with shelf fungus that burns amber
+    // by the daylight and turns to the Root Halls' sea-green as you go down, and with glowworm threads at the foot
+    {
+      const top = this.lidY - 1.2, bot = Math.min(top - 20, H.ceilAt(WAY.x, WAY.z));
+      this.shaftTop = top; this.shaftBot = bot;
+      const sg = new Geo();
+      let seed = 7;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      const deep = (y: number) => clamp((top - y) / (top - bot), 0, 1);
+      const hue = new THREE.Color(), teal = new THREE.Color(0x4fe6cc);
+      const cap = (x: number, y: number, z: number, r: number) => {
+        const a = Math.atan2(x, z), k = clamp(deep(y) * 1.5 - 0.2 + (rnd() - 0.5) * 0.3, 0, 1);
+        hue.setHex(0xff8f30).lerp(teal, k);
+        const tiers = 1 + ((rnd() * 3) | 0);
+        for (let t = 0; t < tiers; t++) {
+          const rr = r * (1 - t * 0.22), in0 = 1 - (0.1 + rr * 0.09);
+          sg.ico(rr, 1, [x * in0, y - t * (0.3 + r * 0.25), z * in0, 0, a + (rnd() - 0.5) * 0.5, 0, 1.35, 0.2, 1], { color: hue.getHex(), glow: 0.15 + rnd() * 0.3 + k * 0.25 });
+        }
+      };
+      const N = 7;
+      for (let r = 0; r < N; r++) {
+        const dir = r % 2 ? 1 : -1, a0 = (r / N) * 6.2832 + rnd() * 0.5, tw = 0.03 + rnd() * 0.03, thick = 0.36 + rnd() * 0.3;
+        const at = (y: number): [number, number, number] => {
+          const d = top - y, a = a0 + dir * d * tw + Math.sin(d * 0.21 + r) * 0.24, R = 3.75 + Math.sin(d * 0.13 + r * 2.1) * 0.32;
+          return [Math.cos(a) * R, y, Math.sin(a) * R];
+        };
+        // each root trails out of the shaft's foot and hangs into the hall below
+        const end = bot - 4 - rnd() * 9;
+        let y = top + 1.6, p = at(y);
+        while (y > end) {
+          const y2 = Math.max(end, y - 4.5), q = at(y2), last = y2 <= end;
+          const k0 = thick * (1 - 0.5 * deep(y)), k1 = last ? 0.04 : thick * (1 - 0.5 * deep(y2));
+          const bark = hue.setHex(0x6e5236).lerp(teal.clone().setHex(0x3e2c1e), deep(y) * 0.8 + (rnd() - 0.5) * 0.12).getHex();
+          sg.limb(p[0], p[1], p[2], q[0], q[1], q[2], k0, k1, 6, { color: bark, lumpy: 0.05 });
+          sg.ico(k0 * 1.12, 1, [p[0], p[1], p[2], rnd() * 3, rnd() * 3, 0, 1, 1.25, 1], { color: bark, lumpy: 0.12 });
+          // a rootlet feeling for the middle
+          if (rnd() < 0.35 && !last) {
+            const b = Math.atan2(p[2], p[0]) + (rnd() - 0.5) * 1.6, l = 0.9 + rnd() * 1.5;
+            sg.limb(p[0], p[1], p[2], p[0] - Math.cos(b) * l, p[1] - 1.2 - rnd() * 1.6, p[2] - Math.sin(b) * l, k0 * 0.36, 0.02, 4, { color: bark });
+          }
+          // moss in the reach of the daylight
+          if (deep(y) < 0.22 && rnd() < 0.8) sg.ico(0.34 + rnd() * 0.3, 1, [p[0] * 0.93, p[1], p[2] * 0.93, 0, rnd() * 6, 0, 1.3, 0.6, 1.3], { color: 0x3f7a3a, colorTop: 0x86bd4c, lumpy: 0.2 });
+          if (rnd() < 0.6 && !last) cap(p[0], p[1] - rnd() * 2, p[2], 0.2 + rnd() * 0.3);
+          y = y2; p = q;
+        }
+      }
+      // loose shelves straight on the rock between the roots
+      for (let i = 0; i < 22; i++) { const a = rnd() * 6.2832, yy = top - 3 - rnd() * (top - bot - 4); cap(Math.cos(a) * 4.0, yy, Math.sin(a) * 4.0, 0.16 + rnd() * 0.22); }
+      // glowworm threads, thick toward the foot
+      for (let i = 0; i < 34; i++) {
+        const a = rnd() * 6.2832, R = 2.7 + rnd() * 0.9, yy = bot - 2 + (1 - rnd() ** 0.6) * (top - bot) * 0.75, len = 1.6 + rnd() * 3.4;
+        const x = Math.cos(a) * R, z = Math.sin(a) * R;
+        sg.cyl(0.012, 0.012, len, 3, [x, yy - len, z], { color: 0x8a8272 });
+        for (let b = 0, nb = 3 + ((rnd() * 4) | 0); b < nb; b++) sg.ico(0.05 + rnd() * 0.035, 0, [x, yy - len * (0.25 + 0.75 * (b / (nb - 1))), z], { color: 0x9aefff, glow: 1.4 });
+      }
+      const shaft = new THREE.Mesh(sg.build(), wood);
+      shaft.position.set(WAY.x, 0, WAY.z);
+      shaft.matrixAutoUpdate = false; shaft.updateMatrix();
+      scene.add(shaft);
+    }
 
     // ---- the root lift
     this.topY = H.h(LIFT.x, LIFT.z) + 0.16;
@@ -203,6 +266,12 @@ export class UnderHill implements GameSystem {
         g.audio.stinger('discover');
       }
     } else if (this.part < 1) this.part = Math.min(1, this.part + dt * 1.6);
+    // in the shaft the fungus lights the rock about you: amber under the daylight, sea-green toward the halls
+    if (this.part > 0.5 && pp.y < this.shaftTop + 2 && pp.y > this.shaftBot - 12 && Math.hypot(pp.x - WAY.x, pp.z - WAY.z) < 7) {
+      const k = clamp((this.shaftTop - pp.y) / (this.shaftTop - this.shaftBot), 0, 1), w = 1.15;
+      g.world.lights.add(pp.x, pp.y - 5, pp.z, 17, lerp(1.0, 0.3, k) * w, lerp(0.7, 0.9, k) * w, lerp(0.34, 0.8, k) * w);
+      g.world.lights.add(WAY.x, Math.min(this.shaftTop - 3, pp.y + 16), WAY.z, 24, 0.85 * (1 - k), 0.78 * (1 - k), 0.6 * (1 - k));
+    }
     if (this.way === 'rumble' || this.part > 0 && this.part < 1 || this.way === 'falling') this.poseLid();
   }
 
