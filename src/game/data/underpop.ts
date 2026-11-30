@@ -59,10 +59,10 @@ export const UNDER_CAMPS: Camp[] = [
   camp('glowworm_glowmoth_9', 'glowworm', 'glowmoth', 214, -100, 4, 3, 15, 90), // the Updraft Hall's far east side
   camp('glowworm_rare_glowmoth_1', 'glowworm', 'glowmoth', 141, -132, 3, 1, 15, 330), // Moonmoth, in the sky's dark south-east corner
   // ---- the Barrow Roads (15–18): road bogles down the stair, in the crypts and in the King's Hall's west half
-  camp('barrowroads_roadbogle_1', 'barrowroads', 'roadbogle', -200, 188, 2.5, 3, 15, 45), // first steps down from the mouth
-  camp('barrowroads_roadbogle_2', 'barrowroads', 'roadbogle', -214, 173, 2, 3, 15, 45), // the long stair, upper flight
-  camp('barrowroads_roadbogle_3', 'barrowroads', 'roadbogle', -214, 138, 2, 3, 16, 60), // the long stair, lower flight
-  camp('barrowroads_roadbogle_4', 'barrowroads', 'roadbogle', -181, 112, 2.5, 3, 16, 60), // the road to the King's Hall
+  camp('barrowroads_roadbogle_1', 'barrowroads', 'roadbogle', -201.5, 189, 2.5, 3, 15, 45), // first steps down from the mouth
+  camp('barrowroads_roadbogle_2', 'barrowroads', 'roadbogle', -214, 167.5, 2, 3, 15, 45), // the long stair, upper flight
+  camp('barrowroads_roadbogle_3', 'barrowroads', 'roadbogle', -214, 141, 2, 3, 16, 60), // the long stair, lower flight
+  camp('barrowroads_roadbogle_4', 'barrowroads', 'roadbogle', -184, 111, 2.5, 3, 16, 60), // the road to the King's Hall
   camp('barrowroads_roadbogle_5', 'barrowroads', 'roadbogle', -235, 152, 3, 3, 17, 75), // the south crypt
   camp('barrowroads_roadbogle_6', 'barrowroads', 'roadbogle', -158, 118, 4, 4, 18, 75), // the King's Hall, west end
   camp('barrowroads_roadbogle_7', 'barrowroads', 'roadbogle', -145, 102, 3.5, 4, 18, 75), // the King's Hall, north aisle

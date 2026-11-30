@@ -60,7 +60,7 @@ export class FireSystem {
 
   /** Light a fire. `quiet` restores a saved fire with no fanfare. */
   light(id: FireId, quiet = false, relight = false): boolean {
-    const f = this.fires.get(id);
+    const f = this.fires.get(id), def = FIRES[id];
     if (!f || f.lit) return false;
     f.lit = true;
     f.flame.on = true;
@@ -70,8 +70,9 @@ export class FireSystem {
       this.world.wake.push(f.wake);
       this.world.dirty = true;
     } else if (f.under) {
-      const big = f.kind === 'hearth';
-      this.world.cave.push({ x: f.pos.x, z: f.pos.z, radius: big ? 84 : 56, r: 0.95, g: 0.72, b: 0.46 });
+      // a hearth warms a hall and a lantern a cave; down the barrow stair each fire only wins back its own stretch of the dark
+      const road = def.zone === 'barrowroads' && f.kind !== 'hearth';
+      this.world.cave.push({ x: f.pos.x, z: f.pos.z, radius: f.kind === 'hearth' ? 84 : road ? (f.kind === 'brazier' ? 27 : 34) : 56, r: road ? 0.8 : 0.95, g: road ? 0.54 : 0.72, b: road ? 0.3 : 0.46 });
       this.world.invalidateCave();
     }
     if (!quiet) {

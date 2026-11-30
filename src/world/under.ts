@@ -124,7 +124,9 @@ export const UNDER_FIRE_XZ: Partial<Record<FireId, [x: number, z: number, y?: nu
   market_hearth: [-52, 18],
   drowned_steps: [130, 172], drowned_hall: [200, 146], drowned_wheel: [189, 229.5, 121.3],
   glow_swings: [88, -124], glow_sky: [112, -84], glow_updraft: [182, -82],
-  barrow_road1: [-216.4, 158], barrow_road2: [-198, 112], barrow_king: [-138, 132],
+  // the Great Barrow, door to throne: each one wins back its own stretch of the stair
+  barrow_step1: [-190.6, 181.0], barrow_step2: [-211.8, 180.6], barrow_road1: [-216.4, 154], barrow_step3: [-207.6, 127.4],
+  barrow_road2: [-198, 112], barrow_gate: [-171.5, 116.3], barrow_king: [-138, 132],
   deep_stair1: [154, -44], deep_stair2: [189, 64], cold_hearth: [100, 32],
 };
 
@@ -501,6 +503,15 @@ export class Under {
           for (let i = 0; i < 6; i++) { const a = i * 1.1; W.limb(Math.cos(a) * 0.7, 0.72, Math.sin(a) * 0.7, -Math.cos(a) * 0.5, 0.9, -Math.sin(a) * 0.5, 0.1, 0.09, 5, { color: 0x4a3423 }); }
           ps.cyl(0, 0.5, 0, 1.7, 0.55);
           ps.spot(`ufire:${id}`, 0, 1.3, 0);
+        } else if (kind === 'brazier') {
+          // a barrow brazier: an iron bowl on three legs over a carved kerb, a ring of old offerings round its foot
+          S.cyl(0.78, 0.9, 0.22, 7, [0, 0.0, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.05, flat: true });
+          for (let i = 0; i < 3; i++) { const a = (i / 3) * 6.283 + 0.4; W.limb(Math.cos(a) * 0.6, 0.2, Math.sin(a) * 0.6, Math.cos(a) * 0.3, 1.02, Math.sin(a) * 0.3, 0.05, 0.04, 4, { color: C.iron }); }
+          W.lathe([[0, 0.96], [0.3, 0.98], [0.52, 1.12], [0.6, 1.32], [0.54, 1.34], [0.44, 1.16], [0, 1.1]], 9, [0, 0, 0], { color: C.iron, colorTop: 0x5a5560, flat: true });
+          W.cyl(0.4, 0.4, 0.05, 8, [0, 1.14, 0], { color: C.coal });
+          for (let i = 0; i < 5; i++) { const a = i * 1.37 + 0.3; S.ico(0.1 + (i % 2) * 0.05, 0, [Math.cos(a) * 0.72, 0.26, Math.sin(a) * 0.72], { color: [0xb8b09a, 0x9a947e, 0xcfc6a8][i % 3], lumpy: 0.02, seed: i }); }
+          ps.cyl(0, 0.7, 0, 0.55, 0.75);
+          ps.spot(`ufire:${id}`, 0, 1.28, 0);
         } else {
           // a squat stone lantern: four little pillars and a mossy cap
           S.cyl(0.7, 0.85, 0.3, 6, [0, 0.0, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.05, flat: true });
