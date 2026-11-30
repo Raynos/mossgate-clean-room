@@ -94,7 +94,13 @@ void main() {
   col *= uExposure;
   // gentle filmic shoulder that keeps colour (storybook, not photographic)
   vec3 x = max(col, 0.0);
-  col = (x * (2.2 * x + 0.06)) / (x * (2.0 * x + 0.62) + 0.16);
+  vec3 perCh = (x * (2.2 * x + 0.06)) / (x * (2.0 * x + 0.62) + 0.16);
+  // the same curve on the brightest channel alone keeps a sunlit wall cream and a sunlit roof green
+  // where channel-by-channel would bleach both to white; a blend of the two still lets true glare go white
+  float mx = max(x.r, max(x.g, x.b));
+  float fm = (mx * (2.2 * mx + 0.06)) / (mx * (2.0 * mx + 0.62) + 0.16);
+  vec3 hue = x * (fm / max(mx, 0.0001));
+  col = mix(perCh, hue, 0.7 * (1.0 - smoothstep(2.5, 7.0, mx)));
   float l = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(l), col, uSaturation);
   col = mix(col, col * col * (3.0 - 2.0 * col), uContrast);

@@ -234,6 +234,15 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     W.add(gableFan(half, rise + 0.35), { color: 0x5b4028, colorTop: 0x7c5a3a }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (len / 2), base + h - 0.05, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
     W.add(gableFan(half - 0.3, rise + 0.02), { color: wall, colorTop: C.plasterWarm }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (len / 2 + 0.02), base + h - 0.02, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
   }
+  // the turf is laid in sods: darker and lighter patches hugging the curve, so a sunlit roof is never one flat green
+  const sods = Math.round(len * 2.6);
+  for (let i = 0; i < sods; i++) {
+    const x = (r() - 0.5) * len * 0.88, a = 0.3 + r() * (Math.PI - 0.6);
+    const rr = rise + 0.35, y = base + h - 0.05 + Math.sin(a) * rr, z = Math.cos(a) * half;
+    const rx = Math.atan2(Math.cos(a) / half, Math.sin(a) / rr);
+    const dark = i % 3 !== 0;
+    L.ico(1, 1, [x, y - 0.02, z, rx, 0, 0, 0.5 + r() * 0.65, 0.06, 0.34 + r() * 0.38], { color: dark ? 0x3f7c2f : 0x7fb648, colorTop: dark ? 0x5c9c3c : 0xa9d260, lumpy: 0.12, seed: (o.seed ?? 1) + i });
+  }
   // long grass and flowers along the ridge
   for (let i = 0; i < 16; i++) {
     const x = (r() - 0.5) * len * 0.92, a = Math.PI / 2 + (r() - 0.5) * 1.5;
