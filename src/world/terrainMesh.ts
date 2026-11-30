@@ -57,18 +57,32 @@ void main() {
   float tone = fract(sin(bed * 12.9898) * 43758.5453);
   vec3 rock = mix(uRockB, uRockA, tone);
   rock = mix(rock, uRockC, step(0.74, tone) * 0.5);
-  rock *= 0.9 + n3 * 0.2;
+  // a rock face wants a map that does not smear down the cliff: lean it over with height
+  vec2 rp = vWp.xz + vWp.y * vec2(0.58, 0.81);
+  float r1 = texture2D(uNoiseTex, rp * 0.37).b, r2 = texture2D(uNoiseTex, rp * 0.083).r;
+  float near = 1.0 - smoothstep(30.0, 90.0, distance(vWp, uCamPos));
+  rock *= 0.9 + r1 * 0.2;
   rock *= 1.0 - 0.3 * smoothstep(0.14, 0.0, fr);
   rock *= 1.0 + 0.12 * smoothstep(0.84, 1.0, fr);
   float joint = smoothstep(0.455, 0.5, abs(fract((vWp.x + vWp.z) * 0.13 + tone * 7.0 + n2 * 0.9) - 0.5));
   rock *= 1.0 - joint * 0.16;
-  float rockAmt = smoothstep(0.31, 0.44, slope + (n2 - 0.5) * 0.2 + (mask.a - 0.5) * 0.1);
+  // close to: thin bedding lines inside each bed and chipped blocks of paler stone
+  rock *= 1.0 - 0.13 * smoothstep(0.1, 0.02, fract(sy * 4.0 + r2 * 0.9)) * near;
+  rock *= 1.0 + 0.1 * smoothstep(0.57, 0.6, r2 + (r1 - 0.5) * 0.12) * near;
+  // upright joints, staggered from one thin bed to the next like laid stone (two sets, so a face of any bearing has one)
+  float sb = floor(sy * 4.0 + r2 * 0.9);
+  vec2 hn = normalize(N.xz + 1e-4);
+  float ja = (vWp.x + vWp.z) * 0.45 + sb * 0.37, jb = (vWp.x - vWp.z) * 0.45 + sb * 0.61;
+  float la = smoothstep(0.035, 0.012, abs(fract(ja) - 0.5)) * step(0.45, fract(sin((floor(ja) + sb * 17.0) * 12.9898) * 43758.5453)) * smoothstep(0.35, 0.7, abs(hn.x - hn.y) * 0.707);
+  float lb = smoothstep(0.035, 0.012, abs(fract(jb) - 0.5)) * step(0.45, fract(sin((floor(jb) + sb * 23.0) * 78.233) * 43758.5453)) * smoothstep(0.35, 0.7, abs(hn.x + hn.y) * 0.707);
+  rock *= 1.0 - 0.2 * max(la, lb) * near * smoothstep(0.3, 0.5, 1.0 - N.y);
+  float rockAmt = smoothstep(0.34, 0.41, slope + (n2 - 0.5) * 0.2 + (mask.a - 0.5) * 0.1 + (r1 - 0.5) * 0.06);
   // steep grass goes tawny and breaks into sheep-track terraces before it gives way to rock
   float steep = smoothstep(0.1, 0.26, slope);
   float terr = smoothstep(0.3, 0.42, abs(fract(vWp.y * 0.46 + n1 * 1.6 + n2 * 0.35) - 0.5));
   grass = mix(grass, grass * mix(vec3(0.74, 0.82, 0.66), vec3(1.07, 1.0, 0.8), terr), steep * 0.85);
   // turf sits on the ledges where the face lies back
-  float ledge = smoothstep(0.62, 0.86, fr + (n2 - 0.5) * 0.6) * smoothstep(0.7, 0.4, slope);
+  float ledge = smoothstep(0.7, 0.77, fr + (n2 - 0.5) * 0.6 + (r1 - 0.5) * 0.16) * smoothstep(0.7, 0.4, slope);
   rock = mix(rock, mix(uRockMoss, grass, 0.5) * (0.85 + n2 * 0.3), ledge * 0.9);
 
   // trodden earth and yard cobble
