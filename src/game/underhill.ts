@@ -9,6 +9,8 @@ import { Geo } from '../art/geo';
 import { C } from '../art/kit';
 import { clamp, damp, lerp } from '../core/math';
 import { glow, toon } from '../render/toon';
+import { WHEEL } from '../world/mill';
+import { Shape } from '../render/fx';
 import type { Game, GameSystem } from './game';
 import type { InteractPrompt } from './interact';
 
@@ -41,6 +43,11 @@ export class UnderHill implements GameSystem {
   private liftY: number; private liftFrom = 0; private liftTo = 0; private liftT = 1; private liftDur = 9;
   private riding = false;
   private creak = 0;
+  // the wheel in the dark
+  private wheelGlow = 0;
+  private wheelHeld = 0;
+  private wheelSeen = false;
+  private wheelLoop: { set(o: { volume?: number; pitch?: number; x?: number; y?: number; z?: number }): void; stop(): void } | null = null;
   // the glowworm sky
   private swirl = 0;
   private swirlHeld = 0;
@@ -125,6 +132,7 @@ export class UnderHill implements GameSystem {
     // ---- warm vents
     for (const [x, z, r, h, power] of VENTS) g.travel.updrafts.push({ x, y: H.floorAt(x, z), z, r, h, power });
     this.skySeen = g.sim.hasFlag('glowworm_sky_seen');
+    this.wheelSeen = g.sim.hasFlag('wheel_seen');
   }
 
   // ------------------------------------------------------------ the way down
@@ -303,10 +311,52 @@ export class UnderHill implements GameSystem {
     }
   }
 
+  // ------------------------------------------------------------ the wheel in the dark
+  private updateMill(dt: number): void {
+    const g = this.g, p = g.player.pos, w = g.world.millWheel;
+    const d = Math.hypot(p.x - WHEEL.x, p.z - WHEEL.z);
+    if (d > 90 || p.y > 170) { if (this.wheelLoop) { this.wheelLoop.stop(); this.wheelLoop = null; } return; }
+    w.rotation.x -= dt * 0.3;
+    if (!this.wheelLoop) this.wheelLoop = g.audio.loop('waterwheel', { volume: 0, x: WHEEL.x, y: WHEEL.y, z: WHEEL.z });
+    this.wheelLoop.set({ volume: clamp(1.1 - d / 60, 0, 0.9) });
+    const part = g.world.particles, water = 120.5;
+    if (dt > 0 && d < 60) {
+      // the launder's spill, and the churn where the paddles come up out of the water
+      for (let i = 0; i < 3; i++) part.emit({ x: WHEEL.x - 2.6 + Math.random() * 1.2, y: WHEEL.y + WHEEL.r + 2.0, z: WHEEL.z - 1.2 + (Math.random() - 0.5) * 1.4, vx: -1.2, vy: -1, vz: (Math.random() - 0.5) * 0.6, life: 0.9, size: 0.16, sizeEnd: 0.1, color: 0xbfe8e0, alpha: 0.75, gravity: 16, stretch: 3, lit: true });
+      const hz = Math.sqrt(Math.max(0, WHEEL.r * WHEEL.r - (WHEEL.y - water) ** 2));
+      for (const s of [-1, 1]) if (Math.random() < dt * 22) {
+        const x = WHEEL.x + (Math.random() - 0.5) * WHEEL.width, z = WHEEL.z + s * hz;
+        part.emit({ x, y: water + 0.1, z, vx: (Math.random() - 0.5) * 1.5, vy: 1.5 + Math.random() * 2.2, vz: -s * (0.5 + Math.random()), life: 0.7, size: 0.22, sizeEnd: 0.5, color: 0xd8f4ee, alpha: 0.6, gravity: 7, lit: true });
+        if (Math.random() < 0.3) part.emit({ x, y: water + 0.04, z: z + s * 0.6, life: 1.1, size: 0.5, sizeEnd: 2.4, color: 0xbfe8e0, alpha: 0.35, shape: Shape.Ring, lit: true });
+      }
+    }
+    // your flame finds it: the great wheel looms up out of the black
+    const lit = g.world.fires.isLit('drowned_wheel');
+    const found = lit || (g.player.onFire && d < 34);
+    this.wheelGlow = damp(this.wheelGlow, found ? 1 : 0, found ? 0.9 : 0.5, dt);
+    const k = this.wheelGlow;
+    if (k > 0.02 && dt > 0) {
+      g.world.lights.add(WHEEL.x - 7, WHEEL.y + 5, WHEEL.z - 3, 30, 1.25 * k, 0.86 * k, 0.5 * k);
+      g.world.lights.add(WHEEL.x - 3, WHEEL.y - 2, WHEEL.z + 8, 22, 0.5 * k, 0.72 * k, 0.7 * k);
+    }
+    if (!this.wheelSeen) {
+      this.wheelHeld = found && d < 34 ? this.wheelHeld + dt : 0;
+      if (this.wheelHeld > 1.6) {
+        this.wheelSeen = true;
+        g.bus.emit('flagSet', { flag: 'wheel_seen' });
+        g.hud.banner('A wonder', 'The Wheel in the Dark', '', true);
+        g.audio.stinger('discover');
+        g.sfx('giant_step', WHEEL.x, WHEEL.y, WHEEL.z, 1, 0.7);
+        g.cam.shake(0.35);
+      }
+    }
+  }
+
   update(dt: number): void {
     this.updateWay(dt);
     this.updateLift(dt);
     this.updateSky(dt);
+    this.updateMill(dt);
     // warm air you can see: motes rising over each vent when you are near
     const p = this.g.player.pos;
     if (dt > 0 && p.x > 150 && p.z < -50 && p.y < 200) {

@@ -13,6 +13,7 @@ import { FireSystem } from '../world/fires';
 import { buildFlora, type TrunkCollider } from '../world/flora';
 import { Heights } from '../world/heights';
 import { SHAFTS, Under } from '../world/under';
+import { buildSunkenMill } from '../world/mill';
 import { buildUndergrowth } from '../world/undergrowth';
 import { buildHollow } from '../world/hollow';
 import { buildLandmarks } from '../world/landmarks';
@@ -43,6 +44,8 @@ export class World {
   private underGroups: THREE.Object3D[] = [];
   /** the glowworms on the cave roofs: `material.uniforms.uSwirl` lifts them off */
   glowworms!: THREE.Points;
+  /** the Sunken Mill's wheel: turn it about its x axis */
+  millWheel!: THREE.Group;
   /** True while the camera is under the hills. */
   under = false;
 
@@ -72,6 +75,11 @@ export class World {
     const ug = buildUndergrowth(this.H, this.caves);
     for (const [zone, ps] of ug.sets) this.underGroups.push(this.addProps(ps, `under:${zone}`, true));
     this.glowworms = ug.stars;
+    const mill = buildSunkenMill(this.H);
+    this.underGroups.push(this.addProps(mill.ps, 'under:mill', true));
+    this.millWheel = mill.wheel;
+    scene.add(mill.wheel);
+    this.underGroups.push(mill.wheel);
     this.map.ambient.push(...ug.glows);
     scene.add(ug.stars);
     this.underGroups.push(ug.stars);

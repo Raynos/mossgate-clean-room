@@ -114,10 +114,10 @@ export const POOLS: { x: number; z: number; r: number; y: number }[] = [
 ];
 
 /** Where each under-hill fire stands (x, z); it sits on the floor there. */
-export const UNDER_FIRE_XZ: Partial<Record<FireId, [number, number]>> = {
+export const UNDER_FIRE_XZ: Partial<Record<FireId, [x: number, z: number, y?: number]>> = {
   root_fall: [-156, -18], root_arch: [-194, 28], root_pool: [-140, 40],
   market_hearth: [-52, 18],
-  drowned_steps: [130, 172], drowned_hall: [200, 146], drowned_wheel: [190, 226],
+  drowned_steps: [130, 172], drowned_hall: [200, 146], drowned_wheel: [189, 229.5, 121.3],
   glow_swings: [88, -124], glow_sky: [112, -84], glow_updraft: [182, -82],
   barrow_road1: [-216.4, 158], barrow_road2: [-198, 112], barrow_king: [-138, 132],
   deep_stair1: [154, -44], deep_stair2: [189, 64], cold_hearth: [100, 32],
@@ -429,18 +429,19 @@ export class Under {
           vec3 V = normalize(uCamPos - vWp);
           Place pl = placeAt(vWp);
           vec3 pts = pointLights(vWp, N);
-          vec3 light = uCaveAmb * 1.6 + pl.caveLight + pts;
+          vec3 light = uCaveAmb * 1.6 + pl.caveLight * 0.8 + pts * 0.4;
           float dz = smoothstep(0.0, 1.5, vDepth);
           vec3 body = mix(vec3(0.16, 0.5, 0.48), vec3(0.02, 0.09, 0.14), dz) * light;
           float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
           // the roof's glow lies on still water, and firelight breaks into glints
-          vec3 ref = uCaveAmb * 2.2 + pl.caveLight * 1.1 + pts * 0.8;
+          // black water: it gives back the dark roof, not the firelight
+          vec3 ref = uCaveAmb * 2.0 + pl.caveLight * 0.16 + pts * 0.2;
           vec3 col = mix(body, ref, fres * 0.75);
           float glint = step(0.9, texture2D(uNoiseTex, vWp.xz * 0.7 + rip * 0.5 + uTime * 0.015).a * (0.7 + 0.3 * a.r));
-          col += (pl.caveLight + pts) * glint * 0.35;
+          col += (pl.caveLight + pts) * glint * 0.5;
           float edge = vDepth + (a.r - 0.5) * 0.12;
           float foam = smoothstep(0.14, 0.04, edge);
-          col = mix(col, (vec3(0.5, 0.95, 0.85) * 0.35 + light * 0.6), foam * 0.7);
+          col = mix(col, (vec3(0.5, 0.95, 0.85) * 0.3 + light * 0.3), foam * 0.7);
           float alpha = max(mix(0.5, 0.93, dz), max(foam, fres * 0.8)) * smoothstep(-0.03, 0.03, vDepth);
           col = applyFog(col, vWp, pl);
           gl_FragColor = vec4(col, alpha);
@@ -455,7 +456,11 @@ export class Under {
   /** Each place under the hills has a little light of its own, so nothing down there is ever simply black. */
   ambientLights(): { x: number; z: number; radius: number; r: number; g: number; b: number }[] {
     const out: { x: number; z: number; radius: number; r: number; g: number; b: number }[] = [];
-    for (const R of ROOMS) { const c = ZONE_GLOW[R.zone]; out.push({ x: R.x, z: R.z, radius: Math.max(R.r, R.rz ?? 0) * 1.45 + 6, r: c[0], g: c[1], b: c[2] }); }
+    for (const R of ROOMS) {
+      // the Sunken Mill keeps its dark until a flame finds the wheel
+      const c = ZONE_GLOW[R.zone], k = R.id === 'sunken_mill' ? 0.3 : 1;
+      out.push({ x: R.x, z: R.z, radius: Math.max(R.r, R.rz ?? 0) * 1.45 + 6, r: c[0] * k, g: c[1] * k, b: c[2] * k });
+    }
     for (const T of TUNNELS) {
       const c = ZONE_GLOW[T.zone];
       for (let q = 0; q < T.pts.length - 1; q++) {
@@ -470,8 +475,8 @@ export class Under {
   buildProps(): PropSet {
     const ps = new PropSet(), H = this.H;
     for (const id of Object.keys(UNDER_FIRE_XZ) as FireId[]) {
-      const [x, z] = UNDER_FIRE_XZ[id]!;
-      const y = H.floorAt(x, z);
+      const [x, z, fy] = UNDER_FIRE_XZ[id]!;
+      const y = fy ?? H.floorAt(x, z);
       const kind = FIRES[id].kind;
       ps.at(x, y, z, (x * 0.37 + z * 0.11) % 6.28, 1, () => {
         const S = ps.stone, W = ps.wood;
