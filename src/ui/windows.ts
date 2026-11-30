@@ -1,0 +1,204 @@
+// Everything that opens over the HUD: the parchment windows (pack, quest log,
+// map, character, menu, shops, bounty board, trophy wall) and the talk box.
+//
+// Wiring:
+//   const win = new Windows(g);
+//   g.hud.onMenu = (id) => win.open(id);
+//   g.systems.push({ update: (_dt, real) => win.update(real) });
+import type { NpcId } from '../data/roster';
+import type { Game } from '../game/game';
+import type { ShopNpc } from '../sim/data/shops';
+import { SHOP_NPCS } from '../sim/data/shops';
+import type { Dialogue } from '../sim/quests';
+import { BagWin } from './win-bag';
+import { CharWin } from './win-char';
+import { Talk } from './win-dialogue';
+import { bindTaps, el, type Mode, type Win, type WinHost, type WinId } from './win-kit';
+import { MapWin } from './win-map';
+import { MenuWin } from './win-menu';
+import { QuestWin } from './win-quests';
+import { applySettings, loadSettings } from './win-settings';
+import { BountyWin, ShopWin, TrophyWin } from './win-shop';
+
+export type MenuId = 'bag' | 'quests' | 'map' | 'char' | 'menu';
+const HOTKEYS = ['bag', 'quests', 'map', 'char'] as const;
+
+export class Windows {
+  private layer: HTMLElement;
+  private scrim: HTMLElement;
+  private cur: Win | null = null;
+  private box: Talk;
+  private saved: { paused: boolean; hidden: boolean } | null = null;
+  private host: WinHost;
+  private scrimT = 0;
+  private wasLocked = false;
+  private selfUnlock = false;
+  private ignoreMenuUntil = 0;
+
+  constructor(private g: Game) {
+    this.layer = el('wx-layer');
+    g.ui.appendChild(this.layer);
+    this.scrim = el('scrim');
+    this.scrim.dataset.t = 'scrim';
+    this.scrim.style.display = 'none';
+    this.layer.appendChild(this.scrim);
+    bindTaps(this.scrim, () => {
+      if (this.cur) { if (this.mode() === 'desktop') this.close(); return 'quiet'; }
+      this.box.tapBox();
+      return 'quiet';
+    }, () => {});
+
+    this.host = {
+      g,
+      mode: () => this.mode(),
+      close: () => this.close(),
+      open: (id: WinId) => this.openAny(id),
+      shop: (npc: string) => this.shop(npc as NpcId),
+      sfx: (id) => g.sfx(id),
+    };
+    this.box = new Talk({
+      g,
+      busy: () => !!this.cur,
+      changed: () => this.sync(),
+      shop: (npc) => this.shop(npc),
+      trophies: () => this.trophies(),
+    });
+    this.layer.appendChild(this.box.el);
+
+    applySettings(g, loadSettings());
+    g.quests.onScene((_id, d) => { if (d) this.scene(d); });
+
+    let rt = 0;
+    const relayout = (): void => { clearTimeout(rt); rt = window.setTimeout(() => this.cur?.render(), 120); };
+    window.addEventListener('resize', relayout);
+    window.addEventListener('orientationchange', relayout);
+    // Desktop: Esc while the mouse is captured only frees the mouse (the key
+    // never reaches the page), so losing the lock opens the menu instead.
+    document.addEventListener('pointerlockchange', () => {
+      if (document.pointerLockElement) { this.wasLocked = true; return; }
+      const ours = this.selfUnlock;
+      this.selfUnlock = false;
+      if (!ours && this.wasLocked && !this.isOpen && this.mode() === 'desktop' && !g.sim.isDead()) {
+        this.open('menu');
+        this.ignoreMenuUntil = performance.now() + 400;
+      }
+      this.wasLocked = false;
+    });
+  }
+
+  /** Any window or the talk box is up. */
+  get isOpen(): boolean { return !!this.cur || this.box.isOpen; }
+
+  /** Open a menu window; opening the one already up closes it. */
+  open(id: MenuId): void {
+    if (this.cur?.id === id) { this.close(); return; }
+    this.openAny(id);
+  }
+
+  /** Close whatever is up (window and talk box). */
+  close(): void {
+    const w = this.cur;
+    if (w) {
+      this.cur = null;
+      w.destroy();
+      w.el.classList.remove('on');
+      setTimeout(() => w.el.remove(), 230);
+      this.g.sfx('ui_close');
+    }
+    if (this.box.isOpen) this.box.close();
+    this.sync();
+  }
+
+  talk(npc: NpcId): void {
+    if (this.cur) this.dropWindow();
+    this.box.talk(npc);
+  }
+
+  shop(npc: NpcId): void {
+    if (!SHOP_NPCS.includes(npc as ShopNpc)) { this.talk(npc); return; }
+    this.show(new ShopWin(this.host, npc as ShopNpc));
+  }
+
+  bounty(): void { this.show(new BountyWin(this.host)); }
+  trophies(): void { this.show(new TrophyWin(this.host)); }
+
+  /** Play a scripted scene in the talk box (queued behind anything already playing). */
+  scene(d: Dialogue, done?: () => void): void { this.box.scene(d, done); }
+
+  update(real: number): void {
+    const inp = this.g.input;
+    if (inp.pressedRaw('menu')) {
+      inp.eat('menu');
+      if (performance.now() < this.ignoreMenuUntil) { /* the same Esc that freed the mouse */ }
+      else if (this.cur) { if (!this.cur.back()) this.close(); }
+      else if (this.box.isOpen) this.box.escape();
+      else this.open('menu');
+    }
+    for (const k of HOTKEYS) {
+      if (!inp.pressedRaw(k)) continue;
+      inp.eat(k);
+      if (!this.box.isOpen) this.open(k);
+    }
+    this.box.update(real);
+    this.cur?.update(real);
+  }
+
+  // ------------------------------------------------------------ internals
+  private mode(): Mode { return this.g.hud.mode; }
+
+  private openAny(id: WinId): void {
+    switch (id) {
+      case 'bag': this.show(new BagWin(this.host)); break;
+      case 'char': this.show(new CharWin(this.host)); break;
+      case 'quests': this.show(new QuestWin(this.host)); break;
+      case 'map': this.show(new MapWin(this.host)); break;
+      case 'menu': this.show(new MenuWin(this.host)); break;
+      case 'bounty': this.bounty(); break;
+      case 'trophies': this.trophies(); break;
+      case 'shop': break;
+    }
+  }
+
+  private show(w: Win): void {
+    const old = this.cur;
+    this.cur = w;
+    if (old) { old.destroy(); old.el.remove(); } else this.g.sfx('ui_open');
+    if (this.box.isOpen) this.box.close();
+    w.render();
+    this.layer.appendChild(w.el);
+    void w.el.offsetWidth;
+    w.el.classList.add('on');
+    this.sync();
+  }
+
+  /** Take the window down without the closing flourish (the talk box replaces it). */
+  private dropWindow(): void {
+    const w = this.cur;
+    if (!w) return;
+    this.cur = null;
+    w.destroy();
+    w.el.remove();
+  }
+
+  /** Block input, hide the HUD and pause for windows; restore it all when nothing is up. */
+  private sync(): void {
+    const g = this.g, any = this.isOpen;
+    if (any && !this.saved) {
+      this.saved = { paused: g.paused, hidden: g.hud.layer.classList.contains('hide') };
+      if (document.pointerLockElement) { this.selfUnlock = true; g.input.unlockPointer(); }
+    }
+    g.input.blocked = any;
+    clearTimeout(this.scrimT);
+    if (any) {
+      g.hud.hidden(true);
+      g.paused = !!this.cur || this.saved!.paused;
+      this.scrim.classList.toggle('wx-soft', !this.cur);
+      if (this.scrim.style.display === 'none') { this.scrim.style.display = ''; void this.scrim.offsetWidth; }
+      this.scrim.classList.add('on');
+    } else {
+      if (this.saved) { g.hud.hidden(this.saved.hidden); g.paused = this.saved.paused; this.saved = null; }
+      this.scrim.classList.remove('on');
+      this.scrimT = window.setTimeout(() => { if (!this.isOpen) this.scrim.style.display = 'none'; }, 220);
+    }
+  }
+}
