@@ -139,8 +139,8 @@ void main() {
   float n2 = texture2D(uNoiseTex, base * 0.063).g;
   float pv = smoothstep(0.44, 0.56, n2 * 0.75 + n1 * 0.45 - 0.08);
   vec3 ground = biome.rgb * mix(0.84, 1.1, pv);
-  ground = mix(ground, ground * vec3(1.16, 1.1, 0.74), smoothstep(0.58, 0.74, n1) * 0.55 * wake);
-  vec3 tip = ground * vec3(1.42, 1.34, 0.86) + vec3(0.03, 0.04, 0.0);
+  ground = mix(ground, ground * vec3(1.12, 1.1, 0.8), smoothstep(0.58, 0.74, n1) * 0.55 * wake);
+  vec3 tip = ground * vec3(1.24, 1.3, 0.92) + vec3(0.02, 0.04, 0.0);
   vec3 albedo = mix(ground * 0.9, tip, t * (0.55 + 0.45 * aBlade.y));
   albedo *= 0.93 + gust * 0.2 * t;
   albedo = dewy(albedo, wake);
@@ -151,6 +151,9 @@ void main() {
   vec3 V = normalize(uCamPos - wp);
   float back = pow(max(dot(-V, uSunDir), 0.0), 4.0) * t * sh * mix(0.3, 1.0, wake);
   vCol = albedo * (light + uSunColor * back * 0.45);
+  // the hottest blades bleach toward straw instead of climbing into neon
+  float hot = smoothstep(0.62, 1.25, max(vCol.r, vCol.g));
+  vCol = mix(vCol, vec3(dot(vCol, vec3(0.3, 0.6, 0.1))) * vec3(1.02, 1.0, 0.86), hot * 0.42);
   vFog = fogAt(wp, wake, ht.b, ht.r);
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }
