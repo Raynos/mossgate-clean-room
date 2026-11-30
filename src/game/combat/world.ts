@@ -7,6 +7,11 @@
 // pooled or long-lived, and update() makes no arrays or closures. Events do
 // allocate their payloads, but they are occasional. Burn-tick enemyHit events
 // reuse one payload object: copy what you need, don't keep it.
+//
+// Projectile and Marker objects are pooled. Once one has left its list (it is
+// dropped on the update after `alive` goes false) the same object may come
+// back later as a new one with a new `uid`: key your meshes by uid, or let go
+// of an object when it leaves the list.
 import { Bus, type EnemyTier, type GameBus } from '../../core/events';
 import { ELITES, ENEMIES, type EliteId, type EnemyId, type FireId, type WeaponId } from '../../data/roster';
 import { WEAPON_DATA } from '../../sim/data/weapons';
@@ -309,8 +314,11 @@ export class CombatWorld {
   private mobs: Mob[] = this.enemies as Mob[];
   private projs: ProjImpl[] = this.projectiles as ProjImpl[];
   private marks: MarkerImpl[] = this.markers as MarkerImpl[];
+  // Pooled: a dead object sits out one frame in limbo before it is reused.
   private projPool: ProjImpl[] = [];
+  private projLimbo: ProjImpl[] = [];
   private markPool: MarkerImpl[] = [];
+  private markLimbo: MarkerImpl[] = [];
   private hazards: Hazard[] = [];
   private camps: CampState[] = [];
   private campAcc = 0;
@@ -730,14 +738,14 @@ export class CombatWorld {
     m.thinkT = 0;
     if (!p.alive) return;
     if (m.relentless) {
-      if (!(m.prof.snuffs && m.fireId && m.pulledT <= 0)) this.alert(m, p, true);
+      if (!this.busyWithFire(m)) this.alert(m, p, true);
       return;
     }
     if (m.prof.dormant) {
       if (dist < m.prof.dormant + p.radius) this.alert(m, p, true);
       return;
     }
-    if (m.prof.snuffs && m.fireId && m.pulledT <= 0) return; // busy with a fire
+    if (this.busyWithFire(m)) return;
     let range = m.notice;
     const fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
     const dx = p.x - m.x, dz = p.z - m.z;
@@ -768,7 +776,7 @@ export class CombatWorld {
     const r2 = TUNING.packAlert * TUNING.packAlert;
     for (const o of this.mobs) {
       if (o === m || o.aggro || o.group !== m.group || o.state === 'dead' || o.state === 'spawn' || o.state === 'return') continue;
-      if (o.prof.snuffs && o.fireId && o.pulledT <= 0) continue;
+      if (this.busyWithFire(o)) continue;
       const dx = o.x - m.x, dz = o.z - m.z;
       if (dx * dx + dz * dz < r2) this.alert(o, p, false);
     }
@@ -812,6 +820,11 @@ export class CombatWorld {
         m.fireId = f.id; m.fireX = f.x; m.fireY = f.y; m.fireZ = f.z;
       }
     }
+  }
+
+  /** A plain snuffer on its way to a fire ignores the player until pulled off. */
+  private busyWithFire(m: Mob): boolean {
+    return m.prof.snuffs && !m.boss && m.fireId !== null && m.pulledT <= 0;
   }
 
   private hasFire(fires: { id: FireId }[], id: FireId): boolean {
@@ -871,8 +884,9 @@ export class CombatWorld {
       return;
     }
     const sp = m.moveSpeed * m.haste;
-    const inv = dist > 1e-4 ? 1 / dist : 0;
-    const ux = dx * inv, uz = dz * inv;
+    // toward the player; when right on top of them, whichever way it faces
+    const near = dist < 1e-3;
+    const ux = near ? Math.sin(m.yaw) : dx / dist, uz = near ? Math.cos(m.yaw) : dz / dist;
 
     // flee
     if (m.state === 'flee') {
@@ -909,7 +923,7 @@ export class CombatWorld {
       m.planT += dt;
       const minD = a.minDist ?? 0;
       const maxD = a.maxDist ?? defaultMaxDist(a);
-      if (edge >= minD - 0.01 && edge <= maxD) {
+      if ((minD <= 0 || edge >= minD - 0.01) && edge <= maxD) {
         if (isRangedShape(a.shape) && this.env.blocked(m.x, m.y + m.height * 0.7, m.z, p.x, p.y + p.height * 0.5, p.z)) {
           // no line of sight: side-step and try again
           this.strafe(m, ux, uz, sp, edge, Math.max(minD, Math.min(maxD, m.prof.prefer)));
@@ -1069,7 +1083,7 @@ export class CombatWorld {
     let w = a.weight ?? 1;
     const minD = a.minDist ?? 0;
     const maxD = a.maxDist ?? defaultMaxDist(a);
-    if (edge < minD) w *= 0.1;
+    if (minD > 0 && edge < minD) w *= 0.1;
     else if (edge > maxD) w *= 0.25;
     return w;
   }
@@ -1758,6 +1772,9 @@ export class CombatWorld {
 
   private compactProjectiles(): void {
     const ps = this.projs;
+    const limbo = this.projLimbo;
+    for (let i = 0; i < limbo.length; i++) this.projPool.push(limbo[i]);
+    limbo.length = 0;
     let j = 0;
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i];
@@ -1765,7 +1782,7 @@ export class CombatWorld {
       else {
         p.owner = null;
         p.atk = null;
-        this.projPool.push(p);
+        limbo.push(p);
       }
     }
     ps.length = j;
@@ -2109,11 +2126,16 @@ export class CombatWorld {
         const dx = a.x - p.x, dz = a.z - p.z;
         const min = a.radius + p.radius;
         const d2 = dx * dx + dz * dz;
-        if (d2 < min * min && d2 > 1e-6) {
+        if (d2 < min * min) {
           const d = Math.sqrt(d2);
           const push = ((min - d) / min) * 5;
-          a.dvx += (dx / d) * push;
-          a.dvz += (dz / d) * push;
+          if (d > 1e-4) {
+            a.dvx += (dx / d) * push;
+            a.dvz += (dz / d) * push;
+          } else {
+            a.dvx -= Math.sin(a.yaw) * push;
+            a.dvz -= Math.cos(a.yaw) * push;
+          }
         }
       }
     }
@@ -2203,7 +2225,7 @@ export class CombatWorld {
   // ---------------------------------------------------------------- camps
   private campTick(dt: number, p: PlayerTarget): void {
     if (!this.camps.length) return;
-    for (const c of this.camps) for (const s of c.slots) if (!s.mob && s.timer > 0) s.timer -= dt;
+    for (const c of this.camps) for (const s of c.slots) if (s.timer > 0) s.timer -= dt;
     this.campAcc += dt;
     if (this.campAcc < TUNING.campCheckEvery) return;
     this.campAcc = 0;
@@ -2288,11 +2310,14 @@ export class CombatWorld {
 
   private compactMarkers(): void {
     const ms = this.marks;
+    const limbo = this.markLimbo;
+    for (let i = 0; i < limbo.length; i++) this.markPool.push(limbo[i]);
+    limbo.length = 0;
     let j = 0;
     for (let i = 0; i < ms.length; i++) {
       const mk = ms[i];
       if (mk.alive) ms[j++] = mk;
-      else this.markPool.push(mk);
+      else limbo.push(mk);
     }
     ms.length = j;
   }
