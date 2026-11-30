@@ -81,6 +81,27 @@ void main() {
   float steep = smoothstep(0.1, 0.26, slope);
   float terr = smoothstep(0.3, 0.42, abs(fract(vWp.y * 0.46 + n1 * 1.6 + n2 * 0.35) - 0.5));
   grass = mix(grass, grass * mix(vec3(0.74, 0.82, 0.66), vec3(1.07, 1.0, 0.8), terr), steep * 0.85);
+  // close to, painted tufts keep the turf from going to a blank wash where the blades thin out: little fans
+  // of three strokes, each turned its own way, some lit and some in shade, on a map leaned over with height
+  // so they hold their shape on a bank
+  {
+    vec2 tp = rp * 3.6;
+    vec2 tc = floor(tp), tf = fract(tp);
+    float th = fract(sin(dot(tc, vec2(127.1, 311.7))) * 43758.5453);
+    vec2 td = tf - (vec2(fract(th * 7.3), fract(th * 13.7)) * 0.4 + 0.3);
+    float ta = th * 6.2832 * 3.0, tcs = cos(ta), tsn = sin(ta);
+    td = vec2(tcs * td.x - tsn * td.y, tsn * td.x + tcs * td.y);
+    float arm = 0.2 + 0.12 * fract(th * 29.0);
+    float fan = 0.0;
+    for (int k = -1; k <= 1; k++) {
+      vec2 dir = normalize(vec2(float(k) * 0.55, 1.0));
+      float along = clamp(dot(td, dir), 0.0, arm);
+      float w = 0.035 * (1.0 - along / arm) + 0.008;
+      fan = max(fan, smoothstep(w, w * 0.4, length(td - dir * along)));
+    }
+    float tuft = fan * step(0.35, th) * (1.0 - smoothstep(8.0, 26.0, distance(vWp, uCamPos)));
+    grass *= 1.0 + tuft * mix(-0.15, 0.2, step(0.66, th));
+  }
   // turf sits on the ledges where the face lies back
   float ledge = smoothstep(0.7, 0.77, fr + (n2 - 0.5) * 0.6 + (r1 - 0.5) * 0.16) * smoothstep(0.7, 0.4, slope);
   rock = mix(rock, mix(uRockMoss, grass, 0.5) * (0.85 + n2 * 0.3), ledge * 0.9);
