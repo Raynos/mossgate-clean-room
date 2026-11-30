@@ -79,7 +79,7 @@ void main() {
 }
 `;
 const finalFrag = /* glsl */ `
-uniform sampler2D tScene; uniform sampler2D tBloom;
+uniform sampler2D tScene; uniform sampler2D tBloom; uniform sampler2D tGlare; uniform float uAdapt;
 uniform float uBloom; uniform float uExposure; uniform float uSaturation; uniform float uContrast;
 uniform vec3 uTintShadow; uniform vec3 uTintHigh; uniform float uVignette; uniform float uTime;
 uniform vec4 uFlash; // rgb + amount: full-screen flash (beacons, crits)
@@ -90,8 +90,10 @@ vec3 toSrgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.
 void main() {
   vec3 col = texture2D(tScene, vUv).rgb;
   vec3 bloom = texture2D(tBloom, vUv).rgb;
-  col += bloom * uBloom;
-  col *= uExposure;
+  // the eye stops down when the whole view stands in full sun: tGlare's last mip is how much of it is over the bloom threshold
+  float glare = dot(texture2D(tGlare, vec2(0.5), 16.0).rgb, vec3(0.3, 0.5, 0.2)) * uAdapt;
+  col += bloom * uBloom / (1.0 + glare * 10.0);
+  col *= uExposure / (1.0 + glare * 6.0);
   // gentle filmic shoulder that keeps colour (storybook, not photographic)
   vec3 x = max(col, 0.0);
   vec3 perCh = (x * (2.2 * x + 0.06)) / (x * (2.0 * x + 0.62) + 0.16);
@@ -149,6 +151,8 @@ export class Engine {
   readonly post = {
     bloom: 0.55,
     threshold: 0.92,
+    /** 0..1: how far the eye adapts to a view full of sunlit ground (daylight only) */
+    adapt: 1,
     exposure: 1.0,
     saturation: 1.08,
     contrast: 0.22,
@@ -172,7 +176,7 @@ export class Engine {
     this.down = new Pass(downFrag, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uThreshold: { value: 0 } });
     this.up = new Pass(upFrag, { tSrc: { value: null }, tAdd: { value: null }, uTexel: { value: new THREE.Vector2() }, uSpread: { value: 1 } });
     this.final = new Pass(finalFrag, {
-      tScene: { value: null }, tBloom: { value: null }, uBloom: { value: 0.5 }, uExposure: { value: 1 }, uSaturation: { value: 1 }, uContrast: { value: 0 },
+      tScene: { value: null }, tBloom: { value: null }, tGlare: { value: null }, uAdapt: { value: 1 }, uBloom: { value: 0.5 }, uExposure: { value: 1 }, uSaturation: { value: 1 }, uContrast: { value: 0 },
       uTintShadow: { value: this.post.tintShadow }, uTintHigh: { value: this.post.tintHigh }, uVignette: { value: 0.3 }, uTime: G.uTime,
       uFlash: { value: this.post.flash }, uFade: { value: 0 }, uAspect: { value: new THREE.Vector2(1, 1) },
     });
@@ -233,6 +237,8 @@ export class Engine {
       this.rtBloomUp.push(new THREE.WebGLRenderTarget(Math.max(2, bw), Math.max(2, bh), o));
       bw >>= 1; bh >>= 1;
     }
+    // the smallest level keeps a mip chain: its last mip is the whole view's mean, read by the final pass
+    { const t = this.rtBloom[this.rtBloom.length - 1].texture; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; }
     const a = w / h;
     (this.final.mat.uniforms.uAspect.value as THREE.Vector2).set(a > 1 ? 1 : a * 1.0 + (1 - a) * 0.35, a > 1 ? 1 / a * 1.0 + (1 - 1 / a) * 0.35 : 1);
   }
@@ -324,6 +330,8 @@ export class Engine {
     const u = this.final.mat.uniforms;
     u.tScene.value = this.rtScene.texture;
     u.tBloom.value = acc;
+    u.tGlare.value = this.rtBloom[n - 1].texture;
+    u.uAdapt.value = this.post.adapt;
     u.uBloom.value = this.post.bloom / Math.max(1, n * 0.55);
     u.uExposure.value = this.post.exposure;
     u.uSaturation.value = this.post.saturation;

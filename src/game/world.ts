@@ -142,6 +142,8 @@ export class World {
     this.sky.cave += ((this.under ? 1 : 0) - this.sky.cave) * Math.min(1, dt * 3);
     this.sky.veil += ((1 - this.map.wakeAt(c.x, c.z)) * 0.9 - this.sky.veil) * Math.min(1, dt * 0.8);
     this.engine.shadowsOn = !this.under;
+    // the eye adapts to a view full of sunlit ground, but only in daylight: by night a fire should glare
+    this.engine.post.adapt = Math.min(1, Math.max(0, G.uSunDir.value.y * 4)) * (1 - this.sky.cave);
     // the caves only draw when you could see them: from below, or looking down a hole
     const surf = this.H.h(c.x, c.z);
     let hole = false;
