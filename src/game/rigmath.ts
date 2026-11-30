@@ -241,7 +241,7 @@ export function medalOf(result: number, medals: readonly [number, number, number
 export function nextMedal(result: number, medals: readonly [number, number, number], scored: boolean): { medal: Medal; need: number } | null {
   const have = medalOf(result, medals, scored);
   if (have >= 3) return null;
-  const t = medals[have];
+  const t = medals[have as 0 | 1 | 2];
   return { medal: (have + 1) as Medal, need: scored ? t - result : result - t };
 }
 
