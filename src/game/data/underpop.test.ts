@@ -429,9 +429,7 @@ function flagEmitters(): Set<string> {
  * Main-quest objectives nothing in the game can satisfy yet, and what the
  * lead has to build for each. Keyed `quest#step:type:what`.
  */
-const LEAD_TODO: Record<string, string> = {
-  'main_unfinished_giant#3:dungeon:giant': 'the Foreman’s lair in the Giant’s head (trials.addLair(\'foreman\', …, \'giant\')) so his fall clears the giant dungeon',
-};
+const LEAD_TODO: Record<string, string> = {};
 
 describe('main quest: level 1 to Old Hush', () => {
   const main = QUESTS.filter((q) => q.kind === 'main');
