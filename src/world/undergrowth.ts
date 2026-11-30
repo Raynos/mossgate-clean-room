@@ -10,6 +10,8 @@ import type { Heights } from './heights';
 import { ROOMS, SHAFTS, TUNNELS, UNDER_FIRE_XZ, type Under, type UnderZone } from './under';
 
 const TAU = Math.PI * 2;
+/** The root lift's foot in the Lantern Market (its shaft). */
+const LIFT_FOOT: readonly [number, number] = (() => { const s = SHAFTS.find((q) => q.id === 'root_lift')!; return [s.x, s.z] as const; })();
 
 /** Where the under-hill folk stand: [x, z, facing]. */
 export const UNDER_NPCS: Record<string, [number, number, number]> = {
@@ -332,7 +334,11 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     // stalls in a ring round the hearth, each with its clutter
     const cols: [number, number][] = [[0xb8402c, 0xf2ead8], [C.clothGreen, 0xf2ead8], [0x3a6ea8, 0xf2ead8], [0xd8a030, 0x7a3a26], [0x8a4aa8, 0xf2e2f0], [0x2a8a80, 0xf2ead8]];
     for (let i = 0; i < 6; i++) {
-      const a = 0.5 + (i / 6) * TAU, d = 13.5 + (i % 2) * 2.5, x = -52 + Math.cos(a) * d, z = 14 + Math.sin(a) * d;
+      // (the one that would stand in the root lift's doorway steps back along the ring)
+      let a = 0.5 + (i / 6) * TAU;
+      const d = 13.5 + (i % 2) * 2.5;
+      if (Math.hypot(-52 + Math.cos(a) * d - LIFT_FOOT[0], 14 + Math.sin(a) * d - LIFT_FOOT[1]) < 7) a -= 0.4;
+      const x = -52 + Math.cos(a) * d, z = 14 + Math.sin(a) * d;
       ps.at(x, fl(x, z), z, face(x, z), 1, () => {
         stall(ps, cols[i][0], cols[i][1]);
         if (i % 2) { barrel(ps, 1.9, 0.3); basket(ps, -1.8, 0.5, 0, 1.1); } else { crate(ps, -1.9, 0.2); crate(ps, -1.8, 0.3, 0.7, 0.5, 0.4); basket(ps, 1.8, 0.6); }
@@ -371,7 +377,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     ps.at(-44, fl(-44, 14), 14, 0.3, 1, () => { barrel(ps, 0, 0); barrel(ps, 0.95, 0.2); barrel(ps, 0.45, 0.1, 0.95, 0.9); crate(ps, -1.1, 0.3); });
     // the root lift's foot: a ring of roots and its keeper's post
     {
-      const lx = -36.5, lz = 5.5, y = fl(lx, lz);
+      const [lx, lz] = LIFT_FOOT, y = fl(lx, lz);
       for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3; ps.wood.limb(lx + Math.cos(a) * 3.3, y - 0.4, lz + Math.sin(a) * 3.3, lx + Math.cos(a + 0.4) * 2.9, y + 2.2 + (i % 2), lz + Math.sin(a + 0.4) * 2.9, 0.3, 0.14, 5, { color: 0x4a3626, colorTop: 0x7a5a3a }); if (i !== 2 && i !== 3) ps.cyl(lx + Math.cos(a) * 3.2, y + 1, lz + Math.sin(a) * 3.2, 0.3, 1.2); }
       ps.spot('npc:burdock', UNDER_NPCS.burdock[0], fl(UNDER_NPCS.burdock[0], UNDER_NPCS.burdock[1]), UNDER_NPCS.burdock[1], UNDER_NPCS.burdock[2]);
       ps.spot('lift:bottom', lx, y, lz);
