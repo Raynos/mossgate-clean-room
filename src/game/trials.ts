@@ -183,9 +183,9 @@ export class Trials implements GameSystem {
       if (this.mistT > 9) this.mistT = -1;
     }
     // the world stays bright until the wall reaches you, then it closes over
-    const opening = this.mistT >= 0 ? clamp((this.mistT - 3.9) / 2.2, 0, 1) : 0;
+    const opening = this.mistT >= 0 ? clamp((this.mistT - 3.5) / 1.3, 0, 1) : 0;
     const want = this.mistEndT >= 0 ? 0 : state === 'active' ? (this.mistT >= 0 ? opening : 1) : opening;
-    this.mist = damp(this.mist, want, want > this.mist ? 2.2 : 0.3, dt);
+    this.mist = damp(this.mist, want, want > this.mist ? 5 : 0.3, dt);
     g.world.sky.mistfall = this.mist;
     G.uFog.value.z = this.mist * 0.9;
     if (state !== 'active') return;
@@ -233,7 +233,8 @@ export class Trials implements GameSystem {
       const x = p.x + (Math.random() - 0.5) * 240, z = p.z - front - Math.random() * 26;
       if (Math.abs(x) > 262 || Math.abs(z) > 262) continue;
       const up = Math.random(), y = g.world.H.h(clamp(x, -249, 249), clamp(z, -249, 249)) + 2 + up * up * 52;
-      const shade = up > 0.6 ? 0xe4e9f0 : 0xb9c2cf;
+      // a shadowed foot, a grey body and a bright rolling crest, so it reads as a wall and not a haze
+      const shade = up > 0.6 ? 0xf1f2f0 : up > 0.28 ? 0xb9c2cf : 0x8792a8;
       parts.emit({ x, y, z, vx: (Math.random() - 0.5) * 3, vy: 0.6 + up, vz: 34 + Math.random() * 6, life: 2.4 + Math.random(), size: 20 + Math.random() * 16, sizeEnd: 44, color: shade, colorEnd: 0xaab2c0, alpha: 0.62, shape: Shape.Puff, drag: 0.05 });
     }
   }
