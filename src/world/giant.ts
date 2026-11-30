@@ -127,7 +127,7 @@ const ropeAt = (foot: V3, other: V3, out = 0): V3 => {
 };
 
 const CHESTS_L: [x: number, y: number, z: number, yaw: number][] = [
-  [-3, 9, 5.5, Math.PI / 2], // on his kneeling calf, up a mason's plank from the floor
+  [-1.6, 9.05, 2.5, -Math.PI / 2], // on his kneeling calf, up a mason's plank from the floor
   [19, 43, 13, 0], // at the far end of the belt ledge, over the buckle
   [26.5, 25.5, 7.6, Math.PI / 2], // on the rough fist of the unfinished arm, off the stair tower
 ];

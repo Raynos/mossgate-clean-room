@@ -111,6 +111,8 @@ export class Things implements GameSystem {
     // the hoards and stones under the hills sit on the cave floor, not the land above
     const floor = (x: number, z: number) => g.world.H.floorAt(x, z);
     for (const def of UNDER_CHESTS) this.addChest(def, floor);
+    // three hoards left on the Giant by the masons, off the climb's main line
+    GIANT.chestSpots.forEach((c, i) => this.addChest({ id: `chest_giant_${i + 1}`, zone: 'quarry', x: c.x, z: c.z, tier: i === 1 ? 'barrow' : 'coffer', yaw: c.yaw, hint: ['On the Giant’s kneeling calf, up a mason’s plank from the pit floor.', 'At the far end of the belt ledge, over the buckle.', 'On the rough fist of the unfinished arm, off the stair tower.'][i] }, () => c.y));
     for (const def of UNDER_COLLECTIBLE_SPOTS) this.addPick(def, floor);
     const vistas = new Map(VISTAS.map((v) => [v.id, v.name]));
     for (const id of Object.keys(POI_AT) as PoiId[]) {
