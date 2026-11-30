@@ -199,6 +199,7 @@ export class World {
     this.map.update();
     this.grass.update(cam, !this.under);
     this.flora.field.update(c, this.engine.quality.drawDistance);
+    this.flames.gutter = this.sky.mistfall;
     this.flames.update(dt, c);
     this.particles.update(dt);
   }

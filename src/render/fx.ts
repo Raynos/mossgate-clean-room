@@ -288,7 +288,7 @@ void main() {
 }
 `;
 
-export interface Flame { x: number; y: number; z: number; size: number; heat: number; tint: number; lean: number; phase: number; on: boolean; }
+export interface Flame { x: number; y: number; z: number; size: number; heat: number; tint: number; lean: number; phase: number; on: boolean; /** burns on unbowed when the rest gutter (the beacons, the fires under the hills) */ steady?: boolean; }
 
 export class Flames {
   readonly mesh: THREE.Mesh;
@@ -318,8 +318,14 @@ export class Flames {
   }
   remove(f: Flame): void { const i = this.list.indexOf(f); if (i >= 0) this.list.splice(i, 1); }
 
+  /** 0..1: the Mistfall lies on the land and every open flame cowers, shudders and now and then all but goes out */
+  gutter = 0;
+  private t = 0;
+
   update(dt: number, cam: THREE.Vector3): void {
     let n = 0;
+    this.t += dt;
+    const t = this.t;
     for (const f of this.list) {
       // flames swell up when lit and gutter out when snuffed
       const target = f.on ? 1 : 0;
@@ -328,8 +334,10 @@ export class Flames {
       const dx = f.x - cam.x, dy = f.y - cam.y, dz = f.z - cam.z;
       if (dx * dx + dy * dy + dz * dz > 420 * 420) continue;
       const k = n * 4;
-      this.a[k] = f.x; this.a[k + 1] = f.y; this.a[k + 2] = f.z; this.a[k + 3] = f.size * (0.35 + 0.65 * f.heat);
-      this.b[k] = f.phase; this.b[k + 1] = f.heat; this.b[k + 2] = f.tint; this.b[k + 3] = f.lean;
+      const gu = f.steady ? 0 : this.gutter;
+      const low = gu > 0 ? gu * (0.55 + 0.25 * Math.sin(t * 9.1 + f.phase * 3.7) * Math.sin(t * 2.3 + f.phase) + 0.4 * Math.max(0, Math.sin(t * 0.9 + f.phase * 5.1)) ** 8) : 0;
+      this.a[k] = f.x; this.a[k + 1] = f.y; this.a[k + 2] = f.z; this.a[k + 3] = f.size * (0.35 + 0.65 * f.heat) * (1 - 0.5 * low);
+      this.b[k] = f.phase; this.b[k + 1] = f.heat * (1 - 0.4 * low); this.b[k + 2] = f.tint; this.b[k + 3] = f.lean + gu * 0.5 * Math.sin(t * 3.1 + f.phase * 2);
       n++;
     }
     this.geo.instanceCount = n;

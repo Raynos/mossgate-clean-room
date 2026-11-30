@@ -50,6 +50,7 @@ export class FireSystem {
     const def = FIRES[id];
     const size = def.kind === 'beacon' ? 4.6 : def.kind === 'hearth' ? 2.2 : def.kind === 'lantern' ? 0.9 : 1.25;
     const flame = this.flames.add(x, y, z, size, false);
+    if (def.kind === 'beacon' || under) flame.steady = true;
     const f: Fire = { id, kind: def.kind, pos: new THREE.Vector3(x, y, z), lit: false, flame, wake: null, age: 0, under, smokeT: 0 };
     this.fires.set(id, f);
     this.list.push(f);
@@ -143,7 +144,7 @@ export class FireSystem {
     for (let i = 0; i < Math.min(3, near.length); i++) {
       const f = near[i];
       const flick = 0.86 + 0.14 * Math.sin(time * 11 + f.flame.phase * 7) * Math.sin(time * 7.3 + f.flame.phase);
-      const k = f.flame.heat * flick * (f.kind === 'beacon' ? 2.2 : 1.25);
+      const k = f.flame.heat * flick * (f.kind === 'beacon' ? 2.2 : 1.25) * (f.flame.steady ? 1 : 1 - 0.45 * this.flames.gutter);
       lights.add(f.pos.x, f.pos.y + 0.5, f.pos.z, f.kind === 'beacon' ? 46 : 15, 2.3 * k, 1.15 * k, 0.4 * k);
     }
   }

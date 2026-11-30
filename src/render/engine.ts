@@ -93,7 +93,7 @@ void main() {
   // the eye stops down when the whole view stands in full sun: tGlare's last mip is how much of it is over the bloom threshold
   float glare = dot(texture2D(tGlare, vec2(0.5), 16.0).rgb, vec3(0.3, 0.5, 0.2)) * uAdapt;
   col += bloom * uBloom / (1.0 + glare * 10.0);
-  col *= uExposure / (1.0 + glare * 6.0);
+  col *= uExposure / (1.0 + min(glare * 6.0, 0.6));
   // gentle filmic shoulder that keeps colour (storybook, not photographic)
   vec3 x = max(col, 0.0);
   vec3 perCh = (x * (2.2 * x + 0.06)) / (x * (2.0 * x + 0.62) + 0.16);
