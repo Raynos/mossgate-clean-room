@@ -24,6 +24,7 @@ uniform vec4 uLightPos[4];
 uniform vec3 uLightCol[4];
 uniform vec4 uPlayer;
 uniform vec4 uWind;
+uniform vec4 uWave;
 `;
 
 export const COMMON = /* glsl */ `
@@ -139,6 +140,10 @@ vec3 applyFog(vec3 col, vec3 wp, Place pl) {
   // under the hills: dark, close fog with the cave's own glow in it
   float uf = 1.0 - exp(-dist * 0.0085);
   vec3 ufc = uCaveFog + pl.caveLight * 0.16;
+  // the morning's leading edge: a band of gold laid over whatever it is crossing
+  float wd = distance(wp.xz, uWave.xy);
+  float wf = smoothstep(uWave.z - 46.0, uWave.z, wd) * (1.0 - smoothstep(uWave.z, uWave.z + 7.0, wd)) * uWave.w * (1.0 - pl.under);
+  col += (uFogSun * 0.5 + col * 0.6) * wf;
   float camUnder = step(uCamPos.y, texture2D(uHeightTex, uCamPos.xz / 500.0 + 0.5).r - 9.0) * step(abs(uCamPos.x), 250.0) * step(abs(uCamPos.z), 250.0);
   float under = max(pl.under, camUnder);
   return mix(mix(col, fc, f), mix(col, ufc, uf), under);

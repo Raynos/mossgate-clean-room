@@ -3,19 +3,23 @@
 //   The Stampede: the wild boars gather on the downs, and clear the old wall as one.
 //   The Walking Hill: a spirit as big as a hill, striding the east of the zone. Climb on.
 //   The long drift: little spirits fall in beside you on a long glide.
+//   Morning breaks: the High Beacon catches, and the morning rolls out over the whole zone.
 // It also tells the music and the ambience where you are and what is going on.
 import * as THREE from 'three';
 import { Geo } from '../art/geo';
 import { Boar } from '../art/mounts';
 import { clamp, damp, dampAngle, lerp, mulberry32 } from '../core/math';
 import { Shape } from '../render/fx';
+import { G } from '../render/globals';
 import { toon } from '../render/toon';
 import { STAMPEDE_RUN, STAMPEDE_WALL } from '../world/stampede';
 import type { Game, GameSystem } from './game';
 import type { InteractHandle } from './interact';
+import type { WakeSource } from '../world/maps';
 
 const TAU = Math.PI * 2;
 const ease = (t: number): number => t * t * (3 - 2 * t);
+const smooth = (a: number, b: number, x: number): number => ease(clamp((x - a) / (b - a), 0, 1));
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 const _q = new THREE.Quaternion();
 
@@ -128,6 +132,10 @@ export class Happenings implements GameSystem {
   private leaf: THREE.Mesh | null = null;
   private shelterT = -1; private shelterAt = new THREE.Vector3(); private shelterYaw = 0;
 
+  // morning breaks
+  private clearAir = 0;
+  private mornT = -1; private mornAt = new THREE.Vector3(); private mornWake: WakeSource | null = null; private mornTod = 0;
+
   // the long drift
   private drift: { m: THREE.Mesh; puff: THREE.Mesh; k: number; a: number; r: number; h: number; ph: number }[] = [];
   private driftK = 0;
@@ -168,6 +176,10 @@ export class Happenings implements GameSystem {
     for (let i = 0; i <= HILL_PATH.length; i++) { const a = HILL_PATH[(i + HILL_PATH.length - 1) % HILL_PATH.length], b = HILL_PATH[i % HILL_PATH.length]; if (i) acc += Math.hypot(b[0] - a[0], b[1] - a[1]); this.hillLen.push(acc); }
     this.hillTotal = acc;
     this.hillU = (Date.now() / 1000 * 3.2) % this.hillTotal;
+
+    // once the morning has broken it stays broken
+    if (g.sim.hasFlag('morning_broke')) { g.world.map.baseWake = 1; g.world.map.dirty = true; }
+    g.bus.on('fireLit', (e) => { if (e.id === 'beacon_ridge' && e.first && !g.sim.hasFlag('morning_broke') && this.mornT < 0) this.startMorning(); });
 
     g.bus.on('playerDied', () => { if (this.shelterT >= 0) this.endShelter(false); if (this.hillRide !== 'no') this.leaveHill(); });
   }
@@ -324,6 +336,48 @@ export class Happenings implements GameSystem {
       g.world.particles.leaves(this.spiritHome.x, this.spiritHome.y + 0.6, this.spiritHome.z, 14, 0x9ccc58);
       g.audio.stinger('discover');
       if (!g.sim.hasFlag('rain_at_shrine')) g.bus.emit('flagSet', { flag: 'rain_at_shrine' });
+    }
+  }
+
+  // ------------------------------------------------------------ morning breaks
+  private startMorning(): void {
+    const g = this.g, p = g.player, f = g.world.fires.fires.get('beacon_ridge');
+    if (!f) return;
+    this.mornAt.copy(f.pos); this.mornT = 0; this.mornTod = g.world.sky.tod;
+    const at = p.pos.clone();
+    p.override = (dt) => { p.vel.set(0, 0, 0); p.pos.copy(at); g.physics.teleportPlayer(at.x, at.y, at.z); g.physics.step(dt); p.grounded = true; };
+    g.hud.hidden(true);
+  }
+
+  private updateMorning(dt: number): void {
+    // clear air lingers a minute after the morning, then the day's own haze comes back
+    if (this.clearAir > 0) { if (this.mornT < 0) this.clearAir = Math.max(0, this.clearAir - dt / 70); G.uFog.value.x = lerp(0.0015, 0.00085, this.clearAir); }
+    if (this.mornT < 0) return;
+    const g = this.g, w = g.world, f = this.mornAt, t = (this.mornT += dt);
+    // the morning itself: one great light walking out from the beacon to every wall of the zone
+    if (t > 1.2 && !this.mornWake) { this.mornWake = { x: f.x, z: f.z, radius: 780, grow: 0 }; w.map.wake.push(this.mornWake); }
+    if (this.mornWake) {
+      const k = clamp((t - 1.2) / 9, 0, 1);
+      this.mornWake.grow = k * k * (3 - 2 * k) * 0.94 + k * 0.06; w.map.dirty = true;
+      G.uWave.value.set(f.x, f.z, this.mornWake.radius * this.mornWake.grow * 0.8, Math.min(1, k * 6) * (1 - smooth(0.78, 1, k)));
+      // and behind it the air is washed clean
+      this.clearAir = Math.max(this.clearAir, smooth(0.15, 0.8, k));
+    }
+    // whatever the hour was, it is first light now
+    { const k = ease(clamp((t - 0.6) / 7, 0, 1)); let d = 0.287 - this.mornTod; d -= Math.round(d); w.sky.tod = (((this.mornTod + d * k) % 1) + 1) % 1; }
+    // from behind the fire, rising, looking past it down over everything
+    const dl = Math.hypot(f.x, f.z) || 1, dx = -f.x / dl, dz = -f.z / dl, k = ease(clamp(t / 10.5, 0, 1)), sw = Math.sin(k * 1.5) * 11;
+    _a.set(f.x - dx * (11 + k * 24) - dz * sw, f.y + 2.5 + k * 15, f.z - dz * (11 + k * 24) + dx * sw);
+    _b.set(f.x + dx * (40 + k * 150), f.y - 16 - k * 95, f.z + dz * (40 + k * 150));
+    if (t - dt <= 0) g.cam.cineShot(_a, _b, 56, 1.3); else g.cam.cineMove(_a, _b);
+    if (t > 2.4 && t - dt <= 2.4) { g.hud.banner('A wonder', 'Morning Breaks', '', true); g.cam.shake(0.25); }
+    // sparks off the beacon, carried out over the land
+    if (Math.random() < dt * 26) w.particles.emit({ x: f.x + (Math.random() - 0.5) * 2, y: f.y + 1 + Math.random() * 2, z: f.z + (Math.random() - 0.5) * 2, vx: dx * (5 + Math.random() * 6), vy: 1.5 + Math.random() * 2.5, vz: dz * (5 + Math.random() * 6), life: 2.2, size: 0.3, sizeEnd: 0.04, color: 0xffd98a, glow: 2.5, alpha: 0.95, gravity: -0.4, drag: 0.4, shape: Shape.Star, additive: true });
+    if (t > 11.2 || (t > 3.5 && g.input.pressed('jump'))) {
+      this.mornT = -1;
+      if (this.mornWake) { const i = w.map.wake.indexOf(this.mornWake); if (i >= 0) w.map.wake.splice(i, 1); this.mornWake = null; }
+      w.map.baseWake = 1; w.map.dirty = true; G.uWave.value.w = 0;
+      g.cam.cineEnd(1.6); g.hud.hidden(false); g.player.override = null;
     }
   }
 
@@ -694,6 +748,7 @@ export class Happenings implements GameSystem {
     this.t += dt;
     this.feedAudio(real);
     this.updateRain(dt, real);
+    this.updateMorning(dt);
     this.updateDrift(dt);
     this.updateStampede(dt);
     this.updateHill(dt);

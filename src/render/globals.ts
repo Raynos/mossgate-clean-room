@@ -32,6 +32,8 @@ export const G = {
   uPlayer: { value: new THREE.Vector4() },
   /** xy: wind direction, z: strength, w: gust phase */
   uWind: { value: new THREE.Vector4(0.8, 0.6, 1, 0) },
+  /** a front of first light walking over the land. xy: where it started (x, z), z: how far it has come (m), w: strength */
+  uWave: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 
 export type Globals = typeof G;
