@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { COURSES, DUNGEONS, ELITES, ENEMIES, FIRES, FLAGS, MAX_LEVEL, NPCS, ODDMENTS, POIS, THORNRING, WEAPONS, ZONES } from '../../data/roster';
 import { DIALOGUES, GREETINGS, MAIN_QUEST_IDS, QUEST_ITEMS, QUESTS } from './index';
 import type { ObjectiveDef, QuestDef } from './types';
-import { xpAt } from './content/xp';
+import { xpAt, xpToNext as questXpToNext } from './content/xp';
+import { xpToNext as simXpToNext } from '../rules';
 
 const CONSUMABLES = ['honey_cake', 'blackberry_tart', 'lamp_oil', 'thistle_seed', 'boar_treat'];
 const ITEM_IDS = new Set<string>([...Object.keys(ODDMENTS), ...Object.keys(QUEST_ITEMS), ...CONSUMABLES]);
@@ -118,6 +119,10 @@ describe('quest content', () => {
     const share = mains.reduce((s, q) => s + q.rewards.xp, 0) / xpAt(MAX_LEVEL);
     expect(share).toBeGreaterThan(0.33);
     expect(share).toBeLessThan(0.37);
+  });
+
+  it('sizes rewards on the same xp bar the sim levels on', () => {
+    for (let l = 1; l <= MAX_LEVEL; l++) expect(questXpToNext(l), `level ${l}`).toBe(simXpToNext(l));
   });
 
   it('has the required spread of quests', () => {

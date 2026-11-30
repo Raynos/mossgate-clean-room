@@ -6,12 +6,14 @@ import { MAX_LEVEL } from '../../../data/roster';
 const clampLevel = (l: number): number => Math.min(MAX_LEVEL, Math.max(1, Math.floor(l)));
 const mobXp = (l: number): number => 8 + 4 * clampLevel(l);
 const mobAcorns = (l: number): number => 3 + 2 * clampLevel(l);
+/** the bar is stretched for all the elites about, as in sim/rules.ts */
+const bonusXpFactor = (l: number): number => 1.1 + 0.022 * (clampLevel(l) - 1);
 
 export function xpToNext(level: number): number {
   const l = clampLevel(level);
   if (l >= MAX_LEVEL) return 0;
   const minutes = 2 + 0.55 * (l - 1);
-  return Math.round((minutes * 2.5 * mobXp(l)) / 0.5 / 10) * 10;
+  return Math.round((minutes * 2.5 * mobXp(l) * bonusXpFactor(l)) / 0.5 / 10) * 10;
 }
 
 /** Total xp from level 1 to (fractional) level `l`. */
