@@ -5,6 +5,7 @@ import { fbm, mulberry32, type Rng } from '../core/math';
 import { InstanceField } from '../render/instances';
 import { toon } from '../render/toon';
 import { waterAt } from '../render/water';
+import { DRESSING_CLEARINGS } from './dressing-clearings';
 import { Heights } from './heights';
 import { BOG_WATER_Y, P, roadDist, streamDist, zoneAt, type V2 } from './layout';
 
@@ -19,6 +20,9 @@ export const CLEARINGS: [number, number, number][] = [
   [P.sedge_tor[0], P.sedge_tor[1], 10], [P.barrow_hill[0], P.barrow_hill[1], 11], [P.toadstool_dell[0], P.toadstool_dell[1], 16],
   [P.gate_north[0], P.gate_north[1], 15], [P.gate_south[0], P.gate_south[1], 15], [P.gate_east[0], P.gate_east[1], 15], [P.gate_west[0], P.gate_west[1], 15],
   [P.stile[0], P.stile[1], 8], [P.ford[0], P.ford[1], 10], [P.causeway[0], P.causeway[1], 8], [P.thicket_edge[0], P.thicket_edge[1], 9],
+  // the barrow door's trench
+  [-186, 178, 9],
+  ...DRESSING_CLEARINGS,
 ];
 
 export function inClearing(x: number, z: number, pad = 0): boolean {

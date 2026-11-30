@@ -13,6 +13,7 @@ import { FireSystem } from '../world/fires';
 import { buildFlora, type TrunkCollider } from '../world/flora';
 import { Heights } from '../world/heights';
 import { SHAFTS, Under } from '../world/under';
+import { buildDressing } from '../world/dressing';
 import { buildSunkenMill } from '../world/mill';
 import { buildUndergrowth } from '../world/undergrowth';
 import { buildHollow } from '../world/hollow';
@@ -71,6 +72,7 @@ export class World {
     this.fires = new FireSystem(this.flames, this.particles, this.map, bus);
     this.addProps(buildHollow(this.H), 'hollow');
     this.addProps(buildLandmarks(this.H), 'landmarks');
+    this.addProps(buildDressing(this.H), 'dressing');
     this.addProps(this.caves.buildProps(), 'underfires', true);
     const ug = buildUndergrowth(this.H, this.caves);
     for (const [zone, ps] of ug.sets) this.underGroups.push(this.addProps(ps, `under:${zone}`, true));

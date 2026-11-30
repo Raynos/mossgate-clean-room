@@ -51,15 +51,25 @@ void main() {
 
   // rock where it is steep: banded strata, moss on the ledges
   float slope = 1.0 - N.y;
-  float st = texture2D(uNoiseTex, vec2(vWp.y * 0.085 + n1 * 0.35, vWp.y * 0.017 + (vWp.x - vWp.z) * 0.004)).r;
-  vec3 rock = mix(uRockB, uRockA, 0.55 + 0.45 * smoothstep(0.3, 0.55, st));
-  rock = mix(rock, uRockC, smoothstep(0.68, 0.8, st) * 0.3);
-  rock *= 0.92 + 0.16 * smoothstep(0.35, 0.65, n1);
+  // stepped strata: each bed has its own tone, a shadow under its ledge and a lit lip, broken by joints
+  float sy = vWp.y * 0.3 + n1 * 1.5 + (vWp.x - vWp.z) * 0.014;
+  float bed = floor(sy), fr = fract(sy);
+  float tone = fract(sin(bed * 12.9898) * 43758.5453);
+  vec3 rock = mix(uRockB, uRockA, tone);
+  rock = mix(rock, uRockC, step(0.74, tone) * 0.5);
   rock *= 0.9 + n3 * 0.2;
-  float rockAmt = smoothstep(0.36, 0.5, slope + (n2 - 0.5) * 0.2 + (mask.a - 0.5) * 0.08);
-  // steep grass goes thin and tawny before it gives way to rock
-  grass = mix(grass, grass * vec3(1.05, 0.96, 0.78), smoothstep(0.2, 0.4, slope));
-  rock = mix(rock, uRockMoss * (0.8 + n2 * 0.4), smoothstep(0.62, 0.44, slope) * 0.55);
+  rock *= 1.0 - 0.3 * smoothstep(0.14, 0.0, fr);
+  rock *= 1.0 + 0.12 * smoothstep(0.84, 1.0, fr);
+  float joint = smoothstep(0.455, 0.5, abs(fract((vWp.x + vWp.z) * 0.13 + tone * 7.0 + n2 * 0.9) - 0.5));
+  rock *= 1.0 - joint * 0.16;
+  float rockAmt = smoothstep(0.31, 0.44, slope + (n2 - 0.5) * 0.2 + (mask.a - 0.5) * 0.1);
+  // steep grass goes tawny and breaks into sheep-track terraces before it gives way to rock
+  float steep = smoothstep(0.1, 0.26, slope);
+  float terr = smoothstep(0.3, 0.42, abs(fract(vWp.y * 0.46 + n1 * 1.6 + n2 * 0.35) - 0.5));
+  grass = mix(grass, grass * mix(vec3(0.74, 0.82, 0.66), vec3(1.07, 1.0, 0.8), terr), steep * 0.85);
+  // turf sits on the ledges where the face lies back
+  float ledge = smoothstep(0.62, 0.86, fr + (n2 - 0.5) * 0.6) * smoothstep(0.7, 0.4, slope);
+  rock = mix(rock, mix(uRockMoss, grass, 0.5) * (0.85 + n2 * 0.3), ledge * 0.9);
 
   // trodden earth and yard cobble
   vec3 dirt = mix(uDirtA, uDirtB, smoothstep(0.3, 0.7, n2) * 0.6 + n3 * 0.25);

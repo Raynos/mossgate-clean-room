@@ -104,7 +104,7 @@ void main() {
   float seed2 = fract(seed * 43.37);
 
   float inside = step(abs(base.x), 249.0) * step(abs(base.y), 249.0);
-  float keep = (1.0 - smoothstep(0.25, 0.6, mask.r)) * (1.0 - smoothstep(0.3, 0.7, mask.g)) * smoothstep(0.72, 0.8, gn.y) * gt.a * inside;
+  float keep = (1.0 - smoothstep(0.25, 0.6, mask.r)) * (1.0 - smoothstep(0.3, 0.7, mask.g)) * smoothstep(0.6, 0.72, gn.y) * gt.a * inside;
   keep *= step(seed2, biome.a * 1.15);
   float dist = distance(base, uCenter);
   float fade = 1.0 - smoothstep(uPatch * 0.36, uPatch * 0.49, dist);

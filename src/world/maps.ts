@@ -80,7 +80,7 @@ export function buildMaps(H: Heights): Maps {
     const k = (j * n + i) * 4;
     biome[k] = Math.round(sat(c.r) * 255); biome[k + 1] = Math.round(sat(c.g) * 255); biome[k + 2] = Math.round(sat(c.b) * 255);
     // alpha: how lush (grass/flower density) — thin on the quarry and the high ridge
-    const lush = 1 - 0.55 * (w.quarry ?? 0) - 0.3 * (w.ridge ?? 0) - 0.25 * (w.bog ?? 0);
+    const lush = 1 - 0.55 * (w.quarry ?? 0) - 0.14 * (w.ridge ?? 0) - 0.25 * (w.bog ?? 0);
     biome[k + 3] = Math.round(sat(lush) * 255);
   }
   const biomeTex = new THREE.DataTexture(biome, n, n, THREE.RGBAFormat, THREE.UnsignedByteType);

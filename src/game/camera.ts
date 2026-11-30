@@ -105,7 +105,7 @@ export class CameraRig {
     // looking up: the camera settles low behind the heels instead of burying itself in the ground,
     // so the hero stays small at the foot of the frame and the sky (or the cave roof) fills the rest
     let reach = want;
-    const low = feet.y + 0.4 - _e.y;
+    const low = feet.y + 0.75 - _e.y;
     if (_d.y * want < low) {
       const flatLen = Math.hypot(_d.x, _d.z) * want;
       const fx = flatLen > 1e-4 ? _d.x / Math.hypot(_d.x, _d.z) : -this.flat.x, fz = flatLen > 1e-4 ? _d.z / Math.hypot(_d.x, _d.z) : -this.flat.z;
