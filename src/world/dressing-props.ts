@@ -363,18 +363,46 @@ export function blockStack(ps: PropSet, seed: number): void {
   ps.box(0, 1.1, 0, 1.9, 1.1, 0.45);
 }
 
-/** A timber derrick crane with a block hanging from it. */
+/** A timber derrick crane with a slung block hanging from it, and the next block waiting on its bearers. */
 export function derrick(ps: PropSet): void {
-  const W = ps.wood;
+  const W = ps.wood, S = ps.stone;
+  const ash = { color: 0xa8a290, colorTop: 0xc8c2ae, flat: true, lumpy: 0.025, speckle: 0.06 };
+  // crossed sleepers under the mast, and iron bands where it takes the strain
+  W.box(3.6, 0.24, 0.34, [0, 0.04, 0, 0, 0.5, 0], { color: C.timber, colorTop: C.timberLight });
+  W.box(3.6, 0.24, 0.34, [0, 0.12, 0, 0, -1.07, 0], { color: C.timber, colorTop: C.timberLight });
   W.limb(0, -0.3, 0, 0, 6.5, 0, 0.16, 0.13, 6, { color: C.timber, colorTop: C.timberLight });
   W.limb(0, 1.2, 0, 4.5, 5.8, 0, 0.12, 0.09, 6, { color: C.timberLight });
-  for (const s of [-1, 1]) W.limb(0, 6.4, 0, -2.6, -0.2, s * 2.2, 0.07, 0.06, 4, { color: C.rope });
+  for (const y of [1.05, 3.6, 6.2]) W.cyl(0.185, 0.2, 0.14, 6, [0, y, 0], { color: C.iron });
+  W.limb(0, 3.7, 0, 1.9, 3.2, 0, 0.06, 0.05, 4, { color: C.timber }); // a strut under the jib
+  for (const s of [-1, 1]) {
+    W.limb(0, 6.4, 0, -2.6, -0.2, s * 2.2, 0.07, 0.06, 4, { color: C.rope });
+    W.cone(0.09, 0.5, 5, [-2.6, -0.1, s * 2.2, 0, 0, 0.5], { color: C.timber }); // the stakes the guys are made off to
+  }
   W.limb(0, 6.3, 0, 4.4, 5.8, 0, 0.03, 0.03, 3, { color: C.rope });
-  W.limb(4.4, 5.75, 0, 4.4, 2.6, 0, 0.03, 0.03, 3, { color: C.rope });
-  ps.stone.box(1.0, 0.8, 0.8, [4.4, 2.2, 0], { color: 0xa8a290, colorTop: 0xc8c2ae, flat: true });
-  W.cyl(0.4, 0.4, 0.8, 9, [0.6, 0.8, -0.6, Math.PI / 2, 0, 0], { color: C.plank, flat: true }); // the windlass
+  // the sheave at the jib's tip, the fall, and an iron hook
+  W.box(0.34, 0.4, 0.16, [4.4, 5.55, 0], { color: C.timber });
+  W.cyl(0.14, 0.14, 0.2, 8, [4.4, 5.55, -0.1, Math.PI / 2, 0, 0], { color: C.iron });
+  W.limb(4.4, 5.4, 0, 4.4, 3.5, 0, 0.03, 0.03, 3, { color: C.rope });
+  W.limb(4.4, 3.55, 0, 4.4, 3.22, 0, 0.055, 0.04, 5, { color: C.iron });
+  // the block rides in a rope sling: four legs to the hook and two turns round its girth
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) W.limb(4.4, 3.26, 0, 4.4 + sx * 0.3, 2.62, sz * 0.41, 0.022, 0.022, 3, { color: C.rope });
+  for (const dx of [-0.3, 0.3]) W.box(0.07, 0.87, 0.87, [4.4 + dx, 2.2, 0], { color: C.rope });
+  S.box(1.0, 0.8, 0.8, [4.4, 2.2, 0], { ...ash, seed: 77 });
+  S.box(0.2, 0.2, 0.02, [4.62, 2.3, 0.405], { color: 0x6a6a60 }); // the banker's mark
+  // the next block on its bearers, half dressed, with the chips swept off it
+  for (const dz of [-0.28, 0.28]) W.box(1.3, 0.14, 0.16, [3.9, 0.07, 1.9 + dz, 0, 0.3, 0], { color: C.timber });
+  S.box(1.05, 0.78, 0.8, [3.9, 0.53, 1.9, 0, 0.3, 0], { ...ash, lumpy: 0.05, seed: 78 });
+  S.ico(0.3, 0, [4.25, 0.98, 1.72, 0.3, 0.8, 0, 1.2, 0.4, 1], { color: 0x9a9482, colorTop: 0xbdb7a2, lumpy: 0.2, flat: true, seed: 79 });
+  for (let i = 0; i < 7; i++) { const a = i * 2.4, d = 0.9 + (i % 3) * 0.3; S.ico(0.07 + (i % 3) * 0.03, 0, [3.9 + Math.cos(a) * d, 0.04, 1.9 + Math.sin(a) * d, a, a, 0], { color: 0xb8b29e, flat: true, seed: 80 + i }); }
+  W.limb(3.3, 0.92, 2.2, 3.62, 0.96, 2.06, 0.03, 0.03, 4, { color: C.iron }); // a chisel left on top
+  W.cyl(0.09, 0.09, 0.16, 6, [3.45, 0.92, 1.8, 0, 0, 1.57], { color: C.timberLight }); // and the mallet's head
+  // the windlass, with its crank
+  W.cyl(0.4, 0.4, 0.8, 9, [0.6, 0.8, -0.6, Math.PI / 2, 0, 0], { color: C.plank, flat: true });
   for (const s of [-1, 1]) W.box(0.12, 1.0, 0.12, [0.6, 0.5, -0.6 + s * 0.45], { color: C.timber });
+  W.limb(0.6, 0.8, -1.1, 0.6, 1.25, -1.2, 0.03, 0.03, 4, { color: C.iron });
+  W.limb(0.6, 1.25, -1.2, 0.6, 1.25, -1.5, 0.04, 0.04, 4, { color: C.timberLight });
   ps.cyl(0, 3.0, 0, 0.2, 3.2);
+  ps.box(3.9, 0.5, 1.9, 0.55, 0.5, 0.45, 0.3);
 }
 
 /** A wooden bell frame with a little bronze bell. */
