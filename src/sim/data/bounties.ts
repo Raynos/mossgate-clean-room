@@ -71,9 +71,9 @@ const huntDefs = (Object.keys(HUNTS) as EnemyId[]).map((id): BountyDef => {
   return {
     id, type: 'hunt', target: id, need: t.need, level,
     name: `${ENEMIES[id].name} Hunt`, notice: t.notice, trophy: t.trophy, title: t.title,
-    // Worth ~60% extra xp and ~50% extra acorns on top of the kills themselves.
+    // Worth ~60% extra xp and ~40% extra acorns on top of the kills themselves.
     xp: Math.round(t.need * mobXp(level) * 0.6),
-    acorns: Math.round(t.need * mobAcorns(level) * 0.5),
+    acorns: Math.round(t.need * mobAcorns(level) * 0.4),
   };
 });
 
@@ -85,7 +85,7 @@ const eliteDefs = (Object.keys(ELITE_TEXT) as EliteId[]).map((id): BountyDef => 
     id, type: 'elite', target: id, need: 1, level: e.level,
     name: `Wanted: ${e.name}`, notice: t.notice, trophy: t.trophy, title: t.title,
     xp: Math.round(mobXp(e.level) * (big ? 10 : 6)),
-    acorns: Math.round(mobAcorns(e.level) * (big ? 20 : 10)),
+    acorns: Math.round(mobAcorns(e.level) * (big ? 8 : 4)),
   };
 });
 

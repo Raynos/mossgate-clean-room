@@ -20,7 +20,7 @@ function add(out: ItemStack[], item: string, count = 1): void {
 function oddmentOf(k: EnemyId, rng: () => number): OddmentId {
   const drops = ENEMIES[k].drops as readonly OddmentId[];
   // The first listed drop is the common one.
-  return rng() < 0.65 ? drops[0] : drops[1];
+  return rng() < 0.62 ? drops[0] : drops[1];
 }
 
 /** A food drop that stays useful at the given level. */
@@ -43,7 +43,7 @@ export function rollDrops(k: EnemyId, level: number, tier: EnemyTier, rng: () =>
   const out: ItemStack[] = [];
   switch (tier) {
     case 'normal':
-      if (rng() < 0.55) add(out, oddmentOf(k, rng));
+      if (rng() < 0.65) add(out, oddmentOf(k, rng));
       if (rng() < 0.05) add(out, foodFor(level, rng));
       break;
     case 'rare':

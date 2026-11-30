@@ -28,13 +28,13 @@ export const WEAPON_PRICES: Record<WeaponId, number> = {
 // ---------------------------------------------------------------- upgrades (Maeve)
 interface UpgradeTier { acorns: number; items: Partial<Record<OddmentId, number>>; minLevel: number }
 
-// Each tier wants oddments from the country you should be fighting in by then.
+// Each tier wants the common drops of the country you should be fighting in by then.
 export const UPGRADE_TIERS: readonly UpgradeTier[] = [
-  { acorns: 80, items: { moss_tuft: 4, acorn_cap: 3 }, minLevel: 2 },
-  { acorns: 240, items: { bramble_tooth: 4, snuffer_wick: 3 }, minLevel: 5 },
-  { acorns: 600, items: { toad_wart: 4, wisp_glass: 3 }, minLevel: 9 },
-  { acorns: 1200, items: { flint_chip: 5, crow_feather: 3 }, minLevel: 13 },
-  { acorns: 2200, items: { bronze_bit: 4, rune_chip: 3 }, minLevel: 17 },
+  { acorns: 80, items: { moss_tuft: 3, acorn_cap: 2 }, minLevel: 2 },
+  { acorns: 240, items: { bramble_tooth: 3, cold_wax: 2 }, minLevel: 5 },
+  { acorns: 600, items: { wisp_glass: 3, river_pearl: 1 }, minLevel: 9 },
+  { acorns: 1200, items: { crow_feather: 3, wool_tuft: 2 }, minLevel: 13 },
+  { acorns: 2200, items: { bronze_bit: 3, rune_chip: 2 }, minLevel: 17 },
 ];
 
 /** Cost of raising `weapon` to `tier` (1..5). Never below the weapon's own unlock level. */
@@ -49,11 +49,11 @@ export function upgradeCost(weapon: WeaponId, tier: number): Cost & { minLevel: 
 
 // Kiln tiers make every weapon burn hotter, so they are the big shared sink.
 export const KILN_TIERS: readonly (Cost & { minLevel: number })[] = [
-  { acorns: 200, items: { cold_wax: 3 }, minLevel: 4 },
-  { acorns: 550, items: { cold_wax: 4, glow_spore: 3 }, minLevel: 8 },
-  { acorns: 1100, items: { wisp_glass: 3, flint_chip: 4 }, minLevel: 11 },
-  { acorns: 1900, items: { moth_dust: 4, ram_horn: 2 }, minLevel: 14 },
-  { acorns: 3000, items: { night_thread: 2, rune_chip: 3 }, minLevel: 17 },
+  { acorns: 200, items: { snuffer_wick: 3, burr: 2 }, minLevel: 4 },
+  { acorns: 550, items: { toad_wart: 3, reed_bundle: 2 }, minLevel: 8 },
+  { acorns: 1100, items: { flint_chip: 4, quarry_dust: 2 }, minLevel: 11 },
+  { acorns: 1900, items: { moth_dust: 3, ram_horn: 3 }, minLevel: 14 },
+  { acorns: 3000, items: { grave_ribbon: 4, rune_chip: 3 }, minLevel: 17 },
 ];
 
 // ---------------------------------------------------------------- packs (Osier)

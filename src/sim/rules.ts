@@ -15,7 +15,16 @@ export const clampLevel = (level: number): number => clamp(Math.floor(level), 1,
 // mob. Quests are meant to supply the other half, hence the factor of 2.
 export const KILLS_PER_MINUTE = 2.5;
 export const QUEST_XP_SHARE = 0.5;
-export const QUEST_ACORN_SHARE = 0.4;
+// Rares, elites, bosses, bounties, courses and discovery add xp on top of
+// plain kills and quests: little at level 1, ~50% by the late bands where
+// elites are thick on the ground. The bar is stretched to match.
+export function bonusXpFactor(level: number): number {
+  return 1.1 + 0.022 * (clampLevel(level) - 1);
+}
+// A quest pays this many acorns per acorn that kills worth the same xp would
+// drop. Elites, bounties and oddment sales sit on the kill side of the
+// ledger, so 1.4 works out at roughly 40% of all income from quests.
+export const QUEST_ACORN_RATIO = 1.4;
 
 /** Intended minutes to go from `level` to `level + 1` (2 min at 1, ~12 at 19). */
 export function minutesForLevel(level: number): number {
@@ -36,22 +45,23 @@ export function mobAcorns(level: number): number {
 export function xpToNext(level: number): number {
   const l = clampLevel(level);
   if (l >= MAX_LEVEL) return 0;
-  const raw = (minutesForLevel(l) * KILLS_PER_MINUTE * mobXp(l)) / (1 - QUEST_XP_SHARE);
+  const raw = (minutesForLevel(l) * KILLS_PER_MINUTE * mobXp(l) * bonusXpFactor(l)) / (1 - QUEST_XP_SHARE);
   return Math.round(raw / 10) * 10;
 }
 
 /** xpToNext for 1..19, handy for HUD and tests. */
 export const XP_TABLE: readonly number[] = Array.from({ length: MAX_LEVEL - 1 }, (_, i) => xpToNext(i + 1));
 
-/** Suggested quest reward for the quest engine. A level's quests should add up to ~half its xp. */
+/**
+ * Suggested quest reward for the quest engine. A level's quests should add up
+ * to ~35% of its bar (half of kill+quest xp, the rest is bonus xp), e.g. two
+ * normal quests and a small one per level.
+ */
 export function questReward(level: number, size: 'small' | 'normal' | 'big' | 'epic' = 'normal'): { xp: number; acorns: number } {
   const share = { small: 0.08, normal: 0.15, big: 0.25, epic: 0.5 }[size];
   const l = clampLevel(level);
   const xp = Math.round((xpToNext(l) || xpToNext(MAX_LEVEL - 1)) * share);
-  // Quest xp equals mob xp over a level, and quests pay 40% of acorns, so a
-  // quest pays 40/60 of what killing for the same xp would.
-  const mobAcornsForXp = (xp / mobXp(l)) * mobAcorns(l);
-  const acorns = Math.round((mobAcornsForXp * QUEST_ACORN_SHARE) / (1 - QUEST_ACORN_SHARE));
+  const acorns = Math.round((xp / mobXp(l)) * mobAcorns(l) * QUEST_ACORN_RATIO);
   return { xp, acorns };
 }
 
@@ -156,9 +166,9 @@ export interface TierScalars { hp: number; dmg: number; xp: number; acorns: numb
 
 export const TIER_SCALARS: Record<EnemyTier, TierScalars> = {
   normal: { hp: 1, dmg: 1, xp: 1, acorns: 1, poise: 1 },
-  rare: { hp: 2.2, dmg: 1.3, xp: 4, acorns: 3, poise: 1.5 },
-  elite: { hp: 7, dmg: 1.6, xp: 12, acorns: 8, poise: 3 },
-  boss: { hp: 22, dmg: 2, xp: 40, acorns: 25, poise: 5 },
+  rare: { hp: 2.2, dmg: 1.3, xp: 4, acorns: 2.5, poise: 1.5 },
+  elite: { hp: 7, dmg: 1.6, xp: 12, acorns: 5, poise: 3 },
+  boss: { hp: 22, dmg: 2, xp: 40, acorns: 12, poise: 5 },
 };
 
 export interface EnemyStats {
