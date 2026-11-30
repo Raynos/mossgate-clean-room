@@ -173,6 +173,8 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
   for (const k of Object.values(UNDER_NPCS)) keep.push([k[0], k[1], 3]);
   for (const s of SHAFTS) keep.push([s.x, s.z, s.r + 5]);
   keep.push([100, 32, 30], [-52, 14, 15], [-140, 120, 15], [-198, 108, 7], [196, -92, 9], [194, 214, 14]);
+  // the shrines and pilgrims' camps on the Long Stair's landings, the bier and the toll table at the Crossroads
+  keep.push([154, -48.6, 4.6], [159.8, -42.6, 4], [192.2, 67.3, 4.6], [193.5, 60.3, 3.6], [-192.4, 101.6, 3.6], [-206, 103, 3]);
   // the Sunken Mill's quay, its wheel and the mill wall
   keep.push([182, 228, 7.5], [189, 228, 7.5], [196, 228, 7.5], [206.5, 212, 13], [210, 200, 6], [210, 224, 6]);
   const axis = (x: number, z: number): number => {
@@ -537,6 +539,257 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
         }
       });
     }
+  }
+
+  // ---- the Crossroads: a meeting stone and a waystone where the three roads part, a bier left where its bearers set it down, a toll bar on the west road
+  {
+    const ps = set('barrowroads'), S = ps.stone, W = ps.wood, Gl = ps.glowG, X = U.room('crossroads'), cr = mulberry32(5521);
+    const fy = (x: number, z: number): number => H.floorAt(x, z);
+    const rockO = { color: 0x7a725e, colorTop: 0xb0a88e, lumpy: 0.06, flat: true };
+    const JAR: [number, number][] = [[0, 0], [0.2, 0], [0.34, 0.3], [0.3, 0.62], [0.16, 0.74], [0.2, 0.84], [0, 0.84]];
+    const candle = (x: number, y: number, z: number, h: number): void => {
+      W.cyl(0.05, 0.06, h, 6, [x, y, z], { color: 0xe9dfc2, colorTop: 0xfaf3dc });
+      Gl.ico(0.055, 0, [x, y + h + 0.07, z, 0, 0, 0, 0.8, 1.5, 0.8], { color: C.glowHot });
+    };
+    const mx = X.x, mz = X.z + 0.6, ROADS: [number, number][] = [[-204, 114], [-188, 110], [-210, 106]];
+    // setts down each road to the meeting
+    for (const [dx, dz] of ROADS) {
+      const len = Math.hypot(dx - mx, dz - mz), yaw = Math.atan2(dx - mx, dz - mz);
+      for (let d = 2.3; d < len + 2.5; d += 0.64) for (const t of [-0.64, 0, 0.64]) {
+        if (cr() < 0.14) continue;
+        const x = mx + Math.sin(yaw) * d + Math.cos(yaw) * t, z = mz + Math.cos(yaw) * d - Math.sin(yaw) * t;
+        if (!H.caveOpen(x, z)) continue;
+        ps.at(x, fy(x, z), z, yaw + (cr() - 0.5) * 0.14, 1, () => S.box(0.55, 0.07, 0.55, [0, -0.008, 0], { color: t === 0 ? 0x9a927a : 0x8f876f, colorTop: t === 0 ? 0xd0c8ac : 0xb4ac92, flat: true }));
+      }
+    }
+    // the meeting stone, flush in the floor: the king's spiral, and a groove toward every road
+    ps.at(mx, fy(mx, mz), mz, 0, 1, () => {
+      S.cyl(2.0, 2.0, 0.14, 16, [0, -0.07, 0], { color: 0x8f876f, colorTop: 0xc8c0a6, flat: true });
+      S.cyl(2.25, 2.25, 0.1, 16, [0, -0.08, 0], { color: 0x6a6252, colorTop: 0x9a927a, flat: true });
+      for (let k = 0; k < 34; k++) { const t = k * 0.42, rr = 0.12 + k * 0.03; Gl.box(0.08, 0.02, 0.08, [Math.cos(t) * rr, 0.075, Math.sin(t) * rr, 0, -t, 0], { color: 0x6fc8e8 }); }
+      for (const [dx, dz] of ROADS) { const yaw = Math.atan2(dx - mx, dz - mz); Gl.box(0.07, 0.02, 0.56, [Math.sin(yaw) * 1.55, 0.075, Math.cos(yaw) * 1.55, 0, yaw, 0], { color: 0x8fd8ff }); }
+    });
+    // the waystone: a finger for each road, the crown for the king, the coin for the toll, the door for the way out
+    const wx = X.x + 0.4, wz = X.z - 4.2;
+    ps.at(wx, fy(wx, wz), wz, 0, 1, () => {
+      S.cyl(1.2, 1.45, 0.42, 8, [0, -0.12, 0], rockO);
+      S.cyl(0.36, 0.6, 4.0, 4, [0, 0.3, 0, 0, Math.PI / 4, 0], { color: 0x7a725e, colorTop: 0xb8b094, lumpy: 0.04, seed: 77 });
+      ROADS.forEach(([dx, dz], k) => {
+        const f = Math.atan2(dx - wx, dz - wz), h = 2.25 + k * 0.52, sx = Math.sin(f), sz = Math.cos(f);
+        S.box(1.5, 0.38, 0.16, [sx * 0.95, h, sz * 0.95, 0, f - Math.PI / 2, 0], { color: 0x8a826c, colorTop: 0xc4bca0, flat: true, seed: 80 + k });
+        S.cone(0.27, 0.5, 4, [sx * 1.7, h, sz * 1.7, Math.PI / 2, f, 0, 0.3, 1, 1], { color: 0x8a826c, colorTop: 0xc4bca0, flat: true });
+        Gl.box(1.1, 0.05, 0.18, [sx * 0.95, h, sz * 0.95, 0, f - Math.PI / 2, 0], { color: 0x8fd8ff });
+        const ox = sx * 1.25, oz = sz * 1.25, oy = h + 0.19;
+        if (k === 1) for (let q = 0; q < 3; q++) W.cone(0.055, 0.2 + (q === 1 ? 0.08 : 0), 4, [ox + sx * (q - 1) * 0.13, oy, oz + sz * (q - 1) * 0.13], { color: 0xf0cf62, glow: 0.3 });
+        else if (k === 2) W.cyl(0.15, 0.15, 0.04, 10, [ox, oy + 0.16, oz, Math.PI / 2, f - Math.PI / 2, 0], { color: 0xe8c04a, glow: 0.3 });
+        else { for (const q of [-1, 1]) S.box(0.07, 0.24, 0.07, [ox + sx * q * 0.11, oy + 0.12, oz + sz * q * 0.11], rockO); S.box(0.34, 0.07, 0.1, [ox, oy + 0.27, oz, 0, f - Math.PI / 2, 0], rockO); }
+      });
+      // a cold lamp in an iron cage on its head
+      for (let q = 0; q < 4; q++) { const t = q * (TAU / 4) + 0.4; W.limb(Math.cos(t) * 0.3, 4.3, Math.sin(t) * 0.3, 0, 5.0, 0, 0.022, 0.022, 3, { color: C.iron }); }
+      W.cyl(0.36, 0.4, 0.07, 8, [0, 4.26, 0], { color: C.iron });
+      Gl.ico(0.2, 1, [0, 4.6, 0, 0, 0, 0, 1, 1.3, 1], { color: 0xc8f0ff });
+      ps.cyl(0, 2.2, 0, 0.62, 2.2);
+    });
+    pool(wx, wz, 12, 0x9ad0ff, 1.0);
+    // lamps on chains over the meeting
+    ps.at(mx, 0, mz, 0, 1, () => {
+      for (let q = 0; q < 5; q++) {
+        const t = (q / 5) * TAU + 0.5, d = 5.6 + (q % 2) * 1.2, x = Math.cos(t) * d, z = Math.sin(t) * d;
+        if (!H.caveOpen(mx + x, mz + z)) continue;
+        const f = fy(mx + x, mz + z), c = H.ceilAt(mx + x, mz + z), y = f + Math.min(c - f - 1.6, 4.4 + (q % 3) * 0.5);
+        W.limb(x, c + 0.3, z, x, y + 0.2, z, 0.02, 0.02, 3, { color: C.iron });
+        hangLantern(ps, x, y, z, q % 2 ? 0x9ad0ff : 0xd8f4ff, 1.5);
+      }
+    });
+    pool(mx, mz, 15, 0x8fc8f0, 0.85);
+    // the bier, set down and never taken up: a sleeper under the king's blue, the cart's shafts on the floor
+    const bx = X.x + 5.6, bz = X.z - 6.4;
+    ps.at(bx, fy(bx, bz), bz, 0.62, 1, () => {
+      const tim = { color: 0x5a4430, colorTop: 0x8a6a48 };
+      W.box(1.5, 0.14, 2.7, [0, 0.9, 0], tim);
+      for (const q of [-1, 1]) {
+        W.box(0.1, 0.3, 2.7, [q * 0.75, 1.08, 0], tim);
+        W.cyl(0.64, 0.64, 0.1, 12, [q * 0.92 + 0.05, 0.64, -0.25, 0, 0, Math.PI / 2], { color: 0x4a3626, colorTop: 0x7a5a3a });
+        W.cyl(0.14, 0.14, 0.2, 6, [q * 0.92 + 0.1, 0.64, -0.25, 0, 0, Math.PI / 2], { color: C.iron });
+        for (let k = 0; k < 4; k++) W.box(0.045, 1.2, 0.07, [q * 0.94, 0.64, -0.25, k * (Math.PI / 4), 0, 0], { color: 0x6a4e34 });
+        W.limb(q * 0.5, 0.9, 1.3, q * 0.56, 0.08, 3.5, 0.06, 0.05, 5, tim);
+      }
+      W.box(1.3, 0.07, 0.09, [0, 0.1, 3.4], tim);
+      W.box(1.36, 0.1, 0.1, [0, 0.66, -0.25], { color: C.iron });
+      W.ico(0.4, 1, [0, 1.2, 0.1, 0, 0, 0, 1.25, 0.55, 2.9], { color: 0xcfc7b2, colorTop: 0xf0ead8 });
+      W.ico(0.21, 1, [0, 1.26, 1.14, 0, 0, 0, 1, 0.85, 1.1], { color: 0xcfc7b2, colorTop: 0xf0ead8 });
+      W.ico(0.42, 1, [0, 1.21, -0.35, 0, 0, 0, 1.4, 0.58, 1.8], { color: 0x2f5590, colorTop: 0x4d7fc4 });
+      W.box(1.52, 0.5, 0.5, [0, 0.95, -0.9, 0.1, 0, 0], { color: 0x2f5590, colorTop: 0x4d7fc4, sway: [0.25, 0] });
+      W.cyl(0.34, 0.34, 0.07, 10, [0, 1.42, 0.38, 0.1, 0, 0], { color: 0x8a3f3a, colorTop: 0xb85a4a });
+      W.cyl(0.09, 0.11, 0.06, 6, [0, 1.49, 0.38, 0.1, 0, 0], { color: C.brass });
+      for (const [qx, qz] of [[-0.66, 1.25], [0.66, 1.25], [-0.66, -1.25], [0.66, -1.25]]) candle(qx, 1.23, qz, 0.1 + cr() * 0.16);
+      for (let k = 0; k < 3; k++) { const sc = 0.7 + cr() * 0.5; W.lathe(JAR, 8, [-1.7 - k * 0.5, 0, 0.9 - k * 0.7, 0, 0, 0, sc, sc, sc], { color: [0x9a6a4a, 0x7a5a48, 0xa87a52][k], colorTop: 0xc49a6a, flat: true }); }
+      W.lathe(JAR, 8, [-1.5, 0.26, -1.2, Math.PI / 2 - 0.1, 0.7, 0, 0.8, 0.8, 0.8], { color: 0x9a6a4a, colorTop: 0xc49a6a, flat: true });
+      ps.box(0, 0.7, 0, 1.0, 0.7, 1.45);
+    });
+    pool(bx, bz, 8, 0xffc66e, 0.8);
+    // urn shelves cut along the north wall
+    for (const a of [-2.25, -1.72, -0.55]) {
+      const x = X.x + Math.cos(a) * 10.9, z = X.z + Math.sin(a) * 10.9;
+      if (!H.caveOpen(x, z) || axis(x, z) < 1.2) continue;
+      ps.at(x, fy(x, z), z, Math.atan2(-Math.cos(a), -Math.sin(a)), 1, () => {
+        const top = Math.min(4.3, H.ceilAt(x, z) - fy(x, z) + 0.3);
+        S.box(3.3, top, 0.8, [0, top / 2 - 0.2, -0.1, 0.02, 0, 0], { ...rockO, seed: 5600 + Math.round(a * 10) });
+        for (const sh of [0.95, 1.95, 2.9]) {
+          if (sh > top - 0.9) continue;
+          S.box(3.0, 0.14, 0.62, [0, sh, 0.5], { color: 0x8a826c, colorTop: 0xc4bca0, flat: true });
+          for (let k = 0; k < 4; k++) {
+            const qx = -1.15 + k * 0.76 + (cr() - 0.5) * 0.12;
+            if (cr() < 0.24) candle(qx, sh + 0.07, 0.56, 0.12 + cr() * 0.2);
+            else { const sc = 0.5 + cr() * 0.26; W.lathe(JAR, 8, [qx, sh + 0.07, 0.5, 0, 0, 0, sc, sc, sc], { color: [0x9a6a4a, 0x7a5a48, 0xa87a52, 0x6a6660][Math.floor(cr() * 4)], colorTop: 0xc49a6a, flat: true }); }
+          }
+        }
+        ps.box(0, top / 2, 0.15, 1.65, top / 2, 0.7);
+      });
+      pool(x, z, 6, 0xffc66e, 0.55);
+    }
+    // the toll bar on the west road, lifted; the keeper's table, his dish and his book
+    const tx = -207.4, tz = 103.5;
+    ps.at(tx, fy(tx, tz), tz, 0, 1, () => {
+      const tim = { color: 0x5a4430, colorTop: 0x8a6a48 };
+      W.cyl(0.13, 0.16, 1.5, 6, [0, -0.1, 0], tim);
+      W.limb(0, 1.3, -0.7, 0, 3.7, 1.9, 0.075, 0.05, 5, { color: 0xb8b0a0 });
+      for (let k = 0; k < 3; k++) { const u = 0.3 + k * 0.28; W.limb(0, 1.3 + 2.4 * u, -0.7 + 2.6 * u, 0, 1.3 + 2.4 * (u + 0.1), -0.7 + 2.6 * (u + 0.1), 0.078, 0.07, 5, { color: 0x9a3a32 }); }
+      S.ico(0.25, 1, [0, 1.2, -0.8], { color: 0x6a6252, colorTop: 0x9a927a, flat: true });
+      W.limb(0, 2.6, 0.7, 0, 2.2, 0.7, 0.012, 0.012, 3, { color: C.iron });
+      W.cyl(0.2, 0.2, 0.04, 10, [0.02, 2.0, 0.7, 0, 0, Math.PI / 2], { color: 0xe8c04a, glow: 0.3 });
+      // the table
+      W.box(1.4, 0.08, 0.75, [1.7, 0.82, -0.5], tim);
+      for (const qx of [1.1, 2.3]) for (const qz of [-0.8, -0.2]) W.box(0.08, 0.8, 0.08, [qx, 0.4, qz], tim);
+      W.lathe([[0, 0], [0.12, 0], [0.26, 0.09], [0.24, 0.12], [0, 0.04]], 8, [1.45, 0.86, -0.5], { color: C.brass });
+      for (let k = 0; k < 6; k++) W.cyl(0.05, 0.05, 0.018, 6, [1.45 + (cr() - 0.5) * 0.28, 0.93 + k * 0.006, -0.5 + (cr() - 0.5) * 0.28, cr() * 0.5, 0, cr() * 0.5], { color: 0xe8c04a, glow: 0.25 });
+      W.box(0.36, 0.07, 0.5, [2.0, 0.9, -0.5, 0, 0.3, 0], { color: 0x6a3a32, colorTop: 0x9a5a48 });
+      W.box(0.32, 0.02, 0.46, [2.0, 0.94, -0.5, 0, 0.3, 0], { color: 0xe9dfc2 });
+      candle(2.25, 0.86, -0.75, 0.24);
+      W.cyl(0.22, 0.2, 0.46, 8, [1.7, 0, -1.3], tim);
+      ps.cyl(0, 0.8, 0, 0.2, 0.8); ps.box(1.7, 0.45, -0.5, 0.7, 0.45, 0.4);
+    });
+    pool(tx + 1.7, tz - 0.5, 6, 0xffc66e, 0.6);
+  }
+
+  // ---- the Long Stair's landings: where those who carried flame down stopped to rest
+  {
+    const ps = set('deep'), S = ps.stone, W = ps.wood, Gl = ps.glowG, dr = mulberry32(6203);
+    const rock = { color: 0x4a4658, colorTop: 0x8a86a0, lumpy: 0.07, flat: true };
+    const fy = (x: number, z: number): number => H.floorAt(x, z);
+    const candle = (x: number, y: number, z: number, h: number): void => {
+      W.cyl(0.05, 0.06, h, 6, [x, y, z], { color: 0xe9dfc2, colorTop: 0xfaf3dc });
+      Gl.ico(0.055, 0, [x, y + h + 0.07, z, 0, 0, 0, 0.8, 1.5, 0.8], { color: C.glowHot });
+    };
+    const FLAGS = [0xc9493a, 0xe9dfc2, 0x3f6fae, 0xe2b23c, 0x4d8a4a];
+    const rest = (id: 'landing_1' | 'landing_2', shrineA: number, campA: number, exitA: number, here: number): void => {
+      const R = U.room(id), face = (a: number): number => Math.atan2(-Math.cos(a), -Math.sin(a));
+      const on = (a: number, d: number, ry: number, fn: () => void): boolean => {
+        const x = R.x + Math.cos(a) * d, z = R.z + Math.sin(a) * d;
+        if (!H.caveOpen(x, z)) return false;
+        ps.at(x, fy(x, z), z, ry, 1, fn);
+        return true;
+      };
+      // the shrine: the whole stair cut in one stone, well at the top and hearth at the foot, and a lamp set where you stand
+      const sd = R.r - 2.3;
+      on(shrineA, sd, face(shrineA), () => {
+        S.box(5.6, 0.36, 2.6, [0, 0.02, 0.7], rock);
+        S.box(4.4, 5.2, 0.9, [0, 2.4, -0.3, 0.03, 0, 0], { ...rock, colorTop: 0x9a96b0, seed: 6300 + here });
+        S.box(5.3, 0.62, 1.25, [0, 5.15, -0.3, 0, 0, 0.02], { ...rock, seed: 6310 + here });
+        for (const q of [-1, 1]) S.box(0.7, 3.4, 0.8, [q * 2.6, 1.6, 0.0, 0, 0, q * -0.03], { ...rock, seed: 6320 + here });
+        const P: [number, number][] = [[-1.5, 4.5], [1.35, 3.5], [-1.35, 2.35], [1.0, 1.25]], zf = 0.19;
+        for (let k = 0; k < 3; k++) {
+          const a = P[k], b = P[k + 1], n = 11;
+          for (let i = 0; i <= n; i++) { const u = i / n; Gl.box(0.1, 0.06, 0.03, [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, zf], { color: 0xb8a4ff }); }
+        }
+        // the well-house up top
+        for (const q of [-1, 1]) Gl.box(0.06, 0.3, 0.03, [P[0][0] + q * 0.17, P[0][1] + 0.2, zf], { color: 0xb8a4ff });
+        Gl.box(0.46, 0.06, 0.03, [P[0][0], P[0][1] + 0.38, zf], { color: 0xb8a4ff });
+        // the two landings
+        for (const k of [1, 2]) {
+          Gl.cyl(0.2, 0.2, 0.03, 10, [P[k][0], P[k][1], zf - 0.015, Math.PI / 2, 0, 0], { color: k === here ? C.glowHot : 0xb8a4ff }, true);
+          if (k === here) Gl.ico(0.11, 1, [P[k][0], P[k][1], zf + 0.02], { color: C.glowHot });
+        }
+        // and the hearth at the foot
+        Gl.cyl(0.3, 0.3, 0.03, 10, [P[3][0], P[3][1] - 0.2, zf - 0.015, Math.PI / 2, 0, 0], { color: 0xffc66e }, true);
+        Gl.ico(0.15, 1, [P[3][0], P[3][1] - 0.12, zf, 0, 0, 0, 0.8, 1.5, 0.3], { color: C.glowHot });
+        // what was left on the step
+        for (let k = 0; k < 9; k++) candle(-2.3 + k * 0.56 + (dr() - 0.5) * 0.2, 0.2, 0.75 + (dr() - 0.5) * 0.9, 0.12 + dr() * 0.28);
+        for (const q of [-1, 1]) {
+          W.lathe([[0, 0], [0.14, 0], [0.3, 0.1], [0.27, 0.14], [0, 0.05]], 8, [q * 1.5, 0.2, 1.3], { color: 0x8a5a3a });
+          for (let k = 0; k < 4; k++) S.ico(0.3 - k * 0.055, 0, [q * 2.2, 0.3 + k * 0.2, 1.5, 0, k * 1.1, 0, 1, 0.5, 0.9], { color: 0x5a566a, colorTop: 0x9a96b0, flat: true, seed: 6330 + k });
+          Gl.ico(0.06, 0, [q * 2.2, 1.06, 1.5], { color: q > 0 ? 0xb8a4ff : C.glowHot });
+        }
+        ps.box(0, 2.5, -0.3, 2.9, 2.5, 0.55);
+      });
+      pool(R.x + Math.cos(shrineA) * (sd - 1.5), R.z + Math.sin(shrineA) * (sd - 1.5), 10, 0xffc66e, 1.0);
+      // a line of pilgrims' flags before it
+      ps.at(R.x, 0, R.z, 0, 1, () => {
+        const A = shrineA - 0.82, B = shrineA + 0.82, d = R.r - 3.3;
+        const ax = Math.cos(A) * d, az = Math.sin(A) * d, bx = Math.cos(B) * d, bz = Math.sin(B) * d;
+        if (!H.caveOpen(R.x + ax, R.z + az) || !H.caveOpen(R.x + bx, R.z + bz)) return;
+        const ay = fy(R.x + ax, R.z + az), by = fy(R.x + bx, R.z + bz), top = 4.3, yaw = Math.atan2(-(bz - az), bx - ax);
+        W.limb(ax, ay - 0.2, az, ax, ay + top, az, 0.09, 0.06, 5, { color: 0x5a4430 });
+        W.limb(bx, by - 0.2, bz, bx, by + top, bz, 0.09, 0.06, 5, { color: 0x5a4430 });
+        let px = ax, py = ay + top - 0.1, pz = az;
+        const n = 15;
+        for (let i = 1; i <= n; i++) {
+          const u = i / n, x = ax + (bx - ax) * u, z = az + (bz - az) * u, y = ay + top - 0.1 + (by - ay) * u - Math.sin(u * Math.PI) * 0.75;
+          W.limb(px, py, pz, x, y, z, 0.015, 0.015, 3, { color: 0x3a2c20 });
+          if (i < n) W.cone(0.2, 0.46, 3, [x, y - 0.02, z, Math.PI, yaw, 0, 1, 1, 0.1], { color: FLAGS[i % 5], sway: [0, 0.35] });
+          px = x; py = y; pz = z;
+        }
+        ps.cyl(ax, ay + 2, az, 0.14, 2); ps.cyl(bx, by + 2, bz, 0.14, 2);
+      });
+      // where they slept: bedrolls, a pack, staffs against the rock, a cold kettle on its three stones
+      on(campA, R.r - 5.2, face(campA), () => {
+        const pole = { color: 0x5a4430, colorTop: 0x8a6a48 };
+        // a lean-to: two forked poles, a ridge, an old sail pegged down behind
+        for (const q of [-1, 1]) { W.limb(q * 1.45, -0.1, 0, q * 1.4, 1.75, -0.1, 0.06, 0.045, 5, pole); W.limb(q * 1.4, 1.2, -0.1, q * 1.4, 0.0, -1.9, 0.03, 0.03, 4, pole); }
+        W.limb(-1.6, 1.7, -0.1, 1.6, 1.7, -0.1, 0.045, 0.045, 5, pole);
+        W.box(2.9, 0.05, 2.5, [0, 0.84, -1.0, -0.76, 0, 0], { color: here === 1 ? 0xa8563e : 0x5a7a9a, colorTop: here === 1 ? 0xd88a5a : 0x8ab0c8 });
+        W.box(2.9, 0.06, 0.3, [0, 1.52, -0.3, -0.76, 0, 0], { color: 0xe9dfc2 });
+        for (const q of [-1.3, 0, 1.3]) W.cone(0.04, 0.22, 4, [q, 0, -1.95, 0.4, 0, 0], pole);
+        // under it: a mat, a bedroll, a pillow, a pack
+        W.box(0.85, 0.05, 1.9, [-0.6, 0.03, -0.75, 0, 0.1, 0], { color: 0x8a7a5a, colorTop: 0xb8a67a });
+        W.box(0.8, 0.12, 1.3, [-0.6, 0.1, -0.6, 0, 0.1, 0], { color: 0x3f6fae, colorTop: 0x5a8fd0 });
+        W.ico(0.24, 1, [-0.66, 0.2, -1.4, 0, 0, 0, 1.2, 0.5, 0.8], { color: 0xcfc7b2 });
+        W.cyl(0.19, 0.19, 0.9, 8, [1.1, 0.19, -1.0, 0, 0.3, Math.PI / 2], { color: 0xc9493a, colorTop: 0xe0604a });
+        W.box(0.5, 0.56, 0.34, [0.75, 0.28, -0.35, 0, -0.4, 0], { color: 0x7a5a3a, colorTop: 0xa87a52 });
+        W.box(0.52, 0.2, 0.36, [0.75, 0.5, -0.35, 0, -0.4, 0], { color: 0x5a4430 });
+        W.cyl(0.11, 0.11, 0.5, 6, [1.0, 0.64, -0.3, 0, -0.4, Math.PI / 2], { color: 0x4d8a4a });
+        // staffs against the pole, a cold kettle on its three stones, a stack of sticks, a lantern left burning low
+        for (const q of [0, 1]) { W.limb(1.9 + q * 0.3, 0, 0.5 - q * 0.3, 1.5, 1.95, -0.1, 0.035, 0.03, 4, { color: 0x6a4e34 }); }
+        for (let k = 0; k < 3; k++) { const t = k * (TAU / 3); S.ico(0.2, 0, [Math.cos(t) * 0.34, 0.1, 1.5 + Math.sin(t) * 0.34], { color: 0x5a566a, colorTop: 0x9a96b0, flat: true, seed: k }); }
+        for (let k = 0; k < 5; k++) W.ico(0.09, 0, [(dr() - 0.5) * 0.4, 0.05, 1.5 + (dr() - 0.5) * 0.4], { color: C.coal });
+        W.lathe([[0, 0], [0.16, 0], [0.24, 0.14], [0.2, 0.3], [0.09, 0.34], [0, 0.34]], 8, [0, 0.26, 1.5], { color: C.iron });
+        W.limb(0.2, 0.46, 1.5, 0.42, 0.56, 1.5, 0.025, 0.02, 4, { color: C.iron });
+        for (let k = 0; k < 5; k++) W.cyl(0.07, 0.07, 0.7, 5, [1.3 + (k % 2) * 0.16, 0.07 + Math.floor(k / 2) * 0.13, 1.6, 0, 0.9, Math.PI / 2], { color: 0x6a4e34, colorTop: 0x8a6a48 });
+        W.cyl(0.12, 0.14, 0.05, 6, [-0.9, 0, 0.7], { color: C.iron }); W.cone(0.15, 0.12, 6, [-0.9, 0.34, 0.7], { color: C.iron });
+        Gl.cyl(0.09, 0.09, 0.28, 6, [-0.9, 0.05, 0.7], { color: C.glowWarm, colorTop: C.glowHot });
+        // a log to sit on
+        W.cyl(0.24, 0.26, 1.7, 7, [-1.1, 0.24, 2.2, 0, 0.5, Math.PI / 2], { color: 0x5a4430, colorTop: 0x7a5a3a });
+        ps.box(0, 0.5, -1.3, 1.45, 0.5, 0.6); ps.cyl(-1.45, 0.9, 0, 0.12, 0.9); ps.cyl(1.45, 0.9, 0, 0.12, 0.9);
+      });
+      pool(R.x + Math.cos(campA) * (R.r - 5.6), R.z + Math.sin(campA) * (R.r - 5.6), 8, 0xffc66e, 0.8);
+      // two light-stones at the head of the next flight
+      for (const q of [-1, 1]) {
+        const a = exitA + q * 0.52, d = R.r - 1.6, x = R.x + Math.cos(a) * d, z = R.z + Math.sin(a) * d;
+        if (!H.caveOpen(x, z) || axis(x, z) < 1.05) continue;
+        ps.at(x, fy(x, z), z, face(a), 1, () => {
+          S.cyl(0.36, 0.52, 2.2, 5, [0, -0.2, 0], { ...rock, seed: 6350 + q });
+          S.cyl(0.56, 0.4, 0.22, 5, [0, 2.0, 0], rock);
+          S.cone(0.5, 0.5, 5, [0, 2.78, 0], rock);
+          for (let k = 0; k < 5; k++) { const t = (k / 5) * TAU; S.box(0.09, 0.56, 0.09, [Math.cos(t) * 0.4, 2.5, Math.sin(t) * 0.4], rock); }
+          Gl.ico(0.2, 1, [0, 2.46, 0, 0, 0, 0, 1, 1.25, 1], { color: C.glowHot });
+          for (let k = 0; k < 2; k++) Gl.cyl(0.47 - k * 0.035, 0.49 - k * 0.035, 0.05, 5, [0, 0.9 + k * 0.4, 0], { color: 0xb8a4ff }, true);
+          ps.cyl(0, 1.4, 0, 0.5, 1.5);
+        });
+        pool(x, z, 9, 0xffc66e, 0.9);
+      }
+    };
+    rest('landing_1', -Math.PI / 2, -0.1, Math.atan2(-34 + 42, 158 - 154), 1);
+    rest('landing_2', 0.9, -0.3, Math.PI, 2);
   }
 
   // ---- the Cold Hearth: a ring of old stones standing watch
