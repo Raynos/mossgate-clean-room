@@ -15,7 +15,7 @@ export const FIRE_XZ: Partial<Record<FireId, [number, number]>> = {
   thicket_edge: [-87, 30], thicket_oak: [-160, -20], thicket_canopy: [-140, 47], thicket_dell: [-112, 98],
   bog_causeway: [109, 146], bog_stones: [151, 121], bog_mill: [141, 181], bog_reeds: [196, 139],
   // (the Giant's own five bowls, boots to crown, are placed by the Giant: see GIANT_FIRES in world/giant.ts)
-  quarry_road: [107, -67], quarry_floor: [139, -125], quarry_rim: [108, -177],
+  quarry_road: [107, -67], quarry_floor: [150.5, -149.5], quarry_rim: [108, -177],
   ridge_pass: [17, -181], ridge_crag: [-57, -96], ridge_saddle: [-35, -170], ridge_tarn: [-98, -146],
   downs_wall: [-73, 92], downs_tumble: [-57, 129], downs_ninewicks: [P.nine_wicks[0], P.nine_wicks[1]], downs_barrow: [-178, 181],
   thornring: [P.thornring[0], P.thornring[1]],
