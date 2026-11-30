@@ -102,8 +102,20 @@ export class CameraRig {
     const side = portrait ? 0 : -0.42;
     _e.set(this.pivot.x + Math.cos(this.yaw) * side, this.pivot.y - this.landDip, this.pivot.z - Math.sin(this.yaw) * side);
     _d.copy(_f).multiplyScalar(-1);
-    let room = this.physics.raycast(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, want + 0.3) - 0.3;
-    room = Math.max(0.5, Math.min(want, room));
+    // looking up: the camera settles low behind the heels instead of burying itself in the ground,
+    // so the hero stays small at the foot of the frame and the sky (or the cave roof) fills the rest
+    let reach = want;
+    const low = feet.y + 0.4 - _e.y;
+    if (_d.y * want < low) {
+      const flatLen = Math.hypot(_d.x, _d.z) * want;
+      const fx = flatLen > 1e-4 ? _d.x / Math.hypot(_d.x, _d.z) : -this.flat.x, fz = flatLen > 1e-4 ? _d.z / Math.hypot(_d.x, _d.z) : -this.flat.z;
+      const back = Math.max(flatLen, want * 0.72);
+      _d.set(fx * back, low, fz * back);
+      reach = _d.length();
+      _d.multiplyScalar(1 / reach);
+    }
+    let room = this.physics.raycast(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, reach + 0.3) - 0.3;
+    room = Math.max(0.5, Math.min(reach, room));
     this.dist = room < this.dist ? damp(this.dist, room, 40, dt) : damp(this.dist, room, 3.2, dt);
     this.pos.copy(_e).addScaledVector(_d, this.dist);
 

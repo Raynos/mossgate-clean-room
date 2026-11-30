@@ -474,14 +474,18 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
         // the glowworm sky: near the flame they let go of the roof and wheel in one great cloud
         float near = 1.0 - smoothstep(uSwirlAt.w * 1.2, uSwirlAt.w * 1.7, distance(p.xz, uSwirlAt.xz));
         float k = uSwirl * near;
-        float a = aSeed.x * 6.2831 + uTime * (0.5 + aSeed.y * 0.35) * (0.6 + k);
-        float rad = uSwirlAt.w * (0.25 + 0.75 * fract(aSeed.x * 7.31)) * (0.75 + 0.25 * sin(uTime * 0.6 + aSeed.x * 20.0));
-        vec3 q = vec3(uSwirlAt.x + cos(a) * rad, uSwirlAt.y + sin(a * 0.5 + aSeed.y * 5.0) * 7.0 + (fract(aSeed.x * 3.7) - 0.5) * 16.0, uSwirlAt.z + sin(a) * rad);
+        // three spiral arms winding down toward the flame, like a slow whirlpool of stars
+        float rr = 0.12 + 0.88 * fract(aSeed.x * 7.31);
+        float arm = floor(aSeed.x * 3.0) / 3.0 * 6.2831 + (fract(aSeed.x * 91.7) - 0.5) * 0.9;
+        float a = arm + rr * 4.2 - uTime * (0.55 + 0.25 * (1.0 - rr)) + sin(uTime * 0.7 + aSeed.x * 30.0) * 0.08;
+        float rad = uSwirlAt.w * rr;
+        float fy = uSwirlAt.y - (1.0 - rr) * (1.0 - rr) * 15.0 + sin(a * 2.0 + aSeed.y * 5.0) * 1.2 + (fract(aSeed.x * 3.7) - 0.5) * 3.0;
+        vec3 q = vec3(uSwirlAt.x + cos(a) * rad, fy, uSwirlAt.z + sin(a) * rad);
         p = mix(p, q, k * k * (3.0 - 2.0 * k));
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         float tw = 0.6 + 0.4 * sin(uTime * (0.8 + aSeed.y) + aSeed.x * 40.0);
         vTw = tw; vCol = color;
-        gl_PointSize = clamp(uScale * (0.1 + 0.07 * aSeed.y) * (0.7 + 0.5 * tw) / -mv.z, 2.5, 40.0);
+        gl_PointSize = clamp(uScale * (0.1 + 0.07 * aSeed.y) * (0.7 + 0.5 * tw) * (1.0 + k * 0.7) / -mv.z, 2.5, 44.0);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
