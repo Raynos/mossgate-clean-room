@@ -386,7 +386,7 @@ export class Rigs implements GameSystem {
     const fl = Math.hypot(_t.x, _t.z) || 1, rx = -_t.z / fl, rz = _t.x / fl;
     _p.x += rx * o; _p.z += rz * o;
     if (r.def.kind === 'bucket') return -Infinity;
-    const wy = this.g.world.waterAt(_p.x, _p.z);
+    const wy = this.g.world.waterAt(_p.x, _p.z, _p.y); // pass the height: the raft floats on the still water under the hills
     if (wy > _p.y - 1.5 && wy < _p.y + 1.5) { _p.y = wy - (r.def.kind === 'barrel' ? RIG_TUNE.barrelSink : RIG_TUNE.raftSink); return wy; }
     return -Infinity;
   }

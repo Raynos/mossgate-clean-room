@@ -7,7 +7,7 @@ import { Geo } from '../art/geo';
 import { B, buildHuman, NPC_LOOKS, newAnim, poseHuman, type HumanAnim } from '../art/human';
 import type { Rig } from '../art/rig';
 import { angleDelta, clamp, damp, dampAngle, mulberry32 } from '../core/math';
-import { FIRES, NPCS, type CourseId, type FireId, type NpcId, type PoiId } from '../data/roster';
+import { COURSES, FIRES, NPCS, type CourseId, type FireId, type NpcId, type PoiId } from '../data/roster';
 import { castShadow } from '../render/engine';
 import { outlineMaterial, toon } from '../render/toon';
 import type { NpcMarker } from '../sim/quests';
@@ -174,6 +174,8 @@ export class Folk implements GameSystem {
     }
     const c = COURSES_AT[id as CourseId];
     if (c) return { x: c.start[0], y: this.g.world.H.h(c.start[0], c.start[1]), z: c.start[1] };
+    // the courses under the hills are laid out by Courses (built after us), on the cave floor
+    if (id in COURSES) return this.g.courses?.where(id as CourseId) ?? null;
     return null;
   }
 
@@ -231,7 +233,8 @@ export class Folk implements GameSystem {
         p.dot.kind = p.marker === 'yellow' ? 'quest' : p.marker === 'turnin' ? 'turnin' : 'npc';
       }
       const dx = pl.x - p.x, dz = pl.z - p.z;
-      const d = Math.hypot(dx, dz);
+      // folk on the other layer (the market under the Hollow, say) are as good as far away: no plate, no turning to look
+      const d = Math.abs(pl.y - p.y) < 14 ? Math.hypot(dx, dz) : 1e4;
       // the minimap: folk nearby, and quest givers from anywhere (pinned to the rim)
       if (d < 120 || p.dot.kind !== 'npc') hud.dots.push(p.dot);
 

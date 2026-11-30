@@ -1,8 +1,9 @@
 // The timed courses: a start post, a 3-2-1, gates in order with a rising
 // chime and a split against your best, and a finish that feels like winning.
 // The sim keeps bests, medals and rewards (courseFinished → personalBest);
-// this runs the course in the world. Courses without a COURSES_AT entry (the
-// ones under the hills, for now) are simply skipped.
+// this runs the course in the world. The land's courses come from COURSES_AT;
+// the four under the hills from underCourses() (data/underpop.ts), built on
+// the cave floor once the undergrowth has planted their caps and roots.
 //
 //   glide    a seed head in hand at the start: leap and drift through the hoops
 //   ride     a loop: laps on the stable's loaner boar; a line: a barrel (a rail)
@@ -16,7 +17,9 @@ import { Shape } from '../render/fx';
 import { glow } from '../render/toon';
 import type { StingerId } from '../audio/audio';
 import type { IconId } from '../ui/icons';
+import { TOAD_CAPS } from '../world/undergrowth';
 import { ARCHERY_SCORE, COURSE_PACE, COURSES_AT, type CourseDef } from './data/population';
+import { underCourses, type UnderCourseDef } from './data/underpop';
 import type { Game, GameSystem } from './game';
 import type { InteractHandle, InteractPrompt } from './interact';
 import type { Rigs } from './rigs';
@@ -59,7 +62,12 @@ interface Course {
   lineX: number[]; lineZ: number[];
   sx: number; sy: number; sz: number; facing: number;
   prompt: InteractPrompt; retry: InteractPrompt; bestSig: string;
+  /** the rail a ride boards by id (the reed raft), rather than the nearest one */
+  railId?: string;
 }
+
+/** The ground a course stands on: the land, or the cave floor under the hills. */
+type Base = (x: number, z: number) => number;
 
 interface Target {
   t: [number, number, number, number, number];
@@ -128,6 +136,9 @@ export class Courses implements GameSystem {
     this.markerMat = glow(FINISH, 2.4, { additive: true });
     this.loadSplits();
     for (const id of Object.keys(COURSES_AT) as CourseId[]) { const def = COURSES_AT[id]; if (def) this.build(id, def); }
+    const floor: Base = (x, z) => g.world.H.floorAt(x, z);
+    const deep = underCourses(TOAD_CAPS, floor);
+    for (const id of Object.keys(deep) as CourseId[]) { const def = deep[id]; if (def && !this.byId.has(id)) this.build(id, def, floor); }
     this.retryH = g.interact.add({
       id: 'course:retry', x: 0, y: 0, z: 0, radius: 600, priority: 0, reachY: 1000,
       prompt: () => (this.retryT > 0 && !this.active && this.lastId ? this.byId.get(this.lastId)!.retry : null),
@@ -139,13 +150,16 @@ export class Courses implements GameSystem {
   }
 
   // ================================================================ setting up
-  private build(id: CourseId, def: CourseDef): void {
+  private build(id: CourseId, def: CourseDef | UnderCourseDef, base?: Base): void {
     const g = this.g, H = g.world.H, c = COURSES[id];
-    const sx = def.start[0], sz = def.start[1], sy = H.h(sx, sz), facing = def.start[2];
+    const at: Base = base ?? ((x, z) => H.h(x, z));
+    const railId = 'rail' in def ? def.rail : undefined;
+    const sx = def.start[0], sz = def.start[1], sy = at(sx, sz), facing = def.start[2];
     const gx: number[] = [], gy: number[] = [], gz: number[] = [];
-    for (const q of def.gates) { gx.push(q.x); gz.push(q.z); gy.push(H.h(q.x, q.z) + q.y); }
+    for (const q of def.gates) { gx.push(q.x); gz.push(q.z); gy.push(at(q.x, q.z) + q.y); }
     const n = def.gates.length;
-    const loop = def.kind === 'ride' && n > 2 && Math.hypot(gx[0] - gx[n - 1], gz[0] - gz[n - 1]) < 45;
+    // a ride round a loop is laps on the boar, unless it names its rail (the raft goes round once)
+    const loop = def.kind === 'ride' && !railId && n > 2 && Math.hypot(gx[0] - gx[n - 1], gz[0] - gz[n - 1]) < 45;
     const ride: Ride = def.kind === 'glide' ? 'glide' : def.kind === 'archery' ? 'archery' : def.kind === 'ride' ? (loop ? 'boar' : 'rail') : 'foot';
     const lineX = [sx, ...gx], lineZ = [sz, ...gz];
     if (loop) { lineX.push(gx[0]); lineZ.push(gz[0]); }
@@ -156,6 +170,7 @@ export class Courses implements GameSystem {
       id, def, name, scored: 'scored' in c && !!c.scored, ride, laps: loop ? COURSE_PACE.laps : 1,
       gx, gy, gz, lineX, lineZ, sx, sy, sz, facing,
       prompt: { label: `${verb} ${lower}`, sub: def.blurb, icon }, retry: { label: 'Run it again', sub: name, icon: 'timer' }, bestSig: '',
+      ...(railId ? { railId } : {}),
     };
     this.list.push(course); this.byId.set(id, course);
 
@@ -163,7 +178,7 @@ export class Courses implements GameSystem {
     const post = buildStartPost();
     const fx = Math.sin(facing), fz = Math.cos(facing);
     const px = sx - fz * 1.6, pz = sz + fx * 1.6;
-    post.position.set(px, H.h(px, pz), pz); post.rotation.y = facing;
+    post.position.set(px, at(px, pz), pz); post.rotation.y = facing;
     g.engine.scene.add(post);
     g.physics.addProps([{ type: 'cyl', x: px, y: post.position.y + 1.2, z: pz, r: 0.1, hh: 1.2 }]);
     g.interact.add({
@@ -172,6 +187,12 @@ export class Courses implements GameSystem {
       act: () => this.start(id),
     });
     if (ride === 'archery') this.buildTargets(course);
+  }
+
+  /** A course's start mark at the height it stands (the cave floor for the ones under the hills), for map pins and the compass. */
+  where(id: CourseId): { x: number; y: number; z: number } | null {
+    const c = this.byId.get(id);
+    return c ? { x: c.sx, y: c.sy, z: c.sz } : null;
   }
 
   private postPrompt(c: Course): InteractPrompt | null {
@@ -273,10 +294,10 @@ export class Courses implements GameSystem {
       this.rideOv = p.override;
       p.override = this.holdOv;
     } else if (c.ride === 'rail') {
-      const rail = this.rigs.railNear(c.sx, c.sz, 25);
+      const rail = c.railId ?? this.rigs.railNear(c.sx, c.sz, 25)?.id;
       if (p.override === this.holdOv) p.override = null;
       this.rigs.hold = true;
-      if (!rail || !this.rigs.ride(rail.id)) { this.rigs.hold = false; c.ride = 'foot'; p.override = this.holdOv; }
+      if (!rail || !this.rigs.ride(rail)) { this.rigs.hold = false; c.ride = 'foot'; p.override = this.holdOv; }
     }
   }
 

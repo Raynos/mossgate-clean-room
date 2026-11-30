@@ -14,6 +14,8 @@ export interface CombatEnv {
   blocked(ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean;
   /** Zone at a point (for kill events). */
   zone(x: number, y: number, z: number): ZoneId;
+  /** True when the two points are on different layers (one under the hills, one on the land above), so nothing should chase across. */
+  apart?(ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean;
   /** Lit fires near a point (snuffers go for them). */
   litFiresNear(x: number, y: number, z: number, radius: number): { id: FireId; x: number; y: number; z: number }[];
   /** An enemy puts a fire out. */

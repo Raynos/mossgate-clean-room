@@ -11,6 +11,7 @@ import { glow, toon } from '../render/toon';
 import { FIRE_XZ } from '../world/fires';
 import { zoneAt } from '../world/layout';
 import { CAMPS, ELITE_SPOTS } from './data/population';
+import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './data/underpop';
 import type { AttackDef, Enemy, Marker, Projectile, ProjectileKind } from './combat/types';
 import { CombatWorld } from './combat/world';
 import type { Game, GameSystem } from './game';
@@ -88,6 +89,7 @@ export class Foes implements GameSystem {
   private looks = new Map<ProjectileKind | 'arrow_fire', ShotLook>();
   private root = new THREE.Group();
   private wakeT = -1;
+  private layerT = 0;
   private seed = 1;
   /** the elite or boss whose bar is showing */
   bossOnBar: Enemy | null = null;
@@ -104,15 +106,19 @@ export class Foes implements GameSystem {
       sim: g.sim, bus: g.bus,
       env: {
         ground: (x, y, z) => this.groundAt(x, y, z),
-        water: (x, z) => { const wy = w.waterAt(x, z); return wy > w.H.h(x, z) ? wy : -Infinity; }, // surface water only: nothing under the hills swims yet
+        // the land's water, else the still water under the hills (it lies far below any surface ground, so it only matters down there)
+        water: (x, z) => { const wy = w.waterAt(x, z); return wy > w.H.h(x, z) ? wy : w.caves.waterAt(x, z); },
         blocked: (ax, ay, az, bx, by, bz) => { const dx = bx - ax, dy = by - ay, dz = bz - az, d = Math.hypot(dx, dy, dz); return d > 0.01 && g.physics.raycast(ax, ay, az, dx / d, dy / d, dz / d, d) < d - 0.05; },
-        zone: (x, y, z) => (y < w.H.h(x, z) - 9 ? w.caves.zoneAt(x, z) ?? g.zone : zoneAt(x, z)),
+        zone: (x, y, z) => (w.caves.isUnder(x, y + 0.5, z) ? w.caves.zoneAt(x, z) ?? g.zone : zoneAt(x, z)),
+        apart: (ax, ay, az, bx, by, bz) => w.caves.isUnder(ax, ay + 0.5, az) !== w.caves.isUnder(bx, by + 0.5, bz),
         litFiresNear: (x, y, z, r) => { const out: { id: FireId; x: number; y: number; z: number }[] = []; for (const f of w.fires.all()) if (f.lit && Math.abs(f.pos.y - y) < 14 && Math.hypot(f.pos.x - x, f.pos.z - z) < r) out.push({ id: f.id as FireId, x: f.pos.x, y: f.pos.y, z: f.pos.z }); return out; },
         snuffFire: (id) => w.fires.snuff(id),
         rng: Math.random,
       },
     });
-    this.combat.setCamps(CAMPS, ELITE_SPOTS);
+    // the land's camps sit on the surface; the ones under the hills on the cave floor below it
+    const floor = <T extends { x: number; z: number }>(c: T): T & { y: number } => ({ ...c, y: w.H.floorAt(c.x, c.z) });
+    this.combat.setCamps([...CAMPS, ...UNDER_CAMPS.map(floor)], [...ELITE_SPOTS, ...UNDER_ELITE_SPOTS.map(floor)]);
     this.buildLooks();
     this.wire();
     g.strikeFn = (s) => this.combat.strike(s);
@@ -207,7 +213,7 @@ export class Foes implements GameSystem {
 
   private struck(e: Enemy, a: AttackDef): void {
     const g = this.g, fx = g.world.particles;
-    const near = Math.hypot(e.x - g.player.pos.x, e.z - g.player.pos.z);
+    const near = Math.hypot(e.x - g.player.pos.x, e.y - g.player.pos.y, e.z - g.player.pos.z);
     const fam = ENEMIES[e.kind].shape;
     switch (a.shape) {
       case 'slam': case 'nova': {
@@ -292,7 +298,8 @@ export class Foes implements GameSystem {
     const camPos = g.engine.camera.position;
     for (const e of this.combat.enemies) {
       const v = this.view(e), c = v.c, a = c.anim;
-      const dist = Math.hypot(e.x - p.pos.x, e.z - p.pos.z);
+      // a creature on the other layer (the caves below, the land above) is as good as far away
+      const dist = Math.abs(e.y - p.pos.y) < 14 ? Math.hypot(e.x - p.pos.x, e.z - p.pos.z) : 1e4;
       const fam = c.familyName, dead = e.state === 'dead';
       // spawn: up out of the ground; death: a squash, then a pop of leaves
       const sp = e.state === 'spawn' ? e.spawnT : 1;
@@ -427,11 +434,36 @@ export class Foes implements GameSystem {
       b.mesh.scale.set(b.width, b.width, Math.max(0.05, reach));
     }
 
+    this.keepRespawnOnLayer(real);
     this.wake(real);
     void camPos; void _a; void _b; void _q; void UP; void FIRE_XZ;
   }
 
   // ------------------------------------------------------------ falling and waking
+  /**
+   * The respawn fire is the last one lit; but once the player crosses to the
+   * other layer (down a shaft, up the lift), the nearest lit fire on the layer
+   * they are on takes over, so a fall under the hills wakes them under the
+   * hills and not on the land above (and back). Checked twice a second while
+   * alive, so the death toast names the right fire too.
+   */
+  private keepRespawnOnLayer(real: number): void {
+    const g = this.g, p = g.player.pos, sim = g.sim;
+    this.layerT -= real;
+    if (this.layerT > 0 || !g.player.alive) return;
+    this.layerT = 0.5;
+    const under = g.world.caves.isUnder(p.x, p.y + 0.5, p.z);
+    const cur = g.world.fires.fires.get(sim.respawnFire());
+    if (cur && cur.under === under) return;
+    let best: FireId | null = null, bd = Infinity;
+    for (const f of g.world.fires.all()) {
+      if (!f.lit || f.under !== under) continue;
+      const d = Math.hypot(f.pos.x - p.x, (f.pos.y - p.y) * 2, f.pos.z - p.z); // a fire on another level of the same caves counts as further
+      if (d < bd) { bd = d; best = f.id as FireId; }
+    }
+    if (best) sim.setRespawnFire(best);
+  }
+
   private wake(real: number): void {
     const g = this.g, p = g.player;
     if (p.alive) { this.wakeT = -1; return; }

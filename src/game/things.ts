@@ -16,6 +16,7 @@ import { itemIcon } from '../ui/itemicons';
 import type { MapDot } from '../ui/hud';
 import { UNDER_POI } from '../world/under';
 import { CHESTS, COLLECTIBLE_SPOTS, POI_AT, VISTAS, type ChestSpot, type CollectibleSpot } from './data/population';
+import { UNDER_CHESTS, UNDER_COLLECTIBLE_SPOTS } from './data/underpop';
 import type { Game, GameSystem } from './game';
 import type { Interact, InteractHandle, InteractPrompt } from './interact';
 import { Debounce, QuestStore } from './persist';
@@ -54,6 +55,8 @@ interface PickSlot {
 interface PoiSlot { id: PoiId; x: number; z: number; r: number; inside: boolean; vista: string | null; /** set for places under the hills: the height they are at */ y?: number }
 
 const PICK_COLOR = { dewdrop: 0xa8f6ff, glowstone: 0xffc35a, songstone: 0x9ff5ff } as const;
+/** The ground a thing sits on: the land (H.h) or, under the hills, the cave floor. */
+type Base = (x: number, z: number) => number;
 
 function shorten(text: string, max = 34): string {
   if (text.length <= max) return text;
@@ -80,6 +83,7 @@ export class Things implements GameSystem {
   private quick1 = { icon: ICON.glide, n: 0 };
   private food: string | null = null;
   private time = 0;
+  private land: Base = (x, z) => this.g.world.H.h(x, z);
 
   // prompts are made once and handed out again, so nothing is allocated per frame
   private P = {
@@ -103,6 +107,10 @@ export class Things implements GameSystem {
     this.syncFires();
     for (const def of CHESTS) this.addChest(def);
     for (const def of COLLECTIBLE_SPOTS) this.addPick(def);
+    // the hoards and stones under the hills sit on the cave floor, not the land above
+    const floor = (x: number, z: number) => g.world.H.floorAt(x, z);
+    for (const def of UNDER_CHESTS) this.addChest(def, floor);
+    for (const def of UNDER_COLLECTIBLE_SPOTS) this.addPick(def, floor);
     const vistas = new Map(VISTAS.map((v) => [v.id, v.name]));
     for (const id of Object.keys(POI_AT) as PoiId[]) {
       const [x, z, r] = POI_AT[id]!;
@@ -245,10 +253,13 @@ export class Things implements GameSystem {
 
   private updateFires(dt: number): void {
     const g = this.g, pl = g.player.pos, parts = g.world.particles;
+    const below = g.world.caves.isUnder(pl.x, pl.y + 0.5, pl.z);
     for (const s of this.fires.values()) {
       s.dot.kind = s.f.lit ? 'fire' : 'unlit';
       const dx = s.f.pos.x - pl.x, dz = s.f.pos.z - pl.z;
-      if (dx * dx + dz * dz < 120 * 120 && Math.abs(s.f.pos.y - pl.y) < 60) g.hud.dots.push(s.dot);
+      // on the land a tall beacon still shows from its hill's foot; under the hills only the fires of this level do
+      const dyMax = s.f.under || below ? 14 : 60;
+      if (dx * dx + dz * dz < 120 * 120 && Math.abs(s.f.pos.y - pl.y) < dyMax && s.f.under === below) g.hud.dots.push(s.dot);
     }
     // a flame climbing a beacon tower
     for (let i = this.climbs.length - 1; i >= 0; i--) {
@@ -277,14 +288,13 @@ export class Things implements GameSystem {
 
   // ================================================================ chests
   /** Sit a model flat on the ground under its footprint, tilted to the slope (gently). */
-  private seat(o: THREE.Object3D, x: number, z: number, yaw: number, w: number, d: number, sink: number, maxTilt = 0.32): number {
-    const H = this.g.world.H;
+  private seat(o: THREE.Object3D, x: number, z: number, yaw: number, w: number, d: number, sink: number, maxTilt = 0.32, base: Base = this.land): number {
     const fx = Math.sin(yaw), fz = Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
     // three samples: back middle, front left, front right
     const bx = x - fx * d / 2, bz = z - fz * d / 2;
     const lx = x + fx * d / 2 - rx * w / 2, lz = z + fz * d / 2 - rz * w / 2;
     const qx = x + fx * d / 2 + rx * w / 2, qz = z + fz * d / 2 + rz * w / 2;
-    _a.set(bx, H.h(bx, bz), bz); _b.set(lx, H.h(lx, lz), lz); _c.set(qx, H.h(qx, qz), qz);
+    _a.set(bx, base(bx, bz), bz); _b.set(lx, base(lx, lz), lz); _c.set(qx, base(qx, qz), qz);
     _n.subVectors(_b, _a).cross(_v.subVectors(_c, _a)).normalize();
     if (_n.y < 0) _n.negate();
     const tilt = Math.acos(clamp(_n.y, -1, 1));
@@ -297,10 +307,10 @@ export class Things implements GameSystem {
     return y;
   }
 
-  private addChest(def: ChestSpot): void {
+  private addChest(def: ChestSpot, base: Base = this.land): void {
     const g = this.g;
     const view = buildChest(def.tier);
-    const y = this.seat(view.root, def.x, def.z, def.yaw, view.w, view.d, 0.03);
+    const y = this.seat(view.root, def.x, def.z, def.yaw, view.w, view.d, 0.03, 0.32, base);
     const open = g.sim.state.chests.includes(def.id);
     view.lid.rotation.x = open ? LID_OPEN : 0;
     view.treasure.visible = false;
@@ -348,7 +358,8 @@ export class Things implements GameSystem {
       const cd2 = (cam.x - s.x) ** 2 + (cam.z - s.z) ** 2;
       const vis = cd2 < SHOW * SHOW;
       if (s.view.root.visible !== vis) s.view.root.visible = vis;
-      const d2 = (pl.x - s.x) ** 2 + (pl.z - s.z) ** 2;
+      // a chest on the other layer (the caves below, the land above) is as good as far away
+      const d2 = Math.abs(pl.y - s.y) < 14 ? (pl.x - s.x) ** 2 + (pl.z - s.z) ** 2 : 1e9;
       if (!s.open && d2 < 35 * 35) g.hud.dots.push(s.dot);
       if (!vis || d2 > ANIM * ANIM) continue;
       if (s.t >= 0) {
@@ -381,16 +392,16 @@ export class Things implements GameSystem {
   }
 
   // ================================================================ collectibles
-  private addPick(def: CollectibleSpot): void {
-    const g = this.g, H = g.world.H;
+  private addPick(def: CollectibleSpot, base: Base = this.land): void {
+    const g = this.g;
     const view = def.kind === 'dewdrop' ? buildDewdrop() : def.kind === 'glowstone' ? buildGlowstone() : buildSongstone();
-    const ground = H.h(def.x, def.z);
+    const ground = base(def.x, def.z);
     let y: number;
     if (def.kind === 'dewdrop') { y = ground + def.lift; view.root.position.set(def.x, y, def.z); }
     else {
       // stones stand on the ground: songstones turn their song to the Hollow
       const yaw = def.kind === 'songstone' ? Math.atan2(-def.x, -def.z) : (def.x * 7.13 + def.z * 3.7) % (Math.PI * 2);
-      y = this.seat(view.root, def.x, def.z, yaw, 0.5, 0.45, 0.05, 0.22);
+      y = this.seat(view.root, def.x, def.z, yaw, 0.5, 0.45, 0.05, 0.22, base);
     }
     const found = g.sim.state.collectibles[def.kind].includes(def.id);
     if (found) view.take.visible = false;
@@ -424,7 +435,8 @@ export class Things implements GameSystem {
       const cd2 = (cam.x - s.x) ** 2 + (cam.z - s.z) ** 2;
       const vis = cd2 < SHOW * SHOW;
       if (s.view.root.visible !== vis) s.view.root.visible = vis;
-      const dx = pp.x - s.x, dz = pp.z - s.z, d2 = dx * dx + dz * dz;
+      // one on the other layer is as good as far away: no glint, no light, no song
+      const dx = pp.x - s.x, dz = pp.z - s.z, d2 = Math.abs(pp.y - s.y) < 14 ? dx * dx + dz * dz : 1e9;
       if (!vis || d2 > ANIM * ANIM) continue;
       const v = s.view;
       const hy = s.y + v.heart;
@@ -482,7 +494,7 @@ export class Things implements GameSystem {
     // songstones hum to you when you are close
     this.songT -= dt;
     if (songNear && this.songT <= 0) {
-      const s = this.picks.find((q) => q.def.kind === 'songstone' && !q.found && (pp.x - q.x) ** 2 + (pp.z - q.z) ** 2 < 144);
+      const s = this.picks.find((q) => q.def.kind === 'songstone' && !q.found && Math.abs(pp.y - q.y) < 14 && (pp.x - q.x) ** 2 + (pp.z - q.z) ** 2 < 144);
       this.songT = 3.5 + Math.random() * 3;
       if (s) g.sfx(Math.random() < 0.5 ? 'glowworm_swirl' : 'spirit_coo', s.x, s.y + 0.6, s.z, 0.35, 0.9 + Math.random() * 0.25);
     }

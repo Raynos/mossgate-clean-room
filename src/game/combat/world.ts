@@ -872,7 +872,8 @@ export class CombatWorld {
       const hx = m.x - m.homeX, hz = m.z - m.homeZ;
       const px = p.x - m.homeX, pz = p.z - m.homeZ;
       const lim = m.leash;
-      if (hx * hx + hz * hz > lim * lim || px * px + pz * pz > (lim + 10) * (lim + 10)) {
+      // the leash is on the map, so it also snaps when the player drops through to the other layer
+      if (hx * hx + hz * hz > lim * lim || px * px + pz * pz > (lim + 10) * (lim + 10) || this.env.apart?.(m.homeX, m.homeY, m.homeZ, p.x, p.y, p.z)) {
         this.startReturn(m);
         return;
       }
@@ -2260,7 +2261,8 @@ export class CombatWorld {
         const m = (c.elite
           ? this.spawn({ elite: c.elite, x, y: c.y, z, group: c.id })
           : this.spawn({
-            kind: c.kind as EnemyId, level: c.level, tier: this.env.rng() < TUNING.rareChance ? 'rare' : 'normal', x, y: c.y, z, group: c.id,
+            // a rare's hideout (`<zone>_rare_<kind>_<n>`) always holds the rare; any camp may turn one up by chance
+            kind: c.kind as EnemyId, level: c.level, tier: c.id.includes('_rare_') || this.env.rng() < TUNING.rareChance ? 'rare' : 'normal', x, y: c.y, z, group: c.id,
           })) as Mob;
         m.campSlot = s;
         m.wanderR = Math.max(2, c.radius * 0.6);
