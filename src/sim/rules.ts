@@ -116,7 +116,8 @@ export function playerStats(level: number, loadout: Loadout): PlayerStats {
     critMult: 1.5 + b.critMult,
     // A bare flame adds 15%; each kiln tier adds 7% ("every weapon burns hotter").
     fireBonus: 0.15 + 0.07 * kiln + b.fireBonus,
-    flameSeconds: 45 + 15 * kiln + b.flameSeconds,
+    // a minute bare: long enough to carry the Market Hearth's fire to the Glowworm Sky without sprinting the whole way
+    flameSeconds: 60 + 15 * kiln + b.flameSeconds,
     moveSpeedMult: 1 + b.moveSpeed,
     glideMult: 1 + b.glide,
     acornMult: 1 + b.acorns,
