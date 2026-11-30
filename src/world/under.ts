@@ -114,6 +114,11 @@ export const POOLS: { x: number; z: number; r: number; y: number }[] = [
 ];
 
 /** Where each under-hill fire stands (x, z); it sits on the floor there. */
+/** Built floors that stand proud of the cave floor (so creatures walk on them too): the Sunken Mill's quay. */
+export const PLATFORMS: { x: number; z: number; hx: number; hz: number; y: number }[] = [
+  { x: 189, z: 228, hx: 10.2, hz: 5.7, y: 121.15 },
+];
+
 export const UNDER_FIRE_XZ: Partial<Record<FireId, [x: number, z: number, y?: number]>> = {
   root_fall: [-156, -18], root_arch: [-194, 28], root_pool: [-140, 40],
   market_hearth: [-52, 18],
@@ -252,6 +257,7 @@ export class Under {
         let f = pit ? pit.floor : fsum / wsum;
         const edge = (1 - best) * (1 - best) * (1 - best);
         f += (pit ? 0 : edge * (mouth && H.surf[k] - f < 9 ? Math.max(0, H.surf[k] - f) : WALL)) + (fbm(x * 0.12, z * 0.12, 3, 7) * rough + (stairs ? 0 : ridged(x * 0.05, z * 0.05, 2, 9) * rough * 0.5 - rough * 0.25)) * Math.min(1, best * 3);
+        for (const q of PLATFORMS) if (Math.abs(x - q.x) < q.hx && Math.abs(z - q.z) < q.hz) f = Math.max(f, q.y);
         let c = Math.max(top, f) - ridged(x * 0.085, z * 0.085, 3, 21) * Math.min(6, (top - f) * 0.16) * (stairs ? 0.3 : 1);
         if (mouth && H.surf[k] - f < 9) { sky[k] = 1; f = Math.min(f, H.surf[k]); }
         else c = Math.min(c, H.surf[k] - 3.5);

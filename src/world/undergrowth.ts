@@ -171,6 +171,8 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
   for (const k of Object.values(UNDER_NPCS)) keep.push([k[0], k[1], 3]);
   for (const s of SHAFTS) keep.push([s.x, s.z, s.r + 5]);
   keep.push([100, 32, 30], [-52, 14, 15], [-140, 120, 15], [-198, 108, 7], [196, -92, 9], [194, 214, 14]);
+  // the Sunken Mill's quay, its wheel and the mill wall
+  keep.push([182, 228, 7.5], [189, 228, 7.5], [196, 228, 7.5], [206.5, 212, 13], [210, 200, 6], [210, 224, 6]);
   const axis = (x: number, z: number): number => {
     let best = 9;
     for (const T of TUNNELS) for (let q = 0; q < T.pts.length - 1; q++) {

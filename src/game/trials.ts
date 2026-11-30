@@ -24,7 +24,6 @@ interface Lair {
   cx: number; cz: number; r: number;
   dungeon?: DungeonId;
   flag?: FlagId;
-  line: string;
   live: Enemy | null;
   entered: boolean;
 }
@@ -54,13 +53,13 @@ export class Trials implements GameSystem {
   constructor(private g: Game) {
     this.load();
     const H = g.world.H, spots = g.world.spots;
-    const add = (elite: EliteId, x: number, y: number, z: number, cx: number, cz: number, r: number, line: string, more: Partial<Lair> = {}): void => {
-      this.lairs.push({ elite, x, y, z, cx, cz, r, line, live: null, entered: false, ...more });
+    const add = (elite: EliteId, x: number, y: number, z: number, cx: number, cz: number, r: number, more: Partial<Lair> = {}): void => {
+      this.lairs.push({ elite, x, y, z, cx, cz, r, live: null, entered: false, ...more });
     };
-    add('grindle', QUAY.x - 2, QUAY.y + 0.1, QUAY.z + 1.5, QUAY.x, QUAY.z, 15, 'Who lights a fire in MY mill?', { dungeon: 'mill' });
+    add('grindle', QUAY.x - 2, QUAY.y + 0.1, QUAY.z + 1.5, QUAY.x, QUAY.z, 15, { dungeon: 'mill' });
     const k = spots.get('boss:barrow');
-    if (k) add('sleeperking', k.x - 5, H.floorAt(k.x - 5, k.z) + 0.1, k.z, k.x - 9, k.z, 17, 'Who wakes the king under the downs?', { dungeon: 'barrow' });
-    add('oldhush', 100, H.floorAt(100, 45) + 0.1, 45, 100, 32, 27, 'Shhh. Let it all go quiet.', { flag: 'old_hush_beaten' });
+    if (k) add('sleeperking', k.x - 5, H.floorAt(k.x - 5, k.z) + 0.1, k.z, k.x - 9, k.z, 17, { dungeon: 'barrow' });
+    add('oldhush', 100, H.floorAt(100, 45) + 0.1, 45, 100, 32, 27, { flag: 'old_hush_beaten' });
 
     const ev = g.foes.combat.events;
     ev.on('enemyDied', ({ enemy: e }) => {
@@ -80,8 +79,8 @@ export class Trials implements GameSystem {
   }
 
   /** Register a boss whose lair someone else built (the Foreman up in the Giant's head). */
-  addLair(elite: EliteId, x: number, y: number, z: number, r: number, line: string, dungeon?: DungeonId): void {
-    this.lairs.push({ elite, x, y, z, cx: x, cz: z, r, line, live: null, entered: false, ...(dungeon ? { dungeon } : {}) });
+  addLair(elite: EliteId, x: number, y: number, z: number, r: number, dungeon?: DungeonId): void {
+    this.lairs.push({ elite, x, y, z, cx: x, cz: z, r, live: null, entered: false, ...(dungeon ? { dungeon } : {}) });
   }
 
   private load(): void {
@@ -116,7 +115,6 @@ export class Trials implements GameSystem {
           const def = ELITES[l.elite];
           g.audio.stinger('boss_intro');
           g.hud.banner(def.title, def.name, '', false);
-          g.hud.subtitle(def.name, l.line, 4.5);
           g.cam.shake(0.5);
           if (l.dungeon && !l.entered) { l.entered = true; g.bus.emit('dungeonEntered', { dungeon: l.dungeon }); }
         }
