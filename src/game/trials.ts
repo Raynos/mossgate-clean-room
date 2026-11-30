@@ -1,5 +1,6 @@
 // The big fights: the bosses that wait in their lairs, Mistfall and its four
 // beacons, and the Thornring on the downs.
+import { GIANT } from '../world/giant';
 import * as THREE from 'three';
 import type RAPIER from '@dimforge/rapier3d-compat';
 import { Geo } from '../art/geo';
@@ -134,7 +135,9 @@ export class Trials implements GameSystem {
 
   // ------------------------------------------------------------ Mistfall
   private beaconFoot(id: FireId): { x: number; y: number; z: number } {
-    const g = this.g, s = g.world.spots.get(`beaconfoot:${id}`), f = g.world.fires.fires.get(id)!;
+    const g = this.g, s = g.world.spots.get(`beaconfoot:${id}`) ?? g.world.spots.get(`beacontop:${id}`), f = g.world.fires.fires.get(id)!;
+    // the Giant's Head beacon burns on his crown, not on the land
+    if (id === 'beacon_quarry') return { x: GIANT.crown[0], y: GIANT.crown[1], z: GIANT.crown[2] };
     const x = s ? s.x : f.pos.x, z = s ? s.z : f.pos.z;
     return { x, y: g.world.H.h(x, z), z };
   }

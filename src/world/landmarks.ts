@@ -25,7 +25,7 @@ export function buildLandmarks(H: Heights): PropSet {
     const [x, z] = FIRE_XZ[id]!;
     const def = FIRES[id];
     if (def.kind === 'beacon') {
-      const h = id === 'beacon_ridge' ? 34 : id === 'beacon_quarry' ? 30 : 26;
+      const h = id === 'beacon_ridge' ? 34 : 26;
       put(x, z, Math.atan2(-x, -z), 1, () => beaconTower(ps, id, h, x | 0));
     } else if (id === 'downs_ninewicks') {
       // nine little braziers in a ring: lit in one sweep of the staff

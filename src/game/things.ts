@@ -3,6 +3,7 @@
 // Also the glue between the quest log and the world: the first flame, the
 // morning, the tracked quest's waypoint, the quest log's own save, and the two
 // quick slots.
+import { GIANT } from '../world/giant';
 import * as THREE from 'three';
 import { buildChest, buildDewdrop, buildGlowstone, buildSongstone, LID_OPEN, type ChestView, type PickupView } from '../art/pickups';
 import { clamp, easeOutBack } from '../core/math';
@@ -116,7 +117,7 @@ export class Things implements GameSystem {
       const [x, z, r] = POI_AT[id]!;
       // already standing in one at boot: no fanfare until we leave and come back
       const p = g.player.pos;
-      this.pois.push({ id, x, z, r, inside: (p.x - x) ** 2 + (p.z - z) ** 2 < r * r, vista: vistas.get(id) ?? null });
+      this.pois.push({ id, x, z, r, inside: (p.x - x) ** 2 + (p.z - z) ** 2 < r * r, vista: vistas.get(id) ?? null, ...(id === 'giant_crown' ? { y: GIANT.crown[1] } : {}) });
     }
     // the places under the hills only count when you are down there with them
     for (const id of Object.keys(UNDER_POI) as PoiId[]) {
@@ -186,7 +187,8 @@ export class Things implements GameSystem {
         if (top) add(top.x, top.y, top.z, 4.6, false);
         if (!foot && !top) add(f.pos.x, H.h(f.pos.x, f.pos.z), f.pos.z, 3.5, true);
       } else {
-        const y = f.under ? f.pos.y - 1.3 : H.h(f.pos.x, f.pos.z);
+        // a fire held up off the land (the Giant's bowls) is reached from the floor it stands on
+        const y = f.under || f.pos.y > H.h(f.pos.x, f.pos.z) + 4 ? f.pos.y - 1.3 : H.h(f.pos.x, f.pos.z);
         add(f.pos.x, y, f.pos.z, f.id === 'thornring' ? 2.9 : def.kind === 'hearth' ? 3 : 2.4, false);
       }
       this.fires.set(f.id, slot);
@@ -395,7 +397,7 @@ export class Things implements GameSystem {
   private addPick(def: CollectibleSpot, base: Base = this.land): void {
     const g = this.g;
     const view = def.kind === 'dewdrop' ? buildDewdrop() : def.kind === 'glowstone' ? buildGlowstone() : buildSongstone();
-    const ground = base(def.x, def.z);
+    const ground = def.y ?? base(def.x, def.z);
     let y: number;
     if (def.kind === 'dewdrop') { y = ground + def.lift; view.root.position.set(def.x, y, def.z); }
     else {

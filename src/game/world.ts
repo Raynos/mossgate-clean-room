@@ -17,6 +17,7 @@ import { SHAFTS, Under, WELL } from '../world/under';
 /** Where a tunnel breaks the surface (the Hollow's well-house, the barrow door): the caves show from here. */
 const MOUTH_XZ: [number, number][] = [[WELL[0], WELL[1]], [-186, 178]];
 import { buildDressing } from '../world/dressing';
+import { buildGiant, GIANT, GIANT_FIRES } from '../world/giant';
 import { buildSunkenMill } from '../world/mill';
 import { buildUndergrowth } from '../world/undergrowth';
 import { buildHollow } from '../world/hollow';
@@ -82,6 +83,10 @@ export class World {
     this.fires = new FireSystem(this.flames, this.particles, this.map, bus);
     this.surfaceGroups.push(terrain, water, this.grass.group, this.flora.field.group);
     this.surfaceGroups.push(this.addProps(buildHollow(this.H), 'hollow'), this.addProps(buildLandmarks(this.H), 'landmarks', false, 84), this.addProps(buildDressing(this.H), 'dressing', false, 64));
+    this.surfaceGroups.push(this.addProps(buildGiant(this.H), 'giant', true, 48));
+    // the Giant's five cold bowls, boots to crown: the last is the old beacon on his head
+    GIANT_FIRES.forEach((id, i) => { const b = GIANT.braziers[i]; this.fires.add(id, b.x, b.y, b.z); });
+    { const b = GIANT.braziers[4]; this.spots.set('beacontop:beacon_quarry', { x: b.x, y: GIANT.crown[1], z: b.z, ry: 0 }); }
     this.addProps(this.caves.buildProps(), 'underfires', true);
     this.surfaceGroups.push(this.addProps(this.caves.buildWellHouse(), 'wellhouse'));
     const ug = buildUndergrowth(this.H, this.caves);

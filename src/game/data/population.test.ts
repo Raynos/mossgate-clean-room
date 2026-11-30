@@ -362,9 +362,10 @@ describe('chests and collectibles', () => {
   });
 
   it('chests and collectibles are at least 18 m apart', () => {
-    const all = [...CHESTS.map((c) => ({ id: c.id, x: c.x, z: c.z })), ...COLLECTIBLE_SPOTS];
+    const all: { id: string; x: number; z: number; y?: number }[] = [...CHESTS.map((c) => ({ id: c.id, x: c.x, z: c.z })), ...COLLECTIBLE_SPOTS];
     const bad: string[] = [];
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+      if (all[i].y !== all[j].y) continue; // one is up on the Giant, far over the other's head
       const d = dist(all[i].x, all[i].z, all[j].x, all[j].z);
       if (d < 18) bad.push(`${all[i].id}–${all[j].id} ${d.toFixed(1)} m`);
     }

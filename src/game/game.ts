@@ -19,6 +19,7 @@ import { Rigs } from './rigs';
 import { Travel } from './travel';
 import { Title } from './title';
 import { Trials } from './trials';
+import { GiantClimb } from './giantclimb';
 import { UnderHill } from './underhill';
 import { ViewModel } from './viewmodel';
 import { zoneAt } from '../world/layout';
@@ -121,7 +122,7 @@ export class Game implements PlayerHost {
     g.rigs = new Rigs(g);
     g.courses = new Courses(g, g.rigs);
     g.trials = new Trials(g);
-    g.systems.push(g.rigs, g.courses, new UnderHill(g), g.trials);
+    g.systems.push(g.rigs, g.courses, new UnderHill(g), g.trials, new GiantClimb(g));
     g.view = new ViewModel(g);
     g.systems.push(g.view);
     const win = new Windows(g);

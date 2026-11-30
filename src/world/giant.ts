@@ -20,6 +20,7 @@
 // Everything is modelled in the Giant's own frame: x across his body (his
 // left is +x), z out of the cliff toward the pit (he faces +z), y up from the
 // quarry floor. `giantToWorld` maps it onto the map.
+import type { FireId } from '../data/roster';
 import { PropSet } from '../art/kit';
 import { mulberry32 } from '../core/math';
 import { ZIPLINES, type ZipLine } from '../game/data/rigs';
@@ -175,6 +176,14 @@ export const GIANT: GiantData = {
   ],
   wardenSpots: WARDENS_L.map(([x, y, z, yaw]) => spot([x, y + PLINTH_H, z, yaw])),
 };
+
+/** The fires in the Giant's five bowls, in climbing order: the last is the old beacon on his head. */
+export const GIANT_FIRES: FireId[] = ['quarry_boots', 'giant_knee', 'giant_palm', 'giant_shoulder', 'beacon_quarry'];
+/** Where one of the Giant's fires burns ([x, z]), or undefined for any other fire. */
+export function giantFireXZ(id: FireId): [number, number] | undefined {
+  const b = GIANT.braziers[GIANT_FIRES.indexOf(id)];
+  return b ? [b.x, b.z] : undefined;
+}
 
 // the two rope lifts on the Giant (two-way, locked until their tops are reached)
 function register(z: ZipLine): void { if (!ZIPLINES.some((o) => o.id === z.id)) ZIPLINES.push(z); }

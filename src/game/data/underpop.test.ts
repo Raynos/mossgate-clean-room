@@ -8,6 +8,7 @@ import { COLLECTIBLES, COURSES, ELITES, ENEMIES, FIRES, NPCS, POIS, ZONES, type 
 import { QUESTS, QUEST_ITEMS } from '../../sim/quests/content';
 import type { ObjectiveDef } from '../../sim/quests/types';
 import { FIRE_XZ } from '../../world/fires';
+import { giantFireXZ } from '../../world/giant';
 import { Heights } from '../../world/heights';
 import { HOLLOW_NPCS } from '../../world/hollow';
 import { WHEEL } from '../../world/mill';
@@ -476,7 +477,7 @@ describe('main quest: level 1 to Old Hush', () => {
         return allCamps.length ? null : 'no camps';
       case 'light':
         for (const f of o.fires ?? []) {
-          const at = FIRE_XZ[f] ?? UNDER_FIRE_XZ[f];
+          const at = FIRE_XZ[f] ?? UNDER_FIRE_XZ[f] ?? giantFireXZ(f);
           if (!at) return `fire ${f} is not placed`;
           // an under-hill fire stands in open cave in its zone (the mill hearth on its quay counts)
           if (UNDER_FIRE_XZ[f] && !(H.caveOpen(at[0], at[1]) && U.zoneAt(at[0], at[1]) === FIRES[f].zone)) return `fire ${f} is not in open ${FIRES[f].zone} cave`;

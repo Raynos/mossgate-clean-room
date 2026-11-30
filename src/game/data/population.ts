@@ -112,7 +112,7 @@ export const ELITE_SPOTS: EliteSpot[] = [
   { elite: 'burrbeard', x: -66, z: 14, respawn: 600 }, // meadow→thicket: on the west road, the last of the meadow before the Thicket Edge
   { elite: 'brindle', x: -62, z: 97, respawn: 600 }, // thicket→bog: on the downs track where it leaves the thicket for the meadow lane, the ford and the bog
   { elite: 'gulper', x: 96, z: 131, respawn: 600 }, // bog→quarry: squatting in the ford where the meadow lane enters the bog
-  { elite: 'rubblejack', x: 170, z: -148, respawn: 600 }, // quarry→ridge: on the Giant's Boots (where the main quest sends you), the way up to the Crown
+  { elite: 'rubblejack', x: 167, z: -131, respawn: 600 }, // quarry→ridge: on the Giant's Boots (where the main quest sends you), the way up to the Crown
   { elite: 'bellwether', x: 14, z: -163, respawn: 600 }, // ridge→downs: holding the north road below the High Pass
   // roaming, at memorable places
   { elite: 'snipwick', x: -180, z: -38, respawn: 600 }, // in the Great Oak's clearing
@@ -122,7 +122,7 @@ export const ELITE_SPOTS: EliteSpot[] = [
   { elite: 'longman', x: -196, z: 200, respawn: 600 }, // striding over the Great Barrow below Barrow Hill
   // scripted: dungeon doors and the arena
   { elite: 'grindle', x: 154, z: 190, respawn: 0, scripted: true }, // the Sinkhole, door to the Sunken Mill
-  { elite: 'foreman', x: 180, z: -150, respawn: 0, scripted: true }, // the Giant's Boots, door into the Unfinished Giant
+  { elite: 'foreman', x: 172, z: -152, respawn: 0, scripted: true }, // the Giant's Boots, door into the Unfinished Giant
   { elite: 'sleeperking', x: -190, z: 176, respawn: 0, scripted: true }, // the Great Barrow's door
   { elite: 'thornqueen', x: -108, z: 166, respawn: 0, scripted: true }, // inside the Thornring, south of the heart
 ];
@@ -173,14 +173,14 @@ export const CHESTS: ChestSpot[] = [
 // The surface share: 22 of the 30 dewdrops, 6 of the 20 glowstones (in the
 // dark corners) and 6 of the 9 songstones (one per combat zone, at a vista or
 // a standing stone). `lift` is metres above the ground.
-export interface CollectibleSpot { id: string; kind: CollectibleId; x: number; z: number; lift: number; hint: string }
+export interface CollectibleSpot { id: string; kind: CollectibleId; x: number; z: number; lift: number; hint: string; /** the floor it stands on, when that is not the land (up on the Giant) */ y?: number }
 
 export const COLLECTIBLE_SPOTS: CollectibleSpot[] = [
   // songstones
   { id: 'song_meadow_archery_crown', kind: 'songstone', x: 86, z: -55, lift: 0.6, hint: 'On the crown of the Archery Green hill, looking back at the Hollow.' },
   { id: 'song_thicket_great_oak', kind: 'songstone', x: -178, z: -16, lift: 0.6, hint: 'In the Great Oak’s lap, where the trunk forks.' },
   { id: 'song_bog_sedge_tor', kind: 'songstone', x: 204, z: 214, lift: 0.6, hint: 'On top of Sedge Tor, beside the beacon.' },
-  { id: 'song_quarry_giants_crown', kind: 'songstone', x: 196, z: -196, lift: 0.6, hint: 'On the Giant’s Crown, with the whole pit below.' },
+  { id: 'song_quarry_giants_crown', kind: 'songstone', x: 179, z: -152, y: 280, lift: 0.6, hint: 'On the Giant’s Crown, with the whole pit below.' },
   { id: 'song_ridge_leap', kind: 'songstone', x: -156, z: -173, lift: 0.6, hint: 'At the Thistledown Leap, Hobb’s favourite lookout.' },
   { id: 'song_downs_thornring', kind: 'songstone', x: -108, z: 122, lift: 0.6, hint: 'Against the tallest stone of the Thornring’s outer ring.' },
   // glowstones
@@ -255,8 +255,8 @@ export const POI_AT: Partial<Record<PoiId, [x: number, z: number, radius: number
   sedge_tor: [204, 214, 13],
   // quarry
   quarry_floor: [160, -130, 16],
-  giant_boots: [165, -162, 14],
-  giant_crown: [196, -198, 12],
+  giant_boots: [170, -136, 12],
+  giant_crown: [172.7, -153.2, 11], // up on his head, 88 m over the pit floor (things.ts holds the height)
   // ridge
   hobs_crag: [-69, -112, 10],
   high_beacon: [-210, -197, 12],
