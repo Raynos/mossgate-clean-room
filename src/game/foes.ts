@@ -15,6 +15,7 @@ import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './data/underpop';
 import type { AttackDef, Enemy, Marker, Projectile, ProjectileKind } from './combat/types';
 import { CombatWorld } from './combat/world';
 import type { Game, GameSystem } from './game';
+import { clearYaw, spotBy } from './resume';
 
 const _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion();
 const UP = new THREE.Vector3(0, 1, 0), FWD = new THREE.Vector3(0, 0, 1);
@@ -476,7 +477,8 @@ export class Foes implements GameSystem {
       const fire = g.sim.respawn();
       const custom = this.wakeAt?.();
       const f = g.world.fires.fires.get(fire);
-      const at = custom ?? (f ? { x: f.pos.x + 1.6, y: f.pos.y + 0.5, z: f.pos.z + 1.6, yaw: Math.PI } : { x: 3, y: g.world.H.h(3, 21) + 0.5, z: 21, yaw: Math.PI });
+      const by = f ? spotBy(g, f) : null;
+      const at = custom ?? (by ? { ...by, yaw: clearYaw(g, by, Math.PI) } : { x: 3, y: g.world.H.h(3, 21) + 0.5, z: 21, yaw: Math.PI });
       this.combat.reset();
       p.revive(at.x, at.y, at.z, at.yaw);
       g.cam.face(at.yaw, -0.15);

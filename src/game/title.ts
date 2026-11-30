@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { P } from '../world/layout';
 import type { Game, GameSystem } from './game';
+import type { Resume, WakePoint } from './resume';
 
 const _p = new THREE.Vector3(), _l = new THREE.Vector3();
 
@@ -11,13 +12,17 @@ export class Title implements GameSystem {
   private t = 0;
   private leaving = -1;
   private a0: number;
+  /** where the last session ended: the title fades out and you wake there */
+  private wakeAt: WakePoint | null = null;
+  /** automated looks: wake where the last session ended, with no title to tap through */
+  private auto = false;
 
-  constructor(private g: Game) {
+  constructor(private g: Game, private resume: Resume) {
     const q = location.search;
     // automated looks go straight to the game unless they ask for the title
     const skip = q.includes('title=0') || (navigator.webdriver && !q.includes('title=1'));
     this.a0 = 4.5;
-    if (skip) return;
+    if (skip) { this.auto = q.includes('resume=1'); return; }
     const started = g.sim.hasFlag('got_first_flame');
     const el = document.createElement('div');
     el.className = 'title';
@@ -26,14 +31,16 @@ export class Title implements GameSystem {
     g.ui.appendChild(el);
     this.el = el;
     g.hud.hidden(true);
-    g.player.override = () => { /* the lamplighter waits */ };
+    // the lamplighter waits; the world's colliders still need their step, or nothing can be asked of them
+    g.player.override = (dt) => { g.physics.step(dt); };
     this.frame(0.01);
     const go = (e: Event) => {
       if (this.leaving >= 0) return;
       e.preventDefault();
       this.leaving = 0;
       el.classList.add('out');
-      g.cam.cineEnd(1.9);
+      this.wakeAt = this.resume.point();
+      if (this.wakeAt) g.hud.fade(true); else g.cam.cineEnd(1.9);
       g.audio.unlock();
       g.sfx('ui_open');
       window.removeEventListener('pointerdown', go, true);
@@ -55,11 +62,13 @@ export class Title implements GameSystem {
   }
 
   update(_dt: number, real: number): void {
-    if (!this.el) return;
     const g = this.g;
+    if (this.auto && g.time > 0.1) { this.auto = false; const at = this.resume.point(); if (at) this.resume.wake(at); }
+    if (!this.el) return;
     this.t += real;
     if (this.leaving < 0) { this.frame(0); return; }
     this.leaving += real;
+    if (this.wakeAt && this.leaving > 0.75) { g.cam.cineEnd(0); this.resume.wake(this.wakeAt); this.wakeAt = null; g.hud.fade(false); }
     if (this.leaving > 1.1 && g.player.override) { g.player.override = null; g.hud.hidden(false); }
     if (this.leaving > 2.2) { this.el.remove(); this.el = null; }
   }

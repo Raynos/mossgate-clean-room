@@ -17,6 +17,7 @@ import { Things } from './things';
 import { Courses } from './courses';
 import { Rigs } from './rigs';
 import { Travel } from './travel';
+import { Resume } from './resume';
 import { Title } from './title';
 import { Trials } from './trials';
 import { GiantClimb } from './giantclimb';
@@ -131,10 +132,11 @@ export class Game implements PlayerHost {
     g.windows = win;
     g.hud.onMenu = (id) => win.open(id);
     g.systems.push({ update: (_dt, real) => win.update(real) });
-    g.systems.push(new Title(g));
     if (location.search.includes('zoo=')) void import('./zoo').then((m) => { g.zoo = m.buildZoo(g); });
     // fires that were burning when we last played
     for (const id of g.sim.state.litFires) g.world.fires.light(id, true);
+    const resume = new Resume(g);
+    g.systems.push(resume, new Title(g, resume));
     return g;
   }
 
