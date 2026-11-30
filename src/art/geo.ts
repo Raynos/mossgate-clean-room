@@ -21,6 +21,8 @@ export interface PartOpts {
   /** Brighten/darken per vertex at random, for a hand-painted look. */
   speckle?: number;
   seed?: number;
+  /** Self-lit: 0.5 a soft glow, 2+ blooms. The colour keeps its hue. */
+  glow?: number;
 }
 
 const _c = new THREE.Color(), _c2 = new THREE.Color(), _v = new THREE.Vector3(), _n = new THREE.Vector3();
@@ -83,6 +85,7 @@ export class Geo {
         const s = 1 + (hash2(Math.round(_v.x * 613), Math.round(_v.y * 419 + _v.z * 877), seed + 5) - 0.5) * 2 * o.speckle;
         r *= s; gg *= s; b *= s;
       }
+      if (o.glow) { const k = (1.2 + o.glow) / Math.max(r, gg, b, 1e-3); r *= k; gg *= k; b *= k; }
       _v.applyMatrix4(mat);
       _n.applyMatrix3(_nm).normalize();
       this.pos.push(_v.x, _v.y, _v.z);

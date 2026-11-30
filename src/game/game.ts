@@ -8,6 +8,7 @@ import { createQuestLog, type QuestLog } from '../sim/quests';
 import { Sim } from '../sim/sim';
 import { ZONES, type NpcId, type ZoneId } from '../data/roster';
 import { Hud } from '../ui/hud';
+import { Foes } from './foes';
 import { zoneAt } from '../world/layout';
 import { CameraRig } from './camera';
 import type { Hit, PlayerShot, PlayerStrike } from './combat/types';
@@ -30,6 +31,8 @@ export class Game implements PlayerHost {
   cam!: CameraRig;
   player!: Player;
   hud!: Hud;
+  foes!: Foes;
+  zoo: { update(dt: number): void; list: unknown[] } | null = null;
   /** gameplay seconds (stops in hitstop and pause) */
   time = 0;
   paused = false;
@@ -75,6 +78,9 @@ export class Game implements PlayerHost {
     g.player.teleport(sx, g.world.H.h(sx, sz) + 0.05, sz, Math.PI);
     g.cam.face(Math.PI, -0.12);
     g.hud = new Hud(g);
+    g.foes = new Foes(g);
+    g.systems.push(g.foes);
+    if (location.search.includes('zoo=')) void import('./zoo').then((m) => { g.zoo = m.buildZoo(g); });
     // fires that were burning when we last played
     for (const id of g.sim.state.litFires) g.world.fires.light(id, true);
     return g;
@@ -111,6 +117,7 @@ export class Game implements PlayerHost {
     G.uPlayer.value.set(p.pos.x, p.pos.y, p.pos.z, 1);
     this.engine.shadowFocus.copy(p.pos);
     this.world.update(dt, this.engine.camera, p.pos);
+    this.hud.dots.length = 0;
     for (const s of this.systems) s.update(dt, real);
     this.world.endLights();
     this.sim.tick(dt);
@@ -120,6 +127,7 @@ export class Game implements PlayerHost {
     if (z !== this.zone && !this.world.under && this.time > 0.5) { this.zone = z; this.bus.emit('zoneEntered', { zone: z, first: !this.sim.state.zones.includes(z) }); }
     this.audio.setListener(this.cam.pos.x, this.cam.pos.y, this.cam.pos.z, this.cam.yaw + Math.PI);
     this.audio.update(real);
+    this.zoo?.update(dt);
     this.hud.update(real);
     this.engine.render(real);
     inp.endFrame();

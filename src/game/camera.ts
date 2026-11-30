@@ -122,7 +122,8 @@ export class CameraRig {
     let fov = lerp(56, 64, k) * (1 - this.ads * 0.2) + this.fovKick * 5 * (1 - k);
 
     // ---- scripted shots take over smoothly
-    this.cine = clamp(this.cine + (this.cineWant > this.cine ? 1 : -1) * dt * this.cineRate, 0, 1);
+    const cs = dt * this.cineRate;
+    this.cine = this.cineWant > this.cine ? Math.min(this.cineWant, this.cine + cs) : Math.max(this.cineWant, this.cine - cs);
     if (this.cine > 0) {
       this.cinePos.x = damp(this.cinePos.x, this.cinePosTo.x, this.cineEase, dt); this.cinePos.y = damp(this.cinePos.y, this.cinePosTo.y, this.cineEase, dt); this.cinePos.z = damp(this.cinePos.z, this.cinePosTo.z, this.cineEase, dt);
       this.cineLook.x = damp(this.cineLook.x, this.cineLookTo.x, this.cineEase, dt); this.cineLook.y = damp(this.cineLook.y, this.cineLookTo.y, this.cineEase, dt); this.cineLook.z = damp(this.cineLook.z, this.cineLookTo.z, this.cineEase, dt);

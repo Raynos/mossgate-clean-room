@@ -72,6 +72,11 @@ ${COMMON}
 ${LIGHTING}
 ${FOG}
 void main() {
+  #ifdef WIND
+    // foliage melts away right in front of the lens, so a bush never blinds the camera
+    float cd = distance(vWp, uCamPos);
+    if (cd < 3.4) { float th = fract(dot(gl_FragCoord.xy, vec2(0.7548777, 0.5698403))); if (cd < 1.3 + th * 2.1) discard; }
+  #endif
   vec3 N = normalize(vN);
   #ifdef FLAT
     N = normalize(cross(dFdx(vWp), dFdy(vWp)));
@@ -86,6 +91,10 @@ void main() {
     float sh = sunShadow(vWp, N);
   #endif
   vec3 albedo = vCol * uTint;
+  // vertex colours brighter than 1.2 are self-lit (eyes, lantern glass, wisps)
+  float hot = max(max(albedo.r, albedo.g), albedo.b);
+  float lit = max(0.0, hot - 1.2);
+  albedo /= max(1.0, hot);
   #ifdef MOTTLE
     float n = texture2D(uNoiseTex, vWp.xz * 0.09 + vWp.y * 0.05).r + texture2D(uNoiseTex, vWp.xy * 0.31 + vWp.z * 0.17).g * 0.5;
     albedo *= 1.0 + (n - 0.75) * uMottle;
@@ -95,7 +104,7 @@ void main() {
     float mossy = smoothstep(0.62, 0.9, N.y + (mn - 0.5) * 0.5) * uMoss;
     albedo = mix(albedo, uMossCol * (0.8 + mn * 0.45), mossy);
   #endif
-  vec3 col = shade(albedo, N, vWp, pl, sh, uRim, uEmissive);
+  vec3 col = shade(albedo, N, vWp, pl, sh, uRim, uEmissive + lit * 1.6);
   col = mix(col, uFlash.rgb, uFlash.a);
   col = applyFog(col, vWp, pl);
   gl_FragColor = vec4(col, uOpacity);
