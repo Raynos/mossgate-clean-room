@@ -12,10 +12,11 @@ import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 import './hud.css';
 import * as THREE from 'three';
-import { WEAPONS, ZONES, type WeaponId, type ZoneId } from '../data/roster';
+import { NPCS, WEAPONS, ZONES, type WeaponId, type ZoneId } from '../data/roster';
 import type { Game } from '../game/game';
 import type { Btn } from '../game/input';
 import { WEAPON_DATA } from '../sim/data/weapons';
+import { xpToNext } from '../sim/rules';
 import { ICON, type IconId } from './icons';
 import { MAP_PX, mapX, paintUnderMap, paintZoneMap } from './mapart';
 
@@ -382,6 +383,16 @@ export class Hud {
       const a = q.describe(id);
       html = `<h4><small>${a.kind === 'main' ? 'The Last Ember' : a.kind === 'happening' ? 'Happening' : 'Quest'}</small>${a.name}</h4>` +
         (a.ready ? `<p><b>Return for your reward</b></p>` : a.objectives.map((o) => `<p class="${o.done ? 'done' : ''}">${o.text}${o.need > 1 ? ` <b>${o.have}/${o.need}</b>` : ''}</p>`).join(''));
+    } else {
+      // nothing in hand: say where the story goes next, and what stands between you and it
+      const up = q.nextUp();
+      if (up) {
+        const s = this.g.sim.state, short = up.def.minLevel - s.level;
+        html = '<h4><small>The Last Ember</small>' + up.def.name + '</h4>' + (up.low
+          ? '<p>Opens at level ' + up.def.minLevel + (short === 1 ? ' <b>' + Math.max(1, xpToNext(s.level) - s.xp) + ' xp to go</b>' : '') + '</p>' +
+            '<p>' + (up.side ? NPCS[up.side.giver].name + ' has work for you: ' + up.side.name : 'Bounties, courses and happenings all count') + '</p>'
+          : '<p>Speak with ' + NPCS[up.def.giver].name + '</p>');
+      }
     }
     if (html !== this.cache.trk) { this.cache.trk = html; this.trk.innerHTML = html; this.trk.style.display = html ? '' : 'none'; }
   }

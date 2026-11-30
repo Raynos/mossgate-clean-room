@@ -288,6 +288,19 @@ export class QuestLog implements MenuSource {
     return this.state.tracked;
   }
 
+  /**
+   * What to do with nothing in hand: the main chain's next chapter, whether it waits on you or on your
+   * level, and (when it is your level) a side quest worth taking meanwhile.
+   */
+  nextUp(): { def: QuestDef; low: boolean; side: QuestDef | null } | null {
+    const def = this.order.find((d) => d.kind === 'main' && !this.isDone(d.id) && !this.isActive(d.id));
+    if (!def) return null;
+    const st = this.status(def.id);
+    if (st === 'available') return { def, low: false, side: null };
+    if (st !== 'toolow') return null;
+    return { def, low: true, side: this.available().find((d) => d.kind !== 'main') ?? null };
+  }
+
   track(id: string | null): boolean {
     if (id !== null && !this.isActive(id)) return false;
     this.state.tracked = id;

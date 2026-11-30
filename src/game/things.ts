@@ -533,7 +533,16 @@ export class Things implements GameSystem {
     if (q.tracked !== this.lastTracked) { this.lastTracked = q.tracked; this.store.poke(); }
     const where = q.currentWaypoint();
     const at = where ? g.locate(where) : null;
-    if (!where || !at || !q.tracked) { g.hud.waypoint = null; return; }
+    if (!q.tracked) {
+      // nothing in hand: point at whoever has the next chapter, or a side quest while your level catches up
+      const up = q.nextUp(), who = up ? (up.low ? up.side?.giver : up.def.giver) : undefined, to = who ? g.locate(who) : null;
+      if (!up || !who || !to) { g.hud.waypoint = null; return; }
+      const w = g.hud.waypoint ?? { x: 0, y: 0, z: 0, label: '' };
+      w.x = to.x; w.y = to.y; w.z = to.z; w.label = shorten(up.low ? up.side!.name : up.def.name);
+      g.hud.waypoint = w;
+      return;
+    }
+    if (!where || !at) { g.hud.waypoint = null; return; }
     const w = g.hud.waypoint ?? { x: 0, y: 0, z: 0, label: '' };
     w.x = at.x; w.y = at.y; w.z = at.z;
     w.label = shorten(q.describe(q.tracked).stepText);
