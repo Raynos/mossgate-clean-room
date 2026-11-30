@@ -74,16 +74,19 @@ export class PropSet {
   }
 
   /** `bare`: stone with no moss on it (under the hills, indoors). */
-  build(name: string, bare = false): THREE.Group {
+  /** `cell` > 0 cuts the set into square tiles that many metres wide, so only the tiles in view are drawn. */
+  build(name: string, bare = false, cell = 0): THREE.Group {
     const g = new THREE.Group();
     g.name = name;
     const m = bare ? { ...mats(), stone: (_bare ??= toon({ vertexColors: true, mottle: 0.45 })) } : mats();
     const add = (geo: Geo, mat: THREE.Material, shadow: boolean) => {
       if (!geo.vertexCount) return;
-      const mesh = new THREE.Mesh(geo.build(), mat);
-      mesh.matrixAutoUpdate = false;
-      if (shadow) castShadow(mesh);
-      g.add(mesh);
+      for (const part of cell > 0 ? splitByCell(geo.build(), cell) : [geo.build()]) {
+        const mesh = new THREE.Mesh(part, mat);
+        mesh.matrixAutoUpdate = false;
+        if (shadow) castShadow(mesh);
+        g.add(mesh);
+      }
     };
     add(this.stone, m.stone, true);
     add(this.wood, m.wood, true);
@@ -93,6 +96,44 @@ export class PropSet {
   }
 }
 const _up = new THREE.Vector3(0, 1, 0);
+
+/** Cut a merged geometry into one geometry per `cell`-metre tile (by triangle centre), keeping every attribute. */
+export function splitByCell(geo: THREE.BufferGeometry, cell: number): THREE.BufferGeometry[] {
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute, idx = geo.index;
+  const tris = (idx ? idx.count : pos.count) / 3;
+  const buckets = new Map<number, number[]>();
+  for (let t = 0; t < tris; t++) {
+    const a = idx ? idx.getX(t * 3) : t * 3, b = idx ? idx.getX(t * 3 + 1) : t * 3 + 1, c = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+    const cx = (pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3, cz = (pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3;
+    const key = (Math.floor(cx / cell) + 2048) * 4096 + Math.floor(cz / cell) + 2048;
+    let list = buckets.get(key);
+    if (!list) buckets.set(key, (list = []));
+    list.push(a, b, c);
+  }
+  if (buckets.size <= 1) { geo.computeBoundingSphere(); return [geo]; }
+  const names = Object.keys(geo.attributes), out: THREE.BufferGeometry[] = [];
+  for (const list of buckets.values()) {
+    const remap = new Map<number, number>(), order: number[] = [], index = new Uint32Array(list.length);
+    for (let i = 0; i < list.length; i++) {
+      let v = remap.get(list[i]);
+      if (v === undefined) { v = order.length; remap.set(list[i], v); order.push(list[i]); }
+      index[i] = v;
+    }
+    const part = new THREE.BufferGeometry();
+    for (const name of names) {
+      const src = geo.getAttribute(name) as THREE.BufferAttribute, n = src.itemSize, from = src.array as unknown as ArrayLike<number>;
+      const to = new (src.array.constructor as new (len: number) => THREE.TypedArray)(order.length * n);
+      for (let i = 0; i < order.length; i++) for (let k = 0; k < n; k++) to[i * n + k] = from[order[i] * n + k];
+      part.setAttribute(name, new THREE.BufferAttribute(to, n, src.normalized));
+    }
+    part.setIndex(order.length > 65535 ? new THREE.BufferAttribute(index, 1) : new THREE.BufferAttribute(new Uint16Array(index), 1));
+    part.computeBoundingSphere();
+    part.computeBoundingBox();
+    out.push(part);
+  }
+  geo.dispose();
+  return out;
+}
 
 // palette
 export const C = {

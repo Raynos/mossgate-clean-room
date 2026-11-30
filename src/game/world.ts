@@ -12,7 +12,10 @@ import { buildWater, waterAt } from '../render/water';
 import { FireSystem } from '../world/fires';
 import { buildFlora, type TrunkCollider } from '../world/flora';
 import { Heights } from '../world/heights';
-import { SHAFTS, Under } from '../world/under';
+import { SHAFTS, Under, WELL } from '../world/under';
+
+/** Where a tunnel breaks the surface (the Hollow's well-house, the barrow door): the caves show from here. */
+const MOUTH_XZ: [number, number][] = [[WELL[0], WELL[1]], [-186, 178]];
 import { buildDressing } from '../world/dressing';
 import { buildSunkenMill } from '../world/mill';
 import { buildUndergrowth } from '../world/undergrowth';
@@ -43,6 +46,10 @@ export class World {
   private smokeT = 0;
   /** everything that only shows from under the hills (or down a hole) */
   private underGroups: THREE.Object3D[] = [];
+  private underSpheres = new Map<THREE.Object3D, THREE.Sphere>();
+  private caveGroup!: THREE.Group;
+  /** everything that lives up in the daylight: hidden when you are deep under it */
+  private surfaceGroups: THREE.Object3D[] = [];
   /** the glowworms on the cave roofs: `material.uniforms.uSwirl` lifts them off */
   glowworms!: THREE.Points;
   /** the Sunken Mill's wheel: turn it about its x axis */
@@ -58,24 +65,26 @@ export class World {
     this.map = new WorldMap();
     const scene = engine.scene;
     scene.add(this.sky.mesh);
-    scene.add(buildTerrain(this.H, this.maps));
+    const terrain = buildTerrain(this.H, this.maps);
+    scene.add(terrain);
     const cv = this.caves.build();
     scene.add(cv.group);
+    this.caveGroup = cv.group;
     this.caveColliders = cv.colliders;
     this.grass = new Grass(this.H, this.maps, engine.quality.grassDensity);
     scene.add(this.grass.group);
-    scene.add(buildWater(this.H, this.grass.groundTex));
+    const water = buildWater(this.H, this.grass.groundTex);
+    scene.add(water);
     this.flora = buildFlora(this.H);
     this.trunks = this.flora.trunks;
     scene.add(this.flora.field.group);
 
     this.fires = new FireSystem(this.flames, this.particles, this.map, bus);
-    this.addProps(buildHollow(this.H), 'hollow');
-    this.addProps(buildLandmarks(this.H), 'landmarks');
-    this.addProps(buildDressing(this.H), 'dressing');
+    this.surfaceGroups.push(terrain, water, this.grass.group, this.flora.field.group);
+    this.surfaceGroups.push(this.addProps(buildHollow(this.H), 'hollow'), this.addProps(buildLandmarks(this.H), 'landmarks', false, 84), this.addProps(buildDressing(this.H), 'dressing', false, 64));
     this.addProps(this.caves.buildProps(), 'underfires', true);
     const ug = buildUndergrowth(this.H, this.caves);
-    for (const [zone, ps] of ug.sets) this.underGroups.push(this.addProps(ps, `under:${zone}`, true));
+    for (const [zone, ps] of ug.sets) this.underGroups.push(this.addProps(ps, `under:${zone}`, true, 56));
     this.glowworms = ug.stars;
     const mill = buildSunkenMill(this.H);
     this.underGroups.push(this.addProps(mill.ps, 'under:mill', true));
@@ -90,8 +99,8 @@ export class World {
     console.log(`world built in ${(performance.now() - t0).toFixed(0)}ms`);
   }
 
-  private addProps(ps: PropSet, name: string, bare = false): THREE.Group {
-    const group = ps.build(name, bare);
+  private addProps(ps: PropSet, name: string, bare = false, cell = 0): THREE.Group {
+    const group = ps.build(name, bare, cell);
     this.engine.scene.add(group);
     this.colliders.push(...ps.colliders);
     for (const [k, s] of ps.spots) {
@@ -126,9 +135,42 @@ export class World {
     this.sky.veil += ((1 - this.map.wakeAt(c.x, c.z)) * 0.9 - this.sky.veil) * Math.min(1, dt * 0.8);
     this.engine.shadowsOn = !this.under;
     // the caves only draw when you could see them: from below, or looking down a hole
-    let see = this.under || c.y < this.H.h(c.x, c.z) - 2;
-    if (!see) for (const s of SHAFTS) if ((c.x - s.x) ** 2 + (c.z - s.z) ** 2 < 70 * 70) see = true;
-    for (const o of this.underGroups) o.visible = see;
+    const surf = this.H.h(c.x, c.z);
+    let hole = false;
+    for (const s of SHAFTS) if ((c.x - s.x) ** 2 + (c.z - s.z) ** 2 < 70 * 70) hole = true;
+    for (const m of MOUTH_XZ) if ((c.x - m[0]) ** 2 + (c.z - m[1]) ** 2 < 50 * 50) hole = true;
+    const see = this.under || c.y < surf - 2 || hole;
+    this.caveGroup.visible = see;
+    if (see) {
+      const far = this.under ? 300 : 130;
+      for (const o of this.caveGroup.children) {
+        const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+        if (!g) continue;
+        if (!g.boundingSphere) g.computeBoundingSphere();
+        o.visible = g.boundingSphere!.distanceToPoint(c) < far;
+      }
+    }
+    const reach = this.under ? 240 : 105;
+    for (const o of this.underGroups) {
+      o.visible = see;
+      if (!see) continue;
+      // tile by tile: only what is near enough to matter
+      const tiles = o.children.length ? o.children : [o];
+      for (const t of tiles) {
+        let sp = this.underSpheres.get(t);
+        if (!sp) {
+          const g = (t as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+          if (g && !g.boundingSphere) g.computeBoundingSphere();
+          sp = g?.boundingSphere ? g.boundingSphere.clone().applyMatrix4(t.matrixWorld) : new THREE.Box3().setFromObject(t).getBoundingSphere(new THREE.Sphere());
+          this.underSpheres.set(t, sp);
+        }
+        if (t !== o) t.visible = sp.distanceToPoint(c) < reach;
+        else o.visible = sp.distanceToPoint(c) < reach + 60;
+      }
+    }
+    // deep under the hills nothing of the daylight world can be seen: do not draw it
+    const deep = this.under && !hole && c.y < surf - 25;
+    for (const o of this.surfaceGroups) o.visible = !deep;
 
     this.lights.begin();
     this.fires.update(dt, c, this.lights, G.uWind.value, t);
