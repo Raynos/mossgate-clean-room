@@ -266,6 +266,11 @@ export class UnderHill implements GameSystem {
         g.audio.stinger('discover');
       }
     } else if (this.part < 1) this.part = Math.min(1, this.part + dt * 1.6);
+    // the King's Hall is lit from its wheel of candles
+    if (Math.abs(pp.y - 262) < 16 && Math.hypot(pp.x + 140, pp.z - 120) < 34) {
+      const fl = 0.92 + 0.08 * Math.sin(g.time * 7.3) * Math.sin(g.time * 3.1);
+      g.world.lights.add(-140, 265.5, 120, 34, 1.25 * fl, 0.95 * fl, 0.6 * fl);
+    }
     // in the shaft the fungus lights the rock about you: amber under the daylight, sea-green toward the halls
     if (this.part > 0.5 && pp.y < this.shaftTop + 2 && pp.y > this.shaftBot - 12 && Math.hypot(pp.x - WAY.x, pp.z - WAY.z) < 7) {
       const k = clamp((this.shaftTop - pp.y) / (this.shaftTop - this.shaftBot), 0, 1), w = 1.15;

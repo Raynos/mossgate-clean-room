@@ -421,6 +421,122 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       ps.box(0, 0.25, 0, 3.5, 0.25, 2.5); ps.box(0, 1.2, -1.2, 1.3, 1.6, 0.9);
       ps.spot('boss:barrow', 0, 0.7, 2.2, 0);
     });
+
+    // ---- the hall is a king's grave, and was furnished like one
+    const kr = mulberry32(4117), S = ps.stone, W = ps.wood, Gl = ps.glowG;
+    const rockO = { color: 0x7a725e, colorTop: 0xb0a88e, lumpy: 0.06, flat: true };
+    const ang = (a: number, b: number): number => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+    const DOOR = Math.PI, CAMP = Math.atan2(102 - K.z, -145 - K.x);
+    const candle = (x: number, y: number, z: number, h: number): void => {
+      W.cyl(0.05, 0.06, h, 6, [x, y, z], { color: 0xe9dfc2, colorTop: 0xfaf3dc });
+      Gl.ico(0.055, 0, [x, y + h + 0.07, z, 0, 0, 0, 0.8, 1.5, 0.8], { color: C.glowHot });
+    };
+    // a ring of orthostats against the rock, every other pair bridged by a lintel, the old spirals cut in their faces
+    const NO = 22;
+    for (let i = 0; i < NO; i++) {
+      const a = (i / NO) * TAU + 0.14;
+      if (ang(a, DOOR) < 0.4) continue;
+      const x = K.x + Math.cos(a) * 21.4, z = K.z + Math.sin(a) * 21.4;
+      if (!H.caveOpen(x, z)) continue;
+      const y = fy(x, z), top = H.ceilAt(x, z) - y, h = Math.min(top + 0.4, 5.6 + kr() * 2.4), w = 3.3 + kr() * 0.7;
+      ps.at(x, y, z, Math.atan2(-Math.cos(a), -Math.sin(a)), 1, () => {
+        S.box(w, h + 0.5, 0.95, [0, h / 2 - 0.25, 0, (kr() - 0.5) * 0.05, (kr() - 0.5) * 0.08, (kr() - 0.5) * 0.04], { ...rockO, seed: 4200 + i });
+        ps.box(0, h / 2, 0, w / 2, h / 2, 0.5);
+        if (i % 2 === 0) for (let k = 0; k < 30; k++) { const t = k * 0.5, rr = 0.07 + k * 0.021; Gl.box(0.07, 0.07, 0.03, [Math.cos(t) * rr, Math.min(h - 0.9, 3.3) + Math.sin(t) * rr, 0.5, 0, 0, t], { color: 0x6fc8e8 }); }
+        else if (h > 4.6) S.box(w + 3.2, 0.8, 1.2, [w * 0.5 + 0.2, h + 0.1, 0, 0, 0, (kr() - 0.5) * 0.04], { ...rockO, seed: 4240 + i });
+      });
+    }
+    // six sleepers on their biers in the aisle behind the pillars, a pale line of the old light round every lid
+    let lain = 0;
+    for (let i = 0; i < 10 && lain < 6; i++) {
+      const a = ((i + 0.5) / 10) * TAU + 0.31;
+      if (ang(a, DOOR) < 0.5 || ang(a, 0) < 0.55 || ang(a, CAMP) < 0.3) continue;
+      const x = K.x + Math.cos(a) * 18.7, z = K.z + Math.sin(a) * 18.7;
+      if (!H.caveOpen(x, z)) continue;
+      const n = lain++;
+      ps.at(x, fy(x, z), z, Math.atan2(-Math.cos(a), -Math.sin(a)) + Math.PI / 2, 1, () => {
+        S.box(1.5, 0.3, 3.0, [0, 0.1, 0], rockO);
+        S.box(1.15, 0.6, 2.6, [0, 0.52, 0], { ...rockO, seed: 4300 + n });
+        S.box(1.3, 0.16, 2.75, [0, 0.9, 0], { color: 0x8a826c, colorTop: 0xc4bca0, flat: true });
+        Gl.box(1.34, 0.035, 2.79, [0, 0.82, 0], { color: 0x8fd8ff });
+        // the sleeper, carved: head, breast, the long line of the legs, a round shield and a sword laid along it
+        S.ico(0.2, 1, [0, 1.12, 1.02, 0, 0, 0, 1, 0.8, 1.1], { color: 0x9a927a, colorTop: 0xc8c0a6 });
+        S.ico(0.34, 1, [0, 1.06, 0.42, 0, 0, 0, 1.15, 0.5, 1.5], { color: 0x9a927a, colorTop: 0xc8c0a6 });
+        S.ico(0.28, 1, [0, 1.02, -0.55, 0, 0, 0, 1.0, 0.45, 2.6], { color: 0x9a927a, colorTop: 0xc8c0a6 });
+        W.cyl(0.36, 0.36, 0.07, 10, [0, 1.2, 0.3, 0.08, 0, 0], { color: n % 2 ? 0x3f6fae : 0x8a3f3a, colorTop: n % 2 ? 0x5a8fd0 : 0xb85a4a });
+        W.cyl(0.09, 0.11, 0.06, 6, [0, 1.27, 0.3, 0.08, 0, 0], { color: C.brass });
+        W.box(0.07, 0.03, 1.5, [0.34, 1.12, -0.2], { color: 0xb8bcc4 }); W.box(0.3, 0.04, 0.07, [0.34, 1.13, 0.42], { color: C.brass });
+        candle(-0.5, 0.98, 1.2, 0.2 + kr() * 0.15); candle(0.52, 0.98, -1.2, 0.16 + kr() * 0.15);
+        ps.box(0, 0.5, 0, 0.75, 0.5, 1.5);
+      });
+    }
+    // grave goods heaped at the feet of the orthostats: jars, a spill of gold, shields and spears, and candles still burning
+    for (let i = 0; i < NO; i++) {
+      const a = (i / NO) * TAU + 0.14 + (kr() - 0.5) * 0.08;
+      if (ang(a, DOOR) < 0.45 || ang(a, 0) < 0.3) continue;
+      const x = K.x + Math.cos(a) * 20.2, z = K.z + Math.sin(a) * 20.2;
+      if (!H.caveOpen(x, z)) continue;
+      ps.at(x, fy(x, z), z, Math.atan2(-Math.cos(a), -Math.sin(a)), 1, () => {
+        const kind = i % 4;
+        if (kind === 0) {
+          for (let k = 0; k < 3; k++) { const sc = 0.7 + kr() * 0.6, jx = -0.8 + k * 0.8 + (kr() - 0.5) * 0.2; W.lathe([[0, 0], [0.2, 0], [0.34, 0.3], [0.3, 0.62], [0.16, 0.74], [0.2, 0.84], [0, 0.84]], 8, [jx, 0, (kr() - 0.5) * 0.4, 0, 0, 0, sc, sc, sc], { color: [0x9a6a4a, 0x7a5a48, 0xa87a52][k], colorTop: 0xc49a6a, flat: true }); }
+          candle(0.9, 0, 0.5, 0.3); candle(1.05, 0, 0.3, 0.2);
+        } else if (kind === 1) {
+          S.ico(0.7, 1, [0, 0.05, 0.1, 0, kr() * 6, 0, 1.3, 0.34, 1], { color: 0xb8922e, colorTop: 0xf0cf62, lumpy: 0.12, flat: true, glow: 0.12 });
+          for (let k = 0; k < 9; k++) { const t = kr() * TAU, d = 0.5 + kr() * 0.7; W.cyl(0.07, 0.07, 0.025, 6, [Math.cos(t) * d, 0.02 + (d < 0.8 ? 0.16 : 0), 0.1 + Math.sin(t) * d * 0.7, kr() * 0.4, 0, kr() * 0.4], { color: 0xe8c04a, glow: 0.2 }); }
+          W.cyl(0.19, 0.17, 0.14, 8, [0.1, 0.3, 0.1, 0.1, 0, 0.12], { color: 0xe8c04a, glow: 0.3 }, true);
+          for (let k = 0; k < 5; k++) { const t = (k / 5) * TAU; W.cone(0.035, 0.1, 4, [0.1 + Math.cos(t) * 0.18, 0.43, 0.1 + Math.sin(t) * 0.18], { color: 0xf0cf62, glow: 0.3 }); }
+        } else if (kind === 2) {
+          W.cyl(0.62, 0.62, 0.08, 10, [-0.4, 0.62, -0.42, Math.PI / 2 - 0.28, 0, 0], { color: 0x3f6fae, colorTop: 0x5a8fd0 });
+          W.cyl(0.16, 0.2, 0.08, 6, [-0.4, 0.64, -0.36, Math.PI / 2 - 0.28, 0, 0], { color: C.brass });
+          for (const sx of [0.5, 0.85]) { W.limb(sx, 0, -0.1, sx + 0.1, 3.1, -0.5, 0.03, 0.03, 4, { color: 0x6a4e34 }); W.cone(0.06, 0.34, 4, [sx + 0.1, 3.1, -0.5, -0.13, 0, 0], { color: 0xb8bcc4 }); }
+        } else {
+          S.box(1.1, 0.5, 0.7, [0, 0.25, 0, 0, 0.2, 0], { ...rockO, seed: 4400 + i });
+          W.lathe([[0, 0], [0.22, 0], [0.3, 0.1], [0.26, 0.14], [0, 0.05]], 8, [0, 0.5, 0], { color: 0x8a5a3a });
+          for (let k = 0; k < 4; k++) candle(-0.42 + k * 0.28 + (kr() - 0.5) * 0.06, 0.5, 0.2 * (k % 2 ? 1 : -1), 0.14 + kr() * 0.22);
+        }
+      });
+    }
+    // banners down every pillar, the king's blue and his gold turn about
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU + 0.31, x = K.x + Math.cos(a) * 14.55, z = K.z + Math.sin(a) * 14.55, y = fy(x, z);
+      ps.at(x, y, z, Math.atan2(-Math.cos(a), -Math.sin(a)), 1, () => {
+        const blue = i % 2 === 0;
+        W.box(1.25, 0.08, 0.08, [0, 6.6, 0], { color: 0x4a3626 });
+        W.box(1.05, 2.9, 0.04, [0, 5.1, 0.02, 0.03, 0, 0], { color: blue ? 0x2f5590 : 0xb8882e, colorTop: blue ? 0x4d7fc4 : 0xe2b23c, sway: [0.5, 0.04] });
+        W.box(1.05, 0.14, 0.05, [0, 6.2, 0.03], { color: blue ? 0xe2b23c : 0x2f5590 });
+        for (let k = 0; k < 3; k++) W.cone(0.19, 0.42, 3, [-0.35 + k * 0.35, 3.66, 0.02, Math.PI, 0, 0, 1, 1, 0.12], { color: blue ? 0x2f5590 : 0xb8882e });
+        for (let k = 0; k < 16; k++) { const t = k * 0.6, rr = 0.05 + k * 0.016; W.box(0.05, 0.05, 0.02, [Math.cos(t) * rr, 5.2 + Math.sin(t) * rr, 0.05, 0, 0, t], { color: blue ? 0xf0cf62 : 0x2f5590 }); }
+      });
+    }
+    // a great wheel of candles hung over the middle of the floor on four chains
+    {
+      const cy = fy(K.x, K.z), roof = H.ceilAt(K.x, K.z) - cy, hy = Math.min(8.2, roof - 3);
+      ps.at(K.x, cy, K.z, 0, 1, () => {
+        for (let k = 0; k < 16; k++) {
+          const t0 = (k / 16) * TAU, t1 = ((k + 1) / 16) * TAU;
+          W.limb(Math.cos(t0) * 3.1, hy, Math.sin(t0) * 3.1, Math.cos(t1) * 3.1, hy, Math.sin(t1) * 3.1, 0.09, 0.09, 5, { color: C.iron });
+          candle(Math.cos(t0) * 3.1, hy + 0.08, Math.sin(t0) * 3.1, 0.3 + (k % 3) * 0.08);
+        }
+        for (let k = 0; k < 4; k++) {
+          const t = (k / 4) * TAU + 0.4;
+          W.limb(Math.cos(t) * 3.1, hy, Math.sin(t) * 3.1, -Math.cos(t) * 3.1, hy, -Math.sin(t) * 3.1, 0.05, 0.05, 4, { color: C.iron });
+          W.limb(Math.cos(t) * 3.1, hy, Math.sin(t) * 3.1, 0, Math.min(roof + 0.5, hy + 4.2), 0, 0.035, 0.035, 4, { color: C.iron });
+        }
+        W.limb(0, Math.min(roof + 0.5, hy + 4.2), 0, 0, roof + 0.6, 0, 0.05, 0.05, 4, { color: C.iron });
+        Gl.ico(0.26, 1, [0, hy - 0.5, 0, 0, 0, 0, 1, 1.4, 1], { color: 0x8fd8ff });
+        W.limb(0, hy, 0, 0, hy - 0.3, 0, 0.03, 0.03, 4, { color: C.iron });
+        // and under it, the king's spiral set in the floor in pale stones
+        for (let t = 2.6, k = 0; k < 190; k++) {
+          const rr = 0.36 * t;
+          if (rr > 8.6) break;
+          const px = Math.cos(t) * rr, pz = Math.sin(t) * rr;
+          S.box(0.56, 0.06, 0.42, [px, fy(K.x + px, K.z + pz) - cy - 0.008, pz, 0, -t, 0], { color: k % 6 === 0 ? 0xb8b094 : 0x8f876f, colorTop: k % 6 === 0 ? 0xe0d8bc : 0xb4ac92, flat: true, seed: 4500 + k });
+          if (k % 6 === 0) Gl.box(0.12, 0.02, 0.12, [px, fy(K.x + px, K.z + pz) - cy + 0.028, pz, 0, -t + 0.78, 0], { color: 0x6fc8e8 });
+          t += 0.66 / rr;
+        }
+      });
+    }
   }
 
   // ---- the Cold Hearth: a ring of old stones standing watch
