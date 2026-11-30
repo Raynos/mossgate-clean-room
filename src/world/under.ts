@@ -271,6 +271,15 @@ export class Under {
         this.stair[k] = stairs ? 1 : 0;
       }
     }
+    // a solid corner beside one open to the sky is the cut bank: raise it to the turf, or the cell of
+    // land punched out between them would drop into the void under the hills (the floor ran down to 0 there)
+    for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
+      const k = j * n + i;
+      if (!sky[k]) continue;
+      for (const q of [k - 1, k + 1, k - n, k + n, k - n - 1, k - n + 1, k + n - 1, k + n + 1]) {
+        if (!sky[q] && H.ceil[q] - H.floor[q] <= 0.6 && H.floor[q] < H.surf[q]) { H.floor[q] = H.surf[q]; H.ceil[q] = H.surf[q]; }
+      }
+    }
     // holes in the land above: shafts, and wherever a mouth breaks the surface
     const m = n - 1;
     for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
