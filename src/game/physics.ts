@@ -61,6 +61,15 @@ export class Physics {
       if (c.type === 'box') {
         const h = Math.sin(c.ry / 2), w = Math.cos(c.ry / 2);
         this.world.createCollider(RAPIER.ColliderDesc.cuboid(c.hx, c.hy, c.hz).setTranslation(c.x, c.y, c.z).setRotation({ x: 0, y: h, z: 0, w }).setCollisionGroups(groups(GROUP_WORLD, 0xffff)));
+      } else if (c.type === 'ramp') {
+        const dx = c.bx - c.ax, dy = c.by - c.ay, dz = c.bz - c.az, run = Math.hypot(dx, dz), len = Math.hypot(run, dy);
+        if (len < 0.01) continue;
+        const yaw = Math.atan2(dx, dz), pit = -Math.atan2(dy, run);
+        const sy = Math.sin(yaw / 2), cy = Math.cos(yaw / 2), sx = Math.sin(pit / 2), cx = Math.cos(pit / 2);
+        const ux = Math.sin(yaw) * Math.sin(pit), uy = Math.cos(pit), uz = Math.cos(yaw) * Math.sin(pit), t = c.thick / 2;
+        this.world.createCollider(RAPIER.ColliderDesc.cuboid(c.hw, t, len / 2)
+          .setTranslation((c.ax + c.bx) / 2 - ux * t, (c.ay + c.by) / 2 - uy * t, (c.az + c.bz) / 2 - uz * t)
+          .setRotation({ x: cy * sx, y: sy * cx, z: -sy * sx, w: cy * cx }).setCollisionGroups(groups(GROUP_WORLD, 0xffff)).setFriction(0.9));
       } else {
         this.world.createCollider(RAPIER.ColliderDesc.cylinder(c.hh, c.r).setTranslation(c.x, c.y, c.z).setCollisionGroups(groups(GROUP_WORLD, 0xffff)));
       }

@@ -97,7 +97,7 @@ export class CameraRig {
     this.pivot.x = damp(this.pivot.x, _p.x, 22, dt); this.pivot.z = damp(this.pivot.z, _p.z, 22, dt);
     this.pivot.y = damp(this.pivot.y, _p.y, o.grounded ? 12 : 20, dt);
     if (this.pivot.distanceToSquared(_p) > 36) this.pivot.copy(_p);
-    const want = (portrait ? 4.5 : 4.2) * this.zoom * (o.mounted ? 1.3 : 1) * (o.under ? 0.86 : 1) * (1 + Math.max(0, -pitch) * 0.2);
+    const want = (portrait ? 4.5 : 4.2) * this.zoom * (o.mounted ? 1.14 : 1) * (o.under ? 0.86 : 1) * (1 + Math.max(0, -pitch) * 0.2);
     // shoulder offset: a little to the right in landscape, centred in portrait
     const side = portrait ? 0 : -0.42;
     _e.set(this.pivot.x + Math.cos(this.yaw) * side, this.pivot.y - this.landDip, this.pivot.z - Math.sin(this.yaw) * side);

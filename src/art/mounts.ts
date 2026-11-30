@@ -68,8 +68,8 @@ function buildBoar(g: Geo, saddled: boolean): void {
   }
   if (saddled) {
     // a woven girth blanket in the lamplighter's colours, a little saddle, a bedroll and a lantern
-    g.cyl(0.475, 0.475, 0.56, 12, [0, 0.79, -0.08, Math.PI / 2, 0, 0, 1, 1, 1], { color: 0x2c7470, colorTop: 0x3a8f88, bone: HIPS, bone2: CHEST }, true);
-    for (const z of [-0.36, 0.2]) g.cyl(0.485, 0.485, 0.05, 12, [0, 0.79, z, Math.PI / 2, 0, 0], { color: 0xf0b23a, bone: z < 0 ? HIPS : CHEST }, true);
+    g.cyl(0.5, 0.5, 0.56, 12, [0, 0.79, -0.08, Math.PI / 2, 0, 0, 1, 1, 1], { color: 0x2c7470, colorTop: 0x3a8f88, bone: HIPS, bone2: CHEST }, true);
+    for (const z of [-0.36, 0.2]) g.cyl(0.512, 0.512, 0.05, 12, [0, 0.79, z, Math.PI / 2, 0, 0], { color: 0xf0b23a, bone: z < 0 ? HIPS : CHEST }, true);
     g.sphere(0.24, [0, 1.25, -0.08, 0, 0, 0, 1.05, 0.34, 1.35], { color: 0x6a4428, colorTop: 0x8a5a34, bone: HIPS, bone2: CHEST }, 8, 5);
     g.ico(0.07, 0, [0, 1.33, 0.22, 0, 0, 0, 1, 1.2, 0.8], { color: 0x8a5a34, bone: CHEST });
     g.cyl(0.1, 0.1, 0.46, 7, [0, 1.27, -0.5, 0, 0, Math.PI / 2], { color: 0xc9493a, colorTop: 0xe0705a, bone: HIPS });

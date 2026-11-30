@@ -101,7 +101,7 @@ export class Travel implements GameSystem {
     g.engine.scene.add(plant, head);
     const p: Patch = { x, y, z, yaw, plant, head, ripe: 1 };
     this.patches.push(p);
-    g.physics.addProps([{ type: 'cyl', x, y: y + 1, z, r: 0.16, h: 2 } as never]);
+    g.physics.addProps([{ type: 'cyl', x, y: y + 1, z, r: 0.16, hh: 1 }]);
     g.interact.add({
       id: `thistle:${this.patches.length}`, x, y, z, radius: 2.6, priority: 2, reachY: 3,
       prompt: () => (p.ripe < 1 || this.gliding || this.riding ? null : this.holding ? { label: 'Thistledown', sub: 'You already have a seed head', icon: 'glide' } : { label: 'Pick a seed head', icon: 'glide' }),
