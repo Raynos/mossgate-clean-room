@@ -79,7 +79,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .prompt { position: absolute; pointer-events: auto; display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 1.5rem 0.6rem 0.7rem; border-radius: 3rem; background: var(--paper); color: var(--ink); border: 0.22rem solid var(--ink); font: 800 1.5rem var(--body); box-shadow: 0 0.3rem 1rem rgba(0, 0, 0, 0.4); transition: transform 0.12s, opacity 0.15s; white-space: nowrap; }
 .prompt i { width: 3.4rem; height: 3.4rem; border-radius: 50%; background: var(--amber); display: grid; place-items: center; border: 0.18rem solid var(--ink); flex: none; }
 .prompt i svg { width: 62%; height: 62%; }
-.prompt small { display: block; font: 700 1.05rem var(--body); opacity: 0.7; }
+.prompt small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; font: 700 1.05rem/1.25 var(--body); opacity: 0.7; }
+.prompt small:empty { display: none; }
+.prompt > div { min-width: 0; } .prompt b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prompt.off { opacity: 0; transform: translateY(1rem) scale(0.9); pointer-events: none; }
 .prompt.down { transform: scale(0.94); }
 .prompt .key { display: none; padding: 0 0.6rem; height: 2.4rem; border-radius: 0.5rem; background: var(--ink); color: var(--cream); font: 800 1.3rem/2.4rem var(--body); }
@@ -190,7 +192,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .portrait .b-use1 { left: calc(50% - 5.2rem); bottom: calc(1.6rem + var(--sab)); width: 4.8rem; height: 4.8rem; }
 .portrait .b-use2 { left: calc(50% + 0.4rem); bottom: calc(1.6rem + var(--sab)); width: 4.8rem; height: 4.8rem; }
 .portrait .b-fire2 { left: calc(2.2rem + var(--sal)); bottom: calc(30rem + var(--sab)); width: 6.4rem; height: 6.4rem; }
-.portrait .prompt { left: calc(1.4rem + var(--sal)); bottom: calc(31rem + var(--sab)); max-width: 17.5rem; }
+.portrait .prompt { left: calc(1.4rem + var(--sal)); bottom: calc(31rem + var(--sab)); max-width: calc(100% - 2.8rem - var(--sal) - var(--sar)); border-radius: 2.4rem; }
 .portrait .stickhint { left: calc(4.4rem + var(--sal)); bottom: calc(8rem + var(--sab)); }
 
 /* ================================================================ landscape phone */
@@ -216,7 +218,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .landscape .b-use1 { right: calc(2.8rem + var(--sar)); bottom: 22rem; width: 4.8rem; height: 4.8rem; }
 .landscape .b-use2 { right: calc(8.6rem + var(--sar)); bottom: 22rem; width: 4.8rem; height: 4.8rem; }
 .landscape .b-fire2 { left: calc(3rem + var(--sal)); bottom: 22rem; width: 6.6rem; height: 6.6rem; }
-.landscape .prompt { right: calc(23rem + var(--sar)); top: 46%; }
+.landscape .prompt { right: calc(23rem + var(--sar)); top: 46%; max-width: 30rem; }
 .landscape .stickhint { left: calc(7rem + var(--sal)); bottom: 5rem; }
 
 /* ================================================================ desktop */

@@ -16,7 +16,7 @@ export const UNDER_NPCS: Record<string, [number, number, number]> = {
   rootwhistle: [-63, 4, 1.2],
   glim: [-44.5, 25.5, -2.6],
   burdock: [-39.5, 9.5, -1.0],
-  nettle: [133, 176, 0.9],
+  nettle: [124.6, 167.4, 0.9],
   morel: [104, -92, 0.6],
 };
 

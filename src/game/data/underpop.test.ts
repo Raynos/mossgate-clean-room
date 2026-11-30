@@ -356,7 +356,8 @@ describe('under-hill courses', () => {
     expect(RAILS.filter((k) => k.id === r.id).length).toBe(1);
     expect([r.kind, r.speed, r.sway, c.rail]).toEqual(['raft', 7, 3, r.id]);
     const [nx, nz] = UNDER_NPCS.nettle;
-    expect(dist(r.pts[0][0], r.pts[0][2], nx, nz), 'starts beside Nettle').toBeLessThan(6);
+    expect(dist(c.start[0], c.start[1], nx, nz), 'Nettle stands by the start post, on the dry bank').toBeLessThan(6);
+    expect(dist(r.pts[0][0], r.pts[0][2], nx, nz), 'the raft is moored near Nettle').toBeLessThan(20);
     expect(dist(c.start[0], c.start[1], r.pts[0][0], r.pts[0][2]), 'the post by the raft').toBeLessThan(25);
     for (const k of RAILS) if (k !== r && k.pts[0]) expect(dist(c.start[0], c.start[1], k.pts[0][0], k.pts[0][2]), `${k.id} too near`).toBeGreaterThan(25);
     let len = 0;
