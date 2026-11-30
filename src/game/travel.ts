@@ -336,7 +336,9 @@ export class Travel implements GameSystem {
     const ix = inp.moveX, iy = inp.moveY, want = Math.min(1, Math.hypot(ix, iy));
     const charge = (inp.is('sprint') || inp.is('dodge') || this.boost > 0) && want > 0.3;
     let target = want > 0.12 ? (charge ? CHARGE + (this.boost > 0 ? 3 : 0) : TROT * Math.max(0.35, want)) : 0;
-    const wet = clamp((g.world.waterAt(p.pos.x, p.pos.z, p.pos.y) - p.pos.y) / 0.9, 0, 1);
+    const deep = g.world.waterAt(p.pos.x, p.pos.z, p.pos.y) - p.pos.y, wet = clamp(deep / 0.9, 0, 1);
+    // a boar swims: his back awash and his rider dry
+    const afloat = deep > 0.8;
     target *= 1 - wet * 0.5;
     let turn = 0;
     if (want > 0.12) {
@@ -354,12 +356,13 @@ export class Travel implements GameSystem {
     const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
     const grip = p.grounded ? 9 : 2;
     p.vel.x = damp(p.vel.x, fx * this.rideV, grip, dt); p.vel.z = damp(p.vel.z, fz * this.rideV, grip, dt);
-    if (p.grounded && inp.pressed('jump')) {
+    if ((p.grounded || (afloat && p.vel.y < 1.5 && deep < 1.3)) && inp.pressed('jump')) {
       p.vel.y = BOAR_JUMP; p.grounded = false;
       g.sfx('jump', p.pos.x, p.pos.y, p.pos.z, 0.8, 0.7); g.sfx('boar_snort', p.pos.x, p.pos.y, p.pos.z, 0.7, 1.2);
       g.world.particles.puff(p.pos.x, p.pos.y + 0.1, p.pos.z, 9, 0xd8d2bc, 1.6, 0.7, 0.3);
     }
-    if (!p.grounded) { p.vel.y -= (p.vel.y > 0 ? GRAV_UP : GRAV_DOWN) * dt; p.vel.y = Math.max(p.vel.y, -38); p.airT += dt; } else p.vel.y = Math.max(p.vel.y, -3);
+    if (afloat) { p.vel.y = p.vel.y < 6 ? damp(p.vel.y, clamp((deep - 0.86) * 6, -2.5, 3), p.vel.y < -3 ? 6 : 10, dt) : p.vel.y - GRAV_UP * dt; p.airT = 0; }
+    else if (!p.grounded) { p.vel.y -= (p.vel.y > 0 ? GRAV_UP : GRAV_DOWN) * dt; p.vel.y = Math.max(p.vel.y, -38); p.airT += dt; } else p.vel.y = Math.max(p.vel.y, -3);
     const before = Math.hypot(p.vel.x, p.vel.z);
     p.move(dt);
     const after = Math.hypot(p.vel.x, p.vel.z);
@@ -389,7 +392,7 @@ export class Travel implements GameSystem {
     const a = p.anim;
     a.mode = 'ride'; a.lean = this.rideLean; if (a.action === 'hurt' && p.state === 'normal') a.action = '';
     b.anim.speed = this.rideV; b.anim.lean = this.rideLean; b.anim.vy = p.vel.y;
-    b.anim.air = damp(b.anim.air, p.grounded ? 0 : 1, p.grounded ? 18 : 10, dt);
+    b.anim.air = damp(b.anim.air, p.grounded || afloat ? 0 : 1, p.grounded ? 18 : 10, dt);
     if (!p.alive) { this.dismount(); p.vel.set(0, 0, 0); }
     else if (this.mountT > 0.4 && !this.loaner && (inp.pressed('mount') || inp.pressed('interact'))) this.dismount();
   }
