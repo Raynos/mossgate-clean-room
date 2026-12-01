@@ -1,0 +1,265 @@
+{
+  "about": "The trailer edits as data, read by trailer/cut.mjs and trailer/audio.ts. bpm is the soundtrack's tempo; every length is in beats. A shot takes `beats` beats of frames from recorded shot `shot` starting at frame `in`, in the landscape or portrait take; `pin` overrides `in` for the portrait take. `card: true` is the title card. `music` lists score states by the beat they start on; `cues` are the game's own sound effects by beat (`stinger:<id>` for a stinger).",
+  "fps": 30,
+  "bpm": 120,
+  "name": "mossgate",
+  "edits": {
+    "30": {
+      "beats": 60,
+      "shots": [
+        {
+          "shot": "hollow-dawn",
+          "in": 60,
+          "beats": 5
+        },
+        {
+          "shot": "light-brazier",
+          "in": 20,
+          "beats": 4
+        },
+        {
+          "shot": "meadow",
+          "in": 40,
+          "beats": 3
+        },
+        {
+          "shot": "glide",
+          "in": 15,
+          "beats": 4
+        },
+        {
+          "shot": "staff-fight",
+          "in": 0,
+          "beats": 4
+        },
+        {
+          "shot": "boar",
+          "in": 0,
+          "beats": 4
+        },
+        {
+          "shot": "millrace",
+          "in": 55,
+          "beats": 4
+        },
+        {
+          "shot": "giant",
+          "in": 60,
+          "beats": 4
+        },
+        {
+          "shot": "glowworms",
+          "in": 30,
+          "beats": 4
+        },
+        {
+          "shot": "elite",
+          "in": 0,
+          "beats": 4
+        },
+        {
+          "shot": "thornring",
+          "in": 75,
+          "beats": 3
+        },
+        {
+          "shot": "old-hush",
+          "in": 30,
+          "beats": 3
+        },
+        {
+          "shot": "morning",
+          "in": 30,
+          "beats": 4
+        },
+        {
+          "card": true,
+          "beats": 10
+        }
+      ],
+      "music": [
+        {
+          "at": 0,
+          "state": "explore"
+        },
+        {
+          "at": 36,
+          "state": "combat"
+        },
+        {
+          "at": 46,
+          "state": "hub"
+        }
+      ],
+      "cues": [
+        {
+          "at": 6.1,
+          "sfx": "brazier_light"
+        },
+        {
+          "at": 6.1,
+          "sfx": "fire_ignite",
+          "gain": 0.7
+        },
+        {
+          "at": 12.2,
+          "sfx": "thistle_grab",
+          "gain": 0.8
+        },
+        {
+          "at": 16.6,
+          "sfx": "swing_staff"
+        },
+        {
+          "at": 17.4,
+          "sfx": "hit_soft"
+        },
+        {
+          "at": 18.2,
+          "sfx": "swing_staff"
+        },
+        {
+          "at": 18.9,
+          "sfx": "ember_burst"
+        },
+        {
+          "at": 20.2,
+          "sfx": "boar_charge"
+        },
+        {
+          "at": 24.3,
+          "sfx": "barrel_bump"
+        },
+        {
+          "at": 28.3,
+          "sfx": "giant_step",
+          "gain": 0.8
+        },
+        {
+          "at": 32.3,
+          "sfx": "glowworm_swirl"
+        },
+        {
+          "at": 36.2,
+          "sfx": "ram_bleat"
+        },
+        {
+          "at": 37.6,
+          "sfx": "roll"
+        },
+        {
+          "at": 38.6,
+          "sfx": "hit_crit"
+        },
+        {
+          "at": 40.2,
+          "sfx": "root_part"
+        },
+        {
+          "at": 43.3,
+          "sfx": "boss_roar",
+          "gain": 0.8
+        },
+        {
+          "at": 44.4,
+          "sfx": "hit_crit"
+        },
+        {
+          "at": 46.2,
+          "sfx": "stinger:morning_breaks"
+        },
+        {
+          "at": 50.1,
+          "sfx": "beacon_light",
+          "gain": 0.7
+        }
+      ],
+      "poster": 55
+    },
+    "15": {
+      "beats": 30,
+      "shots": [
+        {
+          "shot": "hollow-dawn",
+          "in": 60,
+          "beats": 4
+        },
+        {
+          "shot": "glide",
+          "in": 15,
+          "beats": 4
+        },
+        {
+          "shot": "staff-fight",
+          "in": 0,
+          "beats": 4
+        },
+        {
+          "shot": "elite",
+          "in": 0,
+          "beats": 4
+        },
+        {
+          "shot": "morning",
+          "in": 30,
+          "beats": 4
+        },
+        {
+          "card": true,
+          "beats": 10
+        }
+      ],
+      "music": [
+        {
+          "at": 0,
+          "state": "explore"
+        },
+        {
+          "at": 8,
+          "state": "combat"
+        },
+        {
+          "at": 16,
+          "state": "hub"
+        }
+      ],
+      "cues": [
+        {
+          "at": 4.2,
+          "sfx": "thistle_grab",
+          "gain": 0.8
+        },
+        {
+          "at": 8.6,
+          "sfx": "swing_staff"
+        },
+        {
+          "at": 9.4,
+          "sfx": "hit_soft"
+        },
+        {
+          "at": 10.9,
+          "sfx": "ember_burst"
+        },
+        {
+          "at": 12.2,
+          "sfx": "ram_bleat"
+        },
+        {
+          "at": 14.6,
+          "sfx": "hit_crit"
+        },
+        {
+          "at": 16.2,
+          "sfx": "stinger:morning_breaks"
+        },
+        {
+          "at": 20.1,
+          "sfx": "beacon_light",
+          "gain": 0.7
+        }
+      ],
+      "poster": 25
+    }
+  }
+}

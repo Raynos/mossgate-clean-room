@@ -373,8 +373,10 @@ window.MEDIA_ADAPTER = {
       A.story({ chapter: 'end', level: 20 });
       A.clear();
       A.place(2, 30, Math.PI);
-      const t0 = window.__media.frame;
-      M.cam({ pos: (f) => { const t = (f - t0) / 60; return [-22 + t * 1.2, 9 + t * 0.15, 34 - t * 0.5]; }, at: [6, 4, -6], fov: 50 });
+      // the ground is about 236 m up here; the lens drifts in over the pond's south-west bank
+      const gy = A.ground(0, 0);
+      let n = 0;
+      M.cam({ pos: () => { const t = n++ / 60; return [-26 + t * 1.2, gy + 14 + t * 0.15, 40 - t * 0.5]; }, at: [4, gy + 3, -4], fov: 50 });
       await M.secs(0.5);
     },
   },

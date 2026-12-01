@@ -2,8 +2,10 @@
  * The trailer soundtrack, rendered offline from the game's own audio code: its
  * score, its effect recipes and its mix, on an OfflineAudioContext. Nothing
  * recorded, nothing from outside the game. Copy to
- * tools/media/trailer/audio.ts and fill in buildSound() with the game's own
- * modules (FILL IN).
+ * tools/media/trailer/audio.ts. This game's mix is its AudioEngine, run on a
+ * proxy of the OfflineAudioContext that says it is running and whose clock
+ * (currentTime) is wound by hand: cues set the clock and play, the score is
+ * scheduled bar by bar up to each state's end.
  *
  * Served by a Vite dev server as /tools/media/trailer/audio.html;
  * trailer/render.mjs calls `renderEdit('30', postUrl)` and the page posts a
@@ -13,7 +15,7 @@
  * Wall-clock code in the game's audio (setTimeout, performance.now) does not
  * run offline: schedule everything on the context's clock.
  */
-// import { ... } from '../../../src/audio/...'; // FILL IN: the game's audio modules
+import { AudioEngine, type SceneState, type Sfx, type StingerId, SFX_IDS, STINGER_IDS } from '../../../src/audio/audio';
 
 const SR = 48000;
 /** a score state takes this long to start after it is set: switch this much early */
@@ -30,10 +32,50 @@ interface Sound {
   music(state: string, until: number): void;
 }
 
-/** FILL IN: build the game's mix (buses, limiter, score, effects) on `ctx` at trailer levels */
+/** score states (cuts.json `music`) as the engine's scene */
+const STATES: Record<string, Partial<SceneState>> = {
+  hub: { zone: 'hollow', hub: true, under: false, combat: 0, boss: false, mist: 0, timeOfDay: 0.4, morning: 1 },
+  explore: { zone: 'meadow', hub: false, under: false, combat: 0, boss: false, mist: 0, timeOfDay: 0.4, morning: 1 },
+  under: { zone: 'glowworm', hub: false, under: true, combat: 0, boss: false, mist: 0, timeOfDay: 0.4 },
+  night: { zone: 'meadow', hub: false, under: false, combat: 0, boss: false, mist: 0, timeOfDay: 0.95 },
+  mist: { zone: 'meadow', hub: false, under: false, combat: 0, boss: false, mist: 1 },
+  combat: { zone: 'meadow', hub: false, under: false, combat: 1, boss: false, mist: 0 },
+  boss: { zone: 'coldhearth', hub: false, under: true, combat: 1, boss: true, mist: 0 },
+};
+
+/** the game's AudioEngine on the offline context, its clock wound by hand */
 function buildSound(ctx: OfflineAudioContext): Sound {
-  void ctx;
-  throw new Error('audio.ts: buildSound is not filled in');
+  let now = 0;
+  const proxy = new Proxy(ctx, {
+    get(t, k) {
+      if (k === 'state') return 'running';
+      if (k === 'currentTime') return now;
+      if (k === 'resume' || k === 'suspend' || k === 'close') return () => Promise.resolve();
+      const v = Reflect.get(t, k, t);
+      return typeof v === 'function' ? v.bind(t) : v;
+    },
+  }) as unknown as AudioContext;
+  const eng = new AudioEngine({ createContext: () => proxy, maxVoices: 32 });
+  eng.unlock();
+  eng.setVolumes({ master: 1, music: 0.75, sfx: 0.9, ambience: 0.35 });
+  eng.setScene(STATES.hub);
+  let scoreAt = 0;
+  return {
+    cue(name, when, o) {
+      const prev = now; now = when;
+      try {
+        if (name.startsWith('stinger:')) { const id = name.slice(8) as StingerId; if (!STINGER_IDS.includes(id)) return false; eng.stinger(id); }
+        else { if (!SFX_IDS.includes(name as Sfx)) return false; eng.play(name as Sfx, { volume: o.gain, pitch: o.pm }); }
+        return true;
+      } finally { now = prev; }
+    },
+    music(state, until) {
+      eng.setScene(STATES[state] ?? STATES.explore);
+      const prev = now;
+      for (now = scoreAt; now < until; now += 0.05) eng.update(0.05);
+      scoreAt = until; now = prev;
+    },
+  };
 }
 
 async function renderEdit(id: string, post: string): Promise<string> {
