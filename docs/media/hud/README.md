@@ -35,9 +35,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Walking into the Hollow
 
-![Walking into the Hollow, portrait 402x874](exploring-p.jpg) ![Walking into the Hollow, landscape 874x402](exploring-l.jpg)
-
-![Walking into the Hollow, desktop 1440x900](exploring-d.jpg)
+<a href="exploring-p.jpg"><img src="exploring-p.jpg" height="180" alt="Walking into the Hollow, portrait 402x874"></a> <a href="exploring-l.jpg"><img src="exploring-l.jpg" height="180" alt="Walking into the Hollow, landscape 874x402"></a> <a href="exploring-d.jpg"><img src="exploring-d.jpg" height="180" alt="Walking into the Hollow, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -47,9 +45,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## In a fight
 
-![In a fight, portrait 402x874](fight-p.jpg) ![In a fight, landscape 874x402](fight-l.jpg)
-
-![In a fight, desktop 1440x900](fight-d.jpg)
+<a href="fight-p.jpg"><img src="fight-p.jpg" height="180" alt="In a fight, portrait 402x874"></a> <a href="fight-l.jpg"><img src="fight-l.jpg" height="180" alt="In a fight, landscape 874x402"></a> <a href="fight-d.jpg"><img src="fight-d.jpg" height="180" alt="In a fight, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -59,9 +55,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## An elite on the big bar
 
-![An elite on the big bar, portrait 402x874](elite-bar-p.jpg) ![An elite on the big bar, landscape 874x402](elite-bar-l.jpg)
-
-![An elite on the big bar, desktop 1440x900](elite-bar-d.jpg)
+<a href="elite-bar-p.jpg"><img src="elite-bar-p.jpg" height="180" alt="An elite on the big bar, portrait 402x874"></a> <a href="elite-bar-l.jpg"><img src="elite-bar-l.jpg" height="180" alt="An elite on the big bar, landscape 874x402"></a> <a href="elite-bar-d.jpg"><img src="elite-bar-d.jpg" height="180" alt="An elite on the big bar, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -71,9 +65,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Aiming the longbow
 
-![Aiming the longbow, portrait 402x874](aiming-p.jpg) ![Aiming the longbow, landscape 874x402](aiming-l.jpg)
-
-![Aiming the longbow, desktop 1440x900](aiming-d.jpg)
+<a href="aiming-p.jpg"><img src="aiming-p.jpg" height="180" alt="Aiming the longbow, portrait 402x874"></a> <a href="aiming-l.jpg"><img src="aiming-l.jpg" height="180" alt="Aiming the longbow, landscape 874x402"></a> <a href="aiming-d.jpg"><img src="aiming-d.jpg" height="180" alt="Aiming the longbow, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -83,9 +75,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Riding the boar
 
-![Riding the boar, portrait 402x874](riding-p.jpg) ![Riding the boar, landscape 874x402](riding-l.jpg)
+<a href="riding-p.jpg"><img src="riding-p.jpg" height="180" alt="Riding the boar, portrait 402x874"></a> <a href="riding-l.jpg"><img src="riding-l.jpg" height="180" alt="Riding the boar, landscape 874x402"></a> <a href="riding-d.jpg"><img src="riding-d.jpg" height="180" alt="Riding the boar, desktop 1440x900"></a>
 
-(portrait 402x874; landscape 874x402)
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The hero riding the boar over the grass, the HUD round the edges.
 - **Where:** Dewfall Meadow at (40, 90), on the boar, sprinting north-east.
@@ -93,9 +85,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Gliding on thistledown
 
-![Gliding on thistledown, portrait 402x874](gliding-p.jpg) ![Gliding on thistledown, landscape 874x402](gliding-l.jpg)
+<a href="gliding-p.jpg"><img src="gliding-p.jpg" height="180" alt="Gliding on thistledown, portrait 402x874"></a> <a href="gliding-l.jpg"><img src="gliding-l.jpg" height="180" alt="Gliding on thistledown, landscape 874x402"></a> <a href="gliding-d.jpg"><img src="gliding-d.jpg" height="180" alt="Gliding on thistledown, desktop 1440x900"></a>
 
-(portrait 402x874; landscape 874x402)
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The hero hanging under a thistle head high over the ridge, the land far below.
 - **Where:** Over Beacon Ridge below the Thistledown Leap, 25 m up, gliding south-east.
@@ -103,9 +95,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## A course clock running
 
-![A course clock running, portrait 402x874](course-clock-p.jpg) ![A course clock running, landscape 874x402](course-clock-l.jpg)
-
-![A course clock running, desktop 1440x900](course-clock-d.jpg)
+<a href="course-clock-p.jpg"><img src="course-clock-p.jpg" height="180" alt="A course clock running, portrait 402x874"></a> <a href="course-clock-l.jpg"><img src="course-clock-l.jpg" height="180" alt="A course clock running, landscape 874x402"></a> <a href="course-clock-d.jpg"><img src="course-clock-d.jpg" height="180" alt="A course clock running, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -115,7 +105,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Walking up to talk
 
-![Walking up to talk](prompt.jpg)
+<a href="prompt-p.jpg"><img src="prompt-p.jpg" height="180" alt="Walking up to talk, portrait 402x874"></a> <a href="prompt-l.jpg"><img src="prompt-l.jpg" height="180" alt="Walking up to talk, landscape 874x402"></a> <a href="prompt-d.jpg"><img src="prompt-d.jpg" height="180" alt="Walking up to talk, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The hero by Wren Tallow at her cottage, her quest mark over her head and the "Talk" prompt on screen.
 - **Where:** Mossgate Hollow, 2.3 m north-west of Wren Tallow by the Pondside Brazier.
@@ -123,9 +115,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Talking with Wren Tallow
 
-![Talking with Wren Tallow, portrait 402x874](talk-p.jpg) ![Talking with Wren Tallow, landscape 874x402](talk-l.jpg)
-
-![Talking with Wren Tallow, desktop 1440x900](talk-d.jpg)
+<a href="talk-p.jpg"><img src="talk-p.jpg" height="180" alt="Talking with Wren Tallow, portrait 402x874"></a> <a href="talk-l.jpg"><img src="talk-l.jpg" height="180" alt="Talking with Wren Tallow, landscape 874x402"></a> <a href="talk-d.jpg"><img src="talk-d.jpg" height="180" alt="Talking with Wren Tallow, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -135,9 +125,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Marigold Quill's cart
 
-![Marigold Quill's cart, portrait 402x874](shop-p.jpg) ![Marigold Quill's cart, landscape 874x402](shop-l.jpg)
-
-![Marigold Quill's cart, desktop 1440x900](shop-d.jpg)
+<a href="shop-p.jpg"><img src="shop-p.jpg" height="180" alt="Marigold Quill's cart, portrait 402x874"></a> <a href="shop-l.jpg"><img src="shop-l.jpg" height="180" alt="Marigold Quill's cart, landscape 874x402"></a> <a href="shop-d.jpg"><img src="shop-d.jpg" height="180" alt="Marigold Quill's cart, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -147,7 +135,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Cinder Maeve's kiln
 
-![Cinder Maeve's kiln](shop-kiln.jpg)
+<a href="shop-kiln-p.jpg"><img src="shop-kiln-p.jpg" height="180" alt="Cinder Maeve's kiln, portrait 402x874"></a> <a href="shop-kiln-l.jpg"><img src="shop-kiln-l.jpg" height="180" alt="Cinder Maeve's kiln, landscape 874x402"></a> <a href="shop-kiln-d.jpg"><img src="shop-kiln-d.jpg" height="180" alt="Cinder Maeve's kiln, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Maeve's kiln: the kiln tier and weapon upgrades with acorn costs, the kiln detail with what it needs.
 - **Where:** Mossgate Hollow, Cinder Maeve's shop open.
@@ -155,9 +145,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## The pack
 
-![The pack, portrait 402x874](bag-p.jpg) ![The pack, landscape 874x402](bag-l.jpg)
-
-![The pack, desktop 1440x900](bag-d.jpg)
+<a href="bag-p.jpg"><img src="bag-p.jpg" height="180" alt="The pack, portrait 402x874"></a> <a href="bag-l.jpg"><img src="bag-l.jpg" height="180" alt="The pack, landscape 874x402"></a> <a href="bag-d.jpg"><img src="bag-d.jpg" height="180" alt="The pack, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -167,9 +155,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## The quest log
 
-![The quest log, portrait 402x874](quests-p.jpg) ![The quest log, landscape 874x402](quests-l.jpg)
-
-![The quest log, desktop 1440x900](quests-d.jpg)
+<a href="quests-p.jpg"><img src="quests-p.jpg" height="180" alt="The quest log, portrait 402x874"></a> <a href="quests-l.jpg"><img src="quests-l.jpg" height="180" alt="The quest log, landscape 874x402"></a> <a href="quests-d.jpg"><img src="quests-d.jpg" height="180" alt="The quest log, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -179,9 +165,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## The map of the hills
 
-![The map of the hills, portrait 402x874](map-p.jpg) ![The map of the hills, landscape 874x402](map-l.jpg)
-
-![The map of the hills, desktop 1440x900](map-d.jpg)
+<a href="map-p.jpg"><img src="map-p.jpg" height="180" alt="The map of the hills, portrait 402x874"></a> <a href="map-l.jpg"><img src="map-l.jpg" height="180" alt="The map of the hills, landscape 874x402"></a> <a href="map-d.jpg"><img src="map-d.jpg" height="180" alt="The map of the hills, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -191,7 +175,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## The map under the hills
 
-![The map under the hills](map-under.jpg)
+<a href="map-under-p.jpg"><img src="map-under-p.jpg" height="180" alt="The map under the hills, portrait 402x874"></a> <a href="map-under-l.jpg"><img src="map-under-l.jpg" height="180" alt="The map under the hills, landscape 874x402"></a> <a href="map-under-d.jpg"><img src="map-under-d.jpg" height="180" alt="The map under the hills, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The under-the-hills map: the caves in blue round the root halls, the hero's mark in the market.
 - **Where:** The map window, standing in the Lantern Market; late save.
@@ -199,9 +185,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## The character window
 
-![The character window, portrait 402x874](character-p.jpg) ![The character window, landscape 874x402](character-l.jpg)
-
-![The character window, desktop 1440x900](character-d.jpg)
+<a href="character-p.jpg"><img src="character-p.jpg" height="180" alt="The character window, portrait 402x874"></a> <a href="character-l.jpg"><img src="character-l.jpg" height="180" alt="The character window, landscape 874x402"></a> <a href="character-d.jpg"><img src="character-d.jpg" height="180" alt="The character window, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -211,7 +195,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## The weapons tab
 
-![The weapons tab](character-weapons.jpg)
+<a href="character-weapons-p.jpg"><img src="character-weapons-p.jpg" height="180" alt="The weapons tab, portrait 402x874"></a> <a href="character-weapons-l.jpg"><img src="character-weapons-l.jpg" height="180" alt="The weapons tab, landscape 874x402"></a> <a href="character-weapons-d.jpg"><img src="character-weapons-d.jpg" height="180" alt="The weapons tab, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The melee weapons with temper pips and damage, the billhooks equipped and their detail.
 - **Where:** The character window, Weapons tab; late save.
@@ -219,11 +205,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Settings
 
-![Settings, portrait 402x874](menu-p.jpg)
+<a href="menu-p.jpg"><img src="menu-p.jpg" height="180" alt="Settings, portrait 402x874"></a> <a href="menu-l.jpg"><img src="menu-l.jpg" height="180" alt="Settings, landscape 874x402"></a> <a href="menu-d.jpg"><img src="menu-d.jpg" height="180" alt="Settings, desktop 1440x900"></a>
 
-![Settings, desktop 1440x900](menu-d.jpg)
-
-(portrait 402x874; desktop 1440x900)
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The Paused window's settings: look speed, invert, aim assist, the sound sliders and picture quality.
 - **Where:** The menu window, Settings tab.
@@ -231,21 +215,19 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Controls
 
-![Controls](menu-controls.jpg)
+<a href="menu-controls-p.jpg"><img src="menu-controls-p.jpg" height="180" alt="Controls, portrait 402x874"></a> <a href="menu-controls-l.jpg"><img src="menu-controls-l.jpg" height="180" alt="Controls, landscape 874x402"></a> <a href="menu-controls-d.jpg"><img src="menu-controls-d.jpg" height="180" alt="Controls, desktop 1440x900"></a>
 
-(desktop 1440x900)
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The desktop keys and mouse listed one per line.
-- **Where:** The menu window, Controls tab, desktop.
-- **Why:** The keys and mouse (src/ui/win-menu.ts).
+- **What:** The controls listed one per line: on a phone the left thumb, right thumb and each button; on desktop the keys and mouse.
+- **Where:** The menu window, Controls tab. Each layout lists its own controls: thumbs and buttons on touch, keys and mouse on desktop.
+- **Why:** The controls cheat-sheet for the layout in use (src/ui/win-menu.ts, controlsFor()).
 
 ## The bounty board
 
-![The bounty board, portrait 402x874](bounty-p.jpg)
+<a href="bounty-p.jpg"><img src="bounty-p.jpg" height="180" alt="The bounty board, portrait 402x874"></a> <a href="bounty-l.jpg"><img src="bounty-l.jpg" height="180" alt="The bounty board, landscape 874x402"></a> <a href="bounty-d.jpg"><img src="bounty-d.jpg" height="180" alt="The bounty board, desktop 1440x900"></a>
 
-![The bounty board, desktop 1440x900](bounty-d.jpg)
-
-(portrait 402x874; desktop 1440x900)
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Hunts posted with their notices, rewards, progress bars and the title each earns.
 - **Where:** The bounty board window at the south gate; late save.
@@ -253,7 +235,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## The trophy wall
 
-![The trophy wall](trophies.jpg)
+<a href="trophies-p.jpg"><img src="trophies-p.jpg" height="180" alt="The trophy wall, portrait 402x874"></a> <a href="trophies-l.jpg"><img src="trophies-l.jpg" height="180" alt="The trophy wall, landscape 874x402"></a> <a href="trophies-d.jpg"><img src="trophies-d.jpg" height="180" alt="The trophy wall, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** "14 of 33 hooks filled", each trophy with its bounty and the title it gave.
 - **Where:** The trophy wall window; late save, fourteen trophies hung by hand (seven hunts, seven notices).
@@ -261,7 +245,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Level up
 
-![Level up](level-up.jpg)
+<a href="level-up-p.jpg"><img src="level-up-p.jpg" height="180" alt="Level up, portrait 402x874"></a> <a href="level-up-l.jpg"><img src="level-up-l.jpg" height="180" alt="Level up, landscape 874x402"></a> <a href="level-up-d.jpg"><img src="level-up-d.jpg" height="180" alt="Level up, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The gold "Level up / Level 20" banner over the road into the Hollow (the Dewfall Meadow place tag sits just above it).
 - **Where:** The Hollow road, the level-up banner fired for level 20.
@@ -269,9 +255,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## The title screen
 
-![The title screen, portrait 402x874](title-p.jpg) ![The title screen, landscape 874x402](title-l.jpg)
-
-![The title screen, desktop 1440x900](title-d.jpg)
+<a href="title-p.jpg"><img src="title-p.jpg" height="180" alt="The title screen, portrait 402x874"></a> <a href="title-l.jpg"><img src="title-l.jpg" height="180" alt="The title screen, landscape 874x402"></a> <a href="title-d.jpg"><img src="title-d.jpg" height="180" alt="The title screen, desktop 1440x900"></a>
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
@@ -281,7 +265,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## The HUD under the hills
 
-![The HUD under the hills](under-hills.jpg)
+<a href="under-hills-p.jpg"><img src="under-hills-p.jpg" height="180" alt="The HUD under the hills, portrait 402x874"></a> <a href="under-hills-l.jpg"><img src="under-hills-l.jpg" height="180" alt="The HUD under the hills, landscape 874x402"></a> <a href="under-hills-d.jpg"><img src="under-hills-d.jpg" height="180" alt="The HUD under the hills, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The hero among the market's lanterns and caps, the cave minimap and the Lantern Market zone line at the top.
 - **Where:** The Lantern Market under the Hollow.
@@ -289,7 +275,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## A new save
 
-![A new save](new-save.jpg)
+<a href="new-save-p.jpg"><img src="new-save-p.jpg" height="180" alt="A new save, portrait 402x874"></a> <a href="new-save-l.jpg"><img src="new-save-l.jpg" height="180" alt="A new save, landscape 874x402"></a> <a href="new-save-d.jpg"><img src="new-save-d.jpg" height="180" alt="A new save, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Level 1 with 100 health and 49 acorns, the tracker on "Take the first flame", the hero by the Hollow's gate.
 - **Where:** A new save by the Gate Brazier at level 1, before the first flame.
@@ -297,7 +285,9 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 ## Grindle wakes
 
-![Grindle wakes](boss-mill.jpg)
+<a href="boss-mill-p.jpg"><img src="boss-mill-p.jpg" height="180" alt="Grindle wakes, portrait 402x874"></a> <a href="boss-mill-l.jpg"><img src="boss-mill-l.jpg" height="180" alt="Grindle wakes, landscape 874x402"></a> <a href="boss-mill-d.jpg"><img src="boss-mill-d.jpg" height="180" alt="Grindle wakes, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Grindle on the quay before his wheel, his line ("Who lit a lamp in MY mill?") and his bar at the top.
 - **Where:** The Sunken Mill's quay; the Grindle lair wakes when the hero walks in.
