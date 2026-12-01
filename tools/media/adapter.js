@@ -10,11 +10,16 @@
 //   - Yaw: a body or a camera facing (dx, dz) has yaw atan2(dx, dz); yaw 0
 //     faces south (+z). The hero and the camera rig share it
 //     (src/game/camera.ts).
-//   - M.cam(hold) takes one of two shapes:
-//       { yaw, pitch, zoom }               the game's own third-person boom,
+//   - M.cam(hold) gets the hold already resolved for the view being shot
+//     (runner.js, M.lens: per-view p / l / d keys and the shot's own lens).
+//     It takes one of two shapes:
+//       { yaw, pitch, zoom, fov }          the game's own third-person boom,
 //                                          held at that yaw and pitch
 //                                          (radians, up positive); zoom
-//                                          scales the boom (0.55..1.7)
+//                                          scales the boom (0.55..1.7); fov,
+//                                          if given, is the base vertical
+//                                          field of view the rig hands the
+//                                          engine (it widens it in portrait)
 //       { pos: [x,y,z], at: [x,y,z], fov } a fixed lens through the rig's own
 //                                          scripted shot (cineShot, the one
 //                                          the title and set pieces use); pos
@@ -74,6 +79,7 @@ window.MEDIA_ADAPTER = {
   _hour: null,
   _rain: null,
   _stick: null,
+  _fov: null,
   _timers: [],
   _camps: null,
 
@@ -84,6 +90,7 @@ window.MEDIA_ADAPTER = {
     this._hour = null;
     this._rain = null;
     this._stick = null;
+    this._fov = null;
     this.patch();
     g.audio.unlock && g.audio.unlock();
     // natural camps stay out of the frame unless an item asks for them
@@ -114,6 +121,9 @@ window.MEDIA_ADAPTER = {
     // camera shake only when an item asks for it
     const shake = g.cam.shake.bind(g.cam);
     g.cam.shake = (k) => { if (A._shake) shake(k); };
+    // a field of view held on the boom: the rig's own base fov is replaced, the engine still widens it in portrait
+    const setFov = g.engine.setFov.bind(g.engine);
+    g.engine.setFov = (f) => setFov(A._fov ?? f);
     // the HUD's own timers (toasts, loot lines, window fades) on the fixed clock
     const realST = window.setTimeout.bind(window), realCT = window.clearTimeout.bind(window);
     let tid = 1e6;
@@ -172,7 +182,9 @@ window.MEDIA_ADAPTER = {
       cam.cineLook.set(at[0], at[1], at[2]); cam.cineLookTo.set(at[0], at[1], at[2]);
       cam.cineFov = fov;
       cam.cine = 1; cam.cineWant = 1;
+      this._fov = null;
     } else {
+      this._fov = hold.fov ?? null;
       if (cam.cineWant > 0 || cam.cine > 0) { cam.cineWant = 0; cam.cine = 0; }
       if (hold.yaw !== undefined) cam.yaw = hold.yaw;
       if (hold.pitch !== undefined) cam.pitch = hold.pitch;
@@ -185,6 +197,7 @@ window.MEDIA_ADAPTER = {
     const cam = this.g.cam;
     cam.cineWant = 0; cam.cine = 0;
     cam.zoom = 1;
+    this._fov = null;
   },
 
   pre(frame) {
