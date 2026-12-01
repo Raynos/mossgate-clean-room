@@ -43,7 +43,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## The staff's three-blow chain
 
-![The staff's three-blow chain](staff-combo.jpg)
+<a href="staff-combo-p.jpg"><img src="staff-combo-p.jpg" height="180" alt="The staff's three-blow chain, portrait 402x874"></a> <a href="staff-combo-l.jpg"><img src="staff-combo-l.jpg" height="180" alt="The staff's three-blow chain, landscape 874x402"></a> <a href="staff-combo-d.jpg"><img src="staff-combo-d.jpg" height="180" alt="The staff's three-blow chain, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The hero swinging the staff into a mossling, its name plate and health over it, sparks off the blow.
 - **Where:** Dewfall Meadow (60, 70); two level 18 Mosslings 2.5 m ahead; the attack tapped three times.
@@ -51,7 +53,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Burning Arc
 
-![Burning Arc](burning-arc.jpg)
+<a href="burning-arc-p.jpg"><img src="burning-arc-p.jpg" height="180" alt="Burning Arc, portrait 402x874"></a> <a href="burning-arc-l.jpg"><img src="burning-arc-l.jpg" height="180" alt="Burning Arc, landscape 874x402"></a> <a href="burning-arc-d.jpg"><img src="burning-arc-d.jpg" height="180" alt="Burning Arc, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** A ring of fire spun round the hero by the staff, the mosslings inside it.
 - **Where:** Dewfall Meadow (60, 70); three Mosslings round the hero; the skill button.
@@ -59,7 +63,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## The flame on the staff
 
-![The flame on the staff](flame-on-weapon.jpg)
+<a href="flame-on-weapon-p.jpg"><img src="flame-on-weapon-p.jpg" height="180" alt="The flame on the staff, portrait 402x874"></a> <a href="flame-on-weapon-l.jpg"><img src="flame-on-weapon-l.jpg" height="180" alt="The flame on the staff, landscape 874x402"></a> <a href="flame-on-weapon-d.jpg"><img src="flame-on-weapon-d.jpg" height="180" alt="The flame on the staff, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The staff's head alight as it swings into a Burrback, flame trailing off it.
 - **Where:** Dewfall Meadow (60, 70); a flame taken onto the staff, a Burrback 3 m ahead.
@@ -67,7 +73,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## The Woodsman's Axe
 
-![The Woodsman's Axe](axe.jpg)
+<a href="axe-p.jpg"><img src="axe-p.jpg" height="180" alt="The Woodsman's Axe, portrait 402x874"></a> <a href="axe-l.jpg"><img src="axe-l.jpg" height="180" alt="The Woodsman's Axe, landscape 874x402"></a> <a href="axe-d.jpg"><img src="axe-d.jpg" height="180" alt="The Woodsman's Axe, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The hero with the axe out, two thornhounds coming at him across the grass.
 - **Where:** Dewfall Meadow (60, 70); two level 18 Thornhounds 2.5 m ahead.
@@ -75,7 +83,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## A greatsword heavy
 
-![A greatsword heavy](greatsword-heavy.jpg)
+<a href="greatsword-heavy-p.jpg"><img src="greatsword-heavy-p.jpg" height="180" alt="A greatsword heavy, portrait 402x874"></a> <a href="greatsword-heavy-l.jpg"><img src="greatsword-heavy-l.jpg" height="180" alt="A greatsword heavy, landscape 874x402"></a> <a href="greatsword-heavy-d.jpg"><img src="greatsword-heavy-d.jpg" height="180" alt="A greatsword heavy, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The greatsword heavy landing on a Tor Ram, a big 412 off it.
 - **Where:** Dewfall Meadow (60, 70); two Tor Rams ahead; the heavy held 0.5 s and let go.
@@ -83,7 +93,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## The Hedger's Billhooks
 
-![The Hedger's Billhooks](billhooks.jpg)
+<a href="billhooks-p.jpg"><img src="billhooks-p.jpg" height="180" alt="The Hedger's Billhooks, portrait 402x874"></a> <a href="billhooks-l.jpg"><img src="billhooks-l.jpg" height="180" alt="The Hedger's Billhooks, landscape 874x402"></a> <a href="billhooks-d.jpg"><img src="billhooks-d.jpg" height="180" alt="The Hedger's Billhooks, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The hero with a hook in each hand cutting at a Barrow Bogle at his side.
 - **Where:** Dewfall Meadow (60, 70); two Barrow Bogles 2.5 m ahead.
@@ -91,7 +103,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## The Ember Sling
 
-![The Ember Sling](sling.jpg)
+<a href="sling-p.jpg"><img src="sling-p.jpg" height="180" alt="The Ember Sling, portrait 402x874"></a> <a href="sling-l.jpg"><img src="sling-l.jpg" height="180" alt="The Ember Sling, landscape 874x402"></a> <a href="sling-d.jpg"><img src="sling-d.jpg" height="180" alt="The Ember Sling, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** First person over the drawn sling, the crosshair on the mosslings ahead.
 - **Where:** Dewfall Meadow (60, 70); the sling drawn in first person, two Mosslings 10 m ahead, one shot loosed.
@@ -99,7 +113,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## The Cinder Kettle
 
-![The Cinder Kettle](kettle.jpg)
+<a href="kettle-p.jpg"><img src="kettle-p.jpg" height="180" alt="The Cinder Kettle, portrait 402x874"></a> <a href="kettle-l.jpg"><img src="kettle-l.jpg" height="180" alt="The Cinder Kettle, landscape 874x402"></a> <a href="kettle-d.jpg"><img src="kettle-d.jpg" height="180" alt="The Cinder Kettle, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** First person over the kettle, two cobbles close in front.
 - **Where:** Giant's Quarry floor (160, -128); the kettle drawn, two Cobbles 6 m ahead, sprayed.
@@ -107,7 +123,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## A longbow shot
 
-![A longbow shot](longbow-shot.jpg)
+<a href="longbow-shot-p.jpg"><img src="longbow-shot-p.jpg" height="180" alt="A longbow shot, portrait 402x874"></a> <a href="longbow-shot-l.jpg"><img src="longbow-shot-l.jpg" height="180" alt="A longbow shot, landscape 874x402"></a> <a href="longbow-shot-d.jpg"><img src="longbow-shot-d.jpg" height="180" alt="A longbow shot, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** First person over the longbow, the crosshair just under the crow's name plate.
 - **Where:** Beacon Ridge (-100, -130); the longbow drawn, a Gale Crow 14 m ahead, a full draw loosed.
@@ -115,7 +133,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## The dodge roll
 
-![The dodge roll](dodge.jpg)
+<a href="dodge-p.jpg"><img src="dodge-p.jpg" height="180" alt="The dodge roll, portrait 402x874"></a> <a href="dodge-l.jpg"><img src="dodge-l.jpg" height="180" alt="The dodge roll, landscape 874x402"></a> <a href="dodge-d.jpg"><img src="dodge-d.jpg" height="180" alt="The dodge roll, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The hero rolling aside, the ram coming in behind.
 - **Where:** Dewfall Meadow (60, 70); a Tor Ram charging; the dodge tapped with the stick held right.
@@ -123,7 +143,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Mosslings and a Burrback (L1-3)
 
-![Mosslings and a Burrback (L1-3)](mossling-burrback.jpg)
+<a href="mossling-burrback-p.jpg"><img src="mossling-burrback-p.jpg" height="180" alt="Mosslings and a Burrback (L1-3), portrait 402x874"></a> <a href="mossling-burrback-l.jpg"><img src="mossling-burrback-l.jpg" height="180" alt="Mosslings and a Burrback (L1-3), landscape 874x402"></a> <a href="mossling-burrback-d.jpg"><img src="mossling-burrback-d.jpg" height="180" alt="Mosslings and a Burrback (L1-3), desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** A mossling and a burrback at the hero's side, their names and levels over them.
 - **Where:** Dewfall Meadow (60, 70). Spawned at their band, set on the hero.
@@ -131,7 +153,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## A Snuffer and Thornhounds (L4-6)
 
-![A Snuffer and Thornhounds (L4-6)](snuffer-thornhound.jpg)
+<a href="snuffer-thornhound-p.jpg"><img src="snuffer-thornhound-p.jpg" height="180" alt="A Snuffer and Thornhounds (L4-6), portrait 402x874"></a> <a href="snuffer-thornhound-l.jpg"><img src="snuffer-thornhound-l.jpg" height="180" alt="A Snuffer and Thornhounds (L4-6), landscape 874x402"></a> <a href="snuffer-thornhound-d.jpg"><img src="snuffer-thornhound-d.jpg" height="180" alt="A Snuffer and Thornhounds (L4-6), desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** A snuffer and thornhounds coming down the thicket path at the hero.
 - **Where:** The Oldoak Thicket (-150, -10). Spawned at their band, set on the hero.
@@ -139,7 +163,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Gloomlings (L5-8)
 
-![Gloomlings (L5-8)](gloomling.jpg)
+<a href="gloomling-p.jpg"><img src="gloomling-p.jpg" height="180" alt="Gloomlings (L5-8), portrait 402x874"></a> <a href="gloomling-l.jpg"><img src="gloomling-l.jpg" height="180" alt="Gloomlings (L5-8), landscape 874x402"></a> <a href="gloomling-d.jpg"><img src="gloomling-d.jpg" height="180" alt="Gloomlings (L5-8), desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Gloomlings in a ring of orange telegraph round the hero among the glowing caps.
 - **Where:** The Root Halls (-150, 50), under the hills. Spawned at their band, set on the hero.
@@ -147,7 +173,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## A Bogtoad and Marsh Wisps (L7-9)
 
-![A Bogtoad and Marsh Wisps (L7-9)](bogtoad-wisp.jpg)
+<a href="bogtoad-wisp-p.jpg"><img src="bogtoad-wisp-p.jpg" height="180" alt="A Bogtoad and Marsh Wisps (L7-9), portrait 402x874"></a> <a href="bogtoad-wisp-l.jpg"><img src="bogtoad-wisp-l.jpg" height="180" alt="A Bogtoad and Marsh Wisps (L7-9), landscape 874x402"></a> <a href="bogtoad-wisp-d.jpg"><img src="bogtoad-wisp-d.jpg" height="180" alt="A Bogtoad and Marsh Wisps (L7-9), desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** A bogtoad and a floating wisp, a telegraph ring on the ground round the hero.
 - **Where:** Sedgemere Bog near the Stepping Stones (150, 150). Spawned at their band, set on the hero.
@@ -155,15 +183,19 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Mudlurks (L8-11)
 
-![Mudlurks (L8-11)](mudlurk.jpg)
+<a href="mudlurk-p.jpg"><img src="mudlurk-p.jpg" height="180" alt="Mudlurks (L8-11), portrait 402x874"></a> <a href="mudlurk-l.jpg"><img src="mudlurk-l.jpg" height="180" alt="Mudlurks (L8-11), landscape 874x402"></a> <a href="mudlurk-d.jpg"><img src="mudlurk-d.jpg" height="180" alt="Mudlurks (L8-11), desktop 1440x900"></a>
 
-- **What:** Weak: one mudlurk fills the near corner and the second is out of frame. The mudlurk's name plate over it by the drowned hall's water.
+(portrait 402x874; landscape 874x402; desktop 1440x900)
+
+- **What:** Weak: in portrait one mudlurk fills the near corner and the second is out of frame; the landscape and desktop takes turn round to the hero swinging at one. The mudlurk's name plate over it by the drowned hall's water.
 - **Where:** The Drowned Places (130, 160), under the hills. Spawned at their band, set on the hero.
 - **Why:** The drowned toads that belly flop.
 
 ## A Cobble and Pebble Pelters (L10-12)
 
-![A Cobble and Pebble Pelters (L10-12)](cobble-pelter.jpg)
+<a href="cobble-pelter-p.jpg"><img src="cobble-pelter-p.jpg" height="180" alt="A Cobble and Pebble Pelters (L10-12), portrait 402x874"></a> <a href="cobble-pelter-l.jpg"><img src="cobble-pelter-l.jpg" height="180" alt="A Cobble and Pebble Pelters (L10-12), landscape 874x402"></a> <a href="cobble-pelter-d.jpg"><img src="cobble-pelter-d.jpg" height="180" alt="A Cobble and Pebble Pelters (L10-12), desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** A cobble's orange slam mark sweeping round the hero, the cobble behind him.
 - **Where:** Giant's Quarry floor (160, -128). Spawned at their band, set on the hero.
@@ -171,7 +203,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Glowmoths (L12-15)
 
-![Glowmoths (L12-15)](glowmoth.jpg)
+<a href="glowmoth-p.jpg"><img src="glowmoth-p.jpg" height="180" alt="Glowmoths (L12-15), portrait 402x874"></a> <a href="glowmoth-l.jpg"><img src="glowmoth-l.jpg" height="180" alt="Glowmoths (L12-15), landscape 874x402"></a> <a href="glowmoth-d.jpg"><img src="glowmoth-d.jpg" height="180" alt="Glowmoths (L12-15), desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Glowmoths over the hero in the glowworm caves, an orange ring under him.
 - **Where:** The Glowworm Caves (100, -104), under the hills. Spawned at their band, set on the hero.
@@ -179,7 +213,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## A Tor Ram and Gale Crows (L13-15)
 
-![A Tor Ram and Gale Crows (L13-15)](galecrow-torram.jpg)
+<a href="galecrow-torram-p.jpg"><img src="galecrow-torram-p.jpg" height="180" alt="A Tor Ram and Gale Crows (L13-15), portrait 402x874"></a> <a href="galecrow-torram-l.jpg"><img src="galecrow-torram-l.jpg" height="180" alt="A Tor Ram and Gale Crows (L13-15), landscape 874x402"></a> <a href="galecrow-torram-d.jpg"><img src="galecrow-torram-d.jpg" height="180" alt="A Tor Ram and Gale Crows (L13-15), desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Weak: the foes are small at this distance. A crow over the ridge, the hero on the grass.
 - **Where:** Beacon Ridge (-100, -130). Spawned at their band, set on the hero.
@@ -187,7 +223,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## A Stone Warden and Barrow Bogles (L16-18)
 
-![A Stone Warden and Barrow Bogles (L16-18)](bogle-warden.jpg)
+<a href="bogle-warden-p.jpg"><img src="bogle-warden-p.jpg" height="180" alt="A Stone Warden and Barrow Bogles (L16-18), portrait 402x874"></a> <a href="bogle-warden-l.jpg"><img src="bogle-warden-l.jpg" height="180" alt="A Stone Warden and Barrow Bogles (L16-18), landscape 874x402"></a> <a href="bogle-warden-d.jpg"><img src="bogle-warden-d.jpg" height="180" alt="A Stone Warden and Barrow Bogles (L16-18), desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** A Stone Warden and a Barrow Bogle on the hero, an orange sweep across the grass.
 - **Where:** Staged in Dewfall Meadow (60, 70) for an open view; their home is the Barrow Downs. Spawned at their band, set on the hero.
@@ -195,7 +233,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Road Bogles (L15-18)
 
-![Road Bogles (L15-18)](roadbogle.jpg)
+<a href="roadbogle-p.jpg"><img src="roadbogle-p.jpg" height="180" alt="Road Bogles (L15-18), portrait 402x874"></a> <a href="roadbogle-l.jpg"><img src="roadbogle-l.jpg" height="180" alt="Road Bogles (L15-18), landscape 874x402"></a> <a href="roadbogle-d.jpg"><img src="roadbogle-d.jpg" height="180" alt="Road Bogles (L15-18), desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** A Road Bogle with its bronze blade in the King's Hall, the hero swinging back.
 - **Where:** The King's Hall on the Barrow Roads (-150, 118), under the downs. Spawned at their band, set on the hero.
@@ -203,7 +243,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Hushlings (L18-20)
 
-![Hushlings (L18-20)](hushling.jpg)
+<a href="hushling-p.jpg"><img src="hushling-p.jpg" height="180" alt="Hushlings (L18-20), portrait 402x874"></a> <a href="hushling-l.jpg"><img src="hushling-l.jpg" height="180" alt="Hushlings (L18-20), landscape 874x402"></a> <a href="hushling-d.jpg"><img src="hushling-d.jpg" height="180" alt="Hushlings (L18-20), desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Two hushlings on the Long Stair either side of the hero.
 - **Where:** The Long Stair (140, -36), deep under the hills. Spawned at their band, set on the hero.
@@ -211,7 +253,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Rares: a Goldcap Mossling and a Silverquill
 
-![Rares: a Goldcap Mossling and a Silverquill](rares.jpg)
+<a href="rares-p.jpg"><img src="rares-p.jpg" height="180" alt="Rares: a Goldcap Mossling and a Silverquill, portrait 402x874"></a> <a href="rares-l.jpg"><img src="rares-l.jpg" height="180" alt="Rares: a Goldcap Mossling and a Silverquill, landscape 874x402"></a> <a href="rares-d.jpg"><img src="rares-d.jpg" height="180" alt="Rares: a Goldcap Mossling and a Silverquill, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The Goldcap Mossling on the hero over an orange telegraph.
 - **Where:** Dewfall Meadow (60, 70). Spawned at their band, set on the hero.
@@ -219,7 +263,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Burrbeard, Eldest of the Mosslings
 
-![Burrbeard, Eldest of the Mosslings](elite-burrbeard.jpg)
+<a href="elite-burrbeard-p.jpg"><img src="elite-burrbeard-p.jpg" height="180" alt="Burrbeard, Eldest of the Mosslings, portrait 402x874"></a> <a href="elite-burrbeard-l.jpg"><img src="elite-burrbeard-l.jpg" height="180" alt="Burrbeard, Eldest of the Mosslings, landscape 874x402"></a> <a href="elite-burrbeard-d.jpg"><img src="elite-burrbeard-d.jpg" height="180" alt="Burrbeard, Eldest of the Mosslings, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Burrbeard's line on screen and his bar at the top, an orange mark at the hero's feet.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
@@ -227,7 +273,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Mother Brindle
 
-![Mother Brindle](elite-brindle.jpg)
+<a href="elite-brindle-p.jpg"><img src="elite-brindle-p.jpg" height="180" alt="Mother Brindle, portrait 402x874"></a> <a href="elite-brindle-l.jpg"><img src="elite-brindle-l.jpg" height="180" alt="Mother Brindle, landscape 874x402"></a> <a href="elite-brindle-d.jpg"><img src="elite-brindle-d.jpg" height="180" alt="Mother Brindle, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Mother Brindle's line ("Grrr... another little lamp in my brambles") and her bar.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
@@ -235,7 +283,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Old Gulper, Toad of the Ford
 
-![Old Gulper, Toad of the Ford](elite-gulper.jpg)
+<a href="elite-gulper-p.jpg"><img src="elite-gulper-p.jpg" height="180" alt="Old Gulper, Toad of the Ford, portrait 402x874"></a> <a href="elite-gulper-l.jpg"><img src="elite-gulper-l.jpg" height="180" alt="Old Gulper, Toad of the Ford, landscape 874x402"></a> <a href="elite-gulper-d.jpg"><img src="elite-gulper-d.jpg" height="180" alt="Old Gulper, Toad of the Ford, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Old Gulper in the ford's water, his line and his bar at the top.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
@@ -243,7 +293,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Rubblejack
 
-![Rubblejack](elite-rubblejack.jpg)
+<a href="elite-rubblejack-p.jpg"><img src="elite-rubblejack-p.jpg" height="180" alt="Rubblejack, portrait 402x874"></a> <a href="elite-rubblejack-l.jpg"><img src="elite-rubblejack-l.jpg" height="180" alt="Rubblejack, landscape 874x402"></a> <a href="elite-rubblejack-d.jpg"><img src="elite-rubblejack-d.jpg" height="180" alt="Rubblejack, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Rubblejack's slam sweeping round the hero, his bar and line.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
@@ -251,7 +303,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Jenny Greenlight, Queen of Wisps
 
-![Jenny Greenlight, Queen of Wisps](elite-jennygreen.jpg)
+<a href="elite-jennygreen-p.jpg"><img src="elite-jennygreen-p.jpg" height="180" alt="Jenny Greenlight, Queen of Wisps, portrait 402x874"></a> <a href="elite-jennygreen-l.jpg"><img src="elite-jennygreen-l.jpg" height="180" alt="Jenny Greenlight, Queen of Wisps, landscape 874x402"></a> <a href="elite-jennygreen-d.jpg"><img src="elite-jennygreen-d.jpg" height="180" alt="Jenny Greenlight, Queen of Wisps, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Jenny Greenlight floating over the bog, her line ("Follow me, little lamp...") and her bar.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
@@ -259,7 +313,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## Stormcaller
 
-![Stormcaller](elite-stormcaller.jpg)
+<a href="elite-stormcaller-p.jpg"><img src="elite-stormcaller-p.jpg" height="180" alt="Stormcaller, portrait 402x874"></a> <a href="elite-stormcaller-l.jpg"><img src="elite-stormcaller-l.jpg" height="180" alt="Stormcaller, landscape 874x402"></a> <a href="elite-stormcaller-d.jpg"><img src="elite-stormcaller-d.jpg" height="180" alt="Stormcaller, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Stormcaller diving over the ridge, an orange strike mark on the grass, his bar.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
@@ -267,15 +323,19 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## The Long Man
 
-![The Long Man](elite-longman.jpg)
+<a href="elite-longman-p.jpg"><img src="elite-longman-p.jpg" height="180" alt="The Long Man, portrait 402x874"></a> <a href="elite-longman-l.jpg"><img src="elite-longman-l.jpg" height="180" alt="The Long Man, landscape 874x402"></a> <a href="elite-longman-d.jpg"><img src="elite-longman-d.jpg" height="180" alt="The Long Man, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The Long Man among the standing stones, his line and bar.
-- **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
+- **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level. The landscape and desktop takes turn the other way, off a line of banners that hid the hero.
 - **Why:** A roaming elite of the downs, level 18. Elites and bosses take the big bar.
 
 ## Moonmother
 
-![Moonmother](elite-moonmother.jpg)
+<a href="elite-moonmother-p.jpg"><img src="elite-moonmother-p.jpg" height="180" alt="Moonmother, portrait 402x874"></a> <a href="elite-moonmother-l.jpg"><img src="elite-moonmother-l.jpg" height="180" alt="Moonmother, landscape 874x402"></a> <a href="elite-moonmother-d.jpg"><img src="elite-moonmother-d.jpg" height="180" alt="Moonmother, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Moonmother over the glowing caves, her sweep across the floor, her bar.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
@@ -283,7 +343,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## The Foreman, Who Never Finished
 
-![The Foreman, Who Never Finished](boss-foreman.jpg)
+<a href="boss-foreman-p.jpg"><img src="boss-foreman-p.jpg" height="180" alt="The Foreman, Who Never Finished, portrait 402x874"></a> <a href="boss-foreman-l.jpg"><img src="boss-foreman-l.jpg" height="180" alt="The Foreman, Who Never Finished, landscape 874x402"></a> <a href="boss-foreman-d.jpg"><img src="boss-foreman-d.jpg" height="180" alt="The Foreman, Who Never Finished, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The Foreman towering over the hero, an orange sweep round him, his line ("No visitors on site!") and bar.
 - **Where:** Spawned 8 m ahead and set on the hero; a boss at its own level.
@@ -291,15 +353,19 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## The Sleeper King
 
-![The Sleeper King](boss-sleeperking.jpg)
+<a href="boss-sleeperking-p.jpg"><img src="boss-sleeperking-p.jpg" height="180" alt="The Sleeper King, portrait 402x874"></a> <a href="boss-sleeperking-l.jpg"><img src="boss-sleeperking-l.jpg" height="180" alt="The Sleeper King, landscape 874x402"></a> <a href="boss-sleeperking-d.jpg"><img src="boss-sleeperking-d.jpg" height="180" alt="The Sleeper King, desktop 1440x900"></a>
 
-- **What:** Weak: the Sleeper King is off frame in the barrow's warm light. His line ("Who rattles the door of the Great Barrow?") and his bar.
-- **Where:** Spawned 8 m ahead and set on the hero; a boss at its own level.
+(portrait 402x874; landscape 874x402; desktop 1440x900)
+
+- **What:** The Sleeper King, a crowned sheet ghost, coming down the hall at the hero over an orange sweep, his line ("Who rattles the door of the Great Barrow?") and his bar.
+- **Where:** The King's Hall on the Barrow Roads (-150, 118), his own hall; spawned 9 m ahead and set on the hero, a boss at its own level. The landscape take turns the other way, so the king clears the bar's title.
 - **Why:** The barrow's boss, level 18. Elites and bosses take the big bar.
 
 ## Old Hush, the Last Snuffer
 
-![Old Hush, the Last Snuffer](boss-oldhush.jpg)
+<a href="boss-oldhush-p.jpg"><img src="boss-oldhush-p.jpg" height="180" alt="Old Hush, the Last Snuffer, portrait 402x874"></a> <a href="boss-oldhush-l.jpg"><img src="boss-oldhush-l.jpg" height="180" alt="Old Hush, the Last Snuffer, landscape 874x402"></a> <a href="boss-oldhush-d.jpg"><img src="boss-oldhush-d.jpg" height="180" alt="Old Hush, the Last Snuffer, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Old Hush in the grey cold, his line ("Shh... little lamp") and his bar.
 - **Where:** Spawned 8 m ahead and set on the hero; a boss at its own level.
@@ -307,7 +373,9 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 ## The Thorn Queen
 
-![The Thorn Queen](boss-thornqueen.jpg)
+<a href="boss-thornqueen-p.jpg"><img src="boss-thornqueen-p.jpg" height="180" alt="The Thorn Queen, portrait 402x874"></a> <a href="boss-thornqueen-l.jpg"><img src="boss-thornqueen-l.jpg" height="180" alt="The Thorn Queen, landscape 874x402"></a> <a href="boss-thornqueen-d.jpg"><img src="boss-thornqueen-d.jpg" height="180" alt="The Thorn Queen, desktop 1440x900"></a>
+
+(portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The Thorn Queen's line and bar at the Thornring, its heart-fire burning by the hero.
 - **Where:** Spawned 8 m ahead and set on the hero; a boss at its own level.
