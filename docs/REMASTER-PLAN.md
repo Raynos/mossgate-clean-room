@@ -23,7 +23,8 @@ and showcase rooms next door (read only, never edited).
 | MMO life      | Lead's call: full (adventurers, chat, routines)    |
 | The bar       | 7.5+ overall, no review row under 6                |
 | Run           | Overnight, autonomous, until the bar is met        |
-| Agents        | At most 2 Fable and 3 Opus subagents at once       |
+| Agents        | Fable is the lead only; at most 3 Opus subagents   |
+| Who does what | Graphics: the lead. Engine and backend: Opus       |
 | Check-ins     | Boards at milestones, never blocking; share as I go|
 | Sacred        | Lead's call (see below)                            |
 | Difficulty    | Fair and readable                                  |
@@ -80,19 +81,26 @@ Each phase ends with a board published to Jake as a private artifact.
 
 ## Lanes
 
-The lead holds the look, the plan and the merge. Lanes own files; no
-lane edits another lane's files without the lead.
+Changed 2026-12-03, late: Jake withdrew the Fable subagents. Fable
+runs in the lead only and does all graphics work (the look, camera,
+characters, map art, world dressing, effects, HUD art). At most three
+Opus subagents run at once, on engine and backend work (input, sim,
+quests, combat rules, life simulation, traversal data, tests). A
+running lane is never killed: it finishes its task, checkpoints and
+wraps up. Lanes own files; no lane edits another's without the lead.
 
-| Lane | Model  | Owns                                           |
-|------|--------|------------------------------------------------|
-| H    | Opus   | input, windows, talk box, shop keys, interact  |
-| X    | Opus   | quests, trials, services, items (fix first)    |
-| U    | Opus   | HUD rest, notices, loading screen              |
-| S    | Fable  | the style spike, then the render base          |
-| C    | Fable  | camera: travel, talk, fight                    |
+| Lane | Who   | Owns                                      | State    |
+|------|-------|-------------------------------------------|----------|
+| H    | Opus  | input, windows, talk box, shop keys       | running  |
+| X    | Opus  | quests, trials, services, items           | running  |
+| U    | Opus  | HUD rest, notices, loading screen         | running  |
+| S    | Fable | the style spike (asked to wrap up)        | wrapping |
+| C    | Fable | camera (asked to checkpoint, hand over)   | wrapping |
+| Lead | Fable | the look, camera, and all graphics after  | waiting  |
 
-Later lanes (map, characters, combat, life, world) are opened as these
-close, and are added to this table when they are.
+Next Opus lanes, opened as the three close: combat rules (tells, a
+skill per kind, fair elites, Old Hush), life (adventurers, chat
+director, folk rounds), getting around (snags, stairs, ways out).
 
 ## Rules for every lane
 
