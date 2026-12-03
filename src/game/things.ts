@@ -11,6 +11,7 @@ import { FIRES, POIS, type FireId, type PoiId } from '../data/roster';
 import { Shape } from '../render/fx';
 import type { Fire } from '../world/fires';
 import type { KeyValueStorage } from '../sim/sim';
+import type { Waypoint } from '../sim/quests';
 import { itemDef } from '../sim/data/items';
 import { ICON } from '../ui/icons';
 import { itemIcon } from '../ui/itemicons';
@@ -126,6 +127,18 @@ export class Things implements GameSystem {
       const [x, z, r] = UNDER_POI[id]!;
       this.pois.push({ id, x, z, r, inside: false, vista: null, y: id === 'long_stair' ? g.world.H.h(x, z) : g.world.H.floorAt(x, z) });
     }
+    // the tracked step points at the nearest thing you can do for it (a climb counts thrice: a cave floor under your feet is far)
+    g.quests.chooser = (targets) => {
+      const p = g.player.pos;
+      let best: Waypoint | null = null, bd = Infinity;
+      for (const t of targets) {
+        const at = g.locate(t);
+        if (!at) continue;
+        const d = Math.hypot(at.x - p.x, at.z - p.z) + Math.abs(at.y - p.y) * 3;
+        if (d < bd) { bd = d; best = t; }
+      }
+      return best;
+    };
     this.wire();
     this.catchUp();
   }

@@ -15,7 +15,7 @@ const TEASEL: QuestEntry[] = [
     steps: [
       {
         text: 'Shoo the mosslings and gather their moss',
-        where: 'gate_south',
+        where: 'mill_pond',
         objectives: [
           { type: 'kill', enemy: 'mossling', count: 5, zone: 'meadow', text: 'Shoo mosslings' },
           { type: 'collect', item: 'moss_tuft', count: 4, consume: true, text: 'Gather moss tufts' },
@@ -72,7 +72,7 @@ const TEASEL: QuestEntry[] = [
     steps: [
       {
         text: 'Find the Goldcap Mossling wearing Tuft’s hat',
-        where: 'gate_south',
+        where: 'archery_green',
         objectives: [{ type: 'kill', enemy: 'mossling', rare: true, count: 1, text: 'Catch the Goldcap Mossling' }],
       },
     ],
@@ -126,7 +126,7 @@ const TEASEL: QuestEntry[] = [
     steps: [
       {
         text: 'Stop the burrbacks rolling down the lane',
-        where: 'gate_south',
+        where: 'archery_green',
         objectives: [{ type: 'kill', enemy: 'burrback', count: 6, zone: 'meadow' }],
       },
     ],

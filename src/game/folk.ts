@@ -7,7 +7,7 @@ import { Geo } from '../art/geo';
 import { B, buildHuman, NPC_LOOKS, newAnim, poseHuman, type HumanAnim } from '../art/human';
 import type { Rig } from '../art/rig';
 import { angleDelta, clamp, damp, dampAngle, mulberry32 } from '../core/math';
-import { COURSES, FIRES, NPCS, type CourseId, type FireId, type NpcId, type PoiId } from '../data/roster';
+import { COURSES, FIRES, NPCS, type CourseId, type EliteId, type FireId, type NpcId, type PoiId } from '../data/roster';
 import { castShadow } from '../render/engine';
 import { outlineMaterial, toon } from '../render/toon';
 import type { NpcMarker } from '../sim/quests';
@@ -15,7 +15,9 @@ import type { MapDot, TagOpts } from '../ui/hud';
 import { HOLLOW_NPCS } from '../world/hollow';
 import { UNDER_POI } from '../world/under';
 import { UNDER_NPCS } from '../world/undergrowth';
-import { COURSES_AT, FIELD_NPCS, POI_AT } from './data/population';
+import type { Camp } from './combat/types';
+import { CAMPS, COURSES_AT, ELITE_SPOTS, FIELD_NPCS, POI_AT } from './data/population';
+import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './data/underpop';
 import type { Game, GameSystem } from './game';
 import type { Interact, InteractPrompt } from './interact';
 
@@ -172,11 +174,41 @@ export class Folk implements GameSystem {
       const f = this.g.world.fires.fires.get(id as FireId);
       if (f) return { x: f.pos.x, y: f.pos.y, z: f.pos.z };
     }
+    if (id.startsWith('elite:')) return this.eliteAt(id.slice(6) as EliteId);
+    if (id.startsWith('kill:')) return this.campNear(id.slice(5));
     const c = COURSES_AT[id as CourseId];
     if (c) return { x: c.start[0], y: this.g.world.H.h(c.start[0], c.start[1]), z: c.start[1] };
     // the courses under the hills are laid out by Courses (built after us), on the cave floor
     if (id in COURSES) return this.g.courses?.where(id as CourseId) ?? null;
     return null;
+  }
+
+  /** Where an elite keeps: its spot on the land or under it (lair bosses fall back to their step's place). */
+  private eliteAt(id: EliteId): { x: number; y: number; z: number } | null {
+    const H = this.g.world.H;
+    const up = ELITE_SPOTS.find((e) => e.elite === id && !e.scripted);
+    if (up) return { x: up.x, y: H.h(up.x, up.z), z: up.z };
+    const down = UNDER_ELITE_SPOTS.find((e) => e.elite === id);
+    return down ? { x: down.x, y: H.floorAt(down.x, down.z), z: down.z } : null;
+  }
+
+  /** The nearest camp for a kill objective: `kind@zone`, either may be empty, `*` for the rare's hideout. */
+  private campNear(spec: string): { x: number; y: number; z: number } | null {
+    const rare = spec.endsWith('*');
+    const [kind, zone] = (rare ? spec.slice(0, -1) : spec).split('@');
+    const H = this.g.world.H, p = this.g.player.pos;
+    let best: { x: number; y: number; z: number } | null = null, bd = Infinity;
+    const look = (list: readonly Camp[], under: boolean): void => {
+      for (const c of list) {
+        if ((kind && c.kind !== kind) || (zone && c.zone !== zone) || (rare && !c.id.includes('_rare_'))) continue;
+        const y = under ? H.floorAt(c.x, c.z) : H.h(c.x, c.z);
+        const d = Math.hypot(c.x - p.x, c.z - p.z) + Math.abs(y - p.y) * 3;
+        if (d < bd) { bd = d; best = { x: c.x, y, z: c.z }; }
+      }
+    };
+    look(CAMPS, false);
+    look(UNDER_CAMPS, true);
+    return best;
   }
 
   // ------------------------------------------------------------ services

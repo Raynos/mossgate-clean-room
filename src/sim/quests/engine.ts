@@ -1,7 +1,7 @@
 // The quest log: data-driven quests that progress by listening to the bus.
 // Talks to the rest of the game only through QuestHost and the event bus.
 import { COURSES, DUNGEONS, ELITES, ENEMIES, FIRES, NPCS, POIS, ZONES } from '../../data/roster';
-import type { CourseId, FireId, NpcId, PoiId } from '../../data/roster';
+import type { CourseId, EliteId, FireId, NpcId, PoiId } from '../../data/roster';
 import type { GameEvents } from '../../core/events';
 import type { QuestHost } from '../host';
 import type { Dialogue, GreetingSet, MenuSource } from './dialogue';
@@ -9,7 +9,13 @@ import type { LightObjective, Medal, ObjectiveDef, QuestDef, QuestKind, StepDef 
 
 export type QuestStatus = 'locked' | 'toolow' | 'available' | 'active' | 'ready' | 'done';
 export type NpcMarker = 'none' | 'grey' | 'yellow' | 'turnin' | 'active';
-export type Waypoint = PoiId | NpcId;
+/**
+ * Where a quest points: a place, a person, a fire or a course by id, an elite
+ * (`elite:<id>`) or the nearest camp of a kind (`kill:<kind>@<zone>`, either
+ * part may be empty; a trailing `*` wants the rare). The game turns these into
+ * positions (Game.locate) and points at the nearest.
+ */
+export type Waypoint = PoiId | NpcId | FireId | CourseId | `elite:${EliteId}` | `kill:${string}`;
 
 export interface ObjectiveProgress {
   text: string;
@@ -134,6 +140,41 @@ export function objectiveText(o: ObjectiveDef): string {
   }
 }
 
+/**
+ * The places a step can be worked on: each open objective's own targets
+ * (unlit fires, folk, places, elites, camps, courses), plus the step's `where`
+ * when an open objective has no place of its own (flags, dungeons, levels).
+ */
+export function stepTargets(step: StepDef, done: (o: ObjectiveDef, i: number) => boolean = () => false, got: (i: number) => readonly string[] = () => []): Waypoint[] {
+  const out: Waypoint[] = [];
+  let needWhere = false;
+  step.objectives.forEach((o, i) => {
+    if (done(o, i)) return;
+    switch (o.type) {
+      case 'talk': out.push(o.npc); break;
+      case 'reach': out.push(o.poi); break;
+      case 'light': for (const f of matchingFires(o)) if (!got(i).includes(f)) out.push(f); break;
+      case 'kill':
+        if (o.elite) out.push(`elite:${o.elite}`);
+        else if (o.enemy || o.zone) out.push(`kill:${o.enemy ?? ''}@${o.zone ?? ''}${o.rare ? '*' : ''}`);
+        else needWhere = true;
+        break;
+      case 'course':
+        if (o.course) out.push(o.course);
+        else needWhere = true;
+        break;
+      case 'collect':
+        // what you gather comes off the foes the step sends you after
+        if (!step.objectives.some((k) => k.type === 'kill')) needWhere = true;
+        break;
+      default:
+        needWhere = true;
+    }
+  });
+  if (step.where && (needWhere || !out.length)) out.push(step.where);
+  return [...new Set(out)];
+}
+
 /** Objectives whose progress is a set of ids (fires, courses). */
 function usesSet(o: ObjectiveDef): boolean {
   return o.type === 'light' || o.type === 'course';
@@ -154,6 +195,11 @@ export class QuestLog implements MenuSource {
   private known = new Set<string>();
   private readonly offs: (() => void)[] = [];
   private readonly sceneListeners = new Set<SceneListener>();
+  /**
+   * Picks one of a step's targets (the game sets this to "the nearest one that
+   * exists in the world"). Without it, the first target is used.
+   */
+  chooser: ((targets: Waypoint[]) => Waypoint | null) | null = null;
 
   constructor(host: QuestHost, defs: readonly QuestDef[], opts: QuestLogOptions = {}) {
     this.host = host;
@@ -471,11 +517,27 @@ export class QuestLog implements MenuSource {
     return null;
   }
 
+  /**
+   * Every place the current step can be worked on right now: the open
+   * objectives' own targets (unlit fires, folk to talk to, places to find,
+   * elites and camps to fight, courses), plus the step's `where` for open
+   * objectives that have no place of their own (flags, dungeons, levels).
+   */
+  targets(id: string): Waypoint[] {
+    if (!this.isActive(id) || this.canTurnIn(id)) return [];
+    const step = this.currentStep(id);
+    if (!step) return [];
+    const run = this.run(id);
+    return stepTargets(step, (o, i) => this.have(id, o, i) >= objectiveNeed(o), (i) => run.sets[i] ?? []);
+  }
+
   private waypointFor(id: string): Waypoint | null {
     if (this.canTurnIn(id)) return this.turnInNpc(id);
     const step = this.currentStep(id);
     if (!step) return this.turnInNpc(id);
-    return step.where ?? this.pendingTalk(id);
+    const all = this.targets(id);
+    const picked = all.length && this.chooser ? this.chooser(all) : null;
+    return picked ?? step.where ?? all[0] ?? this.pendingTalk(id);
   }
 
   private have(id: string, o: ObjectiveDef, i: number): number {

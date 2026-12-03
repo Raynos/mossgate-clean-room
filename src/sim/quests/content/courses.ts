@@ -91,7 +91,8 @@ const INTROS: CourseIntro[] = [
   {
     course: 'drift',
     giver: 'fennick',
-    minLevel: 7,
+    // the Leap is up on Beacon Ridge, past the Bellwether and the rams: a ridge-band hero's run
+    minLevel: 13,
     requires: ['main_thistle_tusk'],
     where: 'drift_start',
     accept: [

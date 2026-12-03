@@ -59,7 +59,7 @@ export const MAIN: QuestEntry[] = [
     steps: [
       {
         text: 'Wake Dewfall Meadow',
-        where: 'gate_south',
+        where: 'mill_pond',
         objectives: [
           { type: 'light', fires: ['meadow_stile', 'meadow_green', 'meadow_mill', 'meadow_ford'], text: 'Light the meadow braziers' },
           { type: 'kill', enemy: 'mossling', count: 6, zone: 'meadow', text: 'Beat back the mosslings' },
