@@ -1,0 +1,104 @@
+# The look of Mossgate Hollow
+
+> Written by: Claude (Fable 5.2, lead of the V2 build)
+
+The declaration comes first (bible §11.2.2). Read receipts for each
+area follow it, written before that area is built. The plan is
+`docs/REMASTER-PLAN.md`.
+
+## The look, declared
+
+**A picture book that colours itself in.** Mossgate is drawn, not
+rendered: low-poly toon forms under an ink line, lit in two tones of
+gouache on paper. Where the land still sleeps it is an ink wash, cool
+and nearly one colour, with the line showing through the mist. Light a
+fire and paint floods out from it: the colour of the land is the
+reward the game hands you.
+
+From `ZONE-DESCRIPTION.md`, kept word for word:
+
+> Stylised low-poly toon, friendly and storybook: cosy, never grim.
+> Soft greens and mossy stone, dew and mist in the hollows, warm first
+> light on the hilltops, and fire that really burns.
+> Under the hills: glowing roots, glowworms and warm firelight.
+> Days turn, and soft rain comes and goes.
+
+- **Time and weather.** A 26-minute day, biased to the long light of
+  morning and evening; the sun never stands overhead. Soft rain.
+  Mistfall is the wash taking the land back.
+- **Brightest point.** Fire, always: the flame on your staff, a
+  brazier, a beacon, a hearth. Under the hills, lanterns and glowworms.
+  Nothing else glows.
+- **Must not change.** Light wakes the land; the glowing caves; the
+  soft palette; cosy, never grim; the parchment, ink and serif of the
+  HUD and map, which are pages of the same book.
+
+## Ten rules
+
+1. **The ink line.** A warm dark line (brown-violet, never black) on
+   every silhouette and hard crease, about 1.5 px on the phone and
+   thicker on what is near, with a little wobble of the hand. No line
+   on cloud, mist, fire, water foam or glow.
+2. **Two tones and a coloured shade.** Lit colour and one shade, with a
+   soft half-tone between; the shade takes the sky's colour and is
+   never grey or black.
+3. **Asleep is wash, awake is paint.** Unwoken land is low in chroma
+   and cool, its line intact. The waking front is a visible wet edge
+   of colour moving over the ground, not a tint fading in.
+4. **Fire is the only saturated orange** and the only thing that
+   blooms. Bloom is tight; an emitter is a lamp, not neon (law 9).
+5. **Paper.** A fine tooth over the whole picture and wash that pools
+   a little darker at the edge of a shade. Dither, never bands.
+6. **Round, chunky, tapered.** Nothing is a plain box or cylinder:
+   walls lean, stones are worn, roofs sag, trunks swell at the foot.
+   Shape is in the mesh (law 1).
+7. **Each country its own ground, tree and light**, told apart in a
+   portrait crop with no landmark in it.
+8. **Faces read at 20 pixels.** Dot eyes, brows, a blush, a mouth that
+   moves. One face model for hero, folk and adventurers.
+9. **Detail is several pixels at the phone's camera** (law 5), or it
+   is not built.
+10. **The page is quiet.** At rest the HUD shows what the next minute
+    needs and no more.
+
+## Palettes, by country
+
+Lit colour, shade colour, accent. Values are starting points; light is
+set first and colour graded once at the end (law 3).
+
+| Country         | Lit            | Shade         | Accent          |
+|-----------------|----------------|---------------|-----------------|
+| The Hollow      | moss green     | plum blue     | lamp amber      |
+| Dewfall Meadow  | spring green   | teal blue     | buttercup       |
+| Oldoak Thicket  | deep viridian  | indigo        | russet leaf     |
+| Sedgemere Bog   | olive, ochre   | slate teal    | reed rust       |
+| Giant's Quarry  | chalk cream    | slate blue    | rope tan        |
+| Beacon Ridge    | bleached straw | heather       | pennant red     |
+| Barrow Downs    | sage, bone     | grey violet   | lichen gold     |
+| Root Halls      | amber bark     | moss umber    | root glow green |
+| Lantern Market  | toadstool red  | warm umber    | lantern teal    |
+| Glowworm Caves  | night blue     | ink blue      | glowworm cyan   |
+| Drowned Places  | sea green      | black teal    | wet bronze      |
+| Barrow Roads    | grave grey     | violet        | candle yellow   |
+| Cold Hearth     | ice blue       | deep indigo   | the hearth, lit |
+
+## Never
+
+- A grey or black shadow, a noon sun, a flat sky card.
+- Lime grass lit from inside; mist that is a white sheet.
+- A plain cuboid wall, a plain cylinder stone, a flat untextured floor.
+- A line drawn round fog, fire or cloud.
+- A colour tuned to a picture frame by frame (law 3).
+
+## Read receipts
+
+One per area, before it is built: the bible entry, the API, the values
+started from. No receipt, no build.
+
+(none yet)
+
+## Rounds
+
+Each critic round is a table here: Seen, Cause, Fix, commit.
+
+(none yet)

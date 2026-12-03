@@ -4,8 +4,9 @@
 # More shots in the same look: pass extra "js-file:out.png" pairs via LOOK_MORE="a.js:a.png b.js:b.png".
 set -euo pipefail
 OUT="${1:?out.png}"; JS="${2:-}"; WAIT="${3:-1500}"; W="${4:-402}"; H="${5:-874}"; Q="${6:-}"
-export AGENT_BROWSER_SESSION="mossgate"
-URL="http://localhost:5183/${Q}"
+# Lanes working side by side each set their own LOOK_PORT and LOOK_SESSION.
+export AGENT_BROWSER_SESSION="${LOOK_SESSION:-mossgate}"
+URL="http://localhost:${LOOK_PORT:-5183}/${Q}"
 agent-browser open "$URL" >/dev/null
 agent-browser set viewport "$W" "$H" 2 >/dev/null
 agent-browser wait --fn "window.__mg !== undefined" >/dev/null

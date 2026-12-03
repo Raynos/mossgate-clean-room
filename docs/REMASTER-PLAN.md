@@ -1,0 +1,136 @@
+# Mossgate V2: the plan and the resume state
+
+> Written by: Claude (Fable 5.2, lead of the V2 build)
+
+Started 2026-12-03 on `5517ccf`. Jake's words: "the full V2", "all the
+graphics and polish you can muster", "turn this slop tech demo into a
+fully finished game". This file is the plan and where the build stands;
+any session can resume from it. The look is declared in `docs/LOOK.md`.
+
+Sources: `docs/REVIEW-R1.md` (5.76 of 10), `docs/BORROW-R1.md`,
+`docs/REMASTER.md`, `docs/HOW-TO-GRAPHICS-BIBLE.md`, and the brasscap
+and showcase rooms next door (read only, never edited).
+
+## What Jake decided (2026-12-03)
+
+| Question      | Answer                                             |
+|---------------|----------------------------------------------------|
+| Art style     | Ink and wash storybook. Spike all three, board it  |
+| Platform      | Desktop and phone portrait, every change           |
+| Mouse talk    | Smart click and a holster key, both                |
+| Pains         | Camera, combat feel, getting around, HUD noise     |
+| Hero          | Redesign in the new style                          |
+| MMO life      | Lead's call: full (adventurers, chat, routines)    |
+| The bar       | 7.5+ overall, no review row under 6                |
+| Run           | Overnight, autonomous, until the bar is met        |
+| Agents        | At most 2 Fable and 3 Opus subagents at once       |
+| Check-ins     | Boards at milestones, never blocking; share as I go|
+| Sacred        | Lead's call (see below)                            |
+| Difficulty    | Fair and readable                                  |
+| Git           | Small commits, each pushed to origin main          |
+| Scoring       | Lead runs a blind self-review; Jake the official   |
+| Morning       | Still building, boards and this file current       |
+
+Lead's calls. **Kept:** the writing's voice and every name, the
+lamplighter mechanic, the cave palettes, the generative score (untouched
+until someone hears it), the 13 chapters' story. **Free to change:**
+terrain and the Hollow's layout, where fires, elites and courses sit,
+chapter objectives and xp, every model, the HUD, old saves (the save
+version is bumped; a V1 save starts fresh).
+
+## The finish line
+
+1. A fresh save played from level 1 to the ending card with real
+   input, Old Hush beaten by hand, on desktop and on phone portrait.
+2. A blind self-review on REVIEW-R1's 56 rows: 7.5 or more overall, 7
+   or more in each category, no row under 6.
+3. `docs/media/` re-shot, `docs/ROUND-1.md` written (each BORROW-R1
+   item done, partial or skipped, with commit and shot), `NEXT.md`
+   listing what is owed (the iPhone reading, Jake's sign-off).
+
+## Phases
+
+Each phase ends with a board published to Jake as a private artifact.
+
+1. **Hands.** The talk box frees the mouse and blocks attacks (a bug:
+   `Talk.show()` reports open before the mode is set). Keys for every
+   NPC action (1-9 rows, E/Space/Enter the main row, Esc farewell).
+   The mouse returns to the camera when a window closes. Smart click,
+   a holster key (X), hold Alt for a cursor. Right-click aims.
+2. **Style spike.** Three looks on three cameras (Hollow yard, meadow,
+   Lantern Market), desktop and phone: ink and wash, painted, paper.
+   Board it. Ink and wash is built unless the spike says it cannot be.
+3. **Fix first.** BORROW-R1's eleven, none fixed since the review.
+4. **The look.** Bible §11 with the declared style: fill light, contact,
+   lamp pools, one atmosphere, form in the mesh; then the ink line, the
+   wash, the wake as paint, each country its own ground, tree and light.
+5. **Characters.** The hero redesigned; one face for all folk; foes and
+   under-hill kin given their own shapes; motion with weight.
+6. **Camera and combat.** Hero in the lower third, speaker and foe in
+   frame, off-screen warnings, hit weight, a skill asked by each kind,
+   fair elites, Old Hush as BORROW-R1 borrow 5.
+7. **Map, minimap and HUD.** An illustrated map with countries, bands
+   and landmarks; a minimap with the goal on its rim; a HUD that rests;
+   one notice lane; a loading screen that is a frame of the game.
+8. **Life.** Named adventurers, chat with replies, folk on rounds,
+   travellers on the roads, fingerposts, happenings signalled from afar.
+9. **Getting around and the world between.** No snags on roads, a way
+   out of every drop, a dressed group every 40 to 60 m, hinted secrets.
+10. **Proof.** The fresh run, the self-review, the media, the hand-over.
+
+## Lanes
+
+The lead holds the look, the plan and the merge. Lanes own files; no
+lane edits another lane's files without the lead.
+
+| Lane | Model  | Owns                                           |
+|------|--------|------------------------------------------------|
+| H    | Opus   | input, windows, talk box, shop keys, interact  |
+| X    | Opus   | quests, trials, services, items (fix first)    |
+| U    | Opus   | HUD rest, notices, loading screen              |
+| S    | Fable  | the style spike, then the render base          |
+| C    | Fable  | camera: travel, talk, fight                    |
+
+Later lanes (map, characters, combat, life, world) are opened as these
+close, and are added to this table when they are.
+
+## Rules for every lane
+
+- Read `README.md`, `ZONE-DESCRIPTION.md`, this file and `docs/LOOK.md`
+  first. For any graphics work read the bible's ten laws, its §11 and
+  the area's section whole, and write the read receipt in `LOOK.md`.
+- Your own dev server and browser: `pnpm dev --port <your port>
+  --strictPort`, and `LOOK_PORT=<port> LOOK_SESSION=<name>
+  tools/look.sh ...`. Stop the server and close the browser when done.
+- Judge every visual change on desktop 1440x900 and phone portrait
+  402x874, with real input where input is the change.
+- `npx tsc --noEmit` and `npx vitest run` before every commit. If they
+  fail in a file that is not yours, wait a minute and retry; do not
+  fix another lane's file. Report it if it stays broken.
+- Shared checkout: `git add` only new files, `git commit -- <paths>`,
+  never `git add -A`, `git commit -a`, stash, checkout or restore.
+  Push every commit (`git push`; never pull with a rebase).
+- Commit messages follow the log (`Area: what changed, in a sentence`)
+  and end with `Assisted-by: Claude:<your model id>`.
+- A shell hook blocks `sed -i`, `cat > file` and truncating redirects
+  into the repo; use the edit tools.
+- No em dashes or arrows in docs; markdown tables fit in 80 columns.
+
+## Departures from the bible
+
+- **No renderer spike (§11.4).** The room stays on `WebGLRenderer`
+  (§1.8). It has 25 hand-written `ShaderMaterial`s and a declared toon
+  look that lives in them; showcase sized its own port at 18 to 22
+  sessions and stopped; no phone reading is possible tonight, so the
+  old path could not be deleted anyway. The night goes to the style.
+- **The scope is the whole game**, not one night's slice of graphics;
+  §11.3's order is kept inside phase 4.
+
+## State
+
+| Phase | State        | Commit | Board |
+|-------|--------------|--------|-------|
+| 1     | started      |        |       |
+| 2     | started      |        |       |
+| 3     | started      |        |       |
+| 4-10  | not started  |        |       |
