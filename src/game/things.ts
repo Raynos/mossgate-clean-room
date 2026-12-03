@@ -127,6 +127,7 @@ export class Things implements GameSystem {
       const [x, z, r] = UNDER_POI[id]!;
       this.pois.push({ id, x, z, r, inside: false, vista: null, y: id === 'long_stair' ? g.world.H.h(x, z) : g.world.H.floorAt(x, z) });
     }
+    this.addBoard();
     // the tracked step points at the nearest thing you can do for it (a climb counts thrice: a cave floor under your feet is far)
     g.quests.chooser = (targets) => {
       const p = g.player.pos;
@@ -141,6 +142,24 @@ export class Things implements GameSystem {
     };
     this.wire();
     this.catchUp();
+  }
+
+  /** The bounty board by the south gate: read it to see the hunts and claim what you have earned. */
+  private addBoard(): void {
+    const g = this.g, at = g.world.spots.get('poi:bounty_board');
+    if (!at) return;
+    const idle: InteractPrompt = { label: 'Read the bounty board', sub: 'Hunts and wanted notices', icon: 'note' };
+    const ready: InteractPrompt = { label: 'Read the bounty board', sub: '', icon: 'trophy' };
+    this.interact.add({
+      id: 'board:bounty', x: at.x, y: at.y, z: at.z, radius: 2.6, priority: 0.8,
+      prompt: () => {
+        const n = g.sim.state.bountiesReady.length;
+        if (!n) return idle;
+        ready.sub = n === 1 ? 'A reward to claim' : `${n} rewards to claim`;
+        return ready;
+      },
+      act: () => { this.interact.face(at.x, at.z, 0.5); g.windows?.bounty(); },
+    });
   }
 
   // ================================================================ wiring
