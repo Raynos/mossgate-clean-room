@@ -153,6 +153,14 @@ export class Things implements GameSystem {
     bus.on('fireLit', (e) => this.onFireLit(e.id));
     bus.on('itemGained', () => { this.slowT = 0; });
     bus.on('itemLost', () => { this.slowT = 0; });
+    // Lamp Oil: a flame on the staff anywhere, no brazier needed
+    const before = g.itemFx;
+    g.itemFx = (fx) => {
+      before(fx);
+      if (!fx.relight || !g.player.alive) return;
+      g.player.takeFlame();
+      g.bus.emit('toast', { text: 'The oil catches. Your flame burns again.', kind: 'good' });
+    };
   }
 
   /** Flags the world owes the quest log from before this session. */
