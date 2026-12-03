@@ -1,48 +1,50 @@
 # Round 1: Mossgate
 
 Scored 5.76/10 as an MMO zone (evidence in `docs/REVIEW-R1.md`). Aim
-for 7 in every category; UI (5.1), polish (5.2) and graphics (5.7)
-are weakest. Keep the lamplighter pillar, the land below and the
-parchment windows.
+for 7 in every category; UI and HUD (5.1) and polish (5.2) are
+weakest. Keep the flame that wakes the land, the meadow's toys, the
+writing.
 
 ## Fix first (confirm each is still broken)
 
-1. No loading screen; the first frame shows the ground from below.
-   Build a painted one with real progress.
-2. Waypoints send a level-1 hero to a level-16 gate. Point at the
-   nearest reachable objective.
-3. Level-1 goals at the ford sit in a level-10 elite's reach; the
-   ravine has no visible way back up.
-4. The bounty board, stable, root lift and Lamp Oil do nothing.
-5. The ending fires before the final boss is down.
-6. Desktop right-click should toggle bow aim.
-7. The camera passes into walls and rock; the hero stands inside the
-   person he talks to.
-8. HUD panels overlap and toasts stack. One toast at a time.
+1. A loading screen (lore, tip, progress); no upside-down frame.
+2. Waypoints point at the nearest open objective, walkably.
+3. Ford Brazier outside Old Gulper's leash; the Millrace lands safe.
+4. No snags on roads; Long Stair ≤35°; every drop has a way out.
+5. Toasts, archery clock and Millrace result never overlap the
+   tracker.
+6. The bounty board opens and pays once.
+7. The stable and the root lift work.
+8. Lamp Oil relights the flame.
+9. The finale banner waits for Old Hush's fall, then a zone-complete
+   card.
+10. Desktop right-click toggles aim.
+11. Wisps dip into staff reach after attacking.
 
 ## Five borrows, in order
 
-1. **Roads that lead.** A waymarked road between landmarks with no
-   snags, 2 m clear on foot, stairs no steeper than 30°. A landmark
-   always in view, and each region its own ground.
-2. **A camera that shows the fight.** Pull the portrait camera back.
-   At most two attackers at once; each attack shows its pose 0.45 s
-   ahead; edge arrows mark off-screen attackers. Talk frames the
-   speaker's face.
-3. **Other folk.** Townsfolk keep routines over the day. About eight
-   named travellers share the hills and gather at happenings. Chat is
-   an icon with a badge: one or two lines a minute, one-tap replies.
-4. **A quiet HUD.** At rest: minimap, one objective chip, one menu
-   button; health only in fights. The middle stays clear. Each
-   hint shows once, in the device's words.
-5. **The final boss as a set piece.** A deliberate way in, a dressed
-   cavern and three named phases, each with a tell and an opening;
-   3–6 minutes. Then an ending card with the tale's tally.
+1. **A camera that frames hero, foe and speaker.** Hero in the lower
+   third, at most a fifth of portrait height; fights keep both in
+   frame; an edge mark 0.6 s before off-screen blows; talk is a
+   close-up; pull in at walls.
+2. **Travellers, folk on rounds, word in the Hollow.** Eight or more
+   named travellers, two seen in five minutes. A chat icon with a
+   badge, quick replies answered, a line every 30-90 s. Four folk walk
+   2-4 stop rounds.
+3. **A HUD that rests.** At rest at most five elements; health only
+   in fights; one 2.5 s toast; fixed thumb slots, at most seven
+   buttons. Each tip once.
+4. **Every country its own ground, and roads that lead.** Six surface
+   countries with their own ground, trees and light; a dressed group
+   every 40-60 m; a fingerpost with levels at every fork; bands on the
+   map.
+5. **Old Hush, a fight you choose.** A rest brazier before the ring;
+   a 1.4 s tell with a safe lane; the lit hearth opens a 3 s window;
+   then snuffers go for the hearth.
 
 ## Not this round
 
-Hinted secrets, combat reactions, the hero's look, light, weather, a
-currency sink, the map.
+Hinted secrets, a late acorn sink, live chat.
 
 ## Done means
 
