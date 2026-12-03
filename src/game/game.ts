@@ -99,8 +99,11 @@ export class Game implements PlayerHost {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.sim.save(); });
   }
 
-  static async create(canvas: HTMLCanvasElement, ui: HTMLElement): Promise<Game> {
+  /** `stage` is told before each step of the build, so the loading screen can say it and paint (src/ui/loading.ts). */
+  static async create(canvas: HTMLCanvasElement, ui: HTMLElement, stage: (id: 'world' | 'physics' | 'folk') => Promise<void> = async () => {}): Promise<Game> {
+    await stage('world');
     const g = new Game(canvas, ui);
+    await stage('physics');
     g.physics = await Physics.create();
     g.physics.addTerrain(g.world.H);
     for (const c of g.world.caveColliders) g.physics.addTrimesh(c.verts, c.idx);
@@ -114,6 +117,7 @@ export class Game implements PlayerHost {
     g.player = new Player(g);
     g.player.teleport(sx, g.world.H.h(sx, sz) + 0.05, sz, Math.PI);
     g.cam.face(Math.PI, -0.12);
+    await stage('folk');
     g.hud = new Hud(g);
     g.interact = new Interact(g);
     g.systems.push(g.interact);

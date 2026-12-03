@@ -92,7 +92,8 @@ export class Hud {
     const ui = this.g.ui;
     ui.classList.remove('portrait', 'landscape', 'desktop');
     ui.classList.add(this.mode);
-    const k = this.mode === 'portrait' ? w / 402 : this.mode === 'landscape' ? h / 402 : h / 1080;
+    // (index.html sets the same scale before the first paint: keep the two in step)
+    const k = this.mode === 'portrait' ? w / 402 : this.mode === 'landscape' ? h / 402 : Math.min(h / 900, w / 1440);
     const lim = this.mode === 'desktop' ? [0.72, 1.5] : this.mode === 'portrait' ? [0.8, 1.6] : [0.82, 1.5];
     document.documentElement.style.fontSize = `${Math.max(lim[0], Math.min(lim[1], k)) * 10}px`;
     const s = Math.round((this.mode === 'desktop' ? 200 : 96) * Math.min(2, devicePixelRatio));

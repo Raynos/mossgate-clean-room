@@ -16,16 +16,21 @@ export class Title implements GameSystem {
   private wakeAt: WakePoint | null = null;
   /** automated looks: wake where the last session ended, with no title to tap through */
   private auto = false;
+  /** bake the loading stills: the shot held at t = 0 */
+  private bake = false;
 
   constructor(private g: Game, private resume: Resume) {
     const q = location.search;
     // automated looks go straight to the game unless they ask for the title
     const skip = q.includes('title=0') || (navigator.webdriver && !q.includes('title=1'));
     this.a0 = 4.5;
-    if (skip) { this.auto = q.includes('resume=1'); return; }
+    // tools/bake-loading.sh: hold the title shot still at its first pose, with no words over it
+    this.bake = q.includes('bake=1');
+    if (skip && !this.bake) { this.auto = q.includes('resume=1'); return; }
     const started = g.sim.hasFlag('got_first_flame');
     const el = document.createElement('div');
-    el.className = 'title';
+    // the loading screen (index.html #boot) already shows this logo over a still of this shot: no entrance, no flash
+    el.className = 'title' + (document.getElementById('boot') ? ' still' : '') + (this.bake ? ' bake' : '');
     el.innerHTML = `<div class="t-logo"><small>A lamplighter’s morning</small><b>Mossgate <br>Hollow</b><i></i></div>`
       + `<div class="t-go">${started ? 'Tap to carry on' : 'Tap to begin'}</div>`;
     g.ui.appendChild(el);
@@ -58,14 +63,23 @@ export class Title implements GameSystem {
     const wide = g.engine.width > g.engine.height, r = 17 + Math.cos(this.t * 0.045) * 2, gy = g.world.H.h(px, pz);
     _p.set(px + Math.sin(a) * r, gy + (wide ? 4.2 : 4.6) + Math.sin(this.t * 0.06) * 0.5, pz + Math.cos(a) * r);
     _l.set(px - Math.sin(a) * 30, gy + (wide ? 5.5 : 9.5), pz - Math.cos(a) * 30);
-    if (seconds > 0) g.cam.cineShot(_p, _l, wide ? 42 : 50, seconds); else g.cam.cineMove(_p, _l);
+    if (seconds > 0) {
+      // The rig has never run when the title opens: its position is still (0, 0, 0), some 236 m under
+      // the Hollow, and a scripted shot glides in from wherever the camera is. That glide was the
+      // upside-down first frame (the terrain and the pond seen from below). Start the shot where it ends.
+      g.cam.pos.copy(_p);
+      g.cam.forward.copy(_l).sub(_p).normalize();
+      const c = g.engine.camera;
+      c.position.copy(_p); c.lookAt(_l); c.updateMatrixWorld();
+      g.cam.cineShot(_p, _l, wide ? 42 : 50, seconds);
+    } else g.cam.cineMove(_p, _l);
   }
 
   update(_dt: number, real: number): void {
     const g = this.g;
     if (this.auto && g.time > 0.1) { this.auto = false; const at = this.resume.point(); if (at) this.resume.wake(at); }
     if (!this.el) return;
-    this.t += real;
+    if (!this.bake) this.t += real;
     if (this.leaving < 0) { this.frame(0); return; }
     this.leaving += real;
     if (this.wakeAt && this.leaving > 0.75) { g.cam.cineEnd(0); this.resume.wake(this.wakeAt); this.wakeAt = null; g.hud.fade(false); }

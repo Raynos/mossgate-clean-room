@@ -6,12 +6,73 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="theme-color" content="#0d1512" />
+    <meta name="theme-color" content="#1c2a2a" />
+    <link rel="preload" as="image" href="/loading-d.jpg" media="(orientation: landscape)" />
+    <link rel="preload" as="image" href="/loading-p.jpg" media="(orientation: portrait)" />
     <title>Mossgate Hollow</title>
+    <script>
+      // The HUD's type scale (src/ui/hud.ts, Hud.layout), set before the first paint so the loading
+      // screen's logo stands exactly where the title's will. Keep the two in step.
+      (function () {
+        var w = innerWidth, h = innerHeight, coarse = matchMedia('(pointer: coarse)').matches;
+        var phone = coarse || Math.min(w, h) < 520, k, lo, hi;
+        if (!phone) { k = Math.min(h / 900, w / 1440); lo = 0.72; hi = 1.5; }
+        else if (w > h) { k = h / 402; lo = 0.82; hi = 1.5; }
+        else { k = w / 402; lo = 0.8; hi = 1.6; }
+        document.documentElement.style.fontSize = Math.max(lo, Math.min(hi, k)) * 10 + 'px';
+      })();
+    </script>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+      /* The still is the page itself, under the canvas, from the first paint: the canvas is clear
+         until the game draws, so no frame of the page is ever blank, black or a flat sky. */
+      body { background: url('/loading-d.jpg') center / cover no-repeat, #1c2a2a; }
+      @media (orientation: portrait) { body { background: url('/loading-p.jpg') center / cover no-repeat, #1c2a2a; } }
+      #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+      /* the loading screen: the same picture and the same logo as the title (src/ui/hud.css .title) */
+      .boot { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+        padding: calc(16vh + env(safe-area-inset-top, 0px)) 2rem calc(8vh + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; text-align: center;
+        color: #fff4d6; font-family: 'Alegreya', Georgia, serif; pointer-events: none; transition: opacity 0.8s ease;
+        background: linear-gradient(180deg, rgba(10, 18, 22, 0.55), rgba(10, 18, 22, 0) 38%, rgba(10, 18, 22, 0) 62%, rgba(8, 12, 10, 0.7)), url('/loading-d.jpg') center / cover no-repeat, #1c2a2a; }
+      @media (orientation: portrait) { .boot { background: linear-gradient(180deg, rgba(10, 18, 22, 0.55), rgba(10, 18, 22, 0) 38%, rgba(10, 18, 22, 0) 62%, rgba(8, 12, 10, 0.7)), url('/loading-p.jpg') center / cover no-repeat, #1c2a2a; } }
+      .boot.out { opacity: 0; }
+      .b-logo small { display: block; font: 800 1.25rem 'Nunito', system-ui, sans-serif; letter-spacing: 0.42em; text-transform: uppercase; color: #ffd978; text-shadow: 0 0.1rem 0.5rem rgba(10, 8, 4, 0.9); }
+      .b-logo b { display: block; margin-top: 0.8rem; font: italic 800 7.4rem/0.95 'Alegreya', Georgia, serif; color: #fff4d6; text-shadow: 0 0.3rem 0.6rem rgba(20, 12, 6, 0.85), 0 0 4rem rgba(255, 190, 90, 0.45); }
+      .b-logo i { display: block; width: 22rem; height: 0.3rem; margin: 1.6rem auto 0; background: linear-gradient(90deg, transparent, #ffd978, transparent); }
+      @media (orientation: landscape) { .boot { padding-top: calc(9vh + env(safe-area-inset-top, 0px)); padding-bottom: calc(6vh + env(safe-area-inset-bottom, 0px)); } .b-logo b br { display: none; } .b-logo b { font-size: 6.6rem; } }
+      .b-foot { width: min(36rem, 100%); transition: opacity 0.4s; }
+      .b-lore { margin: 0 0 1.4rem; font: italic 600 1.6rem/1.35 'Alegreya', Georgia, serif; text-shadow: 0 0.1rem 0.4rem #000, 0 0 1.2rem rgba(0, 0, 0, 0.6); }
+      .b-lore small { display: block; margin-bottom: 0.4rem; font: 800 1rem 'Nunito', system-ui, sans-serif; font-style: normal; letter-spacing: 0.3em; text-transform: uppercase; color: #ffd978; }
+      .b-bar { height: 0.5rem; margin: 0 auto; width: 22rem; border-radius: 0.3rem; background: rgba(255, 244, 214, 0.22); overflow: hidden; box-shadow: 0 0.1rem 0.4rem rgba(0, 0, 0, 0.5); }
+      .b-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f4b63c, #ffd978); transform-origin: left; transform: scaleX(var(--p, 0.06)); transition: transform 0.5s ease-out; }
+      .b-now { margin-top: 0.8rem; font: 800 1.1rem 'Nunito', system-ui, sans-serif; letter-spacing: 0.24em; text-transform: uppercase; opacity: 0.8; text-shadow: 0 0.1rem 0.4rem #000; }
+      .boot.failed .b-now { color: #ffb09a; letter-spacing: 0.05em; text-transform: none; opacity: 1; }
+    </style>
   </head>
   <body>
     <canvas id="game"></canvas>
     <div id="ui"></div>
+    <div id="boot" class="boot" aria-live="polite">
+      <div class="b-logo"><small>A lamplighter’s morning</small><b>Mossgate <br>Hollow</b><i></i></div>
+      <div class="b-foot"><p class="b-lore"><small>Lore</small><span></span></p><div class="b-bar"><i></i></div><div class="b-now">Unpacking the satchel</div></div>
+    </div>
+    <script>
+      (function () {
+        // a line of lore or a tip, chosen before the first paint (src/ui/loading.ts moves the bar)
+        var L = [
+          ['Lore', 'Every flame you light brings the morning on, and the land wakes up around you.'],
+          ['Lore', 'Old Hush, the last snuffer, waits at the Cold Hearth, deep under the hills.'],
+          ['Lore', 'Under the hills lie root halls, glowworm caves and the warm lamps of the Lantern Market.'],
+          ['Lore', 'Four old stone gates keep the Hollow, each with a road running off to the wide world.'],
+          ['Tip', 'Jump, then jump again in the air to drift on thistledown.'],
+          ['Tip', 'Snuffers go for the fires. A fire put out lets the mist back in.'],
+          ['Tip', 'The bounty board by the gate pays for trouble you were going to meet anyway.'],
+          ['Tip', 'Win a wild boar over with treats, and he will carry you across the downs.'],
+        ];
+        var l = L[Math.floor(Math.random() * L.length)], p = document.querySelector('#boot .b-lore');
+        p.firstChild.textContent = l[0]; p.lastChild.textContent = l[1];
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

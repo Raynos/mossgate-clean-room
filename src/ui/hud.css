@@ -487,6 +487,10 @@ div.wx-gap { height: 0.8rem; }
 .t-go { font: 800 1.5rem var(--body); letter-spacing: 0.3em; text-transform: uppercase; color: #fff4d6; text-shadow: 0 0.1rem 0.5rem #000; animation: t-pulse 2.4s 1.6s ease-in-out infinite both; }
 .landscape ~ .title .t-logo b, .title.wide .t-logo b { font-size: 6.4rem; }
 @media (orientation: landscape) { .title { padding-top: calc(9vh + var(--sat)); padding-bottom: calc(9vh + var(--sab)); } .t-logo b br { display: none; } .t-logo b { font-size: 6.6rem; } }
+/* the loading screen (index.html #boot) lies over the title with the same logo: the title stands still under it */
+.title.still, .title.still .t-logo small, .title.still .t-logo b, .title.still .t-logo i { animation: none; }
+.title.still .t-go { animation-delay: 0.9s; }
+.title.bake { visibility: hidden; }
 @keyframes t-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes t-rise { from { opacity: 0; transform: translateY(1.2rem); } to { opacity: 1; transform: none; } }
 @keyframes t-pulse { 0% { opacity: 0; } 20%, 100% { opacity: 0.55; } 60% { opacity: 1; } }
