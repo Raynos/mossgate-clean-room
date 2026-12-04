@@ -1,5 +1,6 @@
 // The Barrow Downs: the Tumbledown ruins, the Great Barrow's door, and the
 // downs' small stories.
+import * as THREE from 'three';
 import { mulberry32 } from '../core/math';
 import { C, PropSet, basket, lanternPost, menhir, stoneWall } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
@@ -55,31 +56,42 @@ export function buildBarrowDoor(ps: PropSet, H: Heights): void {
       Gl.box(0.08, 0.08, 0.03, [Math.cos(a) * rr, capY - base + 0.55 + Math.sin(a) * rr * 0.8, -0.92, 0, 0, a], { color: 0x4a9a94 });
     }
   });
-  // corbel slabs oversail both lips of the cutting from the firm ground outside it, hiding the ragged edge of
-  // the dig, and three more roof its head where it goes under; a kerb stone stands on every other one
+  // The cutting runs level into a hill that climbs steeply both along it and across it, and goes under where it
+  // is nine metres deep (UNDER_AT). A row of great uprights lines each lip, every stone standing on its own ground
+  // and stepping up with the hill, which hides the ragged edge of the dig from above and faces the cutting's walls
+  // from inside; three slabs lie bedded in the slope across its head where it goes under. (Slabs laid level down
+  // the lips hung over the uphill one like shelves and were buried to half their width on the downhill one, and
+  // the head stones lay 4 m past the head, on open grass.)
+  const UNDER_AT = 7.2;
   const slab = { color: 0x6e6f68, colorTop: 0xa09b8a, lumpy: 0.06, flat: true, speckle: 0.06, megalith: true };
   let flags = 0;
-  /** A slab centred at (s, t), level across the cutting, lying to the hill along it at the height of the ground at (s, tRef). */
-  const lay = (s: number, t: number, w: number, d: number, tRef: number): number => {
-    const [x, z] = at(s, t), y = g(...at(s, tRef)) + 0.12;
-    const rx = -Math.atan((g(...at(s + d / 2, tRef)) - g(...at(s - d / 2, tRef))) / d);
-    S.box(w, 0.6, d, [x, y - 0.3, z, rx + (r() - 0.5) * 0.02, ry + (r() - 0.5) * 0.05, (r() - 0.5) * 0.03], { ...slab, seed: 2320 + flags++ });
-    return y;
+  const _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _m = new THREE.Matrix4(), _e = new THREE.Euler();
+  /** A slab w across and d along the cutting, centred at (s, t), bedded in the slope there. */
+  const lay = (s: number, t: number, w: number, d: number): void => {
+    const [x, z] = at(s, t);
+    const gs = (g(...at(s + d / 2, t)) - g(...at(s - d / 2, t))) / d, gt = (g(...at(s, t + w / 2)) - g(...at(s, t - w / 2))) / w;
+    _x.set(-nx, gt, -nz).normalize(); _z.set(T.dx, gs, T.dz).normalize();
+    _y.crossVectors(_z, _x).normalize(); _z.crossVectors(_x, _y);
+    _e.setFromRotationMatrix(_m.makeBasis(_x, _y, _z), 'YXZ');
+    const up = -0.16 + r() * 0.06;
+    S.box(w, 0.6, d, [x + _y.x * up, g(x, z) + _y.y * up, z + _y.z * up, _e.x + (r() - 0.5) * 0.03, _e.y + (r() - 0.5) * 0.06, _e.z + (r() - 0.5) * 0.03], { ...slab, seed: 2320 + flags++ });
   };
   for (const side of [-1, 1]) {
     let i = 0;
-    for (let s = 0.9; s <= T.len - 0.6; s += 1.58, i++) {
-      const w = 2.9 + r() * 0.3, y = lay(s, side * (5.2 - w / 2), w, 1.66, side * 5.0);
-      if (i % 2) continue;
-      const [kx, kz] = at(s, side * 3.0), h = 0.8 + r() * 0.5;
-      S.box(0.72, h, 1.2, [kx, y + h / 2 - 0.05, kz, (r() - 0.5) * 0.06, ry + (r() - 0.5) * 0.1, (r() - 0.5) * 0.06], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.08, flat: true, seed: 2360 + i * 2 + side, speckle: 0.06, megalith: true });
-      ps.box(kx, y + h / 2, kz, 0.36, h / 2, 0.6, ry);
-      if (i % 4 === 0) {
-        for (let k = 0; k < 14; k++) { const a = k * 0.6, rr = 0.04 + k * 0.014; Gl.box(0.06, 0.06, 0.02, [kx + Math.cos(a) * rr * 0.7, y + h - 0.03, kz + Math.sin(a) * rr * 0.7, 0, a, 0], { color: 0x3f8a86 }); }
+    // (the downhill row stops short of the Sleeper King's mark at the head, and its last stone is a thin one)
+    for (let s = 0.95; s <= (side > 0 ? UNDER_AT + 1.4 : 6); s += 1.52, i++) {
+      const len = 1.36 + r() * 0.2, th = side < 0 && s > 5 ? 0.9 + r() * 0 : 1.0 + r() * 0.3, t = side * (2.62 + th / 2);
+      const gr = [g(...at(s - len / 2, t - th / 2)), g(...at(s - len / 2, t + th / 2)), g(...at(s + len / 2, t - th / 2)), g(...at(s + len / 2, t + th / 2))];
+      const top = Math.max(...gr) + 0.15 + r() * 0.55, bot = Math.min(...gr) - 3.2;
+      const [kx, kz] = at(s, t);
+      S.box(th, top - bot, len, [kx, (top + bot) / 2, kz, (r() - 0.5) * 0.05, ry + (r() - 0.5) * 0.12, side * -0.03 + (r() - 0.5) * 0.04], { ...slab, lumpy: 0.1, seed: 2360 + i * 2 + side });
+      ps.box(kx, (top + bot) / 2, kz, th / 2, (top - bot) / 2, len / 2, ry);
+      if (i % 3 === 0) {
+        for (let k = 0; k < 14; k++) { const a = k * 0.6, rr = 0.04 + k * 0.014; Gl.box(0.06, 0.02, 0.06, [kx + Math.cos(a) * rr * 0.7, top + 0.03, kz + Math.sin(a) * rr * 0.7, 0, a, 0], { color: 0x3f8a86 }); }
       }
     }
   }
-  for (const t of [-3.5, 0, 3.5]) lay(T.len + 0.9, t, 3.6, 3.4 + r() * 0.3, t < 0 ? -5.0 : t > 0 ? 5.0 : 5.0);
+  for (const t of [-2.5, 0, 2.5]) lay(UNDER_AT + 1.0 + (t > 0 ? 1.3 : t < 0 ? -0.3 : 0.8), t, 2.8 + r() * 0.2, 3.6 + r() * 0.3);
   // offerings before the door: bowls, flowers, candles, a little cairn, a bronze blade
   for (const [s, t, kind] of [[-2.4, -1.6, 0], [-2.0, 1.4, 1], [-2.8, 2.6, 2], [-2.6, -2.8, 3], [-3.2, 0.4, 4]] as [number, number, number][]) {
     const [x, z] = at(s, t);
