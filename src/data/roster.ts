@@ -216,7 +216,7 @@ export const COURSES = {
   tumbledown: { name: 'The Tumbledown', zone: 'downs', warden: null, blurb: 'See-saw logs, a hollow-log ball run and pressure stones.', medals: [100, 75, 55] },
   stones: { name: 'The Stepping Stones', zone: 'bog', warden: 'sedge', blurb: 'Dash across the bog on stones that sink if you stand still.', medals: [60, 45, 34] },
   canopy: { name: 'The Canopy Walk', zone: 'thicket', warden: null, blurb: 'Rope bridges and ladders through the crowns of the oldest oaks.', medals: [110, 85, 65] },
-  millrace: { name: 'The Millrace', zone: 'meadow', warden: 'miller', blurb: 'Ride a barrel from the mill pond, over the weir, into the pool.', medals: [70, 55, 44] },
+  millrace: { name: 'The Millrace', zone: 'meadow', warden: 'miller', blurb: 'Ride a barrel from the mill pond, over the weir, into the pool.', medals: [50, 39, 31] },
   toadstool: { name: 'The Toadstool Drop', zone: 'roothalls', warden: null, blurb: 'Bounce down a deep shaft, cap to cap, as fast as you dare.', medals: [60, 42, 30] },
   updraft: { name: 'The Updraft Hall', zone: 'glowworm', warden: 'morel', blurb: 'Thistledown under the hills: ride the warm vents up and round.', medals: [95, 75, 58] },
   swings: { name: 'The Root Swings', zone: 'glowworm', warden: null, blurb: 'Swing root to root across the glowworm chasm.', medals: [80, 60, 45] },

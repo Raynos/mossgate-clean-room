@@ -319,7 +319,7 @@ export const ARCHERY_SCORE = { still: 50, moving: 100, longBonus: 25, longFrom: 
 export const COURSE_PAR: Partial<Record<CourseId, number>> = {
   drift: 41.5, // 365 m of rings at 11 m/s + the 131 m drop into the pond + the leap (gold 48)
   boarrun: 74, // 297 m loop × 3 laps at 12.5 m/s + the start (gold 85)
-  millrace: 38.6, // 139 m of stream at 3.6 m/s (gold 44)
+  millrace: 27.4, // 99 m of stream at 3.6 m/s (gold 31)
   crag: 50.5, // 75 m across at 4.5 m/s + 41 m up at 1.2 m/s (gold 60)
   quarryrun: 71.6, // 226 m at 6.5 m/s + the climbs + 152 m of rope lift and bucket at 6 m/s (gold 80)
   tumbledown: 44.9, // 257 m at 6.5 m/s + the climbs at 3 m/s (gold 55)
@@ -402,11 +402,12 @@ export const COURSES_AT: Partial<Record<CourseId, CourseDef>> = {
     gates: [g(-120, 36, 10, 2.5), g(-136, 24, 14, 2.5), g(-156, 28, 16, 2.5), g(-172, 42, 14, 2.5), g(-158, 60, 12, 2.5), g(-146, 70, 14, 2.5), g(-128, 68, 10, 2.5), g(-112, 62, 0, 2.5)],
     limit: 160, blurb: 'Rope bridges and ladders through the crowns of the oldest oaks. Don’t look down.',
   },
-  // A barrel from the mill pond down the race, over the weir, past the ford
-  // and out into the bog pool. Gates float on the water (y = depth there).
+  // A barrel from the mill pond down the race, over the weir and into the
+  // ford pool, where the meadow lane crosses: a shallow, quiet place to climb
+  // out, far from the bog's elites. Gates float on the water (y = depth there).
   millrace: {
     id: 'millrace', kind: 'ride', start: [134, 56, -1.42],
-    gates: [g(121, 58, 1.6), g(125, 74, 1.5), g(124.6, 94, 1.3), g(112, 105, 1.3), g(94, 114, 1.3), g(87, 124, 1.0), g(96, 136, 1.4), g(120, 143.5, 1.3)],
-    limit: 120, blurb: 'Into the barrel, over the weir, and hold on to your hat.',
+    gates: [g(121, 58, 1.6), g(125, 74, 1.5), g(124.6, 94, 1.3), g(112, 105, 1.3), g(94, 114, 1.3), g(87, 124, 1.0)],
+    limit: 90, blurb: 'Into the barrel, over the weir, and hold on to your hat.',
   },
 };

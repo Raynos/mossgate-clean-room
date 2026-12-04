@@ -6,6 +6,8 @@ import { segDist } from '../../core/math';
 import { COURSES, ELITES, ENEMIES, NPCS, POIS, ZONES, type CourseId, type EliteId, type EnemyId, type PoiId, type ZoneId } from '../../data/roster';
 import { QUESTS } from '../../sim/quests/content';
 import { FIRE_XZ } from '../../world/fires';
+import { MILLRACE_RAIL } from '../../world/dressing-meadow';
+import { BOSSES } from '../combat/bosses';
 import { Heights } from '../../world/heights';
 import { BOG_WATER_Y, MILLPOND_Y, P, POND_Y, ROADS, TARN_Y, roadDist, streamBed, streamDist, zoneAt } from '../../world/layout';
 import {
@@ -588,6 +590,37 @@ describe('courses', () => {
 });
 
 // ------------------------------------------------------------------ summary
+describe('the Millrace finish', () => {
+  const end = MILLRACE_RAIL.pts[MILLRACE_RAIL.pts.length - 1];
+  const last = COURSES_AT.millrace!.gates[COURSES_AT.millrace!.gates.length - 1];
+
+  it('ends in the meadow, clear of every elite’s notice and leash, so the result card never meets an intro', () => {
+    expect(zoneAt(end[0], end[2])).toBe('meadow');
+    expect(zoneAt(last.x, last.z)).toBe('meadow');
+    for (const e of ELITE_SPOTS) {
+      const b = BOSSES[e.elite], r = Math.max(b.notice, b.leash) + 5;
+      expect(dist(end[0], end[2], e.x, e.z), e.elite).toBeGreaterThan(r);
+      expect(dist(last.x, last.z, e.x, e.z), e.elite).toBeGreaterThan(r);
+    }
+  });
+
+  // the barrel drops you in the ford pool: a stroke or two (players swim past 0.98 m) and you stand
+  it('leaves you a stroke and a wade from the lane, over ground you can walk', () => {
+    let best: [number, number] | null = null, bd = Infinity;
+    for (let dx = -15; dx <= 15; dx += 0.5) for (let dz = -15; dz <= 15; dz += 0.5) {
+      const x = end[0] + dx, z = end[2] + dz;
+      if (roadDist(x, z) <= 0 && Math.hypot(dx, dz) < bd) { bd = Math.hypot(dx, dz); best = [x, z]; }
+    }
+    expect(best, 'a road within 15 m').not.toBeNull();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40, x = end[0] + (best![0] - end[0]) * t, z = end[2] + (best![1] - end[2]) * t;
+      expect(H.slope(x, z), `slope at ${x.toFixed(1)},${z.toFixed(1)}`).toBeLessThan(0.45);
+      const wade = Math.hypot(x - end[0], z - end[2]) > 3;
+      expect(depth(x, z), `depth at ${x.toFixed(1)},${z.toFixed(1)}`).toBeLessThan(wade ? 0.98 : 1.5);
+    }
+  });
+});
+
 describe('summary', () => {
   it('prints the density of each zone', () => {
     const head = 'zone     band   camps rares foes elites chests dew glow song';
