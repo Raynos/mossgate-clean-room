@@ -97,6 +97,11 @@ export const NPC_LOOKS: Record<NpcId, HumanLook> = {
   morel: { size: 0.9, bulk: 1.1, skin: 0xc9b89a, hair: 0x8a6a8a, hairStyle: 'long', hat: 'wide', hatColor: 0xa8566a, top: 0x8a6a8a, trim: 0xbfe8e0, sleeves: 0xe8dce8, skirt: 0x6a4a6a, lantern: true },
 };
 
+/** A colour with each channel scaled on its own: a warmer or cooler version of the same paint. */
+const tint = (hex: number, kr: number, kg: number, kb: number): number => {
+  const f = (v: number, k: number) => Math.max(0, Math.min(255, Math.round(v * k)));
+  return (f((hex >> 16) & 255, kr) << 16) | (f((hex >> 8) & 255, kg) << 8) | f(hex & 255, kb);
+};
 const shade = (hex: number, k: number): number => {
   const r = Math.min(255, ((hex >> 16) & 255) * k) | 0, g = Math.min(255, ((hex >> 8) & 255) * k) | 0, b = Math.min(255, (hex & 255) * k) | 0;
   return (r << 16) | (g << 8) | b;
@@ -176,13 +181,19 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   const hat = L.hat ?? 'none';
   if (hat === 'hood') {
     // the cowl: close round the head, open at the face, with a pale lining showing at the rim
-    g.sphere(0.258, [0, hy + 0.022, -0.04, -0.34, 0, 0, 1.03, 0.98, 1.03], { color: shade(hc, 0.78), colorTop: hc, bone: B.Head }, 12, 8);
+    // three values, as the sheet has it: an ochre crown, a burnt underfold, and a pale stroke along the curl
+    const burnt = tint(shade(hc, 0.66), 1.12, 0.84, 0.62);
+    g.sphere(0.258, [0, hy + 0.022, -0.04, -0.34, 0, 0, 1.03, 0.98, 1.03], { color: burnt, colorTop: hc, bone: B.Head }, 12, 8);
     g.lathe([[0.268, 0], [0.26, 0.055]], 10, [0, hy - 0.03, -0.002, 1.3, 0, 0, 1, 1, 1], { color: trim, bone: B.Head });
     // the flame: it rises off the crown, leans back and curls over to a point, and the tip follows a beat late
     g.sweep([
       [0, hy + 0.12, -0.03, 0.212], [-0.005, hy + 0.25, -0.06, 0.176], [-0.02, hy + 0.37, -0.11, 0.134], [-0.05, hy + 0.47, -0.185, 0.098],
       [-0.1, hy + 0.535, -0.27, 0.07], [-0.17, hy + 0.54, -0.35, 0.048], [-0.235, hy + 0.49, -0.4, 0.03], [-0.27, hy + 0.42, -0.41, 0.016],
     ], 9, { color: shade(hc, 0.9), colorTop: shade(hc, 1.08), bone: B.Head, bone2: B.Hat });
+    // the underside of the curl is the burnt fold: a crescent inside the hook
+    g.sweep([[-0.06, hy + 0.415, -0.2, 0.07], [-0.11, hy + 0.47, -0.275, 0.058], [-0.175, hy + 0.482, -0.345, 0.042], [-0.232, hy + 0.445, -0.39, 0.026]], 6, { color: burnt, bone: B.Head, bone2: B.Hat });
+    // and the light catches the outside of the curve, up top
+    g.sweep([[-0.03, hy + 0.5, -0.13, 0.03], [-0.07, hy + 0.575, -0.21, 0.04], [-0.125, hy + 0.598, -0.29, 0.032], [-0.185, hy + 0.578, -0.355, 0.018]], 5, { color: tint(shade(hc, 1.14), 1.0, 1.04, 1.3), bone: B.Head, bone2: B.Hat }, 0.5);
     // one darker fold down the back of it
     g.sweep([[0, hy + 0.14, -0.215, 0.03], [-0.01, hy + 0.3, -0.2, 0.034], [-0.04, hy + 0.44, -0.25, 0.026], [-0.09, hy + 0.51, -0.31, 0.014]], 5, { color: shade(hc, 0.7), bone: B.Head, bone2: B.Hat }, 0.5);
     // a brass acorn hangs from the tip
