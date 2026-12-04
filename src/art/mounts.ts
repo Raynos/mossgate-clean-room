@@ -115,6 +115,11 @@ export class Boar {
     rig.r(HIPS, 0.05 * dip, Math.sin(ph) * 0.07 * sp * ground, Math.sin(ph) * 0.11 * sp * ground);
     rig.r(CHEST, -0.05 * dip, -Math.sin(ph) * 0.05 * sp * ground, -Math.sin(ph) * 0.09 * sp * ground);
     rig.r(TAIL, 0.5 * dip, 0, 0);
+    // into a fast turn the outside haunch drives: the hips drop and pump with each stride and roll into the bend,
+    // twice what the stride alone gives, so the turn reads from behind at a phone's distance
+    const turn = Math.min(1, Math.abs(a.lean) * 1.5) * sp * ground;
+    rig.p(HIPS, 0, -0.05 * turn + 0.075 * turn * Math.sin(ph * 2 + 0.4), 0);
+    rig.r(HIPS, 0.06 * turn, 0, -a.lean * 0.26 * sp * ground);
     rig.r(CHEST, -Math.sin(ph + 0.6) * 0.2 * run * ground + Math.sin(t * 2.1) * 0.015, a.lean * 0.12, 0);
     rig.r(HEAD, Math.sin(t * 1.3) * 0.05 + 0.12 * sp + Math.sin(ph + 2) * 0.1 * run, Math.sin(t * 0.6) * 0.16 * (1 - sp) + a.lean * 0.3, 0);
     const flick = Math.max(0, Math.sin(t * 1.7 + 1) - 0.86) * 5;

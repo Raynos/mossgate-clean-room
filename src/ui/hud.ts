@@ -59,6 +59,7 @@ export class Hud {
   onChat: () => void = () => {};
   chatEl: HTMLElement | null = null;
   /** the foe the hero is on, for the minimap: ringed there with its level beside it */
+  private dmgSeq = 0; private dmgAt = -1e9;
   private mmFocus: { x: number; z: number; level: number } | null = null;
   /** extra dots for the minimap, refilled by the game each frame it wants */
   dots: MapDot[] = [];
@@ -381,7 +382,14 @@ export class Hud {
   number(x: number, y: number, z: number, text: string, cls = '', life = 0.9): void {
     let d = this.dmgs.find((q) => !q.on);
     if (!d) { d = this.dmgs[0]; for (const q of this.dmgs) if (q.t / q.life > d.t / d.life) d = q; }
-    d.on = true; d.t = 0; d.life = life; d.x = x; d.y = y; d.z = z; d.ox = (Math.random() - 0.5) * 46; d.rise = cls === 'xp' ? 0.5 : 1;
+    d.on = true; d.t = 0; d.life = life; d.x = x; d.y = y; d.z = z; d.rise = cls === 'xp' ? 0.5 : 1;
+    // blows that land together fan out sideways in the order they landed (middle, right, left, further right...),
+    // so a crowd's numbers are read one by one and none prints on the staff hand
+    const now = performance.now();
+    this.dmgSeq = now - this.dmgAt < 380 ? this.dmgSeq + 1 : 0;
+    this.dmgAt = now;
+    const q = this.dmgSeq;
+    d.ox = (q === 0 ? 0 : (q % 2 ? 1 : -1) * Math.ceil(q / 2) * 44) + (Math.random() - 0.5) * 8;
     d.e.className = 'dmg ' + cls; d.e.textContent = text; d.e.style.display = 'block';
   }
   private project(x: number, y: number, z: number): boolean {
@@ -541,7 +549,7 @@ export class Hud {
       const u = d.t / d.life;
       if (u >= 1 || !this.project(d.x, d.y + u * 0.9 * d.rise, d.z)) { d.on = false; d.e.style.display = 'none'; continue; }
       const pop = u < 0.12 ? 0.6 + (u / 0.12) * 0.7 : 1.3 - Math.min(1, (u - 0.12) / 0.2) * 0.3;
-      d.e.style.transform = `translate(${(_v.x + d.ox * (0.4 + u)).toFixed(1)}px,${_v.y.toFixed(1)}px) translate(-50%,-50%) scale(${pop.toFixed(2)})`;
+      d.e.style.transform = `translate(${(_v.x + d.ox * (0.7 + 0.5 * u)).toFixed(1)}px,${_v.y.toFixed(1)}px) translate(-50%,-50%) scale(${pop.toFixed(2)})`;
       d.e.style.opacity = u > 0.7 ? String(1 - (u - 0.7) / 0.3) : '1';
     }
 

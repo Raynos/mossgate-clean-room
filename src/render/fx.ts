@@ -390,7 +390,7 @@ void main() {
       vec3 atH = cameraPosition + toF * (hl / max(along, 0.001));
       float hy = clamp(atH.y - uPlayer.y, 0.3, 1.5);
       float off = length(atH - vec3(uPlayer.x, uPlayer.y + hy, uPlayer.z));
-      a *= mix(0.06, 1.0, smoothstep(0.5, 1.15, off / mix(0.4, 0.74, smoothstep(0.3, 0.8, hy))));
+      a *= mix(0.05, 1.0, smoothstep(0.62, 1.55, off / mix(0.4, 0.74, smoothstep(0.3, 0.8, hy))));
     }
   }
   if (a < 0.01) discard;

@@ -39,6 +39,8 @@ export interface CreatureAnim {
   /** rule-side values a pose is drawn against (game/combat/animhooks.ts): 0..1 through the windup of a leap; 1 as a
    *  spent window opens, falling to 0 as it shuts; 1 while this one is next to strike and winding up, 0.5 while due */
   lunge?: number; spent?: number; next?: number;
+  /** 0 to 1 over the last half second of a spent window: the head comes up before the body does */
+  rise?: number;
 }
 
 export interface Family {

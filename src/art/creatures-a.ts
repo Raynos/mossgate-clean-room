@@ -147,7 +147,8 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       // the skirt is the dark of the figure: the light is kept for the cape, the cuffs and a thin gold hem
       g.cyl(0.17, 0.33, 0.62, 9, [0, 0.36, 0], { color: shadeHex(robe, 0.62), colorTop: shadeHex(robeTop, 0.8), bone: BODY });
       g.cyl(0.33, 0.37, 0.14, 9, [0, 0.23, 0], { color: shadeHex(robe, 0.6), bone: HEM });
-      g.cyl(0.405, 0.425, 0.028, 9, [0, 0.155, 0], { color: shadeHex(hat, 0.95), colorTop: hatTop, bone: HEM }, true);
+      // (the hem is the figure's lightest line below the waist, so on dark stone a robe still ends where its feet are)
+      g.cyl(0.405, 0.43, 0.05, 9, [0, 0.16, 0], { color: hatTop, colorTop: shadeHex(hatTop, 1.25), bone: HEM }, true);
       for (let i = 0; i < 9; i++) { const th = (i / 9) * TAU; g.cone(0.1, 0.2 + (i % 3) * 0.07, 4, [Math.sin(th) * 0.29, 0.25, Math.cos(th) * 0.29, Math.PI, th, 0], { color: shadeHex(robe, 0.7), bone: HEM }); }
       g.ico(0.21, 1, [0, 0.99, 0, 0, 0, 0, 1, 1.05, 0.9], { color: robeTop, bone: CHEST });
       // cloth in three planes: a short cape off the shoulders, the pinched waist under it, and the hem flaring out below
@@ -193,9 +194,14 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       const spent = a.spent ?? 0;
       if (spent > 0) {
         const k = ease(clamp01(spent * 2.4)), heave = Math.sin(t * 3.4) * 0.06 * k;
-        rig.p(BODY, 0, -0.16 * k, 0.05 * k); rig.r(BODY, 0.42 * k + heave);
-        rig.r(CHEST, 0.6 * k + heave); rig.r(HEAD, 0.55 * k, Math.sin(t * 1.1) * 0.12 * k);
-        rig.r(AL, -0.95 * k, 0, 0.3 * k); rig.r(AR, -0.95 * k, 0, -0.3 * k); rig.r(FL, 0.2 * k + heave); rig.r(FR, 0.2 * k - heave);
+        // In the last half second the head comes up first, hat tipped back and eyes on you, while the back is still
+        // bent and the hands gather: the bow is over, and this is the last safe swing. (The bow itself has mostly
+        // eased out by then, so the rise is drawn at its own strength and not as a share of the bow.)
+        const up = ease(clamp01((a.rise ?? 0) * 1.7)), hv = heave * (1 - up), held = up * (1 - k);
+        rig.p(BODY, 0, -0.16 * k - 0.07 * held, 0.05 * k); rig.r(BODY, 0.42 * k + 0.26 * held + hv);
+        rig.r(CHEST, 0.6 * k + 0.3 * held + hv); rig.r(HEAD, 0.55 * k - 0.62 * up - 0.5 * held, Math.sin(t * 1.1) * 0.12 * k * (1 - up));
+        rig.r(AL, -0.95 * k - 0.35 * up, 0, 0.3 * k + 0.4 * up); rig.r(AR, -0.95 * k - 0.35 * up, 0, -0.3 * k - 0.4 * up);
+        rig.r(FL, 0.2 * k + hv - 0.9 * up); rig.r(FR, 0.2 * k - hv - 0.9 * up);
         rig.r(HEM, -0.3 * k);
         a.squash *= 1 - 0.1 * k;
         return;
@@ -354,6 +360,15 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       // The one about to leap says so: its throat blows up like a bladder, shivering as it fills, and it sinks back
       // on its haunches behind it with its chin up. In a pool full of toads this is the one to watch.
       const lg = ease(clamp01(a.lunge ?? 0));
+      // The one whose blow is due next shifts its weight before it tells: it rocks onto one side, lifts the other
+      // forefoot and cocks its head that way, so two toads waiting side by side never sit alike.
+      const nx = lg > 0 ? 0 : (a.next ?? 0);
+      if (nx > 0) {
+        const sd = Math.floor(a.seed * 7.3) % 2 ? 1 : -1, rock = 0.8 + 0.2 * Math.sin(t * 3.1);
+        rig.r(BODY, 0, 0.14 * sd, 0.2 * sd * rock); rig.p(BODY, 0.06 * sd, -0.03, 0);
+        rig.r(sd > 0 ? FL : FR, -0.5 * rock); rig.r(sd > 0 ? BR : BL, 0.22);
+        rig.r(HEAD, -0.08, 0.26 * sd, -0.12 * sd);
+      }
       if (lg > 0) {
         rig.p(THROAT, 0, -0.11 * lg + Math.sin(t * 34) * 0.014 * lg, 0.32 * lg);
         rig.r(HEAD, -0.34 * lg); rig.r(BODY, -0.18 * lg); rig.p(BODY, 0, -0.05 * lg, -0.06 * lg);
