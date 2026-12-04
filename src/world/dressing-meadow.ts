@@ -6,7 +6,8 @@ import { C, PropSet, barrel, basket, cottage, crate, fence, hayBale, lanternPost
 import { COURSES_AT } from '../game/data/population';
 import { RAILS, type Rail } from '../game/data/rigs';
 import { FLAG_COLS, GREENS, benchSeat, bunting, cairn, flowers, hayRick, hedge, leafBall, lowWall, pennant, reeds, rock, seat, strawButt, walkway, type Ground, type V3 } from './dressing-kit';
-import { beehives, birdTable, blockStack, derrick, fingerPost, fishingJetty, hayCart, milestone, scarecrow, toppledCart, trough, washingLine } from './dressing-props';
+import { beehives, birdTable, blockStack, derrick, fingerPost, forkPost, fishingJetty, hayCart, milestone, scarecrow, toppledCart, trough, washingLine } from './dressing-props';
+import { postById } from './posts';
 import { Heights } from './heights';
 import { MILLPOND_Y, STREAM, roadDist } from './layout';
 
@@ -481,10 +482,7 @@ export function buildMeadowDressing(ps: PropSet, H: Heights): void {
   const yaw = (dx: number, dz: number) => Math.atan2(dx, dz);
   const r = mulberry32(6060);
   // signposts at the junctions
-  put(78.5, 15, 0, () => fingerPost(ps, [yaw(-1, -0.15), yaw(1, -0.1), yaw(0.27, -1)], 601)); // east road / quarry road
-  put(134, 11, 0, () => fingerPost(ps, [yaw(-1, 0.1), yaw(-0.2, 1), yaw(1, -0.2)], 602)); // the mill lane
-  put(3.5, 77.5, 0, () => fingerPost(ps, [yaw(-0.2, -1), yaw(1, -0.2), yaw(-1, 0.35), yaw(0.05, 1)].slice(0, 3), 603)); // south road / lane / downs track
-  put(24, -123, 0, () => fingerPost(ps, [yaw(-0.2, 1), yaw(-1, -1), yaw(0, -1)], 604)); // north road / ridge trail
+  for (const id of ['east_quarry', 'mill_lane', 'south_fork', 'north_fork', 'ford']) { const p = postById(id); put(p.x, p.z, 0, () => forkPost(ps, id)); }
   // farm things
   put(64, 15, 2.6, () => hayCart(ps, 605), 0.05, 1.4);
   put(26, 69, 0.3, () => beehives(ps, 3, 606), 0.05, 1.5);
@@ -561,6 +559,7 @@ export function buildQuarryRoadDressing(ps: PropSet, H: Heights): void {
     ps.box(0, 1.0, 0, 1.0, 1.0, 0.3, 0.3);
   }, 0.1);
   put(128, -88, 0.6, () => fingerPost(ps, [yaw(-0.6, 1), yaw(0.6, -0.8)], 705));
+  { const p = postById('quarry_ramp'); put(p.x, p.z, 0, () => forkPost(ps, p.id)); }
   put(92, -32, 0.5, () => { crate(ps, 0, 0, 0, 0.7, 0.2); crate(ps, 0.2, 0.1, 0.7, 0.55, 0.6); }, 0.05, 0.6);
   put(99, -16, 0.3, () => { for (let i = 0; i < 3; i++) ps.stone.box(1.2, 0.5, 0.7, [0, 0.25 + i * 0.5, 0, 0, i * 0.2, 0], { color: 0xa8a290, colorTop: 0xc8c2ae, flat: true }); ps.box(0, 0.75, 0, 0.7, 0.75, 0.6); ps.spot('seat:quarry_blocks', 0, 1.5, 0); }, 0.1, 0.8);
   put(111, -62, 1.0, () => { for (let i = 0; i < 5; i++) ps.stone.ico(0.35 + r() * 0.2, 0, [(r() - 0.5) * 1.4, 0.2, (r() - 0.5) * 1.4], { color: 0xa8a290, colorTop: 0xc8c2ae, flat: true }); ps.wood.limb(0, -0.1, 0.8, 0.4, 1.1, 0.9, 0.04, 0.03, 4, { color: C.timberLight }); ps.wood.box(0.12, 0.3, 0.05, [0.42, 1.2, 0.9], { color: 0x9aa0a8 }); });

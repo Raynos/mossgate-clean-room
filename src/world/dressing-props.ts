@@ -4,23 +4,35 @@
 import { mulberry32 } from '../core/math';
 import { C, PropSet, barrel, basket, crate, hayBale, signPost } from '../art/kit';
 import { GREENS, cairn, flowers, hangingLantern, leafBall, logSeat, rock, toadstool } from './dressing-kit';
+import { COUNTRY_PAINT, postById } from './posts';
 
-/** A signpost with two or three arms pointing along `yaws` (radians, 0 = +z). */
-export function fingerPost(ps: PropSet, yaws: number[], seed: number): void {
+/**
+ * A signpost with two to four arms pointing along `yaws` (radians, 0 = +z). `paints`: the tail of each board is
+ * painted in a colour (the one its country has on the map), on both faces.
+ */
+export function fingerPost(ps: PropSet, yaws: number[], seed: number, paints?: number[]): void {
   const W = ps.wood;
   const r = mulberry32(seed);
-  W.limb(0, -0.3, 0, 0.02, 2.7, 0, 0.09, 0.07, 6, { color: C.timber, colorTop: C.timberLight });
-  W.cone(0.14, 0.25, 6, [0.02, 2.68, 0], { color: C.timber });
+  const top = 2.3 + Math.max(0, yaws.length - 3) * 0.42;
+  W.limb(0, -0.3, 0, 0.02, top + 0.4, 0, 0.09, 0.07, 6, { color: C.timber, colorTop: C.timberLight });
+  W.cone(0.14, 0.25, 6, [0.02, top + 0.38, 0], { color: C.timber });
   yaws.forEach((yaw, i) => {
     const cols = [0xe8d6a8, C.plankLight, 0xd9c79a];
     // board along local +x after turning, so x points along yaw
-    ps.at(0, 2.3 - i * 0.42, 0, yaw - Math.PI / 2, 1, () => {
+    ps.at(0, top - i * 0.42, 0, yaw - Math.PI / 2, 1, () => {
       W.box(1.05, 0.3, 0.06, [0.6, 0, 0, 0, 0, (r() - 0.5) * 0.06], { color: cols[i % 3] });
       W.cone(0.15, 0.2, 3, [1.22, 0, 0, 0, 0, -Math.PI / 2, 1, 1, 0.4], { color: cols[i % 3] });
-      W.box(0.6, 0.04, 0.07, [0.55, 0.02, 0.01], { color: 0x5e4630 }); // painted lettering
+      W.box(0.6, 0.04, 0.07, [0.62, 0.02, 0.01], { color: 0x5e4630 }); // painted lettering
+      if (paints) W.box(0.17, 0.31, 0.075, [0.19, 0, 0], { color: paints[i], colorTop: paints[i] });
     });
   });
   ps.cyl(0, 1.3, 0, 0.14, 1.5);
+}
+
+/** The fingerpost at one of the roads' forks, its arms and their paint read from the table in posts.ts. */
+export function forkPost(ps: PropSet, id: string): void {
+  const p = postById(id);
+  fingerPost(ps, p.arms.map((a) => Math.atan2(a.dx, a.dz)), p.seed, p.arms.map((a) => COUNTRY_PAINT[a.zone]));
 }
 
 export function hayCart(ps: PropSet, seed: number): void {

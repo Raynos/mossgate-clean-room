@@ -4,7 +4,8 @@ import { mulberry32 } from '../core/math';
 import { C, PropSet, basket, lanternPost, menhir, stoneWall } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
 import { FLAG_COLS, GREENS, benchSeat, bunting, cairn, flowers, hangingLantern, leafBall, logSeat, lowWall, pennant, rock, seat, walkway, type Ground, type V3 } from './dressing-kit';
-import { beehives, bellFrame, campRing, fingerPost, kiteTree, sheepfold, statueHand, washingLine } from './dressing-props';
+import { beehives, bellFrame, campRing, forkPost, kiteTree, sheepfold, statueHand, washingLine } from './dressing-props';
+import { postById } from './posts';
 import { Heights } from './heights';
 
 // ------------------------------------------------------------------ the Great Barrow's door
@@ -262,7 +263,7 @@ export function buildDownsDressing(ps: PropSet, H: Heights): void {
   const put = (x: number, z: number, ry: number, fn: () => void, sink = 0, rad = 0) => ps.at(x, (rad ? seat(g, x, z, rad) : g(x, z)) - sink, z, ry, 1, fn);
   const yaw = (dx: number, dz: number) => Math.atan2(dx, dz);
   const r = mulberry32(2525);
-  put(-146.5, 177.5, 0, () => fingerPost(ps, [yaw(1, -0.7), yaw(-1, 0.45), yaw(0.4, 1)], 2501));
+  { const p = postById('downs'); put(p.x, p.z, 0, () => forkPost(ps, p.id)); }
   put(-164, 160, 2.3, () => statueHand(ps, 2502, 'downs_hand'), 0.3);
   // Old Ashby's dig on the barrow's shoulder: a tent, a camp ring, a sieve on trestles, finds on a cloth
   put(-158, 192, yaw(-1, 0.4), () => {

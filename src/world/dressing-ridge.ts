@@ -5,7 +5,8 @@ import { C, PropSet, menhir } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
 import { ZIPLINES, type ZipLine } from '../game/data/rigs';
 import { FLAG_COLS, GREENS, benchSeat, bunting, cairn, flowers, hangingLantern, leafBall, logSeat, pennant, rock, ribbonHoop, seat, walkway, type Ground, type V3 } from './dressing-kit';
-import { cairnGarden, fingerPost, shepherdHut, sheepfold, trough } from './dressing-props';
+import { cairnGarden, forkPost, shepherdHut, sheepfold, trough } from './dressing-props';
+import { postById } from './posts';
 import { Heights } from './heights';
 import { POND_Y } from './layout';
 
@@ -220,7 +221,7 @@ export function buildRidgeDressing(ps: PropSet, H: Heights): void {
   }, 0.1);
   put(-2, -200, yaw(2, 200), () => benchSeat(ps, 0, 0, 0, 0, 'ridge_north_view'), 0.05, 0.9);
   put(-29, -155, 0.4, () => { menhir(ps, 2.0, 1821, 0.2); flowers(ps, 1.0, 0, 0.6, 1822, 4); });
-  put(-157.5, -186, 0, () => fingerPost(ps, [yaw(1, 0), yaw(-1, -0.4), yaw(0.7, 0.7)], 1823));
+  { const p = postById('ridge'); put(p.x, p.z, 0, () => forkPost(ps, p.id)); }
   // a lost walking stick and a cap, and a camp ring on the shoulder
   put(-74, -200, 0.2, () => { rock(ps, 0, 0.1, 0, 0.8, 1824); ps.wood.limb(0.7, 0, 0.3, 0.9, 1.3, 0.2, 0.03, 0.03, 4, { color: 0x6b4e34 }); ps.wood.cyl(0.25, 0.25, 0.1, 9, [-0.3, 0.75, 0.1], { color: 0x3f6f5a }); ps.spot('seat:ridge_rock', 0, 0.7, 0); });
   put(-65, -173, 0, () => { for (let i = 0; i < 3; i++) logSeat(ps, Math.cos(i * 2.1) * 2.0, 0, Math.sin(i * 2.1) * 2.0, -i * 2.1 + Math.PI / 2, `ridge_camp${i}`, 1.3); ps.wood.cyl(0.5, 0.55, 0.06, 8, [0, 0, 0], { color: C.coal }); for (let i = 0; i < 8; i++) rock(ps, Math.cos(i * 0.8) * 0.7, 0.05, Math.sin(i * 0.8) * 0.7, 0.18, 1830 + i, false); }, 0.05, 2.0);

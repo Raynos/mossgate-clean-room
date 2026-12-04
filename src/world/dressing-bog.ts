@@ -3,7 +3,8 @@ import { mulberry32 } from '../core/math';
 import { C, PropSet, cottage, lanternPost } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
 import { FLAG_COLS, flowers, hangingLantern, leafBall, GREENS, ragPost, reeds, rock, seat, toadstool, walkway, type Ground, type V3 } from './dressing-kit';
-import { bootPost, eelTraps, fingerPost, peatStack, punt, sunkCart, wayShrine } from './dressing-props';
+import { bootPost, eelTraps, forkPost, peatStack, punt, sunkCart, wayShrine } from './dressing-props';
+import { postById } from './posts';
 import { ropeFence } from './giantKit';
 import { Heights } from './heights';
 import { BOG_WATER_Y } from './layout';
@@ -158,7 +159,7 @@ export function buildBogDressing(ps: PropSet, H: Heights): void {
   const put = (x: number, z: number, ry: number, fn: () => void, sink = 0, rad = 0) => ps.at(x, (rad ? seat(g, x, z, rad) : g(x, z)) - sink, z, ry, 1, fn);
   const yaw = (dx: number, dz: number) => Math.atan2(dx, dz);
   const r = mulberry32(9595);
-  put(107.5, 155.5, 0, () => fingerPost(ps, [yaw(1, 0.05), yaw(-0.63, -0.78), yaw(1.0, 0.9)], 951));
+  for (const id of ['causeway', 'tor']) { const p = postById(id); put(p.x, p.z, 0, () => forkPost(ps, id)); }
   // lanterns along the causeway
   for (const [x, z] of [[121, 147], [134, 147.6], [146, 148.2]] as [number, number][]) put(x, z, Math.PI, () => lanternPost(ps, 2.4, 950 + x));
   // the bog-warden's stilt hut

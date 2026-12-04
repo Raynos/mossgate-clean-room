@@ -28,6 +28,7 @@ import { MAP_PX, mapX, paintUnderMap, paintZoneMap } from './mapart';
 import { NoticeQueue, type NoticeKind } from './notice-logic';
 import { inMiddle, overlaps, restCount, restShow, seatPick, type Box, type RestShow, type Seat } from './quiet';
 import { mmPoint } from './minimap-proj';
+import { POSTS, armLevels, type Post } from '../world/posts';
 import { TIP_ORDER, tipStep, tipText, type TipId } from './tips';
 
 export type HudMode = 'portrait' | 'landscape' | 'desktop';
@@ -108,6 +109,7 @@ export class Hud {
   private vig!: HTMLElement; private fadeEl!: HTMLElement; private cineEl!: HTMLElement;
   private courseEl!: HTMLElement; private courseOn = false; private countEl!: HTMLElement;
   private tagsEl!: HTMLElement; private tags: Tag[] = []; private tagN = 0;
+  private waysEl!: HTMLElement; private waysAt: Post | null = null; private waysArrows: HTMLElement[] = [];
   /** this frame's tags as (x, foot y, half width, height), so a later one steps up over an earlier one it would print on */
   private placed: number[] = [];
   private way!: HTMLElement; private wayTxt!: HTMLElement;
@@ -195,6 +197,7 @@ export class Hud {
   private build(): void {
     const L = this.layer, g = this.g;
     L.appendChild((this.tagsEl = el('tags')));
+    this.tagsEl.appendChild((this.waysEl = el('waysign', '<div></div>')));
     L.appendChild((this.vig = el('vig')));
     // crosshair
     this.xh = el('xh', `<svg viewBox="0 0 70 70"><circle cx="35" cy="35" r="27" stroke-dasharray="170" stroke-dashoffset="170"/></svg><i class="tick t1"></i><i class="tick t2"></i><i class="tick t3"></i><i class="tick t4"></i><i class="dot"></i><i class="hit"></i>`);
@@ -574,6 +577,7 @@ export class Hud {
 
     // waypoint
     this.drawWaypoint();
+    this.waySign();
     // minimap at half rate
     if ((this.mmT += real) > 0.05) { this.mmT = 0; this.drawMinimap(); }
 
@@ -581,6 +585,42 @@ export class Hud {
     for (let i = this.tagN; i < this.tags.length; i++) if (this.tags[i].used) { this.tags[i].used = false; this.tags[i].e.style.display = 'none'; }
     this.tagN = 0;
     this.placed.length = 0;
+  }
+
+  /**
+   * Standing at a fingerpost, its arms are read out on a plate over it: where each leads, the country that road
+   * walks into and the levels that country asks for, each with an arrow that turns with the view to point along
+   * its arm. (BORROW-R1 borrow 4: a fingerpost with levels at every fork.)
+   */
+  private waySign(): void {
+    const g = this.g, p = g.player.pos, e = this.waysEl;
+    let best: Post | null = null, bd = 8.5;
+    if (!g.world.under && !this.fighting) for (const q of POSTS) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < bd) { bd = d; best = q; } }
+    // (a post behind the lens still reads: its plate waits in the middle of the view, over the hero)
+    if (best && !this.project(best.x, g.world.H.h(best.x, best.z) + (best.arms.length > 3 ? 3.5 : 3.1), best.z)) _v.set(this.w / 2, this.h * 0.4, 0);
+    if (best !== this.waysAt) {
+      this.waysAt = best;
+      e.style.display = best ? 'block' : 'none';
+      if (best) {
+        e.firstElementChild!.innerHTML = best.arms.map((a) => `<div class="row"><svg class="ar" viewBox="0 0 20 20"><path d="M10 1.5 17 11h-4.4v7.5H7.4V11H3z"/></svg><span><b>${a.to}</b><em>${armLevels(a)}</em></span></div>`).join('');
+        this.waysArrows = [...e.querySelectorAll<HTMLElement>('.ar')];
+      }
+    }
+    if (!best) return;
+    // the plate keeps on screen, and under the top bar
+    const rem = parseFloat(document.documentElement.style.fontSize) || 10;
+    const big = this.mode === 'desktop';
+    const hw = Math.min(this.w / 2 - 4, (big ? 17 : 13.5) * rem), th = best.arms.length * (big ? 4.4 : 3.5) * rem + rem;
+    // (and clear of the thumb's buttons and the hero's feet: never lower than a little under the middle)
+    const x = Math.max(hw + 4, Math.min(this.w - hw - 4, _v.x)), y = Math.max(th + 6.5 * rem, Math.min(this.h * 0.52, _v.y));
+    e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    // each arrow points the way its arm does, as the camera sees it
+    g.engine.camera.getWorldDirection(_v);
+    const fx = _v.x, fz = _v.z;
+    best.arms.forEach((a, i) => {
+      const deg = (Math.atan2(-a.dx * fz + a.dz * fx, a.dx * fx + a.dz * fz) * 180) / Math.PI;
+      this.waysArrows[i].style.transform = `rotate(${deg.toFixed(0)}deg)`;
+    });
   }
 
   private setIcon(b: HTMLElement, svg: string): void { b.querySelector('svg')?.remove(); b.insertAdjacentHTML('afterbegin', svg); }

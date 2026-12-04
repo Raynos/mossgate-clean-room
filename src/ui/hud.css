@@ -182,6 +182,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .tag .mk.grey { color: #b9b4a6; }
 /* the next striker's mark in a crowd: a badge with an ink edge, red and beating while it winds up, amber while due */
 .tag.slim .nm, .tag.slim .rl { display: none; }
+/* a fingerpost's arms read out over it: where each leads, its country and that country's levels */
+.waysign { position: absolute; left: 0; top: 0; display: none; will-change: transform; }
+.waysign > div { transform: translate(-50%, -100%); padding: 0.5rem 0.9rem 0.5rem 0.6rem; border-radius: 0.9rem; border: 0.18rem solid var(--ink); background: var(--paper); box-shadow: 0 0.25rem 0 rgba(43, 33, 24, 0.45); text-align: left; white-space: nowrap; }
+.waysign .row { display: flex; align-items: center; gap: 0.7rem; padding: 0.25rem 0; }
+.waysign .row + .row { border-top: 0.1rem solid rgba(43, 33, 24, 0.18); }
+.waysign .ar { flex: none; width: 2.2rem; height: 2.2rem; fill: var(--ink); }
+.waysign b { display: block; font: 800 1.3rem/1.25 var(--body); color: var(--ink); }
+.waysign em { display: block; font: 700 1.1rem/1.25 var(--body); font-style: normal; color: #6a563e; }
+.desktop .waysign b { font-size: 1.7rem; } .desktop .waysign em { font-size: 1.35rem; } .desktop .waysign .ar { width: 2.8rem; height: 2.8rem; }
 .tag.strike .nm { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 0.22rem solid var(--ink); font: 900 1.9rem/1 var(--body); color: #fff3d0; text-shadow: none; box-shadow: 0 0.2rem 0 rgba(43, 33, 24, 0.55), 0 0 0 0.16rem rgba(255, 243, 208, 0.85); }
 .tag.strike.wind .nm { background: #c8283c; animation: strikebeat 0.3s ease-in-out infinite alternate; }
 .tag.strike.due .nm { width: 2.2rem; height: 2.2rem; background: #e09a1c; font-size: 1.15rem; padding-top: 0.12rem; }

@@ -4,6 +4,8 @@ import { plate } from '../art/creatures';
 import { PropSet, C, barrel, basket, bench, brazier, cottage, crate, fence, hayBale, kiln, lanternPost, menhir, pedlarCart, signPost, stall, stoneWall, woodPile } from '../art/kit';
 import type { NpcId } from '../data/roster';
 import { reeds } from './dressing-kit';
+import { forkPost } from './dressing-props';
+import { postById } from './posts';
 import { Heights } from './heights';
 import { P, POND_Y, ROADS } from './layout';
 
@@ -219,6 +221,8 @@ export function buildHollow(H: Heights): PropSet {
   put(10, -7.4, 0, 1.1, () => brazier(ps, 'hollow_pond'));
   put(-13.5, -4.5, face(-13.5, -4.5), 1, () => bench(ps));
   put(14.8, 14.6, face(14.8, 14.6), 1, () => bench(ps));
+  // the yard's fingerpost: one arm for each road out of the Hollow
+  { const p = postById('yard'); put(p.x, p.z, 0, 1, () => forkPost(ps, p.id)); }
   // reeds and bulrushes stand in the shallows along three stretches of the bank, a third of the way round in all,
   // with a wet stone or two among them
   for (const [a0, a1] of [[2.5, 3.5], [4.5, 5.2], [0.2, 0.75]] as const) {

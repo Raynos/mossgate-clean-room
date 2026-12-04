@@ -5,7 +5,8 @@ import { mulberry32 } from '../core/math';
 import { C, PropSet } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
 import { BARK, BARK_DARK, BARK_TOP, GOLDEN, GREENS, bigTrunk, cairn, flowers, hangingLantern, ladder, leafBall, logSeat, roundDeck, ropeNet, toadstool, walkway, type Ground, type V3 } from './dressing-kit';
-import { birdTable, campRing, fingerPost, kiteTree, mushroomRing, owlPost, tinkerPack, toppledCart, bootPost, wayShrine, woodcutter } from './dressing-props';
+import { birdTable, campRing, forkPost, kiteTree, mushroomRing, owlPost, tinkerPack, toppledCart, bootPost, wayShrine, woodcutter } from './dressing-props';
+import { postById } from './posts';
 import { Heights } from './heights';
 import { roadDist } from './layout';
 
@@ -313,7 +314,7 @@ export function buildThicketDressing(ps: PropSet, H: Heights): void {
   const put = (x: number, z: number, ry: number, fn: () => void, sink = 0) => ps.at(x, g(x, z) - sink, z, ry, 1, fn);
   const yaw = (dx: number, dz: number) => Math.atan2(dx, dz);
   // signpost where the Great Oak path leaves the west road
-  put(-121.5, 25.5, 0, () => fingerPost(ps, [yaw(1, 0.1), yaw(-27, -32), yaw(-1, -0.2)], 61));
+  { const p = postById('thicket_oak'); put(p.x, p.z, 0, () => forkPost(ps, p.id)); }
   put(-110, 7, 0.4, () => woodcutter(ps, 62, 'thicket_stump'), 0.1);
   put(-140, -19, 0, () => mushroomRing(ps, 2.6, 63));
   put(-137, -3, 0, () => owlPost(ps));
