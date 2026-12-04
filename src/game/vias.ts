@@ -9,6 +9,7 @@
 import { segDist } from '../core/math';
 import { MILLPOND_Y, P, QUARRY_FLOOR_Y, QUARRY_RAMP, ROADS, STREAM, surfaceHeight, TOR_PATH, type V2 } from '../world/layout';
 import { worldToGiant } from '../world/giant';
+import { YARD_R } from '../world/hollow';
 import { buildGraph, type Graph } from './life/paths';
 
 type XZ = { x: number; z: number };
@@ -211,6 +212,49 @@ export function pitVia(from: XZ & { y?: number }, to: XZ): { x: number; y: numbe
   return onLand(x, z);
 }
 
+// Into the pit: for a goal on its floor, a hero above it went straight off the rim. From Flint at the ramp's top the
+// quarry floor's fire was a 40 m drop, and the Giant's boots from the quarry road 52 m; from the High Beacon the
+// quarry beacon was 89 m. Now the arrow leads to the ramp's top, down the ramp, and on the floor along the floor
+// way while the straight line to the goal would cross the stair tower.
+const DOWN: readonly V2[] = [...RAMP, ...[...PIT_FLOOR_WAY].reverse().slice(1)];
+const DOWN_LEN = RAMP_LEN + PIT_FLOOR_LEN;
+const DOWN_WEST: readonly V2[] = PIT_FLOOR_WAY.slice(0, PIT_TOWER_NW + 1).reverse();
+/** the stair tower's footprint in the Giant's frame (its flights are solid), with `pad` round it */
+function crossesTower(ax: number, az: number, bx: number, bz: number, pad = 0.5): boolean {
+  const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5);
+  for (let i = 0; i <= n; i++) {
+    const [lx, , lz] = worldToGiant(ax + ((bx - ax) * i) / n, 0, az + ((bz - az) * i) / n);
+    if (lx > TOWER_X - pad && lx < 40.5 + pad && lz > 3.2 - pad && lz < 18.6 + pad) return true;
+  }
+  return false;
+}
+/** The point to lead a hero at `from` to, down into the pit, for a goal on its floor; null where the goal will do. */
+export function pitInVia(from: XZ & { y?: number }, to: XZ & { y?: number }): { x: number; y: number; z: number } | null {
+  if (from.y === undefined || pitD(to.x, to.z) > 0.95 || (to.y ?? surfaceHeight(to.x, to.z)) > QUARRY_FLOOR_Y + 20) return null;
+  const onFloor = pitD(from.x, from.z) <= 1 && from.y < QUARRY_FLOOR_Y + 20;
+  // the floor way's point nearest the goal, counted down from the ramp's top
+  const g = RAMP_LEN + (PIT_FLOOR_LEN - project(PIT_FLOOR_WAY, to.x, to.z).s);
+  if (onFloor) {
+    // along the floor way to its point nearest the goal, then at the goal (straight across the floor the Giant's body
+    // and the tower stand in the way); beside the tower's west face, by its north-west corner only, as on the way out
+    const [lx, , lz] = worldToGiant(from.x, 0, from.z), west = lx < TOWER_X && lz < TOWER_N, sNW = DOWN_LEN - PIT_NW_S;
+    const ps = Math.max(RAMP_LEN, west ? sNW + project(DOWN_WEST, from.x, from.z).s : project(DOWN, from.x, from.z).s);
+    if (Math.abs(g - ps) <= LEAD && !crossesTower(from.x, from.z, to.x, to.z)) return null;
+    let s = ps + Math.sign(g - ps) * Math.min(LEAD, Math.abs(g - ps));
+    if (west && g < sNW) s = Math.max(sNW, s);
+    const [x, z] = along(DOWN, s);
+    return onLand(x, z);
+  }
+  // on the ramp: down it
+  const r = project(RAMP, from.x, from.z);
+  if (r.off < 3.5 && Math.abs(from.y - benchY(QUARRY_RAMP, r.s)) < 3) {
+    const [x, z] = along(DOWN, Math.min(DOWN_LEN, g, r.s + LEAD));
+    return onLand(x, z);
+  }
+  // above it: to the ramp's top
+  return onLand(RAMP[0][0], RAMP[0][1]);
+}
+
 // Tops with one way up: for a goal on the top, a hero below it is led to the foot of that way first, and from there
 // at the goal. The Meadow Green brazier (66, -22) stands on a plateau whose west bank is about 60 degrees; from the
 // Hollow a playtester was held on it at (52.4, -16.2), and the way up is from the east (docs/PLAYTHROUGH-R1.md).
@@ -226,12 +270,76 @@ export function upVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number
   return onLand(w.foot[0], w.foot[1]);
 }
 
+// The Hollow's yard wall (hollow.ts): a ring of dry stone 1.25 m high at YARD_R, open where each road leaves (a gap
+// 2 x 0.175 rad wide, posts just outside it) and at one stile south-east. A straight arrow from inside the yard to
+// anywhere out in the zone, or back in, held the hero against the wall: from Wren to the meadow ford he stood at
+// (25.6, 15.8) for the whole walk, in the game and in the audit walker, and so did 146 of the 376 quest legs that
+// leave the yard and 45 of those that come into it. Across the wall the arrow now goes by the gap that makes the
+// shortest way, first to a point on your side of it, then through it.
+/** the gaps' bearings round the yard, as hollow.ts lays them out (atan2(z, x)), and how far either side of each a
+ * body passes clear (posts 0.02 rad out from a gap's edge, 0.6 m round; the stile's slabs 1.6 m either side) */
+const YARD_WAYS: readonly { a: number; half: number }[] = (() => {
+  const out: { a: number; half: number }[] = [];
+  for (const rd of ROADS) {
+    const p = rd.pts;
+    if (Math.hypot(p[0][0], p[0][1]) >= YARD_R) continue;
+    for (let i = 1; i < p.length; i++) {
+      const [ax, az] = p[i - 1], [bx, bz] = p[i];
+      if (Math.hypot(bx, bz) < YARD_R) continue;
+      let lo = 0, hi = 1;
+      for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (Math.hypot(ax + (bx - ax) * m, az + (bz - az) * m) < YARD_R) lo = m; else hi = m; }
+      out.push({ a: Math.atan2(az + (bz - az) * lo, ax + (bx - ax) * lo), half: 0.195 * YARD_R - 1.4 });
+      break;
+    }
+  }
+  out.push({ a: Math.atan2(26.8, 17.4), half: 0.7 });
+  return out;
+})();
+const wrapA = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));
+/** the wall's stones wander 1.2 m either side of YARD_R: in the yard, or out of it, clear of them */
+const yardSide = (x: number, z: number): -1 | 0 | 1 => { const r = Math.hypot(x, z); return r < YARD_R - 1.8 ? -1 : r > YARD_R + 1.8 ? 1 : 0; };
+/** Where the straight line from a to b crosses the wall's ring (its bearing), or null if it does not. */
+function ringCross(ax: number, az: number, bx: number, bz: number): number | null {
+  const dx = bx - ax, dz = bz - az, A = dx * dx + dz * dz, B = 2 * (ax * dx + az * dz), C = ax * ax + az * az - YARD_R * YARD_R;
+  const D = B * B - 4 * A * C;
+  if (A < 1e-9 || D < 0) return null;
+  for (const t of [(-B - Math.sqrt(D)) / (2 * A), (-B + Math.sqrt(D)) / (2 * A)]) if (t >= 0 && t <= 1) return Math.atan2(az + dz * t, ax + dx * t);
+  return null;
+}
+const throughWay = (a: number | null) => a !== null && YARD_WAYS.some((w) => Math.abs(wrapA(a - w.a)) * YARD_R < w.half);
+/** The point to lead a hero at `from` to for `aim` on the other side of the Hollow's yard wall; null where none is needed. */
+export function yardVia(from: XZ, aim: XZ): { x: number; y: number; z: number } | null {
+  const s0 = yardSide(from.x, from.z), s1 = yardSide(aim.x, aim.z);
+  if (s1 === 0 || s0 === s1 || Math.hypot(from.x, from.z) > YARD_R + 40) return null;
+  // (in the stones' own band: the side you are heading from is the far side from the aim)
+  const side = s0 === 0 ? -s1 : s0;
+  const cross = ringCross(from.x, from.z, aim.x, aim.z);
+  if (throughWay(cross)) return null;
+  // the way through that makes the shortest walk
+  let best = YARD_WAYS[0], bd = Infinity;
+  for (const w of YARD_WAYS) {
+    const gx = Math.cos(w.a) * YARD_R, gz = Math.sin(w.a) * YARD_R, d = Math.hypot(gx - from.x, gz - from.z) + Math.hypot(aim.x - gx, aim.z - gz);
+    if (d < bd) { bd = d; best = w; }
+  }
+  // through it to a point 4 m beyond, once that line goes through it; till then to a point 4 m short of it
+  const far = YARD_R - side * 4, near = YARD_R + side * 4;
+  const fx = Math.cos(best.a) * far, fz = Math.sin(best.a) * far;
+  if (throughWay(ringCross(from.x, from.z, fx, fz))) return onLand(fx, fz);
+  return onLand(Math.cos(best.a) * near, Math.sin(best.a) * near);
+}
+
 /** Where to point instead of `to` for a hero at `from`, or null to point at `to` itself. */
-export function surfaceVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number; z: number } | null {
+export function surfaceVia(from: XZ & { y?: number }, to: XZ & { y?: number }): { x: number; y: number; z: number } | null {
   // under the hills these are not your ways: the caves lead room by tunnel (underway.ts). A hero in the Glowworm passage
   // under the quarry pit was led toward the pit's floor way 90 m overhead, over a 2.5 m lip in the cave floor.
   if (from.y !== undefined && from.y < surfaceHeight(from.x, from.z) - 9) return null;
-  const byRoad = roadVia(from, to) ?? pitVia(from, to) ?? upVia(from, to);
+  const v = landVia(from, to);
+  // and whatever it points at, across the Hollow's yard wall only by a gap in it
+  return yardVia(from, v ?? to) ?? v;
+}
+
+function landVia(from: XZ & { y?: number }, to: XZ & { y?: number }): { x: number; y: number; z: number } | null {
+  const byRoad = roadVia(from, to) ?? pitVia(from, to) ?? pitInVia(from, to) ?? upVia(from, to);
   if (byRoad) return byRoad;
   if (Math.hypot(to.x - TOR_TOP[0], to.z - TOR_TOP[1]) < 14) {
     const top = Math.hypot(from.x - TOR_TOP[0], from.z - TOR_TOP[1]);

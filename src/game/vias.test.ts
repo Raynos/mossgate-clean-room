@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MILLPOND_Y, P, QUARRY_FLOOR_Y, QUARRY_RAMP, ROADS, surfaceHeight, TOR_PATH } from '../world/layout';
 import { worldToGiant } from '../world/giant';
-import { BY_ROAD, MILL_FLAG, PIT_FLOOR_WAY, SLUICE_NEAR, UP_WAYS, along, benchY, fordSide, project, surfaceVia } from './vias';
+import { YARD_R } from '../world/hollow';
+import { BY_ROAD, MILL_FLAG, PIT_FLOOR_WAY, SLUICE_NEAR, UP_WAYS, along, benchY, fordSide, project, surfaceVia, yardVia } from './vias';
 
 // the quarry pit's stair tower in the Giant's frame: west face to the east edge of its deck and kerb, and to the north
 // end of its two stone flights, which are solid to the floor (the plank deck past that end is 17 m up and walked under)
@@ -84,6 +85,62 @@ describe('ways round on the land', () => {
     expect(v.z).toBeGreaterThan(-172);
     // at the top, on the road: the brazier itself
     expect(surfaceVia({ x: 14, z: -170 }, fire)).toBe(null);
+  });
+
+  it('for a goal on the quarry pit\'s floor it leads down the ramp and round the stair tower, never off the rim', () => {
+    // a thumb on the arrow, a pace at a time, on the land's own heights: from Flint at the ramp's top, from the
+    // quarry road and from out by the High Pass, to the floor's fire, the Giant's boots, a camp east of the tower, the far west
+    const goals: [number, number][] = [[150.5, -149.5], [170, -136], [190, -126], [120, -116]];
+    for (const [x0, z0] of [[114, -96], [100, -60], [16, -150]]) for (const [gx, gz] of goals) {
+      let x = x0, z = z0, k = 0, worst = 0, at = '';
+      const to = { x: gx, y: surfaceHeight(gx, gz), z: gz };
+      for (; k < 900 && Math.hypot(gx - x, gz - z) > 2; k++) {
+        const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, to) ?? to;
+        const d = Math.hypot(v.x - x, v.z - z), nx = x + ((v.x - x) / d) * Math.min(0.8, d), nz = z + ((v.z - z) / d) * Math.min(0.8, d);
+        const drop = surfaceHeight(x, z) - surfaceHeight(nx, nz);
+        if (drop > worst) { worst = drop; at = `${nx.toFixed(1)},${nz.toFixed(1)}`; }
+        x = nx; z = nz;
+      }
+      const leg = `${x0},${z0} to ${gx},${gz}`;
+      expect(Math.hypot(gx - x, gz - z), leg).toBeLessThan(2.01);
+      // no step of a pace drops 2 m (the rim is a 40 to 60 m wall; cutting the ramp's bends steps down its bench 1.3 m)
+      expect(worst, `${leg}: ${worst.toFixed(1)} m down at ${at}`).toBeLessThan(2);
+    }
+  });
+
+  it('in and out of the Hollow\'s yard it leads through a gap in the wall, never at the stones', () => {
+    // the gaps where the roads leave the yard, and the stile (hollow.ts), and how far either side of each is clear
+    const ways: [number, number][] = [];
+    for (const rd of ROADS) {
+      if (Math.hypot(rd.pts[0][0], rd.pts[0][1]) >= YARD_R) continue;
+      const i = rd.pts.findIndex((p) => Math.hypot(p[0], p[1]) >= YARD_R), [ax, az] = rd.pts[i - 1], [bx, bz] = rd.pts[i];
+      let lo = 0, hi = 1;
+      for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (Math.hypot(ax + (bx - ax) * m, az + (bz - az) * m) < YARD_R) lo = m; else hi = m; }
+      ways.push([Math.atan2(az + (bz - az) * lo, ax + (bx - ax) * lo), 0.175 * YARD_R]);
+    }
+    ways.push([Math.atan2(26.8, 17.4), 1.4]);
+    const clear = (a: number) => ways.some(([g, h]) => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) * YARD_R < h);
+    // a thumb on the arrow, a pace at a time: from Wren, Teasel and the shrine out to the meadow ford, the Great Oak and
+    // the moss camp, and back in; every time it crosses the wall's line it is in a gap, and it gets there
+    const legs: [number, number, number, number][] = [[9.2, -7, 80, 112], [9.2, -7, -170, -28], [-19.6, 7.8, -33, 75], [-18, -14, 66, -22],
+      [80, 112, 9.2, -7], [-33, 75, -19.6, 7.8], [-170, -28, 9.2, -7]];
+    for (const [x0, z0, gx, gz] of legs) {
+      let x = x0, z = z0, crossed = 0, k = 0;
+      for (; k < 400 && Math.hypot(gx - x, gz - z) > 2; k++) {
+        const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, { x: gx, z: gz }) ?? { x: gx, z: gz };
+        const d = Math.hypot(v.x - x, v.z - z), nx = x + ((v.x - x) / d) * Math.min(0.8, d), nz = z + ((v.z - z) / d) * Math.min(0.8, d);
+        if ((Math.hypot(x, z) - YARD_R) * (Math.hypot(nx, nz) - YARD_R) <= 0) {
+          crossed++;
+          expect(clear(Math.atan2(nz, nx)), `${x0},${z0} to ${gx},${gz}: through the wall at ${nx.toFixed(1)},${nz.toFixed(1)}`).toBe(true);
+        }
+        x = nx; z = nz;
+        if (Math.hypot(gx - x, gz - z) < 30 && (Math.hypot(gx, gz) - YARD_R) * (Math.hypot(x, z) - YARD_R) > 0 && crossed) break;
+      }
+      expect(crossed, `${x0},${z0} to ${gx},${gz}`).toBeGreaterThan(0);
+    }
+    // inside to inside, and outside to outside: left alone
+    expect(yardVia({ x: 9.2, z: -7 }, { x: -19.6, z: 7.8 })).toBe(null);
+    expect(yardVia({ x: 80, z: 112 }, { x: -33, z: 75 })).toBe(null);
   });
 
   it('down the ridge trail onto the north road it swings for the road early, so a rider turns inside the hairpin', () => {
