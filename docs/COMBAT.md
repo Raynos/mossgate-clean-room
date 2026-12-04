@@ -500,6 +500,37 @@ the hero lives keeps his wounds and phase for five minutes
 Foreman at 5,884 of 10,699, the hero put at the boots and back on the
 crown: whole again before, 5,884 now.
 
+## Food per chapter (watch items 19 and 20)
+
+PLAYTHROUGH-R1 problem 20: ten pasties went in the Drowned Places and ten
+under the Glowworm Sky; problem 19: at level 8 with a +0 staff. Health
+comes back between fights, so food is spent only inside one. Measured with
+the answer bot made more careless (reacts in 0.35 s, misses one roll in
+three, eats a pasty, half of health, below 45%), a +0 weapon, no sling,
+eight seeds per row, pasties eaten per camp fought:
+
+| Camp (the chapter's own)       | Hero | Staff, before | Staff | Axe  |
+|--------------------------------|------|---------------|-------|------|
+| 3 mudlurks, level 8 (Drowned)  | 8    | 0             | 0     | 0    |
+| 4 mudlurks, level 9            | 8    | 0.75          | 0.75  | 0.75 |
+| 4 mudlurks, level 10           | 9    | 0.75          | 0.75  | 0.63 |
+| 3 glowmoths, level 12 (Sky)    | 11   | 0.88          | 0     | 0.38 |
+| 4 glowmoths, level 12          | 11   | 1.38          | 0     | 0.25 |
+| 4 glowmoths, level 13          | 12   | 1.25          | 0.13  | 0.25 |
+
+"Before" is the build before the flyer change (5584203); the moth camps
+then also ran out the clock 2 to 5 times in 8.
+
+- The Drowned Places: eight mudlurk camps on the road, about five or six
+  pasties for a player who misses one roll in three, more one who misses
+  more or comes under-levelled. Ten by hand at level 8 with a +0 staff is
+  at the careless end but within what the chapter is built for: as
+  designed.
+- Under the Glowworm Sky the ten came from problem 30, moths a melee hero
+  could not reach. With flyers in reach after every attack the nine moth
+  camps should cost about two to four. Not as designed before; as
+  designed now.
+
 ## Hit weight (weight.ts, weight.test.ts)
 
 Every landed blow carries a strength and a suggested hit-pause in ms.
