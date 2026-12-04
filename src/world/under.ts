@@ -500,6 +500,10 @@ export class Under {
           gl_FragColor = vec4(col, alpha);
         }`,
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      // as the pond's water does (render/water.ts): its opacity goes into the picture's alpha, the ink line's veil,
+      // so a pier's foot and the wheel's drowned spokes are colour under the surface and not pen lines through it
+      blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
     });
     const mesh = new THREE.Mesh(g, mat);
     mesh.name = 'underwater'; mesh.frustumCulled = false; mesh.renderOrder = 5;

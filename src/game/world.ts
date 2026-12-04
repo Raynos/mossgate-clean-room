@@ -182,6 +182,9 @@ export class World {
         if (!sp) {
           const g = (t as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
           if (g && !g.boundingSphere) g.computeBoundingSphere();
+          // (a tile with a place of its own, the mill wheel, has no world matrix until its first draw: without this
+          // its sphere was measured at the world's origin, and it was culled for good)
+          t.updateWorldMatrix(true, false);
           sp = g?.boundingSphere ? g.boundingSphere.clone().applyMatrix4(t.matrixWorld) : new THREE.Box3().setFromObject(t).getBoundingSphere(new THREE.Sphere());
           this.underSpheres.set(t, sp);
         }
