@@ -262,12 +262,18 @@ export function rock(ps: PropSet, x: number, y: number, z: number, s: number, se
 
 /** A clump of reeds and bulrushes (no collider). */
 export function reeds(ps: PropSet, x: number, y: number, z: number, s: number, seed: number): void {
+  // five stems to a clump, not a comb: the clump leans one way, each stem ten to twenty-five degrees off plumb
+  // in its own direction, and no two are a height. Two carry a seed head, set on the stem's own line.
   const r = mulberry32(seed);
-  for (let i = 0; i < 7; i++) {
-    const ox = (r() - 0.5) * s, oz = (r() - 0.5) * s, h = (1.2 + r() * 1.0) * Math.max(0.7, s);
-    const lean = (r() - 0.5) * 0.3;
-    ps.leaf.cone(0.05, h, 3, [x + ox, y - 0.1, z + oz, lean, r() * 6, lean * 0.5], { color: 0x5d7a36, colorTop: 0xb4c46a, sway: [0, 0.9] });
-    if (i % 3 === 0) ps.leaf.cyl(0.06, 0.06, 0.32, 5, [x + ox + Math.sin(lean) * h * 0.8, y + h * 0.7, z + oz], { color: 0x5b3d24, sway: [0.6, 0.7] });
+  const cl = (r() - 0.5) * 0.36, cb = r() * 6.283;
+  for (let i = 0; i < 5; i++) {
+    const ox = (r() - 0.5) * s, oz = (r() - 0.5) * s, h = (0.9 + r() * 1.3) * Math.max(0.7, s);
+    const lx = cl + (0.17 + r() * 0.26) * (r() < 0.5 ? -1 : 1) * 0.8, ry = cb + (r() - 0.5) * 1.6, lz = (r() - 0.5) * 0.3;
+    ps.leaf.cone(0.05, h, 3, [x + ox, y - 0.1, z + oz, lx, ry, lz], { color: 0x5d7a36, colorTop: 0xb4c46a, sway: [0, 0.9] });
+    if (i % 3 === 0) {
+      const d = h * 0.62, vx = -Math.sin(lz) * d, vy = Math.cos(lz) * Math.cos(lx) * d, vz = Math.cos(lz) * Math.sin(lx) * d;
+      ps.leaf.cyl(0.06, 0.06, 0.32, 5, [x + ox + vx * Math.cos(ry) + vz * Math.sin(ry), y - 0.1 + vy, z + oz - vx * Math.sin(ry) + vz * Math.cos(ry), lx, ry, lz], { color: 0x5b3d24, sway: [0.6, 0.7] });
+    }
   }
 }
 

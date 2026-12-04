@@ -202,6 +202,11 @@ vec3 lookFog(vec3 col, vec3 wp, Place pl) {
   float above = max(wp.y - pl.ground, 0.0);
   float pool = (0.25 + pl.hollow * 1.6) * exp(-above * 0.16) * asleep * uFog.y;
   float f = lookHaze(dist, asleep, pool);
+#ifdef ALIVE
+  // the sleeping land's mist lies on the land, not on who walks it: across a pond a lamplighter is still a rust
+  // coat and a dark hat, and only far off does she go into the page
+  f *= 1.0 - 0.62 * asleep * (1.0 - smoothstep(38.0, 110.0, dist));
+#endif
   float sunWide = max(dot(dir, uSunDir), 0.0);
   sunWide *= sunWide;
   vec3 fc = lookHazeCol(mix(uFogColor, uFogSun, min(1.0, sunAmt * (0.35 + 0.65 * pl.wake) + sunWide * asleep * 0.75)), asleep);
