@@ -296,8 +296,14 @@ export class CameraRig {
     // posts, saplings and folk do not stop it: they are faded, not flinched from
     let room = this.physics.sweep(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, reach, LENS, THIN, true);
     if (caveFree) room = caveFree(room);
-    room = Math.max(0.4, Math.min(reach, room));
-    this.dist = room < this.dist ? damp(this.dist, room, 40, dt) : damp(this.dist, room, 2.4, dt);
+    // (a hero backed up against a wall has it within a lens's width of his head: held 0.4 out the lens was in the
+    // stone, docs/ROUND-1-CHECK.md, Borrow 1. There a ball just round the near plane's corners is swept instead, and
+    // the lens may come in to the hood, which is hidden when squeezed, rather than through the wall's face)
+    else if (room < 0.4) room = Math.min(0.4, this.physics.sweep(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, 0.4, NEAR_BALL, THIN, true));
+    room = Math.max(caveFree ? 0.4 : 0, Math.min(reach, room));
+    // (pushed in to within a few strides of the hero it is cut at once: eased, a hero backing into a wall at a run
+    // had the lens in the stone for a few frames on the way in)
+    this.dist = room < this.dist ? (room < 3 ? room : damp(this.dist, room, 40, dt)) : damp(this.dist, room, 2.4, dt);
     this.pos.copy(_e).addScaledVector(_d, this.dist);
     // never skim so close to the ground that the near plane cuts it open
     // (and never lift through a low roof to do it: under the hills the probe starts below the ceiling and the lift stops short of it)
@@ -358,6 +364,8 @@ export class CameraRig {
 }
 /** the lens as a ball: a little over the near plane's reach */
 const LENS = 0.22;
+/** a ball just round the near plane's corners (0.12 out, the widest portrait view), for a lens pushed right in */
+const NEAR_BALL = 0.17;
 /** cylinders thinner than this are posts, saplings, folk, and a brazier's bowl: the picture cuts a round in them over the hero (render/toon.ts) */
 const THIN = 0.72;
 /** the crane's tries, cheapest first: [share of the shoulder kept, swing up in radians] */
