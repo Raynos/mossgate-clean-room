@@ -5,7 +5,7 @@ import { G } from './globals';
 import { COMMON, UNIFORMS } from './glsl';
 import { veilBlend } from './look';
 
-export const enum Shape { Soft = 0, Spark = 1, Leaf = 2, Ring = 3, Star = 4, Puff = 5, Drop = 6, /** a brush stroke with a dry end and an ink edge */ Stroke = 7, /** a blot of paint or ink */ Blot = 8, /** short strokes flying out from a blow */ Burst = 9 }
+export const enum Shape { Soft = 0, Spark = 1, Leaf = 2, Ring = 3, Star = 4, Puff = 5, Drop = 6, /** a brush stroke with a dry end and an ink edge */ Stroke = 7, /** a blot of paint or ink */ Blot = 8, /** short strokes flying out from a blow */ Burst = 9, /** a drawn five-point star */ Mark = 10 }
 
 export interface EmitOpts {
   x: number; y: number; z: number;
@@ -19,7 +19,7 @@ export interface EmitOpts {
   alpha?: number;
   gravity?: number;
   drag?: number;
-  spin?: number;
+  spin?: number; rot?: number;
   shape?: Shape;
   additive?: boolean;
   /** stretch along velocity (sparks, rain) */
@@ -110,6 +110,13 @@ void main() {
     float r = d + (n - 0.5) * 0.5 + 0.12 * sin(ang * 5.0 + vSeed * 9.0) + 0.07 * sin(ang * 9.0 + vSeed * 4.0);
     a = smoothstep(0.8, 0.74, r);
     core = smoothstep(0.64, 0.56, r);
+  } else if (vShape > 9.5) {
+    // mark: a chubby five-point star, drawn and filled
+    float ang = atan(vUv.x, vUv.y) + vSeed;
+    float aa = abs(mod(ang, 1.2566) - 0.6283);
+    float rr = d * (cos(0.6283 - aa) + sin(0.6283 - aa) * 2.0);
+    a = smoothstep(0.9, 0.84, rr);
+    core = smoothstep(0.7, 0.62, rr);
   } else {
     // burst: nine short strokes of uneven length, flying outward
     float k = (atan(vUv.y, vUv.x) / 6.2832 + vSeed) * 9.0;
@@ -208,7 +215,7 @@ export class Particles {
     const glow = o.glow ?? 1;
     _c.setHex(o.color, THREE.SRGBColorSpace); p.r0 = _c.r * glow; p.g0 = _c.g * glow; p.b0 = _c.b * glow;
     _c.setHex(o.colorEnd ?? o.color, THREE.SRGBColorSpace); p.r1 = _c.r * glow; p.g1 = _c.g * glow; p.b1 = _c.b * glow;
-    p.alpha = o.alpha ?? 1; p.grav = o.gravity ?? 0; p.drag = o.drag ?? 0; p.rot = Math.random() * 6.28; p.spin = o.spin ?? 0;
+    p.alpha = o.alpha ?? 1; p.grav = o.gravity ?? 0; p.drag = o.drag ?? 0; p.rot = o.rot ?? Math.random() * 6.28; p.spin = o.spin ?? 0;
     p.shape = o.shape ?? Shape.Soft; p.add = o.additive ?? false; p.stretch = o.flat ? -1 : o.stretch ?? 0; p.lit = o.lit ? 1 : 0; p.floor = o.floor ?? -1e9;
   }
 
@@ -275,6 +282,13 @@ export class Particles {
   /** Short strokes flying out from a blow, as a hand would draw an impact. */
   burst(x: number, y: number, z: number, size = 1.6, color = 0xfff4d6, life = 0.2): void {
     this.emit({ x, y, z, life, size: size * 0.45, sizeEnd: size * 1.15, color, shape: Shape.Burst });
+  }
+  /** Stars turning over a dazed head, the mark that says it is open to a blow. Call on a short timer with the clock. */
+  daze(x: number, y: number, z: number, r: number, t: number): void {
+    for (let k = 0; k < 3; k++) {
+      const a = t * 4.2 + k * 2.094;
+      this.emit({ x: x + Math.cos(a) * r, y: y + Math.sin(a * 2 + k) * 0.05, z: z + Math.sin(a) * r, life: 0.1, size: 0.34, sizeEnd: 0.34, color: 0xffd24a, shape: Shape.Mark, rot: k * 0.5 });
+    }
   }
   /** Blots thrown along (dx, dz): ink when something is unmade, paint when something is struck. */
   blots(x: number, y: number, z: number, dx: number, dz: number, n: number, color = 0x2b2118, size = 0.3, speed = 4.5): void {

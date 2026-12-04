@@ -23,7 +23,7 @@ import { clearYaw, spotBy } from './resume';
 const _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion();
 const UP = new THREE.Vector3(0, 1, 0), FWD = new THREE.Vector3(0, 0, 1);
 
-interface View { c: Creature; e: Enemy; popped: boolean; wasHidden: boolean; lastHp: number; emberT: number; seen: number }
+interface View { c: Creature; e: Enemy; popped: boolean; wasHidden: boolean; lastHp: number; emberT: number; starT: number; seen: number }
 interface Shot { mesh: THREE.Mesh; p: Projectile | null; uid: number; look: ShotLook; trailT: number }
 interface ShotLook { geo: THREE.BufferGeometry; mat: THREE.Material; size: number; trail: number; trailSize: number; spin: number; light: [number, number, number] | null; point: boolean }
 interface Decal { mesh: THREE.Mesh; mat: THREE.ShaderMaterial; m: Marker | null; uid: number; key: string; fade: number }
@@ -326,7 +326,7 @@ export class Foes implements GameSystem {
       const rare = e.tier === 'rare';
       const c = new Creature({ kind: e.kind, rare, elite: e.elite }, (this.seed = (this.seed * 7 + 3) % 97) + 1);
       this.root.add(c.group);
-      v = { c, e, popped: false, wasHidden: false, lastHp: e.hp, emberT: 0, seen: 0 };
+      v = { c, e, popped: false, wasHidden: false, lastHp: e.hp, emberT: 0, starT: 0, seen: 0 };
       this.views.set(e.uid, v);
     }
     return v;
@@ -382,7 +382,8 @@ export class Foes implements GameSystem {
       if (dist < 45 || (v.seen++ & 1)) c.update(dist < 45 ? dt : dt * 2);
       if (dt > 0) {
         if (e.burning > 0 && !dead) { v.emberT -= dt; if (v.emberT <= 0) { v.emberT = 0.07; fx.ember(e.x + (Math.random() - 0.5) * e.radius, e.y + e.height * (0.3 + Math.random() * 0.6), e.z + (Math.random() - 0.5) * e.radius, 0.2, 1.8); if (Math.random() < 0.3) c.rig.hitFlash(1, 0.6, 0.2, 0.4, 5); } }
-        if (e.exposed && !dead && Math.random() < dt * 6) fx.sparks(e.x + Math.cos(g.time * 6) * e.radius, e.y + e.height + 0.25, e.z + Math.sin(g.time * 6) * e.radius, 1, 0xffe08a, 0.6, 0.16);
+        // open to a blow: three drawn stars turn over its head for as long as the opening lasts
+        if (e.exposed && !dead) { v.starT -= dt; if (v.starT <= 0) { v.starT = 0.06; fx.daze(e.x, e.y + e.height + 0.3, e.z, e.radius * 0.75 + 0.2, g.time); } }
         if (e.shielded && Math.random() < dt * 8) fx.sparks(e.x + (Math.random() - 0.5) * e.radius * 2, e.y + Math.random() * e.height, e.z + (Math.random() - 0.5) * e.radius * 2, 1, 0x9fb4ff, 1, 0.14);
         if (fam === 'wisp' && !dead) g.world.lights.add(e.x, e.y + 0.6, e.z, 5, 0.3, 0.8, 0.65);
       }
