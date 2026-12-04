@@ -45,7 +45,9 @@ export function buildBarrowDoor(ps: PropSet, H: Heights): void {
     // the capstone, spanning the trench's mouth
     S.box(7.6, 1.2, 1.7, [0, capY - base + 0.55, -0.05, 0.04, 0, 0.02], { ...stoneCol, seed: 2310 });
     ps.box(0, capY - base + 0.55, -0.1, 3.8, 0.6, 0.75);
-    ps.leaf.box(5.5, 0.3, 1.4, [0.3, capY - base + 1.25, 0, 0, 0, 0.02], { color: C.turf, colorTop: C.turfLight, lumpy: 0.08 });
+    // the sod on the capstone: ragged pads of the hill's own deep green, not one bright plank
+    for (const [sx, sz, sw, sd, sr] of [[0.3, 0, 4.6, 1.15, 0.03], [-1.7, 0.12, 2.3, 1.35, 0.5], [1.9, -0.1, 2.5, 1.3, -0.4], [0.2, 0.2, 1.8, 1.45, 0.9], [2.9, 0.1, 1.2, 1.0, 0.2], [-2.6, -0.1, 1.1, 0.9, -0.7]] as [number, number, number, number, number][])
+      ps.leaf.box(sw, 0.3, sd, [sx, capY - base + 1.24 + r() * 0.05, sz, 0, sr, 0.02], { color: 0x3d7430, colorTop: 0x679b3e, lumpy: 0.16, seed: 2312 + Math.round(sx * 7) });
     for (let k = 0; k < 6; k++) ps.leaf.cone(0.16, 0.5, 4, [-2.2 + k * 0.9, capY - base + 1.35, (r() - 0.5) * 0.8, 0, 0, 0], { color: C.turf, colorTop: 0xb6d660, sway: [0, 0.8] });
     // a big spiral on the capstone's face
     for (let k = 0; k < 40; k++) {
