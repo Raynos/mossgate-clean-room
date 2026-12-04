@@ -288,9 +288,10 @@ Nothing built after 0ae5576 has been scored by the critic.
 
 Scored by the lead on build f91cd65, from the stills shot again from
 V2, the two play-throughs, the item check and the frames looked at
-through the night. It is lower than the critic's: **7.14 overall, and
-polish at 6.71 is under the bar of 7.** The lead knows what is still
-open and gave no row an 8 it could not point at.
+through the night, and revised on build b77efb3 for two rows that were
+built on since (A7, M9). It is lower than the critic's: **7.18
+overall, and polish at 6.71 is under the bar of 7.** The lead knows
+what is still open and gave no row an 8 it could not point at.
 
 | Group     | Rows                          | Mean |
 |-----------|-------------------------------|------|
@@ -298,24 +299,27 @@ open and gave no row an 8 it could not point at.
 | Zone      | W1 7, W2 8, W3 7, W4 7, W5 7, W6 7 |      |
 |           | W7 8, W8 7, W9 7, W10 6, W11 7, W12 8 | 7.17 |
 | MMO       | M1 7, M2 7, M3 8, M4 7, M5 7, M6 7 |      |
-|           | M7 6, M8 8, M9 6, M10 8, M11 7, M12 7 | 7.08 |
+|           | M7 6, M8 8, M9 7, M10 8, M11 7, M12 7 | 7.17 |
 | Animation | A1 8, A2 7, A3 7, A4 8, A5 7, A6 7 |      |
-|           | A7 6, A8 7                    | 7.13 |
+|           | A7 7, A8 7                    | 7.25 |
 | UI        | U1 8, U2 7, U3 8, U4 7, U5 8, U6 7 |      |
 |           | U7 8, U8 7, U9 7, U10 7, U11 7 | 7.36 |
 | Polish    | P1 7, P2 7, P3 7, P4 6, P5 7, P6 6 |      |
 |           | P7 7                          | 6.71 |
 
-The six rows at 6, and what would lift each:
+The four rows at 6, and what would lift each:
 
 | Row | Why it is a 6                              | What lifts it        |
 |-----|--------------------------------------------|----------------------|
 | W10 | A phone run still finds walls and pits     | Buddy's re-check     |
 | M7  | Chapters 9 to 12 never won by hand         | Lane K's balance     |
-| M9  | Hero 28% of a phone by Wren; walls         | Lane G's camera      |
-| A7  | Folk's faces do not change with the talk   | A smile at a hand-in |
-| P4  | Ridge road slide, two low places           | Lane G, then a check |
+| P4  | Ridge road slide measured, not re-walked   | A check by hand      |
 | P6  | Never timed on a real phone                | A real phone         |
+
+Two rows left 6 on the way: folk smile at a hand-in now (A7: f8c2e6a,
+[plain and glad](look/ink/folk-plain-and-glad-d.jpg)), and the lens
+comes in to the hood against a wall with no frame inside the stone,
+the hero 13 to 17% of a phone's height at rest (M9: 5850fcd, lane G).
 
 The rows at 8 are the ones with something to point at: the look
 itself (G1), each country's own ground and air (G5), fourteen
@@ -381,13 +385,28 @@ its own, and a finished game rather than a demo. What that became:
   drawn through water, so a wader was a glass figure; water veils it
   now (3fc3ce4). Six kinds of creature were near white in daylight and
   were repainted (82e75b4, f09ac09).
+- **Found on an orbit pass off the roads.** Round timber seen close was
+  covered in fine moire rings, because its boards were laid from a
+  turning normal; trunks, posts and rails are barked in wandering
+  strips now (7cab9b2;
+  [before and after](look/ink/bark-moire-before-after-d.jpg)). A cliff
+  you stand against has cracks and pooled pigment
+  ([the quarry face](look/ink/quarry-face-cracks-d.jpg)), the ribbon
+  hoops lay no dark ring on the tarn (b936c5b), and a shadow's edge on
+  a steep bank is a soft wash where it was a flight of steps (b77efb3;
+  [before and after](look/ink/grazing-shadow-before-after-d.jpg)).
+- **The windows.** The character sheet has a plate of the hero
+  (d0b0f39; [desktop](look/ink/char-plate-d.jpg),
+  [phone](look/ink/char-plate-p.jpg)), the minimap's far quest marks
+  are ticks on its rim (3bc964e), and a name is not drawn through a
+  wall (eff1722).
 
 ## Owed
 
-1. The buddy's second look at the four partials (F2, F4, B1, B5), and
-   lane G's two open camera measures in B1.
+1. The buddy's second look at the four partials (F2, F4, B1, B5).
+   Lane G's camera measures for B1 are in (5850fcd).
 2. The phone run on to the ending card.
-3. The six rows the lead holds at 6, above.
+3. The four rows the lead holds at 6, above.
 4. `docs/media/` shot again from V2: stills are being shot now (lane
    Q); the fights, clips and trailers follow once the balance work
    lands.

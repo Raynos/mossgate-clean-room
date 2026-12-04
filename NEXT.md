@@ -115,6 +115,41 @@ shuts) and the 0.6 s edge mark (bd7ab87); neither is re-checked yet.
   Stair is dressed (c225879). Cave floors are broad patches of light,
   not pale seams (e013d2e). Water veils the ink under it, the Drift's
   hoops hold their cream from far off (3fc3ce4).
+- **A smile at a hand-in** (f8c2e6a, beb422a). Whoever a quest is handed
+  in to is glad of it for six seconds: a smile in place of the plain
+  mouth, brows lifted, the head tipped.
+- **Names stay behind walls** (eff1722). A name over a head is not drawn
+  through a house or a hill; only the quest mark shows.
+- **The minimap's rim** (3bc964e). Quest marks beyond the glass are small
+  ticks on the rim, the nearest three, one to a bearing. The tracked goal
+  is a gold ring on the glass or a bold arrow on the rim.
+- **The character sheet has a plate** (d0b0f39): the hero in colour on
+  the sleeping yard's pencil, in the page's free half.
+- **The Long Stair is barred until it is due** (9377fd8 lane G, 19c3eab):
+  a rope, tags and a board across the well-house door.
+- **Getting around** (lane G). A path up Sedge Tor that the arrow follows
+  (0c01447); the arrow for the High Pass brazier leads up the road
+  (c99e3fb); the arrow by the Ford path (12c82c6); a lens that comes in
+  to the hood against a wall instead of into the stone (5850fcd).
+- **Rules** (lane K). The main line alone carries the hero to every
+  chapter's level (49cf56e); the Snuffer Raid starts only with the hero
+  near and never in the five minutes after the ending, and one nobody
+  answers ends with Wren relighting the fires (88d08da, problem 53); a
+  fast blade dulls on an unbroken chain, so mashing billhooks is slow
+  (1393832); Old Hush keeps to the light (b2e4f01).
+- **Frame rate** (f91cd65). When lowering resolution is not enough the
+  governor thins the grass evenly to half. Grass is half of an open
+  hillside's two million triangles.
+- **Found on an orbit pass off the roads.** Round timber seen close was
+  covered in fine moire rings; trunks, posts and rails are barked in
+  wandering strips now (7cab9b2). A cliff you stand against has cracks
+  and pooled pigment where it was a blank band, and the ribbon hoops
+  cast no dark ring on the tarn (b936c5b). A shadow's edge on a steep
+  bank is a soft wash, where it was a flight of steps (b77efb3). The
+  Sunken Mill's wheel is drawn (f00e398).
+- **Stills shot again from V2** (420c12d, a285157, lane Q). Zone, HUD and
+  features are being shot once more from the latest build, then the
+  fights, clips and trailers.
 - **A freeze in chapter 3 on a phone** (5763475, lane P). A quest step
   index ran past its end and stopped the frame loop. Fixed with three
   tests; the frame loop now survives a throw.
@@ -144,15 +179,15 @@ Open from the desktop run, with owners:
 |--------|---------------------------------------------|--------|
 | 48     | Quarry mist snuffers cannot be reached      | Lane K |
 | 30, 35 | Glowmoths and a Stone Warden out of reach   | Lane K |
-| 37, 31 | No way out of two low places                | Lane G |
-| 45, 46 | Ridge road slide; north road arrow          | Lane G |
-| 53     | The Hollow's fires out after the ending     | Open   |
+| 37     | The pit: a way out exists, arrow to come    | Lane G |
+| 31     | No way out of one low place                 | Lane G |
 
 Closed since: boss health (36, 41: 7afa0fb), the ram in the Hollow
 (52: 7540bb6), the Giant's arrow (34: b0d967a), upgrades and acorns
-(54, 55: 5472d05), Old Hush's teaching line (57: 40a1387). Problem 53
-has its cause found (the Snuffer Raid starts within 26 m of the lit
-Gate Brazier and puts two fires out) and no fix yet.
+(54, 55: 5472d05), Old Hush's teaching line (57: 40a1387), the north
+road arrow (46: c99e3fb), the fires out after the ending (53: 88d08da).
+The ridge road slide (45) was measured and left: the worst slide is
+0.75 m out, and a test finds a way back within 47 m (0c01447).
 
 ## Built since the fourth pass
 
@@ -229,8 +264,7 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 
 - Creatures: every kind has been looked at in a lineup and six were
   repainted. Still owed: fur and bark texture on hides.
-- Folk: an expression that changes with what is said (a smile at a
-  hand-in), and more builds and hair.
+- Folk: more builds and hair. (The smile at a hand-in is in.)
 - The map: mound contours and standing stones on the Barrow Downs, reed
   inlets on the bog's edge, a break in the quarry rim, crowns on the
   thicket's edge.
