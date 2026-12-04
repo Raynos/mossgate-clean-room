@@ -2,6 +2,7 @@
 import { mulberry32 } from '../core/math';
 import { PropSet, C, barrel, basket, bench, brazier, cottage, crate, fence, hayBale, kiln, lanternPost, menhir, pedlarCart, signPost, stall, stoneWall, woodPile } from '../art/kit';
 import type { NpcId } from '../data/roster';
+import { reeds } from './dressing-kit';
 import { Heights } from './heights';
 import { P, POND_Y, ROADS } from './layout';
 
@@ -217,6 +218,17 @@ export function buildHollow(H: Heights): PropSet {
   put(10, -7.4, 0, 1.1, () => brazier(ps, 'hollow_pond'));
   put(-13.5, -4.5, face(-13.5, -4.5), 1, () => bench(ps));
   put(14.8, 14.6, face(14.8, 14.6), 1, () => bench(ps));
+  // reeds and bulrushes stand in the shallows along three stretches of the bank, a third of the way round in all,
+  // with a wet stone or two among them
+  for (const [a0, a1] of [[2.5, 3.5], [4.5, 5.2], [0.2, 0.75]] as const) {
+    const n = Math.round((a1 - a0) * 9);
+    for (let i = 0; i < n; i++) {
+      const a = a0 + ((i + r() * 0.8) / n) * (a1 - a0), rr = 9.3 + r() * 0.9;
+      const x = P.pond[0] + Math.cos(a) * rr, z = P.pond[1] + (Math.sin(a) * rr) / 1.15;
+      reeds(ps, x, POND_Y, z, 0.7 + r() * 0.5, 300 + i + Math.round(a0 * 10));
+      if (i % 3 === 1) ps.stone.ico(0.22 + r() * 0.2, 1, [x + r() - 0.5, POND_Y + 0.02, z + r() - 0.5, r(), r() * 6, r(), 1, 0.5, 1], { color: 0x4f5a5e, colorTop: 0x8f9a98, lumpy: 0.1, flat: true, seed: 70 + i });
+    }
+  }
   // lily pads
   for (let i = 0; i < 14; i++) {
     const a = r() * 6.28, rr = 2 + r() * 6.2;
