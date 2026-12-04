@@ -23,7 +23,11 @@
     // a fresh save in the yard at the game's own camera: everything asleep
     fresh: [{ chapter: 'main_first_light', level: 1 }, 7.5, () => ({ yaw: 2.6, pitch: -0.08, zoom: 1 }), [6, 14, 2.6]],
     // the game's camera in the woken yard, by the well
-    hero: [EARLY, 8.5, () => ({ yaw: 0.9, pitch: -0.1, zoom: 1 }), [-6, 10, 0.9]],
+    hero: [EARLY, 8.5, () => ({ yaw: 2.2, pitch: -0.1, zoom: 1 }), [10, 19, 2.2]],
+    // the hero from the front, close: the face and the hands
+    face: [EARLY, 9.5, () => over(10, 19, window.__FB ?? 0.9, 2.6, 1.25, 1.0), [10, 19, window.__FY ?? 0.9]],
+    // the hero whole, three-quarter
+    full: [EARLY, 9.5, () => over(10, 19, (window.__FB ?? 0.9) + 0.6, 4.4, 1.5, 0.85), [10, 19, window.__FY ?? 0.9]],
     // noon in the woken meadow at the game's camera
     walk: [EARLY, 11, () => ({ yaw: 0.3, pitch: -0.12, zoom: 1 }), [40, 70, 0.3]],
     // night in the yard: lamps and the hearth carry the picture

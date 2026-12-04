@@ -160,6 +160,43 @@ export class Geo {
     const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
     return this.add(g, o, this.pl(at));
   }
+  /**
+   * A tube swept along a path of [x, y, z, radius] points, closed to a point at both ends: horns, tails,
+   * the curl of a hood. `squash` flattens the ring across the path's side axis (1 is round).
+   */
+  sweep(path: [number, number, number, number][], seg: number, o: PartOpts = {}, squash = 1): this {
+    const pos: number[] = [], idx: number[] = [];
+    const n = path.length;
+    const t = new THREE.Vector3(), side = new THREE.Vector3(), upv = new THREE.Vector3(), ref = new THREE.Vector3(1, 0, 0);
+    for (let i = 0; i < n; i++) {
+      const a = path[Math.max(0, i - 1)], b = path[Math.min(n - 1, i + 1)], c = path[i];
+      t.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+      // the ring's side axis stays as near world x as the path allows, so the tube does not twist
+      side.copy(ref).addScaledVector(t, -ref.dot(t)).normalize();
+      upv.crossVectors(t, side);
+      for (let k = 0; k < seg; k++) {
+        const ang = (k / seg) * Math.PI * 2, cx = Math.cos(ang) * c[3], cy = Math.sin(ang) * c[3] * squash;
+        pos.push(c[0] + side.x * cx + upv.x * cy, c[1] + side.y * cx + upv.y * cy, c[2] + side.z * cx + upv.z * cy);
+      }
+    }
+    for (let i = 0; i < n - 1; i++) for (let k = 0; k < seg; k++) {
+      const a = i * seg + k, b = i * seg + ((k + 1) % seg), c = a + seg, d = b + seg;
+      idx.push(a, c, b, b, c, d);
+    }
+    const first = pos.length / 3;
+    pos.push(path[0][0], path[0][1], path[0][2]);
+    const last = first + 1;
+    pos.push(path[n - 1][0], path[n - 1][1], path[n - 1][2]);
+    for (let k = 0; k < seg; k++) {
+      idx.push(first, k, (k + 1) % seg);
+      idx.push(last, (n - 1) * seg + ((k + 1) % seg), (n - 1) * seg + k);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return this.add(g, o);
+  }
   /** Flat quad in the XY plane, centred. */
   quad(w: number, h: number, at: Placement, o: PartOpts = {}): this {
     return this.add(new THREE.PlaneGeometry(w, h), o, this.pl(at));

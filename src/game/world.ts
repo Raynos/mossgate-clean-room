@@ -23,6 +23,7 @@ import { buildSunkenMill } from '../world/mill';
 import { buildUndergrowth } from '../world/undergrowth';
 import { buildHollow } from '../world/hollow';
 import { buildLandmarks } from '../world/landmarks';
+import { Contact } from '../render/contact';
 import { LampMap, type LampSource } from '../world/lampmap';
 import { buildMaps, WorldMap, type Maps } from '../world/maps';
 import { buildTerrain } from '../world/terrainMesh';
@@ -61,6 +62,8 @@ export class World {
   millWheel!: THREE.Group;
   /** True while the camera is under the hills. */
   under = false;
+  /** the wash of shadow under every living body */
+  readonly contact: Contact;
 
   constructor(readonly engine: Engine, readonly bus: GameBus) {
     const t0 = performance.now();
@@ -70,6 +73,7 @@ export class World {
     this.map = new WorldMap();
     this.lamps = new LampMap(this.H);
     const scene = engine.scene;
+    this.contact = new Contact(scene, (x, y, z) => this.H.ground(x, y, z));
     scene.add(this.sky.mesh);
     const terrain = buildTerrain(this.H, this.maps);
     scene.add(terrain);
@@ -213,6 +217,7 @@ export class World {
       this.lampFires.push({ x: f.pos.x, y: f.pos.y + 0.8, z: f.pos.z, r: big ? 7 : 3.4, g: big ? 3.6 : 1.75, b: big ? 1.2 : 0.6, reach: big ? 40 : 15 });
     }
     this.lamps.update(this.lampFires, sig);
+    this.contact.update(c, this.under);
     G.uLamp.value.x = 0.1 + 0.9 * (1 - Math.min(1, Math.max(0, (this.sky.elevation + 0.04) / 0.26)));
     this.grass.update(cam, !this.under);
     this.flora.field.update(c, this.engine.quality.drawDistance);

@@ -1,6 +1,7 @@
 // Rigs for everything that moves: a handful of bones, rigid-skinned low-poly
 // parts, an ink outline, and poses made in code (no animation files).
 import * as THREE from 'three';
+import { BODIES } from '../render/contact';
 import { castShadow } from '../render/engine';
 import { outlineMaterial, toon, type ToonMaterial } from '../render/toon';
 import type { Geo } from './geo';
@@ -32,6 +33,8 @@ export class Rig {
   private rest: THREE.Vector3[] = [];
   private names = new Map<string, number>();
   private first = true;
+  /** half the body's width on the ground */
+  readonly girth: number;
   /** flash colour strength, decays by itself */
   flash = 0;
   private flashRate = 8;
@@ -56,6 +59,11 @@ export class Rig {
     // the living are always painted, even where the land around them is still a drawing (render/look.ts)
     this.mat.defines = { ...this.mat.defines, ALIVE: '' };
     this.root.updateMatrixWorld(true);
+    // how wide it stands, for the wash of shadow under it (render/contact.ts)
+    g.computeBoundingBox();
+    const bb = g.boundingBox;
+    this.girth = bb ? Math.min(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 0.5 : 0.4;
+    BODIES.add(this);
     const skeleton = new THREE.Skeleton(this.bones);
     this.mesh = new THREE.SkinnedMesh(g, this.mat);
     this.mesh.frustumCulled = false;
@@ -117,6 +125,7 @@ export class Rig {
   setVisible(v: boolean): void { this.root.visible = v; }
 
   dispose(): void {
+    BODIES.delete(this);
     this.root.removeFromParent();
     this.mat.dispose();
     (this.outline?.material as THREE.Material | undefined)?.dispose();

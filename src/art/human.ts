@@ -50,15 +50,20 @@ export interface HumanLook {
   /** a lantern on the belt */
   lantern?: boolean;
   pack?: number;
+  /** a short cape over the shoulders, with a scalloped hem */
+  mantle?: number;
+  /** a bag on the hip, its strap across the chest */
+  satchel?: number;
   glasses?: boolean;
   /** green and mossy all over (Tuft) */
   mossy?: boolean;
 }
 
 export const HERO_LOOK: HumanLook = {
-  // a little flame walking through the mist: amber hood and cloak over a teal tunic
-  skin: 0xf6c9a0, hair: 0x7a4a26, hairStyle: 'tuft', hat: 'hood', hatColor: 0xf4b63c,
-  top: 0x2c7470, trim: 0xfff0c4, sleeves: 0xf2e6cc, legs: 0x4a3b34, boots: 0x8a4f2a, cape: 0xef9f2e, capeLen: 0.4, scarf: 0xd8443a, lantern: true, pack: 0x8a5a34,
+  // a little flame walking through the mist: the hood is the flame (it rises to a point and curls over
+  // behind), the mantle and cloak are its glow, and the tunic under them is the dusk-teal of the Hollow
+  skin: 0xf6c9a0, hair: 0x7a4a26, hairStyle: 'tuft', hat: 'hood', hatColor: 0xf2a93a,
+  top: 0x2a6f6c, trim: 0xfff0c4, sleeves: 0xf2e6cc, legs: 0x4a3b34, boots: 0x8a4f2a, cape: 0xe8922c, capeLen: 0.66, mantle: 0xf2a93a, scarf: 0xd8443a, lantern: true, satchel: 0x8a5a34,
 };
 
 export const NPC_LOOKS: Record<NpcId, HumanLook> = {
@@ -133,7 +138,9 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     g.sphere(0.05, [s * 0.228, hy - 0.01, 0, 0, 0, 0, 0.45, 1, 0.8], { color: shade(skin, 0.9), bone: B.Head }, 5, 4);
     g.box(0.07, 0.016, 0.02, [s * 0.086, hy + 0.062, 0.215, 0, 0, s * -0.12], { color: shade(hair, 0.8), bone: B.Head });
   }
-  g.ico(0.024, 0, [0, hy - 0.045, 0.236], { color: shade(skin, 0.86), bone: B.Head });
+  g.ico(0.021, 0, [0, hy - 0.04, 0.234], { color: shade(skin, 0.86), bone: B.Head });
+  // a small mouth, a little to one side: a brush mark, not a feature
+  if (L.beard === undefined) g.sphere(0.02, [0.004, hy - 0.096, 0.218, 0.25, 0, 0.05, 1.15, 0.24, 0.4], { color: 0x8a3a30, bone: B.Head }, 6, 4);
   if (L.glasses) for (const s of [1, -1]) g.cyl(0.055, 0.055, 0.012, 8, [s * 0.086, hy - 0.005, 0.228, Math.PI / 2, 0, 0], { color: 0xd0a444, bone: B.Head }, true);
   if (L.beard !== undefined) {
     g.sphere(0.17, [0, hy - 0.15, 0.09, 0.2, 0, 0, 1.05, 0.95, 0.75], { color: shade(L.beard, 0.86), colorTop: L.beard, bone: B.Head }, 8, 6);
@@ -156,12 +163,19 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   const hc = L.hatColor ?? top;
   const hat = L.hat ?? 'none';
   if (hat === 'hood') {
-    g.sphere(0.262, [0, hy + 0.02, -0.035, -0.32, 0, 0, 1.03, 0.98, 1.02], { color: shade(hc, 0.8), colorTop: hc, bone: B.Head }, 10, 7);
-    g.lathe([[0.27, 0], [0.262, 0.05]], 9, [0, hy - 0.03, 0.02, 1.25, 0, 0, 1, 1, 1], { color: trim, bone: B.Head });
-    // a tall pointed hood that curls over backwards, with a brass acorn on the tip
-    g.cone(0.25, 0.62, 8, [0, hy + 0.03, -0.04, -0.36, 0, 0], { color: hc, colorTop: shade(hc, 0.88), bone: B.Head });
-    g.cone(0.09, 0.34, 6, [0, hy + 0.5, -0.2, -1.95, 0, 0], { color: shade(hc, 0.88), colorTop: shade(hc, 0.72), bone: B.Hat });
-    g.ico(0.055, 0, [0, hy + 0.36, -0.54], { color: 0xd0a444, bone: B.Hat });
+    // the cowl: close round the head, open at the face, with a pale lining showing at the rim
+    g.sphere(0.258, [0, hy + 0.022, -0.04, -0.34, 0, 0, 1.03, 0.98, 1.03], { color: shade(hc, 0.78), colorTop: hc, bone: B.Head }, 12, 8);
+    g.lathe([[0.268, 0], [0.26, 0.055]], 10, [0, hy - 0.03, -0.002, 1.3, 0, 0, 1, 1, 1], { color: trim, bone: B.Head });
+    // the flame: it rises off the crown, leans back and curls over to a point, and the tip follows a beat late
+    g.sweep([
+      [0, hy + 0.12, -0.03, 0.212], [-0.005, hy + 0.25, -0.06, 0.176], [-0.02, hy + 0.37, -0.11, 0.134], [-0.05, hy + 0.47, -0.185, 0.098],
+      [-0.1, hy + 0.535, -0.27, 0.07], [-0.17, hy + 0.54, -0.35, 0.048], [-0.235, hy + 0.49, -0.4, 0.03], [-0.27, hy + 0.42, -0.41, 0.016],
+    ], 9, { color: shade(hc, 0.9), colorTop: shade(hc, 1.08), bone: B.Head, bone2: B.Hat });
+    // one darker fold down the back of it
+    g.sweep([[0, hy + 0.14, -0.215, 0.03], [-0.01, hy + 0.3, -0.2, 0.034], [-0.04, hy + 0.44, -0.25, 0.026], [-0.09, hy + 0.51, -0.31, 0.014]], 5, { color: shade(hc, 0.7), bone: B.Head, bone2: B.Hat }, 0.5);
+    // a brass acorn hangs from the tip
+    g.ico(0.05, 1, [-0.275, hy + 0.365, -0.41, 0, 0, 0, 1, 1.2, 1], { color: 0xd0a444, bone: B.Hat });
+    g.cyl(0.045, 0.052, 0.03, 6, [-0.275, hy + 0.395, -0.41], { color: 0x8a643c, bone: B.Hat });
   } else if (hat === 'wide') {
     g.cyl(0.4, 0.42, 0.03, 10, [0, hy + 0.15, 0, -0.08, 0, 0], { color: shade(hc, 0.8), colorTop: hc, bone: B.Head });
     g.lathe([[0.21, 0], [0.17, 0.12], [0.06, 0.2], [0, 0.21]], 8, [0, hy + 0.16, 0, -0.08, 0, 0], { color: hc, bone: B.Head });
@@ -186,6 +200,25 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     g.box(0.11, 0.42, 0.03, [0.1, 0.84, -0.17, 0.3, 0, 0.14], { color: shade(L.scarf, 0.8), colorTop: L.scarf, bone: B.Cape });
     g.box(0.1, 0.3, 0.03, [-0.04, 0.9, -0.18, 0.36, 0, -0.1], { color: shade(L.scarf, 0.7), colorTop: L.scarf, bone: B.Cape });
   }
+  if (L.mantle !== undefined) {
+    const mc = L.mantle;
+    // over the shoulders: short in front so the tunic and scarf show, longer behind
+    const tip: [number, number, number, number, number, number, number, number, number] = [0, 0.02, -0.03, 0.2, 0, 0, 1, 1, 0.9];
+    g.lathe([[0.1, 1.07], [0.19, 1.035], [0.262, 0.97], [0.292, 0.905]], 10, tip, { color: shade(mc, 0.8), colorTop: mc, bone: B.Spine });
+    // a pale band for its hem
+    g.lathe([[0.292, 0.905], [0.3, 0.875], [0.292, 0.862]], 10, tip, { color: trim, bone: B.Spine });
+    // a brass clasp at the throat
+    g.ico(0.03, 0, [0, 1.03, 0.19], { color: 0xd0a444, bone: B.Spine });
+  }
+  if (L.satchel !== undefined) {
+    const sc = L.satchel;
+    g.box(0.17, 0.15, 0.09, [tw * 1.12, 0.6, -0.05, 0, 0.25, 0.08], { color: shade(sc, 0.8), colorTop: sc, bone: B.Hips });
+    g.box(0.18, 0.07, 0.1, [tw * 1.13, 0.665, -0.05, 0, 0.25, 0.08], { color: shade(sc, 1.18), bone: B.Hips });
+    g.box(0.04, 0.04, 0.02, [tw * 1.2, 0.63, 0.0, 0, 0.25, 0.08], { color: 0xd0a444, bone: B.Hips });
+    // the strap, from the right shoulder to the left hip, front and back
+    g.box(0.035, 0.5, 0.012, [0.01, 0.86, tw * 0.9, 0.06, 0, 0.62], { color: shade(sc, 0.7), bone: B.Spine });
+    g.box(0.035, 0.5, 0.012, [0.01, 0.86, -tw * 0.9, -0.06, 0, 0.62], { color: shade(sc, 0.7), bone: B.Spine });
+  }
   if (L.cape !== undefined) {
     const c = L.cape;
     g.add(capeGeo(0.27, L.capeLen ?? 0.52), { color: shade(c, 0.86), colorTop: c, bone: B.Cape }, new THREE.Matrix4().makeTranslation(0, 1.02, -0.13));
@@ -197,7 +230,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     g.box(0.05, 0.05, 0.02, [0, 0.9, -0.285], { color: 0xd0a444, bone: B.Spine });
   }
   if (L.lantern) {
-    g.cyl(0.045, 0.05, 0.09, 6, [-tw * 0.95, 0.56, 0.08], { color: 0xffd98a, bone: B.Hips });
+    g.cyl(0.045, 0.05, 0.09, 6, [-tw * 0.95, 0.56, 0.08], { color: 0xffc860, bone: B.Hips, glow: 0.5 });
     g.cone(0.06, 0.04, 6, [-tw * 0.95, 0.65, 0.08], { color: 0x3c3f45, bone: B.Hips });
     g.cyl(0.055, 0.055, 0.015, 6, [-tw * 0.95, 0.55, 0.08], { color: 0x3c3f45, bone: B.Hips });
   }

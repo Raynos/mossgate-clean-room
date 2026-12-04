@@ -135,7 +135,8 @@ export class Player {
   }
   private attach(): void {
     const m = this.weaponM, r = this.weaponR, rig = this.rig;
-    const back = (obj: THREE.Object3D, tilt: number, x: number) => { rig.bones[B.Spine].add(obj); obj.position.set(x, 0.02, -0.17); obj.rotation.set(-Math.PI / 2, 0, tilt); };
+    // slung across the back, outside the cloak: stood on end, then leaned over a shoulder (a staff's lamp rides beside the hood)
+    const back = (obj: THREE.Object3D, tilt: number, x: number) => { rig.bones[B.Spine].add(obj); obj.position.set(x, 0.04, -0.33); obj.rotation.order = 'ZXY'; obj.rotation.set(-Math.PI / 2, 0, tilt * 1.15); };
     if (m) {
       if (this.drawn === 'melee' && !this.stowed && !this.sheathed) {
         rig.bones[B.WeapR].add(m.group); m.group.position.set(0, 0, 0); m.group.rotation.set(0, 0, 0);
