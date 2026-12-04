@@ -25,7 +25,7 @@ describe('the zone-complete card', () => {
     expect(row('Time played')).toBe('3 h 1 min');
     expect(row('Level')).toBe('20');
     expect(row('Fires lit')).toBe(`3 / ${Object.keys(FIRES).length}`);
-    expect(Object.keys(FIRES).length).toBe(55);
+    expect(Object.keys(FIRES).length).toBe(56);
     expect(row('Course medals')).toMatch(/^2 \/ \d+$/);
     expect(row('Bounties claimed')).toMatch(/^1 \/ \d+$/);
     expect(row('Secrets found')).toBe('3 / 99');

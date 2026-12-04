@@ -129,7 +129,7 @@ export const UNDER_FIRE_XZ: Partial<Record<FireId, [x: number, z: number, y?: nu
   // the Great Barrow, door to throne: each one wins back its own stretch of the stair
   barrow_step1: [-190.6, 181.0], barrow_step2: [-211.8, 180.6], barrow_road1: [-216.4, 154], barrow_step3: [-207.6, 127.4],
   barrow_road2: [-198, 112], barrow_gate: [-171.5, 116.3], barrow_king: [-138, 132],
-  deep_stair1: [154, -44], deep_stair2: [189, 64], cold_hearth: [100, 32],
+  deep_stair1: [154, -44], deep_stair2: [189, 64], cold_hearth: [100, 32], hush_rest: [130, 29],
 };
 
 /** Places under the hills: [x, z, radius]. Found only when you are down there. */

@@ -202,6 +202,8 @@ export const FIRES = {
   deep_stair1: fire('deep', 'lantern', 'Upper Stair Lantern'),
   deep_stair2: fire('deep', 'lantern', 'Lower Stair Lantern'),
   cold_hearth: fire('coldhearth', 'hearth', 'The Cold Hearth'),
+  // the last warm place before Old Hush: lighting it, or taking its flame, makes you whole (combat/hush.ts)
+  hush_rest: fire('coldhearth', 'brazier', 'Last Rest Brazier'),
 } as const satisfies Record<string, { zone: ZoneId; kind: FireKind; name: string }>;
 export type FireId = keyof typeof FIRES;
 export const BEACONS: FireId[] = ['beacon_bog', 'beacon_quarry', 'beacon_downs', 'beacon_ridge'];
