@@ -26,9 +26,10 @@ export function xpAt(l: number): number {
 
 /**
  * The share of the main quest: half the xp across a chapter's levels. The
- * foes a chapter sends you after, and the side quest the tracker suggests
- * when the next chapter is out of reach, make up the rest (xp-chain.test.ts
- * plays it through). A chapter that asks for few fights pays a larger share.
+ * foes a chapter sends you after make up the rest; a chapter that asks for
+ * few fights, or whose foes pay little to a hero at its level, pays a larger
+ * share, so the main line alone meets every chapter's level
+ * (xp-chain.test.ts plays it through). Side quests put you ahead.
  */
 export const MAIN_SHARE = 0.5;
 /** Acorns stay where the economy was tuned: on the old 35% share of the xp. */

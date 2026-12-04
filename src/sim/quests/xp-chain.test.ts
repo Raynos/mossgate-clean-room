@@ -98,6 +98,26 @@ describe('xp along the main quest', () => {
     expect(short).toEqual([]);
   });
 
+  // NEXT.md "Level gates": a hero who kills only what the main line asks for
+  // came one level short to the Wick Missing, the Thistle Tusk, the Wheel in
+  // the Dark, the Unfinished Giant and the Last Ember. The chapters' quest xp
+  // (content/main.ts) carries him now: no side quest, no grinding.
+  it('the main line alone, killing only what it asks for, meets every chapter’s level', () => {
+    const host = new XpHost();
+    const log = createQuestLog(host);
+    const short: string[] = [];
+    for (const id of MAIN_QUEST_IDS) {
+      const need = log.def(id)!.minLevel;
+      if (host.lvl < need) {
+        short.push(`${id}: level ${(host.lvl + host.xp / (xpToNext(host.lvl) || 1)).toFixed(2)}, needs ${need}`);
+        host.setLevel(need); // walk on, so one short gate does not hide the next
+      }
+      expect(playQuest(host, log, id), id).toBe(true);
+    }
+    expect(short).toEqual([]);
+    expect(host.lvl).toBe(MAX_LEVEL);
+  });
+
   it('reaches the top level by the end, with quests a real share of it rather than all of it', () => {
     const { host } = playChain();
     expect(host.lvl).toBe(MAX_LEVEL);

@@ -113,14 +113,16 @@ describe('quest content', () => {
     expect(mains.at(-1)?.minLevel).toBe(MAX_LEVEL);
   });
 
-  it('main quest xp is about 60% of the xp to level 20', () => {
+  it('main quest xp is about three quarters of the xp to level 20', () => {
     // The level-20 finale pays xp nobody can use, so it is left out. Raised from
-    // 35% so the story and one suggested side quest per gate carry you
-    // (xp-chain.test.ts); free fighting is the rest, and puts you ahead.
+    // 35% so the story and one suggested side quest per gate carry you, then
+    // from 60% so the main line alone does, with the foes its chapters ask
+    // for (xp-chain.test.ts, NEXT.md level gates); side quests and free
+    // fighting put you ahead.
     const mains = QUESTS.filter((q) => q.kind === 'main' && q.minLevel < MAX_LEVEL);
     const share = mains.reduce((s, q) => s + q.rewards.xp, 0) / xpAt(MAX_LEVEL);
-    expect(share).toBeGreaterThan(0.55);
-    expect(share).toBeLessThan(0.68);
+    expect(share).toBeGreaterThan(0.7);
+    expect(share).toBeLessThan(0.82);
   });
 
   it('sizes rewards on the same xp bar the sim levels on', () => {

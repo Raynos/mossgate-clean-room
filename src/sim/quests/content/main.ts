@@ -72,7 +72,8 @@ export const MAIN: QuestEntry[] = [
         objectives: [{ type: 'talk', npc: 'teasel' }],
       },
     ],
-    rewards: { ...chapter(1.6, 3), weapon: 'sling', items: [{ item: 'honey_cake', count: 3 }] },
+    // six mosslings and four fires are all it asks: it pays more of its span, so its hero is level 3 at the Wick Missing
+    rewards: { ...chapter(1.6, 3, 0.75), weapon: 'sling', items: [{ item: 'honey_cake', count: 3 }] },
     talk: {
       accept: [
         'Past the south gate there’s Dewfall Meadow, and four braziers that haven’t seen a spark since my gran’s day.',
@@ -123,7 +124,8 @@ export const MAIN: QuestEntry[] = [
         onDone: '.oak',
       },
     ],
-    rewards: { ...chapter(3, 5), weapon: 'axe' },
+    // level 5 at the Way Down, with some over toward the Wheel in the Dark
+    rewards: { ...chapter(3, 5, 0.8), weapon: 'axe' },
     talk: {
       accept: [
         'Someone’s pinching flames. Stile brazier was out this morning, with sooty little footprints all round it.',
@@ -204,7 +206,8 @@ export const MAIN: QuestEntry[] = [
         objectives: [{ type: 'reach', poi: 'rootlift_top', text: 'Ride the lift up' }],
       },
     ],
-    rewards: { ...chapter(5, 6), items: [{ item: 'lamp_oil', count: 2 }] },
+    // a walk down and back up, no fights asked: level 6 at the Thistle Tusk
+    rewards: { ...chapter(5, 6, 0.8), items: [{ item: 'lamp_oil', count: 2 }] },
     talk: {
       accept: [
         'The roots of the Great Oak. My gran said there was a whole country under them. I said she’d been at the elderwine.',
@@ -269,7 +272,8 @@ export const MAIN: QuestEntry[] = [
         onDone: '.boar',
       },
     ],
-    rewards: { ...chapter(6, 8), weapon: 'longbow' },
+    // six hounds and a boar won over: level 8 at the Wheel in the Dark
+    rewards: { ...chapter(6, 8, 0.82), weapon: 'longbow' },
     talk: {
       accept: [
         'Wren says you’re going far. Far’s a long way on foot.',
@@ -351,7 +355,8 @@ export const MAIN: QuestEntry[] = [
     ],
     // shares above the usual half: chapters whose fights are dungeons and climbs the quest
     // does not count as objectives (xp-chain.test.ts proves the gates with 0.03 to spare)
-    rewards: { ...chapter(8, 10, 0.7), items: [{ item: 'blackberry_tart', count: 2 }] },
+    // level 10 at the Glowworm Sky
+    rewards: { ...chapter(8, 10, 0.85), items: [{ item: 'blackberry_tart', count: 2 }] },
     talk: {
       accept: [
         'Sedgemere Bog. Lights out there at night. Not ours.',
@@ -410,8 +415,8 @@ export const MAIN: QuestEntry[] = [
         ],
       },
     ],
-    // the Glowworm Sky is crossed, not cleared
-    rewards: chapter(10, 12, 0.75),
+    // the Glowworm Sky is crossed, not cleared: level 12 at the Unfinished Giant
+    rewards: chapter(10, 12, 0.88),
     talk: {
       accept: [
         'The beacon! We felt it down here, warm through the floor, like a cat sat on the ceiling.',
@@ -478,7 +483,8 @@ export const MAIN: QuestEntry[] = [
       },
     ],
     // the Giant is a climb more than a fight: a larger share
-    rewards: { ...chapter(12, 14, 0.7), weapon: 'kettle' },
+    // level 14 at the Great Barrow
+    rewards: { ...chapter(12, 14, 0.8), weapon: 'kettle' },
     talk: {
       accept: [
         'Last quarryman, that’s me. Rest packed up when the Giant went quiet. Can’t carve a fellow who won’t sit still.',
@@ -553,7 +559,8 @@ export const MAIN: QuestEntry[] = [
       },
     ],
     // the Great Barrow's road is mostly its dead: a larger share
-    rewards: { ...chapter(14, 16, 0.7), weapon: 'greatsword' },
+    // level 16 at the Morning Breaks
+    rewards: { ...chapter(14, 16, 0.84), weapon: 'greatsword' },
     talk: {
       accept: [
         'The stones said you’d come. Well. One stone said it. The others said “moss”. Stones mostly say moss.',
@@ -610,8 +617,8 @@ export const MAIN: QuestEntry[] = [
         onDone: '.morning',
       },
     ],
-    // a run of beacons with few foes asked for
-    rewards: { ...chapter(16, 17, 0.55), weapon: 'billhooks' },
+    // a run of beacons with few foes asked for: level 17 at the Mistfall
+    rewards: { ...chapter(16, 17, 0.78), weapon: 'billhooks' },
     talk: {
       accept: [
         'The last beacon. When it’s lit the morning will come. So the stones say. One of them said “probably”.',
@@ -668,7 +675,8 @@ export const MAIN: QuestEntry[] = [
         onDone: '.clear',
       },
     ],
-    rewards: chapter(17, 19),
+    // level 19 at the Long Stair
+    rewards: chapter(17, 19, 0.56),
     talk: {
       accept: [
         'Ashby’s been at the stones since dawn. He says they’re humming. I said that’s nice. He said it isn’t.',
@@ -727,7 +735,8 @@ export const MAIN: QuestEntry[] = [
       },
     ],
     // a lantern-lit descent with few fights asked for: a larger share
-    rewards: { ...chapter(19, 20, 0.7), items: [{ item: 'last_ember', count: 1 }] },
+    // level 20 at the Last Ember
+    rewards: { ...chapter(19, 20, 0.85), items: [{ item: 'last_ember', count: 1 }] },
     talk: {
       accept: [
         'There’s a door in the well-house floor I was told never to open. So I never did. I’m very good at rules.',
