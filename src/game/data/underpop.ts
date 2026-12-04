@@ -67,9 +67,10 @@ export const UNDER_CAMPS: Camp[] = [
   camp('barrowroads_roadbogle_2', 'barrowroads', 'roadbogle', -214, 167.5, 2, 3, 15, 45), // the long stair, upper flight
   camp('barrowroads_roadbogle_3', 'barrowroads', 'roadbogle', -214, 141, 2, 3, 16, 60), // the long stair, lower flight
   camp('barrowroads_roadbogle_4', 'barrowroads', 'roadbogle', -184, 111, 2.5, 3, 16, 60), // the road to the King's Hall
-  camp('barrowroads_roadbogle_5', 'barrowroads', 'roadbogle', -235, 152, 3, 3, 17, 75), // the south crypt
-  camp('barrowroads_roadbogle_6', 'barrowroads', 'roadbogle', -158, 118, 4, 4, 18, 75), // the King's Hall, west end
-  camp('barrowroads_roadbogle_7', 'barrowroads', 'roadbogle', -145, 102, 3.5, 4, 18, 75), // the King's Hall, north aisle
+  camp('barrowroads_roadbogle_5', 'barrowroads', 'roadbogle', -235, 152, 3, 3, 18, 75), // the south crypt, off the road: the band's top
+  // the King's Hall's two packs, by the Sleeper King's lair: three at 17, not four at 18, which cost a hero of the chapter (14 to 15) three quarters of his health each (docs/COMBAT.md); the band's 18 is the south crypt's, off the road
+  camp('barrowroads_roadbogle_6', 'barrowroads', 'roadbogle', -158, 118, 4, 3, 17, 75), // the King's Hall, west end
+  camp('barrowroads_roadbogle_7', 'barrowroads', 'roadbogle', -145, 102, 3.5, 3, 17, 75), // the King's Hall, north aisle
   camp('barrowroads_rare_roadbogle_1', 'barrowroads', 'roadbogle', -232, 104, 2.5, 1, 18, 360), // the Tollkeeper, in the west crypt
   // ---- the Long Stair (18–20): hushlings on the flights between the landings
   camp('deep_hushling_1', 'deep', 'hushling', 50, -9, 2.5, 3, 18, 60), // the first flight

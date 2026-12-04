@@ -4,7 +4,7 @@
 // fights stay fair on a phone.
 import type { EnemyTier } from '../../core/events';
 import { ELITES, type EliteId, type EnemyId } from '../../data/roster';
-import { bossHpMult } from './bosspace';
+import { bossBlows, bossHpMult } from './bosspace';
 import { HUSH } from './hush';
 import { KINDS, TELL, type AttackSpec } from './kinds';
 
@@ -203,7 +203,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
   // ------------------------------------------------ dungeon bosses
   grindle: {
     id: 'grindle', tier: 'boss', scale: 2.2, notice: 30, leash: 60, arena: 18,
-    hp: bossHpMult('grindle'),
+    hp: bossHpMult('grindle'), dmg: bossBlows('grindle'),
     attacks: [
       basic('mudlurk', 1.4),
       A('surface', 'slam', 'surface', 1.4, 0.3, 1.1, 1.4, { at: 'target', burrow: true, radius: 3.2, marker: true, minDist: 4, maxDist: 22, cooldown: 7, knock: 8, lockAt: 0.75 }),
@@ -235,17 +235,18 @@ export const BOSSES: Record<EliteId, BossDef> = {
   },
   sleeperking: {
     id: 'sleeperking', tier: 'boss', scale: 2.0, notice: 30, leash: 60, arena: 18,
-    hp: bossHpMult('sleeperking'),
+    hp: bossHpMult('sleeperking'), dmg: bossBlows('sleeperking'),
     attacks: [
       basic('bogle', 1.4),
       A('gravecleave', 'slam', 'cleave', 1.4, 0.25, 1.1, 1.5, { range: 2.8, radius: 3.2, marker: true, cooldown: 5, maxDist: 4, knock: 8 }),
       A('kingstep', 'nova', 'step', 0.5, 0.05, 0, 0, { radius: 0, blink: 4, hide: true, cooldown: 7, maxDist: 14, next: 'gravecleave' }),
       A('lantern', 'beam', 'lantern', 1.1, 0.4, 0.8, 1.1, { range: 16, width: 0.9, marker: true, minDist: 3, maxDist: 16, cooldown: 6, lockAt: 0.6 }),
       A('barrowwave', 'nova', 'runewave', 1.4, 1.4, 1.0, 1.1, { radius: 12, wave: 7, jumpable: true, rings: 1, ringGap: 1.1, marker: true, cooldown: 10, maxDist: 9, phase: 2 }),
-      A('rise', 'summon', 'raise', 1.2, 0.2, 0.8, 0, { summons: 'roadbogle', summonCount: 2, summonMax: 2, cooldown: 28, phase: 1 }),
+      // his road-wardens come at the chapter's level (16, not his 17) and less often: a hand's 416 s fight drew 18 of them
+      A('rise', 'summon', 'raise', 1.2, 0.2, 0.8, 0, { summons: 'roadbogle', summonCount: 2, summonLevel: 16, summonMax: 2, cooldown: 40, phase: 1 }),
     ],
     phases: [
-      { at: 0.66, bark: 'Rise, my road-wardens. Our guest is leaving.', haste: 1.1, summon: { kind: 'roadbogle', count: 2 } },
+      { at: 0.66, bark: 'Rise, my road-wardens. Our guest is leaving.', haste: 1.1, summon: { kind: 'roadbogle', count: 2, level: 16 } },
       { at: 0.33, bark: 'I was dreaming such a long dream... and you WOKE me.', haste: 1.2 },
     ],
     barks: { aggro: 'Who rattles the door of the Great Barrow?', death: 'Back to my dream, then. Leave the lamp... it’s nice.' },

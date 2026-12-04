@@ -626,9 +626,9 @@ measured with the answer bot.
 
 | Boss         | Lv | Hero | Pace | Seconds | Health, was | Health  |
 |--------------|----|------|------|---------|-------------|---------|
-| Grindle      | 10 | 9    | 1.3  | 110     | 5,644       | 5,547   |
+| Grindle      | 10 | 9    | 1.3  | 90      | 5,644       | 4,539   |
 | The Foreman  | 14 | 13   | 2.2  | 110     | 10,699      | 13,928  |
-| Sleeper King | 18 | 15   | 1.1  | 110     | 9,362       | 6,503   |
+| Sleeper King | 18 | 15   | 1.35 | 110     | 9,362       | 1,676   |
 | Old Hush     | 20 | 20   | 2.63 | 100     | 28,188      | 28,194  |
 
 bosspace.test.ts holds every pool at 90 to 180 s of its hero's expected
@@ -755,6 +755,84 @@ down by his ring and grasp (none of the eight ate); none came from a
 fight that had drifted.
 Sampled every 2 s over the eight, he stood at most 27.4 m from the
 hearth while it burned (286 samples), never past its 28 m edge.
+
+## Every main boss, the driver eating (ROUND-1 items 1 and 2)
+
+The by-hand counts above came from a fight driver that never ate. It now
+uses the food hand as a player does: under half health with food on the
+button (the count the HUD shows), when no blow lands in the next 0.3 s,
+by the 1 key. Each boss is staged as the story leaves the hero who comes
+to him: the table's level, the staff at the story's tier and kiln tier,
+the sling, a flame taken at the lair's mouth (and again at the lair's
+fire where there is one), and three of what that chapter drops for food:
+mushroom pasties (half of health) before level 14, blackberry tarts
+(seven tenths) from it. Desktop 1440x900, real keys and mouse, eight
+fights a row; a fight still going at 300 s counts as lost.
+
+At HEAD (1393832) as it was:
+
+| Boss          | Hero, gear     | Won    | Win time  | Losses at          |
+|---------------|----------------|--------|-----------|--------------------|
+| Grindle       | 9, staff +2    | 1 of 7 | 147 s     | 82 to 107 s        |
+| The Foreman   | 13, staff +3   | 2 of 5 | 123, 135  | 77, 120; 294 (cap) |
+| Sleeper King  | 15, staff +3   | 0 of 8 |           | 61 to 159 s        |
+| Old Hush      | 20, staff +5   | 7 of 8 | 75 to 159 | 288 s              |
+
+Grindle's eighth fight ended with him back asleep, the driver knocked off
+his quay; three more Foreman fights ended with the driver rolled off the
+crown's west lip (lane G's 78494f0 now stops a roll short of a drop in a
+boss fight). Every lost fight ate all three. The King's blows did it:
+his grave cleave took 41% of a level-15 hero, his lantern beam 30%, his
+slash 24%, and his road-wardens (level 17, two every 28 s) the rest.
+
+What changed (bosspace.ts table, bosses.ts, underpop.ts):
+
+- Grindle: his blows at 0.65 and his pool at 90 s of the bot's pace
+  (4,539, was 5,547). Measured at 0.75 with 110 s (0 of 3) and 0.7 with
+  125 s (0 of 3) as well; those were stopped early.
+- The Sleeper King: his blows at 0.6; his road-wardens at level 16 and
+  every 40 s, not his 17 every 28; and his pool from what a hand lands.
+  The driver took 13 to 16 points a second off him and a hand by touch
+  on a phone 15.6 (6,503 in 416 s, 18 road-wardens drawn): a fifth of the
+  bot's. The table keeps the bot's pace (1.35, which bosspace.test.ts
+  holds) and a new `hand` share, 0.21, so his pool is 110 s of a hand's
+  (1,676, was 6,503).
+- The King's Hall: its two packs by his lair are three road bogles at 17,
+  not four at 18. At 18, four of them cost a level-14 hero 72% of his
+  health with the answer bot and 87% careless (each pack, back to back
+  before the King); three at 17 cost 30% and 49%. The band's 18 is the
+  south crypt's, off the road.
+
+| Boss          | Setting                  | Won    | Win time   | Losses at  |
+|---------------|--------------------------|--------|------------|------------|
+| Grindle       | blows 0.65, 90 s         | 5 of 8 | 58 to 74   | 137 to 182 |
+| Sleeper King  | blows 0.6, hand 0.21     | 6 of 8 | 48 to 86   | 73, 136    |
+| Sleeper King  | blows 0.6, 90 s, no hand | 0 of 2 |            | 200; 293   |
+| The Foreman   | as at HEAD               | 7 of 8 | 102 to 132 | 68         |
+
+The Foreman is left as he was. Measured again on a build with lane G's
+78494f0 (a roll stops short of a big drop while a boss is on the bar),
+none of the driver's rolls went over the west lip; he won seven of eight
+in 102 to 132 s, and the one loss was the driver walked off the crown's
+edge at 68 s with the Foreman at 70%. The Boss health table above now
+reads Grindle 4,539 (90 s) and the Sleeper King 1,676 (a hand's pace).
+
+What a hero of the chapter meets in the Great Barrow: with the main line
+alone he arrives at 14 (49cf56e) and leaves at 16. The road's packs are
+three road bogles at 15, 15, 16 and 16, each costing a quarter of his
+health with the answer bot and two fifths careless; the south crypt's
+three at 18 are a detour. The King's Hall then had two packs of four at
+18 within 25 m of the King, which is where the play-through's four deaths
+were; those are now three at 17.
+
+Still to prove: Grindle's fights are short when he stays at the quay
+(58 to 74 s) and long when he surfaces away and the hand chases him
+(137 to 182 s), so no pool puts both in 90 to 130 s. The King's wins
+(48 to 86 s) rest on two hands' pace; a slower hand meets a longer
+fight. Old Hush at
+the chapter's full gear (kiln 3) and with tarts falls in 75 to 159 s,
+four of seven wins under 80 s: quicker than the 90 s floor, left as it
+is.
 
 ## Hit weight (weight.ts, weight.test.ts)
 

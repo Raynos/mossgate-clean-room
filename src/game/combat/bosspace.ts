@@ -22,13 +22,25 @@ export interface BossPace {
   seconds: number;
   /** light blows' worth a second his fight lets land */
   pace: number;
+  /**
+   * What his own blows are worth (BossDef.dmg; default 1): set so a hero of
+   * this level, eating as a player does, beats him 4 to 6 times in 8 by hand
+   * (docs/COMBAT.md "Every main boss, the driver eating").
+   */
+  blows?: number;
+  /**
+   * The share of the bot's pace a hand lands in his fight (default 1),
+   * measured by real input: the Sleeper King's blinks, long beam and
+   * road-wardens leave a hand a fifth of the openings the bot takes.
+   */
+  hand?: number;
 }
 
 /** The main bosses: the three dungeon bosses and Old Hush. */
 export const BOSS_PACE = {
-  grindle: { hero: 9, seconds: 110, pace: 1.3 },
+  grindle: { hero: 9, seconds: 90, pace: 1.3, blows: 0.65 },
   foreman: { hero: 13, seconds: 110, pace: 2.2 },
-  sleeperking: { hero: 15, seconds: 110, pace: 1.1 },
+  sleeperking: { hero: 15, seconds: 110, pace: 1.35, blows: 0.6, hand: 0.21 },
   oldhush: { hero: 20, seconds: 100, pace: 2.63 },
 } as const satisfies Partial<Record<EliteId, BossPace>>;
 
@@ -45,9 +57,14 @@ export function heroLight(id: PacedBoss): number {
   return weaponDamage('staff', paceGear(p.hero).tier, basePower(p.hero)) * levelDiffMult(p.hero, ELITES[id].level);
 }
 
-/** What that hero takes off him a second. */
+/** What that hero, by hand, takes off him a second. */
 export function expectedDps(id: PacedBoss): number {
-  return heroLight(id) * BOSS_PACE[id].pace;
+  return heroLight(id) * BOSS_PACE[id].pace * ((BOSS_PACE[id] as BossPace).hand ?? 1);
+}
+
+/** What his blows are worth (BossDef.dmg). */
+export function bossBlows(id: PacedBoss): number {
+  return (BOSS_PACE[id] as BossPace).blows ?? 1;
 }
 
 /** His health. */
