@@ -7,7 +7,7 @@ import { glow, outlineMaterial, toon } from '../render/toon';
 import { Geo } from './geo';
 import { clip, play, Rig, type BoneDef, type Clip, type Key, type V3 } from './rig';
 
-export const enum B { Hips, Spine, Head, ArmL, ForeL, ArmR, ForeR, LegL, ShinL, LegR, ShinR, WeapR, WeapL, Cape, Hat }
+export const enum B { Hips, Spine, Head, ArmL, ForeL, ArmR, ForeR, LegL, ShinL, LegR, ShinR, WeapR, WeapL, Cape, Hat, Lids, Mouth, Brow }
 
 const BONES: BoneDef[] = [
   { name: 'hips', parent: -1, at: [0, 0.62, 0] },
@@ -25,6 +25,10 @@ const BONES: BoneDef[] = [
   { name: 'weapL', parent: B.ForeL, at: [0.25, 0.545, 0.03] },
   { name: 'cape', parent: B.Spine, at: [0, 1.0, -0.13] },
   { name: 'hat', parent: B.Head, at: [0, 1.78, -0.2] },
+  // the face: lids that come down over the eyes, a mouth that turns open, brows that lift
+  { name: 'lids', parent: B.Head, at: [0, 1.375, 0.22] },
+  { name: 'mouth', parent: B.Head, at: [0.004, 1.179, 0.22] },
+  { name: 'brow', parent: B.Head, at: [0, 1.337, 0.23] },
 ];
 
 export interface HumanLook {
@@ -140,11 +144,15 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     g.ico(0.012, 0, [s * 0.078, hy + 0.018, 0.236], { color: 0xffffff, bone: B.Head });
     g.sphere(0.04, [s * 0.148, hy - 0.075, 0.165, 0, s * 0.7, 0, 1, 0.7, 0.3], { color: 0xf09a8a, bone: B.Head }, 6, 4);
     g.sphere(0.05, [s * 0.228, hy - 0.01, 0, 0, 0, 0, 0.45, 1, 0.8], { color: shade(skin, 0.9), bone: B.Head }, 5, 4);
-    g.box(0.07, 0.016, 0.02, [s * 0.086, hy + 0.062, 0.215, 0, 0, s * -0.12], { color: shade(hair, 0.8), bone: B.Head });
+    g.box(0.07, 0.016, 0.02, [s * 0.086, hy + 0.062, 0.228, 0, 0, s * -0.12], { color: shade(hair, 0.8), bone: B.Brow });
+    // a lid with a lash line, at rest inside the head behind the eye: it comes forward over the eye for a blink
+    g.sphere(0.04, [s * 0.086, hy - 0.005, 0.166, 0, s * 0.3, 0, 1.08, 1.36, 0.3], { color: shade(skin, 0.97), bone: B.Lids }, 6, 5);
+    g.box(0.07, 0.013, 0.012, [s * 0.086, hy - 0.022, 0.176, 0, s * 0.3, s * 0.1], { color: 0x2a1c14, bone: B.Lids });
   }
   g.ico(0.021, 0, [0, hy - 0.04, 0.234], { color: shade(skin, 0.86), bone: B.Head });
   // a small mouth, a little to one side: a brush mark, not a feature
-  if (L.beard === undefined) g.sphere(0.02, [0.004, hy - 0.096, 0.218, 0.25, 0, 0.05, 1.15, 0.24, 0.4], { color: 0x8a3a30, bone: B.Head }, 6, 4);
+  // (it is a flat oval seen edge on: turned on its bone it opens)
+  if (L.beard === undefined) g.sphere(0.02, [0.004, hy - 0.096, 0.218, 0.25, 0, 0.05, 1.15, 0.24, 0.8], { color: 0x8a3a30, bone: B.Mouth }, 6, 4);
   if (L.glasses) for (const s of [1, -1]) g.cyl(0.055, 0.055, 0.012, 8, [s * 0.086, hy - 0.005, 0.228, Math.PI / 2, 0, 0], { color: 0xd0a444, bone: B.Head }, true);
   if (L.beard !== undefined) {
     g.sphere(0.17, [0, hy - 0.15, 0.09, 0.2, 0, 0, 1.05, 0.95, 0.75], { color: shade(L.beard, 0.86), colorTop: L.beard, bone: B.Head }, 8, 6);
@@ -645,6 +653,15 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
       play(rig, cl, u, w);
       rate = a.action === 'roll' ? 60 : a.action === 'die' ? 14 : 34;
     }
+  }
+  // the face is alive: a blink every few seconds, and in talk the mouth works in bursts and the brows lift with it
+  const bl = (t * 0.27 + a.seed * 0.37) % 1;
+  rig.p(B.Lids, 0, 0, bl < 0.04 ? 0.08 : 0);
+  if (a.mode === 'talk') {
+    const burst = Math.sin(t * 1.7 + a.seed * 3);
+    const syl = burst > -0.3 ? Math.max(0, Math.sin(t * 13 + a.seed) * 0.6 + Math.sin(t * 7.3) * 0.4) : 0;
+    rig.r(B.Mouth, -1.2 * syl, 0, 0);
+    rig.p(B.Brow, 0, 0.016 * Math.max(0, burst), 0);
   }
   return rate;
 }
