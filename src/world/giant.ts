@@ -440,12 +440,17 @@ function giantFace(ps: PropSet): void {
     if (Math.abs(d) < 0.32) continue;
     const x = 6 + Math.cos(a) * 10.9, z = 12 + Math.sin(a) * 10.9;
     const back = Math.sin(a) < -0.15; // toward the cliff
-    const h = back ? 1.6 + r() * 2.8 : 0.5;
-    const w = back ? 2.4 + r() * 0.6 : 2.6;
+    // (the front blocks are a parapet, breast high and shoulder to shoulder: at half a metre with gaps between,
+    // a dodge roll in the Foreman's fight went over or through them and 80 m down to the boots,
+    // docs/PLAYTHROUGH-R1.md problem 36)
+    const h = back ? 1.6 + r() * 2.8 : i % 2 ? 1.2 : 0.95;
+    const w = back ? 2.4 + r() * 0.6 : 3.06;
     const ry = -a + Math.PI / 2;
     S.box(w, h, 1.4, [x, 88 + h / 2 - 0.05, z, 0, ry, (r() - 0.5) * 0.06], back ? rough(0.12, 92 + i) : { color: HS.lo, colorTop: HS.mid, lumpy: 0.06, seed: 92 + i });
     if (back && r() > 0.45) S.cone(w * 0.45, 1.6, 4, [x, 88 + h - 0.1, z, 0, ry + Math.PI / 4, 0], { color: HS.mid, colorTop: HS.hi, flat: true }); // a point carved, the rest left
-    ps.box(x, 88 + h / 2, z, w / 2, h / 2, 0.7, ry);
+    // (and what stops a body stands a little over the stone, so a hop off a roll does not clear it)
+    const stop = back ? h : 1.7;
+    ps.box(x, 88 + stop / 2, z, (back ? w : 3.2) / 2, stop / 2, 0.7, ry);
     if (back && i % 3 === 0) ps.at(x - Math.cos(a) * 0.72, 88 + h * 0.5, z - Math.sin(a) * 0.72, ry + Math.PI, 0.45, () => masonsMark(ps, i));
   }
 }
