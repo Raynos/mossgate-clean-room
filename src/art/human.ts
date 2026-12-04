@@ -593,7 +593,14 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
   if (a.armed === 'dual') rig.r(B.WeapL, -0.55, 0, 0);
   // cloak and hood tip trail behind
   rig.r(B.Cape, 0.12 + run * 0.75 + Math.sin(t * 5.2 + a.seed) * (0.05 + run * 0.12) + a.air * 0.5 * Math.sign(-a.vy || 1), 0, a.lean * 0.3);
-  rig.r(B.Hat, -run * 0.35 + Math.sin(t * 4.1) * 0.06 * (0.3 + run) - a.air * a.vy * 0.04, 0, a.lean * 0.2);
+  // the hood's curl (and any hat's point) is cloth, and the liveliest thing on the hero's back: it streams back at
+  // a run and bobs with each stride, swings out wide through a turn, lifts in a fall, flops forward on landing,
+  // and at rest it only breathes
+  const flop = a.landed < 0.8 ? Math.exp(-a.landed * 7) * Math.sin(a.landed * 16) * 0.5 : 0;
+  rig.r(B.Hat,
+    -run * 0.55 + Math.sin(ph * 2) * 0.14 * run + Math.sin(t * 4.1) * 0.06 * (0.3 + run) + Math.sin(t * 1.3 + a.seed) * 0.05 - a.air * a.vy * 0.075 + flop,
+    a.lean * 0.25,
+    a.lean * 0.6 + Math.sin(ph) * 0.07 * run);
 
   // ---- in the air
   if (a.air > 0.01) {
