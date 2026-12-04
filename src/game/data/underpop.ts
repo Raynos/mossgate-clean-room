@@ -44,7 +44,9 @@ export const UNDER_CAMPS: Camp[] = [
   camp('drowned_mudlurk_4', 'drowned', 'mudlurk', 92, 150, 3.5, 3, 9, 60), // the market passage, last dry stretch
   camp('drowned_mudlurk_5', 'drowned', 'mudlurk', 139, 159, 3, 3, 9, 60), // the Drowned Steps' north ledge
   camp('drowned_mudlurk_6', 'drowned', 'mudlurk', 132, 211, 3, 4, 10, 75), // the Drowned Steps' south-west ledge
-  camp('drowned_mudlurk_7', 'drowned', 'mudlurk', 164, 166, 2, 3, 10, 75), // the ledge over the way to the Flooded Hall
+  // (the Sinkhole is how the Wheel in the Dark, a level-8 chapter, comes down: the one pack on its road to the mill
+  // is nines; the tens and elevens keep to the ledges off it)
+  camp('drowned_mudlurk_7', 'drowned', 'mudlurk', 164, 166, 2, 3, 9, 75), // the ledge over the way to the Flooded Hall
   camp('drowned_mudlurk_8', 'drowned', 'mudlurk', 213, 138, 2, 3, 11, 90), // the Flooded Hall's north-east ledge
   camp('drowned_rare_mudlurk_1', 'drowned', 'mudlurk', 178, 200, 2, 1, 11, 300), // Old Silt, in the Sunken Mill's north-west shallows, well back from Grindle's quay
   // ---- the Glowworm Caves (12–15): glowmoths down the long road from the market and round the sky
