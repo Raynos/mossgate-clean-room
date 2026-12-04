@@ -197,11 +197,13 @@ void main() {
   // flowers grow in drifts
   float drift = texture2D(uNoiseTex, base * 0.021).g;
   float keep = (1.0 - smoothstep(0.2, 0.5, mask.r)) * (1.0 - smoothstep(0.3, 0.7, mask.g)) * smoothstep(0.76, 0.84, gn.y) * gt.a * inside;
-  keep *= step(seed2, (mask.b * 0.8 + smoothstep(0.5, 0.75, drift) * 0.9) * biome.a);
+  // (the drifts have edges: thick at the heart, then plain grass, so a verge has shapes in it and not an even scatter)
+  float heart = smoothstep(0.56, 0.74, drift);
+  keep *= step(seed2, (mask.b * 0.55 + smoothstep(0.5, 0.66, drift) * 1.3) * biome.a);
   float dist = distance(base, uCenter);
   float fade = 1.0 - smoothstep(uPatch * 0.34, uPatch * 0.47, dist);
   // (a flower right under the lens folds away, as the blades do)
-  float size = mix(0.8, 1.3, seed) * fade * keep * smoothstep(0.7, 2.6, distance(vec3(base.x, gt.r, base.y), uCamPos));
+  float size = mix(0.8, 1.3, seed) * mix(1.0, 1.5, heart) * fade * keep * smoothstep(0.7, 2.6, distance(vec3(base.x, gt.r, base.y), uCamPos));
   // and none grows through whoever stands there
   for (int i = 0; i < 8; i++) size *= 1.0 - 0.85 * uBodies[i].w * (1.0 - smoothstep(uBodies[i].z * 0.6, uBodies[i].z * 1.5, distance(base, uBodies[i].xy)));
   // closed and nodding while the land sleeps; open when the morning reaches them
@@ -211,7 +213,9 @@ void main() {
   float ang = seed * 6.2831;
   float ca = cos(ang), sa = sin(ang);
   // three flowers share the mesh; each plant keeps one and folds the others away
-  float kindSel = floor(fract(seed * 7.13 + drift * 2.0) * 3.0);
+  // and a stand is mostly one kind: umbels here, spikes a few strides on, with the odd stranger among them
+  float kindN = texture2D(uNoiseTex, base * 0.043 + 0.37).b;
+  float kindSel = floor(fract(kindN * 2.6 + seed * 0.2 + drift * 0.3) * 3.0);
   vec3 p = position * (1.0 - step(0.5, abs(aKind.x - kindSel)));
   // the head shrinks to a bud
   float headScale = mix(0.42, 1.0, open);
@@ -263,7 +267,7 @@ export class Grass {
     this.groundTex = buildGroundTex(H);
     const patch = density >= 1 ? 68 : density > 0.6 ? 58 : 46;
     const tufts = Math.round(64000 * density);
-    const flowers = Math.round(5200 * density);
+    const flowers = Math.round(6600 * density);
     const pal = [
       // meadow: daisy, buttercup, clover
       0xffffff, 0xffd93b, 0xf58fc0,
