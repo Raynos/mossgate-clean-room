@@ -323,7 +323,7 @@ export const ARCHERY_SCORE = { still: 50, moving: 100, longBonus: 25, longFrom: 
 export const COURSE_PAR: Partial<Record<CourseId, number>> = {
   drift: 41.5, // 365 m of rings at 11 m/s + the 131 m drop into the pond + the leap (gold 48)
   boarrun: 74, // 297 m loop × 3 laps at 12.5 m/s + the start (gold 85)
-  millrace: 15.5, // 99 m of stream at 6.4 m/s (gold 16.6: steer into the bends; hands off is bronze)
+  millrace: 15.5, // 99 m of stream at 6.4 m/s (gold 16.5: steer into the bends; hands off is bronze)
   crag: 50.5, // 75 m across at 4.5 m/s + 41 m up at 1.2 m/s (gold 60)
   quarryrun: 71.6, // 226 m at 6.5 m/s + the climbs + 152 m of rope lift and bucket at 6 m/s (gold 80)
   tumbledown: 44.9, // 257 m at 6.5 m/s + the climbs at 3 m/s (gold 55)
