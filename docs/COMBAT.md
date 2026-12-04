@@ -114,12 +114,35 @@ answer wins every fight with under half the harm.
   wake ring, and 34 m from where he rises (100, 45), outside his cloak.
 - His big blow, the hush-lunge, winds up for 1.4 s on a marked lane.
 - With every fire near him out he is cloaked: blows do 30%.
-- Light the hearth: 3 s wide open (double damage), then two snuffers walk to
-  the hearth. Hit them (a hit pulls a snuffer off for 8 s) or the hearth
-  goes out. He never snuffs a fire from afar.
+- Light the hearth: 3 s wide open (double damage), and he stays bare while
+  it burns. Once lit it holds 30 s against snuffers, 30 s longer for each
+  time it has gone out (30, 60, 90 s). When it gives, two snuffers walk to
+  it. Hit them (a hit pulls a snuffer off for 8 s) or the hearth goes out.
+  He never snuffs a fire from afar.
+- No more than three of his little ones (hushlings and snuffers) are about
+  at once, whatever calls them.
 - Health 2.35x, blows 0.7x (hush.ts). A level-20 bot in quest gear (staff,
-  sling, flame, 3 honey cakes, 2 tarts) with human limits wins in about 3 to
-  4 minutes; one that never lights the hearth loses; a masher dies in 35 s.
+  sling, flame, 3 honey cakes, 2 tarts) with human limits wins in 3 to 5
+  minutes; one that never lights the hearth loses; a masher dies in 35 s.
+
+Why the hold: by real input the hearth went out 8 times in one fight, one
+spell went 87 s without a hit landed, and two of three fights were lost.
+Twelve bot fights (seeds 1 to 12), before and after:
+
+| Twelve bot fights        | Before (part two) | After        |
+|--------------------------|-------------------|--------------|
+| Won                      | 12                | 12           |
+| Time to win              | 189 to 317 s      | 158 to 252 s |
+| Hearth put out, per bout | 0 to 11, median 4 | 0 to 2       |
+| His adds about at once   | up to 7           | up to 3      |
+| Longest spell, no answer | 5.2 s             | 4.8 s        |
+
+With only the old rules and the instant-relight hole closed, 4 of 12 died
+and the hearth went out up to 15 times. "No answer" is the longest spell
+with no foe in the open within 8 m and no blow winding up at the hero;
+hush.test.ts holds it under 15 s, and the snuffs at 3 or fewer, in every
+fight. A snuff in his ring makes him look again at once, so relighting
+within half a second still counts as a new light (window and hold).
 
 ## In the real game (desktop 1440x900, phone 402x874)
 

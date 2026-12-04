@@ -40,8 +40,14 @@ export interface BossDef {
    * Cloaked in hush while no fire burns within `radius` of home: takes `mult`
    * damage. When a fire is lit it is wide open (exposed) for `window` s, and
    * `delay` s after that sends `keepers` (fire-seeking kinds) to put it out.
+   * The fire holds against them for `hold` s once lit, `holdGrow` s longer for
+   * every time it has been put out; no more than `adds` summoned foes are
+   * about at once.
    */
-  cloak?: { radius: number; mult: number; window?: number; keepers?: { kind: EnemyId; count: number; level: number; delay: number } };
+  cloak?: {
+    radius: number; mult: number; window?: number; hold?: number; holdGrow?: number; adds?: number;
+    keepers?: { kind: EnemyId; count: number; level: number; delay: number };
+  };
   /** multiplies its health (a long fight you choose) */
   hp?: number;
   /** multiplies its damage (a long fight hits softer, so it can be learned) */
@@ -247,7 +253,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
     hp: HUSH.hp,
     dmg: HUSH.dmg,
     // light the hearth: three seconds wide open, then snuffers come for it
-    cloak: { radius: 30, mult: 0.3, window: HUSH.window, keepers: { kind: 'snuffer', count: 2, level: 19, delay: 0.5 } },
+    cloak: { radius: 30, mult: 0.3, window: HUSH.window, hold: HUSH.hold, holdGrow: HUSH.holdGrow, adds: HUSH.adds, keepers: { kind: 'snuffer', count: 2, level: 19, delay: 0.5 } },
     attackEvery: 1.6,
     attacks: [
       A('coldgrasp', 'swipe', 'grasp', 0.9, 0.2, 0.8, 1.0, { range: 3.2, arc: 2.0, drain: 0.3, knock: 5 }),

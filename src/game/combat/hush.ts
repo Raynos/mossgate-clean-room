@@ -20,6 +20,12 @@ export const HUSH = {
   dmg: 0.7,
   /** seconds he stands wide open when the hearth catches */
   window: 3,
+  /** seconds the hearth holds against snuffers once lit */
+  hold: 30,
+  /** seconds longer it holds for every time it has been put out */
+  holdGrow: 30,
+  /** his little ones (hushlings and snuffers) about at once, at most */
+  adds: 3,
 } as const;
 
 /**

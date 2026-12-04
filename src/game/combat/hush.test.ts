@@ -22,10 +22,29 @@ function lair(seed: number, lit = false): { r: Rig; h: Enemy } {
 /** The quest-geared level-20 hero: staff and sling (tier 0, no kiln), the flame (60 s a light), the main quest's food. */
 const GEAR: BotOpts = { policy: 'answer', ranged: 'sling', flame: true, flameSeconds: 60, food: [0.35, 0.35, 0.35, 0.7, 0.7] };
 
-function fight(opts: BotOpts, seed: number, maxT = 600): FightResult {
+type HushFight = FightResult & { snuffs: number; idle: number };
+
+/**
+ * A fight, with how often the hearth went out and the longest spell with
+ * nothing to do: no foe in the open within 8 m to hit, no blow winding up to
+ * answer, nothing landed.
+ */
+function fight(opts: BotOpts, seed: number, maxT = 600): HushFight {
   const { r, h } = lair(seed);
   const bot = new HeroBot(r, { ...opts, seed });
-  return runFight(r, bot, () => h.state === 'dead', maxT);
+  let t = 0, last = -1, idle = 0, snuffs = 0;
+  const mark = () => { if (last >= 0) idle = Math.max(idle, t - last); last = t; };
+  r.world.events.on('enemyHit', mark);
+  r.world.events.on('windup', mark);
+  r.world.events.on('noticed', ({ enemy: e }) => { if (e === h && last < 0) last = t; });
+  r.world.events.on('fireSnuffedBy', (e) => { if (e.fire === 'cold_hearth') snuffs++; });
+  const f = runFight(r, bot, () => h.state === 'dead', maxT, 1 / 60, (tt) => {
+    t = tt;
+    const near = r.world.enemies.some((e) => e.state !== 'dead' && !e.hidden && Math.hypot(e.x - r.player.x, e.z - r.player.z) < 8);
+    if (near && last >= 0) mark();
+  });
+  if (last >= 0) idle = Math.max(idle, t - last);
+  return { ...f, snuffs, idle };
 }
 
 describe('Old Hush: the rules of the fight', () => {
@@ -76,7 +95,7 @@ describe('Old Hush: the rules of the fight', () => {
     expect(BOSSES.oldhush.phases.some((p) => p.snuffAll)).toBe(false);
   });
 
-  it('lighting the hearth opens a 3 s window of double damage, then snuffers come for it', () => {
+  it('lighting the hearth opens a 3 s window of double damage, holds 30 s, then snuffers come for it', () => {
     const { r, h } = lair(3);
     r.player.x = 0; r.player.z = -3;
     run(r, 3);
@@ -94,10 +113,12 @@ describe('Old Hush: the rules of the fight', () => {
     expect(open.amount / cloaked.amount).toBeGreaterThan(5);
     run(r, HUSH.window);
     expect(h.exposed).toBe(false);
-    run(r, 1);
+    run(r, HUSH.hold - HUSH.window - 1);
+    expect(r.world.enemies.some((e) => e.kind === 'snuffer' && e.state !== 'dead')).toBe(false);
+    run(r, 2);
     const keepers = r.world.enemies.filter((e) => e.kind === 'snuffer' && e.state !== 'dead');
     expect(keepers.length).toBe(2);
-    // left alone, they put it out, and the cloak comes back
+    // left alone, they put it out once it no longer holds, and the cloak comes back
     r.player.x = 60; r.player.z = -60;
     const snuffed = record(r.world, 'fireSnuffedBy');
     run(r, 20, 1 / 60, { each: () => snuffed.length > 0 });
@@ -107,12 +128,55 @@ describe('Old Hush: the rules of the fight', () => {
     expect(h.shielded).toBe(true);
   });
 
+  it('once lit the hearth holds, longer each time it is put out, and his little ones are never more than three', () => {
+    const { r, h } = lair(6);
+    r.player.x = 0; r.player.z = -3;
+    run(r, 3);
+    expect(h.aggro).toBe(true);
+    // the hero stands off in the ring, mended every frame, and never touches a snuffer
+    r.player.x = 0; r.player.z = -18;
+    const snuffed = record(r.world, 'fireSnuffedBy');
+    const lit: number[] = [], out: number[] = [];
+    let t = 0, most = 0;
+    // and relights the hearth the moment it goes out
+    run(r, 300, 1 / 60, {
+      each: () => {
+        t += 1 / 60;
+        r.sim.healPlayer(1e6);
+        const fire = r.env.fires[0];
+        if (!fire.lit) { fire.lit = true; lit.push(t); }
+        if (snuffed.length > out.length) out.push(t);
+        const adds = r.world.enemies.filter((e) => (e.kind === 'hushling' || e.kind === 'snuffer') && e.state !== 'dead').length;
+        most = Math.max(most, adds);
+      },
+    });
+    expect(most).toBeLessThanOrEqual(HUSH.adds);
+    // five minutes of nothing but relighting: three snuffs at most
+    expect(out.length).toBeGreaterThan(0);
+    expect(out.length).toBeLessThanOrEqual(3);
+    for (let i = 0; i < out.length; i++) expect(out[i] - lit[i]).toBeGreaterThanOrEqual(HUSH.hold + HUSH.holdGrow * i);
+  });
+
+  it('after a lost fight he goes home and the hearth holds as at first', () => {
+    const { r, h } = lair(7);
+    r.player.x = 0; r.player.z = -3;
+    run(r, 3);
+    r.env.fires[0].lit = true;
+    run(r, 1);
+    expect(r.world.fireHeld('cold_hearth')).toBeGreaterThan(HUSH.hold - 2);
+    // the hero runs off; he walks home
+    r.player.x = 200; r.player.z = -200;
+    run(r, 20);
+    expect(h.aggro).toBe(false);
+    expect(r.world.fireHeld('cold_hearth')).toBe(0);
+  });
+
   it('a snuffer that is hit lets go of the hearth for a while', () => {
     const { r, h } = lair(4);
     r.player.x = 0; r.player.z = -3;
     run(r, 3);
     r.env.fires[0].lit = true;
-    run(r, HUSH.window + 1);
+    run(r, HUSH.hold + 1);
     const keepers = r.world.enemies.filter((e) => e.kind === 'snuffer' && e.state !== 'dead');
     expect(keepers.length).toBe(2);
     const snuffed = record(r.world, 'fireSnuffedBy');
@@ -130,6 +194,12 @@ describe('Old Hush: a level-20 hero in quest gear', () => {
 
   it('who plays like a person (250 ms late, one dodge in five missed) and keeps the hearth wins in 3 to 5 minutes', () => {
     const runs = SEEDS.map((s) => fight({ ...GEAR, hearth: 'cold_hearth' }, s));
+    // it reads as a fight, not a slog: the hearth goes out three times at most, and
+    // there is always something to hit or step out of within 15 s
+    for (const f of runs) {
+      expect(f.snuffs).toBeLessThanOrEqual(3);
+      expect(f.idle).toBeLessThanOrEqual(15);
+    }
     const wins = runs.filter((f) => f.won).map((f) => f.time).sort((a, b) => a - b);
     expect(wins.length).toBeGreaterThanOrEqual(6);
     const median = wins[Math.floor(wins.length / 2)];

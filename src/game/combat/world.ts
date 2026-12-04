@@ -595,6 +595,7 @@ export class CombatWorld {
     this.lastPlayer = player;
     if (dt > 0.1) dt = 0.1;
     this.time += dt;
+    for (const [id, t] of this.fireHold) if (t - dt <= 0) this.fireHold.delete(id); else this.fireHold.set(id, t - dt);
     this.compactMarkers();
     this.compactProjectiles();
     this.campTick(dt, player);
@@ -819,6 +820,14 @@ export class CombatWorld {
   }
 
   // ---------------------------------------------------------------- fires
+  /** Seconds a fire lit in a cloaked boss's ring still holds against snuffers (bosses.ts cloak.hold). */
+  private readonly fireHold = new Map<FireId, number>();
+  /** How often each such fire has been put out this fight: every snuff makes the next hold longer. */
+  private readonly fireSnuffs = new Map<FireId, number>();
+
+  /** Seconds this fire still holds against snuffers (0: it can be put out). */
+  fireHeld(id: FireId): number { return this.fireHold.get(id) ?? 0; }
+
   private scanFires(m: Mob, dt: number): void {
     m.fireScanT -= dt;
     if (m.fireScanT > 0) return;
@@ -841,7 +850,13 @@ export class CombatWorld {
           // the light catches it bare: a few seconds wide open, then it sends keepers for the fire
           const c = m.boss.cloak;
           if (!on && c.window) m.exposedT = Math.max(m.exposedT, c.window);
-          if (!on && c.keepers) m.keeperT = (c.window ?? 0) + c.keepers.delay;
+          // the fire just lit holds a while: no snuffer can put it out, and the keepers come when it gives
+          let hold = 0;
+          if (!on && c.hold) for (const lit of fires) {
+            hold = Math.max(hold, c.hold + (c.holdGrow ?? 0) * (this.fireSnuffs.get(lit.id) ?? 0));
+            this.fireHold.set(lit.id, hold);
+          }
+          if (!on && c.keepers) m.keeperT = Math.max(c.window ?? 0, hold) + c.keepers.delay;
           if (on) m.keeperT = -1;
         }
       }
@@ -850,7 +865,7 @@ export class CombatWorld {
     // snuffers: nearest lit fire within reach
     if (m.state === 'windup' || m.state === 'attack' || m.state === 'recover' || m.state === 'return') return;
     // a rest fire (the Last Rest Brazier) is never theirs to put out
-    const fires = this.env.litFiresNear(m.x, m.y, m.z, TUNING.snuffSeek).filter((f) => restHeal(f.id) === 0);
+    const fires = this.env.litFiresNear(m.x, m.y, m.z, TUNING.snuffSeek).filter((f) => restHeal(f.id) === 0 && !this.fireHold.has(f.id));
     m.fireCount = fires.length;
     m.fireId = null;
     let best = Infinity;
@@ -1024,6 +1039,8 @@ export class CombatWorld {
     m.aggro = false;
     m.burning = 0;
     this.setState(m, 'return');
+    // a cloaked boss going home starts the next fight fresh: its fires hold as at first
+    if (m.boss?.cloak) { this.fireSnuffs.clear(); this.fireHold.clear(); }
   }
 
   private returnHome(m: Mob, dt: number): void {
@@ -1498,15 +1515,37 @@ export class CombatWorld {
       const dx = m.fireX - m.x, dz = m.fireZ - m.z;
       const lim = SNUFF_RANGE + m.radius + 1;
       if (dx * dx + dz * dz > lim * lim) return;
+      if (this.fireHold.has(id)) { m.fireId = null; m.fireScanT = 0; return; }
     }
+    this.fireSnuffs.set(id, (this.fireSnuffs.get(id) ?? 0) + 1);
     this.env.snuffFire(id);
     m.fireId = null;
     m.fireScanT = 0;
     this.events.emit('fireSnuffedBy', { enemy: m, fire: id });
+    if (!m.boss) this.recloak(m.fireX, m.fireZ);
+  }
+
+  /** A fire in a cloaked boss's ring went out: it looks again now, so the next light always counts (window, hold). */
+  private recloak(x: number, z: number): void {
+    for (const b of this.mobs) {
+      const c = b.boss?.cloak;
+      if (!c || b.state === 'dead' || b.cloakOn) continue;
+      const dx = x - b.homeX, dz = z - b.homeZ;
+      if (dx * dx + dz * dz > c.radius * c.radius) continue;
+      b.fireScanT = 0;
+      this.scanFires(b, 0);
+    }
   }
 
   private summonAdds(m: Mob, kind: EnemyId, count: number, level?: number): void {
     const lvl = Math.max(1, level ?? m.level - 1);
+    // a cloaked boss keeps no more than `adds` of its little ones about at once, of every kind
+    const cap = m.boss?.cloak?.adds;
+    if (cap !== undefined) {
+      let alive = 0;
+      for (const o of this.mobs) if (o.summoned && o.group === m.group && o.state !== 'dead') alive++;
+      count = Math.min(count, cap - alive);
+    }
     for (let i = 0; i < count; i++) {
       const ang = this.env.rng() * TAU;
       const r = m.radius + 2 + this.env.rng() * 2.5;
