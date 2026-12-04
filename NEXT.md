@@ -8,49 +8,41 @@ the work stands and what is owed.
 
 - The look is ink and wash, in the game by default: sleeping land is pencil
   on warm paper, woken land is painted, the living are always in colour.
-- An outside blind playtest (the Codex buddy) has scored the game four
-  times on the 56 rows of REVIEW-R1: 6.19, 6.75, 7.15, and on build 0ae5576
-  **7.67 with the lowest row at 6**. All four reports are in
+- An outside blind playtest (the Codex buddy) has scored the game five
+  times on the 56 rows of REVIEW-R1: 6.19, 6.75, 7.15, 7.67, and on build
+  e3844f1 **7.78 with the lowest row at 7**. All five reports are in
   `docs/CRITIC-R1.md`.
-- The bar is 7.5 overall with no row under 6. The outside critic's fourth
-  pass meets it. The fresh run by hand is done on desktop and on a phone
-  (each with caveats, below). A fifth outside pass is running on HEAD;
-  the lead's own count stands at 7.21 until it is in.
-- The fourth pass by group: graphics 7.67, zone 7.92, MMO 7.67, animation
-  7.50, UI 7.82, polish 7.43.
-- Its one row at 6 was the minimap (U6): every marker's north and south
-  was measured from the hero's east, a fault in the first build that only
-  shows away from the Hollow. It is fixed with a test (89bbaf0), which also
-  answers M2, M12 and P7.
+- The bar was 7.5 overall, 7 in every group and no row under 6. The fifth
+  pass meets it from new saves on both layouts: graphics 7.67, zone 7.83,
+  MMO 7.75, animation 8.00, UI 8.00, polish 7.43.
+- The fresh run by hand is done on desktop (`docs/PLAYTHROUGH-R1.md`) and
+  on a phone-sized touch screen (`docs/PLAYTHROUGH-PHONE-R1.md`), each to
+  the ending card and each with its caveats written down.
+- The critic's sixth look (a look, not a score) is at the foot of
+  `docs/CRITIC-R1.md`: seven picture changes made after its fifth build,
+  each judged better than before.
 - Everything is on `main` and pushed.
 
-## Rows still at 7 after the fourth pass
+## The fifth pass's ten, and who has them
 
-| Row | Ask                                         | State           |
-|-----|---------------------------------------------|-----------------|
-| W10 | Cut back the stair bend's overhang          | Done, 68a30b7   |
-| M9  | Shorten the boom at the stair bend          | Done, 68a30b7   |
-| P3  | Cut away cave roof between lens and hero    | Done, 68a30b7   |
-| M7  | Larger next-striker mark with a backing     | Done, 2d4b48d   |
-| M2  | Foe level on the minimap from both axes     | Done, 89bbaf0   |
-| P7  | Minimap check with X and Z 100 m apart      | Done, 89bbaf0   |
-| G2  | Vary hatch cluster spacing on the bog bank  | Done, adcac4c   |
-| G3  | Thin the flame over the near shoulder       | Done, 2bac3cd   |
-| A3  | Offset simultaneous hit numbers sideways    | Done, 2bac3cd   |
-| A4  | Light the nearest robe's lower edge         | Done, 8335656   |
-| A5  | A weight shift on the next waiting toad     | Done, 2bac3cd   |
-| A8  | More haunch motion on the first fast turn   | Done, 2bac3cd   |
-| P1  | Taper the cold chamber's tallest pillars    | Done, 99d6c82   |
-| M10 | Ring warning on a real phone speaker        | Needs a phone   |
-| P6  | Ten minutes of frame times on a real phone  | Needs a phone   |
+| ID  | What                                        | State             |
+|-----|---------------------------------------------|-------------------|
+| F01 | Quarry marker points through the tower      | Lane G, running   |
+| F02 | Long Stair bend: roof fills a phone view    | Lane R, running   |
+| F03 | First-glide bank: arrow points up the bank  | Lane G, running   |
+| F04 | Return to the road lifts out of the market  | Lane G, running   |
+| F05 | Toad hop from off screen with no edge mark  | Next free lane    |
+| F06 | Ignition flare over hero and warning ring   | Done, efa8386     |
+| F07 | Marigold's line types before she is in shot | Lane R, running   |
+| F08 | Chat reply follows the newest sighting      | Next free lane    |
+| F09 | Damage numbers rise on one line in a pack   | Next free lane    |
+| F10 | Stile bowl rim crosses the lower body       | Lead, next        |
 
-None of the rows marked done has been re-scored: the critic has not
-played since the fourth pass.
-
-The stair bend: on a phone-sized view the hero is now in frame at both
-points that failed before, (32.7, -3.1) and (35.8, -3.2), checked by the
-lead on 68a30b7. At the first of them the top half of the screen is a
-plain coursed wall; dressing it is the lead's.
+Also from its rows: the roots over the Root Halls pool (G2, P1; done,
+981b70a), the hard line where green meets the sleeping slope (G1; done,
+ffa5555), tall reeds on the bog bank (G5; done, 40eaf7c), the barred
+well-house door filling the right of the screen (lane R). M10 and P6 need
+a real phone.
 
 ## The item check
 
@@ -328,6 +320,38 @@ The pit's arrow (37: 28dfafd, 9a38de8, 9ce1476) and the Glowworm lip
 is 0.75 m out, and a test finds a way back within 47 m, 0c01447) and
 then walked by thumb with no slip on foot (a408116).
 
+## Built since the fifth pass's build
+
+All by the lead unless a lane is named; each has a before and after
+frame in `docs/look/ink/`.
+
+- **Meadow flowers.** A daisy is eight blunt petals round a domed eye, an
+  umbel is flat dappled lenses on rays, a spike is drooping bells; each
+  is shaded in its own pigment (e31b3c4). Far drifts keep violet and gold
+  in a morning's shade (6ccddc8) and shut by night, near and far
+  (f5226f8, 8712400).
+- **The wake's edge.** Past the front of the woken paint the brush runs
+  dry in streaks over a first pale wash (ffa5555).
+- **Fires.** A fire catching throws a small flare at the flame's heart
+  and a flat ring of light out from the bowl (efa8386).
+- **Standing stones.** Lichen crusts and rain runs on every great stone
+  (9155620).
+- **The Hollow.** The well-house roof is thatched and mossed (a837545);
+  the pond's garland no longer glows by night (8712400).
+- **Under the hills.** Roots wander and taper with side roots, root posts
+  are buttressed, dripstone is round (981b70a). A mouth's throat draws
+  from afar, so the Great Barrow's doorway is stone and not sky from the
+  Thornring (e4d43a7).
+- **The bog.** Beds of tall reeds with cattails and plumes stand in the
+  shallows off the stepping stones (40eaf7c).
+- **Getting around (lane G).** The arrow leads out of the ford's bowl by
+  a road and keeps to roads inside the Hollow (3daabc9).
+- **Media (lane Q).** Fights, clips and trailers re-shot from the
+  balanced build with no shielding (97aa770); goldens, the Hollow, the
+  Barrow and every still under the hills re-shot, and the two tower
+  goldens recomposed as vistas (b3e0fc7). The rest above ground is being
+  shot again now.
+
 ## Built since the fourth pass
 
 - **Minimap.** Markers and the selected foe's ring are placed from the
@@ -384,20 +408,21 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 
 ## Owed, in order
 
-1. **The buddy's phone run**: done, to the ending card.
-2. **The open partials and play-through problems** in the two tables
-   above (lanes K and G are on them; problem 48 is lane K's now).
-3. **`docs/ROUND-1.md`**: each item done, partial or skipped with its
-   commit and shot (written, kept current), the lead's own blind score
-   on the 56 rows, and `docs/media/` re-shot (stills done three times;
-   the fights, clips and trailers once more, lane Q, next).
-4. **A fifth blind pass** by the outside critic: running on HEAD.
-5. **Play it on a real iPhone** (P6, M10). Every phone look so far was a
-   402x874 headless browser on the Mac.
-6. **Round eight of the target loop.** Round seven's notes are in
-   `astra/loop/r7/` in the lead's scratch; built from them so far: flat
-   warning marks, crowd names, contact shadows, the bog's water, the
-   hood's fold.
+1. **The fifth pass's ten** in the table above: lanes G and R are on
+   five of them; F05, F08 and F09 wait for a free lane; F10 is the
+   lead's.
+2. **The critic's retest** of F01 to F04 on HEAD once the lanes land
+   them, on both layouts.
+3. **`docs/media/`**: lane Q is shooting the above-ground stills that
+   are still from 8cf636d, then the meadow fights, clips and trailers.
+4. **Play it on a real iPhone** (P6, M10) and with a real mouse (the Esc
+   rule). Every phone look so far was a 402x874 headless browser on the
+   Mac.
+5. **Round eight of the target loop.** The critic's three targets are in
+   `astra/targets/round8/` in the lead's scratch: the Cold Hearth at
+   ignition, the third fire's hills, the bog bank by night. Built toward
+   them so far: the flat ring of light, the dry-brush wake edge, the
+   reed beds.
 
 ## Graphics still owed
 
@@ -418,8 +443,7 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 - The market: the cart lantern lighting the jug and the canopy's
   underside, contact shadows on the shelves, straw strokes on the stable
   roof.
-- The meadow: umbels and flower spikes in the foreground, flags at mixed
-  angles, a paler far tower.
+- The meadow: flags at mixed angles, a paler far tower.
 - The yard: sun openings in the left shadow, bank stones tilted into the
   water, the middle cottage's door recessed dark.
 - Folk are not cut away when they stand between lens and hero; props and

@@ -278,7 +278,7 @@ stile now (a811c60).
 ## Scores
 
 The outside critic (the same Codex buddy, playing blind before it did
-the item check) scored the 56 rows of `docs/REVIEW-R1.md` four times.
+the item check) scored the 56 rows of `docs/REVIEW-R1.md` five times.
 The reports are in `docs/CRITIC-R1.md`.
 
 | Pass | Build   | Overall | Rows under 6 |
@@ -287,14 +287,26 @@ The reports are in `docs/CRITIC-R1.md`.
 | 2    | 322d683 | 6.75    | 4            |
 | 3    | 2f24fe8 | 7.15    | none         |
 | 4    | 0ae5576 | 7.67    | none         |
+| 5    | e3844f1 | 7.78    | none         |
 
 The review this round answers scored the first build 5.76. The bar
-set for this build was 7.5 overall, 7 in every category and no row
-under 6; the fourth pass meets it:
-graphics 7.67, zone 7.92, MMO 7.67, animation 7.50, UI 7.82, polish
-7.43.
+set for this build was 7.5 overall, 7 in every group and no row under
+6. The fourth pass met it and the fifth, from new saves on both
+layouts, holds it with no row under 7:
 
-Nothing built after 0ae5576 has been scored by the critic.
+| Group                | Fourth | Fifth |
+|----------------------|--------|-------|
+| Graphics             | 7.67   | 7.67  |
+| Zone and content     | 7.92   | 7.83  |
+| MMO systems and play | 7.67   | 7.75  |
+| Animation and detail | 7.50   | 8.00  |
+| UI and HUD           | 7.82   | 8.00  |
+| Polish               | 7.43   | 7.43  |
+
+Its ten first changes (F01 to F10) and who has each are in `NEXT.md`.
+After the fifth pass the critic looked again at seven picture changes
+made since its build and judged each better than before (the sixth
+look, at the foot of `docs/CRITIC-R1.md`); that look gave no score.
 
 ### The lead's own count
 
@@ -513,19 +525,13 @@ its own, and a finished game rather than a demo. What that became:
 
 ## Owed
 
-1. The buddy's fifth blind pass on HEAD, running, with a second look
-   at the four partials (F2, F4, B1, B5). Lane G's camera measures for
-   B1 are in (5850fcd).
-2. Fights, clips and trailers shot again from the balanced build
-   (lane Q).
-3. The two rows the lead holds at 6, above.
-4. `docs/media/` is shot again from V2 (lane Q): golden 54, zone 150
-   and features 69 from build bad8e02, with 30 stills of the pond, the
-   tarn and the pit from ef9ff2a; HUD 78, fights 102, 17 clips and four
-   trailers from a285157. Owed: the fights, clips and trailers once
-   more after lane K's balance, the ford's stills after its bank, and
-   the stills built on since (moss, hides, the towers, the barrow, the
-   bog, the ford), which lane Q is shooting again now.
-5. A fifth pass by the outside critic.
-6. A real phone: frame times over ten minutes and the ring warning on
-   its speaker.
+1. The fifth pass's ten first changes: five are with lanes G and R,
+   two are done (F06 and the roots), three wait for a free lane.
+2. The critic's retest of F01 to F04 on HEAD on both layouts.
+3. `docs/media/`: fights, clips and trailers are from 0db0404 with no
+   shielding; goldens, the Hollow, the Barrow and every still under
+   the hills are from 97aa770 or 981b70a. The other above-ground
+   stills in zone, hud and features are still from 8cf636d and are
+   being shot again now (lane Q).
+4. A real phone: frame times over ten minutes and the ring warning on
+   its speaker. A real mouse for the Esc rule.
