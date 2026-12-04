@@ -41,7 +41,10 @@ const AROUND: Record<string, string> = {};
 void AROUND;
 
 /** The counts this audit may not go back above. */
-const CEILING = { roads: 19, places: 104, props: 38 };
+// (places went 104 to 105 on purpose, once: the straight line from the Bog Mill fire to the Causeway fire clips the
+// Sinkhole's rim, and a rope now runs stone to stone round that rim so nobody rides into the hole by mistake
+// (docs/PLAYTHROUGH-R1.md, problem 21). The walker stops at the rope at (139, 179): that is the rope doing its work.)
+const CEILING = { roads: 19, places: 105, props: 38 };
 
 let w: SnagWorld;
 const roadSnags: Snag[] = [];

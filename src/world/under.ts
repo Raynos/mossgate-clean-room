@@ -47,6 +47,9 @@ export interface Tunnel {
   /** the first flight's slope runs on back past its first point (where it takes over from another stair), instead of
    * the floor lying level round that end */
   runIn?: boolean;
+  /** metres the bore is carved on past its last point, level at that point's floor, so it opens well into the room
+   * it meets (the points themselves, which the way-finding reads as doorways, stay where they are) */
+  runOut?: number;
 }
 export interface Shaft { id: string; x: number; z: number; r: number }
 
@@ -91,7 +94,10 @@ export const TUNNELS: Tunnel[] = [
   { id: 'market_glow', zone: 'glowworm', pts: [[-50, -26, 150], [-32, -72, 138], [18, -108, 118], [78, -110, 101]], w: 5.5, head: 8.5 },
   { id: 'sky_updraft', zone: 'glowworm', pts: [[150, -100, 98], [172, -95, 90]], w: 6, head: 11 },
   { id: 'swing_chasm', zone: 'glowworm', pts: [[86, -126, 100], [44, -162, 97]], w: 9, head: 34 },
-  { id: 'market_drowned', zone: 'drowned', pts: [[-46, 46, 150], [-10, 96, 140], [56, 134, 128], [118, 164, 120.6]], w: 5.5, head: 8.5 },
+  // (carved on 6 m past its last point, level, into the Drowned Steps: the passage's reach and the hall's rim only
+  // just touched, and where both thin to nothing the cave wall rose as a 1.2 m sill across the way at (122, 167) that
+  // could be jumped from inside the hall and not walked from the market side)
+  { id: 'market_drowned', zone: 'drowned', pts: [[-46, 46, 150], [-10, 96, 140], [56, 134, 128], [118, 164, 120.6]], w: 5.5, head: 8.5, runOut: 6 },
   { id: 'steps_hall', zone: 'drowned', pts: [[168, 176, 118.9], [182, 166, 118.9]], w: 7, head: 12, rough: 0.8 },
   { id: 'hall_mill', zone: 'drowned', pts: [[198, 178, 118.9], [196, 194, 118.8]], w: 6, head: 10, rough: 0.8 },
   { id: 'barrow_mouth', zone: 'barrowroads', pts: [[-182, 174, NaN], [-190, 182, 294.5]], w: 2.5, head: 4.6, rough: 0.08 },
@@ -252,9 +258,10 @@ export class Under {
           for (let q = 0; q < T.pts.length - 1; q++) {
             const a = T.pts[q], b = T.pts[q + 1];
             const vx = b[0] - a[0], vz = b[1] - a[1], l2 = vx * vx + vz * vz;
-            const uu = ((x - a[0]) * vx + (z - a[1]) * vz) / l2, u = Math.max(0, Math.min(1, uu));
+            const uMax = q === T.pts.length - 2 && T.runOut ? 1 + T.runOut / Math.sqrt(l2) : 1;
+            const uu = ((x - a[0]) * vx + (z - a[1]) * vz) / l2, u = Math.max(0, Math.min(uMax, uu));
             const d = Math.hypot(x - a[0] - vx * u, z - a[1] - vz * u);
-            if (d < dmin) { dmin = d; fAt = a[2] + (b[2] - a[2]) * (T.runIn && q === 0 && uu < 0 ? uu : u); }
+            if (d < dmin) { dmin = d; fAt = a[2] + (b[2] - a[2]) * (T.runIn && q === 0 && uu < 0 ? uu : Math.min(1, u)); }
           }
           if (dmin > T.w * 1.5) continue;
           const wob = 1 + fbm(x * 0.07 + s * 3, z * 0.07, 2, 90 + s) * (T.stairs ? 0.04 : 0.12);

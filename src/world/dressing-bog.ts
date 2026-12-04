@@ -4,6 +4,7 @@ import { C, PropSet, cottage, lanternPost } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
 import { FLAG_COLS, flowers, hangingLantern, leafBall, GREENS, ragPost, reeds, rock, seat, toadstool, walkway, type Ground, type V3 } from './dressing-kit';
 import { bootPost, eelTraps, fingerPost, peatStack, punt, sunkCart, wayShrine } from './dressing-props';
+import { ropeFence } from './giantKit';
 import { Heights } from './heights';
 import { BOG_WATER_Y } from './layout';
 
@@ -73,6 +74,7 @@ export function buildSinkhole(ps: PropSet, H: Heights): void {
   const { x: cx, z: cz } = SINKHOLE;
   const avoid: [number, number][] = [[141, 181], [154, 190], [140, 194], [156, 178]];
   // a ring of leaning stones, tipping in toward the hole
+  const ring: [number, number, number, number][] = [];
   for (let i = 0; i < 13; i++) {
     const a = (i / 13) * Math.PI * 2 + 0.12;
     const d = 9.3 + r() * 1.2;
@@ -88,6 +90,22 @@ export function buildSinkhole(ps: PropSet, H: Heights): void {
       ps.leaf.cyl(0.5, 0.6, 0.25, 6, [0, -0.1, 0], { color: 0x3f6a2e, colorTop: 0x6f9a3e, lumpy: 0.05 });
     });
     ps.cyl(x, y + h / 2 - 0.3, z, 0.55, h / 2);
+    ring.push([x, z, i, a]);
+  }
+  // A rope with red rags runs stone to stone round the lip, so nobody rides into the hole by mistake on the way to
+  // Sedge Tor (docs/PLAYTHROUGH-R1.md, problem 21). It is left open where the boardwalk comes in: the drop is still
+  // there for whoever walks out to its end and means it.
+  const walk = Math.PI * 1.48;
+  for (let k = 0; k < ring.length; k++) {
+    const [ax, az, ai, aa] = ring[k], [bx, bz, bi, ba0] = ring[(k + 1) % ring.length];
+    const ba = ba0 < aa ? ba0 + Math.PI * 2 : ba0, wk = walk < aa ? walk + Math.PI * 2 : walk;
+    // (only between stones that stand side by side: where one was left out, a chest, an elite's ground or a path is)
+    if ((bi - ai + 13) % 13 !== 1 || (wk > aa && wk < ba)) continue;
+    ropeFence(ps, ax, az, bx, bz, g);
+    for (const t of [0.3, 0.7]) {
+      const x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+      W.box(0.2, 0.34, 0.02, [x, g(x, z) + 0.7, z, 0, -Math.atan2(bz - az, bx - ax), 0.12 * (k % 2 ? 1 : -1)], { color: C.cloth });
+    }
   }
   // reeds and toadstools round the lip (no colliders inside the keep line)
   for (let i = 0; i < 22; i++) {
