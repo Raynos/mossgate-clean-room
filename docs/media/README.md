@@ -124,6 +124,14 @@ Every section is shot from V2:
 | clips/    | `a285157`                    | 2026-12-04 |
 | trailer/  | `a285157`                    | 2026-12-04 |
 
+Thirty stills in golden/, zone/ and features/ are from a later build,
+`ef9ff2a` (the yard pond's new bank, 18baa57; the tarn's, e6654d4;
+the quarry pit's stair tower, 28dfafd): every still with the yard pond,
+the tarn or the quarry pit in frame. golden/ 01 to 04, 09 and 11;
+zone/ hollow-*, ridge-tarn, ridge-from-tarn, ridge-dusk and the three
+quarry stills; features/ light-a-brazier, flame-at-dusk, glide-ridge,
+the four day-* stills and course-quarryrun.
+
 The game at `a285157` is the game at `d0b0f39`: the commits after it
 change only this library. hud/ stays at `a285157`: nothing after it
 changes the minimap or the windows. combat/, clips/ and trailer/ stay
