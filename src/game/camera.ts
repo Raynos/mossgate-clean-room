@@ -140,6 +140,11 @@ export class CameraRig {
         }
       }
     }
+    // a view left pointing at the sky (after a shot loosed upward, or a ride that ended on a rise) comes back to the
+    // road once the hero is walking again and the look has been left alone
+    if (this.fp < 0.3 && this.cine < 0.01 && this.ads < 0.05 && this.pitch > 0.14 && o.speed > 1.2 && this.lookIdle > 1.4) {
+      this.pitch += (-0.12 - this.pitch) * Math.min(1, dt * 1.3) * Math.min(1, (this.lookIdle - 1.4) * 1.5);
+    }
     this.pitch = clamp(this.pitch + o.lookY, this.fp > 0.5 ? -1.35 : -1.15, this.fp > 0.5 ? 1.35 : 0.95);
 
     // blend third ↔ first person: unhurried, eased
