@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inMiddle, overlaps, restCount, restShow, seatPick, type RestFacts } from './quiet';
+import { armsRest, inMiddle, overlaps, restCount, restShow, seatPick, type RestFacts } from './quiet';
 
 const rest: RestFacts = { fight: false, hp: 100, hpMax: 100, sinceHp: Infinity, sinceXp: Infinity, sinceAcorns: Infinity, sinceQuest: Infinity, sinceZone: Infinity, flame: 0, desktop: false };
 
@@ -63,5 +63,13 @@ describe('the overlap check', () => {
   it('finds what reaches into the middle of the screen', () => {
     const top = { id: 'top', x: 100, y: 10, w: 200, h: 40 }, mid = { id: 'mid', x: 180, y: 300, w: 40, h: 40 }, side = { id: 'side', x: 0, y: 300, w: 60, h: 60 };
     expect(inMiddle([top, mid, side], 400, 800)).toEqual(['mid']);
+  });
+});
+
+describe('a desktop row of hands', () => {
+  it('rests when nothing has called for it, and is up while anything has', () => {
+    expect(armsRest({ armed: 0 })).toBe(true);
+    expect(armsRest({ armed: 0.1 })).toBe(false);
+    expect(armsRest({ armed: 5 })).toBe(false);
   });
 });

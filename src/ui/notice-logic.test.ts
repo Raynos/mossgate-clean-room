@@ -92,11 +92,15 @@ describe('one notice lane', () => {
     expect(run(q, 10)).toEqual(['Level 2']);
   });
 
-  it('hurries an ordinary toast that holds others up, but lets a headline run', () => {
+  it('holds an ordinary toast its full 2.5 s with others waiting, and lets a headline run', () => {
     const q = new NoticeQueue();
     q.toast('one'); q.toast('two'); q.toast('three');
+    q.tick(0.01, calm);
+    // (a playtester saw queued coffer lines push each other off after 1.4 s)
+    run(q, TOAST_SECS - 0.15);
+    expect(q.cur?.text).toBe('one');
     const seen = run(q, 6);
-    expect(seen).toEqual(['one', 'two', 'three']);
+    expect(seen).toEqual(['two', 'three']);
     const h = new NoticeQueue();
     h.head('A wonder', 'The Glowworm Sky'); h.toast('news');
     h.tick(0.01, calm);
@@ -126,7 +130,7 @@ describe('one notice lane', () => {
     const q = new NoticeQueue();
     q.toast('W', 'warn'); q.tick(0.01, calm);
     for (let i = 0; i < 7; i++) q.toast(`news item ${String.fromCharCode(97 + i)}`);
-    expect(q.waiting).toBe(5);
-    expect(q.feed.length).toBe(2);
+    expect(q.waiting).toBe(4);
+    expect(q.feed.length).toBe(3);
   });
 });

@@ -182,6 +182,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .tag .mk.grey { color: #b9b4a6; }
 /* the next striker's mark in a crowd: a badge with an ink edge, red and beating while it winds up, amber while due */
 .tag.slim .nm, .tag.slim .rl { display: none; }
+/* a desktop at rest: the hands' row is away (hud.ts), all but the food slot while the hero is hurt */
+.hud.calm > .ab, .hud.calm > .barback { opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+.hud.calm > .ab.b-use1.need { opacity: 1; pointer-events: auto; }
+.hud > .ab { transition: opacity 0.25s, transform 0.07s, background 0.1s; }
+.desktop .mglyph { width: 5rem; height: 5rem; border-radius: 1.2rem; }
+.desktop .menurow.tray { left: 2.4rem; top: 8.8rem; }
+.desktop .menurow.tray .ab { width: 5.6rem; height: 6.9rem; border-radius: 1.3rem; }
+.desktop .menurow.tray .ab .nm { font-size: 1.1rem; }
+.desktop .menurow.tray { gap: 1.1rem; padding: 1.1rem 1.1rem 0.8rem; }
+.desktop .menurow.tray .ab .key { right: -0.6rem; top: -0.7rem; bottom: auto; }
 /* a fingerpost's arms read out over it: where each leads, its country and that country's levels */
 .waysign { position: absolute; left: 0; top: 0; display: none; will-change: transform; }
 .waysign > div { transform: translate(-50%, -100%); padding: 0.5rem 0.9rem 0.5rem 0.6rem; border-radius: 0.9rem; border: 0.18rem solid var(--ink); background: var(--paper); box-shadow: 0 0.25rem 0 rgba(43, 33, 24, 0.45); text-align: left; white-space: nowrap; }

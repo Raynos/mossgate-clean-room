@@ -71,6 +71,14 @@ export function restCount(s: RestShow, touch: boolean): number {
   return 3 + (touch ? 1 : 0) + (s.flame ? 1 : 0) + (s.plate ? 1 : 0) + (s.acorns ? 1 : 0);
 }
 
+/**
+ * A desktop's row of hands (attack, heavy, flame, sling, jump, dodge, the two quick slots) rests when nothing has
+ * called for it: `armed` is the seconds left since the last fight, foe in sight, course, drawn sling or key of its own.
+ */
+export function armsRest(f: { armed: number }): boolean {
+  return f.armed <= 0;
+}
+
 // ---------------------------------------------------------------- the thumbs
 
 /** What the one context seat on a phone holds (a button never moves; this one changes its icon). */

@@ -2,7 +2,8 @@
 // banner, loot line, level-up, chapter card, course result, elite intro and first-time tip goes
 // through this one queue; hud.ts only draws what `cur` holds and the quiet feed lines.
 //
-// - One notice on screen at a time; an ordinary toast holds 2.5 s, a headline 3.6 s.
+// - One notice on screen at a time; an ordinary toast holds 2.5 s, a headline 3.6 s, and nothing waiting cuts
+//   either short.
 // - The highest priority waiting goes next: a warning, then a headline, a quest line, a reward, news.
 // - Repeats collapse: the same words again (three snuffer toasts) are one line with a count.
 // - A ticking count ("Wave 2 of 5", then "Wave 3 of 5") is one line whose words change in place.
@@ -43,12 +44,12 @@ export interface LaneFacts {
 export const TOAST_SECS = 2.5;
 export const HEAD_SECS = 3.6;
 export const TIP_SECS = 5;
-/** a line holding others up keeps at least this long */
-export const HURRY = 1.4;
 /** a breath between two notices */
 export const GAP = 0.25;
-/** waiting notices kept; past this the least is dropped to the feed */
-export const KEEP = 5;
+/** waiting notices kept; past this the least is dropped to the feed. (Every toast holds its full time, others
+ * waiting or not: BORROW-R1 borrow 3, "one 2.5 s toast". So the queue is kept short, and what will not fit is a
+ * quiet feed line at once, not a toast that comes up ten seconds late.) */
+export const KEEP = 4;
 /** feed lines kept, and how long each stays */
 export const FEED_KEEP = 3;
 export const FEED_SECS = 6;
@@ -129,7 +130,7 @@ export class NoticeQueue {
       if (f.fight && !c.fight && this.shown > 0.3) {
         if (c.kind === 'head' && this.shown < 1.5) { c.age = 0; this.q.push(c); }
         this.t = 0;
-      } else if (c.kind !== 'tip' && c.kind !== 'head' && this.shown > HURRY && this.q.some((n) => !f.fight || n.fight)) this.t = 0;
+      }
       if (this.t <= 0) this.end(); else return;
     }
     if (this.gap > 0) { this.gap -= dt; }

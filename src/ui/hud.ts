@@ -26,7 +26,7 @@ import { xpToNext } from '../sim/rules';
 import { ICON, type IconId } from './icons';
 import { MAP_PX, mapX, paintUnderMap, paintZoneMap } from './mapart';
 import { NoticeQueue, type NoticeKind } from './notice-logic';
-import { inMiddle, overlaps, restCount, restShow, seatPick, type Box, type RestShow, type Seat } from './quiet';
+import { armsRest, inMiddle, overlaps, restCount, restShow, seatPick, type Box, type RestShow, type Seat } from './quiet';
 import { mmPoint } from './minimap-proj';
 import { POSTS, armLevels, type Post } from '../world/posts';
 import { TIP_ORDER, tipStep, tipText, type TipId } from './tips';
@@ -43,6 +43,9 @@ const KEYS: Partial<Record<Btn, string>> = { attack: 'LMB', heavy: 'RMB', skill:
 const _v = new THREE.Vector3();
 /** a foe this close and after the hero is a fight */
 const FIGHT_R = 28;
+/** A foe this near brings a desktop's row of hands up; it rests ARM_SECS after the last reason to show. */
+const CALM_R = 24, ARM_SECS = 5;
+const ACT_KEYS: Btn[] = ['attack', 'heavy', 'skill', 'swap', 'dodge', 'use1', 'use2'];
 /** the desktop log keeps a line this long */
 const LOG_SECS = 14;
 type MenuId = 'bag' | 'quests' | 'map' | 'char' | 'menu';
@@ -108,12 +111,13 @@ export class Hud {
   get focusUid(): number { return this.tfUid; }
   private vig!: HTMLElement; private fadeEl!: HTMLElement; private cineEl!: HTMLElement;
   private courseEl!: HTMLElement; private courseOn = false; private countEl!: HTMLElement;
+  private armT = 0;
   private tagsEl!: HTMLElement; private tags: Tag[] = []; private tagN = 0;
   private waysEl!: HTMLElement; private waysAt: Post | null = null; private waysArrows: HTMLElement[] = [];
   /** this frame's tags as (x, foot y, half width, height), so a later one steps up over an earlier one it would print on */
   private placed: number[] = [];
   private way!: HTMLElement; private wayTxt!: HTMLElement;
-  private cache = { hp: -1, max: -1, xp: -1, lvl: -1, acorns: -1, weapon: '', swap: '?', flame: -1, zone: '', q0: '?', q1: '?', trk: '?', line: '?', seat: '?' as Seat | '?' };
+  private cache = { hp: -1, max: -1, xp: -1, lvl: -1, acorns: -1, weapon: '', swap: '?', flame: -1, zone: '', q0: '?', q1: '?', trk: '?', line: '?', seat: '?' as Seat | '?', calm: false };
   private trkT = 0; private mmT = 0; private w = 1; private h = 1;
   private lastHp = -1;
   // the rest rule's clocks
@@ -176,13 +180,16 @@ export class Hud {
       this.head.replaceChildren(this.topL, this.stack, this.topR);
       L.appendChild(this.plate);
     } else {
-      this.topL.replaceChildren(this.menuRow, this.pips);
+      this.topL.replaceChildren(this.glyph, this.pips);
       this.topR.replaceChildren(this.mmEl, this.zoneEl, this.trk);
       this.head.replaceChildren(this.topL, this.stack, this.topR);
       L.appendChild(this.plate);
     }
-    // the tray hangs from the glyph on a phone; a desktop keeps its row of keys
-    if (mode === 'desktop') { this.menuRow.classList.remove('tray', 'open'); this.trayT = 0; } else { this.menuRow.classList.add('tray'); L.appendChild(this.menuRow); }
+    // the menu is one glyph on every screen, and its tray hangs from it: a desktop's keys (B, J, M, C, Enter,
+    // Esc) are named in the tray and work whether it is open or not (BORROW-R1 borrow 3: a HUD that rests)
+    this.menuRow.classList.remove('open'); this.glyph.classList.remove('down'); this.trayT = 0;
+    this.menuRow.classList.add('tray'); L.appendChild(this.menuRow);
+    if (mode !== 'desktop') this.layer.classList.remove('calm');
     this.cache.trk = '?'; this.cache.weapon = ''; this.cache.seat = '?';
   }
 
@@ -237,6 +244,9 @@ export class Hud {
     }
     this.glyph = el('ab sq mglyph', ICON.book + '<i class="dot"></i>');
     this.glyph.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); ev.preventDefault(); g.sfx('ui_tap'); this.tray(this.trayT <= 0); });
+    // (a mouse opens it by resting on it, and it stays while the mouse is on the tray)
+    this.glyph.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse' && this.trayT <= 0) this.tray(true); });
+    this.menuRow.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' && this.trayT > 0) this.trayT = 3; });
     // the top-centre stack: the target, a boss, a course clock, the one lane, its quiet feed
     this.tf = el('tframe sh', `<div class="tf-top"><b class="tf-lvl"></b><span class="tf-name"></span></div><div class="bar"><i class="ghost"></i><i class="fill"></i><span></span></div>`);
     this.tfName = this.tf.querySelector('.tf-name')!; this.tfLvl = this.tf.querySelector('.tf-lvl')!; this.tfFill = this.tf.querySelector('.fill')!; this.tfGhost = this.tf.querySelector('.ghost')!; this.tfTxt = this.tf.querySelector('.bar span')!;
@@ -378,7 +388,6 @@ export class Hud {
     this.markMenu('chat', n > 0);
   }
   private tray(open: boolean): void {
-    if (this.mode === 'desktop') return;
     this.trayT = open ? 6 : 0;
     this.menuRow.classList.toggle('open', open);
     this.glyph.classList.toggle('down', open);
@@ -497,6 +506,17 @@ export class Hud {
     this.pipAcorn.classList.toggle('on', show.acorns);
     this.pipFlame.classList.toggle('on', show.flame);
     this.zoneEl.classList.toggle('on', show.zone);
+    // On a desktop the hands' buttons rest too: they are keys, so the row of them is a reminder, and it comes up
+    // when there is something to use it on (a fight, a foe in sight, a course, a drawn sling), for a few seconds
+    // after any of its keys is pressed, and the food slot alone while the hero is hurt.
+    if (this.mode === 'desktop') {
+      const near = foes.some((f) => f.state !== 'dead' && f.d < CALM_R);
+      const acting = ACT_KEYS.some((k) => inp.pressedRaw(k));
+      this.armT = this.fighting || near || this.bossOn || this.courseOn || p.drawn === 'ranged' || acting ? ARM_SECS : Math.max(0, this.armT - real);
+      const calm = armsRest({ armed: this.armT });
+      if (calm !== c.calm) { c.calm = calm; this.layer.classList.toggle('calm', calm); }
+      this.b.use1.classList.toggle('need', hp < c.max - 0.5 && (this.quick[0]?.n ?? 0) > 0);
+    }
     // a boss's bar or a course clock takes the tracker's place on a phone held upright
     this.trk.classList.toggle('away', this.mode === 'portrait' && (this.bossOn || this.courseOn));
 
@@ -737,10 +757,10 @@ export class Hud {
    * screen, how many thumb buttons show and how many things are up. Run it through look.sh
    * (tools/hud-check.sh); `ok` is false on any overlap or on more than seven thumb buttons.
    */
-  check(): { mode: HudMode; w: number; h: number; ok: boolean; overlaps: [string, string][]; middle: string[]; buttons: number; rest: number; boxes: Box[] } {
+  check(): { mode: HudMode; w: number; h: number; ok: boolean; overlaps: [string, string][]; middle: string[]; buttons: number; rest: number; boxes: Box[]; calm: boolean } {
     const vis = (e: Element | null): e is HTMLElement => !!e && e.isConnected && (e as HTMLElement).checkVisibility?.({ opacityProperty: true, visibilityProperty: true } as CheckVisibilityOptions) !== false && Number(getComputedStyle(e).opacity) > 0.05;
     const named: [string, Element | null][] = [
-      ['menu', this.mode === 'desktop' ? this.menuRow : this.glyph], ['tray', this.mode === 'desktop' ? null : this.menuRow.classList.contains('open') ? this.menuRow : null],
+      ['menu', this.glyph], ['tray', this.menuRow.classList.contains('open') ? this.menuRow : null],
       ['plate', this.plate], ['acorns', this.pipAcorn], ['flame', this.pipFlame], ['minimap', this.mmEl], ['zone', this.zoneEl], ['tracker', this.trk],
       ['target', this.tf], ['boss', this.bossEl], ['course', this.courseEl], ['lane', this.toasts], ['feed', this.lootEl], ['log', this.logEl],
       ['prompt', this.promptEl], ['speech', this.subEl], ['chat', this.chatEl],
@@ -766,7 +786,7 @@ export class Hud {
     const middle = inMiddle(boxes.filter((b) => b.id !== 'prompt' && b.id !== 'speech'), this.w, this.h);
     const touch = this.mode !== 'desktop';
     const rest = this.rest ? restCount(this.rest, touch) : 0;
-    return { mode: this.mode, w: this.w, h: this.h, ok: ov.length === 0 && (!touch || buttons <= 7), overlaps: ov, middle, buttons, rest, boxes };
+    return { mode: this.mode, w: this.w, h: this.h, ok: ov.length === 0 && (!touch || buttons <= 7), overlaps: ov, middle, buttons, rest, boxes, calm: this.layer.classList.contains('calm') };
   }
 
   /** what each objective of the tracked quest stood at, and the one that moved last (shown on the one-line tracker for a few seconds) */
