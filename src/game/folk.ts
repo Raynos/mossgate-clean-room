@@ -193,6 +193,9 @@ export class Folk implements GameSystem {
     // 17 m from where the roots drop you), and a step that asks for the fire wants the fire itself
     if (id in FIRES) {
       const f = this.g.world.fires.fires.get(id as FireId);
+      // a beacon is lit from the foot of its tower, not reached at its flame 30 m up a cliff
+      const foot = f && FIRES[id as FireId].kind === 'beacon' ? this.g.world.spots.get(`beaconfoot:${id}`) : undefined;
+      if (foot) return { x: foot.x, y: foot.y, z: foot.z };
       if (f) return { x: f.pos.x, y: f.pos.y, z: f.pos.z };
     }
     const poi = POI_AT[id as PoiId];
