@@ -66,11 +66,28 @@ export class ChatPanel {
     li.className = who + (l.act ? ' act' : '');
     const lvl = l.level !== undefined ? `<i>${l.level}</i>` : '';
     const name = `<b${who === 'adv' ? ` style="color:${ADV_COLOR}"` : ''}>${esc(l.name)}</b>${lvl}`;
-    li.innerHTML = l.act ? `${name} <span>${esc(l.text)}</span>` : `${name}<span>${esc(l.text)}</span>`;
+    // a place the line names is a thing to tap: the map opens on it
+    let body = esc(l.text);
+    const pl = l.place, nm = pl ? esc(pl.name) : '', at = pl ? body.toLowerCase().indexOf(nm.toLowerCase()) : -1;
+    if (pl && at >= 0) body = `${body.slice(0, at)}<u class="place" role="button">${body.slice(at, at + nm.length)}</u>${body.slice(at + nm.length)}`;
+    li.innerHTML = l.act ? `${name} <span>${body}</span>` : `${name}<span>${body}</span>`;
+    const tap = pl ? li.querySelector('u.place') : null;
+    if (tap && pl) tap.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); this.g.windows?.showOnMap(pl.x, pl.z, pl.name); });
     this.list.appendChild(li);
     while (this.list.children.length > 40) this.list.firstElementChild!.remove();
     this.list.scrollTop = this.list.scrollHeight;
     if (!this.isOpen && !l.mine) { this.unread++; this.g.hud.chatBadge(this.unread); }
+  }
+
+  /** What a quick reply's button says for now (null: its own words again). */
+  relabel(id: QuickId, text: string | null): void {
+    const i = QUICK.findIndex((q) => q.id === id), b = this.quick[i];
+    if (!b) return;
+    const want = text ?? QUICK[i].label;
+    if (b.dataset.says === want) return;
+    b.dataset.says = want;
+    b.innerHTML = `<span class="key">${i + 1}</span>${esc(want)}`;
+    b.classList.toggle('hot', text !== null);
   }
 
   toggle(on = !this.isOpen): void {

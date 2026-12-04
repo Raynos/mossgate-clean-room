@@ -13,7 +13,7 @@
 import { mulberry32, rpick, type Rng } from '../../core/math';
 import type { ZoneId } from '../../data/roster';
 import type { Temper } from './people';
-import { ANSWERS, BUSY, JOKES, LINES, MINE, NO_NEWS, type LineDef, type QuickId, type Topic } from './lines';
+import { ANSWERS, BUSY, JOKES, LINES, MINE, NO_NEWS, SEEN, SEEN_ASK, type LineDef, type QuickId, type Topic } from './lines';
 
 export const MIN_GAP = 30;
 export const MAX_GAP = 90;
@@ -48,7 +48,15 @@ export interface Happening {
   news?: string;
   /** a key that may only be spoken of once (a rare's id, an elite's spot) */
   once?: string;
+  /** the place the line names ({place} in its words), which the reader may ask to be shown on the map */
+  place?: Place;
 }
+
+/** A place with a name people use, and where it is. */
+export interface Place { name: string; x: number; z: number }
+
+/** How long after a sighting is spoken its teller will still say where they saw it. */
+export const SIGHT_FRESH = 240;
 
 export interface ChatLine {
   at: number;
@@ -62,6 +70,8 @@ export interface ChatLine {
   act?: boolean;
   text: string;
   topic: Topic | 'reply' | 'ask';
+  /** a place named in the text: the panel makes its name a thing to tap, and the map opens on it */
+  place?: Place;
 }
 
 export interface World {
@@ -94,6 +104,9 @@ export class Director {
   private jokes = new Set<number>();
   /** the latest news, for "any news?" */
   private news: string[] = [];
+  /** the last rare spoken of: who saw it, by what place, and where it stood */
+  private sighting: { who: string; rare: string; place: Place; x: number; z: number; at: number } | null = null;
+  private answeredSeen = new Set<number>();
 
   constructor(seed = 7, private lines: readonly LineDef[] = LINES) { this.rng = mulberry32(seed); }
 
@@ -129,7 +142,12 @@ export class Director {
       const who = h.who ? w.speakers.find((s) => s.id === h.who) : this.nearest(w, h.x ?? w.hx, h.z ?? w.hz, h.topic === 'folk');
       if (!who) continue;
       const line = this.pick(h.topic, w, who, h.vars);
-      if (line) return line;
+      if (!line) continue;
+      if (h.place) {
+        line.place = h.place;
+        if (h.topic === 'rare') this.sighting = { who: who.id, rare: h.vars?.rare ?? 'it', place: h.place, x: h.x ?? h.place.x, z: h.z ?? h.place.z, at: now };
+      }
+      return line;
     }
     return null;
   }
@@ -209,9 +227,29 @@ export class Director {
    * once); the answer arrives through tick() a moment later. `place` is where
    * they ask after (the tracked goal), with its position.
    */
-  ask(id: QuickId, now: number, w: World, place?: { name: string; x: number; z: number }): ChatLine {
+  ask(id: QuickId, now: number, w: World, place?: Place): ChatLine {
     const r = this.rng;
     let text: string;
+    // a sighting just spoken of: "where" is asked of the one who saw it, and they say where
+    const seen = id === 'where' ? this.freshSighting(now) : null;
+    if (seen) {
+      this.sighting = null;
+      const mine: ChatLine = { at: now, who: 'you', name: 'You', mine: true, text: fill(SEEN_ASK, { rare: seen.rare }), topic: 'ask' };
+      this.log.push(mine);
+      const who = w.speakers.find((s) => s.id === seen.who) ?? this.nearest(w, w.hx, w.hz);
+      if (who) {
+        const off = Math.hypot(seen.x - seen.place.x, seen.z - seen.place.z);
+        const side = off < 14 ? 'right by' : `${off < 45 ? 'just ' : ''}${compass(seen.x - seen.place.x, seen.z - seen.place.z)} of`;
+        const used = this.answeredSeen;
+        if (used.size >= SEEN.length) used.clear();
+        let k = Math.floor(r() * SEEN.length);
+        while (used.has(k)) k = (k + 1) % SEEN.length;
+        used.add(k);
+        const answer = fill(SEEN[k], { rare: seen.rare, side, place: seen.place.name, dir: compass(seen.x - w.hx, seen.z - w.hz), dist: paces(Math.hypot(seen.x - w.hx, seen.z - w.hz)) });
+        this.pending.push({ at: now + 1.2 + r() * 2.3, who: who.id, name: who.name, level: who.level, folk: who.folk, text: answer, topic: 'reply', place: seen.place });
+      }
+      return mine;
+    }
     if (id === 'joke') {
       let k = Math.floor(r() * JOKES.length);
       if (this.jokes.size >= JOKES.length) this.jokes.clear();
@@ -244,7 +282,12 @@ export class Director {
     return mine;
   }
 
-  private whereVars(w: World, place?: { name: string; x: number; z: number }): Record<string, string> {
+  /** The sighting its teller will still answer for, if there is one. */
+  freshSighting(now: number): { who: string; rare: string; place: Place; x: number; z: number } | null {
+    return this.sighting && now - this.sighting.at <= SIGHT_FRESH ? this.sighting : null;
+  }
+
+  private whereVars(w: World, place?: Place): Record<string, string> {
     if (!place) return { place: 'the Kettle and Wick', dir: 'in the Hollow, north-west of the pond', dist: 'a short stroll' };
     return { place: place.name, dir: compass(place.x - w.hx, place.z - w.hz), dist: paces(Math.hypot(place.x - w.hx, place.z - w.hz)) };
   }

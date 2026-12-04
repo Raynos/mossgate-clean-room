@@ -153,3 +153,44 @@ describe('quick replies', () => {
     expect(paces(123)).toBe('120 paces');
   });
 });
+
+describe('a sighting', () => {
+  const place = { name: 'the Downs Wall Brazier', x: 60, z: -150 };
+  const seen = (d: Director, t = 0): void => d.heard({ topic: 'rare', who: ADVENTURERS[1].id, x: 60, z: -180, place, vars: { rare: 'Goldcap', place: place.name } }, t);
+
+  it('names its place on the line, for the panel to make a thing to tap', () => {
+    const d = new Director(4);
+    seen(d);
+    const said = d.tick(20, world()).find((l) => l.topic === 'rare')!;
+    expect(said.who).toBe(ADVENTURERS[1].id);
+    expect(said.text).toContain(place.name);
+    expect(said.place).toEqual(place);
+  });
+
+  it('its teller says where they last saw it, once, while it is fresh', () => {
+    const d = new Director(4), w = world({ hx: 60, hz: 0 });
+    expect(d.freshSighting(20)).toBeNull();
+    seen(d);
+    d.tick(20, w);
+    expect(d.freshSighting(30)?.rare).toBe('Goldcap');
+    const mine = d.ask('where', 30, w, { name: 'the Stile Brazier', x: 0, z: 0 });
+    expect(mine.text).toBe('Where did you last see Goldcap?');
+    const reply = d.tick(34, w).find((l) => l.topic === 'reply')!;
+    expect(reply.who).toBe(ADVENTURERS[1].id);
+    // it stood 30 m north of the brazier, 180 m north of the hero
+    expect(reply.text).toMatch(/just north of the Downs Wall Brazier/i);
+    expect(reply.text).toMatch(/north/i);
+    expect(reply.text).toContain('180 paces');
+    expect(reply.place).toEqual(place);
+    // asked and answered: the next "where" is the ordinary one again
+    expect(d.freshSighting(40)).toBeNull();
+    expect(d.ask('where', 60, w, { name: 'the Stile Brazier', x: 0, z: 0 }).text).toBe('Which way to the Stile Brazier?');
+  });
+
+  it('goes stale: after four minutes "where" is the ordinary question', () => {
+    const d = new Director(4), w = world();
+    seen(d);
+    d.tick(20, w);
+    expect(d.freshSighting(20 + 241)).toBeNull();
+  });
+});

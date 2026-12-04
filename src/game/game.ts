@@ -41,6 +41,8 @@ export type GameSystem = { update(dt: number, real: number): void };
 export interface WindowsApi {
   readonly isOpen: boolean;
   open(id: 'bag' | 'quests' | 'map' | 'char' | 'menu'): void;
+  /** Open the map on a place someone named, with a ring round it. */
+  showOnMap(x: number, z: number, name: string): void;
   close(): void;
   talk(npc: NpcId): void;
   shop(npc: NpcId): void;

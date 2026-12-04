@@ -145,6 +145,13 @@ export class Windows {
     this.openAny(id);
   }
 
+  /** Open the map on a place someone named (the brazier in a sighting on the channel), with a ring round it. */
+  showOnMap(x: number, z: number, name: string): void {
+    if (this.box.isOpen) return;
+    MapWin.spot = { x, z, name };
+    this.show(new MapWin(this.host));
+  }
+
   /** Close whatever is up (window and talk box). */
   close(): void {
     this.from = null;

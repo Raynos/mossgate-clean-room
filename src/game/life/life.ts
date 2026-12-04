@@ -17,8 +17,8 @@ import { KINDS } from '../combat/kinds';
 import { CHESTS, COLLECTIBLE_SPOTS, ELITE_SPOTS, FIELD_NPCS } from '../data/population';
 import type { Game, GameSystem } from '../game';
 import { HOLLOW_NPCS } from '../../world/hollow';
-import { Director, type Speaker, type World } from './director';
-import type { QuickId } from './lines';
+import { Director, type Place, type Speaker, type World } from './director';
+import { SEEN_LABEL, type QuickId } from './lines';
 import { ADVENTURERS, lookOf } from './people';
 import { SpeakerRoll } from './speakers';
 import { buildLifeMap, Travellers, type Traveller } from './travellers';
@@ -111,6 +111,8 @@ export class Life implements GameSystem {
     const world = this.world();
     for (const l of this.director.tick(this.now, world)) { this.panel.add(l); this.sayAloud(l.who, l.text); }
     this.panel.update(real, g.zoneName);
+    // while a sighting is fresh, "Where is…?" asks its teller where they saw it
+    this.panel.relabel('where', this.director.freshSighting(this.now) ? SEEN_LABEL : null);
 
     // dots: those out and about near the hero (the minimap is the hero's own country, so the layer must match)
     const over = pl.y > g.world.H.h(pl.x, pl.z) - 6;
@@ -137,7 +139,8 @@ export class Life implements GameSystem {
       const by = this.sim.list.find((t) => t.mode !== 'away' && Math.hypot(t.x - e.x, t.z - e.z) < 45);
       if (!by) continue;
       this.seenRare.add(e.uid);
-      d.heard({ topic: 'rare', who: by.def.id, vars: { rare: e.name, place: this.placeName(e.x, e.z) }, news: `${e.name} was seen near ${this.placeName(e.x, e.z)}` }, now);
+      const at = this.placeAt(e.x, e.z);
+      d.heard({ topic: 'rare', who: by.def.id, x: e.x, z: e.z, place: at, vars: { rare: e.name, place: at.name }, news: `${e.name} was seen near ${at.name}` }, now);
     }
     // a group wanted for an elite the hero could take on
     if ((this.lfgT -= 2) <= 0) {
@@ -146,7 +149,8 @@ export class Life implements GameSystem {
       const spot = ELITE_SPOTS.find((s) => !s.scripted && ELITES[s.elite as EliteId].level >= lv - 1 && ELITES[s.elite as EliteId].level <= lv + 3);
       if (spot) {
         const el = ELITES[spot.elite as EliteId], asker = this.sim.list.filter((t) => t.mode !== 'away' && Math.abs(t.level - el.level) <= 3)[0];
-        if (asker) d.heard({ topic: 'lfg', who: asker.def.id, vars: { elite: el.name, place: this.placeName(spot.x, spot.z) }, once: 'lfg:' + spot.elite, news: `${asker.def.name.split(' ')[0]} is after a group for ${el.name}` }, now);
+        const at = this.placeAt(spot.x, spot.z);
+        if (asker) d.heard({ topic: 'lfg', who: asker.def.id, place: at, vars: { elite: el.name, place: at.name }, once: 'lfg:' + spot.elite, news: `${asker.def.name.split(' ')[0]} is after a group for ${el.name}` }, now);
       }
     }
     // a secret not yet found, in the hero's own country
@@ -180,14 +184,17 @@ export class Life implements GameSystem {
   }
 
   /** Words for where something is: by the nearest fire. */
-  private placeName(x: number, z: number): string {
-    let best = '', bd = Infinity;
+  private placeName(x: number, z: number): string { return this.placeAt(x, z).name; }
+
+  /** The place people would name for a spot (the nearest brazier or beacon, else the country), and where that is. */
+  private placeAt(x: number, z: number): Place {
+    let best = '', bd = Infinity, bx = x, bz = z;
     for (const [id, f] of this.g.world.fires.fires) {
       if (FIRES[id].kind !== 'brazier' && FIRES[id].kind !== 'beacon') continue;
       const dd = Math.hypot(f.pos.x - x, f.pos.z - z);
-      if (dd < bd && Math.abs(f.pos.y - this.g.world.H.h(x, z)) < 20) { bd = dd; best = FIRES[id].name; }
+      if (dd < bd && Math.abs(f.pos.y - this.g.world.H.h(x, z)) < 20) { bd = dd; best = FIRES[id].name; bx = f.pos.x; bz = f.pos.z; }
     }
-    return best ? theName(best) : ZONES[zoneAt(x, z)].name;
+    return best ? { name: theName(best), x: bx, z: bz } : { name: ZONES[zoneAt(x, z)].name, x, z };
   }
 
   private world(): World {

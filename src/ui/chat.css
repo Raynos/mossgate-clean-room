@@ -17,6 +17,10 @@
 .chat li.act > span::before { content: ''; }
 .chat li.act span { font-style: italic; color: rgba(255, 243, 208, 0.85); }
 .chat li.folk b { color: #ffe7a8; }
+/* a place someone named: tap it and the map opens there */
+.chat li u.place { color: #ffd98a; font-weight: 800; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 0.22em; cursor: pointer; padding: 0.5rem 0; }
+.chat li u.place:active { color: #fff3d0; }
+.chat .quick button.hot { background: #ffe7a8; box-shadow: 0 0 0 0.18rem rgba(255, 217, 138, 0.55); }
 .chat li.me b { color: var(--amber); }
 .chat .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; padding: 0.6rem 0.8rem 0.8rem; border-top: 0.12rem solid rgba(255, 243, 208, 0.18); }
 .chat .quick button { position: relative; min-height: 3.6rem; padding: 0.3rem 0.5rem 0.3rem 2.6rem; border: 0.15rem solid var(--ink); border-radius: 0.9rem; background: var(--paper); color: var(--ink); font: 800 1.25rem/1.2 var(--body); text-align: left; cursor: pointer; }

@@ -243,6 +243,16 @@ export const MINE: Record<Exclude<QuickId, 'joke'>, string> = {
   hand: 'Anyone need a hand?',
   news: 'Any news?',
 };
+/** The hero's follow-up while a sighting is fresh, and what the one who saw it says back. {side} is where it was by
+ *  the named place ("just north of", "right by"); {dir} and {dist} are from where the hero stands. */
+export const SEEN_ASK = 'Where did you last see {rare}?';
+export const SEEN_LABEL = 'Where was it?';
+export const SEEN: readonly string[] = [
+  '{rare}? {side} {place}. From you that’s {dir}, {dist} or so. It was nosing off through the grass when I left.',
+  'Last I saw, it was {side} {place}: {dir} of you, {dist}. Step quick, it doesn’t sit still.',
+  '{side} {place}, not two minutes gone. Head {dir}, {dist}, and look for the shine.',
+  'I had it {side} {place}. {dir} from where you are, {dist} or so. Mind the company it keeps.',
+];
 export const JOKES: readonly string[] = [
   'Why don’t snuffers go to parties? They put a damper on everything.',
   'What do you call a mossling with no moss? A ling.',

@@ -48,12 +48,26 @@ export class MapWin extends Win {
   private zoneSig = '';
   private u = 0;
 
+  /** a place to open on (Windows.showOnMap sets it; the next map takes it) */
+  static spot: { x: number; z: number; name: string } | null = null;
+  private pin: { x: number; z: number; name: string } | null = null;
+
   constructor(host: WinHost) {
     super(host, 'map');
     const g = this.g;
     this.tab = g.world.under && this.underArt() ? 'under' : 'over';
     this.cx = g.player.pos.x;
     this.cz = g.player.pos.z;
+    const s = MapWin.spot;
+    MapWin.spot = null;
+    if (s) {
+      // the page opens wide enough to hold both the place and the hero, and no closer than a country's worth
+      this.pin = s;
+      const far = Math.max(Math.abs(s.x - g.player.pos.x), Math.abs(s.z - g.player.pos.z));
+      this.cx = (s.x + g.player.pos.x) / 2; this.cz = (s.z + g.player.pos.z) / 2;
+      this.zoom = clamp((HALF * 2) / (far * 1.5 + 60), 1.4, 3.4);
+      if (this.zoom * far * 0.5 > HALF * 0.86) { this.cx = s.x; this.cz = s.z; }
+    }
   }
 
   private underArt(): HTMLCanvasElement | null {
@@ -276,6 +290,25 @@ export class MapWin extends Win {
       ctx.strokeStyle = `rgba(255,210,63,${0.95 - k * 0.55})`; ctx.lineWidth = 3 * u; ctx.stroke();
       ctx.beginPath(); ctx.arc(x, y, 9 * u, 0, Math.PI * 2);
       ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.2 * u; ctx.stroke();
+    }
+    // a place someone named on the channel: a rose ring that beats, and its name on a slip of paper above it
+    const pin = this.pin;
+    if (pin && !under) {
+      const x = this.sx(pin.x), y = this.sy(pin.z), k = (Math.sin(this.t * 5) + 1) / 2;
+      ctx.beginPath(); ctx.arc(x, y, (12 + k * 7) * u, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(160,40,80,${0.9 - k * 0.6})`; ctx.lineWidth = 3.4 * u; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 12 * u, 0, Math.PI * 2);
+      ctx.strokeStyle = '#a02850'; ctx.lineWidth = 2.6 * u; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 13.6 * u, 0, Math.PI * 2);
+      ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1 * u; ctx.stroke();
+      const text = pin.name.replace(/^the /, '');
+      ctx.font = `italic 800 ${Math.round(13 * u)}px Alegreya, Georgia, serif`;
+      const tw = ctx.measureText(text).width, bw = tw + 14 * u, bh = 20 * u;
+      const bx = clamp(x - bw / 2, 4 * u, W - bw - 4 * u), by = y - 22 * u - bh < 4 * u ? y + 20 * u : y - 20 * u - bh;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 5 * u);
+      ctx.fillStyle = '#f7edd3'; ctx.fill(); ctx.strokeStyle = '#a02850'; ctx.lineWidth = 1.6 * u; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2b2118';
+      ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5 * u);
     }
     // each country's name, written across it, with the levels it asks for
     for (const seat of this.seats) this.country(ctx, seat.id, seat.x, seat.y, seat.size, st.zones.includes(seat.id));
