@@ -108,7 +108,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** First person over the drawn sling, the crosshair on the mosslings ahead.
-- **Where:** Dewfall Meadow (60, 70); the sling drawn in first person, two Mosslings 10 m ahead, one shot loosed.
+- **Where:** Dewfall Meadow (60, 70); the sling drawn in first person, two Mosslings 4 m ahead, one shot loosed.
 - **Why:** Ranged weapons go first person (src/game/camera.ts, fp).
 
 ## The Cinder Kettle
@@ -267,7 +267,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Burrbeard's line on screen and his bar at the top, an orange mark at the hero's feet.
+- **What:** Burrbeard on the hero with his bar at the top, an orange mark at the hero's feet.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
 - **Why:** The first gate elite, level 4. Elites and bosses take the big bar.
 
@@ -277,7 +277,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Mother Brindle's line ("Grrr... another little lamp in my brambles") and her bar.
+- **What:** Mother Brindle coming down the thicket path at the hero, "The Bramble Bitch" and her bar at the top.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
 - **Why:** Gate elite, thicket to bog, level 7. Elites and bosses take the big bar.
 
@@ -287,7 +287,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Old Gulper in the ford's water, his line and his bar at the top.
+- **What:** Old Gulper in the ford's water below the hero, his bar at the top.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
 - **Why:** Gate elite at the ford, level 10. Elites and bosses take the big bar.
 
@@ -297,7 +297,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Rubblejack's slam sweeping round the hero, his bar and line.
+- **What:** Rubblejack's slam sweeping round the hero, his bar at the top.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
 - **Why:** Gate elite, quarry to ridge, level 13. Elites and bosses take the big bar.
 
@@ -307,7 +307,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Jenny Greenlight floating over the bog, her line ("Follow me, little lamp...") and her bar.
+- **What:** Jenny Greenlight floating over the bog, her bar at the top.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
 - **Why:** A roaming elite of the bog, level 9. Elites and bosses take the big bar.
 
@@ -327,7 +327,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The Long Man among the standing stones, his line and bar.
+- **What:** The Long Man among the standing stones, his bar at the top.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level. The landscape and desktop takes turn the other way, off a line of banners that hid the hero.
 - **Why:** A roaming elite of the downs, level 18. Elites and bosses take the big bar.
 
@@ -347,7 +347,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The Foreman towering over the hero, an orange sweep round him, his line ("No visitors on site!") and bar.
+- **What:** The Foreman towering over the hero among his wardens, an orange sweep round the hero, "Who Never Finished" and his bar at the top.
 - **Where:** Spawned 8 m ahead and set on the hero; a boss at its own level.
 - **Why:** The giant's boss, level 14 (src/game/giantclimb.ts). Elites and bosses take the big bar.
 
@@ -357,7 +357,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The Sleeper King, a crowned sheet ghost, coming down the hall at the hero over an orange sweep, his line ("Who rattles the door of the Great Barrow?") and his bar.
+- **What:** The Sleeper King, a crowned sheet ghost, coming down the hall at the hero over an orange sweep, his bar at the top.
 - **Where:** The King's Hall on the Barrow Roads (-150, 118), his own hall; spawned 9 m ahead and set on the hero, a boss at its own level. The landscape take turns the other way, so the king clears the bar's title.
 - **Why:** The barrow's boss, level 18. Elites and bosses take the big bar.
 
@@ -367,7 +367,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Old Hush in the grey cold, his line ("Shh... little lamp") and his bar.
+- **What:** Old Hush, a tall snuffer in a candle crown, over the hero on the Cold Hearth's grey floor, "The Last Snuffer" and his bar at the top; on desktop the log at the lower left has his lesson (light the hearth and fight him in its light).
 - **Where:** Spawned 8 m ahead and set on the hero; a boss at its own level.
 - **Why:** The final boss at the Cold Hearth, level 20. Elites and bosses take the big bar.
 
@@ -377,6 +377,6 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The Thorn Queen's line and bar at the Thornring, its heart-fire burning by the hero.
+- **What:** The Thorn Queen's bar at the Thornring, its heart-fire burning by the hero.
 - **Where:** Spawned 8 m ahead and set on the hero; a boss at its own level.
 - **Why:** The Thornring's endgame, level 20. Elites and bosses take the big bar.

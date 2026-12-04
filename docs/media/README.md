@@ -52,10 +52,9 @@ clips with their posters and 4 trailers, about 97 MB.
 
 ## What is not here yet
 
-- V2 combat, clips and trailers: combat/, clips/ and trailer/ are
-  still the V1 shoot (`6614527` and `cd66428`). They wait on combat
-  and camera work that is still landing, and they show the old look,
-  the old HUD and the old creature colours until they are shot again.
+- V2 clips and trailers: clips/ and trailer/ are still the V1 shoot
+  (`cd66428`). They show the old look, the old HUD and the old
+  creature colours until they are shot again.
 - Cinder Maeve's kiln as a place: every lens on the kiln yard sat
   inside its props (a hay bale or a wall filled the frame), so zone/
   has her shop window in hud/ instead.
@@ -72,9 +71,10 @@ clips with their posters and 4 trailers, about 97 MB.
   only greys a little once the land is awake, so the rain stills are
   marked "Weak:".
 - Stills staged in Dewfall Meadow: several weapon and enemy stills
-  are on one open slope of the meadow at (60, 70), not where each
-  enemy lives, because it is wide, flat and clear of trees; the
-  captions say where each band lives in play.
+  are on one open slope of the meadow at (60, 70), facing east up
+  it, not where each enemy lives, because it is wide and open (a
+  boulder stands 5 m up the slope and is in most of these frames);
+  the captions say where each band lives in play.
 - No death screen: falling in a fight returns the hero to a fire
   without a screen of its own, so there is nothing to show.
 - Sound in the clips: clips are silent by spec. The trailers carry the
@@ -123,7 +123,7 @@ The library is part V2, part V1:
 | zone/     | `a285157`                    | 2026-12-04 |
 | hud/      | `a285157`                    | 2026-12-04 |
 | features/ | `a285157`                    | 2026-12-04 |
-| combat/   | `6614527` (V1)               | 2026-12-01 |
+| combat/   | `a285157`                    | 2026-12-04 |
 | clips/    | `cd66428` (V1)               | 2026-11-30 |
 | trailer/  | `cd66428` (V1)               | 2026-11-30 |
 
@@ -131,8 +131,8 @@ The game at `a285157` is the game at `d0b0f39`: the commits after it
 change only this library. golden/ has the HUD off, so the HUD and
 name-tag changes after `622683a` do not reach it.
 
-combat/, clips/ and trailer/ have not been re-shot from V2 yet, so they
-show the old look and the old HUD (see "What is not here yet").
+clips/ and trailer/ have not been re-shot from V2 yet, so they show
+the old look and the old HUD (see "What is not here yet").
 
 - **Stills** are shot three times, once per layout, each with that
   layout's own HUD: 402x874 portrait and 874x402 landscape (both
