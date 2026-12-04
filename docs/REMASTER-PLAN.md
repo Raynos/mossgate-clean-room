@@ -193,9 +193,15 @@ The fourth pass, on build 0ae5576, scored 7.67 with the lowest row at
 6: graphics 7.67, zone 7.92, MMO 7.67, animation 7.50, UI 7.82,
 polish 7.43. That meets the bar from outside. Its row at 6 was the minimap,
 whose markers were measured from the hero's east on both axes; fixed
-with a test in 89bbaf0. Still owed before the round is handed over: the
-Long Stair's first bend on a phone, the lead's own blind score, and the
-fresh run by hand. `NEXT.md` has the table of rows still at 7.
+with a test in 89bbaf0. Of its fifteen rows at 7, ten asks are built
+since (bodies stand on stair treads, Old Hush lifts his head before he
+is up, hit numbers fan, the bog's water and bank, the Cold Hearth's
+stones), three hang on the Long Stair's first bend on a phone, which
+still fails the lead's own check, and two need a real phone. None is
+re-scored yet. Still owed before the round is handed over: that bend,
+the open problems from the desktop play-through, the buddy's item check
+and phone run, the lead's own blind score, and the fresh run by hand.
+`NEXT.md` has the table and the list.
 
 ## State
 
