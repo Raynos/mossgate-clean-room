@@ -160,8 +160,11 @@ const BENCHES = ROADS.filter((r) => r.ys).map((r) => {
   return { ...r, box: [Math.min(...xs) - m, Math.min(...zs) - m, Math.max(...xs) + m, Math.max(...zs) + m] as const };
 });
 
-// The mill stream: mill pond → weir → ford → bog. Height falls along it.
-export const STREAM: V2[] = [[120, 52], [126, 74], [124, 96], [108, 108], [86, 118], [96, 136], [118, 144], [138, 140]];
+// The mill stream: mill pond → weir → ford → bog. Height falls along it. Below the ford it turns east, away from the
+// meadow lane, and falls down its own gully into the bog (it ran beside the lane down its cutting, and lay on it).
+/** The weir's foot, 0..1 along the stream: above it the race, the chute and the weir are walled and silled in stone. */
+export const WEIR_FOOT = 0.3;
+export const STREAM: V2[] = [[120, 52], [126, 74], [124, 96], [108, 108], [86, 118], [106, 126], [118, 144], [138, 140]];
 
 /** `noBench`: leave out the benches (the land is eased toward the other roads, a bench makes its own). */
 export function roadDist(x: number, z: number, fords = false, noBench = false): number {
@@ -338,6 +341,9 @@ function surfaceHeightBare(x: number, z: number): number {
   // (where the meadow lane meets or runs beside it, it is a ford: wading deep, with long low banks down and up again)
   h = streamCut(h, x, z, 1 - smoothstep(0, 6, roadDist(x, z, true)));
 
+  // --- and a bank on its low side wherever the land falls away from it, so the land holds its water
+  h = streamBank(h, x, z);
+
   // --- a path beside the stream that does not ford it is laid on its profile over the stream's banks, last
   h = roadProfileEase(h, x, z, true);
 
@@ -365,6 +371,41 @@ function streamCut(h: number, x: number, z: number, ford: number): number {
     if (h > lip) h += (lip - h) * k;
   }
   return h;
+}
+
+/** How far the mill stream's bank stands over its water, and from how far out from the centre line it stands so. */
+const BANK_OVER = 0.4, BANK_AT = 3.6;
+/** Where the stream is banked, 0..1 along it: from the weir's foot (the end of bedProfile's step) to the bog. */
+let bankSpan: [number, number] | null = null;
+/**
+ * A bank for the mill stream below the weir, on whichever side the land falls away from it. The bed follows the land
+ * under its centre line, but along the hillside below the weir and round the ford the land on its low side (the fall
+ * toward the bog) lay 2 to 4 m under the water line, and the water hung over it as a slab. Here the land is
+ * built up to stand BANK_OVER over the water from BANK_AT out, with the inner side laid at the wading slope (31 degrees,
+ * as streamCut's lips) and the outer side a grassy shoulder. Only ever raises the land; never on a road (the lane
+ * keeps its grade through the ford, and from its edge the bank climbs at the wading slope).
+ */
+function streamBank(h: number, x: number, z: number): number {
+  const [sd, st] = streamDist(x, z);
+  if (sd > 14) return h;
+  if (!bankSpan) {
+    // (above the weir's foot the race is walled and silled with dressed stone, and is left as it is)
+    let b = 1;
+    for (let i = 400; i >= 0; i--) { const t = i / 400; if (streamBed(t) + 0.32 >= BOG_WATER_Y + 0.6) { b = t; break; } }
+    bankSpan = [WEIR_FOOT, b];
+  }
+  if (st <= bankSpan[0] || st >= bankSpan[1]) return h;
+  // (not down the rapids, the weir or the cascade to the bog: only where the water lies near level)
+  if (streamBed(st - 0.005) - streamBed(st + 0.005) > 0.15) return h;
+  const w = streamBed(st) + 0.32, top = w + BANK_OVER;
+  // inner face at the wading slope, a crest wide enough for the height grid to hold (two and a half metres), then
+  // the shoulder down at about 18 degrees
+  let lev = sd < BANK_AT ? top - (BANK_AT - sd) * 0.6 : top - Math.max(0, sd - BANK_AT - 2.5) * 0.33;
+  // beside a road the bank climbs from the road's edge at the wading slope (the road itself is never raised)
+  const rd = roadDist(x, z);
+  if (rd <= 0) return h;
+  lev = Math.min(lev, w - 1.32 + rd * 0.55);
+  return lev > h ? lev : h;
 }
 
 /** Flats a road may pass through, as [x, z, inner radius]: inside one the road keeps the flat's own level. */
@@ -611,9 +652,11 @@ function bedProfile(): Float32Array {
     const t = i / BED_N;
     const f = t * n, k = Math.min(n - 1, Math.floor(f)), u = f - k;
     const x = STREAM[k][0] + (STREAM[k + 1][0] - STREAM[k][0]) * u, z = STREAM[k][1] + (STREAM[k + 1][1] - STREAM[k][1]) * u;
-    // follow the land down, never up; the weir is a step the miller built
-    let v = Math.min(b[i - 1] - 0.03, rawHeight(x, z) - 1.1);
-    if (t > 0.27 && t <= 0.3) v = Math.min(v, b[i - 1] - 1.6);
+    // follow the land down, never up; the weir is a step the miller built; and round the ford's elbow the water lies
+    // as one pool (both its arms are seen at once, across the inside of the bend), not falling as it runs on
+    const fall = Math.hypot(x - STREAM[4][0], z - STREAM[4][1]) < 12 ? 0.005 : 0.03;
+    let v = Math.min(b[i - 1] - fall, rawHeight(x, z) - 1.1);
+    if (t > 0.27 && t <= WEIR_FOOT) v = Math.min(v, b[i - 1] - 1.6);
     b[i] = Math.max(v, BOG_WATER_Y + 0.15);
   }
   return (bedCache = b);

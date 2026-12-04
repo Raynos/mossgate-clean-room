@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { G } from './globals';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from './glsl';
 import { GRID_N, Heights } from '../world/heights';
-import { BOG_WATER_Y, MILLPOND_Y, P, POND_Y, STREAM, TARN_Y, streamBed, streamDist } from '../world/layout';
+import { BOG_WATER_Y, MILLPOND_Y, P, POND_Y, STREAM, TARN_Y, WEIR_FOOT, roadDist, streamBed, streamDist } from '../world/layout';
 
 const vert = /* glsl */ `
 attribute vec3 aFlow; // xy: flow direction * speed, z: murk (0 clear pond .. 1 bog)
@@ -171,6 +171,110 @@ void main() {
 }
 `;
 
+/** One step of the mill stream's ribbon: where it runs, its water line, and its two edges (left, right of the flow). */
+export interface RibbonStep {
+  t: number; x: number; z: number; dx: number; dz: number; y: number;
+  /** how far the water reaches to the left and the right of the centre line */
+  wl: number; wr: number;
+  l: [number, number]; r: [number, number]; speed: number; murk: number;
+}
+
+const RIBBON_STEPS = 150;
+/** The furthest the stream's water reaches out to a bank from its centre line. */
+const RIBBON_MAX = 8;
+/** How far past the bank's top the edge of the water is tucked in under the land. */
+const RIBBON_TUCK = 0.3;
+/** Its width where it has no bank within reach, and all the way down the race to the weir's foot. */
+const RIBBON_W = 3.4;
+const ribbons = new WeakMap<Heights, RibbonStep[]>();
+
+/**
+ * The mill stream's ribbon as drawn, step by step from the mill pond until it reaches the bog (buildWater draws it,
+ * waterAt reads it). Down the race to the weir's foot it is a strip of one width along each leg, between the race's
+ * stone walls. Below the weir each side runs out to its own bank and is tucked a little in under it, so the water
+ * meets the land wherever the land holds it, and the corners are turned over a few steps.
+ */
+export function streamRibbon(H: Heights): RibbonStep[] {
+  const had = ribbons.get(H);
+  if (had) return had;
+  const out: RibbonStep[] = [];
+  const n = STREAM.length - 1;
+  const at = (tt: number): [number, number] => {
+    const ff = Math.min(1, Math.max(0, tt)) * n, k = Math.min(n - 1, Math.floor(ff)), v = ff - k;
+    return [STREAM[k][0] + (STREAM[k + 1][0] - STREAM[k][0]) * v, STREAM[k][1] + (STREAM[k + 1][1] - STREAM[k][1]) * v];
+  };
+  for (let s = 0; s <= RIBBON_STEPS; s++) {
+    const t = s / RIBBON_STEPS;
+    const race = t < WEIR_FOOT, k = Math.min(n - 1, Math.floor(t * n));
+    const [x, z] = at(t), [fx, fz] = race ? STREAM[k + 1] : at(t + 2.4 / RIBBON_STEPS), [kx, kz] = race ? STREAM[k] : at(t - 2.4 / RIBBON_STEPS);
+    let dx = fx - kx, dz = fz - kz;
+    const len = Math.hypot(dx, dz) || 1; dx /= len; dz /= len;
+    const y = streamBed(t) + 0.32;
+    if (y < BOG_WATER_Y + 0.6 && t > 0.5) {
+      // the stream has reached the bog: a last step down into the bog's water, so it pours into it, not over it
+      out.push({ t, x, z, dx, dz, y: BOG_WATER_Y - 0.05, wl: RIBBON_W, wr: RIBBON_W, l: [0, 0], r: [0, 0], speed: 2, murk: t > 0.9 ? (t - 0.9) * 10 : 0.1 });
+      break;
+    }
+    // each side out to its bank, tucked in under it; where no bank stands within reach, the old width
+    // (below the weir: out to the land that stands over the water; or, sooner, to the edge of a road that runs beside the water and
+    // not through it, or to where another reach of the stream takes over, as across the inside of the elbow at the ford)
+    const onRoad = roadDist(x, z) < 0;
+    const reach = (sx: number, sz: number): number => {
+      for (let d = 0.5; d <= RIBBON_MAX; d += 0.25) {
+        const qx = x + sx * d, qz = z + sz * d;
+        if (H.h(qx, qz) >= y + 0.02) return Math.max(RIBBON_W, Math.min(RIBBON_MAX, d + RIBBON_TUCK));
+        if (Math.abs(streamDist(qx, qz)[1] - t) > 0.03) return Math.min(RIBBON_W, d + RIBBON_TUCK);
+        if (!onRoad && roadDist(qx, qz) < 0) return Math.min(RIBBON_W, d);
+      }
+      return RIBBON_W;
+    };
+    const wl = race ? RIBBON_W : reach(-dz, dx), wr = race ? RIBBON_W : reach(dz, -dx);
+    const drop = Math.max(0, streamBed(Math.max(0, t - 0.01)) - streamBed(Math.min(1, t + 0.01)));
+    out.push({ t, x, z, dx, dz, y, wl, wr, l: [0, 0], r: [0, 0], speed: 1.2 + drop * 4, murk: t > 0.9 ? (t - 0.9) * 10 : 0.1 });
+  }
+  // (a bank is not met at the same distance from one step to the next: each edge takes the widest of its neighbours,
+  // so it never stops short of a bank, and the extra lies under the land; not down a fall, where the next step's
+  // water is not this one's)
+  const near = (i: number) => out[i].t < WEIR_FOOT ? [out[i]] : out.slice(Math.max(0, i - 2), i + 3).filter((c) => Math.abs(c.y - out[i].y) < 0.3);
+  const wl = out.map((_, i) => Math.max(...near(i).map((c) => c.wl)));
+  const wr = out.map((_, i) => Math.max(...near(i).map((c) => c.wr)));
+  out.forEach((c, i) => {
+    c.wl = wl[i]; c.wr = wr[i];
+    c.l = [c.x - c.dz * c.wl, c.z + c.dx * c.wl];
+    c.r = [c.x + c.dz * c.wr, c.z - c.dx * c.wr];
+  });
+  ribbons.set(H, out);
+  return out;
+}
+
+/** The mill stream's water line at (x, z) as the ribbon draws it, or -Infinity off it. */
+export function streamWaterAt(H: Heights, x: number, z: number): number {
+  const [sd, st] = streamDist(x, z);
+  if (sd > RIBBON_MAX + 0.5) return -Infinity;
+  const rib = streamRibbon(H);
+  if (rib.length < 2) return -Infinity;
+  let y = -Infinity;
+  // the steps round where the bed's centre line is nearest (a few either way: the corners are turned over steps)
+  let near = rib.findIndex((c) => c.t >= st);
+  if (near < 0) near = rib.length - 1;
+  const i0 = Math.max(0, near - 8), i1 = Math.min(rib.length - 1, near + 8);
+  // the very triangles buildWater draws between each step and the next, the water line read across them
+  const tri = (p: [number, number], q: [number, number], r: [number, number], yp: number, yq: number, yr: number) => {
+    const d = (q[1] - r[1]) * (p[0] - r[0]) + (r[0] - q[0]) * (p[1] - r[1]);
+    if (Math.abs(d) < 1e-9) return;
+    const u = ((q[1] - r[1]) * (x - r[0]) + (r[0] - q[0]) * (z - r[1])) / d;
+    const v = ((r[1] - p[1]) * (x - r[0]) + (p[0] - r[0]) * (z - r[1])) / d;
+    if (u < -1e-4 || v < -1e-4 || u + v > 1 + 1e-4) return;
+    y = Math.max(y, yp * u + yq * v + yr * (1 - u - v));
+  };
+  for (let i = i0; i < i1; i++) {
+    const a = rib[i], b = rib[i + 1];
+    tri(a.l, b.l, a.r, a.y, b.y, a.y);
+    tri(a.r, b.l, b.r, a.y, b.y, b.y);
+  }
+  return y;
+}
+
 const hex = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 
 export function buildWater(H: Heights, groundTex: THREE.Texture): THREE.Mesh {
@@ -204,25 +308,11 @@ export function buildWater(H: Heights, groundTex: THREE.Texture): THREE.Mesh {
   }
   // the mill stream: a ribbon that follows the bed downhill
   {
-    const steps = 150, n = STREAM.length - 1;
     let prev = -1;
-    for (let s = 0; s <= steps; s++) {
-      const t = s / steps;
-      const f = t * n, i = Math.min(n - 1, Math.floor(f)), u = f - i;
-      const ax = STREAM[i][0], az = STREAM[i][1], bx = STREAM[i + 1][0], bz = STREAM[i + 1][1];
-      // soften the corners
-      const x = ax + (bx - ax) * u, z = az + (bz - az) * u;
-      let dx = bx - ax, dz = bz - az;
-      const l = Math.hypot(dx, dz); dx /= l; dz /= l;
-      const y = streamBed(t) + 0.32;
-      const drop = Math.max(0, streamBed(Math.max(0, t - 0.01)) - streamBed(Math.min(1, t + 0.01)));
-      const speed = 1.2 + drop * 4;
-      const w = 3.4;
-      if (y < BOG_WATER_Y + 0.6 && t > 0.5) break; // the stream has reached the bog
-      const murk = t > 0.9 ? (t - 0.9) * 10 : 0.1;
+    for (const r of streamRibbon(H)) {
       const b = pos.length / 3;
-      pos.push(x - dz * w, y, z + dx * w, x + dz * w, y, z - dx * w);
-      flow.push(dx * speed, dz * speed, murk, dx * speed, dz * speed, murk);
+      pos.push(r.l[0], r.y, r.l[1], r.r[0], r.y, r.r[1]);
+      flow.push(r.dx * r.speed, r.dz * r.speed, r.murk, r.dx * r.speed, r.dz * r.speed, r.murk);
       if (prev >= 0) idx.push(prev, b, prev + 1, prev + 1, b, b + 1);
       prev = b;
     }
@@ -262,7 +352,7 @@ export function waterAt(H: Heights, x: number, z: number): number {
   test(P.millpond[0], P.millpond[1], 27, MILLPOND_Y);
   test(P.tarn[0], P.tarn[1], 22, TARN_Y);
   if (x > 40 && z > 40 && BOG_WATER_Y > g) y = Math.max(y, BOG_WATER_Y);
-  const [sd, st] = streamDist(x, z);
-  if (sd < 3.4) { const wy = streamBed(st) + 0.32; if (wy > g) y = Math.max(y, wy); }
+  const wy = streamWaterAt(H, x, z);
+  if (wy > g) y = Math.max(y, wy);
   return y;
 }

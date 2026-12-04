@@ -416,7 +416,7 @@ export const COURSES_AT: Partial<Record<CourseId, CourseDef>> = {
   // out, far from the bog's elites. Gates float on the water (y = depth there).
   millrace: {
     id: 'millrace', kind: 'ride', start: [134, 56, -1.42],
-    gates: [g(121, 58, 1.6), g(125, 74, 1.5), g(124.6, 94, 1.3), g(112, 105, 1.3), g(94, 114, 1.3), g(87, 124, 1.0)],
+    gates: [g(121, 58, 1.6), g(125, 74, 1.5), g(124.6, 94, 1.3), g(112, 105, 1.3), g(97.5, 112.8, 0.6), g(87.5, 121, 1.1)],
     limit: 90, blurb: 'Into the barrel and over the weir. Lean into the bends, or the current puts you on the bank.',
   },
 };
