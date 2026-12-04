@@ -182,8 +182,13 @@ The second pass, on build 322d683, scored 6.75 with four rows under 6:
 the Ford (W9, P4), faces (A7) and a bowl over the hero (P3). Since then
 the Ford has a path out, courses start facing their run, a thumb on a
 story card lets the scene go, props between lens and hero are cut away,
-faces blink and differ, and dripstone is built in courses. A third pass
-is asked for.
+faces blink and differ, and dripstone is built in courses.
+
+The third pass, on build 2f24fe8, scored 7.15 with every row at 6 or
+above: graphics 7.17, zone 7.33, MMO 7.25, animation 6.75, UI 7.27,
+polish 7.14. It gave each row under 8 one ask. All are built except P6
+(a real phone); `NEXT.md` lists what each became. A fourth pass on HEAD
+is asked for. The bar is 7.5, so 0.35 to go.
 
 ## State
 

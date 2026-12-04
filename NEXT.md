@@ -8,50 +8,91 @@ the work stands and what is owed.
 
 - The look is ink and wash, in the game by default: sleeping land is pencil
   on warm paper, woken land is painted, the living are always in colour.
-- An outside blind playtest (the Codex buddy) scored the game 6.19 out of 10
-  on the 56 rows of REVIEW-R1, with fourteen rows under 6. Its second pass,
-  on build 322d683, scored 6.75 with four rows under 6. Both reports are in
-  `docs/CRITIC-R1.md`.
-- The bar is 7.5 overall with no row under 6. It is not met yet.
-- The four rows under 6 in the second pass were W9 and P4 (the Ford), A7
-  (faces) and P3 (a bowl over the hero). All four have been worked on since
-  that build. A third blind pass has been asked for and is not in yet.
+- An outside blind playtest (the Codex buddy) has scored the game three
+  times on the 56 rows of REVIEW-R1: 6.19 with fourteen rows under 6, then
+  6.75 with four rows under 6, then 7.15 on build 2f24fe8 with every row at
+  6 or above. All three reports are in `docs/CRITIC-R1.md`.
+- The bar is 7.5 overall with no row under 6. The second half is met; the
+  first is 0.35 short.
+- The third pass gave each row under 8 one thing that would raise it. All
+  of them are built and pushed except P6, which asks for a real phone. The
+  list is under "Built since the third pass" below.
+- A fourth blind pass on HEAD has been asked for, with round six of the
+  target loop. Neither is in yet.
 - Everything is on `main` and pushed.
+
+## Built since the third pass
+
+The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
+6.75, UI 7.27, polish 7.14. What each ask became:
+
+- **Getting around (W2, W9, W10, P4, M12, U6).** A shoulder of bank leads
+  from the mill tower to the Millrace flag, a fingerpost stands at the Ford
+  path's bend, the arrow points at the plank walk first, the walk's end is
+  marked on both maps, the coffer's lid says the way, and the Long Stair's
+  bend shows steps.
+- **Combat (A3, A5, M7, M10, W4, W5, W6).** A landed swing holds its
+  contact pose, a pack walks in at mixed paces and staggers its windups,
+  the next striker carries a mark, Old Hush's ring has its own warning
+  tone, a toad's throat swells before a leap, Old Hush stands bowed and
+  spent after his ring, and the Snuffer Hunt is a catch at a named fire.
+- **Animation (A1, A2, A4, A6, A7, A8, M8).** Hood folds, a scarf on a
+  spring, the snuffer's hem, Dunmow's jaw, seated speakers who move their
+  mouths, the boar's haunches, a rider who banks.
+- **UI (U1, U2, U4, U7, U8, U11, M2, M5).** Start line by device, loading
+  pictures in the paper look, a phone window closed by pulling its foot
+  down, larger level bands, "Now: +N health" on food, the look hint held
+  back, a ring and level on the minimap for the foe you are on, the purse
+  after a purchase.
+- **World and chat (W11, M1, G5).** The place named in a chat sighting is a
+  thing to tap that opens the map on it, its teller answers "Where was
+  it?", and hawthorns stand on the crest above the Ford.
+- **Look (G1, G2, G3, G6, P1, P2, P3, P7, M9).** Far drifts taper,
+  hachures vary, the cut-away is the hero's shape from hood to boots, shock
+  rings carry an ink line, dripstone and the Cold Hearth's stones are
+  coursed, a course's result card is cleared at the next start.
 
 ## Owed, in order
 
-1. **The third blind pass.** The buddy re-tests D02, D06, D07 and D10 and
-   re-scores the 56 rows on HEAD. It goes at the end of
-   `docs/CRITIC-R1.md` under "Third pass", with the one thing that would
-   raise each row under 8. Act on the lowest rows first.
-2. **The weakest groups.** In the second pass polish scored 6.00 and
-   animation 6.25; the other four groups were between 6.83 and 7.27.
-   Reaching 7.5 needs most rows at 7 or 8, not only no row under 6.
-3. **The lead's own blind score** on the 56 rows, written to
-   `docs/ROUND-1.md`, after the second pass.
-4. **A fresh run by real input**, level 1 to the ending, with Old Hush fought
-   by hand. Lane P is playing the story through; its notes come first.
-5. **Round five of the target loop.** Nine frames are with the buddy in its
+1. **The fourth blind pass.** Asked for on HEAD (08e3ae9 or later). It goes
+   at the end of `docs/CRITIC-R1.md` under "Fourth pass". If it is under
+   7.5, act on its asks, lowest group first.
+2. **Round six of the target loop.** Nine frames are with the buddy in its
    scratch folder; its gap notes steer the next graphics work.
-6. **Play it on a real iPhone.** Every phone look so far was a 402x874
-   headless browser on the Mac.
+3. **A fresh run by real input**, level 1 to the ending, with Old Hush
+   fought by hand. Lane P is playing the story through (chapter 8 of the
+   run at the time of writing); its notes are `docs/PLAYTHROUGH-R1.md`.
+4. **The lead's own blind score** on the 56 rows, written to
+   `docs/ROUND-1.md`, with `docs/media/` re-shot.
+5. **Play it on a real iPhone** (P6). Every phone look so far was a
+   402x874 headless browser on the Mac.
+6. **Three notes from lane G.** The camera sinks into the bank for about a
+   second in the new gap beside the mill tower; a player following the
+   arrow cuts inside the Ford path's bend; the walk's minimap mark is the
+   generic place square.
 
 ## Graphics still owed
 
 - The other fifteen kinds of creature, to the standard of the thornhound,
   the mossling and the snuffer. Fur and bark texture on hides.
-- Folk: each has their own face and blinks, and the mouth works in talk.
-  Owed: an expression that changes with what is said (a smile at a hand-in),
-  and more builds and hair.
-- The title and loading pictures, built from the key-art target.
+- Folk: an expression that changes with what is said (a smile at a
+  hand-in), and more builds and hair.
 - The map: mound contours and standing stones on the Barrow Downs, reed
-  inlets on the bog's edge, minor markers combined at the overview zoom.
-- Foes: the thornhound's thigh blended into its barrel, daze stars set close
-  over each head.
-- The yard: roof moss joined into patches with straw at the eave, lily pads
-  with a notch and a blossom, the middle cottage's door recessed dark.
+  inlets on the bog's edge, a break in the quarry rim, crowns on the
+  thicket's edge.
+- Night: gold strokes under the flank lamps, a lit doorpost, gate post
+  lights, an indigo road.
+- The market: the cart lantern lighting the jug and the canopy's
+  underside, contact shadows on the shelves, straw strokes on the stable
+  roof.
+- The meadow: umbels and flower spikes in the foreground, flags at mixed
+  angles, a paler far tower.
+- The yard: sun openings in the left shadow, bank stones tilted into the
+  water, the middle cottage's door recessed dark.
 - Folk are not cut away when they stand between lens and hero; props and
   flames are.
+- A hard-edged dark shape on the bog water in an early-chapter view,
+  likely the wake mask's edge.
 - A low-tier and phone performance check of the heavier trees, flowers and
   shaders. Then delete `?look=old`.
 
