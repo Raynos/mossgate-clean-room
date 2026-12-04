@@ -42,10 +42,51 @@ function toadstool(ps: PropSet, h: number, r: number, hue: keyof typeof HUES, li
   const [c0, c1, sp] = HUES[hue];
   const W = ps.wood, L = ps.leaf, rs = r * 0.2 + 0.05;
   const tx = Math.sin(seed * 1.7) * lean * h, tz = Math.cos(seed * 2.3) * lean * h;
-  W.limb(0, -0.3, 0, tx, h * 0.84, tz, rs * 1.35, rs * 0.8, 7, { color: 0xb8ac8c, colorTop: 0xf0e6cc, lumpy: rs * 0.12, seed });
-  // a frilly skirt under the cap, and the gills glowing faintly
-  L.cyl(r * 0.42, rs * 0.9, h * 0.08, 8, [tx * 0.82, h * 0.66, tz * 0.82], { color: 0xe6dcc0, colorTop: 0xfff6e0 }, true);
-  L.cyl(r * 0.93, rs, h * 0.1, 10, [tx, h * 0.76, tz], { color: 0xd8c8a0, colorTop: c1, glow: lit * 0.5 }, true);
+  // the stalk is one skin: a swollen foot in the ground, a waist, and a bowed stem up to the cap
+  const top = h * 0.84, bow = rs * 0.5 * Math.sin(seed * 3.1), ba = seed * 0.77;
+  const sx = (u: number): number => tx * u + Math.cos(ba) * bow * Math.sin(u * Math.PI);
+  const sz = (u: number): number => tz * u + Math.sin(ba) * bow * Math.sin(u * Math.PI);
+  const prof: [number, number][] = [[0, 1.3], [0.05, 1.95], [0.12, 1.7], [0.22, 1.18], [0.42, 0.95], [0.7, 0.85], [1, 0.8]];
+  W.sweep(prof.map(([u, k], i) => [sx(u), i ? u * top : -0.4, sz(u), rs * k]), 10, { color: 0xa89a7a, colorTop: 0xf0e6cc, lumpy: rs * 0.09, seed });
+  // scales of the old skin left on the foot
+  for (let i = 0; i < 6; i++) {
+    const a = seed * 1.3 + i * 1.05 + (i % 2) * 0.4, u = 0.035 + ((i * 0.37) % 1) * 0.1, k = 1.82 - Math.abs(u - 0.06) * 3;
+    W.ico(rs * (0.3 + ((i * 0.61) % 1) * 0.16), 0, [sx(u) + Math.cos(a) * rs * k, u * top, sz(u) + Math.sin(a) * rs * k, 0, a, 0, 1, 0.75, 1], { color: 0x7d6f52, colorTop: 0x9a8a68, lumpy: rs * 0.05, flat: true, seed: seed + i });
+  }
+  // the ring: what is left of the veil hangs off the stem under the cap, ragged at its hem
+  const ru = 0.76, ry = ru * top, rw = Math.min(rs * 1.3, h * 0.13);
+  L.lathe([[rs * 0.84, ry - h * 0.012], [rs * 0.84 + rw * 0.35, ry - h * 0.02], [rs * 0.84 + rw * 0.75, ry - h * 0.05], [rs * 0.84 + rw, ry - h * 0.09], [rs * 0.84 + rw * 0.9, ry - h * 0.045], [rs * 0.84 + rw * 0.5, ry - h * 0.004], [rs * 0.84, ry + h * 0.012]], 9, [sx(ru), 0, sz(ru)], { color: 0xc9bd9c, colorTop: 0xfff6e0, lumpy: rs * 0.12, seed: seed + 3 });
+  // under the cap: a pale funnel, and the gills hanging from it as thin dark blades from the stem to the rim
+  L.cyl(r * 0.93, rs, h * 0.1, 12, [tx, h * 0.76, tz], { color: 0xd8c8a0, colorTop: c1, glow: lit * 0.5 }, true);
+  {
+    const n = Math.max(12, Math.min(44, Math.round(r * 10))), ri = rs * 1.02, ro = r * 0.9;
+    const half = Math.min((Math.PI / n) * 0.4, 0.1 / ro), d = Math.min(r * 0.06, h * 0.04, 0.3);
+    const fy = (q: number): number => h * 0.766 + ((q - rs) / (r * 0.93 - rs)) * h * 0.1;
+    const gp: number[] = [], gn: number[] = [];
+    // (a blade takes the funnel's own normal, so the paint's rule for what hangs over the lens cuts both as one)
+    const run = r * 0.93 - rs, rise = h * 0.1, nl = Math.hypot(run, rise);
+    const tri = (p0: number[], p1: number[], p2: number[], nx: number, ny: number, nz: number): void => {
+      const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p2[0] - p0[0], vy = p2[1] - p0[1], vz = p2[2] - p0[2];
+      const f = (uy * vz - uz * vy) * nx + (uz * vx - ux * vz) * ny + (ux * vy - uy * vx) * nz;
+      if (f >= 0) gp.push(...p0, ...p1, ...p2); else gp.push(...p0, ...p2, ...p1);
+    };
+    for (let i = 0; i < n; i++) {
+      const a = seed + (i / n) * TAU, at = (q: number, da: number, y: number): number[] => [tx + Math.cos(a + da) * q, y, tz + Math.sin(a + da) * q];
+      const dd = d * (0.75 + 0.5 * ((i * 0.618) % 1));
+      const a1 = at(ri, -half, fy(ri)), a2 = at(ri, half, fy(ri)), a0 = at(ri, 0, fy(ri) - dd * 0.35);
+      const b1 = at(ro, -half, fy(ro)), b2 = at(ro, half, fy(ro)), b0 = at(ro, 0, fy(ro) - dd);
+      // each blade is a V in section: its two cheeks look down and to either side, and its outer end is closed
+      const lx = Math.sin(a), lz = -Math.cos(a);
+      tri(a1, b1, b0, lx, -0.6, lz); tri(a1, b0, a0, lx, -0.6, lz);
+      tri(a2, b2, b0, -lx, -0.6, -lz); tri(a2, b0, a0, -lx, -0.6, -lz);
+      tri(b1, b2, b0, Math.cos(a), 0, Math.sin(a));
+      for (let k = 0; k < 15; k++) gn.push((Math.cos(a) * rise) / nl, -run / nl, (Math.sin(a) * rise) / nl);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(gn, 3));
+    L.add(g, { color: lerpHex(0xd8c8a0, 0x2a1c26, 0.55), colorTop: lerpHex(c1, 0x2a1c26, 0.36) });
+  }
   L.lathe([[r * 0.93, h * 0.855], [r, h * 0.88], [r * 0.9, h * 0.955], [r * 0.6, h * 1.02], [r * 0.25, h * 1.05], [0, h * 1.055]], 10, [tx, 0, tz], { color: c0, colorTop: c1, glow: lit });
   const n = Math.max(3, Math.round(r * 3.2));
   for (let i = 0; i < n; i++) {
