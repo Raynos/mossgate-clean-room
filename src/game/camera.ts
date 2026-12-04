@@ -163,8 +163,10 @@ export class CameraRig {
     const sh = this.trauma * this.trauma;
     const n = (s: number) => Math.sin(this.t * s) * Math.sin(this.t * s * 0.73 + 1.3);
     // (the crane lift, below, looks down the more the boom is swung up over what is behind the hero)
-    const lifted = (l: number): number => (l > 0 ? Math.min(this.pitch, Math.max(-1.12, this.pitch - l * (1 - k))) : this.pitch);
-    const pitch = lifted(this.lift) + this.kickPitch + sh * 0.045 * n(47);
+    // (and a lift below nought lets a steep look down out flatter, so the boom passes under a low roof behind the hero)
+    const lifted = (l: number): number => (l > 0 ? Math.min(this.pitch, Math.max(-1.12, this.pitch - l * (1 - k))) : l < 0 ? Math.max(this.pitch, Math.min(-0.3, this.pitch - l * (1 - k))) : this.pitch);
+    const jig = this.kickPitch + sh * 0.045 * n(47);
+    let pitch = lifted(this.lift) + jig;
     const yaw = this.yaw + this.kickYaw + sh * 0.045 * n(53);
     const roll = sh * 0.04 * n(41);
 
@@ -231,15 +233,17 @@ export class CameraRig {
       ? (len: number): number => {
         const px = -_d.z, pz = _d.x, pl = Math.hypot(px, pz) || 1, ox = (px / pl) * 0.45, oz = (pz / pl) * 0.45;
         // the line itself: the first spot it leaves the open cave
+        // (tested on the same steps whatever the length asked, so a boom easing out is cut back to the very spot it was
+        // cut to the frame before, not a step short of it one frame and past it the next, which pumped the lens)
         let free = len;
-        for (let s = 0.45; s < len + 0.01; s += 0.3) {
-          const t = Math.min(s, len), x = _e.x + _d.x * t, y = _e.y + _d.y * t, z = _e.z + _d.z * t;
+        for (let t = 0.45; t < len + 0.3; t += 0.3) {
+          const x = _e.x + _d.x * t, y = _e.y + _d.y * t, z = _e.z + _d.z * t;
           const f = cave.floorAt(x, z), c = cave.ceilAt(x, z);
-          if (c - f < 1.1 || y > c - 0.25 || y < f + 0.15) { free = Math.max(0.4, t - 0.3); break; }
+          if (c - f < 1.1 || y > c - 0.25 || y < f + 0.15) { free = Math.max(0.4, Math.min(len, t - 0.3)); break; }
         }
         // the lens at its end: a lens's width clear either side too (a hero hugging the inside of a bend has the wall
         // at his elbow, so this is asked of the lens only, and not within arm's reach of him)
-        for (let t = free; t > 1.2; t -= 0.3) {
+        for (let t = free; t > 1.2; t = Math.ceil((t - 0.45) / 0.3 - 1e-6) * 0.3 + 0.15) {
           const x = _e.x + _d.x * t, y = _e.y + _d.y * t, z = _e.z + _d.z * t;
           let ok = true;
           for (const q of [-1, 1]) {
@@ -253,21 +257,39 @@ export class CameraRig {
       : null;
     if (k < 0.5 && this.cine < 0.01) {
       const clear = (s: number, l: number): number => {
-        const r = boom(s, l) * 1.3, hit = this.physics.sweep(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, r, LENS, THIN, true);
-        return (caveFree ? Math.min(hit, caveFree(hit)) : hit) / r;
+        const reach = boom(s, l), r = reach * 1.3, hit = this.physics.sweep(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, r, LENS, THIN, true);
+        if (!caveFree) return hit / r;
+        // (the lens's room either side is asked where the lens would stand, not only a third further out: past a bend
+        // the far end can be clear while the lens itself, short of it, is against the wall)
+        return Math.min(Math.min(hit, caveFree(hit)) / r, caveFree(Math.min(hit, reach)) / reach);
       };
       const now = lifted(this.lift);
-      let pick = -1, pickSide = 1, best = -1;
-      if (this.lift > 0.01 || this.sideK < 0.99 || clear(this.side, 0) < 0.98) {
-        for (const [sk, l] of CRANE) {
+      let pick = -1, pickSide = 1, best = -1, pickF = 0;
+      const held = clear(this.side, 0);
+      if (Math.abs(this.lift) > 0.01 || this.sideK < 0.99 || held < 0.98) {
+        const to = (ps: readonly number[]) => ps.flatMap((p) => [[1, this.pitch - p], [0, this.pitch - p]] as const);
+        const tries = this.pitch > -0.05 ? [...CRANE, ...to(CRANE_TO)] : this.pitch < -0.6 ? [...CRANE, ...to(CRANE_OUT)] : CRANE;
+        for (const [sk, l] of tries) {
           // (l is from the player's own pitch; boom() swings from the pitch in use, which already holds the lift)
           const f = clear(sideRoom * sk, now - lifted(l));
-          if (f >= 0.98) { pick = l; pickSide = sk; break; }
-          if (f - l * 0.3 - (1 - sk) * 0.1 > best) { best = f - l * 0.3 - (1 - sk) * 0.1; pick = l; pickSide = sk; }
+          if (f >= 0.98) { pick = l; pickSide = sk; pickF = f; break; }
+          // (with none clear, the most room, and only then the least swing: a short boom puts the hero's hood in the frame)
+          const score = f - Math.abs(l) * 0.08 - (1 - sk) * 0.05;
+          if (score > best) { best = score; pick = l; pickSide = sk; pickF = f; }
         }
       } else pick = 0;
-      this.lift = pick > this.lift ? damp(this.lift, pick, 12, dt) : damp(this.lift, pick, 1.6, dt);
-      this.sideK = pickSide < this.sideK ? damp(this.sideK, pickSide, 12, dt) : damp(this.sideK, pickSide, 2, dt);
+      // (it swings as fast as the boom is pushed in, about a tenth of a second, so a thumb turning the view into a
+      // wall at a stair's bend sees the crane rise rather than the hood; it lets down slowly)
+      const swing = pick * this.lift < 0 || Math.abs(pick) > Math.abs(this.lift);
+      // (a step round the inside of a bend can close the boom in use to under half in a single frame, the lens's room
+      // either side being gone at once, while the crane's pick is clear: then the pick is taken at once, a short step
+      // of the lens, rather than the lens slammed in to the hood and eased slowly out again)
+      if (held < 0.5 && pickF > held + 0.3) {
+        if (pickSide < this.sideK) { this.sideK = pickSide; this.side = Math.min(this.side, sideRoom * pickSide); }
+        if (swing) { this.lift = pick; pitch = lifted(this.lift) + jig; }
+      }
+      this.lift = swing ? damp(this.lift, pick, 25, dt) : damp(this.lift, pick, 1.6, dt);
+      this.sideK = pickSide < this.sideK ? damp(this.sideK, pickSide, 25, dt) : damp(this.sideK, pickSide, 2, dt);
     } else { this.lift = damp(this.lift, 0, 4, dt); this.sideK = damp(this.sideK, 1, 4, dt); }
     const reach = boom(this.side, 0);
     // a ball the size of the near plane is swept down the boom, so the lens stops short of a wall instead of looking through its skin;
@@ -340,4 +362,11 @@ const LENS = 0.22;
 const THIN = 0.72;
 /** the crane's tries, cheapest first: [share of the shoulder kept, swing up in radians] */
 const CRANE: readonly (readonly [number, number])[] = [[1, 0], [1, 0.15], [0, 0], [1, 0.3], [0, 0.15], [1, 0.45], [0, 0.3], [1, 0.6], [0, 0.45], [1, 0.75], [0, 0.6], [0, 0.75]];
+/**
+ * and after them, swings to these pitches, looking down: a player looking up at the roof on a stair going down has
+ * the boom low behind the heels, in the steps above, and from there it must swing further than any fixed amount
+ */
+const CRANE_TO = [-0.3, -0.5, -0.7, -0.9];
+// and a steep look down, its boom up into a low roof (a house, a cave's ceiling), comes out flatter, under it
+const CRANE_OUT = [-0.6, -0.45, -0.3];
 const _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _m = new THREE.Matrix4();
