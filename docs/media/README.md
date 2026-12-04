@@ -116,7 +116,7 @@ Every section is shot from V2:
 
 | Section   | Shot from (production build) | Date       |
 |-----------|------------------------------|------------|
-| golden/   | `622683a`                    | 2026-12-04 |
+| golden/   | `bad8e02`                    | 2026-12-04 |
 | zone/     | `a285157`                    | 2026-12-04 |
 | hud/      | `a285157`                    | 2026-12-04 |
 | features/ | `a285157`                    | 2026-12-04 |
