@@ -180,6 +180,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .tag.elite .nm { color: #ffd978; font: 800 1.5rem var(--head); }
 .tag .mk { width: 3rem; height: 3rem; color: #ffd23f; filter: drop-shadow(0 0.15rem 0.2rem rgba(0, 0, 0, 0.7)); animation: bob 1.4s ease-in-out infinite; }
 .tag .mk.grey { color: #b9b4a6; }
+/* the next striker's mark in a crowd: a badge with an ink edge, red and beating while it winds up, amber while due */
+.tag.strike .nm { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%; border: 0.22rem solid var(--ink); font: 900 1.9rem/1 var(--body); color: #fff3d0; text-shadow: none; box-shadow: 0 0.2rem 0 rgba(43, 33, 24, 0.55), 0 0 0 0.16rem rgba(255, 243, 208, 0.85); }
+.tag.strike.wind .nm { background: #c8283c; animation: strikebeat 0.3s ease-in-out infinite alternate; }
+.tag.strike.due .nm { width: 2.2rem; height: 2.2rem; background: #e09a1c; font-size: 1.15rem; padding-top: 0.12rem; }
+@keyframes strikebeat { from { transform: scale(1); } to { transform: scale(1.2); } }
 .tag .mk.turnin { color: #ffd23f; }
 .tag .mk.active { color: #d9d2c0; opacity: 0.8; }
 @keyframes bob { 50% { transform: translateY(-0.5rem); } }

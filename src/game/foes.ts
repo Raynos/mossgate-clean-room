@@ -435,7 +435,7 @@ export class Foes implements GameSystem {
     // winds up, amber while its blow is due. Drawn after the names so it stands on top of its own.
     if (next) {
       const e = next.enemy, v = this.views.get(e.uid);
-      if (v && v.c.group.visible) hud.tag(e.x, e.y + v.lift + e.height * (v.c.family.floats ? 1.12 : 1) + 0.3, e.z, { name: next.winding ? '!' : '\u25BC', con: next.winding ? 'red' : 'orange' });
+      if (v && v.c.group.visible) hud.tag(e.x, e.y + v.lift + e.height * (v.c.family.floats ? 1.12 : 1) + 0.3, e.z, { name: next.winding ? '!' : '\u25BC', con: next.winding ? 'red' : 'orange', cls: next.winding ? 'strike wind' : 'strike due' });
     }
     this.bossOnBar = boss;
     g.cam.assist = boss && bossD < 18 && g.input.touch ? boss : null;
