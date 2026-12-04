@@ -277,6 +277,12 @@ function streamCut(h: number, x: number, z: number, ford: number): number {
   const w = 1 - smoothstep(2.2, reach, sd);
   h = h + (Math.min(h, bed + 0.5 + sd * 0.3) - h) * w;
   if (sd < 3.6) h = Math.min(h, bed - 1.0 * (1 - smoothstep(1.5, 3.6, sd)));
+  // where the bank is only a low lip (not a gorge wall), it is laid back to 31 degrees, so anyone in the water can
+  // wade out over it; a bank more than 2.5 m up is left as it stands
+  if (sd < 9) {
+    const lip = bed - 1.0 + Math.max(0, sd - 1.5) * 0.6, k = 1 - smoothstep(bed + 1.5, bed + 2.5, h);
+    if (h > lip) h += (lip - h) * k;
+  }
   return h;
 }
 
