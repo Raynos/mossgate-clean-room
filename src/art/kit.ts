@@ -305,6 +305,10 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     W.box(0.08, 1.4, 0.03, [dx - 0.25, base + 0.8, d / 2 + 0.13], { color: 0x5e351c });
     W.box(0.08, 1.4, 0.03, [dx + 0.25, base + 0.8, d / 2 + 0.13], { color: 0x5e351c });
     W.ico(0.06, 0, [dx + 0.32, base + 0.85, d / 2 + 0.16], { color: C.brass });
+    // the door stands a finger ajar: a slender warm edge down its jamb and a slip of light on the step, so by night
+    // the lit panes have a doorway beside them
+    Gl.box(0.04, 1.5, 0.03, [dx + 0.5, base + 0.8, d / 2 + 0.125], { color: C.glowWarm, colorTop: C.glowHot });
+    Gl.box(0.3, 0.012, 0.5, [dx + 0.42, 0.166, d / 2 + 0.5, 0, 0.25, 0], { color: C.glowWarm });
     S.box(1.5, 0.16, 0.8, [dx, 0.08, d / 2 + 0.55], { color: C.stoneLight, lumpy: 0.03 });
     ps.spot(`door:${o.name ?? o.seed}`, dx, 0, d / 2 + 1.4, 0);
     // windows, lit from inside

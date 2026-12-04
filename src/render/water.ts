@@ -113,6 +113,17 @@ void main() {
     // a fire or a lamp lies on the water as warm strokes
     vec3 warm = pointLights(vWp, vec3(0.0, 1.0, 0.0)) + texture2D(uLampTex, vWp.xz / 500.0 + 0.5).rgb * 2.0 * uLamp.x;
     col += warm * (stroke * 1.3 + bankS * 0.5 + 0.12);
+    // a lamp that stands beyond the bank lies on the water too: its pool on the ground, found by looking on past
+    // this point of water away from the eye, comes back as a short broken column of gold
+    {
+      vec3 lampF = vec3(0.0);
+      for (int k = 0; k < 5; k++) {
+        float dk = 8.0 + float(k) * 6.5;
+        lampF = max(lampF, texture2D(uLampTex, (vWp.xz - vh * dk) / 500.0 + 0.5).rgb * (1.0 - float(k) * 0.13));
+      }
+      float lk = smoothstep(0.15, 0.4, max(lampF.r, lampF.g));
+      col += lampF * vec3(1.0, 0.9, 0.6) * lk * smoothstep(0.5, 0.62, st * 0.5 + st2 * 0.6) * 1.1 * uLamp.x * (1.0 - weed);
+    }
     // and each near flame drags a broken streak of itself across the water toward whoever looks
     for (int i = 0; i < 4; i++) {
       vec2 toL = uLightPos[i].xz - vWp.xz;

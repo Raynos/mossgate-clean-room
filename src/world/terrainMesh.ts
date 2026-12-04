@@ -200,7 +200,9 @@ void main() {
   }
 #endif
 
-  vec3 albedo = mix(grass, dirt, road * 0.94);
+  // by night a road out of the lamps' reach is indigo, not brown: the warmth on it is the lamps' own
+  vec3 dirtN = mix(dirt, vec3(dot(dirt, vec3(0.3, 0.5, 0.2))) * vec3(0.7, 0.74, 1.08), uLamp.x * 0.6);
+  vec3 albedo = mix(grass, dirtN, road * 0.94);
   albedo = mix(albedo, uMud * (0.8 + n2 * 0.5), smoothstep(0.25, 0.8, mask.g) * 0.85);
   albedo = mix(albedo, rock, rockAmt);
   // how much pen lies on this fragment: laid over the finished colour, so sleeping paper is drawn on too
@@ -218,6 +220,8 @@ void main() {
     float gatherN = texture2D(uNoiseTex, mat2(0.8, -0.6, 0.6, 0.8) * vWp.xz * vec2(0.013, 0.031)).r;
     float patchK = smoothstep(0.28, 0.5, gatherN + (slope - 0.3) * 1.1);
     hs *= patchK * (1.0 - 0.5 * smoothstep(0.25, 0.65, dot(N, uSunDir)));
+    // (and by night the pen is a third fainter, so a hatched hillside does not pull the eye off the lit road)
+    hs *= 1.0 - 0.36 * uLamp.x;
     vec2 an = abs(hn);
     for (int j = 0; j < 2; j++) {
       float S = j == 0 ? 1.0 : 0.25;
