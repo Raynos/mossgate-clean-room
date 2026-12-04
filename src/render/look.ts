@@ -79,6 +79,8 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
   // the living keep their own colour in the shade, and never sink into it: they are what the eye follows
   shadeA = a * 1.06;
   shadeL = mix(shadeL, vec3(skyY) * vec3(1.05, 1.0, 0.93), 0.9) * 1.3;
+  // and their shade never falls far under the page's own white, or on bare paper an amber hood goes to brown
+  shadeL = max(shadeL, vec3(lkLuma(uSunColor) * 0.62 + skyY * 0.6) * vec3(0.7, 0.67, 0.64));
 #endif
   // gouache is laid at full strength: the paint sits well under the paper's white, so its colour is deep and
   // the bare paper beside it stays the lightest thing on the page
