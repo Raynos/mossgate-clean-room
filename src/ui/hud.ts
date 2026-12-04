@@ -57,6 +57,8 @@ export class Hud {
   /** the chat button (life/life.ts opens the zone channel) and its panel, for the check */
   onChat: () => void = () => {};
   chatEl: HTMLElement | null = null;
+  /** the foe the hero is on, for the minimap: ringed there with its level beside it */
+  private mmFocus: { x: number; z: number; level: number } | null = null;
   /** extra dots for the minimap, refilled by the game each frame it wants */
   dots: MapDot[] = [];
   /** where the tracked quest wants the player to go */
@@ -570,7 +572,7 @@ export class Hud {
   /** The target frame (desktop): what the hero fights or faces, with its level in its colour and a lag bar. */
   private drawTarget(foes: (Foe & { d: number })[]): void {
     let t: (Foe & { d: number }) | null = null;
-    if (this.mode === 'desktop' && !this.bossOn) {
+    if (!this.bossOn) {
       const g = this.g, p = g.player.pos, f = g.cam.flat;
       const score = (e: Foe & { d: number }) => {
         const dot = ((e.x - p.x) * f.x + (e.z - p.z) * f.z) / Math.max(0.1, e.d);
@@ -581,6 +583,9 @@ export class Hud {
       let best = -1;
       for (const e of foes) { const s = score(e); if (s > best) { best = s; t = e; } }
     }
+    // the minimap rings the same foe and says its level, on every layout (the frame itself is the desktop's)
+    this.mmFocus = t ? { x: t.x, z: t.z, level: t.level } : null;
+    if (this.mode !== 'desktop') { this.tfUid = t ? t.uid : -1; this.tf.classList.remove('on'); return; }
     this.tf.classList.toggle('on', !!t);
     if (!t) { this.tfUid = -1; return; }
     const lv = this.g.sim.level(), sig = `${t.uid}|${t.name}|${t.level}|${lv}`;
@@ -780,6 +785,19 @@ export class Hud {
       else { ctx.fillStyle = '#fff3d0'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = u; ctx.rect(x - 2.4 * u, y - 2.4 * u, 4.8 * u, 4.8 * u); ctx.fill(); ctx.stroke(); }
     }
     // view cone and the player's arrow (north is up; yaw 0 looks south)
+    const fo = this.mmFocus;
+    if (fo) {
+      const x = px(fo.x), y = px(fo.z);
+      if (Math.hypot(x - r, y - r) < r - 9 * u) {
+        const lv = String(fo.level), dl = fo.level - g.sim.level();
+        ctx.beginPath(); ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.5 * u; ctx.arc(x, y, 5 * u, 0, 7); ctx.stroke();
+        ctx.font = `800 ${Math.round(9.5 * u)}px Nunito, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const w = ctx.measureText(lv).width + 7 * u, bx = x + (x > s * 0.68 ? -1 : 1) * (8 * u + w / 2);
+        ctx.beginPath(); ctx.fillStyle = dl >= 3 ? '#a02850' : dl <= -4 ? '#6e6a60' : '#2b2118';
+        ctx.roundRect(bx - w / 2, y - 6.5 * u, w, 13 * u, 4 * u); ctx.fill();
+        ctx.fillStyle = '#fff3d0'; ctx.fillText(lv, bx, y + 0.6 * u);
+      }
+    }
     const a = Math.PI - g.cam.yaw;
     ctx.save(); ctx.translate(r, r); ctx.rotate(a);
     const grd = ctx.createRadialGradient(0, 0, 0, 0, 0, 30 * u);
