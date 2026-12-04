@@ -410,16 +410,17 @@ export class MapWin extends Win {
     ctx.strokeText(zd.name, x, y);
     ctx.fillStyle = '#3a281c'; ctx.fillText(zd.name, x, y);
     const band = 'band' in zd && zd.band ? `LEVELS ${zd.band[0]}\u2013${zd.band[1]}` : 'A SAFE PLACE';
-    // the levels under it: never under nine pixels, and on a strip of bare paper so they read over hatching
-    const bs = Math.max(9 * this.u, Math.round(size * 0.5));
+    // the levels under it: never under eleven pixels, and on a strip of bare paper so they read over hatching
+    const bs = Math.max(11 * this.u, Math.round(size * 0.58));
+    const by = y + size * 0.6 + bs * 0.66;
     ctx.font = `800 ${bs}px Nunito, system-ui, sans-serif`;
     if ('letterSpacing' in sp) sp.letterSpacing = `${(bs * 0.14).toFixed(1)}px`;
     const bw = ctx.measureText(band).width / 2 + bs * 0.5;
     ctx.fillStyle = 'rgba(244,234,208,0.86)';
-    ctx.beginPath(); ctx.roundRect(x - bw, y + size * 0.88 - bs * 0.72, bw * 2, bs * 1.44, bs * 0.5); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(x - bw, by - bs * 0.72, bw * 2, bs * 1.44, bs * 0.5); ctx.fill();
     ctx.lineWidth = bs * 0.3;
-    ctx.strokeText(band, x, y + size * 0.88);
-    ctx.fillStyle = '#7a4a22'; ctx.fillText(band, x, y + size * 0.88);
+    ctx.strokeText(band, x, by);
+    ctx.fillStyle = '#6a3c18'; ctx.fillText(band, x, by);
     if ('letterSpacing' in sp) sp.letterSpacing = '0px';
     ctx.restore();
   }
