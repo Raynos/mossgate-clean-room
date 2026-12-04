@@ -104,9 +104,11 @@ export class Travel implements GameSystem {
     const p: Patch = { x, y, z, yaw, plant, head, ripe: 1 };
     this.patches.push(p);
     g.physics.addProps([{ type: 'cyl', x, y: y + 1, z, r: 0.16, hh: 1 }]);
+    // a hilltop thistle can grow at a beacon's foot (Sedge Tor's does): with a flame in hand, the cold fire is what you came for
+    const fires = [...g.world.fires.all()].filter((f) => !f.under && Math.hypot(f.pos.x - x, f.pos.z - z) < 9);
     g.interact.add({
       id: `thistle:${this.patches.length}`, x, y, z, radius: 2.6, priority: 2, reachY: 3,
-      prompt: () => (p.ripe < 1 || this.gliding || this.riding ? null : this.holding ? { label: 'Thistledown', sub: 'You already have a seed head', icon: 'glide' } : { label: 'Pick a seed head', icon: 'glide' }),
+      prompt: () => (p.ripe < 1 || this.gliding || this.riding || (g.player.flame > 0 && fires.some((f) => !f.lit)) ? null : this.holding ? { label: 'Thistledown', sub: 'You already have a seed head', icon: 'glide' } : { label: 'Pick a seed head', icon: 'glide' }),
       act: () => { if (!this.holding && p.ripe >= 1) { p.ripe = 0; this.takeHead(false, head.position); } },
     });
     return p;
