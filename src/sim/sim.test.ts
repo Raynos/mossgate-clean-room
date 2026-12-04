@@ -37,7 +37,10 @@ describe('killing things', () => {
     const levels = record(sim, 'levelUp');
     const titles = record(sim, 'titleEarned');
     const bounties = record(sim, 'bountyDone');
+    const toasts = record(sim, 'toast');
     kill(sim);
+    // a title is announced once: the HUD speaks for titleEarned, the sim adds no toast of its own (CRITIC-R1 D19)
+    expect(toasts.filter((t) => t.text.includes(BOUNTIES.mossling.title))).toEqual([]);
     expect(xp[0].amount).toBeGreaterThan(0);
     expect(sim.state.acorns).toBeGreaterThan(0);
     expect(titles).toEqual([{ title: BOUNTIES.mossling.title }]);

@@ -676,8 +676,8 @@ export class Sim implements QuestHost {
     if (s.titles.includes(title)) return;
     s.titles.push(title);
     if (!s.activeTitle) s.activeTitle = title;
+    // one producer: the HUD announces the title from this event (hud.ts), so no toast here as well
     this.bus.emit('titleEarned', { title });
-    this.toast(`New title: “${title}”`, 'good');
   }
 
   private onFireLit(id: FireId): void {
