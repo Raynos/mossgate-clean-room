@@ -724,7 +724,8 @@ export class Sim implements QuestHost {
     };
     if (improved) {
       this.bus.emit('personalBest', { course, result, medal });
-      this.toast(`${c.name}: new personal best!`, 'good');
+      // a first run is a result, not a best: the course's own card says how it went
+      if (rec) this.toast(`${c.name}: new personal best!`, 'good');
     }
     const level = zoneLevel(c.zone);
     for (let m = prevMedal + 1; m <= medal; m++) {

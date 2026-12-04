@@ -22,6 +22,7 @@ import { ARCHERY_SCORE, COURSE_PACE, COURSES_AT, type CourseDef } from './data/p
 import { underCourses, type UnderCourseDef } from './data/underpop';
 import type { Game, GameSystem } from './game';
 import type { InteractHandle, InteractPrompt } from './interact';
+import { isNewBest, resultLine } from './courseresult';
 import type { Rigs } from './rigs';
 import { distToPath, fmtClock, fmtSplit, GateSeq, inGate, MEDAL_NAME, nextMedal, pathFractions, segHits, slidePos, targetPoints, type Medal } from './rigmath';
 
@@ -352,8 +353,8 @@ export class Courses implements GameSystem {
     const result = c.scored ? this.points : Math.round(this.runT * 100) / 100;
     const prevBest = sim.courseBest(c.id), prevMedal = sim.state.courses[c.id]?.medal ?? 0;
     const medal = sim.medalFor(c.id, result) as Medal;
-    const pb = prevBest === null || (c.scored ? result > prevBest : result < prevBest);
-    if (pb && !c.scored) { this.splits[this.seq.total - 1] = result; this.stored[c.id] = this.splits.slice(0, this.seq.total); this.saveSplits(); }
+    const pb = isNewBest(result, prevBest, c.scored);
+    if ((pb || prevBest === null) && !c.scored) { this.splits[this.seq.total - 1] = result; this.stored[c.id] = this.splits.slice(0, this.seq.total); this.saveSplits(); }
     this.release(false);
     g.bus.emit('courseFinished', { course: c.id, result, completed: true });
 
@@ -362,11 +363,12 @@ export class Courses implements GameSystem {
     const nx = nextMedal(result, COURSES[c.id].medals, c.scored);
     const toNext = nx ? `${c.scored ? `${Math.ceil(nx.need)} points` : `${nx.need.toFixed(1)} s`} to ${MEDAL_NAME[nx.medal].toLowerCase()}` : '';
     const gain = pb && prevBest !== null ? ` (${c.scored ? `+${result - prevBest}` : fmtSplit(result - prevBest)})` : '';
-    const em = (medal ? `${MEDAL_NAME[medal]} medal` : 'No medal yet') + gain + (toNext ? ` · ${toNext}` : '');
-    g.hud.banner(pb && prevBest !== null ? 'New personal best!' : c.name, shown, em, medal >= 3 || pb);
+    const em = resultLine({ archery: c.ride === 'archery', result, medal: medal ? MEDAL_NAME[medal] : null, gain, toNext });
+    // one result card: the banner (the course panel steps aside rather than say it again)
+    g.hud.banner(pb ? 'New personal best!' : c.name, shown, em, medal >= 3 || pb);
     g.audio.stinger(medal > prevMedal ? MEDAL_STING[medal] : pb ? 'pb' : MEDAL_STING[medal]);
     g.sfx('countdown_go', p.pos.x, p.pos.y, p.pos.z, 1, 0.75);
-    g.hud.course({ name: c.name, time: shown, note: medal ? `${MEDAL_NAME[medal]}!` : toNext });
+    g.hud.course(null);
     this.resultT = COURSE_TUNE.resultFor;
     g.hitstop(COURSE_TUNE.finishFreeze);
     g.cam.shake(0.3);
