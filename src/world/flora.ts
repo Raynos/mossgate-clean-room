@@ -52,7 +52,15 @@ function canopy(g: Geo, r: Rng, blobs: [number, number, number, number][], botto
   const deep = tone(bottom, 0x16303a, 0.3), sunny = tone(top, 0xf6e870, 0.5);
   for (const [x, y, z, rad] of blobs) {
     if (detail === 0) {
-      g.ico(rad, 0, [x, y, z, 0, r() * 6.28, 0, 1, squash, 1], { color: bottom, colorTop: top, sway: [0.25, 0.7], speckle: 0.07, seed: Math.floor(r() * 9999) });
+      // (far off a crown is still a mass of leaf with a broken edge: a lumpy ball with two lobes pushed out of it.
+      // A 20-face ball showed as a hexagon with ruled facets on every hillside past a hundred metres.)
+      const ry = r() * 6.28, sd = Math.floor(r() * 9999);
+      g.ico(rad, 1, [x, y, z, 0, ry, 0, 1, squash, 1], { color: bottom, colorTop: top, lumpy: rad * 0.14, sway: [0.25, 0.7], speckle: 0.07, seed: sd });
+      // (the lobes on a crown's first and biggest mass only: a far oak is four masses, and there are hundreds)
+      for (let i = 0; i < (blobs[0][3] === rad && blobs[0][1] === y ? 2 : 0); i++) {
+        const az = ry + 1.3 + i * 2.7, cr = rad * (0.52 - i * 0.1);
+        g.ico(cr, 0, [x + Math.cos(az) * rad * 0.62, y + rad * squash * (0.34 + i * 0.22), z + Math.sin(az) * rad * 0.62, 0.3, az, 0.2, 1, 0.78, 1], { color: tone(bottom, top, 0.55), colorTop: tone(top, sunny, 0.6), lumpy: cr * 0.16, sway: [0.25, 0.7], speckle: 0.07, seed: sd + 1 + i });
+      }
       continue;
     }
     g.ico(rad * 0.84, 1, [x, y, z, 0, r() * 6.28, 0, 1, squash, 1], { color: deep, colorTop: bottom, lumpy: rad * 0.1, sway: [0.25, 0.7], speckle: 0.07, seed: Math.floor(r() * 9999) });
