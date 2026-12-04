@@ -3,6 +3,7 @@ import type { GameEvents } from '../../core/events';
 import { ENEMIES, type EnemyId } from '../../data/roster';
 import { WEAPON_DATA } from '../../sim/data/weapons';
 import { enemyStats } from '../../sim/rules';
+import { packFight } from './bots';
 import { KINDS, isRangedShape, type AttackSpec } from './kinds';
 import { makeRig, record, run, strikeAt, type Rig } from './testing';
 import type { Enemy } from './types';
@@ -101,6 +102,65 @@ describe('floaters come down to the staff', () => {
       expect(open, `${kind} hits while open`).toBeGreaterThanOrEqual(2);
     });
   }
+});
+
+describe('every flyer comes into melee reach after each attack', () => {
+  // PLAYTHROUGH-R1 problem 30: glowmoths shed spores from 6 m up and away and an axe never touched them.
+  // After every attack that hurts (or the follow-up that is its window: a wisp's mote, then its dip),
+  // a standing staff swung at it lands before it winds up again. Packs of four with a rare, as the caves camp them.
+  for (const kind of KIND_IDS.filter((k) => KINDS[k].flying)) {
+    it(`${kind}: each attack of a pack and its rare`, () => {
+      const L = bandMid(kind);
+      const r = makeRig(L, 5);
+      r.player.invulnerable = true;
+      for (let i = 0; i < 4; i++) {
+        const a = (i - 1.5) * 0.35;
+        r.world.spawn({ kind, level: L, tier: i === 0 ? 'rare' : 'normal', x: Math.sin(a) * 9, y: 0, z: Math.cos(a) * 9, yaw: Math.PI + a, group: 'p', instant: true });
+      }
+      const open = new Map<Enemy, { id: string; next?: string; reached: boolean }>();
+      const tally: Record<string, [number, number]> = {};
+      const close = (e: Enemy): void => {
+        const c = open.get(e);
+        if (!c) return;
+        const t = (tally[c.id] ??= [0, 0]);
+        t[0]++;
+        if (c.reached) t[1]++;
+        open.delete(e);
+      };
+      run(r, 60, 1 / 60, {
+        each: () => {
+          r.sim.healPlayer(1e6);
+          for (const e of r.world.enemies) {
+            const a = e.attack as AttackSpec | null;
+            if (e.state === 'dead') { close(e); continue; }
+            if (e.state === 'windup' && a && open.get(e)?.next !== a.id) close(e);
+            if (e.state !== 'recover' || !a) continue;
+            if (!open.has(e) && a.dmg > 0) open.set(e, { id: a.id, next: a.next, reached: false });
+            const c = open.get(e);
+            if (!c || c.reached) continue;
+            const yaw = Math.atan2(e.x - r.player.x, e.z - r.player.z);
+            const hits = r.world.strike({ weapon: 'staff', x: r.player.x, y: r.player.y, z: r.player.z, yaw, range: 2.6, arc: 0.3, power: 0.001, onFire: false });
+            if (hits.some((h) => h.enemy === e)) c.reached = true;
+          }
+        },
+      });
+      const ids = Object.keys(tally);
+      expect(ids.length, `${kind} attacked`).toBeGreaterThanOrEqual(2);
+      for (const id of ids) expect(tally[id][1] / tally[id][0], `${kind} ${id} reached ${tally[id][1]} of ${tally[id][0]}`).toBeGreaterThanOrEqual(0.9);
+    });
+  }
+
+  it('a hero with a melee weapon and no sling wins a glowmoth pack, losing under a third', () => {
+    for (const melee of ['staff', 'axe'] as const) {
+      let lost = 0;
+      for (const seed of [1, 2, 3, 4, 5, 6]) {
+        const f = packFight('glowmoth', bandMid('glowmoth'), { policy: 'answer', melee, ranged: null, flame: true }, seed, 3);
+        expect(f.won, `${melee} seed ${seed}`).toBe(true);
+        lost += Math.min(1, f.taken);
+      }
+      expect(lost / 6, melee).toBeLessThan(1 / 3);
+    }
+  });
 });
 
 describe('every kind', () => {

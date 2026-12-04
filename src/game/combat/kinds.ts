@@ -207,11 +207,11 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   }),
   // Floats, blinks (hidden), throws slow cold motes, keeps its distance.
   wisp: P({
-    kind: 'wisp', radius: 0.35, height: 0.7, flying: true, hover: 2.4, notice: 18, turn: 4, prefer: 9, keepAway: 5, mist: true, cold: 0.6, pace: 0.8,
+    kind: 'wisp', radius: 0.35, height: 0.7, flying: true, hover: 2.4, notice: 18, turn: 4, prefer: 9, keepAway: 5, mist: true, cold: 0.6, pace: 0.6,
     attacks: [
       A('mote', 'shot', 'cast', 0.7, 0.1, 0.6, 1.0, { projectile: 'wisp', speed: 9, minDist: 4, maxDist: 12, next: 'dip' }),
       // from out of reach, a fan of motes: roll it, or sling a coal into the wisp first
-      A('motes', 'volley', 'cast', 0.8, 0.1, 0.7, 0.75, { projectile: 'wisp', count: 3, spread: 0.5, speed: 9, minDist: 6, maxDist: 18, cooldown: 7 }),
+      A('motes', 'volley', 'cast', 0.8, 0.1, 0.7, 1.0, { projectile: 'wisp', count: 3, spread: 0.5, speed: 9, minDist: 6, maxDist: 18, cooldown: 7 }),
       // after each mote it drifts in to see what it hit, low and open: the staff's moment
       A('dip', 'lunge', 'cast', 0.2, 0.6, 1.5, 0, { range: 7, width: 0.5, dive: true, exposed: true, settle: 0.9, scripted: true }),
       blinkStep(8, 6),

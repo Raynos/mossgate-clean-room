@@ -41,6 +41,14 @@ export const TUNING = {
   paceSpread: 0.08,
   /** metres beyond its preferred distance at which a foe stops walking at its own pace and fights */
   paceNear: 3,
+  /** a flyer's recover after any attack lasts at least this long, low and near the hero (CRITIC: moths out of reach) */
+  flyerOpen: 1.6,
+  /** how low a flyer settles through that recover when its attack names no settle, metres over the ground */
+  flyerSettle: 1.2,
+  /** and how near it drifts in, metres edge to edge */
+  flyerNear: 0.8,
+  /** at no less than this speed, m/s */
+  flyerDart: 6,
   /** nextStriker: foes within this many metres (edge to edge) of the hero are in the fight */
   strikerRange: 14,
   /** nextStriker: seconds sooner another foe must be before the mark moves off the one it is on */
@@ -280,6 +288,8 @@ class Mob implements Enemy {
   lastOnFire = false;
   campSlot: CampSlot | null = null;
   exposedT = 0;
+  /** seconds this recover lasts (recoverOf, fixed when the recover begins) */
+  recoverFor = 0;
   wanderX = 0; wanderZ = 0; wanderT = 0; wanderR = 4;
   haste = 1;
   ringsLeft = 0;
@@ -723,8 +733,14 @@ export class CombatWorld {
         return;
       case 'recover': {
         const a = m.attack as AttackSpec;
-        m.attackT = a.recover > 0 ? sat(m.stateT / a.recover) : 1;
-        if (m.stateT >= a.recover) this.finishAttack(m, p);
+        const rec = m.recoverFor;
+        m.attackT = rec > 0 ? sat(m.stateT / rec) : 1;
+        // a flyer that has struck comes down and in to the hero: a melee blow can reach it before it climbs again
+        if (this.driftsIn(m, a) && edge > TUNING.flyerNear) {
+          const sp = Math.min(this.dartOf(m), (edge - TUNING.flyerNear) * 4);
+          m.dvx = (dx / dist) * sp; m.dvz = (dz / dist) * sp;
+        }
+        if (m.stateT >= rec) this.finishAttack(m, p);
         return;
       }
       case 'stagger':
@@ -888,6 +904,29 @@ export class CombatWorld {
     return { enemy: best, winding: bestWind, inS: bestWind ? bestS : bestS - 100 };
   }
   private striker: Mob | null = null;
+
+  /**
+   * Seconds of recover after attack `a`. A flyer's (unless a follow-up attack is its window) lasts long enough
+   * to drift in from where it struck and then TUNING.flyerOpen more, low and near the hero.
+   */
+  private recoverOf(m: Mob, a: AttackSpec, p: PlayerTarget): number {
+    if (!this.driftsIn(m, a)) return a.recover;
+    const edge = Math.hypot(p.x - m.x, p.z - m.z) - m.radius - p.radius;
+    return Math.max(a.recover, TUNING.flyerOpen + Math.max(0, edge - TUNING.flyerNear) / this.dartOf(m));
+  }
+
+  /**
+   * Does this flyer come down and in after attack `a`? Not when a follow-up is its window (a wisp's mote, then
+   * its dip), or after a move that hurts nothing (a blink). A dive that was rolled ends metres past the hero: it too.
+   */
+  private driftsIn(m: Mob, a: AttackSpec): boolean {
+    return m.flying && !a.next && a.dmg > 0;
+  }
+
+  /** How fast a flyer darts in after an attack, m/s. */
+  private dartOf(m: Mob): number {
+    return Math.max(m.moveSpeed, TUNING.flyerDart);
+  }
 
   /** When a foe (not a boss) last began a windup at the hero, and which (see tooSoon). */
   private lastWindupT = -9;
@@ -1516,6 +1555,7 @@ export class CombatWorld {
       m.state = 'recover';
       m.stateT = 0;
       m.attackT = 0;
+      m.recoverFor = this.recoverOf(m, a, p);
       // a big blow that misses leaves it open; one that lands does not; a spent one leaves it open either way
       if ((a.exposed && !m.landed) || a.spent) m.exposedT = a.recover;
     }
@@ -2381,7 +2421,8 @@ export class CombatWorld {
         const g = this.env.ground(m.x, m.y + 0.5, m.z);
         const w = this.env.water(m.x, m.z);
         const base = Math.max(Number.isFinite(g) ? g : m.y - m.prof.hover, Number.isFinite(w) ? w : -1e9);
-        const target = base + (m.state === 'recover' ? (m.attack as AttackSpec | null)?.settle ?? m.prof.hover : m.prof.hover);
+        const a = m.state === 'recover' ? (m.attack as AttackSpec | null) : null;
+        const target = base + (a ? a.settle ?? (this.driftsIn(m, a) ? Math.min(m.prof.hover, TUNING.flyerSettle) : m.prof.hover) : m.prof.hover);
         m.y += (target - m.y) * (1 - Math.exp(-3 * dt));
       }
     }

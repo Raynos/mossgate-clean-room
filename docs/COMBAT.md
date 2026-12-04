@@ -51,7 +51,7 @@ bogles riposte a turned blow, packs press with a third attacker from level 7.
 | Mudlurk      | Hide; surfaces under you, marked  | Step off, heavy it open   |
 | Cobble       | Stone shell turns lights; slams   | Heavy; punish a miss      |
 | Pelter       | Keeps away, runs fast, pelts      | Sling                     |
-| Glowmoth     | Hovers out of reach; spores; dive | Sling; roll the dive      |
+| Glowmoth     | Hovers; spores; dive, then drops  | Roll the dive; hit it low |
 | Gale crow    | High flier; gusts; swoops         | Sling; roll the swoop     |
 | Tor ram      | Long marked charge, armoured      | Sidestep; hit it open     |
 | Barrow bogle | Blade turns lights and ripostes   | Heavy breaks its guard    |
@@ -386,6 +386,72 @@ Changed because of it:
 - Snuffers never put out a rest fire.
 - Tips: a hard hide, mist, a riposte and an open foe each get one tip
   (combat/lessons.ts, src/ui/tips.ts).
+
+## Flyers come down after every attack (world.ts, world.test.ts)
+
+PLAYTHROUGH-R1 problem 30: glowmoths shed spores from 2.5 to 5 m up and 6 m
+off; an axe landed 1 blow in 56 clicks and two moth packs killed a level 11
+hero in 6 and 13 s. Only a dive, a swoop or a dip ever brought a flyer into
+reach; spores, gusts, motes, feathers and the Moonmoth's ring never did.
+
+- After any attack that hurts, a flyer drops to 1.2 m (`flyerSettle`, or
+  the attack's own settle) and comes in to 0.8 m of the hero (`flyerNear`)
+  at 6 m/s or its own speed if faster (`flyerDart`). It stays there 1.6 s
+  (`flyerOpen`) in its recover, open to a full blow, then climbs again. A
+  dive the hero rolled ends metres past him: it comes back in too.
+- Not after a move that hurts nothing (a blink), and not when a follow-up
+  is the window (a wisp's mote is followed by its dip).
+- world.test.ts holds every flying kind, a pack of four with a rare: after
+  each attack (or its follow-up) a standing staff swung at it lands at
+  least 9 times in 10, and a hero with a melee weapon and no sling wins a
+  glowmoth pack of three every time, losing under a third.
+- The wisp, now in reach after its fan of motes, was no longer worth
+  mashing against (band 7-9 lost 36%, the rule wants half). It attacks
+  more often (pace 0.8 to 0.6) and each mote of the fan hits 1.0x (was
+  0.75x): the masher loses 61% to a wisp pack, the answer 3%.
+
+Standing hero, share of attacks with a window in staff reach (sim, 4
+seeds, a pack of four with a rare):
+
+| Flyer    | Attack   | Before | After   |
+|----------|----------|--------|---------|
+| Glowmoth | Spores   | 0/60   | 48/48   |
+| Glowmoth | Moonring | 0/7    | 2/2     |
+| Galecrow | Gust     | 0/58   | 42/42   |
+| Galecrow | Feathers | 0/16   | 9/9     |
+| Wisp     | Motes    | 0/42   | 46/46   |
+
+Harm to a hero who never moves, per second of a pack of four with a rare:
+glowmoths 12.9% before, 10.4% after; galecrows 7.0%, 5.4%; wisps 5.0%,
+4.3%. A flyer that comes in strikes less often.
+
+The answer bot with a melee weapon and no sling, six seeds, glowmoths on
+level (14), share of health lost per fight:
+
+| Weapon, pack | Before: won, lost | After: won, lost |
+|--------------|-------------------|------------------|
+| Staff, 3     | 6/6, 31%          | 6/6, 7%          |
+| Staff, 4     | 6/6, 35%          | 6/6, 9%          |
+| Axe, 3       | 6/6, 45%          | 6/6, 16%         |
+| Axe, 4       | 5/6, 59%          | 6/6, 18%         |
+
+The band rule holds: the masher still loses a glowmoth or galecrow pack
+(96% and 77% of health), the answer with a sling loses 2% and 4%. The
+pack's blows: the dive hits 11 to 14% of a level 11 to 13 hero, a spore
+cloud tick 3 to 4%, under the 25% rule.
+
+By real input, desktop 1440x900, axe, hero level 13, a camp of four level
+13 glowmoths (one a Moonmoth) under the Glowworm Sky at (84, -104), the
+driver waits for a moth to come down instead of swinging under it, 120 s:
+
+| Build  | Moths killed per run | Blows landed | Spores in reach |
+|--------|----------------------|--------------|-----------------|
+| Before | 1, 3, 1              | 4, 9, 3      | 0 of 30         |
+| After  | 4 (in 11 s), 3, 3    | 10, 11, 10   | 14 of 14        |
+
+On the phone (402x874, touch buttons), two runs after: the camp cleared
+in 22 s with 10 blows landed, and a death in 22 s with one moth down (the
+driver stood in the spore clouds). Every window came in reach, 33 of 33.
 
 ## Hit weight (weight.ts, weight.test.ts)
 
