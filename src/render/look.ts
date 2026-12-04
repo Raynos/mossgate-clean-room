@@ -156,8 +156,10 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
     float wash = 0.7 * (1.0 - glow * 0.5);
 #ifndef ALIVE
     // stone a hearth has woken is warm, and never so bright that it goes back to bare paper
-    under = mix(under, under * vec3(1.16, 0.98, 0.76), glow);
+    // (a woken cavern is a mid value, warm grey laid in slabs: the bright pool belongs to the flame itself)
+    under = mix(under, under * vec3(1.24, 0.98, 0.68), glow);
     under *= 1.0 / (1.0 + max(lkLuma(under) - 0.14, 0.0) * 2.8);
+    under *= 1.0 - 0.36 * glow;
 #endif
 #ifdef ALIVE
     // the living hold their colour underground: lit by the same light with most of its blue taken out, never
@@ -165,22 +167,35 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
     wash = 0.0;
     vec3 al = uCaveAmb * 1.1 + pl.caveLight * 1.12;
     al = max(mix(al, vec3(lkLuma(al)) * vec3(1.1, 1.0, 0.86), 0.7), vec3(0.105, 0.098, 0.088));
+    // (and never so lit that a cheek goes the colour of the hood round it)
+    al *= 1.0 / (1.0 + max(lkLuma(al) - 0.34, 0.0) * 1.9);
     under = mix(shadeA * al * 1.1, a * al * 1.45, k);
 #endif
     under = mix(under, slate, wash);
     // (where a fire has painted the stone the slabs still show, fainter)
     float slabs = min(1.0, wash * 1.6);
 #ifndef ALIVE
-    slabs = max(slabs, 0.5);
+    slabs = max(slabs, 0.5 + 0.32 * glow);
 #endif
     under *= mix(1.0, (0.5 + step_ * 1.3) * (1.0 - 0.26 * pooled), slabs);
   }
   float lampK = clamp(lkLuma(lamps) * 1.4, 0.0, 1.0) * (1.0 - w);
   float lw;
   vec3 lampA = mix(a, lookPigment(albedo, wp, 1.0, lw), lampK);
+#ifdef ALIVE
+  lamps *= 1.0 - 0.42 * pl.under;
+#endif
 #ifndef ALIVE
   // by firelight at night turf is straw, not lime (the grass blades do the same)
   lampA = mix(lampA, vec3(lkLuma(lampA)) * vec3(1.55, 1.16, 0.52), 0.55 * uLamp.y * (1.0 - pl.under));
+  // Under the hills a flame's light is a pool with an end: ochre on the stone close by, gone a few strides out,
+  // and the slate left to itself past that. A lilac floor lit evenly to the walls is a fogged photograph.
+  {
+    float ll = lkLuma(lamps);
+    lamps = mix(lamps, vec3(ll) * vec3(1.5, 1.02, 0.42), 0.5 * pl.under);
+    lamps *= mix(1.0, smoothstep(0.06, 0.62, ll) * 0.8, pl.under);
+    lampA = mix(lampA, vec3(lkLuma(lampA)) * vec3(1.3, 1.0, 0.7), 0.6 * pl.under);
+  }
 #endif
   vec3 col = mix(over, under, pl.under) + lampA * lamps;
   float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
