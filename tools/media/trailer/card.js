@@ -52,7 +52,9 @@
       C.frame = i;
       return new Promise((resolve) => {
         // requestAnimationFrame is the frozen pump here: wait for the style change on a timer
-        const done = () => { C.pose(i); setTimeout(() => { C.status = 'ready'; resolve(i); }, 40); };
+        // a wall-clock timer: the adapter moves setTimeout onto the game's clock, which is frozen here
+        const wait = window.__realSetTimeout || setTimeout;
+        const done = () => { C.pose(i); wait(() => { C.status = 'ready'; resolve(i); }, 40); };
         if (H.frame >= target) { done(); return; }
         H.post = ((post) => (f) => { post(f); if (H.frame >= target) { H.freeze(); H.post = post; done(); } })(H.post);
         H.thaw();

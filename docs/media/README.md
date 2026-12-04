@@ -52,8 +52,6 @@ clips with their posters and 4 trailers, about 97 MB.
 
 ## What is not here yet
 
-- V2 trailers: trailer/ is still the V1 shoot (`cd66428`). It shows
-  the old look and the old creature colours until it is shot again.
 - Cinder Maeve's kiln as a place: every lens on the kiln yard sat
   inside its props (a hay bale or a wall filled the frame), so zone/
   has her shop window in hud/ instead.
@@ -114,7 +112,7 @@ layout. What the game had no switch for is done page-side in
 
 ## How it was shot
 
-The library is part V2, part V1:
+Every section is shot from V2:
 
 | Section   | Shot from (production build) | Date       |
 |-----------|------------------------------|------------|
@@ -124,14 +122,11 @@ The library is part V2, part V1:
 | features/ | `a285157`                    | 2026-12-04 |
 | combat/   | `a285157`                    | 2026-12-04 |
 | clips/    | `a285157`                    | 2026-12-04 |
-| trailer/  | `cd66428` (V1)               | 2026-11-30 |
+| trailer/  | `a285157`                    | 2026-12-04 |
 
 The game at `a285157` is the game at `d0b0f39`: the commits after it
 change only this library. golden/ has the HUD off, so the HUD and
 name-tag changes after `622683a` do not reach it.
-
-trailer/ has not been re-shot from V2 yet, so it shows the old look
-(see "What is not here yet").
 
 - **Stills** are shot three times, once per layout, each with that
   layout's own HUD: 402x874 portrait and 874x402 landscape (both

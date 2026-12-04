@@ -63,14 +63,15 @@
     // gliding off Beacon Ridge
     { name: 'glide', hour: 9.5, dur: 4.5, async setup(M, A) {
       late(A); A.clear();
-      const [x, z] = ahead(-152, -180, 0.7, 22);
-      A.place(x, z, 0.7, A.ground(x, z) + 22); A.g.travel.holding = true; A.g.travel.startGlide();
-      M.camFree(); A.g.cam.face(0.7 + 0.3, -0.22); A.stick({ x: 0, y: 1 });
+      // just past the Drift's first hoop, gliding at the second (a lens beside the start sat inside a hoop)
+      const yaw = Math.atan2(24, 16), [x, z] = ahead(-132, -162, yaw, 3);
+      A.place(x, z, yaw, A.ground(x, z) + 46); A.g.travel.holding = true; A.g.travel.startGlide();
+      M.camFree(); A.g.cam.face(yaw, -0.12); A.stick({ x: 0, y: 1 });
       await M.secs(0.5);
     }, async action(M) { await M.secs(4.5); } },
     // a staff fight and the Burning Arc
     { name: 'staff-fight', hour: 10, dur: 4.5, async setup(M, A) {
-      await fight(M, A, 60, 70, 0, [['mossling', 2.6, 1, { level: 18 }], ['mossling', 3, -1, { level: 18 }], ['mossling', 4.5, 0, { level: 18 }]], { flame: true });
+      await fight(M, A, 60, 70, Math.PI / 2, [['mossling', 2.6, 1, { level: 18 }], ['mossling', 3, -1, { level: 18 }], ['mossling', 4.5, 0, { level: 18 }]], { flame: true });
     }, async action(M, A) { await taps(M, A, 5, 12, 3); await M.secs(1); } },
     // the boar at a gallop
     { name: 'boar', hour: 9.5, dur: 4.5, async setup(M, A) {
@@ -100,10 +101,10 @@
     }, async action(M) { await M.secs(4.5); } },
     // the Bellwether's charge
     { name: 'elite', hour: 10, dur: 4.5, async setup(M, A) {
-      await fight(M, A, 60, 70, 0, [[{ elite: 'bellwether' }, 9, 0]], { zoom: 1.7, off: 0.35 });
+      await fight(M, A, 60, 70, Math.PI / 2, [[{ elite: 'bellwether' }, 9, 4]], { zoom: 1.7, off: 0.35 });
       await M.secs(0.8);
     }, async action(M, A) {
-      await M.secs(0.8); A.stick({ x: 1, y: 0 }); await A.tap('dodge', M, 3); await M.frames(20); A.stick(null);
+      await M.secs(0.8); A.stick({ x: -1, y: 0 }); await A.tap('dodge', M, 3); await M.frames(20); A.stick(null);
       await taps(M, A, 4, 12);
     } },
     // the Thornring hedge rising

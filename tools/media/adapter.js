@@ -131,6 +131,8 @@ window.MEDIA_ADAPTER = {
     const css = document.createElement('style'); css.textContent = '.hk-hint { display: none !important; }'; document.head.appendChild(css);
     // the HUD's own timers (toasts, loot lines, window fades) on the fixed clock
     const realST = window.setTimeout.bind(window), realCT = window.clearTimeout.bind(window);
+    // the trailer's title card waits on a wall-clock timer while the game is frozen (trailer/card.js)
+    window.__realSetTimeout = realST;
     let tid = 1e6;
     window.setTimeout = (fn, ms, ...args) => {
       if (typeof fn !== 'function') return realST(fn, ms, ...args);
