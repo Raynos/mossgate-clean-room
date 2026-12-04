@@ -159,7 +159,8 @@ void main() {
       grass = mix(grass, grass * vec3(0.7, 0.82, 0.72), smoothstep(0.43, 0.39, fs + pinch) * 0.46 * farK);
       float bloom = smoothstep(0.5, 0.62, texture2D(uNoiseTex, vWp.xz * 0.0085 + 0.2).r + mask.b * 0.35);
       float dab = texture2D(uNoiseTex, fq * vec2(0.06, 0.15) + 0.3).b;
-      vec3 flc = mix(vec3(0.98, 0.84, 0.3), vec3(0.93, 0.62, 0.72), step(0.5, fract(hueP * 9.0)));
+      // (deep enough to stay yellow and rose in a morning's blue shade, where paler dabs went the grey of ash)
+      vec3 flc = mix(vec3(1.0, 0.8, 0.2), vec3(0.93, 0.47, 0.62), step(0.5, fract(hueP * 9.0)));
       grass = mix(grass, flc, smoothstep(0.6, 0.66, dab) * bloom * 0.55 * smoothstep(22.0, 60.0, gd) * (1.0 - smoothstep(170.0, 300.0, gd)) * (1.0 - smoothstep(0.2, 0.34, slope)));
     }
   }
