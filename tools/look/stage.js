@@ -21,7 +21,7 @@
     // Lantern Market, under the hills
     market: [LATE, 9, () => ({ yaw: Math.atan2(-14, -20), pitch: 0.05, zoom: 1.6 }), [-38, 32, Math.atan2(-14, -20), 'under']],
     // the Cold Hearth from the rest brazier: the last warm place, and the ring beyond it
-    hearth: [{ chapter: 'main_cold_hearth', level: 20 }, 9, () => { const H = g.world.H, f = (x, z) => H.floorAt(x, z); return { pos: [122.5, f(130, 29) + 2.3, 31.5], at: [131, f(130, 29) + 1.1, 28.6] }; }, [129.2, 31.2, Math.atan2(-30, 2), 'under']],
+    hearth: [{ chapter: 'main_last_ember', level: 20 }, 9, () => { const H = g.world.H, f = (x, z) => H.floorAt(x, z); return { pos: [122.5, f(130, 29) + 2.3, 31.5], at: [131, f(130, 29) + 1.1, 28.6] }; }, [129.2, 31.2, Math.atan2(-30, 2), 'under']],
     // a fresh save in the yard at the game's own camera: everything asleep
     fresh: [{ chapter: 'main_first_light', level: 1 }, 7.5, () => ({ yaw: 2.6, pitch: -0.08, zoom: 1 }), [6, 14, 2.6]],
     // the game's camera in the woken yard, by the well

@@ -137,17 +137,35 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
   {
     // Under the hills the dark is a wash as well, not black: slate indigo laid in terraces, one over another, with
     // the pigment pooled along each terrace's edge. Stone the roof's glow or a lamp reaches keeps its own colour.
-    float tn = texture2D(uNoiseTex, wp.xz * 0.011 + wp.y * 0.017).r * 0.62 + texture2D(uNoiseTex, wp.xz * 0.029 + 0.4).g * 0.38;
-    float tb = tn * 6.0, step_ = floor(tb) / 6.0, pooled = smoothstep(0.86, 1.0, fract(tb));
+    // (the terraces are long slabs lying two ways across each other, so their edges are straight-ish and cross:
+    // planes of slate, not clouds)
+    vec2 tq = wp.xz + wp.y * vec2(0.7, 0.4);
+    float tn = texture2D(uNoiseTex, mat2(0.8, -0.6, 0.6, 0.8) * tq * vec2(0.012, 0.038)).r * 0.58
+      + texture2D(uNoiseTex, mat2(0.47, 0.88, -0.88, 0.47) * tq * vec2(0.046, 0.016) + 0.4).g * 0.42;
+    float tb = tn * 7.0, step_ = floor(tb) / 7.0, pooled = smoothstep(0.8, 1.0, fract(tb));
     float glow = clamp(lkLuma(pl.caveLight) * 2.2, 0.0, 1.0);
-    vec3 slate = vec3(lkLuma(under)) * vec3(0.9, 0.93, 1.3) * 3.0 + vec3(0.022, 0.025, 0.048);
-    float wash = 0.7 * (1.0 - glow);
+    vec3 slate = vec3(min(lkLuma(under) * 3.0, 0.17)) * vec3(0.74, 0.86, 1.42) + vec3(0.018, 0.024, 0.056);
+    float wash = 0.7 * (1.0 - glow * 0.5);
+#ifndef ALIVE
+    // stone a hearth has woken is warm, and never so bright that it goes back to bare paper
+    under = mix(under, under * vec3(1.16, 0.98, 0.76), glow);
+    under *= 1.0 / (1.0 + max(lkLuma(under) - 0.14, 0.0) * 2.8);
+#endif
 #ifdef ALIVE
+    // the living hold their colour underground: lit by the same light with most of its blue taken out, never
+    // below a floor, and only their shadow side leaning to the cave's indigo
     wash = 0.0;
-    under *= 1.5;
+    vec3 al = uCaveAmb * 1.1 + pl.caveLight * 1.12;
+    al = max(mix(al, vec3(lkLuma(al)) * vec3(1.1, 1.0, 0.86), 0.7), vec3(0.105, 0.098, 0.088));
+    under = mix(shadeA * al * 1.1, a * al * 1.45, k);
 #endif
     under = mix(under, slate, wash);
-    under *= mix(1.0, (0.6 + step_ * 1.05) * (1.0 - 0.2 * pooled), min(1.0, wash * 1.6));
+    // (where a fire has painted the stone the slabs still show, fainter)
+    float slabs = min(1.0, wash * 1.6);
+#ifndef ALIVE
+    slabs = max(slabs, 0.5);
+#endif
+    under *= mix(1.0, (0.5 + step_ * 1.3) * (1.0 - 0.26 * pooled), slabs);
   }
   // a lamp or a carried flame paints what it lights, awake or not
   vec3 lamps = pointLights(wp, N) + lookPools(wp, N, pl.ground, w) * (1.0 - pl.under);
