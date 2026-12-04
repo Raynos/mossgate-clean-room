@@ -354,6 +354,14 @@ score (0.3 to 0.5 kHz), the drone (0.1 kHz) and the old hiss (3.6 kHz).
 In a natural 45 s fight all four hushwave windups played it and ducked
 the score. Not verified: real handset speakers.
 
+The hearth now crackles while it burns: foes.ts starts the `fire` loop at
+the Cold Hearth when it is lit and stops it when it is snuffed (looked at
+every 0.5 s), at full loop volume (`HEARTH_FIRE_VOLUME`). Measured on the
+effects bus, the fire above 400 Hz is -45.9 dBFS 3 m from the hearth and
+-51.4 at 10 m; the ring cue from 15 m is -37.4. So the fire sits 8.5 dB
+under the cue at its loudest, 14 dB at 10 m, and 15 dB under it in the
+cue's own band (0.7 to 1.5 kHz).
+
 ## In the real game (desktop 1440x900, phone 402x874)
 
 Fought by real keys, mouse and touch; scenes set by script. Held up:

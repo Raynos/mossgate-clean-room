@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { Creature } from '../art/bestiary';
 import { Geo } from '../art/geo';
-import type { Sfx } from '../audio/audio';
+import type { LoopHandle, Sfx } from '../audio/audio';
 import { ELITES, ENEMIES, FIRES, type FireId } from '../data/roster';
 import { castShadow } from '../render/engine';
 import { glow, toon } from '../render/toon';
@@ -33,6 +33,8 @@ interface Beam { mesh: THREE.Mesh; t: number; dur: number; e: Enemy; range: numb
 
 // sounds a kind makes as it winds up and as it dies
 const VOICE: Record<string, Sfx> = { mossling: 'mossling_chirp', burrback: 'enemy_alert', snuffer: 'snuffer_hiss', hound: 'enemy_alert', toad: 'toad_croak', wisp: 'wisp_zap', golem: 'golem_stomp', imp: 'enemy_alert', moth: 'spirit_coo', crow: 'crow_caw', ram: 'ram_bleat', bogle: 'ghost_ooo', warden: 'golem_stomp' };
+/** The Cold Hearth's fire loop: measured to sit under ring_warn above 400 Hz (docs/COMBAT.md, M10). */
+export const HEARTH_FIRE_VOLUME = 1;
 // what a kind bursts into when it goes
 const POP: Record<string, number> = { mossling: 0x8cc04a, burrback: 0x9a8a4a, snuffer: 0x5a6a94, hound: 0x6f9a48, toad: 0x9cbb55, wisp: 0xaef6e0, golem: 0xa9a59a, imp: 0xb0a488, moth: 0xf2ead4, crow: 0x56637f, ram: 0xf2e9d4, bogle: 0xf1ead8, warden: 0xa9aeb2 };
 
@@ -91,6 +93,9 @@ export class Foes implements GameSystem {
   /** The answer this fight is asking for right now, for the hints-once tips (combat/lessons.ts). */
   lesson: Lesson | null = null;
   private lessonT = 0;
+  /** the Cold Hearth's crackle while it burns, and when it was last looked at */
+  private hearthFire: LoopHandle | null = null;
+  private hearthT = 0;
   private views = new Map<number, View>();
   private shots: Shot[] = [];
   private decals: Decal[] = [];
@@ -345,12 +350,22 @@ export class Foes implements GameSystem {
     return v;
   }
 
+  /** The Cold Hearth crackles while it burns: under Old Hush's ring_warn by the margin measured (docs/COMBAT.md). */
+  private syncHearth(): void {
+    const f = this.g.world.fires.fires.get('cold_hearth');
+    const lit = !!f?.lit;
+    if (lit && !this.hearthFire && f) this.hearthFire = this.g.audio.loop('fire', { x: f.pos.x, y: f.pos.y + 0.8, z: f.pos.z, volume: HEARTH_FIRE_VOLUME });
+    else if (!lit && this.hearthFire) { this.hearthFire.stop(0.6); this.hearthFire = null; }
+  }
+
   // ------------------------------------------------------------ frame
   update(dt: number, real: number): void {
     const g = this.g, p = g.player, hud = g.hud, fx = g.world.particles;
     const t = p.target;
     t.level = g.sim.level();
     if (dt > 0) this.combat.update(dt, t);
+    this.hearthT -= real;
+    if (this.hearthT <= 0) { this.hearthT = 0.5; this.syncHearth(); }
     this.lessonT -= real;
     if (this.lessonT <= 0) this.lesson = null;
 
@@ -369,6 +384,10 @@ export class Foes implements GameSystem {
         const wy = this.combat.env.water(e.x, e.z);
         const want = Number.isFinite(wy) ? Math.max(0, wy - e.height * 0.4 - e.y) : 0;
         v.lift += (want - v.lift) * Math.min(1, real * 6);
+      } else {
+        // on a stair under the hills a creature is drawn on the tread it stands on: the ramp it walks is under the steps
+        const up = this.g.world.caves.treadLift(e.x, e.y, e.z);
+        v.lift += (up - v.lift) * Math.min(1, real * 16);
       }
       const ey = e.y + v.lift;
       if (!dead && e.exposed && !this.lesson) { const l = lessonFromOpen(true, e.aggro, dist); if (l) { this.lesson = l; this.lessonT = LESSON_SECONDS; } }
