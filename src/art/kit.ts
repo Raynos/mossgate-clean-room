@@ -145,7 +145,7 @@ export const C = {
   // a roof is old thatch gone to moss: deep moss at the eaves, weathered straw at the ridge, so it never reads as
   // one more piece of the hill behind it
   roofMoss: 0x3f8058, roofStraw: 0xd2b76a,
-  iron: 0x3c3f45, brass: 0xd0a444, rope: 0xb99a66, cloth: 0xc9493a, clothBlue: 0x3f6fae, clothGold: 0xe2b23c, clothGreen: 0x4d8a4a,
+  iron: 0x4d515e, brass: 0xd0a444, rope: 0xb99a66, cloth: 0xc9493a, clothBlue: 0x3f6fae, clothGold: 0xe2b23c, clothGreen: 0x4d8a4a,
   glowWarm: 0xffc66e, glowHot: 0xffe6a8, coal: 0x2a2523,
 };
 
@@ -343,7 +343,8 @@ export function brazier(ps: PropSet, id: string, scale = 1): void {
     S.cyl(0.62, 0.78, 0.3, 7, [0, -0.05, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.04, flat: true });
     S.cyl(0.42, 0.52, 0.34, 7, [0, 0.25, 0, 0, 0.4, 0], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.03, flat: true });
     for (let i = 0; i < 3; i++) { const a = (i / 3) * 6.283 + 0.5; W.limb(Math.cos(a) * 0.3, 0.55, Math.sin(a) * 0.3, Math.cos(a) * 0.42, 1.05, Math.sin(a) * 0.42, 0.045, 0.035, 4, { color: C.iron }); }
-    W.lathe([[0.0, 0.98], [0.3, 1.0], [0.5, 1.12], [0.58, 1.3], [0.55, 1.33], [0.44, 1.18], [0.0, 1.12]], 9, [0, 0, 0], { color: 0x2d2f35, colorTop: 0x55585f, flat: true });
+    // the bowl is blue-black iron, not a hole in the page: seen from below it still has a form
+    W.lathe([[0.0, 0.98], [0.3, 1.0], [0.5, 1.12], [0.58, 1.3], [0.55, 1.33], [0.44, 1.18], [0.0, 1.12]], 9, [0, 0, 0], { color: 0x6a6f80, colorTop: 0x969bab, flat: true });
     W.cyl(0.4, 0.4, 0.06, 8, [0, 1.17, 0], { color: C.coal });
     for (let i = 0; i < 5; i++) { const a = i * 1.3; W.limb(Math.cos(a) * 0.3, 1.2, Math.sin(a) * 0.3, -Math.cos(a) * 0.2, 1.3, -Math.sin(a) * 0.25, 0.05, 0.05, 4, { color: 0x4a3423 }); }
     ps.cyl(0, 0.6, 0, 0.55, 0.7);
