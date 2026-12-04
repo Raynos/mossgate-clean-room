@@ -6,6 +6,12 @@ import { castShadow } from '../render/engine';
 import { glow, toon } from '../render/toon';
 import { Geo } from './geo';
 
+/** A colour made lighter or darker by a factor (sRGB hex in and out). */
+function shadeHex(c: number, k: number): number {
+  const f = (v: number) => Math.max(0, Math.min(255, Math.round(v * k)));
+  return (f((c >> 16) & 255) << 16) | (f((c >> 8) & 255) << 8) | f(c & 255);
+}
+
 export type Collider =
   | { type: 'box'; x: number; y: number; z: number; hx: number; hy: number; hz: number; ry: number }
   | { type: 'cyl'; x: number; y: number; z: number; r: number; hh: number }
@@ -433,22 +439,56 @@ export function pedlarCart(ps: PropSet): void {
   for (let i = 0; i < 6; i++) {
     W.add(archRoof(0.52, 0.98, 0.72, 7, 0.1), { color: i % 2 ? C.clothGold : C.cloth }, new THREE.Matrix4().makeTranslation(-1.3 + i * 0.52, 2.2, 0));
   }
+  // spoked wheels you can see through: a worn pale felloe, eight spokes, a brass-capped hub, an axle under the bed
+  for (const e of [-1, 1]) W.limb(e * 0.95, 0.52, -1.0, e * 0.95, 0.52, 1.0, 0.05, 0.05, 5, { color: C.timber });
   for (const s of [-1, 1]) for (const e of [-1, 1]) {
-    W.cyl(0.52, 0.52, 0.12, 10, [e * 0.95, 0.52, s * 0.94, Math.PI / 2, 0, 0], { color: C.timber, flat: true });
-    W.cyl(0.42, 0.42, 0.14, 10, [e * 0.95, 0.52, s * 0.94, Math.PI / 2, 0, 0], { color: C.clothGold, flat: true });
-    W.cyl(0.1, 0.1, 0.2, 6, [e * 0.95, 0.52, s * 0.94, Math.PI / 2, 0, 0], { color: C.iron });
+    const cx = e * 0.95, cz = s * 1.0;
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      W.box(0.29, 0.085, 0.1, [cx + Math.cos(a) * 0.5, 0.52 + Math.sin(a) * 0.5, cz, 0, 0, a + Math.PI / 2], { color: k % 3 ? 0xb89a68 : 0xcdb283 });
+    }
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + 0.2;
+      W.limb(cx, 0.52, cz, cx + Math.cos(a) * 0.48, 0.52 + Math.sin(a) * 0.48, cz, 0.028, 0.022, 4, { color: C.timberLight });
+    }
+    W.cyl(0.11, 0.11, 0.2, 7, [cx, 0.52, cz, Math.PI / 2, 0, 0], { color: C.timber });
+    W.cyl(0.06, 0.06, 0.24, 6, [cx, 0.52, cz, Math.PI / 2, 0, 0], { color: C.brass });
   }
   // shop shelf folded down on the front, with wares
   W.box(2.6, 0.08, 0.7, [0, 1.05, 1.15], { color: C.plankLight });
   for (const s of [-1, 1]) W.limb(s * 1.2, 0.0, 1.45, s * 1.2, 1.05, 1.45, 0.05, 0.05, 4, { color: C.timber });
-  // awning
-  W.box(3.1, 0.06, 1.2, [0, 2.35, 1.3, 0.3, 0, 0], { color: C.clothGold, colorTop: 0xf3cf68 });
+  // the awning: sun-faded strips that sag between their two poles, more in the middle than at the ends
+  for (let i = 0; i < 7; i++) {
+    const u = (i - 3) / 3, sag = (1 - u * u) * 0.09;
+    W.box(0.46, 0.05, 1.22, [-1.35 + i * 0.45, 2.36 - sag, 1.3, 0.3 + sag * 0.9, 0, u * 0.05], { color: i % 2 ? 0xe9dcb4 : 0xd9a441, colorTop: i % 2 ? 0xf3ead0 : 0xe8bd5c, plain: true });
+  }
+  for (const s of [-1, 1]) W.limb(s * 1.5, 1.05, 1.45, s * 1.5, 2.2, 1.85, 0.03, 0.03, 4, { color: C.timber });
   for (let i = 0; i < 7; i++) W.cone(0.22, 0.22, 4, [-1.35 + i * 0.45, 2.02, 1.85, Math.PI, 0.78, 0], { color: i % 2 ? C.cloth : C.clothBlue });
   // shafts
   for (const s of [-1, 1]) W.limb(s * 0.6, 0.9, -0.85, s * 0.5, 0.45, -2.6, 0.05, 0.04, 4, { color: C.timber });
-  // a lantern and some bunting-bright wares
-  ps.glowG.cyl(0.09, 0.1, 0.2, 6, [1.35, 1.75, 0.95], { color: C.glowHot });
-  for (let i = 0; i < 5; i++) L.ico(0.11, 0, [-1.0 + i * 0.5, 1.2, 1.15], { color: [0xd8344a, 0xe2b23c, 0x5a8fd0, 0xffffff, 0x6fae3e][i] });
+  // a framed lantern on an iron bracket at the corner of the shelf
+  W.limb(1.47, 1.98, 0.86, 1.36, 2.02, 1.12, 0.022, 0.018, 4, { color: C.iron });
+  W.limb(1.36, 2.02, 1.12, 1.36, 1.93, 1.12, 0.012, 0.012, 3, { color: C.iron });
+  W.cone(0.12, 0.09, 4, [1.36, 1.86, 1.12, 0, 0.78, 0], { color: C.iron });
+  W.box(0.19, 0.03, 0.19, [1.36, 1.645, 1.12, 0, 0.78, 0], { color: C.iron });
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.78; W.limb(1.36 + Math.cos(a) * 0.1, 1.65, 1.12 + Math.sin(a) * 0.1, 1.36 + Math.cos(a) * 0.1, 1.86, 1.12 + Math.sin(a) * 0.1, 0.012, 0.012, 3, { color: C.iron }); }
+  ps.glowG.cyl(0.065, 0.075, 0.18, 6, [1.36, 1.67, 1.12], { color: C.glowHot });
+  // three kinds of ware on the shelf: bolts of cloth, glazed jugs, and blades on a rack
+  const bolts = [0xb8443a, 0x3f6fae, 0xe2b23c];
+  bolts.forEach((c, i) => W.cyl(0.085, 0.085, 0.5, 7, [-1.05 + (i % 2) * 0.09, 1.175 + (i === 2 ? 0.15 : 0), 1.02 + (i === 2 ? 0.09 : i * 0.18), Math.PI / 2, 0, 0.1 * i], { color: c, colorTop: shadeHex(c, 1.25), plain: true }));
+  for (let i = 0; i < 3; i++) {
+    const x = -0.35 + i * 0.3, z = 1.1 + (i % 2) * 0.14, c = [0x4d8a7a, 0xc98a3c, 0x7a5aa6][i];
+    W.lathe([[0.0, 0.0], [0.08, 0.0], [0.11, 0.1], [0.09, 0.2], [0.045, 0.25], [0.055, 0.3]], 8, [x, 1.09, z], { color: shadeHex(c, 0.8), colorTop: shadeHex(c, 1.3), plain: true });
+  }
+  W.box(0.9, 0.05, 0.05, [0.85, 1.42, 0.92], { color: C.timber });
+  for (const sx of [0.5, 1.2]) W.limb(sx, 1.09, 0.92, sx, 1.42, 0.92, 0.022, 0.022, 4, { color: C.timber });
+  for (let i = 0; i < 3; i++) {
+    const x = 0.6 + i * 0.25;
+    W.box(0.05, 0.36 - i * 0.04, 0.012, [x, 1.26 + i * 0.02, 0.95, 0.12, 0, 0], { color: 0xaab2bc, colorTop: 0xe4e9ee, plain: true });
+    W.box(0.14, 0.025, 0.03, [x, 1.44, 0.955], { color: C.brass, plain: true });
+    W.box(0.035, 0.1, 0.03, [x, 1.5, 0.955], { color: 0x5b3d24, plain: true });
+  }
+  for (let i = 0; i < 2; i++) L.ico(0.09, 0, [0.15 + i * 0.2, 1.17, 1.3], { color: [0xd8344a, 0x6fae3e][i] });
   ps.box(0, 1.2, 0.2, 1.55, 1.2, 1.3);
   ps.spot('pedlar', 2.1, 0, 1.4, -0.6);
 }
