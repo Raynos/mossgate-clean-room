@@ -34,7 +34,8 @@ export class MapWin extends Win {
   /** label boxes already on the page this frame: a later label that would cross one is left out */
   private boxes: number[] = [];
   private seats: { id: keyof typeof ZONES; x: number; y: number; size: number }[] = [];
-  private zoom = 2.2;
+  /** opens on the whole country, as a map is unfolded; the locate button goes to the hero */
+  private zoom = 1;
   private cx = 0;
   private cz = 0;
   private W = 1;
@@ -357,7 +358,7 @@ export class MapWin extends Win {
 
   /** Finds room on the page for a country's name: kept inside the border, and never across another name. */
   private seat(ctx: CanvasRenderingContext2D, id: keyof typeof ZONES, x: number, y: number, u: number, x0: number, y0: number, side: number): void {
-    const size = clamp(9 + this.zoom * 3.4, 13, 26) * u;
+    const size = clamp(13 + this.zoom * 3, 16, 26) * u;
     ctx.save();
     this.countryFont(ctx, size);
     const w = ctx.measureText(ZONES[id].name).width / 2;
