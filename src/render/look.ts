@@ -78,7 +78,7 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
 #ifdef ALIVE
   // the living keep their own colour in the shade, and never sink into it: they are what the eye follows
   shadeA = a * 1.06;
-  shadeL = mix(shadeL, vec3(skyY), 0.35) * 1.3;
+  shadeL = mix(shadeL, vec3(skyY) * vec3(1.05, 1.0, 0.93), 0.9) * 1.3;
 #endif
   // gouache is laid at full strength: the paint sits well under the paper's white, so its colour is deep and
   // the bare paper beside it stays the lightest thing on the page
@@ -90,7 +90,10 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
 #endif
   // asleep there is no colour in the light at all: white paper, and one blue-grey wash laid into the shade
   float litY = lkLuma(uSunColor) * 0.62 + skyY * 0.6;
-  vec3 paper = a * mix(vec3(skyY) * vec3(0.7, 0.74, 0.94) * 0.95, vec3(litY) * 1.12, lit);
+  // (the wash is a fixed step under the paper's white, whatever the hour: when a whole valley lies in a hill's
+  // shadow at dawn it is still a page of pale paper, not a grey one)
+  vec3 washL = mix(vec3(skyY) * vec3(0.7, 0.74, 0.94) * 0.95, vec3(litY) * 1.12 * vec3(0.5, 0.56, 0.78), 0.6);
+  vec3 paper = a * mix(washL, vec3(litY) * 1.12, lit);
   vec3 c = mix(paper, paint, w);
   // and the wash pools a little darker along the edge of a shade
   return c * (1.0 - 0.2 * t * (1.0 - t) * 4.0);

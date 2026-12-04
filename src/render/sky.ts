@@ -132,7 +132,8 @@ function mixHex(out: THREE.Color, a: number, b: number, t: number): THREE.Color 
 export class Sky {
   readonly mesh: THREE.Mesh;
   /** 0..1, 0 = midnight, 0.25 = sunrise, 0.5 = noon. */
-  tod = 0.262;
+  // (half past seven: the sun has cleared the east hill, so the first page has light and shadow on it)
+  tod = 0.3125;
   /** Seconds for a whole day. */
   dayLength = 26 * 60;
   running = true;
