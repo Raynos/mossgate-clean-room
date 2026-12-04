@@ -27,7 +27,7 @@ import { ICON, type IconId } from './icons';
 import { MAP_PX, mapX, paintUnderMap, paintZoneMap } from './mapart';
 import { NoticeQueue, type NoticeKind } from './notice-logic';
 import { inMiddle, overlaps, restCount, restShow, seatPick, type Box, type RestShow, type Seat } from './quiet';
-import { tipStep, tipText, type TipId } from './tips';
+import { TIP_ORDER, tipStep, tipText, type TipId } from './tips';
 
 export type HudMode = 'portrait' | 'landscape' | 'desktop';
 export interface TagOpts { name?: string; sub?: string; hp?: number; cls?: string; marker?: 'yellow' | 'grey' | 'turnin' | 'active' | 'none'; con?: string }
@@ -627,7 +627,7 @@ export class Hud {
   }
   private tips(real: number, busy: boolean, foesNear: boolean): void {
     const g = this.g, p = g.player, inp = g.input;
-    if (this.tipsDone.size >= 8) { this.hint.style.opacity = '0'; return; }
+    if (this.tipsDone.size >= TIP_ORDER.length) { this.hint.style.opacity = '0'; return; }
     if (!Number.isNaN(this.lastPos.x) && !busy) this.walked += Math.min(2, Math.hypot(p.pos.x - this.lastPos.x, p.pos.z - this.lastPos.z));
     this.lastPos.copy(p.pos);
     if (Math.abs(inp.lookX) + Math.abs(inp.lookY) > 0.002 && !busy) this.looked = true;
@@ -640,7 +640,7 @@ export class Hud {
     const { retire, due } = tipStep(this.tipsDone, {
       touch: this.mode !== 'desktop', since: this.tipSince, walked: this.walked, looked: this.looked, prompt: this.promptLabel,
       flame: p.flame > 0, fight: this.fighting && foesNear, dodged: this.dodged, ranged: p.ranged ?? null, drawn: p.drawn === 'ranged',
-      canMount: this.canMount, riding: !!tr?.riding, seed: !!tr?.holding, gliding: !!tr?.gliding,
+      canMount: this.canMount, riding: !!tr?.riding, seed: !!tr?.holding, gliding: !!tr?.gliding, answer: g.foes.lesson,
     });
     for (const id of retire) this.retireTip(id);
     if (due) this.tipNow(due);

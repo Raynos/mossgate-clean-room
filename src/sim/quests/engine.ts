@@ -114,7 +114,7 @@ export function objectiveText(o: ObjectiveDef): string {
     case 'light': {
       const fires = matchingFires(o);
       const verb = o.relight ? 'Relight' : 'Light';
-      if (fires.length === 1) return `${verb} the ${FIRES[fires[0]].name}`;
+      if (fires.length === 1) return `${verb} the ${FIRES[fires[0]].name.replace(/^The /, '')}`;
       if (o.zone) return `${verb} fires in ${ZONES[o.zone].name}`;
       return `${verb} the fires`;
     }

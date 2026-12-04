@@ -283,7 +283,8 @@ export class Sim implements QuestHost {
     const fee = deathPenalty(this.state.acorns);
     if (fee > 0) this.grantAcorns(-fee);
     const where = FIRES[this.respawnFire()].name;
-    this.toast(fee > 0 ? `You wake by the ${where}. The mending cost ${fee} acorns.` : `You wake by the ${where}, a little singed.`, 'warn');
+    const by = where.replace(/^The /, '');
+    this.toast(fee > 0 ? `You wake by the ${by}. The mending cost ${fee} acorns.` : `You wake by the ${by}, a little singed.`, 'warn');
     if (announce) this.bus.emit('playerDied', {});
   }
 

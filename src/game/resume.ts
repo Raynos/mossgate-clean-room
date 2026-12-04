@@ -100,7 +100,7 @@ export class Resume implements GameSystem {
     const g = this.g;
     g.player.teleport(at.x, at.y, at.z, at.yaw);
     g.cam.face(at.yaw, -0.12);
-    g.bus.emit('toast', { text: `You wake by the ${at.fire}`, kind: 'info' });
+    g.bus.emit('toast', { text: `You wake by the ${at.fire.replace(/^The /, '')}`, kind: 'info' });
   }
 
   update(_dt: number, real: number): void {
