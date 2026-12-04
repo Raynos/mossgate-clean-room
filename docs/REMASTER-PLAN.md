@@ -94,9 +94,11 @@ wraps up. Lanes own files; no lane edits another's without the lead.
 | H    | Opus  | input, windows, talk box, shop keys       | done     |
 | X    | Opus  | quests, trials, services, items           | done     |
 | U    | Opus  | HUD rest, notices, loading screen         | done     |
-| K    | Opus  | combat rules, tells, elites, Old Hush     | running  |
-| L    | Opus  | adventurers, chat, folk rounds            | running  |
+| K    | Opus  | combat rules, tells, elites, Old Hush     | part 3   |
+| L    | Opus  | adventurers, chat, folk rounds            | done     |
 | G    | Opus  | snags, the Long Stair, ways out           | running  |
+| P    | Opus  | plays the story by hand, fixes quests     | running  |
+| A    | Codex | target paintings, gap notes, the critic   | running  |
 | S    | Fable | the style spike                           | done     |
 | C    | Fable | camera (handed over to the lead)          | done     |
 | Lead | Fable | the look, camera, and all graphics after  | building |
@@ -137,6 +139,26 @@ director, folk rounds), getting around (snags, stairs, ways out).
 - **The scope is the whole game**, not one night's slice of graphics;
   §11.3's order is kept inside phase 4.
 
+## The target loop
+
+Added 2026-12-03, on Jake's word: "the best way to remaster anything is
+to make target mockups ... of what the ultimate AAA PS5 version is and
+to loop in that direction."
+
+1. The lead shoots the real game at fixed cameras (`tools/look/shot.sh`).
+2. The Codex buddy (lane A, image generation) paints each frame as the
+   finished game would look: same camera, same layout. The paintings
+   are kept in `docs/look/targets/`.
+3. The lead builds the most visible difference, shoots again, and hands
+   the new frames back. The buddy answers with five gaps per frame.
+4. Repeat. The targets steer; ink and wash stays the direction.
+
+Twelve targets exist: the yard awake, asleep and at night, the hero
+with the HUD on desktop and phone, foes, the meadow, the Cold Hearth,
+the map, and three free pieces (title picture, Old Hush, the waking).
+Round two gap notes are worked through for grass, sky, the hero's back,
+the map's opening view and the night pools.
+
 ## State
 
 | Phase | State        | Commit | Board |
@@ -156,8 +178,13 @@ director, folk rounds), getting around (snags, stairs, ways out).
 
 Night board 1 ("Mossgate Hollow V2: night board 1", a private artifact)
 holds the look, the map, the camera, hands, the HUD and the fix-first
-proof in one page.
+proof in one page. Board 2 ("Mossgate V2: golden targets and where the
+build stands") sets each target beside the game as it runs.
 
 Phase 4 so far: ink is the default picture, asleep land is paper,
-lamp pools are baked. Owed in it: contact discs, the wet edge seen
-close, the sky as a wash, form in the mesh, each country's trees.
+lamp pools are baked, the sky is a wash, bodies shade the grass, wood
+has boards and grain, roofs and leaf are laid in dabs, the road, the
+pond and the wildflowers are painted, and the dark under the hills is
+a slate wash. Owed in it: reeds and wet stones at the pond, coursed
+stone, the creatures' own texture, each country's trees, the title
+picture built from its target.
