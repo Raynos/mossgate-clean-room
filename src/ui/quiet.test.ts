@@ -22,8 +22,10 @@ describe('a HUD that rests', () => {
     expect(s.xp).toBe(true);
     expect(s.tracker).toBe('line');
   });
-  it('health shows while not full, and lingers a few seconds after it changes', () => {
-    expect(restShow({ ...rest, hp: 80 }).plate).toBe(true);
+  it('health rests on a scratched hero, stays on a badly hurt one, and lingers a few seconds after it changes', () => {
+    expect(restShow({ ...rest, hp: rest.hpMax * 0.95 }).plate).toBe(false);
+    expect(restShow({ ...rest, hp: rest.hpMax * 0.5 }).plate).toBe(false);
+    expect(restShow({ ...rest, hp: rest.hpMax * 0.3 }).plate).toBe(true);
     expect(restShow({ ...rest, sinceHp: 2 }).plate).toBe(true);
     expect(restShow({ ...rest, sinceHp: 9 }).plate).toBe(false);
   });

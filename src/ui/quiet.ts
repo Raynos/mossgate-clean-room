@@ -4,8 +4,8 @@
 //
 // At rest (no fight, nothing changing) five things at most: the minimap, one objective line, the
 // menu access, the thumb buttons on a touch screen, and the flame timer while a flame is carried.
-// Health, experience and acorns come up in a fight, when not full, when they change, and for a few
-// seconds after; then they fade.
+// Health, experience and acorns come up in a fight, when they change, and for a few seconds after;
+// then they fade. Health stays only while the hero is badly hurt.
 
 export interface RestFacts {
   /** a foe is after the hero */
@@ -42,6 +42,8 @@ export interface RestShow {
 
 /** Bars stay up this long after things settle. */
 export const LINGER = 4;
+/** Out of a fight the plate stays up only under this share of full health. */
+export const LOW = 0.35;
 /** Experience and acorns are news: up this long after they change. */
 export const NEWS = 5;
 /** The tracker opens out to the card this long after the quest moves. */
@@ -50,9 +52,11 @@ export const QUEST_OPEN = 8;
 export const ZONE_SHOW = 6;
 
 export function restShow(f: RestFacts): RestShow {
-  const hurt = f.hp < f.hpMax - 0.5;
+  // (a hero who is merely scratched walks on with a clean page: the plate stayed up at 133 of 140 for as long as
+  // the scratch did. It stays only when they are low enough that the next fight is a risk; food is offered either way)
+  const low = f.hp < f.hpMax * LOW;
   const xp = f.fight || f.sinceXp < NEWS;
-  const plate = f.fight || hurt || f.sinceHp < LINGER || xp;
+  const plate = f.fight || low || f.sinceHp < LINGER || xp;
   return {
     plate,
     xp,
