@@ -242,6 +242,13 @@ export interface SpawnOpts {
   instant?: boolean;
 }
 
+/**
+ * How a landed hit should feel, strongest first: 'kill' (it died), 'stagger'
+ * (its guard broke), 'block' (armour, a hide or a cloak turned most of it),
+ * 'heavy' (a charged heavy or a skill), 'light'. weight.ts decides.
+ */
+export type HitStrength = 'kill' | 'stagger' | 'block' | 'heavy' | 'light';
+
 /** Things the logic tells the game, for models, particles, numbers and sound. */
 export interface CombatEvents {
   spawned: { enemy: Enemy };
@@ -250,9 +257,15 @@ export interface CombatEvents {
   windup: { enemy: Enemy; attack: AttackDef };
   /** the moment an attack goes active (whoosh, muzzle flash) */
   struck: { enemy: Enemy; attack: AttackDef };
-  enemyHit: { hit: Hit; weapon: WeaponId; heavy: boolean; skill: boolean; onFire: boolean; dirX: number; dirZ: number; ranged: boolean };
+  /**
+   * The hero's blow landed. dirX/dirZ: the way it pushed (unit, planar).
+   * strength and pause (suggested hit-pause, ms) say how hard to draw it.
+   * Burn ticks come through here too, as 'light' with pause 0 (or 'kill').
+   */
+  enemyHit: { hit: Hit; weapon: WeaponId; heavy: boolean; skill: boolean; onFire: boolean; dirX: number; dirZ: number; ranged: boolean; strength: HitStrength; pause: number };
   enemyDied: { enemy: Enemy; weapon: WeaponId; dirX: number; dirZ: number };
-  playerHit: { amount: number; from: Enemy | null; attack: AttackDef | null; x: number; y: number; z: number; knockX: number; knockZ: number };
+  /** A blow landed on the hero. knockX/knockZ: the shove (m/s). strength and pause (ms) as for enemyHit. */
+  playerHit: { amount: number; from: Enemy | null; attack: AttackDef | null; x: number; y: number; z: number; knockX: number; knockZ: number; strength: 'heavy' | 'light'; pause: number };
   /** the player slipped an attack with i-frames at the last moment */
   playerDodged: { from: Enemy };
   projectileFired: { p: Projectile; from: Enemy | null };

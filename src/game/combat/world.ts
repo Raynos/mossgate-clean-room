@@ -19,6 +19,7 @@ import { enemyStats, levelDiffMult, rollHit } from '../../sim/rules';
 import type { Sim } from '../../sim/sim';
 import { BOSSES, type BossDef, type BossPhase } from './bosses';
 import { defaultMaxDist, isRangedShape, KINDS, kindAttacks, MIST_FIRE_MULT, SNUFF_RANGE, type AttackSpec, type KindProfile } from './kinds';
+import { enemyHitWeight, PAUSE_MS, playerHitWeight } from './weight';
 import type {
   Camp, CombatEnv, CombatEvents, Enemy, EnemyState, EliteSpot, Hit, Marker, PlayerShot, PlayerStrike, PlayerTarget,
   Projectile, ProjectileKind, SpawnOpts,
@@ -334,7 +335,7 @@ export class CombatWorld {
   private strikeDist: number[] = [];
   private readonly burnHit: Hit = { enemy: null as unknown as Enemy, amount: 0, crit: false, killed: false, staggered: false, x: 0, y: 0, z: 0 };
   private readonly burnEvt: CombatEvents['enemyHit'] = {
-    hit: this.burnHit, weapon: 'staff', heavy: false, skill: false, onFire: true, dirX: 0, dirZ: 0, ranged: false,
+    hit: this.burnHit, weapon: 'staff', heavy: false, skill: false, onFire: true, dirX: 0, dirZ: 0, ranged: false, strength: 'light', pause: 0,
   };
 
   constructor(opts: { env: CombatEnv; sim: Sim; bus: GameBus }) {
@@ -541,8 +542,9 @@ export class CombatWorld {
     const ws = this.sim.weaponStats(s.weapon);
     for (let i = 0; i < n; i++) {
       const m = cand[i];
-      const d = cd[i] || 1;
-      const dirX = (m.x - s.x) / d, dirZ = (m.z - s.z) / d;
+      // the push runs from the swing to the body; right on top of it, the way the swing faces
+      const d = cd[i];
+      const dirX = d > 1e-3 ? (m.x - s.x) / d : fx, dirZ = d > 1e-3 ? (m.z - s.z) / d : fz;
       const r = rollHit({
         base: ws.hit, moveMult: s.power, rng: this.env.rng, critChance: st.critChance, critMult: st.critMult,
         onFire: s.onFire, fireBonus: st.fireBonus, attackerLevel: this.sim.level(), targetLevel: m.level,
@@ -1610,10 +1612,11 @@ export class CombatWorld {
     const st = this.sim.stats() as { armour?: number; armor?: number };
     const armour = Math.max(0, st.armour ?? st.armor ?? 0);
     const amount = Math.max(1, Math.round((base * levelDiffMult(level, p.level) * 100) / (100 + armour)));
+    const w = playerHitWeight(amount, this.sim.stats().maxHp, !!a?.marker);
     this.sim.damagePlayer(amount);
     if (a?.drain && from.state !== 'dead') from.hp = Math.min(from.maxHp, from.hp + amount * a.drain);
     this.events.emit('playerHit', {
-      amount, from, attack: a, x: p.x, y: p.y + p.height * 0.5, z: p.z, knockX: dirX * knock, knockZ: dirZ * knock,
+      amount, from, attack: a, x: p.x, y: p.y + p.height * 0.5, z: p.z, knockX: dirX * knock, knockZ: dirZ * knock, strength: w.strength, pause: w.pause,
     });
     return true;
   }
@@ -1928,6 +1931,7 @@ export class CombatWorld {
     m: Mob, amount: number, crit: boolean, weapon: WeaponId, onFire: boolean, heavy: boolean, skill: boolean,
     poiseDmg: number, knock: number, dirX: number, dirZ: number, ranged: boolean, hx: number, hy: number, hz: number,
   ): Hit {
+    const through = this.guardMult(m);
     const mult = this.damageMult(m, onFire);
     let dmg = Math.max(1, Math.round(amount * mult));
     const pendingPhase = m.boss !== null && m.phase < m.boss.phases.length;
@@ -1984,7 +1988,8 @@ export class CombatWorld {
     }
     const killed = m.hp <= 0;
     const hit: Hit = { enemy: m, amount: dmg, crit, killed, staggered, x: hx, y: hy, z: hz };
-    this.events.emit('enemyHit', { hit, weapon, heavy, skill, onFire, dirX, dirZ, ranged });
+    const w = enemyHitWeight({ killed, staggered, heavy, skill, ranged, through, tier: m.tier });
+    this.events.emit('enemyHit', { hit, weapon, heavy, skill, onFire, dirX, dirZ, ranged, strength: w.strength, pause: w.pause });
     if (killed) this.kill(m, weapon, onFire, dirX, dirZ);
     else if (m.boss) this.checkPhases(m);
     return hit;
@@ -1996,13 +2001,19 @@ export class CombatWorld {
     m.nextAttack = 0.5;
   }
 
-  private damageMult(m: Mob, onFire: boolean): number {
+  /** The share of a blow that gets through what guards it right now (rising, a phase beat, rolling armour, a cloak). */
+  private guardMult(m: Mob): number {
     let mult = 1;
     if (m.state === 'spawn') mult *= TUNING.spawnDamage;
     else if (m.state === 'special') mult *= TUNING.specialDamage;
     else if (m.state === 'attack' && m.attack && (m.attack as AttackSpec).guard !== undefined) mult *= (m.attack as AttackSpec).guard as number;
-    if (m.exposedT > 0) mult *= TUNING.exposedMult;
     if (m.cloakOn && m.boss?.cloak) mult *= m.boss.cloak.mult;
+    return mult;
+  }
+
+  private damageMult(m: Mob, onFire: boolean): number {
+    let mult = this.guardMult(m);
+    if (m.exposedT > 0) mult *= TUNING.exposedMult;
     if (onFire) mult *= m.fireMult;
     return mult;
   }
@@ -2037,6 +2048,8 @@ export class CombatWorld {
     h.staggered = false;
     h.x = m.x; h.y = m.y + m.height * 0.6; h.z = m.z;
     this.burnEvt.weapon = m.lastWeapon;
+    this.burnEvt.strength = h.killed ? 'kill' : 'light';
+    this.burnEvt.pause = h.killed ? PAUSE_MS.kill[m.tier] : 0;
     this.events.emit('enemyHit', this.burnEvt);
     if (m.hp <= 0) this.kill(m, m.lastWeapon, true, m.hitX, m.hitZ);
     else if (m.boss) this.checkPhases(m);
