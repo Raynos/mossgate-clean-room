@@ -344,7 +344,23 @@ export class QuestLog implements MenuSource {
     const st = this.status(def.id);
     if (st === 'available') return { def, low: false, side: null };
     if (st !== 'toolow') return null;
-    return { def, low: true, side: this.available().find((d) => d.kind !== 'main') ?? null };
+    return { def, low: true, side: this.suggestSide() };
+  }
+
+  /**
+   * The side quest to suggest while the next chapter is out of reach: the one
+   * pitched nearest your level (it pays the most), side quests before courses
+   * and happenings, the quest log's own order breaking ties.
+   */
+  suggestSide(): QuestDef | null {
+    const lvl = this.host.level();
+    const rank = (d: QuestDef): number => (d.kind === 'side' ? 0 : 1);
+    let best: QuestDef | null = null;
+    for (const d of this.available()) {
+      if (d.kind === 'main' || d.minLevel > lvl) continue;
+      if (!best || d.minLevel > best.minLevel || (d.minLevel === best.minLevel && rank(d) < rank(best))) best = d;
+    }
+    return best;
   }
 
   track(id: string | null): boolean {

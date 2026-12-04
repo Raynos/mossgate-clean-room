@@ -344,7 +344,9 @@ export const MAIN: QuestEntry[] = [
         onDone: '.beacon',
       },
     ],
-    rewards: { ...chapter(8, 10), items: [{ item: 'blackberry_tart', count: 2 }] },
+    // shares above the usual half: chapters whose fights are dungeons and climbs the quest
+    // does not count as objectives (xp-chain.test.ts proves the gates with 0.03 to spare)
+    rewards: { ...chapter(8, 10, 0.7), items: [{ item: 'blackberry_tart', count: 2 }] },
     talk: {
       accept: [
         'Sedgemere Bog. Lights out there at night. Not ours.',
@@ -400,7 +402,8 @@ export const MAIN: QuestEntry[] = [
         ],
       },
     ],
-    rewards: chapter(10, 12),
+    // the Glowworm Sky is crossed, not cleared
+    rewards: chapter(10, 12, 0.75),
     talk: {
       accept: [
         'The beacon! We felt it down here, warm through the floor, like a cat sat on the ceiling.',
@@ -465,7 +468,8 @@ export const MAIN: QuestEntry[] = [
         onDone: '.beacon',
       },
     ],
-    rewards: { ...chapter(12, 14), weapon: 'kettle' },
+    // the Giant is a climb more than a fight: a larger share
+    rewards: { ...chapter(12, 14, 0.7), weapon: 'kettle' },
     talk: {
       accept: [
         'Last quarryman, that’s me. Rest packed up when the Giant went quiet. Can’t carve a fellow who won’t sit still.',
@@ -539,7 +543,8 @@ export const MAIN: QuestEntry[] = [
         objectives: [{ type: 'light', fires: ['beacon_downs'] }],
       },
     ],
-    rewards: { ...chapter(14, 16), weapon: 'greatsword' },
+    // the Great Barrow's road is mostly its dead: a larger share
+    rewards: { ...chapter(14, 16, 0.7), weapon: 'greatsword' },
     talk: {
       accept: [
         'The stones said you’d come. Well. One stone said it. The others said “moss”. Stones mostly say moss.',
@@ -596,7 +601,8 @@ export const MAIN: QuestEntry[] = [
         onDone: '.morning',
       },
     ],
-    rewards: { ...chapter(16, 17), weapon: 'billhooks' },
+    // a run of beacons with few foes asked for
+    rewards: { ...chapter(16, 17, 0.55), weapon: 'billhooks' },
     talk: {
       accept: [
         'The last beacon. When it’s lit the morning will come. So the stones say. One of them said “probably”.',
@@ -653,7 +659,7 @@ export const MAIN: QuestEntry[] = [
         onDone: '.clear',
       },
     ],
-    rewards: chapter(17, 18.5),
+    rewards: chapter(17, 19),
     talk: {
       accept: [
         'Ashby’s been at the stones since dawn. He says they’re humming. I said that’s nice. He said it isn’t.',
@@ -709,7 +715,8 @@ export const MAIN: QuestEntry[] = [
         onDone: '.hearth',
       },
     ],
-    rewards: { ...chapter(18.5, 20), items: [{ item: 'last_ember', count: 1 }] },
+    // a lantern-lit descent with few fights asked for: a larger share
+    rewards: { ...chapter(19, 20, 0.7), items: [{ item: 'last_ember', count: 1 }] },
     talk: {
       accept: [
         'There’s a door in the well-house floor I was told never to open. So I never did. I’m very good at rules.',

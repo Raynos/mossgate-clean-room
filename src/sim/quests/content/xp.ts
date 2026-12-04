@@ -24,8 +24,15 @@ export function xpAt(l: number): number {
   return sum + (l - whole) * xpToNext(whole);
 }
 
-/** The share of the main quest: ~35% of the xp across a chapter's levels. */
-export const MAIN_SHARE = 0.35;
+/**
+ * The share of the main quest: half the xp across a chapter's levels. The
+ * foes a chapter sends you after, and the side quest the tracker suggests
+ * when the next chapter is out of reach, make up the rest (xp-chain.test.ts
+ * plays it through). A chapter that asks for few fights pays a larger share.
+ */
+export const MAIN_SHARE = 0.5;
+/** Acorns stay where the economy was tuned: on the old 35% share of the xp. */
+const ACORN_SHARE = 0.35;
 
 const round5 = (n: number): number => Math.max(5, Math.round(n / 5) * 5);
 
@@ -34,10 +41,10 @@ function acornsFor(xp: number, level: number): number {
   return round5((((xp / mobXp(level)) * mobAcorns(level)) * 0.4) / 0.6);
 }
 
-/** Main chapter reward spanning levels `from` → `to` (fractional ok). */
-export function chapter(from: number, to: number): { xp: number; acorns: number } {
-  const xp = round5(MAIN_SHARE * (xpAt(to) - xpAt(from)));
-  return { xp, acorns: acornsFor(xp, from) };
+/** Main chapter reward spanning levels `from` -> `to` (fractional ok). */
+export function chapter(from: number, to: number, share = MAIN_SHARE): { xp: number; acorns: number } {
+  const span = xpAt(to) - xpAt(from);
+  return { xp: round5(share * span), acorns: acornsFor(round5(ACORN_SHARE * span), from) };
 }
 
 export type RewardSize = 'small' | 'normal' | 'big' | 'epic';
