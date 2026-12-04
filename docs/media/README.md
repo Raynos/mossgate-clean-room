@@ -114,31 +114,22 @@ layout. What the game had no switch for is done page-side in
 
 ## How it was shot
 
-Every section is shot from V2. Each still was shot from one of four
-production builds, newest first:
+Every section is shot from V2, from two production builds:
 
-| Build     | Stills and clips shot from it                            |
+| Build     | Sections shot from it, whole                             |
 |-----------|----------------------------------------------------------|
-| `981b70a` | every still under the hills: golden/ 14 to 18, zone/     |
-|           | under-*, hud/ map-under, under-hills and boss-mill,      |
-|           | features/ course-updraft, -swings, -rafts, -toadstool    |
-| `97aa770` | golden/ 01 to 13; zone/ hollow-* and downs-barrow        |
-| `0db0404` | combat/, clips/ and trailer/, whole                      |
-| `8cf636d` | the rest of zone/, hud/ and features/                    |
+| `e4d43a7` | golden/, zone/, hud/ and features/                       |
+| `0db0404` | combat/, clips/ and trailer/                             |
 
-All were shot on 2026-12-04. `8cf636d` has the moss on level stone
-tops, the painted creature hides, the ford and mill stream, the beacon
-towers, the Thornring paving, the bog's mud banks and the quarry pit's
-fingerposts. `0db0404` adds the giant toadstools, the Great Barrow's
-cutting and the boss balance. `97aa770` (the game at a837545) adds the
-far tree crowns (44b014e), the deeper far flower drifts (6ccddc8),
-lichen on standing stones (9155620), the shut flowers at night
-(f5226f8) and the well-house's thatch (a837545). `981b70a` adds the
-hanging roots, buttressed root posts and round dripstone.
-
-So the stills from `8cf636d` and the fights, clips and trailers from
-`0db0404` still draw far broadleaf crowns as flat hexagons on the far
-hillsides, and the fights have none of the lichen.
+All were shot on 2026-12-04. `e4d43a7` has every look change of the
+day: the moss on stone tops, the painted hides, the ford, the beacon
+towers, the bog's banks, the giant toadstools, the Great Barrow's
+cutting and its throat drawn from afar, the far tree crowns, lichen on
+standing stones, the rebuilt meadow flowers, the shut flowers and dark
+garland at night, the well-house's thatch and the new roots.
+`0db0404` has the hides, the toadstools, the Barrow's cutting and the
+boss balance, but its far broadleaf crowns are flat hexagons, its
+standing stones have no lichen and its meadow flowers are the old ones.
 
 - **Stills** are shot three times, once per layout, each with that
   layout's own HUD: 402x874 portrait and 874x402 landscape (both
