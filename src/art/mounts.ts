@@ -189,7 +189,7 @@ function fluff(g: Geo, cx: number, cy: number, cz: number, r: number, n: number,
     g.limb(cx + nx * r * 0.1, cy + ny * r * 0.1, cz + nz * r * 0.1, tx, ty, tz, r * 0.02, r * 0.012, 3, { color: 0xd9d2bf, colorTop: 0xffffff, sway });
     // the tuft: a little parachute of down, self-lit a touch so it reads as down
     const yaw = Math.atan2(nx, nz), pit = Math.acos(Math.max(-1, Math.min(1, ny)));
-    g.cyl(r * 0.145, r * 0.012, r * 0.11, 6, [tx + nx * r * 0.06, ty + ny * r * 0.06, tz + nz * r * 0.06, pit, yaw, 0], { color: 0xd9d0b8, colorTop: 0xfbf6e8, sway }, true);
+    g.cyl(r * 0.145, r * 0.012, r * 0.11, 6, [tx + nx * r * 0.06, ty + ny * r * 0.06, tz + nz * r * 0.06, pit, yaw, 0], { color: 0xd9d0b8, colorTop: 0xfbf6e8, glow: 0.32, sway }, true);
     g.ico(r * 0.035, 0, [tx, ty, tz], { color: 0xfff6dc, glow: 0.25, sway });
   }
 }

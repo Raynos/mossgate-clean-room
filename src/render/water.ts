@@ -231,6 +231,11 @@ export function buildWater(H: Heights, groundTex: THREE.Texture): THREE.Mesh {
       uBogShallow: { value: hex(0x6f7b45) }, uBogDeep: { value: hex(0x2f4a3a) }, uWeed: { value: hex(0x7fae3c) },
     },
     vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    // The picture's alpha is the ink line's veil (look.ts draws no line where it is low). Water lays its own
+    // opacity into it, so what stands under deep water is seen as colour and not outlined through the surface:
+    // a wader's legs and a pond's bed were drawn in pen as if the water were glass.
+    blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
   });
   const mesh = new THREE.Mesh(g, m);
   mesh.name = 'water';

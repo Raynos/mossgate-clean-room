@@ -130,7 +130,16 @@ export function buildDrift(ps: PropSet, H: Heights): void {
     for (let k = 0; k < 3; k++) {
       const x = rx + nx * (k - 1) * 0.7, z = rz + nz * (k - 1) * 0.7;
       W.limb(x, ry, z, x, ry + 2.3, z, 0.03, 0.025, 4, { color: 0x6f8a3a });
-      L.ico(0.55, 1, [x, ry + 2.55, z], { color: 0xf4f0e6, colorTop: 0xffffff, lumpy: 0.12, sway: [0.2, 0.4], seed: 1510 + k });
+      // a seed head is a clock of down: a small core and a ball of fine spokes, each tipped with a tuft that holds a
+      // little light, so in the ridge's shade it is still white and not a grey stone on a stick
+      const hy = ry + 2.55;
+      L.ico(0.16, 0, [x, hy, z], { color: 0xcfc6a8 });
+      for (let j = 0; j < 30; j++) {
+        const v = 1 - (2 * (j + 0.5)) / 30, rad = Math.sqrt(1 - v * v), a = j * 2.39996 + k;
+        const ux = Math.cos(a) * rad, uz = Math.sin(a) * rad;
+        L.limb(x + ux * 0.14, hy + v * 0.14, z + uz * 0.14, x + ux * 0.5, hy + v * 0.5, z + uz * 0.5, 0.012, 0.008, 3, { color: 0xe9e3d0, glow: 0.3, sway: [0.2, 0.4] });
+        L.ico(0.085, 0, [x + ux * 0.54, hy + v * 0.54, z + uz * 0.54], { color: 0xffffff, glow: 0.42, sway: [0.2, 0.4] });
+      }
       L.cone(0.14, 0.3, 6, [x, ry + 2.0, z], { color: 0x8a6ab0 });
     }
     ps.cyl(rx, ry + 1.0, rz, 1.2, 1.0);
