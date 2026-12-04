@@ -23,10 +23,12 @@ const KITS: { name: string; melee: WeaponId; ranged: WeaponId }[] = [
 
 /**
  * Known short of the full rule, measured 2026-12-03 (docs/COMBAT.md): fast,
- * short billhooks out-cut a heavy through a hard hide, so on the thicket and
- * the bog mashing is nearly as quick as the answer. The answer still wins
- * every fight with under half the harm there; only the speed and mash rules
- * are let off.
+ * short billhooks cut so quickly that mashing the thicket is as quick as
+ * answering it (11.1 s against 10.8 s), and on the bog a masher still wins
+ * 15 of 18 though it loses 43% (the rule asks half, or a death in three).
+ * Snips now glance off a shut hide (world.ts fastGlance), which took a
+ * masher's loss at the toads from 35% to 61%. The answer still wins every
+ * fight with under half the harm; only the speed and mash rules are let off.
  */
 const SHORT: Record<string, string[]> = { billhooks: ['4-6', '7-9'] };
 

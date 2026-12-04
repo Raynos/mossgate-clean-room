@@ -33,6 +33,8 @@ export const TUNING = {
   sleepDist: 135,
   /** a waking camp never pops a member closer than this */
   popMinDist: 40,
+  /** share of a shut hide's light-blow damage a fast blade keeps on top of the hide (it glances) */
+  fastGlance: 0.4,
   /** an awake camp's respawns stay at least this far away */
   respawnMinDist: 12,
   campCheckEvery: 0.25,
@@ -2024,7 +2026,8 @@ export class CombatWorld {
     let through = this.guardMult(m);
     // a hard hide or a blade on guard turns light blows (and most of their weight) until the foe is open
     const turned = m.prof.hide !== undefined && !m.boss && !heavy && !skill && !this.isOpen(m);
-    if (turned) through *= m.prof.hide as number;
+    // quick snips glance off a hide more than a slower blow: the cross cut is their answer (weapons.test.ts)
+    if (turned) through *= (m.prof.hide as number) * (WEAPON_DATA[weapon]?.speed === 'fast' ? TUNING.fastGlance : 1);
     const mult = through * this.bonusMult(m, onFire);
     let dmg = Math.max(1, Math.round(amount * mult));
     const pendingPhase = m.boss !== null && m.phase < m.boss.phases.length;

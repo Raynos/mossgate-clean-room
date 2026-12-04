@@ -600,7 +600,10 @@ export class HeroBot {
       }
       if (this.reachable(t, d.range)) {
         const prof = KINDS[t.kind] as { hide?: number };
-        const tough = !!prof.hide || enemyStats(t.kind, t.level, t.tier).poise >= 40;
+        // a shut hide wants a heavy; with a fast blade, lights for anything else (an open hide takes them in full)
+        const open = t.exposed || t.state === 'recover';
+        const fast = d.speed === 'fast';
+        const tough = fast ? !!prof.hide && !open : !!prof.hide || enemyStats(t.kind, t.level, t.tier).poise >= 40;
         // a heavy into an open foe: double weight on its guard, half again on its health
         const openFor = t.exposed ? (t as unknown as { exposedT: number }).exposedT : 0;
         const wantHeavy = this.heavies && t.state !== 'windup' && (tough || openFor > this.commitTime('heavy') - 0.25);

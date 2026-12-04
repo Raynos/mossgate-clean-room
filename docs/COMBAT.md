@@ -84,15 +84,19 @@ The same bots and bands with each kit. The axe, the greatsword, the kettle
 and the longbow (both with the staff) keep every band fair. Billhooks did
 not: fast and short, they out-cut a heavy through a hard hide. Their reach
 went from 1.8 to 2.0 m and the Cross Cut from 2.0x (stagger 24) to 2.4x
-(stagger 32). That fixed the barrows (16-18); on the thicket and the bog
-(4-6, 7-9) mashing is still nearly as quick as the answer, though the
-answer wins every fight with under half the harm.
+(stagger 32). That fixed the barrows (16-18). Then quick snips began to
+glance off a shut hide (they keep 40% of what a hide lets through), and the
+answer bot with a fast blade cuts an open foe with lights instead of a
+heavy. Against the toads a masher now loses 61% (was 35%). Still short: on
+the thicket mashing is as quick as the answer (11.1 s against 10.8 s), and
+on the bog a masher wins 15 of 18 losing 43%, under the half the rule asks.
+The answer wins every fight there with under half the harm.
 
 | Kit        | Answer lost, worst band | Masher lost, 7-9 | Bands fully fair |
 |------------|-------------------------|------------------|------------------|
 | axe        | 26% (16-18)             | 63%              | all              |
 | greatsword | 19% (16-18, 19-20)      | 69%              | all              |
-| billhooks  | 14% (7-9)               | 34%              | all but 4-9      |
+| billhooks  | 13% (7-9)               | 43%              | all but 4-9      |
 | kettle     | 14% (13-15)             | 50%              | all              |
 | longbow    | 16% (16-18)             | 50%              | all              |
 
