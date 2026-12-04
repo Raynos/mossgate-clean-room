@@ -407,13 +407,15 @@ export function ribbonHoop(ps: PropSet, x: number, y: number, z: number, ry: num
     // thin ring in shade is no more than its own ink line
     // (the one laid flat on the pond is a slim garland: at the sky hoops' girth it was a lifebelt across the yard's water)
     const fat = flat ? 0.4 : 1;
-    ps.air.add(new THREE.TorusGeometry(R, 0.3 * fat, 6, flat ? 40 : 30), { color: RIBBON_CREAM, glow: 0.3, sway: [0.05, 0.05] }, tilt);
+    // (and holds almost none: it marks nothing from afar, and by night at the sky hoops' glow it was a white ring of
+    // light round the yard's pond, brighter than the lamps)
+    ps.air.add(new THREE.TorusGeometry(R, 0.3 * fat, 6, flat ? 40 : 30), { color: RIBBON_CREAM, glow: flat ? 0.04 : 0.3, sway: [0.05, 0.05] }, tilt);
     // the red ribbon wound round it
     const n = Math.round(R * 5);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       const m = new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.7, 0, a, 'ZXY')), new THREE.Vector3(1, 1, 1));
-      ps.air.add(new THREE.BoxGeometry(0.2 * fat, 0.72 * fat, 0.68 * fat), { color: RIBBON_RED, glow: 0.22, flat: true, sway: [0.05, 0.05] }, tilt.clone().multiply(m));
+      ps.air.add(new THREE.BoxGeometry(0.2 * fat, 0.72 * fat, 0.68 * fat), { color: RIBBON_RED, glow: flat ? 0.03 : 0.22, flat: true, sway: [0.05, 0.05] }, tilt.clone().multiply(m));
     }
     // a gold knot at the top and streamers trailing from the bottom
     const kt = new THREE.Vector3(0, R, 0).applyMatrix4(tilt);

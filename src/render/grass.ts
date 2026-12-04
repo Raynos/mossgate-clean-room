@@ -209,6 +209,8 @@ void main() {
   for (int i = 0; i < 8; i++) size *= 1.0 - 0.85 * uBodies[i].w * (1.0 - smoothstep(uBodies[i].z * 0.6, uBodies[i].z * 1.5, distance(base, uBodies[i].xy)));
   // closed and nodding while the land sleeps; open when the morning reaches them
   float open = smoothstep(0.25, 0.75, wake + (seed2 - 0.5) * 0.3);
+  // (and shut again after lamp time, each at its own minute, as the far drifts on the hills are)
+  open *= 1.0 - 0.8 * smoothstep(0.3, 0.9, uLamp.x + (seed - 0.5) * 0.25);
 
   float t = aPart.x;
   float ang = seed * 6.2831;
