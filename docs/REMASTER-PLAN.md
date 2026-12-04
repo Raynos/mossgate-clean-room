@@ -92,9 +92,11 @@ wraps up. Lanes own files; no lane edits another's without the lead.
 | Lane | Who   | Owns                                      | State    |
 |------|-------|-------------------------------------------|----------|
 | H    | Opus  | input, windows, talk box, shop keys       | done     |
-| X    | Opus  | quests, trials, services, items           | running  |
-| U    | Opus  | HUD rest, notices, loading screen         | running  |
+| X    | Opus  | quests, trials, services, items           | done     |
+| U    | Opus  | HUD rest, notices, loading screen         | done     |
 | K    | Opus  | combat rules, tells, elites, Old Hush     | running  |
+| L    | Opus  | adventurers, chat, folk rounds            | running  |
+| G    | Opus  | snags, the Long Stair, ways out           | running  |
 | S    | Fable | the style spike                           | done     |
 | C    | Fable | camera (handed over to the lead)          | done     |
 | Lead | Fable | the look, camera, and all graphics after  | building |
@@ -139,16 +141,22 @@ director, folk rounds), getting around (snags, stairs, ways out).
 
 | Phase | State        | Commit | Board |
 |-------|--------------|--------|-------|
-| 1     | done         | 71c970e | (owed)                  |
+| 1     | done         | 71c970e | night board 1           |
 | 2     | done         | 0ddd3a3 | "Mossgate V2: three     |
 |       |              |         | looks" (artifact)       |
-| 3     | running (X)  |         |                         |
-| 4     | started      | 26e8b9c | (owed)                  |
-| 6     | camera done; | 0dc9023 | (owed)                  |
+| 3     | done (X)     | d79f974 | night board 1           |
+| 4     | started      | 26e8b9c | night board 1           |
+| 6     | camera done; | 0dc9023 | night board 1           |
 |       | combat (K)   |         |                         |
-| 7     | HUD rest in  | aede1cd |                         |
-| 5, 8  | not started  |         |                         |
-| 9, 10 | not started  |         |                         |
+| 7     | HUD rest in; | aede1cd | night board 1           |
+|       | map in       | 00f9d3b |                         |
+| 8     | running (L)  |         |                         |
+| 9     | running (G)  |         |                         |
+| 5, 10 | not started  |         |                         |
+
+Night board 1 ("Mossgate Hollow V2: night board 1", a private artifact)
+holds the look, the map, the camera, hands, the HUD and the fix-first
+proof in one page.
 
 Phase 4 so far: ink is the default picture, asleep land is paper,
 lamp pools are baked. Owed in it: contact discs, the wet edge seen
