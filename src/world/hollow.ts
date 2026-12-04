@@ -255,6 +255,42 @@ export function buildHollow(H: Heights): PropSet {
     }
   }
 
+  // (three knots of mossed stones sit half under the water off the west and south bank, with open water between,
+  // so the bank's pale shallows are a broken line; the jetty lays a few short dark strokes on the water at its foot;
+  // and worn flat stones show through the earth along the edges of the yard's four roads, a few together and then none)
+  {
+    const q = mulberry32(4107);
+    for (const [a0, n] of [[3.72, 4], [4.22, 3], [2.18, 4], [5.75, 3]] as const) {
+      for (let i = 0; i < n; i++) {
+        const a = a0 + (i - (n - 1) / 2) * 0.085 + (q() - 0.5) * 0.03;
+        // (measured in from the waterline, wherever the bank puts it on this bearing)
+        let shore = 11;
+        while (shore > 4 && gh(P.pond[0] + Math.cos(a) * shore, P.pond[1] + (Math.sin(a) * shore) / 1.15) > POND_Y) shore -= 0.1;
+        const rr = shore - 0.25 - q() * 0.7 - (i % 2) * 0.55;
+        const x = P.pond[0] + Math.cos(a) * rr, z = P.pond[1] + (Math.sin(a) * rr) / 1.15, s = 0.3 + q() * 0.34;
+        ps.stone.ico(s, 1, [x, POND_Y - 0.04 - q() * 0.05, z, q() * 0.3, q() * 6, q() * 0.3, 1, 0.5 + q() * 0.2, 0.8 + q() * 0.3], { color: 0x3f4a4c, colorTop: i % 2 ? 0x6f9a4a : 0x87948c, lumpy: 0.12, flat: true, seed: 4110 + i + Math.round(a0 * 10) });
+        if (i % 2 === 0) ps.leaf.ico(s * 0.62, 0, [x + (q() - 0.5) * 0.1, POND_Y + s * 0.3, z + (q() - 0.5) * 0.1, 0, q() * 6, 0, 1, 0.3, 1], { color: 0x4f8a3e, colorTop: 0x8cc25a, flat: true });
+      }
+    }
+    const jx = P.pond[0], jz = P.pond[1] + 8.3 - 2.7;
+    for (const [w, dz, dx] of [[1.7, 0.1, 0], [1.25, 0.36, 0.12], [1.45, 0.62, -0.1], [0.7, 0.9, 0.2]] as const) ps.leaf.box(w, 0.012, 0.11, [jx + dx, POND_Y + 0.012, jz - dz], { color: 0x27455a, flat: true });
+    for (let ri = 0; ri < 4; ri++) {
+      const R = ROADS[ri], A = R.pts[0], B = R.pts[1], L = Math.min(30, Math.hypot(B[0] - A[0], B[1] - A[1]));
+      const ux = (B[0] - A[0]) / Math.hypot(B[0] - A[0], B[1] - A[1]), uz = (B[1] - A[1]) / Math.hypot(B[0] - A[0], B[1] - A[1]);
+      let side = ri % 2 ? 1 : -1;
+      for (let d = 1.5; d < L; d += 3.4 + q() * 4.2) {
+        side = -side;
+        const n = 3 + Math.floor(q() * 4);
+        for (let i = 0; i < n; i++) {
+          const along = d + i * (0.42 + q() * 0.3), off = side * (R.w - 0.55 + (q() - 0.3) * 0.9);
+          const x = A[0] + ux * along - uz * off, z = A[1] + uz * along + ux * off, s = 0.2 + q() * 0.24;
+          // (laid in the plain paint: the stone paint mosses whatever faces up, and a flat stone is all top)
+          ps.leaf.ico(s, 1, [x, gh(x, z) - s * 0.06, z, 0, q() * 6, 0, 1.2, 0.2, 0.85 + q() * 0.4], { color: 0x7d7262, colorTop: i % 3 ? 0xb3a78e : 0x9a9a8c, lumpy: 0.08, flat: true, seed: 4200 + ri * 40 + i });
+        }
+      }
+    }
+  }
+
   // ---- the root lift: a great old root arched over its shaft (the deck and the haul are the game's; it wakes later)
   ps.at(-36.5, gh(-36.5, 5.5), 5.5, 0, 1, () => {
     const W = ps.wood, bark = { color: 0x4d3a2a, colorTop: 0x7a6144, lumpy: 0.06 };
