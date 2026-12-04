@@ -23,26 +23,67 @@ the work stands and what is owed.
   each judged better than before.
 - Everything is on `main` and pushed.
 
-## The fifth pass's ten, and who has them
+## The fifth pass's ten, at the end of the night
+
+The night stopped at 07:50 on 2026-12-04 because the weekly usage limit
+was close. Every lane checkpointed and stopped; nothing is running.
+HEAD is green: tsc clean and 880 tests passed on a clean copy.
 
 | ID  | What                                        | State             |
 |-----|---------------------------------------------|-------------------|
-| F01 | Quarry marker points through the tower      | Lane G, running   |
-| F02 | Long Stair bend: roof fills a phone view    | Lane R, running   |
-| F03 | First-glide bank: arrow points up the bank  | Lane G, running   |
-| F04 | Return to the road lifts out of the market  | Lane G, running   |
-| F05 | Toad hop from off screen with no edge mark  | Next free lane    |
+| F01 | Quarry marker points through the tower      | Half, uncommitted |
+| F02 | Long Stair bend: roof fills a phone view    | Not reproduced    |
+| F03 | First-glide bank: arrow points up the bank  | Done, 79a45d1     |
+| F04 | Return to the road lifts out of the market  | Not started       |
+| F05 | Toad hop from off screen with no edge mark  | Not started       |
 | F06 | Ignition flare over hero and warning ring   | Done, efa8386     |
-| F07 | Marigold's line types before she is in shot | Lane R, running   |
-| F08 | Chat reply follows the newest sighting      | Next free lane    |
-| F09 | Damage numbers rise on one line in a pack   | Next free lane    |
-| F10 | Stile bowl rim crosses the lower body       | Lead, next        |
+| F07 | Marigold's line types before she is in shot | Done, 8859dc5     |
+| F08 | Chat reply follows the newest sighting      | Not started       |
+| F09 | Damage numbers rise on one line in a pack   | Not started       |
+| F10 | Stile bowl rim crosses the lower body       | Not started       |
 
 Also from its rows: the roots over the Root Halls pool (G2, P1; done,
 981b70a), the hard line where green meets the sleeping slope (G1; done,
 ffa5555), tall reeds on the bog bank (G5; done, 40eaf7c), the barred
-well-house door filling the right of the screen (lane R). M10 and P6 need
-a real phone.
+well-house door filling the right of the screen (done, f24969a). M10 and
+P6 need a real phone. None of the done rows has been re-scored; the
+critic has not retested F01 to F04.
+
+How to pick each one up:
+
+- **F01.** `src/game/vias.ts` and `src/game/vias.test.ts` are modified in
+  the checkout and not committed (lane G's). The lead stops short of the
+  stair tower and rounds a padded corner. The new test still fails for
+  one start, (190, -138.5), by the north-east corner, where its random
+  1 m shoves push the hero onto the stones. Next: shove only where the
+  hero has 0.5 m to spare or hold the corner lead out at 1.2 m; run tsc
+  and the suite on a clean copy; walk (196.1, -132.6) and (202.8, -146)
+  to Flint at 402x874; commit by path.
+- **F02.** Lane R walked the bend on a phone view at six pitches and
+  twelve headings and the boom never went under 6.75 m; only a hero
+  pressed to the south wall at x 50 to 52 squeezes it to a metre. Its
+  guess, not confirmed: the critic's walk was a fight, and on touch the
+  fight turn points the boom across the tunnel. Next: replay the
+  critic's walk (`astra/fifth-tools/bend.mjs`, story `main_long_stair`,
+  level 19) and log where the boom drops under a metre and where the
+  fight centre is; if the fight turn is the cause, let it stop short of
+  a heading whose boom is cut; then a walking test.
+- **F04.** `src/game/roadback.ts` picks the nearest road by x and z and
+  sets the hero at the land's height. Under the hills it should refuse
+  or keep to the under route; test from (-44.5, 149.9, 23.8).
+- **The well-house roof slab** over the door (7.4 by 0.25 by 3.9 at
+  (23, 239.4, -4.3)) still cuts the boom to about 4.1 m from one
+  heading; trimming its overhang is the lead's.
+- **The arrow audit** (lane G): 190 of 748 legs still held. The largest
+  clusters are the Drowned Steps cave (15), the Giant's boots and the
+  quarry beacon (11), the drowned hall to Nettle (8) and Hob's Crag (7).
+
+Left uncommitted in the checkout, on purpose:
+
+- `src/game/vias.ts`, `src/game/vias.test.ts`: F01, above.
+- `tools/media/clips.js`, `docs/media/clips/README.md`: lane Q's fix for
+  clips/elite, whose last second is inside a boulder. Held back until
+  the clip is shot again, so caption and video agree.
 
 ## The item check
 
@@ -345,12 +386,17 @@ frame in `docs/look/ink/`.
 - **The bog.** Beds of tall reeds with cattails and plumes stand in the
   shallows off the stepping stones (40eaf7c).
 - **Getting around (lane G).** The arrow leads out of the ford's bowl by
-  a road and keeps to roads inside the Hollow (3daabc9).
+  a road and keeps to roads inside the Hollow (3daabc9); ways in on the
+  land, the Barrow Door Brazier, glide landings in the Ford path's cut
+  and the stile are led round (79a45d1).
+- **Camera (lane R).** A hero stopped at the well-house rope is seen
+  from the yard with the door and rope past him (f24969a). A talk shot
+  starts on the first frame even with the sling drawn (8859dc5).
 - **Media (lane Q).** Fights, clips and trailers re-shot from the
   balanced build with no shielding (97aa770); goldens, the Hollow, the
   Barrow and every still under the hills re-shot, and the two tower
-  goldens recomposed as vistas (b3e0fc7). The rest above ground is being
-  shot again now.
+  goldens recomposed as vistas (b3e0fc7); then golden, zone, hud and
+  features whole from e4d43a7 (5d74761).
 
 ## Built since the fourth pass
 
@@ -408,17 +454,26 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 
 ## Owed, in order
 
-1. **The fifth pass's ten** in the table above: lanes G and R are on
-   five of them; F05, F08 and F09 wait for a free lane; F10 is the
-   lead's.
-2. **The critic's retest** of F01 to F04 on HEAD once the lanes land
-   them, on both layouts.
-3. **`docs/media/`**: lane Q is shooting the above-ground stills that
-   are still from 8cf636d, then the meadow fights, clips and trailers.
+1. **The fifth pass's open rows** in the table above: F01 to finish,
+   F02 to reproduce, F04, F05, F08, F09 and F10 to start.
+2. **The critic's retest** of F01 to F04 on both layouts once they land.
+3. **`docs/media/`**: golden, zone, hud and features are whole from
+   e4d43a7 (5d74761). Fights, clips and trailers are from 0db0404, one
+   look behind (old flowers, flat far crowns, no lichen), and nothing in
+   `docs/media/` shows the dry-brush wake edge, the flat ring of light
+   or the reed beds. Lane Q's steps for the next shoot are in its last
+   report: build HEAD in a scratch copy, serve it on 5195, render the
+   trailer sound from that copy, shoot `combat/ clips trailer`, check
+   the last second of clips/elite, run qa and check.mjs, commit by path.
 4. **Play it on a real iPhone** (P6, M10) and with a real mouse (the Esc
    rule). Every phone look so far was a 402x874 headless browser on the
    Mac.
-5. **Round eight of the target loop.** The critic's three targets are in
+5. **A phone frame-time check of the last hour's work.** One run during
+   another lane's shoot showed the downs at 17.7 ms mean with seven
+   frames over 33 ms; every other place held 16.7 ms. It was not
+   repeated on a quiet machine. The flowers now cost 121 triangles a
+   plant against 100.
+6. **Round eight of the target loop.** The critic's three targets are in
    `astra/targets/round8/` in the lead's scratch: the Cold Hearth at
    ignition, the third fire's hills, the bog bank by night. Built toward
    them so far: the flat ring of light, the dry-brush wake edge, the

@@ -525,13 +525,16 @@ its own, and a finished game rather than a demo. What that became:
 
 ## Owed
 
-1. The fifth pass's ten first changes: five are with lanes G and R,
-   two are done (F06 and the roots), three wait for a free lane.
-2. The critic's retest of F01 to F04 on HEAD on both layouts.
-3. `docs/media/`: fights, clips and trailers are from 0db0404 with no
-   shielding; goldens, the Hollow, the Barrow and every still under
-   the hills are from 97aa770 or 981b70a. The other above-ground
-   stills in zone, hud and features are still from 8cf636d and are
-   being shot again now (lane Q).
+The night stopped at 07:50 on 2026-12-04, near the weekly usage limit.
+`NEXT.md` has the state of each open row and how to pick it up.
+
+1. The fifth pass's ten first changes: F03, F06 and F07 are done, F01
+   is half built and uncommitted, F02 was not reproduced, and F04, F05,
+   F08, F09 and F10 are not started.
+2. The critic's retest of F01 to F04 on both layouts.
+3. `docs/media/`: golden, zone, hud and features are whole from
+   e4d43a7. Fights, clips and trailers are from 0db0404 with no
+   shielding, one look behind. Nothing shot shows the last three
+   picture changes (wake edge, ring of light, reed beds).
 4. A real phone: frame times over ten minutes and the ring warning on
    its speaker. A real mouse for the Esc rule.
