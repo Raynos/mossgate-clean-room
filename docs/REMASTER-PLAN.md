@@ -187,8 +187,15 @@ faces blink and differ, and dripstone is built in courses.
 The third pass, on build 2f24fe8, scored 7.15 with every row at 6 or
 above: graphics 7.17, zone 7.33, MMO 7.25, animation 6.75, UI 7.27,
 polish 7.14. It gave each row under 8 one ask. All are built except P6
-(a real phone); `NEXT.md` lists what each became. A fourth pass on HEAD
-is asked for. The bar is 7.5, so 0.35 to go.
+(a real phone); `NEXT.md` lists what each became.
+
+The fourth pass, on build 0ae5576, scored 7.67 with the lowest row at
+6: graphics 7.67, zone 7.92, MMO 7.67, animation 7.50, UI 7.82,
+polish 7.43. That meets the bar from outside. Its row at 6 was the minimap,
+whose markers were measured from the hero's east on both axes; fixed
+with a test in 89bbaf0. Still owed before the round is handed over: the
+Long Stair's first bend on a phone, the lead's own blind score, and the
+fresh run by hand. `NEXT.md` has the table of rows still at 7.
 
 ## State
 

@@ -8,18 +8,40 @@ the work stands and what is owed.
 
 - The look is ink and wash, in the game by default: sleeping land is pencil
   on warm paper, woken land is painted, the living are always in colour.
-- An outside blind playtest (the Codex buddy) has scored the game three
-  times on the 56 rows of REVIEW-R1: 6.19 with fourteen rows under 6, then
-  6.75 with four rows under 6, then 7.15 on build 2f24fe8 with every row at
-  6 or above. All three reports are in `docs/CRITIC-R1.md`.
-- The bar is 7.5 overall with no row under 6. The second half is met; the
-  first is 0.35 short.
-- The third pass gave each row under 8 one thing that would raise it. All
-  of them are built and pushed except P6, which asks for a real phone. The
-  list is under "Built since the third pass" below.
-- A fourth blind pass on HEAD has been asked for, with round six of the
-  target loop. Neither is in yet.
+- An outside blind playtest (the Codex buddy) has scored the game four
+  times on the 56 rows of REVIEW-R1: 6.19, 6.75, 7.15, and on build 0ae5576
+  **7.67 with the lowest row at 6**. All four reports are in
+  `docs/CRITIC-R1.md`.
+- The bar is 7.5 overall with no row under 6. The outside critic's fourth
+  pass meets it. The lead's own blind score and the fresh run by hand are
+  still owed before the round is handed over.
+- The fourth pass by group: graphics 7.67, zone 7.92, MMO 7.67, animation
+  7.50, UI 7.82, polish 7.43.
+- Its one row at 6 was the minimap (U6): every marker's north and south
+  was measured from the hero's east, a fault in the first build that only
+  shows away from the Hollow. It is fixed with a test (89bbaf0), which also
+  answers M2, M12 and P7.
 - Everything is on `main` and pushed.
+
+## Rows still at 7 after the fourth pass
+
+| Row | Ask                                         | State           |
+|-----|---------------------------------------------|-----------------|
+| W10 | Cut back the stair bend's overhang          | Lane G, running |
+| M9  | Shorten the boom at the stair bend          | Lane G, running |
+| P3  | Cut away cave roof between lens and hero    | Lane G, running |
+| M7  | Larger next-striker mark with a backing     | Done, 2d4b48d   |
+| M2  | Foe level on the minimap from both axes     | Done, 89bbaf0   |
+| P7  | Minimap check with X and Z 100 m apart      | Done, 89bbaf0   |
+| G2  | Vary hatch cluster spacing on the bog bank  | Owed            |
+| G3  | Thin the flame over the near shoulder       | Owed            |
+| A3  | Offset simultaneous hit numbers sideways    | Owed            |
+| A4  | Light the nearest robe's lower edge         | Owed            |
+| A5  | A weight shift on the next waiting toad     | Owed            |
+| A8  | More haunch motion on the first fast turn   | Owed            |
+| P1  | Taper the cold chamber's tallest pillars    | Owed            |
+| M10 | Ring warning on a real phone speaker        | Needs a phone   |
+| P6  | Ten minutes of frame times on a real phone  | Needs a phone   |
 
 ## Built since the third pass
 
@@ -54,22 +76,24 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 
 ## Owed, in order
 
-1. **The fourth blind pass.** Asked for on HEAD (08e3ae9 or later). It goes
-   at the end of `docs/CRITIC-R1.md` under "Fourth pass". If it is under
-   7.5, act on its asks, lowest group first.
-2. **Round six of the target loop.** Nine frames are with the buddy in its
-   scratch folder; its gap notes steer the next graphics work.
-3. **A fresh run by real input**, level 1 to the ending, with Old Hush
-   fought by hand. Lane P is playing the story through (chapter 8 of the
-   run at the time of writing); its notes are `docs/PLAYTHROUGH-R1.md`.
+1. **The Long Stair's first covered bend** on a phone: the lens goes into
+   rock and hides the hero near (32.7, -3.1). Three rows hang on it. Lane
+   G has it.
+2. **Old Hush by hand.** Lane K's input driver won 2 of 6 on HEAD where
+   earlier builds won 4 of 4, and the critic lost to him too. Lane K is
+   logging what kills it before anything is retuned.
+3. **A fresh run by real input**, level 1 to the ending. Lane P is playing
+   the story through; its notes are `docs/PLAYTHROUGH-R1.md`.
 4. **The lead's own blind score** on the 56 rows, written to
    `docs/ROUND-1.md`, with `docs/media/` re-shot.
-5. **Play it on a real iPhone** (P6). Every phone look so far was a
+5. **The owed rows in the table above**, then the fourth pass's "For
+   9/10" asks, lowest group first (polish, then animation).
+6. **Play it on a real iPhone** (P6, M10). Every phone look so far was a
    402x874 headless browser on the Mac.
-6. **Three notes from lane G.** The camera sinks into the bank for about a
-   second in the new gap beside the mill tower; a player following the
-   arrow cuts inside the Ford path's bend; the walk's minimap mark is the
-   generic place square.
+7. **Round seven of the target loop.** Round six's notes are answered for
+   the pedlar's cart, roofs, the night yard, pennants, flower stands, the
+   mushroom pools and cottage end walls. For the hearth frame hand over
+   the cold chamber (`hearthcold`), not the lit one.
 
 ## Graphics still owed
 
