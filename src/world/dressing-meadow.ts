@@ -403,11 +403,12 @@ export function buildBoarRun(ps: PropSet, H: Heights): void {
       pennant(ps, x, g(x, z), z, 3.6, i % 2 ? C.cloth : C.clothGold, Math.atan2(nx * s, nz * s) - Math.PI / 2);
     }
   });
-  // the start arch, astride the line just behind the start
+  // the start arch, astride the line behind the start and behind the lens of a rider at the mark,
+  // so the run opens on the first gates and not on its crossbeam (CRITIC-R1 D10)
   {
     const [sx0, sz0, f] = c.start;
     const dx = Math.sin(f), dz = Math.cos(f);
-    const ax = sx0 - dx * 1.6, az = sz0 - dz * 1.6;
+    const ax = sx0 - dx * 9, az = sz0 - dz * 9;
     const nx = -dz, nz = dx;
     const half = 3.0;
     ps.at(ax, g(ax, az), az, Math.atan2(nx, nz) - Math.PI / 2, 1, () => {

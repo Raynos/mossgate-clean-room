@@ -300,6 +300,18 @@ export class Courses implements GameSystem {
       this.rigs.hold = true;
       if (!rail || !this.rigs.ride(rail)) { this.rigs.hold = false; c.ride = 'foot'; p.override = this.holdOv; }
     }
+    this.faceRun(c);
+  }
+
+  /**
+   * Turn the rider (on foot, on the boar, in the barrel) and the lens down the course: the first
+   * gates, or the butts, ahead and the start gantry behind the camera, not across the screen
+   * (CRITIC-R1 D10; the start post's facing points at the first gate, population.test.ts).
+   */
+  private faceRun(c: Course): void {
+    const g = this.g;
+    g.player.yaw = c.facing;
+    g.cam.face(c.facing, -0.18);
   }
 
   private go(): void {
@@ -310,6 +322,7 @@ export class Courses implements GameSystem {
     if (p.override === this.holdOv) p.override = this.rideOv;
     this.rideOv = null;
     this.rigs.hold = false;
+    this.faceRun(c);
     if (c.ride === 'archery') {
       if (!p.ranged) { p.ranged = 'longbow'; this.loaned = true; g.hud.toast('Pip lends you her practice bow', 'info'); }
       if (p.drawn !== 'ranged') p.swap();
@@ -393,8 +406,9 @@ export class Courses implements GameSystem {
     const g = this.g, p = g.player, c = this.cur;
     if (!c || !p.alive) { if (p.override === this.holdOv) p.override = this.rideOv; return; }
     if (this.rideOv) {
-      // on the loaner: stand still at the line
+      // on the loaner: stand still at the line, turned down the course
       p.vel.x = damp(p.vel.x, 0, 8, dt); p.vel.z = damp(p.vel.z, 0, 8, dt);
+      p.yaw = dampAngle(p.yaw, c.facing, 10, dt);
       p.anim.mode = 'ride';
     } else if (this.phase === 'fade') {
       p.vel.x = 0; p.vel.z = 0;

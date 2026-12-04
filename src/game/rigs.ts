@@ -375,6 +375,8 @@ export class Rigs implements GameSystem {
     this.roll = 0; this.pitch = 0; this.spin = 0; this.bucketSw.th = 0; this.bucketSw.w = 0; this.steep = false;
     r.path.at(0, _p, _t);
     p.yaw = Math.atan2(_t.x, _t.z);
+    // the lens behind the rider, looking down the ride: boarding faced you into the camera (CRITIC-R1 D09)
+    g.cam.face(p.yaw, -0.18);
     g.sfx(r.def.kind === 'bucket' ? 'rope_creak' : 'barrel_bump', _p.x, _p.y, _p.z, 0.9);
     if (r.def.kind !== 'bucket') g.sfx('splash', _p.x, _p.y, _p.z, 0.5, 1.2);
     g.cam.shake(0.1);
