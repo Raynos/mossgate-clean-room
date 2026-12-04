@@ -98,7 +98,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The hero with a hook in each hand cutting at a Barrow Bogle at his side.
-- **Where:** Dewfall Meadow (60, 70); two Barrow Bogles 2.5 m ahead.
+- **Where:** Dewfall Meadow (60, 70); two Barrow Bogles 2.5 m ahead. The landscape take stands the lens further back and higher, so the bogles clear the health bar.
 - **Why:** A pair of quick hooks, the last melee weapon, from level 15.
 
 ## The Ember Sling
@@ -187,7 +187,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Weak: in portrait one mudlurk fills the near corner and the second is out of frame; the landscape and desktop takes turn round to the hero swinging at one. The mudlurk's name plate over it by the drowned hall's water.
+- **What:** Weak: no mudlurk shows; they are down in the mud, and in portrait the lens sits close against the hall wall. The hero swings his staff at the drowned hall's water (a 67); in landscape and desktop the orange ring of a belly flop lies on the floor behind him, and on desktop the mudlurk's bar is at the top.
 - **Where:** The Drowned Places (130, 160), under the hills. Spawned at their band, set on the hero.
 - **Why:** The drowned toads that belly flop.
 
@@ -237,8 +237,8 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** A Road Bogle with its bronze blade in the King's Hall, the hero swinging back.
-- **Where:** The King's Hall on the Barrow Roads (-150, 118), under the downs. Spawned at their band, set on the hero.
+- **What:** Road Bogles with their bronze blades on the hero in the King's Hall, a crowned figure in the hall behind; in portrait two are on him and a hit (a 75) lands, on desktop one stands at his right.
+- **Where:** The King's Hall on the Barrow Roads (-150, 118), under the downs. Spawned at their band, set on the hero. The portrait and landscape takes turn the lens a long way round and stand it back, so the bogles at the hero's side are in frame.
 - **Why:** The barrow road haunters.
 
 ## Hushlings (L18-20)
@@ -277,7 +277,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Mother Brindle coming down the thicket path at the hero, "The Bramble Bitch" and her bar at the top.
+- **What:** Mother Brindle coming at the hero through the long grass beside the thicket path, a tree house and its stair behind, "The Bramble Bitch" and her bar at the top.
 - **Where:** Spawned 8 m ahead and set on the hero; an elite at its own level.
 - **Why:** Gate elite, thicket to bog, level 7. Elites and bosses take the big bar.
 
@@ -357,8 +357,8 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The Sleeper King, a crowned sheet ghost, coming down the hall at the hero over an orange sweep, his bar at the top; in the landscape take his red beam has just landed (a 51 off the hero) and the screen's red hurt edge is up.
-- **Where:** The King's Hall on the Barrow Roads (-150, 118), his own hall; spawned 9 m ahead and set on the hero, a boss at its own level. The landscape take turns the other way, so the king clears the bar's title.
+- **What:** The Sleeper King, a crowned sheet ghost, over the hero on the hall floor with his orange sweep round them, his bar at the top; in the landscape take he stands at the hero's left, close to the lens, his blade raised.
+- **Where:** The King's Hall on the Barrow Roads (-150, 118), his own hall; spawned 9 m ahead and set on the hero, a boss at its own level. The landscape take looks along the hero's back from further out, so the king at his side stays in frame.
 - **Why:** The barrow's boss, level 18. Elites and bosses take the big bar.
 
 ## Old Hush, the Last Snuffer
