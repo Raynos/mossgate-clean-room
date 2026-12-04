@@ -27,6 +27,10 @@ describe('hints once', () => {
     expect(tipStep(done, { ...f0, canMount: true }).due).toBe('mount');
     expect(tipStep(done, { ...f0, seed: true }).due).toBe('glide');
   });
+  it('lets only the fight’s own tip speak in a fight', () => {
+    expect(tipStep(new Set(), { ...f0, since: 30, fight: true }).due).toBe('dodge');
+    expect(tipStep(new Set<TipId>(['dodge']), { ...f0, since: 30, fight: true }).due).toBe(null);
+  });
   it('speaks to the device in hand', () => {
     expect(tipText('dodge', { touch: false, ranged: null }).text).toContain('Shift');
     expect(tipText('dodge', { touch: true, ranged: null }).text).toContain('Tap');

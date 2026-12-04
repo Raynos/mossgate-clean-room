@@ -25,6 +25,8 @@ export const ICON = {
   map: S('<path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="currentColor" fill-opacity=".15"/><path d="M9 4v14M15 6v14"/>'),
   quest: S('<path d="M7 3h10v18l-5-3-5 3z" fill="currentColor" fill-opacity=".2"/><path d="M10 8h4M10 12h4"/>'),
   menu: S('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),
+  /** the one menu access on a phone: the book the HUD and map are pages of */
+  book: S('<path d="M12 6c-2.500-1.600-5.500-2-8-1.500v14c2.500-.5 5.500-.1 8 1.500 2.500-1.600 5.500-2 8-1.500v-14c-2.500-.5-5.500-.1-8 1.500z"/><path d="M12 6v14"/><path d="M7 9h2.500M7 12h2.500M14.500 9H17M14.500 12H17"/>'),
   char: S('<circle cx="12" cy="7.500" r="3.500"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/>'),
   close: S('<path d="M6 6l12 12M18 6 6 18"/>', 'stroke-width="2.600"'),
   back: S('<path d="m14 5-7 7 7 7"/>', 'stroke-width="2.600"'),

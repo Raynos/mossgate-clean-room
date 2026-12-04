@@ -83,7 +83,8 @@ export function tipStep(done: ReadonlySet<TipId>, f: TipFacts): { retire: TipId[
   for (const id of TIP_ORDER) {
     if (done.has(id)) continue;
     if (tipKnown(id, f)) { retire.push(id); continue; }
-    if (!due && tipDue(id, f)) due = id;
+    // in a fight only the fight's own tip may speak
+    if (!due && tipDue(id, f) && (!f.fight || id === 'dodge')) due = id;
   }
   return { retire, due };
 }
