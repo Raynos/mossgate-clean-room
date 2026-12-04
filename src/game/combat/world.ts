@@ -2163,7 +2163,7 @@ export class CombatWorld {
         const g = this.env.ground(m.x, m.y + 0.5, m.z);
         const w = this.env.water(m.x, m.z);
         const base = Math.max(Number.isFinite(g) ? g : m.y - m.prof.hover, Number.isFinite(w) ? w : -1e9);
-        const target = base + m.prof.hover;
+        const target = base + (m.state === 'recover' ? (m.attack as AttackSpec | null)?.settle ?? m.prof.hover : m.prof.hover);
         m.y += (target - m.y) * (1 - Math.exp(-3 * dt));
       }
     }

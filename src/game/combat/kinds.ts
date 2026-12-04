@@ -48,6 +48,8 @@ export interface AttackSpec extends AttackDef {
   drain?: number;
   /** straight into this attack id after the recover (feints, vanish-and-strike) */
   next?: string;
+  /** floaters: the recover sinks to this hover height (m), down where a staff can reach */
+  settle?: number;
   /** snuff: puts out a lit fire within this distance (default 2.2: it must walk there) */
   snuffRange?: number;
   /** summons: level of the adds (default own level − 1) and the cap on that kind alive in the group */
@@ -176,7 +178,9 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   wisp: P({
     kind: 'wisp', radius: 0.35, height: 0.7, flying: true, hover: 1.5, notice: 18, turn: 4, prefer: 9, keepAway: 5, mist: true,
     attacks: [
-      A('mote', 'shot', 'cast', 0.7, 0.1, 0.6, 1.0, { projectile: 'wisp', speed: 9, minDist: 2, maxDist: 18 }),
+      A('mote', 'shot', 'cast', 0.7, 0.1, 0.6, 1.0, { projectile: 'wisp', speed: 9, minDist: 4, maxDist: 12, next: 'dip' }),
+      // after each mote it drifts in to see what it hit, low and open: the staff's moment
+      A('dip', 'lunge', 'cast', 0.2, 0.6, 1.5, 0, { range: 7, width: 0.5, dive: true, exposed: true, settle: 0.9, scripted: true }),
       blinkStep(8, 6),
     ],
     rare: A('motes', 'volley', 'cast', 0.8, 0.1, 0.7, 0.75, { projectile: 'wisp', count: 3, spread: 0.5, speed: 9, minDist: 3, maxDist: 18, cooldown: 5 }),
@@ -215,7 +219,7 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   glowmoth: P({
     kind: 'glowmoth', radius: 0.5, height: 0.6, flying: true, hover: 2.0, notice: 18, turn: 4, prefer: 6,
     attacks: [
-      A('dive', 'lunge', 'dive', 0.7, 0.45, 0.8, 1.0, { range: 8, width: 0.7, dive: true, minDist: 2.5, maxDist: 9, knock: 3 }),
+      A('dive', 'lunge', 'dive', 0.7, 0.45, 1.0, 1.0, { range: 8, width: 0.7, dive: true, minDist: 2.5, maxDist: 9, knock: 3, exposed: true, settle: 1.4 }),
       A('spores', 'lob', 'shed', 0.7, 0.1, 0.6, 0.35, { projectile: 'spore', speed: 7, radius: 2.2, marker: true, linger: 4, minDist: 2, maxDist: 10, cooldown: 6 }),
     ],
     rare: A('moonring', 'nova', 'flare', 1.0, 0.2, 0.8, 1.0, { radius: 3.5, marker: true, cooldown: 8, maxDist: 3 }),
@@ -224,7 +228,8 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   galecrow: P({
     kind: 'galecrow', radius: 0.5, height: 0.6, flying: true, hover: 5, notice: 22, turn: 3.5, prefer: 9,
     attacks: [
-      A('swoop', 'lunge', 'swoop', 0.8, 0.7, 0.6, 0.9, { range: 14, width: 0.9, dive: true, minDist: 4, maxDist: 15, knock: 4 }),
+      // the swoop pulls up just past you, low and labouring: a beat in staff reach before it climbs again
+      A('swoop', 'lunge', 'swoop', 0.8, 0.55, 1.2, 0.9, { range: 11, width: 0.9, dive: true, minDist: 4, maxDist: 12, knock: 4, exposed: true, settle: 1.2 }),
       A('gust', 'shot', 'flap', 0.65, 0.1, 0.6, 0.5, { projectile: 'gust', speed: 14, knock: 11, minDist: 4, maxDist: 15, cooldown: 4 }),
     ],
     rare: A('feathers', 'volley', 'flap', 0.8, 0.1, 0.6, 0.65, { projectile: 'arrow', count: 5, spread: 0.7, speed: 18, minDist: 4, maxDist: 16, cooldown: 6 }),

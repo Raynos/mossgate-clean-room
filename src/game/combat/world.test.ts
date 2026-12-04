@@ -80,6 +80,29 @@ describe('camps', () => {
   });
 });
 
+describe('floaters come down to the staff', () => {
+  // a wisp used to hang 5-9 m off and a crow 5 m up: a staff (2.6 m, 140°) never touched them
+  for (const kind of ['wisp', 'galecrow', 'glowmoth'] as EnemyId[]) {
+    it(`${kind}: after it attacks, a standing staff can hit it while it is open`, () => {
+      const r = makeRig(10, 3);
+      r.player.invulnerable = true;
+      const e = r.world.spawn({ kind, level: 10, x: 0, y: 0, z: 10, yaw: Math.PI, instant: true });
+      const hits = record(r.world, 'enemyHit');
+      let tried = -1, open = 0;
+      run(r, 30, 1 / 60, {
+        each: (t) => {
+          if (e.state !== 'recover' || t - tried < 0.5) return;
+          const yaw = Math.atan2(e.x - r.player.x, e.z - r.player.z);
+          const before = hits.length;
+          r.world.strike({ weapon: 'staff', x: r.player.x, y: r.player.y, z: r.player.z, yaw, range: 2.6, arc: (140 * Math.PI) / 180, power: 0.001, onFire: false });
+          if (hits.length > before) { tried = t; if (e.exposed) open++; }
+        },
+      });
+      expect(open, `${kind} hits while open`).toBeGreaterThanOrEqual(2);
+    });
+  }
+});
+
 describe('every kind', () => {
   for (const kind of KIND_IDS) {
     it(`${kind}: notices, closes in, winds up, hits and can be killed`, () => {
