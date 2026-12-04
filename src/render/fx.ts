@@ -324,9 +324,12 @@ uniform vec4 uWind;
 varying vec2 vUv;
 varying vec3 vParam;
 varying vec3 vFw;
+varying float vLens;
 void main() {
   vUv = position.xy;
   vParam = aParam.xyz;
+  // a lens that stands in a fire sees nothing else: the fire thins to a ghost as the lens comes inside its width
+  vLens = mix(0.1, 1.0, smoothstep(aFlame.w * 0.45, aFlame.w * 1.1 + 0.4, distance(cameraPosition.xz, aFlame.xz)));
   vec3 camR = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
   float size = aFlame.w;
   vec3 wp = aFlame.xyz + camR * position.x * size * 0.9 + vec3(0.0, position.y * size * 1.6, 0.0);
@@ -343,6 +346,7 @@ uniform vec4 uPlayer;
 varying vec2 vUv;
 varying vec3 vParam;
 varying vec3 vFw;
+varying float vLens;
 void main() {
   float y = vUv.y;
   float ph = vParam.x;
@@ -376,7 +380,7 @@ void main() {
   vec3 col = mix(cOut, cMid, mid);
   col = mix(col, cCore, core);
   col = mix(col, cRim, rim * 0.7);
-  float a = outer * heat;
+  float a = outer * heat * vLens;
   // a fire that stands between the lens and the hero thins to a ghost of itself over them (the bowl under it is
   // cut away the same way, render/toon.ts)
   {
