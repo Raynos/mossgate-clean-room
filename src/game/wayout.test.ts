@@ -65,6 +65,8 @@ const BASINS: Basin[] = [
     pts: (w) => grid(120, -170, 196, -96, 6, (x, z) => w.H.h(x, z) < QUARRY_FLOOR_Y + 3 && room(w, x, w.H.h(x, z), z)),
     rides: [[QUARRY_LIFT.b[0], QUARRY_LIFT.b[2]], [QUARRY_BUCKET.pts[0][0], QUARRY_BUCKET.pts[0][2]]],
   },
+  // where a playtester was held in the Ford's pit (docs/PLAYTHROUGH-R1.md, handoff), and the foot of the meadow lane
+  { name: 'the Ford pit', within: 30, pts: () => [[84.5, 116], [86, 118], [81, 114], [122, 93], [90, 116], [118, 100]] },
   // and on foot, with no ride: from the corners and the middle of the floor (a glide off the Giant's crown lands in
   // it too) up the ramp road to the quarry road at the rim; a playtester found no way up (docs/PLAYTHROUGH-R1.md, 37)
   {
