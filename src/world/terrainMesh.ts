@@ -6,7 +6,7 @@ import { castShadow } from '../render/engine';
 import { G } from '../render/globals';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
 import { CELL, GRID_N, Heights } from './heights';
-import { HALF, P, QUARRY_FLOOR_Y } from './layout';
+import { BOG_WATER_Y, HALF, P, QUARRY_FLOOR_Y } from './layout';
 import type { Maps } from './maps';
 
 const vert = /* glsl */ `
@@ -223,6 +223,23 @@ void main() {
   float hInk = 0.0;
 #ifdef LOOK_INK
   {
+    // A mud bank standing out of the bog was one flat brown, cut out with scissors. Mud is a wash that pooled as it
+    // dried: dark and cool in some patches and warm in others, stained olive where weed was stranded, darkest in a
+    // wet margin at the water, and ringed above that by the pale lines each fall of the water left behind.
+    float hb = vWp.y - ${BOG_WATER_Y.toFixed(2)};
+    float bank = smoothstep(0.25, 0.8, mask.g) * (1.0 - rockAmt) * (1.0 - road) * step(-0.35, hb) * (1.0 - smoothstep(1.1, 1.7, hb));
+    if (bank > 0.01) {
+      float m1 = texture2D(uNoiseTex, vWp.xz * 0.13).r, m2 = texture2D(uNoiseTex, vWp.xz * 0.21 + 0.6).g;
+      float hw = hb + (m1 - 0.5) * 0.12;
+      albedo = mix(albedo, albedo * mix(vec3(0.7, 0.73, 0.8), vec3(1.2, 1.14, 0.98), smoothstep(0.38, 0.62, m1)), bank);
+      albedo = mix(albedo, vec3(0.16, 0.2, 0.04) * (0.85 + m2 * 0.4), smoothstep(0.56, 0.7, m2 + (m1 - 0.5) * 0.3) * 0.5 * bank);
+      albedo *= 1.0 - 0.34 * bank * (1.0 - smoothstep(0.03, 0.13, hw));
+      float tl = hw / 0.13 + 0.25, tw = fwidth(tl) * 1.2;
+      float tide = (1.0 - smoothstep(tw, tw * 2.2, abs(fract(tl) - 0.5))) * step(0.0, hw) * step(hw, 0.6);
+      tide *= smoothstep(0.34, 0.42, texture2D(uNoiseTex, vWp.xz * 0.05 + floor(tl) * 0.23).b) * (1.0 - smoothstep(35.0, 70.0, distance(vWp, uCamPos)));
+      albedo *= 1.0 + 0.5 * tide * bank;
+      hInk = max(hInk, bank * (1.0 - smoothstep(0.012, 0.03, abs(hw - 0.02))) * 0.6 * (1.0 - smoothstep(40.0, 80.0, distance(vWp, uCamPos))));
+    }
     // hachures: short pen strokes down the fall line, in rows, as a map-maker draws a bank (the map itself is
     // drawn the same way, ui/mapart.ts). Two sets, so a bank of any bearing has one.
     // Drawn twice: fine strokes close to, and a coarser set four times the size for the far hills, so distant land
