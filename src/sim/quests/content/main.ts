@@ -703,6 +703,8 @@ export const MAIN: QuestEntry[] = [
     minLevel: 19,
     requires: ['main_mistfall'],
     blurb: 'Under the Hollow a stair goes down to the very bottom, to the first fire the hills ever had.',
+    // the stair's lanterns are a long way down from any lit fire: oil to raise a flame by the first
+    startItems: [{ item: 'lamp_oil', count: 2 }],
     steps: [
       {
         text: 'Find the top of the Long Stair',
@@ -730,6 +732,7 @@ export const MAIN: QuestEntry[] = [
       accept: [
         'There’s a door in the well-house floor I was told never to open. So I never did. I’m very good at rules.',
         'Rootwhistle says it’s the top of the Long Stair, and it goes all the way down. To the Cold Hearth.',
+        'Take my oil. No fire’s burned on that stair since before my gran. Light up when you reach the first lantern.',
         'Light the lanterns as you go. Then come back and tell me what’s at the bottom. Don’t touch it. Just look.',
       ],
       progress: ['Down’s easy. It’s coming back up that hurts the knees.'],
