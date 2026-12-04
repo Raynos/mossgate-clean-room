@@ -1,9 +1,10 @@
 // The big map: a page of the book. The zone is an ink drawing that takes paint where the land has woken
 // (mapart.ts), with each country's name and levels written on it, a small drawing for every place found,
 // and pins for you, fires, gates, folk, courses and the tracked goal. Drag to pan, pinch or wheel to zoom.
-import { COURSES, NPCS, POIS, ZONES, type CourseId, type NpcId, type PoiId } from '../data/roster';
+import { COURSES, FIRES, NPCS, POIS, ZONES, type CourseId, type NpcId, type PoiId } from '../data/roster';
 import { WAYMARKS } from '../game/vias';
 import { P, zoneAt } from '../world/layout';
+import { COUNTRY_PAINT } from '../world/posts';
 import { WICON } from './icons';
 import { ZONE_LABELS } from './mapart';
 import { clamp, empty, esc, header, tabs, Win, type TapKind, type WinHost } from './win-kit';
@@ -27,11 +28,22 @@ const LEGEND: [string, string][] = [
 
 interface Pt { x: number; y: number }
 
+type ZoneKey = keyof typeof ZONES;
+/** The index beside the map: each layer's countries in the order the story walks them. */
+const INDEX: Record<Tab, ZoneKey[]> = {
+  over: ['hollow', 'meadow', 'thicket', 'bog', 'quarry', 'ridge', 'downs'],
+  under: ['roothalls', 'market', 'drowned', 'glowworm', 'barrowroads', 'deep', 'coldhearth'],
+};
+const UNDER_PAINT: Partial<Record<ZoneKey, number>> = { roothalls: 0x8a6a48, market: 0xe0a030, drowned: 0x4f8aa8, glowworm: 0x6fd0c0, barrowroads: 0x9a78b0, deep: 0x6a6e8a, coldhearth: 0xc9d2e0 };
+const hex = (n: number): string => '#' + n.toString(16).padStart(6, '0');
+
 export class MapWin extends Win {
   private tab: Tab;
   private cv: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private zoneEl: HTMLElement | null = null;
+  private indexEl: HTMLElement | null = null;
+  private indexSig = '';
   /** label boxes already on the page this frame: a later label that would cross one is left out */
   private boxes: number[] = [];
   private seats: { id: keyof typeof ZONES; x: number; y: number; size: number }[] = [];
@@ -84,8 +96,8 @@ export class MapWin extends Win {
         : 'You have not found the way down yet.';
       body = `<div class="body"><div class="scroll">${empty(msg)}</div></div>`;
     } else {
-      body = `<div class="body wx-col"><div class="wx-map"><canvas></canvas><div class="wx-zone"></div>` +
-        `<div class="wx-mapctl"><div class="btn plain" data-t="zin" aria-label="Zoom in">${WICON.plus}</div><div class="btn plain" data-t="zout" aria-label="Zoom out">${WICON.minus}</div><div class="btn plain" data-t="me" aria-label="Find me">${WICON.locate}</div></div></div>` +
+      body = `<div class="body wx-col"><div class="wx-row"><div class="wx-index"></div><div class="wx-map"><canvas></canvas><div class="wx-zone"></div>` +
+        `<div class="wx-mapctl"><div class="btn plain" data-t="zin" aria-label="Zoom in">${WICON.plus}</div><div class="btn plain" data-t="zout" aria-label="Zoom out">${WICON.minus}</div><div class="btn plain" data-t="me" aria-label="Find me">${WICON.locate}</div></div></div></div>` +
         `<div class="wx-legend">${LEGEND.map(([i, t]) => `<span>${i}${t}</span>`).join('')}</div></div>`;
     }
     return header(this.mode, '<h2>Map</h2>', '', strip) + body;
@@ -95,6 +107,8 @@ export class MapWin extends Win {
     this.cv = this.el.querySelector('canvas');
     this.zoneEl = this.el.querySelector('.wx-zone');
     this.zoneSig = '';
+    this.indexEl = this.el.querySelector('.wx-index');
+    this.indexSig = '';
     this.ctx = this.cv?.getContext('2d') ?? null;
     if (!this.cv) return;
     const cv = this.cv;
@@ -211,7 +225,8 @@ export class MapWin extends Win {
     // the countries' names take their room first, and are written last, over everything
     this.seats.length = 0;
     // nothing is written under the window's own furniture: the zoom buttons, the place card and the compass
-    this.claim(W - 66 * this.u, 0, W, 172 * this.u);
+    // (a phone in portrait lays the three buttons in a row along the top, in the band of paper over the square map)
+    if (this.mode === 'portrait') this.claim(W - 166 * this.u, 0, W, 60 * this.u); else this.claim(W - 66 * this.u, 0, W, 172 * this.u);
     this.claim(0, H - 78 * this.u, 190 * this.u, H);
     this.claim(W - 62 * this.u, H - 72 * this.u, W, H);
     if (!under) for (const zl of ZONE_LABELS) this.seat(ctx, zl.id, this.sx(zl.x), this.sy(zl.z), this.u, x0, y0, side);
@@ -329,6 +344,42 @@ export class MapWin extends Win {
     }
     if (!under) this.rose(ctx, W - 34 * u, H - 40 * u, u);
     this.drawZone();
+    this.drawIndex();
+  }
+
+  /** Where a country's row takes the map: its name's seat above ground, the middle of its fires below. */
+  private zoneSpot(id: ZoneKey): { x: number; z: number } | null {
+    const zl = ZONE_LABELS.find((l) => l.id === id);
+    if (zl) return { x: zl.x, z: zl.z };
+    let x = 0, z = 0, n = 0;
+    for (const f of this.g.world.fires.all()) if (FIRES[f.id].zone === id) { x += f.pos.x; z += f.pos.z; n++; }
+    return n ? { x: x / n, z: z / n } : null;
+  }
+
+  /**
+   * The index beside the map (a wide window has paper to spare either side of a square map): each country of this
+   * layer with its colour, its levels, how many of its fires are lit, and which one you are in. A row takes the map
+   * there. Rewritten only when what it says changes.
+   */
+  private drawIndex(): void {
+    const e = this.indexEl;
+    if (!e) return;
+    const g = this.g, st = g.sim.state, under = this.tab === 'under';
+    const here: string = g.zone;
+    const rows = INDEX[this.tab].map((id) => {
+      let lit = 0, all = 0;
+      for (const f of g.world.fires.all()) if (FIRES[f.id].zone === id) { all++; if (f.lit) lit++; }
+      return { id, lit, all, seen: st.zones.includes(id) };
+    });
+    const sig = this.tab + here + rows.map((r) => `${r.lit}${r.seen ? 's' : 'n'}`).join(',');
+    if (sig === this.indexSig) return;
+    this.indexSig = sig;
+    e.innerHTML = `<h3>${under ? 'Under the hills' : 'The hills'}</h3>` + rows.map((r) => {
+      const zd = ZONES[r.id], band = 'band' in zd && zd.band ? (zd.band[0] === zd.band[1] ? `Level ${zd.band[0]}` : `Levels ${zd.band[0]} to ${zd.band[1]}`) : 'A safe place';
+      const paint = hex(COUNTRY_PAINT[r.id] ?? UNDER_PAINT[r.id] ?? 0x8a7a5a);
+      const fires = r.all ? `<i class="${r.lit === r.all ? 'full' : ''}">${r.lit} of ${r.all} fires</i>` : '';
+      return `<div class="row${r.id === here ? ' here' : ''}${r.seen ? '' : ' unseen'}" data-t="zone" data-id="${r.id}"><b style="background:${paint}"></b><span>${esc(zd.name)}<small>${r.seen ? band : `${band} · not yet walked`}</small></span>${fires}</div>`;
+    }).join('');
   }
 
   private drawZone(): void {
@@ -539,6 +590,15 @@ export class MapWin extends Win {
         const p = this.g.player.pos;
         this.cx = p.x; this.cz = p.z;
         if (this.zoom < 2.2) this.zoom = 2.2;
+        this.hover = null;
+        this.clampView();
+        return;
+      }
+      case 'zone': {
+        const p = this.zoneSpot(t.dataset.id as ZoneKey);
+        if (!p) return 'quiet';
+        this.cx = p.x; this.cz = p.z;
+        this.zoom = 2.4;
         this.hover = null;
         this.clampView();
         return;

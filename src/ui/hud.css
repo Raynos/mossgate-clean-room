@@ -533,6 +533,31 @@ div.wx-gap { height: 0.8rem; }
 /* map */
 .body.wx-col { flex-direction: column; }
 .wx-map { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #c9b98a; touch-action: none; }
+/* the index beside the map: a wide window has paper to spare either side of a square map */
+.wx-row { flex: 1; min-height: 0; display: flex; }
+.wx-index { flex: none; width: 23rem; overflow-y: auto; padding: 1rem 0.9rem 1rem 1.2rem; border-right: 0.22rem solid var(--ink); background: var(--paper); }
+.wx-index h3 { margin: 0 0 0.6rem; font: italic 800 1.7rem var(--display, Alegreya, Georgia, serif); }
+.wx-index .row { display: flex; align-items: center; gap: 0.8rem; padding: 0.55rem 0.6rem; border-radius: 0.9rem; cursor: pointer; border: 0.16rem solid transparent; }
+.wx-index .row:hover { background: rgba(120, 92, 52, 0.12); }
+.wx-index .row.here { border-color: var(--ink); background: rgba(255, 210, 63, 0.22); }
+.wx-index .row b { flex: none; width: 1.3rem; height: 2.6rem; border-radius: 0.35rem; border: 0.14rem solid var(--ink); }
+.wx-index .row span { flex: 1; min-width: 0; font: 800 1.3rem var(--body); line-height: 1.15; }
+.wx-index .row small { display: block; font: 700 1.05rem var(--body); opacity: 0.72; }
+.wx-index .row i { flex: none; font: 700 1.05rem var(--body); font-style: normal; opacity: 0.8; text-align: right; max-width: 5.4rem; }
+.wx-index .row i.full { color: #a85a10; opacity: 1; }
+.wx-index .row.unseen span, .wx-index .row.unseen i { opacity: 0.55; }
+.wx-index .row.unseen b { opacity: 0.4; }
+.portrait .wx-row { flex-direction: column-reverse; }
+.portrait .wx-mapctl { flex-direction: row; top: 0.7rem; right: 0.8rem; }
+.portrait .wx-index { width: auto; flex: none; max-height: 30%; border-right: 0; border-top: 0.22rem solid var(--ink); padding: 0.5rem 0.8rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.6rem; }
+.portrait .wx-index h3 { display: none; }
+.portrait .wx-index .row { padding: 0.3rem 0.4rem; gap: 0.5rem; }
+.portrait .wx-index .row b { width: 0.9rem; height: 2.1rem; }
+.portrait .wx-index .row i { display: none; }
+.landscape .wx-index { width: 19rem; padding: 0.5rem 0.6rem; }
+.landscape .wx-index h3 { display: none; }
+.landscape .wx-index .row { padding: 0.25rem 0.4rem; }
+.landscape .wx-index .row b { height: 2rem; }
 .wx-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .wx-map canvas:active { cursor: grabbing; }
 .wx-zone { position: absolute; left: 1rem; bottom: 1rem; max-width: calc(100% - 8rem); padding: 0.5rem 1.4rem 0.6rem; border-radius: 1.2rem; background: var(--paper); border: 0.22rem solid var(--ink); font: italic 800 1.8rem/1.1 var(--head); pointer-events: none; box-shadow: 0 0.3rem 1rem rgba(0, 0, 0, 0.3); }
