@@ -377,7 +377,11 @@ its own, and a finished game rather than a demo. What that became:
   has woken (00f9d3b, 07496af), and the minimap places things truly
   (89bbaf0).
 - **Hands.** Talk frees the mouse, a click in a talk never swings, and
-  every action a speaker offers has a key (71c970e).
+  every action a speaker offers has a key. One Esc does one thing: with
+  the mouse held by the game it frees the mouse and opens the menu, and
+  in the menu it closes it and hands the mouse back (71c970e). The
+  rule is in `src/ui/windows.ts`; a headless browser cannot hold the
+  mouse, so this one wants Jake's own hand to confirm.
 - **Found while shooting the stills again.** The Sunken Mill's great
   wheel had not been drawn at all: it was culled for good by a sphere
   measured before it had a place (f00e398;
