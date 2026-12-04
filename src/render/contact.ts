@@ -50,7 +50,9 @@ export class Contact {
           float a = 1.0 - smoothstep(0.42, 0.92, r);
           a += 0.16 * smoothstep(0.5, 0.74, r) * (1.0 - smoothstep(0.78, 0.92, r));
           a *= vK;
-          gl_FragColor = vec4(mix(vec3(1.0), vec3(0.50, 0.52, 0.72), a), 1.0);
+          // and darkest right under the soles, gone within half the wash: on dark stone the wide wash alone is lost
+          float core = (1.0 - smoothstep(0.04, 0.5, r)) * vK;
+          gl_FragColor = vec4(mix(vec3(1.0), vec3(0.50, 0.52, 0.72), a) * mix(vec3(1.0), vec3(0.6, 0.6, 0.74), core), 1.0);
         }`,
       transparent: true,
       depthWrite: false,

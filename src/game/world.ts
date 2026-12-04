@@ -73,7 +73,8 @@ export class World {
     this.map = new WorldMap();
     this.lamps = new LampMap(this.H);
     const scene = engine.scene;
-    this.contact = new Contact(scene, (x, y, z) => this.H.ground(x, y, z));
+    // (on a stair under the hills the wash lies on the tread a body is drawn on, not on the ramp under the steps)
+    this.contact = new Contact(scene, (x, y, z) => { const gy = this.H.ground(x, y, z); return gy + this.caves.treadLift(x, gy, z); });
     scene.add(this.sky.mesh);
     const terrain = buildTerrain(this.H, this.maps);
     scene.add(terrain);
