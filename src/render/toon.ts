@@ -95,14 +95,16 @@ ${LIGHTING}
 ${FOG}
 void main() {
   #ifdef WIND
-    // foliage melts away in front of the lens, so a bush never blinds the camera. It is measured at a point a pace
-    // and a half in under the leaf, which for a round clump is near its middle, so a clump goes whole and not as a
-    // slice with a rim; and behind a hero at arm's length it goes most of the way out to him: a crown the lens sat
-    // under was a dark veil over half a phone.
-    float cd = distance(vWp - normalize(vN) * 1.5, uCamPos);
-    float boom = distance(uPlayer.xyz + vec3(0.0, 0.95, 0.0), uCamPos);
-    float near = boom < 15.0 ? clamp(boom * 0.76, 2.6, 5.0) : 2.6, band = boom < 15.0 ? 0.7 : 2.1;
-    if (cd < near + band) { float th = fract(dot(gl_FragCoord.xy, vec2(0.7548777, 0.5698403))); if (cd < near + th * band) discard; }
+    // Foliage never blinds the camera, and it is never a veil. A clump of leaves whose middle lies within three
+    // paces of the line from the lens to the hero is not drawn at all; every other clump is drawn whole. (The middle
+    // is taken a pace and a half in under the leaf, which is near enough for a round clump, so the cut falls between
+    // clumps and the pen draws its edge.) Faded by dither a crown hung as a dark stippled sheet over half a phone.
+    if (distance(vWp, uCamPos) < 0.9) discard;
+    vec3 mid = vWp - normalize(vN) * 1.4 - uCamPos;
+    vec3 wH = uPlayer.xyz + vec3(0.0, 0.95, 0.0) - uCamPos;
+    float wl = length(wH);
+    float wt = wl < 15.0 ? clamp(dot(mid, wH / max(wl, 0.001)), 0.0, max(wl - 0.8, 0.0)) : 0.0;
+    if (length(mid - wH / max(wl, 0.001) * wt) < 3.0) discard;
   #endif
   #ifndef ALIVE
   {
