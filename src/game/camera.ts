@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { clamp, damp, easeInOutCubic, lerp } from '../core/math';
 import type { Engine } from '../render/engine';
+import { fightDepth, freeCone } from './fightshot';
 import { bodyShown, layoutOf, tiltFor, TRAVEL, type Layout } from './framing';
 import type { Physics } from './physics';
 
@@ -75,6 +76,11 @@ export class CameraRig {
 
   /** A foe worth keeping in frame (touch only): with the look thumb at rest the camera eases round to hold it near the middle. */
   assist: { x: number; z: number } | null = null;
+  /**
+   * The fight, set each frame by FightCam: its middle, the boom it needs, how far into it we are (0..1)
+   * and whether the camera may turn by itself (touch only: a mouse is never steered).
+   */
+  fight: { x: number; z: number; need: number; k: number; turn: boolean } | null = null;
   private lookIdle = 0;
 
   /** Point the camera straight at something (used after respawn and when a talk begins). */
@@ -85,7 +91,17 @@ export class CameraRig {
     const portrait = this.engine.height > this.engine.width;
     this.yaw -= o.lookX;
     this.lookIdle = Math.abs(o.lookX) + Math.abs(o.lookY) > 0.0005 ? 0 : this.lookIdle + dt;
-    if (this.assist && this.fp < 0.3 && this.cine < 0.01 && this.lookIdle > 0.8) {
+    const fight = this.fight, fk = fight ? fight.k : 0;
+    if (fight && fight.turn && this.fp < 0.3 && this.cine < 0.01 && this.lookIdle > 0.45) {
+      // touch: with the look thumb at rest the camera eases round to keep the fight in the picture
+      const dx = fight.x - feet.x, dz = fight.z - feet.z;
+      if (dx * dx + dz * dz > 1.5 * 1.5) {
+        let d = Math.atan2(dx, dz) - this.yaw;
+        d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2;
+        const over = Math.abs(d) - freeCone(portrait);
+        if (over > 0) this.yaw += Math.sign(d) * over * Math.min(1, dt * 2.6) * Math.min(1, (this.lookIdle - 0.45) * 2.5) * fk;
+      }
+    } else if (this.assist && this.fp < 0.3 && this.cine < 0.01 && this.lookIdle > 0.8) {
       const dx = this.assist.x - feet.x, dz = this.assist.z - feet.z;
       if (dx * dx + dz * dz > 2.2 * 2.2) {
         let d = Math.atan2(dx, dz) - this.yaw;
@@ -131,15 +147,17 @@ export class CameraRig {
     if (this.pivot.distanceToSquared(_p) > 36) this.pivot.copy(_p);
     // speed draws the lens back a little: a sprint, a gallop and a glide all want more road in view
     const fast = clamp((o.speed - 6.5) / 9, 0, 1);
-    const want = lay.depth * this.zoom * (o.mounted ? 1.14 : 1) * (o.under ? 0.86 : 1) * (1 + Math.max(0, -pitch) * 0.2) * (1 + fast * 0.12);
-    // shoulder: the lens stands to the hero's right, unless a wall is there
-    const sideWant = lay.side * (1 - k);
+    // a fight draws it back further, by as much as the biggest thing in it needs
+    const want = lay.depth * this.zoom * (o.mounted ? 1.14 : 1) * (o.under ? 0.86 : 1) * (1 + Math.max(0, -pitch) * 0.2) * (1 + fast * 0.12) * (fight ? fightDepth(fight.need, lay.depth, fk) : 1);
+    // shoulder: the lens stands to the hero's right, unless a wall is there; further out in a fight, so the swing is seen past the hood
+    const sideWant = lay.side * (1 + fk * 0.45) * (1 - k);
     const rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw);
     const sideRoom = sideWant > 0.01 ? this.physics.sweep(this.pivot.x, this.pivot.y, this.pivot.z, rx, 0, rz, sideWant, LENS, THIN) : 0;
     this.side = sideRoom < this.side ? sideRoom : damp(this.side, sideRoom, 4, dt);
     _e.set(this.pivot.x + rx * this.side, this.pivot.y - this.landDip, this.pivot.z + rz * this.side);
     // tipped up by the tilt, the lens looks along the line of sight from above it
-    this.tilt = damp(this.tilt, tiltFor(lay.feet, (this.engine.camera.fov * Math.PI) / 180, anchor, this.dist) * (1 - k), 5, dt);
+    // (and it rises a little in a fight: a foe two strides ahead stands clear of the hood)
+    this.tilt = damp(this.tilt, (tiltFor(lay.feet, (this.engine.camera.fov * Math.PI) / 180, anchor, this.dist) + fk * (portrait ? 0.06 : 0.03)) * (1 - k), 5, dt);
     const bp = pitch - this.tilt, cb = Math.cos(bp);
     _d.set(-Math.sin(yaw) * cb, -Math.sin(bp), -Math.cos(yaw) * cb);
     // looking up: the camera settles low behind the heels instead of burying itself in the ground,

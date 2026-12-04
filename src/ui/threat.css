@@ -1,0 +1,6 @@
+/* Warnings at the screen's edge: a red brush stroke on the side a blow is coming from. */
+.threats { position: absolute; inset: 0; pointer-events: none; z-index: 7; overflow: hidden; }
+.threats i { position: absolute; width: 5.2rem; height: 10.4rem; will-change: transform, opacity; }
+.threats svg { width: 100%; height: 100%; display: block; overflow: visible; }
+/* the stroke's belly faces the middle of the screen; drawn pointing left, so it is flipped to sit on the right at angle 0 */
+.threats path { fill: #e0483a; stroke: #2b2118; stroke-width: 3; stroke-linejoin: round; paint-order: stroke; transform: scaleX(-1); transform-origin: 30px 60px; filter: drop-shadow(0 0 6px rgba(224, 72, 58, 0.55)); }

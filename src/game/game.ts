@@ -26,6 +26,7 @@ import { UnderHill } from './underhill';
 import { ViewModel } from './viewmodel';
 import { zoneAt } from '../world/layout';
 import { CameraRig } from './camera';
+import { FightCam } from './fightcam';
 import { TalkCam } from './talkcam';
 import type { Hit, PlayerShot, PlayerStrike } from './combat/types';
 import { Input } from './input';
@@ -138,7 +139,7 @@ export class Game implements PlayerHost {
     g.windows = win;
     g.hud.onMenu = (id) => win.open(id);
     g.systems.push({ update: (_dt, real) => win.update(real) });
-    g.systems.push(new TalkCam(g));
+    g.systems.push(new TalkCam(g), new FightCam(g));
     if (location.search.includes('zoo=')) void import('./zoo').then((m) => { g.zoo = m.buildZoo(g); });
     // fires that were burning when we last played
     for (const id of g.sim.state.litFires) g.world.fires.light(id, true);

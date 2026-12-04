@@ -19,8 +19,8 @@ export interface TravelFrame {
  */
 export const TRAVEL: Record<Layout, TravelFrame> = {
   portrait: { depth: 6.6, feet: 0.15, side: 0.5 },
-  landscape: { depth: 5.7, feet: 0.1, side: 0.6 },
-  desktop: { depth: 6.1, feet: 0.1, side: 0.7 },
+  landscape: { depth: 5.7, feet: 0.13, side: 0.6 },
+  desktop: { depth: 6.1, feet: 0.2, side: 0.7 },
 };
 
 /** A phone on its side is much wider than a desktop window. */
