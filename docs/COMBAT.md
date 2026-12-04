@@ -597,6 +597,46 @@ their wind-up began:
 
 The fault was the timing, not the drawing.
 
+## Boss health: how long each main boss lasts (bosspace.ts)
+
+PLAYTHROUGH-R1 problems 36 and 41: the Foreman fell in 70 s by hand, the
+Sleeper King took about six minutes. Each main boss's health is now set
+in one table from how long he should last against the hero who comes to
+him: the level between his chapter's opening and the next one's, with
+the staff at the tier the story gives by then (a tier every four
+levels, a kiln tier every six). His pool is the seconds times what that
+hero takes off him a second: the light staff blow (base hit, tier, power
+and the level gap) times the boss's pace, light blows' worth a second
+his fight lets land (his openings, armour, cloak, the fire he fears),
+measured with the answer bot.
+
+| Boss         | Lv | Hero | Pace | Seconds | Health, was | Health  |
+|--------------|----|------|------|---------|-------------|---------|
+| Grindle      | 10 | 9    | 1.3  | 110     | 5,644       | 5,547   |
+| The Foreman  | 14 | 13   | 2.2  | 110     | 10,699      | 13,928  |
+| Sleeper King | 18 | 15   | 1.1  | 110     | 9,362       | 6,503   |
+| Old Hush     | 20 | 20   | 2.63 | 100     | 28,188      | 28,194  |
+
+bosspace.test.ts holds every pool at 90 to 180 s of its hero's expected
+damage a second, and plays each fight with the answer bot to keep the
+paces honest (within a quarter). Eight bot fights each at the table's
+hero, staff, sling, the flame, three pasties:
+
+| Boss         | Won, was | Time, was         | Won now | Time now     |
+|--------------|----------|-------------------|---------|--------------|
+| Grindle      | 3 of 8   | 99 to 112 s       | 3 of 8  | 98 to 120 s  |
+| The Foreman  | 8 of 8   | 77 to 95 s        | 8 of 8  | 97 to 120 s  |
+| Sleeper King | 0 of 8   | dies, 59 to 152 s | 2 of 8  | 106 to 110 s |
+| Old Hush     | 8 of 8   | 62 to 144 s       | 8 of 8  | the same     |
+
+By hand the Foreman's 70 s at 10,699 becomes about 90 s, and the
+Sleeper King at level 15 now needs 6,503 where he had 9,362. His fight
+is still lost more often than won at 15, three levels under him: he and
+his road-wardens hit hard enough to kill the hero in 60 to 120 s
+whatever his health. That is his level (18, the Barrow's 17) against a
+chapter that opens at 14, not his pool; it is for the lead (his level,
+or his blows). Grindle at level 9 is the same at one level under.
+
 ## Hit weight (weight.ts, weight.test.ts)
 
 Every landed blow carries a strength and a suggested hit-pause in ms.

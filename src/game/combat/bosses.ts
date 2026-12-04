@@ -4,6 +4,7 @@
 // fights stay fair on a phone.
 import type { EnemyTier } from '../../core/events';
 import { ELITES, type EliteId, type EnemyId } from '../../data/roster';
+import { bossHpMult } from './bosspace';
 import { HUSH } from './hush';
 import { KINDS, TELL, type AttackSpec } from './kinds';
 
@@ -48,7 +49,7 @@ export interface BossDef {
     radius: number; mult: number; window?: number; hold?: number; holdGrow?: number; adds?: number;
     keepers?: { kind: EnemyId; count: number; level: number; delay: number };
   };
-  /** multiplies its health (a long fight you choose) */
+  /** multiplies its health (the main bosses' come from bosspace.ts) */
   hp?: number;
   /** multiplies its damage (a long fight hits softer, so it can be learned) */
   dmg?: number;
@@ -202,6 +203,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
   // ------------------------------------------------ dungeon bosses
   grindle: {
     id: 'grindle', tier: 'boss', scale: 2.2, notice: 30, leash: 60, arena: 18,
+    hp: bossHpMult('grindle'),
     attacks: [
       basic('mudlurk', 1.4),
       A('surface', 'slam', 'surface', 1.4, 0.3, 1.1, 1.4, { at: 'target', burrow: true, radius: 3.2, marker: true, minDist: 4, maxDist: 22, cooldown: 7, knock: 8, lockAt: 0.75 }),
@@ -217,6 +219,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
   },
   foreman: {
     id: 'foreman', tier: 'boss', scale: 2.2, notice: 30, leash: 60, arena: 20,
+    hp: bossHpMult('foreman'),
     attacks: [
       basic('cobble', 1.4),
       A('overhead', 'slam', 'slam', 1.4, 0.25, 1.4, 1.5, { range: 3.4, radius: 3.8, marker: true, armored: true, cooldown: 5, maxDist: 5, knock: 9 }),
@@ -232,6 +235,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
   },
   sleeperking: {
     id: 'sleeperking', tier: 'boss', scale: 2.0, notice: 30, leash: 60, arena: 18,
+    hp: bossHpMult('sleeperking'),
     attacks: [
       basic('bogle', 1.4),
       A('gravecleave', 'slam', 'cleave', 1.4, 0.25, 1.1, 1.5, { range: 2.8, radius: 3.2, marker: true, cooldown: 5, maxDist: 4, knock: 8 }),
@@ -250,7 +254,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
   oldhush: {
     id: 'oldhush', tier: 'boss', scale: 2.6, notice: 40, leash: 80, arena: 20,
     fireWeak: 2.5,
-    hp: HUSH.hp,
+    hp: bossHpMult('oldhush'),
     dmg: HUSH.dmg,
     // light the hearth: three seconds wide open, then snuffers come for it
     cloak: { radius: 30, mult: 0.3, window: HUSH.window, hold: HUSH.hold, holdGrow: HUSH.holdGrow, adds: HUSH.adds, keepers: { kind: 'snuffer', count: 2, level: 19, delay: 0.5 } },
