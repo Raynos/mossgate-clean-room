@@ -283,6 +283,47 @@ export function reeds(ps: PropSet, x: number, y: number, z: number, s: number, s
   }
 }
 
+/**
+ * A bed of tall reeds standing in shallow water at (x, z), its water line at y: bowed stems twice a hero's height,
+ * long arching blades, cattails and nodding plumes, the whole leaning a little one way. No collider: it is walked through.
+ */
+export function reedBed(ps: PropSet, x: number, y: number, z: number, R: number, seed: number, ground?: Ground): void {
+  const q = mulberry32(seed), L = ps.leaf;
+  const mixHex = (a: number, b: number, t: number): number => (Math.round(lerp((a >> 16) & 255, (b >> 16) & 255, t)) << 16) | (Math.round(lerp((a >> 8) & 255, (b >> 8) & 255, t)) << 8) | Math.round(lerp(a & 255, b & 255, t));
+  const lean = q() * 6.283, n = Math.round(12 + R * 9);
+  for (let i = 0; i < n; i++) {
+    const a = q() * 6.283, d = Math.sqrt(q()) * R, bx = x + Math.cos(a) * d, bz = z + Math.sin(a) * d;
+    const by = (ground ? Math.min(ground(bx, bz), y) : y) - 0.15;
+    const edge = d / R, h = (2.5 + q() * 2.0) * (1 - edge * 0.32);
+    // each stem bows out from the heart of the bed, and all of them a little downwind
+    const out = 0.05 + q() * 0.14 + edge * 0.12, oa = a + (q() - 0.5) * 0.9;
+    const ox = Math.cos(oa) * out + Math.cos(lean) * 0.09, oz = Math.sin(oa) * out + Math.sin(lean) * 0.09;
+    const P = (u: number, rr: number): [number, number, number, number] => [bx + ox * h * u * u, by + h * u, bz + oz * h * u * u, rr];
+    const green = mixHex(0x47652f, 0x6c873a, q()), kind = q();
+    L.sweep([P(0, 0.034), P(0.35, 0.03), P(0.7, 0.021), P(1, 0.007)], 4, { color: green, colorTop: 0xb9c273, sway: [0, 0.8] });
+    if (kind < 0.3) {
+      // a cattail: a brown club under the tip
+      L.sweep([P(0.74, 0.02), P(0.765, 0.06), P(0.86, 0.064), P(0.885, 0.03), P(0.9, 0.012)], 6, { color: 0x452b1a, colorTop: 0x6e472b, sway: [0.55, 0.72] });
+    } else if (kind < 0.66) {
+      // a plume: a feathered head that leaves the stem's tip and nods over to one side
+      const pa = oa + (q() - 0.5) * 0.7, pl = 0.55 + q() * 0.4, cx = Math.cos(pa), cz = Math.sin(pa), [tx, ty, tz] = P(1, 0);
+      const col = mixHex(0xe6d6a6, 0xd0b4b0, q());
+      // (a fox's brush in shape: thin where it leaves the stem, full past the bend, falling to a point)
+      const arc: [number, number, number, number][] = [];
+      for (let k = 0; k <= 5; k++) { const u = k / 5; arc.push([tx + cx * pl * u, ty - 0.1 + pl * (0.9 * u - 1.25 * u * u), tz + cz * pl * u, [0.01, 0.045, 0.075, 0.07, 0.045, 0.008][k]]); }
+      L.sweep(arc, 5, { color: col, colorTop: mixHex(col, 0xfff6e0, 0.5), sway: [0.8, 1] }, 0.6);
+    }
+    // long blades from low on the stem, arching out and falling at the tip
+    const nb = 2 + (q() < 0.4 ? 1 : 0);
+    for (let k = 0; k < nb; k++) {
+      const la = q() * 6.283, len = (0.9 + q() * 0.9) * (h / 3.4), [sx, sy, sz] = P(0.06 + q() * 0.32, 0), cx = Math.cos(la), cz = Math.sin(la);
+      const arc: [number, number, number, number][] = [];
+      for (let j = 0; j <= 5; j++) { const u = j / 5; arc.push([sx + cx * len * 0.8 * u, sy + len * (1.7 * u - 1.15 * u * u), sz + cz * len * 0.8 * u, [0.016, 0.036, 0.044, 0.038, 0.024, 0.005][j]]); }
+      L.sweep(arc, 3, { color: green, colorTop: 0xa9b862, sway: [0.15, 0.9] }, 0.3);
+    }
+  }
+}
+
 /** A toadstool; glowing ones are self-lit (soft blue-green or warm). */
 export function toadstool(ps: PropSet, x: number, y: number, z: number, s: number, glow: number | null, seed = 1): void {
   const r = mulberry32(seed);

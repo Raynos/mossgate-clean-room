@@ -2,7 +2,7 @@
 import { mulberry32 } from '../core/math';
 import { C, PropSet, cottage, lanternPost } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
-import { FLAG_COLS, flowers, hangingLantern, leafBall, GREENS, ragPost, reeds, rock, seat, toadstool, walkway, type Ground, type V3 } from './dressing-kit';
+import { FLAG_COLS, flowers, hangingLantern, leafBall, GREENS, ragPost, reedBed, reeds, rock, seat, toadstool, walkway, type Ground, type V3 } from './dressing-kit';
 import { bootPost, eelTraps, forkPost, peatStack, punt, sunkCart, wayShrine } from './dressing-props';
 import { postById } from './posts';
 import { ropeFence } from './giantKit';
@@ -61,6 +61,25 @@ export function buildSteppingStones(ps: PropSet, H: Heights): void {
       reeds(ps, x, Math.min(g(x, z), BOG_WATER_Y), z, 0.9, 8400 + i);
     }
   });
+  // tall reed beds in the shallows a few strides off the stones, clear of the course: stands to see against the sky
+  // from the water, by day and by night (their own dice, so nothing else on the bog moves)
+  {
+    const q = mulberry32(8470);
+    const beds: [number, number][] = [];
+    for (let i = 2; i < stones.length && beds.length < 7; i += 3) {
+      const s = stones[i];
+      for (let tries = 0; tries < 10; tries++) {
+        const a = q() * Math.PI * 2, d = 5 + q() * 5, x = s.x + Math.cos(a) * d, z = s.z + Math.sin(a) * d;
+        const depth = BOG_WATER_Y - g(x, z);
+        if (depth < 0.05 || depth > 0.7) continue;
+        if (stones.some((o) => Math.hypot(o.x - x, o.z - z) < 4.2)) continue;
+        if (beds.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < 13)) continue;
+        beds.push([x, z]);
+        reedBed(ps, x, BOG_WATER_Y, z, 1.5 + q() * 1.1, 8480 + i, g);
+        break;
+      }
+    }
+  }
   // the start: a little landing on Sedge's island with a post and lantern
   const [sx0, sz0] = [COURSES_AT.stones!.start[0], COURSES_AT.stones!.start[1]];
   ps.at(sx0 - 1.5, g(sx0 - 1.5, sz0 - 1.6), sz0 - 1.6, 0, 1, () => lanternPost(ps, 2.5, 8501));
