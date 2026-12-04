@@ -95,7 +95,9 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
   // (the wash is a fixed step under the paper's white, whatever the hour: when a whole valley lies in a hill's
   // shadow at dawn it is still a page of pale paper, not a grey one)
   vec3 washL = mix(vec3(skyY) * vec3(0.7, 0.74, 0.94) * 0.95, vec3(litY) * 1.12 * vec3(0.5, 0.56, 0.78), 0.6);
-  vec3 paper = a * mix(washL, vec3(litY) * 1.12, lit);
+  // (on sleeping land a shadow is only a breath of grey on the page: the open ground stays within a tenth of paper)
+  vec3 paperLit = vec3(litY) * 1.12 * vec3(1.03, 1.0, 0.94);
+  vec3 paper = a * mix(mix(washL, paperLit, 0.55), paperLit, lit);
   vec3 c = mix(paper, paint, w);
   // and the wash pools a little darker along the edge of a shade
   return c * (1.0 - 0.2 * t * (1.0 - t) * 4.0);

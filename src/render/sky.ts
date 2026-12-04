@@ -54,6 +54,10 @@ void main() {
     col = mix(col, vec3(0.93, 0.89, 0.8) * max(skyY * 1.5, 0.2), (1.0 - smoothstep(0.0, 0.3, h)) * 0.3 * day);
     // and the brush was loaded at the top of the page: a deeper cobalt overhead
     col *= mix(vec3(1.0), vec3(0.66, 0.81, 1.05), smoothstep(0.05, 0.55, h) * day);
+    // over land that still sleeps the sky is not painted yet either: warm paper with a breath of blue-grey in it.
+    // It is washed in as the land round the hero wakes.
+    float sy2 = dot(col, vec3(0.3, 0.5, 0.2));
+    col = mix(col, vec3(1.08, 1.0, 0.87) * max(sy2 * 1.7, 0.3) + col * 0.12, uVeil * 0.94 * day);
   }
 #endif
   // clouds: two drifting layers, lit on the side that faces the sun
