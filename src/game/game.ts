@@ -25,6 +25,7 @@ import { GiantClimb } from './giantclimb';
 import { ShopNudge } from './shopnudge';
 import { HushLesson } from './hushlesson';
 import { UpdraftRide } from './updraftride';
+import { StairBar } from './stairbar';
 import { Happenings } from './happenings';
 import { UnderHill } from './underhill';
 import { ViewModel } from './viewmodel';
@@ -141,7 +142,7 @@ export class Game implements PlayerHost {
     g.rigs = new Rigs(g);
     g.courses = new Courses(g, g.rigs);
     g.trials = new Trials(g);
-    g.systems.push(g.rigs, g.courses, new UnderHill(g), g.trials, new GiantClimb(g), new Happenings(g), new ShopNudge(g), new HushLesson(g), new UpdraftRide(g));
+    g.systems.push(g.rigs, g.courses, new UnderHill(g), g.trials, new GiantClimb(g), new Happenings(g), new ShopNudge(g), new HushLesson(g), new UpdraftRide(g), new StairBar(g));
     g.view = new ViewModel(g);
     g.systems.push(g.view);
     const win = new Windows(g);
