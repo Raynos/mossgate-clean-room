@@ -150,7 +150,8 @@ void main() {
   float edge = depth + (a.r - 0.5) * 0.14;
   float foam = smoothstep(0.16, 0.05, edge) + smoothstep(0.34, 0.3, edge) * smoothstep(0.22, 0.26, edge) * 0.5;
   foam += smoothstep(0.62, 0.7, b.r * 0.6 + a.g * 0.5) * smoothstep(0.8, 2.4, speed);
-  foam = clamp(foam, 0.0, 1.0) * (1.0 - murk * 0.6);
+  // (a bog has no surf: its floor lies a hand under the water for whole acres, and a foam line there is a pale sheet)
+  foam = clamp(foam, 0.0, 1.0) * (1.0 - murk * 0.94);
 #ifdef LOOK_INK
   // the pale line where water meets bank is left off along half the shore, and the bank lays its own dark on the
   // water there instead: a pond sits in the ground, it is not a blue plate with a white rim
