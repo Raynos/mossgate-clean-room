@@ -79,6 +79,36 @@ void main() {
   float sp = step(0.93, texture2D(uNoiseTex, vWp.xz * 0.9 + rip * 0.4 + uTime * 0.02).a * (0.7 + 0.3 * a.r));
   col += uSunColor * sp * 0.25 * sh * sunVis * pl.wake * (1.0 - murk);
 
+#ifdef LOOK_INK
+  {
+    // Painted water. The wash is laid in rings that follow the depth, with pigment pooled at each ring's edge.
+    float rings = depth * 2.2 + (a.g - 0.5) * 0.25;
+    float poolE = smoothstep(0.8, 1.0, fract(rings)) * (1.0 - smoothstep(1.6, 2.8, rings));
+    col *= 1.0 - 0.12 * poolE;
+    // The sky lies on it as short level strokes, the way a loaded brush is dragged across: level across the view,
+    // thin along it.
+    vec2 vh = V.xz / max(length(V.xz), 0.001);
+    float su = dot(vWp.xz, vec2(vh.y, -vh.x)), sv = dot(vWp.xz, vh);
+    float st = texture2D(uNoiseTex, vec2(su * 0.045 + uTime * 0.004, sv * 0.42)).r;
+    float st2 = texture2D(uNoiseTex, vec2(su * 0.09 - uTime * 0.006, sv * 0.9 + 0.37)).g;
+    float stroke = smoothstep(0.6, 0.68, st * 0.6 + st2 * 0.5) * (1.0 - weed) * (1.0 - murk * 0.6);
+    col = mix(col, skyRef * 1.05 + vec3(0.05), stroke * 0.5 * smoothstep(0.15, 0.6, depth));
+    // the bank's own dark, dragged down into the water beside it
+    float bankS = smoothstep(0.48, 0.56, st2 * 0.7 + st * 0.4) * (1.0 - smoothstep(0.08, 0.85, depth));
+    col = mix(col, col * vec3(0.5, 0.66, 0.6), bankS * 0.6);
+    // a fire or a lamp lies on the water as warm strokes
+    vec3 warm = pointLights(vWp, vec3(0.0, 1.0, 0.0)) + texture2D(uLampTex, vWp.xz / 500.0 + 0.5).rgb * 2.0 * uLamp.x;
+    col += warm * (stroke * 1.3 + bankS * 0.5 + 0.12);
+    // and each near flame drags a broken streak of itself across the water toward whoever looks
+    for (int i = 0; i < 4; i++) {
+      vec2 toL = uLightPos[i].xz - vWp.xz;
+      float dl = length(toL), side = abs(toL.x * vh.y - toL.y * vh.x), beyond = -dot(toL, vh);
+      float streakL = smoothstep(0.55 + dl * 0.05, 0.1, side) * smoothstep(0.0, 1.5, beyond) * (1.0 - smoothstep(6.0, 22.0, dl));
+      streakL *= smoothstep(0.42, 0.6, st * 0.5 + st2 * 0.6) * step(abs(uLightPos[i].y - vWp.y - 3.0), 6.0);
+      col += uLightCol[i] * streakL * mix(0.25, 1.1, uLamp.y) * (1.0 - weed);
+    }
+  }
+#endif
   // foam: a wobbling line at the bank, and streaks in fast water
   float edge = depth + (a.r - 0.5) * 0.14;
   float foam = smoothstep(0.16, 0.05, edge) + smoothstep(0.34, 0.3, edge) * smoothstep(0.22, 0.26, edge) * 0.5;
