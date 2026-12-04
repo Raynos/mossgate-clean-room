@@ -408,9 +408,12 @@ export class QuestLog implements MenuSource {
     for (const s of d.startItems ?? []) this.host.grantItem(s.item, s.count);
     this.emit('questAccepted', { quest: id });
     if (d.kind !== 'happening') this.toast(`Quest accepted: ${d.name}`, 'quest');
-    // what you just asked someone for is what you want to follow, over a happening the world took up for you
+    // what you just asked someone for is what you want to follow, over a happening the world took up for you;
+    // and a happening the world takes up (rain at the shrine, a raid on the gate) does not take the tracker from
+    // a next chapter waiting on you: nothing tracked there means "go to its giver" (pickTracked)
     const was = this.state.tracked ? this.defs.get(this.state.tracked) : undefined;
-    if (!was || d.kind === 'main' || (was.kind === 'happening' && d.kind !== 'happening')) this.state.tracked = id;
+    const waiting = d.kind === 'happening' && !was && this.nextUp()?.low === false;
+    if ((!was && !waiting) || d.kind === 'main' || (was?.kind === 'happening' && d.kind !== 'happening')) this.state.tracked = id;
     this.startStep(id);
     this.advance(id);
     return true;

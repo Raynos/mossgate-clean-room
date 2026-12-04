@@ -436,6 +436,32 @@ describe('what the tracker follows', () => {
     back.restore(log.serialize());
     expect(back.tracked).toBe(null);
   });
+
+  it('a happening the world takes up does not take the tracker from a next chapter waiting on its giver', () => {
+    const defs = [
+      one('ch1', [{ type: 'kill', enemy: 'mossling', count: 1 }], { kind: 'main' }),
+      one('ch2', [{ type: 'kill', enemy: 'mossling', count: 1 }], { kind: 'main', requires: ['ch1'], minLevel: 3 }),
+      one('rain', [{ type: 'flag', flag: 'rain_at_shrine' }], { kind: 'happening' }),
+    ] as QuestDef[];
+    const { host, log } = setup(defs);
+    host.setLevel(3);
+    log.accept('ch1');
+    host.kill('mossling');
+    log.turnIn('ch1');
+    expect(log.tracked).toBe(null);
+    // the rain comes on as the hero walks past the shrine on the way to the giver: the card still names the giver
+    log.accept('rain');
+    expect(log.isActive('rain')).toBe(true);
+    expect(log.tracked).toBe(null);
+    expect(log.nextUp()?.def.id).toBe('ch2');
+    // with nothing waiting on you (the next chapter is past your level) the happening is followed as before
+    const low = setup(defs);
+    low.log.accept('ch1');
+    low.host.kill('mossling');
+    low.log.turnIn('ch1');
+    low.log.accept('rain');
+    expect(low.log.tracked).toBe('rain');
+  });
 });
 
 describe('a step never runs past the last one', () => {
