@@ -1,5 +1,6 @@
 // The pause menu: resume, settings (look, sound, pictures), a controls
 // cheat-sheet for the layout in use, saving and starting over.
+import { returnToRoad } from '../game/roadback';
 import { QUALITY } from '../render/engine';
 import { ICON, WICON } from './icons';
 import { esc, header, tabs, Win, type Mode, type TapKind, type WinHost } from './win-kit';
@@ -48,6 +49,8 @@ export class MenuWin extends Win {
   private s: StoredSettings;
   private resetStep = 0;
   private note = '';
+  /** why the road would not take the hero back just now */
+  private roadNote = '';
 
   constructor(host: WinHost) {
     super(host, 'menu');
@@ -109,6 +112,9 @@ export class MenuWin extends Win {
     return `<h5>Saving</h5><p class="wx-note">The game saves itself every half a minute, and whenever you put the phone down.</p>` +
       `<div class="wx-seg"><div class="btn" data-t="save">${WICON.save}Save now</div></div>` +
       (this.note ? `<p class="good wx-msg">${esc(this.note)}</p>` : '') +
+      `<h5 class="wx-gap">Stuck?</h5><p class="wx-note">If the hills have you wedged somewhere with no way on, this sets you down on the nearest road.</p>` +
+      `<div class="wx-seg"><div class="btn plain" data-t="road">Return to the road</div></div>` +
+      (this.roadNote ? `<p class="bad wx-msg">${esc(this.roadNote)}</p>` : '') +
       `<h5 class="wx-gap">Start over</h5>${reset}` +
       `<h5 class="wx-gap">Thank you</h5><p class="wx-flav">Mossgate Hollow. Lit by three.js, held together with Rapier, written in Alegreya and Nunito, and grown slowly, like moss.</p>`;
   }
@@ -163,6 +169,13 @@ export class MenuWin extends Win {
         location.reload();
         return;
       case 'keep': this.resetStep = 0; break;
+      case 'road': {
+        // the nearest road takes the hero back, unless a fight is on; the menu closes on the way
+        const why = returnToRoad(this.g);
+        this.roadNote = why ?? '';
+        if (why === null) { this.g.sfx('ui_equip'); this.host.close(); return 'quiet'; }
+        break;
+      }
       default: return 'quiet';
     }
     this.render();
