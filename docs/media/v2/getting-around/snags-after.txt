@@ -1,0 +1,253 @@
+Mossgate snag audit (tools/snags.sh, src/game/snags.test.ts)
+
+Roads: 19 snags
+north road, right edge, out
+  turn  3.0,-241.8 (y 250.0, 4 m from gate_north): landmarks box #1 at 4.6,-244.0 (hit 0.20 m up)
+east road, left edge, out
+  turn  241.8,-2.8 (y 250.0, 4 m from gate_east): landmarks box #5 at 244.0,-4.6 (hit 0.20 m up)
+quarry road, centre, out
+  turn  120.4,-96.9 (y 251.9, 39 m from quarry_road): giant ramp #165 at 120.4,-97.3 (hit 0.20 m up)
+quarry road, centre, back
+  stop  125.6,-104.1 (y 255.2, 39 m from quarry_floor): giant ramp #166 at 125.2,-102.6 (hit 1.20 m up)
+  turn  106.8,-68.0 (y 263.8, 7 m from quarry_road): landmarks cyl #21 at 107.0,-67.0 (hit 0.20 m up)
+quarry road, left edge, out
+  turn  127.9,-111.7 (y 254.5, 31 m from quarry_floor): land: 72° pitch, rises 2.3 m in 1.5 m
+  turn  144.9,-132.1 (y 281.6, 5 m from quarry_floor): land: 71° pitch, rises 2.1 m in 1.5 m
+quarry road, left edge, back
+  turn  124.4,-106.8 (y 253.1, 37 m from quarry_floor): land: 54° pitch, rises 1.5 m in 1.5 m
+quarry road, right edge, out
+  stop  132.4,-110.4 (y 265.1, 29 m from quarry_floor): giant ramp #166 at 125.2,-102.6 (hit 0.20 m up)
+  turn  148.7,-128.1 (y 281.7, 6 m from quarry_floor): land: 79° pitch, rises 1.5 m in 1.5 m
+quarry road, right edge, back
+  turn  127.7,-103.0 (y 253.5, 38 m from quarry_floor): land: 59° pitch, rises 1.9 m in 1.5 m
+ridge trail, centre, out
+  stop  -199.9,-201.6 (y 452.0, 5 m from high_beacon): landmarks cyl #44 at -204.0,-204.0 (hit 0.20 m up)
+ridge trail, left edge, out
+  turn  -201.4,-200.0 (y 452.0, 5 m from high_beacon): landmarks cyl #44 at -204.0,-204.0 (hit 0.20 m up)
+ridge trail, right edge, out
+  turn  -199.3,-203.6 (y 452.0, 5 m from high_beacon): landmarks cyl #44 at -204.0,-204.0 (hit 0.20 m up)
+meadow lane, left edge, back
+  turn  98.6,134.0 (y 213.5, 20 m from ford): land: 58° pitch, rises 1.7 m in 1.5 m
+  turn  83.8,115.8 (y 221.3, 3 m from ford): land: 52° pitch, rises 1.4 m in 1.5 m
+  turn  76.6,111.1 (y 227.1, 12 m from ford): land: 64° pitch, rises 2.4 m in 1.5 m
+downs track, centre, out
+  turn  -107.9,150.8 (y 272.0, 1 m from thornring): landmarks cyl #41 at -108.0,152.0 (hit 0.20 m up)
+downs track, centre, back
+  turn  -109.2,151.9 (y 272.0, 1 m from thornring): landmarks cyl #41 at -108.0,152.0 (hit 0.20 m up)
+
+Between neighbouring quest places: 104 snags
+hollow_yard to inn
+  turn  -6.9,-9.9 (y 236.0, 12 m from hollow): land: 1° pitch, rises 0.0 m in 1.5 m
+inn to hollow_yard
+  turn  -7.1,-10.3 (y 236.0, 13 m from hollow): land: 0° pitch, rises 0.0 m in 1.5 m
+bounty_board to stable
+  turn  8.1,30.3 (y 236.1, 25 m from pond): hollow box #10 at 7.9,29.6 (hit 0.20 m up)
+  turn  10.8,24.4 (y 236.1, 20 m from pond): hollow box #72 at 11.2,22.3 (hit 0.20 m up)
+stable to bounty_board
+  stop  13.2,21.4 (y 236.1, 20 m from pond): hollow box #72 at 11.2,22.3 (hit 0.20 m up)
+  turn  7.5,28.9 (y 236.1, 23 m from pond): hollow box #10 at 7.9,29.6 (hit 0.20 m up)
+gate_north to fire ridge_saddle
+  turn  -3.7,-230.0 (y 252.5, 15 m from gate_north): land: 62° pitch, rises 2.4 m in 1.5 m
+  turn  -14.0,-208.4 (y 308.7, 38 m from gate_north): land: 57° pitch, rises 1.8 m in 1.5 m
+gate_west to great_oak
+  stop  -217.4,-8.1 (y 260.4, 28 m from gate_west): tree trunk at -216.0,-8.0 (hit 0.80 m up)
+great_oak to gate_west
+  stop  -215.0,-8.9 (y 262.4, 30 m from gate_west): tree trunk at -216.0,-8.0 (hit 0.20 m up)
+gate_west to fire thicket_oak
+  turn  -224.9,-2.9 (y 253.8, 19 m from gate_west): tree trunk at -223.6,-3.5 (hit 0.80 m up)
+fire thicket_oak to gate_west
+  turn  -222.3,-3.4 (y 255.9, 22 m from gate_west): tree trunk at -223.6,-3.5 (hit 0.20 m up)
+mill_pond to thistle_hill
+  turn  130.6,53.6 (y 263.2, 21 m from millpond): dressing ramp #218 at 112.6,54.0 (hit 0.20 m up)
+  turn  117.5,61.4 (y 263.3, 26 m from millpond): land: 53° pitch, rises 0.2 m in 1.5 m
+  turn  109.0,65.6 (y 264.7, 32 m from millpond): land: 52° pitch, rises 1.3 m in 1.5 m
+thistle_hill to mill_pond
+  turn  105.1,68.0 (y 265.5, 34 m from weir): land: 46° pitch, rises 0.9 m in 1.5 m
+  turn  130.5,54.4 (y 262.8, 21 m from millpond): dressing ramp #220 at 130.6,53.2 (hit 0.20 m up)
+fire bog_stones to mill_pond
+  turn  145.1,88.0 (y 225.6, 23 m from weir): land: 57° pitch, rises 1.9 m in 1.5 m
+fire bog_causeway to ford
+  turn  98.6,133.5 (y 214.1, 20 m from ford): land: 58° pitch, rises 1.5 m in 1.5 m
+ford to thistle_hill
+  turn  87.0,115.0 (y 220.9, 3 m from ford): land: 72° pitch, rises 3.2 m in 1.5 m
+  turn  85.2,104.3 (y 229.2, 14 m from ford): land: 66° pitch, rises 2.8 m in 1.5 m
+canopy_walk to fire thicket_oak
+  drop  -155.8,-2.7 (y 274.1, 29 m from great_oak): land: 0° pitch, rises 0.0 m in 1.5 m
+fire thicket_oak to canopy_walk
+  drop  -155.8,-2.8 (y 274.1, 29 m from great_oak): land: 17° pitch, rises 0.0 m in 1.5 m
+sinkhole to fire beacon_bog
+  stop  174.2,197.4 (y 243.8, 30 m from sinkhole): land: 58° pitch, rises 2.0 m in 1.5 m
+sinkhole to stepping_stones
+  stop  148.6,178.7 (y 214.1, 8 m from sinkhole): dressing cyl #465 at 148.5,178.2 (hit 0.20 m up)
+  turn  147.5,164.3 (y 211.8, 13 m from bog): dressing ramp #463 at 148.4,157.4 (hit 0.80 m up)
+stepping_stones to sinkhole
+  turn  146.2,160.9 (y 211.6, 10 m from bog): dressing ramp #463 at 148.4,157.4 (hit 1.20 m up)
+  turn  147.8,175.6 (y 212.9, 11 m from sinkhole): dressing cyl #459 at 148.4,176.3 (hit 0.20 m up)
+sinkhole to sedge_tor
+  turn  171.6,201.3 (y 240.8, 30 m from sinkhole): land: 57° pitch, rises 2.0 m in 1.5 m
+  turn  192.6,210.0 (y 274.2, 13 m from sedge_tor): land: 74° pitch, rises 4.3 m in 1.5 m
+fire bog_mill to sedge_tor
+  stop  173.3,198.4 (y 242.7, 30 m from sinkhole): land: 56° pitch, rises 1.9 m in 1.5 m
+  turn  193.4,209.5 (y 278.0, 12 m from sedge_tor): land: 74° pitch, rises 3.5 m in 1.5 m
+fire quarry_floor to quarry_floor
+  turn  154.6,-142.4 (y 192.8, 10 m from quarry_floor): land: 79° pitch, rises 5.5 m in 1.5 m
+quarry_floor to fire quarry_rim
+  turn  121.1,-165.6 (y 191.8, 17 m from quarry_rim): giant box #259 at 120.3,-165.5 (hit 0.20 m up)
+  turn  116.9,-168.5 (y 192.2, 12 m from quarry_rim): land: 86° pitch, rises 7.9 m in 1.5 m
+fire quarry_rim to quarry_floor
+  turn  119.7,-166.0 (y 191.9, 15 m from quarry_rim): giant box #259 at 120.3,-165.5 (hit 0.20 m up)
+  stop  145.7,-142.9 (y 192.0, 10 m from quarry_floor): land: 85° pitch, rises 5.0 m in 1.5 m
+giant_boots to fire quarry_rim
+  turn  150.1,-148.6 (y 192.3, 15 m from quarry_floor): landmarks cyl #22 at 150.5,-149.5 (hit 0.20 m up)
+  turn  146.0,-151.5 (y 192.1, 18 m from quarry_floor): giant box #141 at 144.4,-152.2 (hit 0.20 m up)
+  turn  136.3,-157.8 (y 192.0, 27 m from quarry_floor): giant cyl #143 at 135.7,-160.1 (hit 0.20 m up)
+  turn  128.7,-163.8 (y 191.7, 24 m from quarry_rim): giant box #251 at 128.0,-164.0 (hit 0.20 m up)
+  turn  122.4,-166.9 (y 191.8, 17 m from quarry_rim): giant box #261 at 122.5,-167.7 (hit 0.20 m up)
+  turn  118.5,-169.7 (y 192.0, 12 m from quarry_rim): land: 85° pitch, rises 6.1 m in 1.5 m
+fire quarry_rim to giant_boots
+  turn  122.0,-168.3 (y 191.8, 16 m from quarry_rim): giant box #261 at 122.5,-167.7 (hit 0.20 m up)
+  turn  127.3,-163.7 (y 191.7, 23 m from quarry_rim): giant box #251 at 128.0,-164.0 (hit 0.20 m up)
+  turn  133.3,-159.8 (y 191.9, 30 m from quarry_rim): giant cyl #143 at 135.7,-160.1 (hit 0.20 m up)
+  turn  143.9,-153.7 (y 192.1, 21 m from quarry_floor): giant box #141 at 144.4,-152.2 (hit 0.20 m up)
+  turn  149.8,-148.8 (y 192.3, 15 m from quarry_floor): landmarks cyl #22 at 150.5,-149.5 (hit 0.20 m up)
+hobs_crag to fire ridge_tarn
+  turn  -78.1,-123.5 (y 332.6, 23 m from hobs_crag): land: 59° pitch, rises 1.6 m in 1.5 m
+hobs_crag to tarn
+  stop  -78.1,-126.1 (y 333.4, 25 m from hobs_crag): land: 86° pitch, rises 12.2 m in 1.5 m
+  turn  -86.7,-139.5 (y 363.4, 33 m from tarn): tree trunk at -86.8,-140.3 (hit 0.20 m up)
+drift_start to high_beacon
+  turn  -197.2,-192.4 (y 441.7, 13 m from high_beacon): land: 72° pitch, rises 3.4 m in 1.5 m
+drift_start to tarn
+  turn  -107.3,-162.0 (y 370.4, 16 m from tarn): land: 54° pitch, rises 1.3 m in 1.5 m
+tarn to drift_start
+  turn  -121.8,-167.2 (y 379.1, 18 m from tarn): land: 73° pitch, rises 4.0 m in 1.5 m
+  stop  -142.6,-176.0 (y 423.5, 10 m from drift_start): land: 67° pitch, rises 2.6 m in 1.5 m
+fire downs_barrow to barrow_hill
+  turn  -187.4,190.4 (y 312.0, 3 m from barrow): land: 63° pitch, rises 2.5 m in 1.5 m
+fire meadow_green to stable
+  turn  26.4,5.7 (y 235.9, 26 m from pond): land: 0° pitch, rises 0.0 m in 1.5 m
+stable to fire meadow_green
+  turn  24.7,8.1 (y 235.9, 25 m from pond): hollow box #75 at 25.1,7.6 (hit 0.20 m up)
+  turn  52.9,-13.0 (y 240.5, 38 m from archery): land: 61° pitch, rises 2.3 m in 1.5 m
+fire bog_causeway to fire meadow_ford
+  turn  98.7,133.6 (y 214.0, 20 m from ford): land: 57° pitch, rises 1.5 m in 1.5 m
+fire thicket_edge to fire thicket_canopy
+  turn  -99.6,33.8 (y 258.3, 17 m from thicket_edge): dressing box #206 at -101.0,34.0 (hit 0.20 m up)
+  drop  -134.7,45.7 (y 269.3, 8 m from canopy): tree trunk at -135.2,44.9 (hit 0.20 m up)
+fire thicket_canopy to fire thicket_edge
+  turn  -135.2,45.9 (y 269.3, 8 m from canopy): tree trunk at -135.2,44.9 (hit 0.20 m up)
+  turn  -101.8,35.0 (y 258.8, 20 m from thicket_edge): dressing box #206 at -101.0,34.0 (hit 0.20 m up)
+fire thicket_oak to fire thicket_canopy
+  turn  -155.6,-3.5 (y 274.2, 28 m from great_oak): dressing cyl #203 at -155.0,-3.0 (hit 0.45 m up)
+fire thicket_canopy to fire thicket_oak
+  stop  -154.8,-2.2 (y 274.5, 30 m from great_oak): dressing cyl #203 at -155.0,-3.0 (hit 0.20 m up)
+fire bog_reeds to stepping_stones
+  stop  173.1,137.5 (y 211.6, 23 m from reedbed): dressing cyl #399 at 172.0,138.0 (hit 0.20 m up)
+  turn  165.2,136.8 (y 211.6, 18 m from stepping_stones): dressing cyl #396 at 165.0,138.0 (hit 0.20 m up)
+stepping_stones to fire bog_reeds
+  turn  164.5,136.9 (y 211.6, 17 m from stepping_stones): dressing cyl #396 at 165.0,138.0 (hit 0.20 m up)
+fire bog_reeds to fire beacon_bog
+  turn  200.4,173.2 (y 241.8, 31 m from sedge_tor): land: 56° pitch, rises 1.9 m in 1.5 m
+fire quarry_road to fire meadow_green
+  turn  97.9,-56.2 (y 269.8, 8 m from quarry_road): dressing box #379 at 97.0,-56.0 (hit 0.20 m up)
+fire meadow_green to fire quarry_road
+  stop  87.5,-44.9 (y 263.1, 10 m from archery): land: 59° pitch, rises 2.1 m in 1.5 m
+  turn  96.3,-56.3 (y 270.5, 10 m from quarry_road): dressing box #379 at 97.0,-56.0 (hit 0.20 m up)
+fire quarry_floor to fire quarry_rim
+  turn  146.3,-151.8 (y 192.1, 18 m from quarry_floor): giant box #141 at 144.4,-152.2 (hit 0.20 m up)
+  turn  136.8,-157.9 (y 192.0, 27 m from quarry_floor): giant cyl #143 at 135.7,-160.1 (hit 0.20 m up)
+  turn  128.7,-164.1 (y 191.7, 24 m from quarry_rim): giant box #251 at 128.0,-164.0 (hit 0.20 m up)
+  turn  122.6,-167.0 (y 191.8, 17 m from quarry_rim): giant box #261 at 122.5,-167.7 (hit 0.20 m up)
+  turn  118.6,-169.8 (y 192.0, 12 m from quarry_rim): land: 85° pitch, rises 6.0 m in 1.5 m
+fire quarry_rim to fire quarry_floor
+  turn  122.2,-168.3 (y 191.8, 16 m from quarry_rim): giant box #261 at 122.5,-167.7 (hit 0.20 m up)
+  turn  127.3,-164.0 (y 191.7, 23 m from quarry_rim): giant box #251 at 128.0,-164.0 (hit 0.20 m up)
+  turn  133.3,-160.2 (y 191.9, 30 m from quarry_rim): giant cyl #143 at 135.7,-160.1 (hit 0.20 m up)
+  turn  144.2,-154.0 (y 192.1, 21 m from quarry_floor): giant box #141 at 144.4,-152.2 (hit 0.20 m up)
+fire ridge_pass to fire ridge_saddle
+  stop  -18.6,-173.4 (y 318.9, 9 m from saddle): dressing box #524 at -20.0,-173.0 (hit 0.20 m up)
+fire ridge_crag to fire ridge_tarn
+  turn  -78.1,-122.5 (y 332.7, 22 m from hobs_crag): land: 54° pitch, rises 1.6 m in 1.5 m
+fire ridge_crag to tarn
+  turn  -77.8,-127.6 (y 334.0, 26 m from hobs_crag): land: 87° pitch, rises 18.5 m in 1.5 m
+  turn  -86.1,-140.3 (y 363.2, 33 m from tarn): tree trunk at -86.8,-140.3 (hit 0.20 m up)
+tarn to fire ridge_crag
+  turn  -86.8,-141.1 (y 363.7, 32 m from tarn): tree trunk at -86.8,-140.3 (hit 0.20 m up)
+  turn  -71.9,-119.1 (y 333.8, 16 m from hobs_crag): land: 42° pitch, rises 0.6 m in 1.5 m
+fire ridge_saddle to tarn
+  turn  -48.2,-167.1 (y 340.3, 21 m from saddle): land: 60° pitch, rises 2.2 m in 1.5 m
+  turn  -68.5,-165.5 (y 352.5, 41 m from saddle): land: 63° pitch, rises 2.3 m in 1.5 m
+  turn  -88.4,-161.2 (y 373.1, 32 m from tarn): land: 55° pitch, rises 1.4 m in 1.5 m
+fire ridge_saddle to hobs_crag
+  turn  -50.7,-141.9 (y 319.1, 38 m from saddle): land: 52° pitch, rises 1.5 m in 1.5 m
+  turn  -63.9,-120.1 (y 324.4, 16 m from hobs_crag): land: 65° pitch, rises 2.7 m in 1.5 m
+hobs_crag to fire ridge_saddle
+  turn  -61.1,-124.5 (y 325.8, 21 m from hobs_crag): dressing box #488 at -59.5,-125.4 (hit 0.45 m up)
+  turn  -44.1,-153.1 (y 319.4, 25 m from saddle): land: 57° pitch, rises 1.8 m in 1.5 m
+fire ridge_tarn to drift_start
+  turn  -123.9,-162.1 (y 366.6, 13 m from tarn): land: 67° pitch, rises 2.6 m in 1.5 m, afloat in 1.0 m of water
+  stop  -142.8,-174.4 (y 420.9, 11 m from drift_start): land: 69° pitch, rises 3.7 m in 1.5 m
+fire downs_wall to fire thicket_dell
+  turn  -91.5,94.3 (y 254.2, 22 m from downs_wall): tree trunk at -91.6,95.6 (hit 0.45 m up)
+fire thicket_dell to fire downs_wall
+  turn  -92.4,94.5 (y 254.4, 22 m from downs_wall): tree trunk at -91.6,95.6 (hit 0.20 m up)
+fire downs_wall to fire downs_tumble
+  turn  -61.4,119.6 (y 264.4, 5 m from tumbledown): dressing box #566 at -60.9,120.2 (hit 0.20 m up)
+  turn  -58.7,124.1 (y 266.4, 5 m from tumbledown): dressing box #556 at -58.9,124.7 (hit 0.20 m up)
+fire downs_tumble to fire downs_wall
+  turn  -59.1,125.3 (y 266.8, 5 m from tumbledown): dressing box #556 at -58.9,124.7 (hit 0.20 m up)
+  turn  -60.2,119.9 (y 264.6, 6 m from tumbledown): dressing box #567 at -60.7,119.5 (hit 0.20 m up)
+fire downs_barrow to fire beacon_downs
+  turn  -187.8,190.4 (y 312.4, 3 m from barrow): land: 62° pitch, rises 2.4 m in 1.5 m
+
+Colliders standing in a road: 38
+  hollow cyl #96 at -40.1,3.5: 1.4 m tall, 38 m from hollow
+  hollow cyl #97 at -35.7,1.5: 1.3 m tall, 33 m from hollow
+  hollow cyl #100 at 2.9,-17.6: 2.7 m tall, 17 m from hollow
+  hollow cyl #101 at -2.9,22.1: 2.6 m tall, 15 m from pond
+  hollow cyl #102 at 19.1,2.2: 2.7 m tall, 18 m from pond
+  landmarks box #0 at -4.6,-244.0: 9.7 m tall, 0 m from gate_north
+  landmarks box #1 at 4.6,-244.0: 9.7 m tall, 4 m from gate_north
+  landmarks box #2 at 4.6,244.0: 9.7 m tall, 3 m from gate_south
+  landmarks box #3 at -4.6,244.0: 9.7 m tall, 2 m from gate_south
+  landmarks box #4 at 244.0,4.6: 9.7 m tall, 1 m from gate_east
+  landmarks box #5 at 244.0,-4.6: 9.7 m tall, 3 m from gate_east
+  landmarks box #6 at -244.0,-4.6: 9.7 m tall, 1 m from gate_west
+  landmarks box #7 at -244.0,4.6: 9.7 m tall, 3 m from gate_west
+  landmarks cyl #9 at 41.0,80.0: 2.3 m tall, 1 m from stile
+  landmarks cyl #21 at 107.0,-67.0: 0.7 m tall, 4 m from quarry_road
+  landmarks cyl #41 at -108.0,152.0: 1.9 m tall, 2 m from thornring
+  landmarks cyl #44 at -204.0,-204.0: 34.0 m tall, 6 m from high_beacon
+  giant ramp #163 at 121.6,-96.6: 0.9 m tall, 36 m from quarry_road
+  giant ramp #164 at 122.8,-95.9: 0.8 m tall, 40 m from quarry_floor
+  giant ramp #165 at 120.4,-97.3: 1.2 m tall, 37 m from quarry_road
+  giant ramp #166 at 125.2,-102.6: 2.1 m tall, 43 m from quarry_road
+  giant ramp #167 at 126.3,-101.7: 0.8 m tall, 40 m from quarry_floor
+  giant ramp #168 at 124.1,-103.5: 1.9 m tall, 42 m from quarry_floor
+  giant ramp #169 at 147.6,-131.5: 1.9 m tall, 4 m from quarry_floor
+  giant ramp #170 at 148.7,-130.6: 2.3 m tall, 4 m from quarry_floor
+  giant ramp #171 at 146.5,-132.4: 2.3 m tall, 4 m from quarry_floor
+  giant ramp #173 at 120.2,-97.4: 1.8 m tall, 37 m from quarry_road
+  giant ramp #174 at 126.5,-101.6: 7.4 m tall, 31 m from quarry_floor
+  giant ramp #175 at 123.9,-103.6: 2.2 m tall, 42 m from quarry_floor
+  giant ramp #176 at 148.9,-130.5: 2.9 m tall, 4 m from quarry_floor
+  giant ramp #177 at 146.3,-132.5: 2.9 m tall, 4 m from quarry_floor
+  giant box #178 at 151.8,-136.9: 2.2 m tall, 0 m from quarry_floor
+  giant box #179 at 153.4,-135.8: 2.1 m tall, 0 m from quarry_floor
+  giant cyl #187 at 124.6,-105.0: 6.1 m tall, 40 m from quarry_floor
+  giant cyl #189 at 146.6,-133.1: 6.3 m tall, 3 m from quarry_floor
+  giant cyl #190 at 149.4,-130.9: 6.3 m tall, 3 m from quarry_floor
+  giant cyl #203 at 118.3,-95.0: 4.4 m tall, 34 m from quarry_road
+  giant cyl #204 at 117.7,-89.0: 3.6 m tall, 29 m from quarry_road
+
+Total: 161
+
+Ways out of every drop (points, stuck, how far to the nearest way up):
+Hollow pond: 21 points, 0 stuck, out within 11 m, longest way to a road 16 m
+mill pond: 54 points, 0 stuck, out within 32 m, longest way to a road 60 m
+tarn: 32 points, 0 stuck, out within 30 m, longest way to a road 119 m
+mill stream: 52 points, 0 stuck, out within 20 m, longest way to a road 83 m
+under the Millrace bridges: 9 points, 0 stuck, out within 14 m, longest way to a road 76 m
+ford and the bog below the Millrace: 103 points, 0 stuck, out within 18 m, longest way to a road 65 m
+bog: 63 points, 0 stuck, out within 29 m, longest way to a road 104 m
+quarry floor: 100 points, 0 stuck, out within 58 m, longest way to a road 58 m
