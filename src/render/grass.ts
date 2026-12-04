@@ -180,7 +180,7 @@ void main() {
 const flowerVert = /* glsl */ `
 ${shared}
 attribute vec3 aPart; // x: 0 stem .. 1 head, y: petal colour amount (0 = stem/centre, 1 = petal), z: centre amount
-attribute vec2 aKind; // x: which flower this vertex belongs to (0 daisy, 1 umbel, 2 spike), y: the height its head closes round
+attribute vec3 aKind; // x: which flower this vertex belongs to (0 daisy, 1 umbel, 2 spike), y: the height its head closes round, z: its tone
 uniform vec3 uPalette[12];
 void main() {
   vec2 base = mod(aOff.xy - uCenter, uPatch) - uPatch * 0.5 + uCenter;
@@ -248,6 +248,9 @@ void main() {
   float sh = shadowAt(vec3(base.x, gt.r + 0.3, base.y));
   vec3 light = lightAt(wp, normalize(gn + vec3(0.0, 1.0, 0.0)), wake, sh);
   vCol = albedo * light * (1.0 + aPart.y * 0.15);${LOOK_FLOWER}
+  // (a petal's own shade is deeper in hue as well as darker, as a second wash of the same pigment is)
+  vec3 hue = albedo / max(max(albedo.r, albedo.g), max(albedo.b, 0.001));
+  vCol *= aKind.z * mix(vec3(1.0), hue * hue, clamp((1.0 - aKind.z) * 1.6, 0.0, 1.0));
   vFog = fogAt(wp, wake, ht.b, ht.r);
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }
@@ -377,72 +380,96 @@ function tuftGeometry(): THREE.BufferGeometry {
 
 function flowerGeometry(): THREE.BufferGeometry {
   const pos: number[] = [], part: number[] = [], kind: number[] = [], idx: number[] = [];
-  const v = (x: number, y: number, z: number, t: number, petal: number, centre: number, k: number, hy: number): number => {
-    pos.push(x, y, z); part.push(t, petal, centre); kind.push(k, hy);
+  // (tone is the paint's own light and dark on a petal, a bell or a stalk: no line is drawn on a flower, so its form is all in this)
+  const v = (x: number, y: number, z: number, t: number, petal: number, centre: number, k: number, hy: number, tone = 1): number => {
+    pos.push(x, y, z); part.push(t, petal, centre); kind.push(k, hy, tone);
     return pos.length / 3 - 1;
   };
-  // a thin crossed pair
-  const stem = (k: number, sh: number): void => {
-    const sw = 0.014;
+  // a thin crossed pair that tapers, dark at the foot, leaning a little at its top
+  const stem = (k: number, sh: number, lean = 0): void => {
     for (const [dx, dz] of [[1, 0], [0, 1]] as const) {
-      const b = v(-sw * dx, 0, -sw * dz, 0, 0, 0, k, sh);
-      v(sw * dx, 0, sw * dz, 0, 0, 0, k, sh); v(-sw * dx, sh, -sw * dz, 0.5, 0, 0, k, sh); v(sw * dx, sh, sw * dz, 0.5, 0, 0, k, sh);
+      const b = v(-0.012 * dx, 0, -0.012 * dz, 0, 0, 0, k, sh, 0.66);
+      v(0.012 * dx, 0, 0.012 * dz, 0, 0, 0, k, sh, 0.66);
+      v(lean - 0.007 * dx, sh, -0.007 * dz, 0.5, 0, 0, k, sh, 1); v(lean + 0.007 * dx, sh, 0.007 * dz, 0.5, 0, 0, k, sh, 1);
       idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
     }
   };
-  // 0, the daisy: a six-petal fan tilted a little toward the sky, with a raised centre
+  // 0, the daisy: eight blunt petals in a shallow cup round a domed eye, the whole face turned a little off the sky
+  // so it is a face from the side and not a line
   {
-    const sh = 0.42, petals = 6, r = 0.1;
-    stem(0, sh);
-    const c = v(0, sh + 0.014, 0, 1, 0.2, 1, 0, sh);
+    const sh = 0.42, petals = 8, r = 0.105, lean = 0.035, ct = Math.cos(0.55), st = Math.sin(0.55);
+    stem(0, sh, lean);
+    const h = (x: number, y: number, z: number, petal: number, centre: number, tone: number): number =>
+      v(lean + x * ct + y * st, sh - x * st + y * ct, z, 1, petal, centre, 0, sh, tone);
     for (let i = 0; i < petals; i++) {
-      const a0 = (i / petals) * Math.PI * 2, a1 = ((i + 0.72) / petals) * Math.PI * 2, am = (a0 + a1) / 2;
-      const b = v(Math.cos(a0) * r * 0.55, sh + 0.004, Math.sin(a0) * r * 0.55, 1, 1, 0, 0, sh);
-      v(Math.cos(am) * r, sh + 0.026, Math.sin(am) * r, 1, 1, 0, 0, sh);
-      v(Math.cos(a1) * r * 0.55, sh + 0.004, Math.sin(a1) * r * 0.55, 1, 1, 0, 0, sh);
-      idx.push(c, b, b + 1, c, b + 1, b + 2);
+      const a = (i / petals) * Math.PI * 2, da = (0.37 / petals) * Math.PI * 2, up = i % 2 ? 0.034 : 0.02;
+      const b = h(Math.cos(a) * r * 0.2, 0.006, Math.sin(a) * r * 0.2, 1, 0, 0.6);
+      h(Math.cos(a - da) * r * 0.7, 0.014, Math.sin(a - da) * r * 0.7, 1, 0, 1);
+      h(Math.cos(a) * r, up, Math.sin(a) * r, 1, 0, i % 2 ? 1.1 : 1.02);
+      h(Math.cos(a + da) * r * 0.7, 0.014, Math.sin(a + da) * r * 0.7, 1, 0, 0.8);
+      idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
     }
+    const c = h(0, 0.034, 0, 0.2, 1, 1.12);
+    for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; h(Math.cos(a) * r * 0.26, 0.01, Math.sin(a) * r * 0.26, 0.2, 1, 0.76); }
+    for (let k = 0; k < 5; k++) idx.push(c, c + 1 + k, c + 1 + ((k + 1) % 5));
   }
-  // 1, the umbel: a tall stalk that breaks into a low dome of small flat heads
+  // 1, the umbel: a tall stalk that breaks into rays, each carrying a flat lens of florets; the outer lenses lean out
+  // so the whole is one shallow dome, and a lens is dappled round its rim
   {
     const sh = 0.6;
     stem(1, sh);
-    const heads: [number, number, number, number][] = [[0, 0.05, 0, 0.058]];
-    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.4; heads.push([Math.cos(a) * 0.09, 0.008, Math.sin(a) * 0.09, 0.044]); }
+    const heads: [number, number, number, number][] = [[0, 0.06, 0, 0.062]];
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.4; heads.push([Math.cos(a) * 0.105, 0.016, Math.sin(a) * 0.105, 0.05]); }
     for (const [hx, hyo, hz, r] of heads) {
-      // a spoke up to the head, then the head itself
-      const s0 = v(0, sh - 0.07, 0, 0.5, 0, 0, 1, sh);
-      v(hx - 0.008, sh + hyo, hz, 1, 0, 0, 1, sh); v(hx + 0.008, sh + hyo, hz, 1, 0, 0, 1, sh);
+      // a ray up to the head, then the head itself
+      const s0 = v(0, sh - 0.08, 0, 0.5, 0, 0, 1, sh, 0.8);
+      v(hx - 0.006, sh + hyo - 0.004, hz, 1, 0, 0, 1, sh, 1); v(hx + 0.006, sh + hyo - 0.004, hz, 1, 0, 0, 1, sh, 1);
       idx.push(s0, s0 + 1, s0 + 2);
-      const c = v(hx, sh + hyo + 0.034, hz, 1, 1, 0.1, 1, sh);
-      for (let k = 0; k < 7; k++) {
-        const a = (k / 7) * Math.PI * 2 + hx * 40;
-        // the rim hangs lower on the side away from the stalk, so the heads make one dome
-        const ox = hx + Math.cos(a) * r, oz = hz + Math.sin(a) * r;
-        v(ox, sh + hyo - Math.hypot(ox, oz) * 0.22, oz, 1, 0.72, 0, 1, sh);
+      const c = v(hx, sh + hyo + 0.016, hz, 1, 1, 0.12, 1, sh, 1.1);
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2 + hx * 40;
+        const ox = Math.cos(a) * r, oz = Math.sin(a) * r;
+        // (the rim falls away on the side far from the stalk: 0.34 of a metre in the metre)
+        v(hx + ox, sh + hyo - (ox * hx + oz * hz) * 3.4, hz + oz, 1, 0.9, 0, 1, sh, k % 2 ? 0.58 : 0.96);
       }
-      for (let k = 0; k < 7; k++) idx.push(c, c + 1 + k, c + 1 + ((k + 1) % 7));
+      for (let k = 0; k < 6; k++) idx.push(c, c + 1 + k, c + 1 + ((k + 1) % 6));
     }
   }
-  // 2, the spike: florets stacked up a spire, big at the foot and small at the tip
+  // 2, the spike: bells hung round a spire, big at the foot and small at the tip, each a flared tube that looks out
+  // and down, pale at its lip and deep at its throat; each closes to a bud where it hangs
   {
-    const sh = 0.36, top = 0.86, levels = 7;
-    stem(2, sh + 0.3);
-    for (let i = 0; i < levels; i++) {
-      const u = i / (levels - 1), y = sh + (top - sh) * u, w = 0.062 * (1 - u * 0.72), h = 0.085 * (1 - u * 0.4);
-      const a = i * 2.4;
-      for (const off of [0, Math.PI / 2]) {
-        const cx = Math.cos(a + off), cz = Math.sin(a + off);
-        const b = v(-cx * w, y, -cz * w, 1, 1, 0, 2, sh + 0.25);
-        v(0, y - h * 0.5, 0, 1, 0.7, 0, 2, sh + 0.25); v(cx * w, y, cz * w, 1, 1, 0, 2, sh + 0.25); v(0, y + h * 0.6, 0, 1, 1, 0.1 + u * 0.25, 2, sh + 0.25);
-        idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-      }
+    const foot = 0.4, top = 0.78, bells = 7;
+    stem(2, top + 0.04);
+    for (let i = 0; i < bells; i++) {
+      const u = i / (bells - 1), y = foot + (top - foot) * u, k = 1 - u * 0.52, a = i * 2.4;
+      const dx = Math.cos(a) * 0.64, dy = -0.77, dz = Math.sin(a) * 0.64, sx = -Math.sin(a), sz = Math.cos(a);
+      // across the tube: s lies level, n is square to both and looks up and out
+      const nx = -dy * sz, ny = dx * sz - dz * sx, nz = dy * sx;
+      // (lip: how much further the two lower corners of a ring hang than its upper one, the bell's lower lip)
+      const ring = (along: number, rad: number, petal: number, tones: [number, number, number], lip = 0): number => {
+        let first = -1;
+        for (let j = 0; j < 3; j++) {
+          const f = Math.PI / 2 + (j * Math.PI * 2) / 3, cs = Math.cos(f) * rad, sn = Math.sin(f) * rad, al = along + (j ? lip : 0);
+          const id = v(dx * al + sx * cs + nx * sn, y + dy * al + ny * sn, dz * al + sz * cs + nz * sn, 1, petal, 0, 2, y, tones[j]);
+          if (j === 0) first = id;
+        }
+        return first;
+      };
+      const b = ring(0.004, 0.014 * k, 0.8, [0.78, 0.5, 0.56]), m = ring(0.1 * k, 0.042 * k, 1, [1.12, 0.66, 0.84], 0.028 * k);
+      for (let j = 0; j < 3; j++) { const j2 = (j + 1) % 3; idx.push(b + j, m + j, m + j2, b + j, m + j2, b + j2); }
+    }
+    // two shut buds above the last bell
+    for (let i = 0; i < 2; i++) {
+      const y = top + 0.035 + i * 0.045, w = 0.016 - i * 0.005, a = i * 1.3, cx = Math.cos(a), cz = Math.sin(a);
+      const b = v(-cx * w, y, -cz * w, 1, 0.55, 0, 2, y, 0.8);
+      v(0, y - 0.022, 0, 1, 0.4, 0, 2, y, 0.7); v(cx * w, y, cz * w, 1, 0.55, 0, 2, y, 0.95); v(0, y + 0.03, 0, 1, 0.6, 0, 2, y, 1.05);
+      idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 3));
-  g.setAttribute('aKind', new THREE.Float32BufferAttribute(kind, 2));
+  g.setAttribute('aKind', new THREE.Float32BufferAttribute(kind, 3));
   g.setIndex(idx);
   return g;
 }
