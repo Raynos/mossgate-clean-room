@@ -112,6 +112,14 @@ void main() {
   // blades right under the camera shrink away so they never fill the screen
   float nearCam = smoothstep(0.5, 3.2, distance(vec3(base.x, gt.r, base.y), uCamPos));
   float hgt = mix(0.2, 0.5, seed) * (0.75 + biome.a * 0.4) * fade * keep * nearCam;
+  float clump = 0.5, plume = 0.0;
+#ifdef LOOK_INK
+  // The meadow grows in tussocks: tall loose clumps with cropped turf between them, and here and there a stalk
+  // that stands above the rest with a pale seed head. One height everywhere is a lawn, not a meadow.
+  clump = smoothstep(0.36, 0.7, texture2D(uNoiseTex, base * 0.047).b * 0.62 + texture2D(uNoiseTex, base * 0.19).r * 0.5);
+  plume = step(0.93, fract(seed * 91.7)) * smoothstep(0.35, 0.7, clump);
+  hgt *= mix(0.55, 1.4, clump) * (1.0 + plume * 0.55);
+#endif
 
   // big slow gusts roll over the hills; each blade also has its own shiver
   float t = aBlade.x;

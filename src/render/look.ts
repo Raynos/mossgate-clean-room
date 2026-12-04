@@ -23,6 +23,8 @@ const SURFACE = /* glsl */ `
 float lkLuma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 // the sheet the book is painted on, in linear light
 const vec3 LK_PAPER = vec3(0.86, 0.79, 0.64);
+// how strongly the paint is laid: under 1 it sits below the paper's white, deep and saturated
+const float LK_BODY = 0.7;
 
 // What the look does to a surface colour. \`w\` comes back as how painted the land is here (the look's own wake).
 vec3 lookPigment(vec3 albedo, vec3 wp, float wake, out float w) {
@@ -68,14 +70,22 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
   vec3 skyL = mix(uGroundColor, uSkyColor, up) * 1.55;
   float skyY = lkLuma(skyL);
   vec3 shadeL = mix(skyL, vec3(skyY) * vec3(1.04, 0.93, 1.1), 0.4);
-  vec3 litL = uSunColor * 0.9 + shadeL * 0.55;
+  // a warm sun against a cool shade: the page's one big colour chord
+  vec3 litL = uSunColor * vec3(0.99, 0.9, 0.74) + shadeL * 0.5;
   vec3 shadeA = mix(a, vec3(lkLuma(a)) * vec3(1.06, 0.9, 1.12), 0.2);
 #ifdef ALIVE
   // the living keep their own colour in the shade, and never sink into it: they are what the eye follows
   shadeA = a * 1.06;
   shadeL = mix(shadeL, vec3(skyY), 0.35) * 1.3;
 #endif
-  vec3 paint = mix(shadeA * shadeL, a * litL, lit);
+  // gouache is laid at full strength: the paint sits well under the paper's white, so its colour is deep and
+  // the bare paper beside it stays the lightest thing on the page
+#ifdef ALIVE
+  // (the living are laid a touch lighter: they are the brightest painted things on any page)
+  vec3 paint = mix(shadeA * shadeL, a * litL, lit) * mix(LK_BODY, 1.0, 0.55);
+#else
+  vec3 paint = mix(shadeA * shadeL, a * litL, lit) * LK_BODY;
+#endif
   // asleep there is no colour in the light at all: white paper, and one blue-grey wash laid into the shade
   float litY = lkLuma(uSunColor) * 0.62 + skyY * 0.6;
   vec3 paper = a * mix(vec3(skyY) * vec3(0.7, 0.74, 0.94) * 0.95, vec3(litY) * 1.12, lit);
@@ -167,8 +177,17 @@ export const LOOK_FOG_CALL = LOOK ? 'return lookFog(col, wp, pl);' : '';
 /** After the stock blade colour is worked out: the look's own blade, in the ground's pigment and light. */
 export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
   {
-    // the same paint as the turf under it: a little darker at the root, a little lighter at the tip
-    vec3 al = ground * mix(0.88, 1.07, t);
+    // Painted in three values, as a brush lays grass: a cool dark at the root (deepest inside a tussock), the
+    // turf's own green through the body, and a warm light on the tips. Whole patches lean sunny or cool.
+    float hueP = texture2D(uNoiseTex, base * 0.023).g;
+    vec3 body = ground * vec3(0.76, 0.82, 0.6);
+    body = mix(body, body * vec3(1.16, 1.06, 0.66), smoothstep(0.55, 0.78, hueP) * 0.6);
+    body = mix(body, body * vec3(0.8, 0.96, 1.02), smoothstep(0.45, 0.22, hueP) * 0.55);
+    vec3 deep = body * mix(vec3(0.74, 0.86, 0.8), vec3(0.46, 0.66, 0.6), clump);
+    vec3 lit = body * vec3(1.55, 1.38, 0.8) + vec3(0.03, 0.03, 0.0);
+    vec3 al = mix(mix(deep, body, smoothstep(0.0, 0.5, t)), lit, smoothstep(0.45, 1.0, t) * (0.35 + 0.65 * aBlade.y));
+    // a seed head: pale straw on the top of a tall stalk
+    al = mix(al, vec3(0.86, 0.74, 0.44), plume * smoothstep(0.72, 0.86, t));
     float lw;
     vec3 pg = lookPigment(al, vec3(base.x, gt.r, base.y), wake, lw);
     vec3 c = lookOver(pg, gn, sh, lw);
@@ -236,7 +255,7 @@ uniform vec4 uFlash;
 uniform float uFade;
 uniform vec2 uAspect;
 vec3 toSrgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
-#define LK_SAT 0.94
+#define LK_SAT 1.04
 #define LK_CON 0.8
 #define LK_VIG 0.55
 void main() {

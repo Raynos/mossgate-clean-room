@@ -115,6 +115,18 @@ void main() {
     float tuft = fan * step(0.35, th) * (1.0 - smoothstep(8.0, 26.0, distance(vWp, uCamPos)));
     grass *= 1.0 + tuft * mix(-0.15, 0.2, step(0.66, th));
   }
+  {
+    // The turf wears the same patches of sunny and cool green as the blades that stand on it (render/look.ts), and
+    // under a tussock it is the tussock's dark root. Far off, where no blades are drawn, the same dabs at a
+    // lighter touch keep a hillside painted and not one flat tint.
+    float hueP = texture2D(uNoiseTex, vWp.xz * 0.023).g;
+    grass *= vec3(0.76, 0.82, 0.6);
+    grass = mix(grass, grass * vec3(1.16, 1.06, 0.66), smoothstep(0.55, 0.78, hueP) * 0.6);
+    grass = mix(grass, grass * vec3(0.8, 0.96, 1.02), smoothstep(0.45, 0.22, hueP) * 0.55);
+    float clump = smoothstep(0.36, 0.7, texture2D(uNoiseTex, vWp.xz * 0.047).b * 0.62 + texture2D(uNoiseTex, vWp.xz * 0.19).r * 0.5);
+    float gd = distance(vWp.xz, uCamPos.xz);
+    grass = mix(grass, grass * mix(vec3(0.84, 0.92, 0.86), vec3(0.52, 0.7, 0.64), clump), mix(0.85, 0.42, smoothstep(16.0, 40.0, gd)));
+  }
   // turf sits on the ledges where the face lies back
   float ledge = smoothstep(0.7, 0.77, fr + (r3 - 0.5) * 0.6 + (r1 - 0.5) * 0.16) * smoothstep(0.7, 0.4, slope);
   rock = mix(rock, mix(uRockMoss, grass, 0.5) * (0.85 + n2 * 0.3), ledge * 0.9);
