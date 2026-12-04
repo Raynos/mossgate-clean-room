@@ -16,7 +16,14 @@ counted with the chapter that waited on them.
 | 6  | The Wheel in the Dark | 50  | 10     | no way out of the Drowned Places |
 | 7  | Glowworm Sky          | 17  | 3      | axe and sling missed the moths   |
 | 8  | The Unfinished Giant  | 40  | 3      | no way out of the quarry pit     |
-| 9  | The Great Barrow      | -   | -      | not played yet                   |
+| 9  | The Great Barrow      | 25  | 4      | out of food, no fire, 4 deaths   |
+| 10 | Morning Breaks        | 12  | 0      | ridge road slides you off        |
+| 11 | Mistfall              | 7   | 0      | quarry snuffers out of reach     |
+| 12 | The Long Stair        | 5   | 0      | resume woke me at the market     |
+| 13 | The Last Ember        | 15  | 1      | the fight drifts off the hearth  |
+
+Chapters 10 to 12 were played in god mode (hook 9): their deaths are 0
+for that reason, not because the fights were fair.
 
 Chapter 6 includes Toads in the Trough (8 min, 3 deaths), taken because
 chapter 6 opens at level 8 and chapter 5 ends at level 7.
@@ -48,10 +55,37 @@ along. Things were changed through it only here:
    four minutes failing to find the way out.
 8. Tests of fixes: a fresh save three times to replay First Light, and
    the boar tip un-retired once during an archery run.
+9. Chapter 9 on: god mode (health kept above 85%) in fights, after four
+   deaths in the Barrow with no food. Walks, lights and puzzles stayed by
+   hand. Old Hush was fought without it.
+10. Chapter 10: moved to the High Beacon's foot with a fresh flame, after
+    the flame ran out twice sliding off the ridge road (problem 45).
+11. Chapter 11: relit the four beacons by moving to each foot (each was
+    reached by hand before) and held their waves there; killed four
+    quarry snuffers by script after 40 s out of reach (problem 47); moved
+    from the quarry to Wren.
+12. Chapter 12: granted the two Lamp Oil the Long Stair now hands out (I
+    took it before the fix); moved from the market back to the stair after
+    the resume (problem 48); moved from the Cold Hearth to Wren and back
+    to Dunmow for food (the stair was walked by hand).
+13. Once the page lost its save after a server restart; the chapter 12
+    backup was loaded (dev note, problem 40).
+14. Chapter 13: moved from the Cold Hearth to Wren once Old Hush slept;
+    afterwards sent the last chapter's "completed" event once more to
+    watch the end card come up (problem 59).
 
 Grindle (level 10, 5644 health) was beaten by hand at level 9 on the
 second try (88 s, ten pasties). The first try died after 38 s with no food
 left.
+
+Old Hush (28,188 health) was beaten by hand at level 20, axe +2, kiln 1,
+on the second try: 2.9 minutes, two Blackberry Tarts and one Oakheart
+Stew, the hearth relit twice with a flame from the rest brazier. The
+first try lasted 6.3 minutes and died with ten tarts eaten and him at
+about 11,900 (42% left): I had followed him north out of the hearth's
+light, so he fought cloaked at 30% damage. On the second try I kept to
+the hearth, and he lost about 2,500 health every 15 s while it burned.
+Dying woke me at the rest brazier as meant, and he came back whole.
 
 ## Problems
 
@@ -100,7 +134,7 @@ Fixed ones give the commit. Others give who owns the fix.
 17. Dying in the Drowned Places wakes you at the Market Hearth, 300 m back
     through that passage, because the nearest lit fire on your layer wins
     at any distance. It should be the bog's fire above, as the resume now
-    does. Lead (src/game/foes.ts keepRespawnOnLayer).
+    does. Lead (src/game/foes.ts keepRespawnOnLayer). Fixed d1ff7a7.
 18. Chapter 5 ends at level 7 and chapter 6 needs 8 (366 xp short). The
     tracker does offer a side quest, Toads in the Trough. Watch item.
 19. By level 8 I had 1000 acorns, a +0 staff and no upgrades: every
@@ -122,7 +156,7 @@ Fixed ones give the commit. Others give who owns the fix.
     the boar, and from the south he cannot be reached (27, 8.5). Lane G.
 24. The root lift seemed to ignore the first E; see problem 39.
 25. A scene line can open while foes are hitting you (Sedge Tor: from 210
-    to 40 health under the beacon's line). Lane K.
+    to 40 health under the beacon's line). Lane K. Fixed 2d15694.
 26. A flame with no fire near: the Wheel in the Dark and the Glowworm
     Sky both ask for a flame deep under the hills, far from any
     lit fire, and gave none. Each now hands over a Lamp Oil. Fixed d5f07c1.
@@ -168,6 +202,61 @@ Fixed ones give the commit. Others give who owns the fix.
 40. Dev note, not for players: after a vite server restart the page hung
     on its loading screen; across two such reloads 168 acorns went (three
     death fees) with no death seen. Not reproduced since.
+41. The Great Barrow: four deaths at level 15 with no food left and no
+    lit fire near, then the Sleeper King has 7,739 health and took about
+    6 minutes even in god mode. Lane K (his health, the pool).
+42. The Barrow's beacon arrow pointed up the cliff at the flame, not at the
+    foot where it is lit. Beacons now point at their foot. Fixed 5942148.
+43. The Nine Wicks ask for the Burning Arc and nothing said which keys
+    make it. A tip now names them by the wicks. Fixed 96642bd.
+44. The Barrow Roads wind, and the arrow drew a straight line through the
+    rock; leaving the Barrow mouth I stuck for 50 s at (-187, 180). The
+    arrow now follows the tunnel's bends. Fixed ffb3f40.
+45. The ridge road west of the saddle slides a walker off its edge, down
+    to (-48.8, 316, -134); twice my flame ran out on the way back. Lane G
+    (handoff-ridge-slide-49-316-134.jpg in my scratch).
+46. On the north road the arrow's straight line left the road for the
+    High Pass slope; stuck at (21.6, 277, -186). The road itself, (0, -34)
+    to (6, -84) to (16, -128) to (14, -176), works. Lane G (the vias).
+47. Mistfall's hold step had no arrow, and a held beacon was forgotten on
+    reload. Now the arrow picks the nearest beacon still to hold, and holds
+    are saved. Fixed 5d61327.
+48. The quarry beacon's mist snuffers float at y 284 over the crown (y 280)
+    and one fell to the pit floor (y 192): none could be hit, so the hold
+    never ends. Lane K and lead (handoff-quarry-mist-snuffers.jpg).
+49. Leaving off on the Long Stair (84.5, 198.4, -18) woke me at the Market
+    Hearth, with no stair lantern lit yet. It is the top of the stair, so
+    it is fair, but three minutes back. Watch item.
+50. The Long Stair gave no flame and needs one at its first lantern. It
+    now hands over two Lamp Oil. Fixed 4c9216f.
+51. A quest gift into a full pack sold itself for acorns (the Long Stair's
+    oil). Gifts now squeeze in past the last slot. Fixed ad19f76.
+52. A Tor Ram followed me into the Hollow, the safe place, to (7.4, -7.9).
+    Lane K (ram-hollow.jpg).
+53. Late in the game hollow_pond and hollow_gate were out, the Hollow's own
+    fires, with nothing saying why. Watch item.
+54. Upgrades: at level 20 the axe was +2 and the kiln 1. Each tier wants
+    drops of a country by then left behind (toad warts, reed bundles, moss
+    tufts, acorn caps); the axe's +3 only came within reach late. Lead (the
+    tiers in src/sim/data/shops.ts) and the tracker: nothing points at
+    Maeve.
+55. At level 20 I held about 13,000 acorns with nothing to spend them on,
+    and the pack was still the 12-slot Satchel: nothing points at Osier's
+    baskets, so every chapter ended with a full pack.
+56. From the buddy's phone run: in A Wick Gone Missing, the fifth snuffer
+    with more than three wicks in the pack finished the middle step twice.
+    The step index ran past the end and the game clock stopped. Fixed
+    5763475 (the step advance never re-enters; one system's throw no
+    longer stops the frame loop).
+57. Old Hush's fight drifts: his blink and lunge carry the fight north out
+    of the Cold Hearth's 30 m ring, where he is cloaked again, and the
+    tracker and the arrow say nothing about staying in the light. A line
+    or a tip near the hearth would teach it. Lane K and lead.
+58. The ending says "Outside, the Hollow is gold and green ... Morning, at
+    last", but the Hollow behind Wren was night, lamps lit. Lead (sky).
+59. The zone-complete card does come up after the epilogue, but Wren's
+    greeting types behind it, and the Enter that skips her typing closes
+    the card. My talk helper closed it so on the first pass. Watch item.
 
 ## Handoff
 
@@ -185,6 +274,11 @@ Lane G (snags, heights, getting stuck):
 - Fennick (27, 8.5): hero and boar wedged, rays 0.3 to 0.6 m all round.
 - Sedge Tor: stuck on the west and north slopes, (184, 203) and (172, 206).
 - The passage seam at (122, 167), see problem 16 (or lead).
+- The ridge road west of the saddle (problem 45) and the north road's
+  turn onto the High Pass slope at (21.6, 277, -186) (problem 46).
+- The Barrow mouth, stuck at (-187, 180) (problem 44).
+- The quarry pit (problem 37) and the boar wedge at (14.8, -26.9)
+  (problem 38).
 
 Lead:
 
@@ -194,14 +288,21 @@ Lead:
   (27, 8.5) when riding by Fennick (grey screen); pressed into the boar
   after dismounting.
 - The passage seam at (122, 167) in src/world/under.ts (problem 16).
-- Death in the Drowned Places wakes at the Market Hearth (problem 17).
+- The quarry beacon's mist snuffers out of reach (problem 48).
+- The Foreman's crown has no edge (problem 36).
+- Upgrade tiers that want drops of countries left behind, and nothing
+  pointing at Maeve or Osier (problems 54 and 55).
 - Nothing fences the Sinkhole's lip from a rider (problem 21).
 
 Lane K:
 
 - With a sling or bow owned, the right mouse button toggles aiming, so the
   heavy attack is gone from the mouse.
-- No healing out of a fight; food is the only budget (problem 20).
-- Foes keep hitting during a scene line (problem 25).
+- Food is the budget of a fight (problem 20).
+- Glowmoths out of melee reach (problem 30), the Stone Warden stuck in
+  "return" (problem 35), the quarry's mist snuffers (problem 48).
+- Boss health: the Foreman 10,699, the Sleeper King 7,739 (problems 36
+  and 41).
+- A Tor Ram in the Hollow (problem 52).
 - Old Silt (rare, level 11) chased me from its corner at (178, 200) to the
   Steps tunnel at (172, 168), 32 m.
