@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COURSES, DUNGEONS, ELITES, ENEMIES, FIRES, FLAGS, MAX_LEVEL, NPCS, ODDMENTS, POIS, THORNRING, WEAPONS, ZONES } from '../../data/roster';
-import { DIALOGUES, GREETINGS, MAIN_QUEST_IDS, QUEST_ITEMS, QUESTS } from './index';
+import { DIALOGUES, GREETINGS, MAIN_QUEST_IDS, npcService, QUEST_ITEMS, QUESTS, SERVICE_LIVE } from './index';
 import type { ObjectiveDef, QuestDef } from './types';
 import { xpAt, xpToNext as questXpToNext } from './content/xp';
 import { xpToNext as simXpToNext } from '../rules';
@@ -206,5 +206,19 @@ describe('quest content', () => {
       expect(has(ODDMENTS, id), id).toBe(false);
       expect(item.name.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('services', () => {
+  it('every folk job with a service has a handler in the game, and the stable can relabel its line live', () => {
+    // shop_* open the shop window; folk.ts (inn, stable), underhill.ts (lift) and courses.ts answer the rest
+    const handled = new Set(['inn', 'stable', 'lift', 'course']);
+    for (const id of Object.keys(NPCS) as (keyof typeof NPCS)[]) {
+      const s = npcService(id);
+      if (s && !s.job.startsWith('shop_')) expect(handled, `${id}: ${s.job}`).toContain(s.job);
+    }
+    expect(npcService('bryony')?.label).toBeTruthy();
+    SERVICE_LIVE.stable = () => 'Stable your boar';
+    try { expect(npcService('bryony')?.label).toBe('Stable your boar'); } finally { delete SERVICE_LIVE.stable; }
   });
 });

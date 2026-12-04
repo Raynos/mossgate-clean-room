@@ -5,7 +5,7 @@ import { QuestLog } from './engine';
 
 export { QuestLog, medalFor, objectiveNeed, objectiveText, stepTargets } from './engine';
 export type { ActiveQuest, NpcMarker, ObjectiveProgress, QuestLogState, QuestStatus, SceneListener, Waypoint } from './engine';
-export { npcMenu, npcService, greetingLines, questDialogueId } from './dialogue';
+export { npcMenu, npcService, greetingLines, questDialogueId, SERVICE_LIVE } from './dialogue';
 export type { Dialogue, DialogueKey, DialogueLine, GreetingSet, NpcMenu, NpcMenuEntry, NpcService, Speaker } from './dialogue';
 export type * from './types';
 export { DIALOGUES, EPILOGUE_DIALOGUE, GREETINGS, MAIN_QUEST_IDS, QUEST_ITEMS, QUESTS } from './content';

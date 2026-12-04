@@ -42,6 +42,8 @@ export class UnderHill implements GameSystem {
   private deckBody: RAPIER.RigidBody;
   private lampMat = glow(0xffc46b, 0.25);
   private topY: number; private botY: number;
+  /** Burdock rang for the lift: step aboard at this end when it arrives */
+  private rideWhenHere: 'top' | 'bottom' | null = null;
   private liftY: number; private liftFrom = 0; private liftTo = 0; private liftT = 1; private liftDur = 9;
   private riding = false;
   private creak = 0;
@@ -196,6 +198,9 @@ export class UnderHill implements GameSystem {
       });
     }
     g.bus.on('flagSet', (e) => { if (e.flag === 'rootlift_unlocked') this.sendLift(this.botY, 11); });
+    // Burdock's "Ride the root lift": he rings for it and sees you aboard
+    const prevService = g.service;
+    g.service = (npc, job) => (job === 'lift' ? this.liftService() : false) || prevService(npc, job);
 
     // ---- warm vents
     for (const [x, z, r, h, power] of VENTS) g.travel.updrafts.push({ x, y: H.floorAt(x, z), z, r, h, power });
@@ -336,6 +341,24 @@ export class UnderHill implements GameSystem {
     };
   }
 
+  /** The keeper's service: ride from whichever end you are at, calling the lift first if it is away. */
+  private liftService(): boolean {
+    const g = this.g, p = g.player.pos;
+    if (!this.awake) {
+      g.windows?.scene({ id: 'burdock.lift.asleep', lines: [{ speaker: 'burdock', text: 'She’s fast asleep, the old girl. Touch a flame from the Market Hearth to her lantern and she’ll wake for you.' }] });
+      return true;
+    }
+    if (this.riding) return true;
+    const end = p.y < this.topY - 20 ? 'bottom' : 'top';
+    if (this.liftT >= 1 && this.at(end)) { this.liftAct(end); return true; }
+    // away at the other end (or still moving): ring for it and step aboard when it lands
+    if (this.liftT >= 1) this.sendLift(end === 'top' ? this.topY : this.botY, 7);
+    this.rideWhenHere = end;
+    g.sfx('lever', LIFT.x, p.y + 2, LIFT.z, 0.8);
+    g.hud.toast('Burdock rings the bell-root. The lift is on its way.', 'info');
+    return true;
+  }
+
   private sendLift(to: number, seconds: number, delay = 0): void {
     this.liftFrom = this.liftY; this.liftTo = to; this.liftDur = seconds; this.liftT = -delay / seconds;
     this.g.sfx('rope_creak', LIFT.x, this.liftY, LIFT.z, 0.9, 0.6);
@@ -352,6 +375,16 @@ export class UnderHill implements GameSystem {
       this.creak -= dt;
       if (this.creak <= 0 && k > 0) { this.creak = 1.1 + Math.random() * 0.8; g.sfx('rope_creak', LIFT.x, this.liftY + 3, LIFT.z, 0.5, 0.8 + Math.random() * 0.3); }
       if (this.liftT >= 1) g.sfx('land_hard', LIFT.x, this.liftY, LIFT.z, 0.6, 0.7);
+    }
+    // the lift Burdock rang for has come: aboard, if you are still waiting by it
+    const want = this.rideWhenHere;
+    if (want && this.liftT >= 1) {
+      if (!this.at(want)) this.sendLift(want === 'top' ? this.topY : this.botY, 7);
+      else {
+        this.rideWhenHere = null;
+        const p = g.player.pos;
+        if (Math.hypot(p.x - LIFT.x, p.z - LIFT.z) < 12 && Math.abs(p.y - this.liftY) < 4 && g.player.alive && !g.player.override) this.liftAct(want);
+      }
     }
     const sway = this.liftT < 1 ? Math.sin(g.time * 1.7) * 0.012 : 0;
     this.deck.position.set(LIFT.x, this.liftY, LIFT.z);

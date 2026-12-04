@@ -64,13 +64,19 @@ const SERVICE_LABELS: Record<ServiceKind, string> = {
   course: 'Run the course',
 };
 
+/**
+ * Labels for services whose action depends on the world right now (the stable
+ * lends, saddles or takes in). The game fills these in; tests leave them empty.
+ */
+export const SERVICE_LIVE: Partial<Record<ServiceKind, () => string>> = {};
+
 function isService(job: string): job is ServiceKind {
   return job in SERVICE_LABELS;
 }
 
 export function npcService(npc: NpcId): NpcService | null {
   const job: string = NPCS[npc].job;
-  return isService(job) ? { job, label: SERVICE_LABELS[job] } : null;
+  return isService(job) ? { job, label: SERVICE_LIVE[job]?.() ?? SERVICE_LABELS[job] } : null;
 }
 
 export interface NpcMenuEntry {

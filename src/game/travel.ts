@@ -298,6 +298,18 @@ export class Travel implements GameSystem {
     g.sfx('ui_equip'); g.sfx('boar_squeal', x, this.boarAt.y, z, 0.8);
   }
 
+  /** A boar is out with you: ridden, coming to the whistle or waiting where you left him. */
+  get boarAway(): boolean { return this.riding || this.boarIn >= 0 || this.boarOut > 0; }
+
+  /** Bryony takes him in: off his back, and home to the sty until you whistle again. */
+  stableBoar(): void {
+    const g = this.g;
+    if (this.riding) this.dismount();
+    if (this.boar?.group.visible) g.world.particles.puff(this.boarAt.x, this.boarAt.y + 0.6, this.boarAt.z, 10, 0xd8d2bc, 1.4, 0.8, 0.6);
+    if (this.boar) { this.boar.group.visible = false; this.boar.anim.speed = 0; }
+    this.boarOut = 0; this.boarIn = -1;
+  }
+
   /** Up into the saddle. `loaner` is the stable's own boar, for the Boar Run. */
   mount(loaner = false): void {
     const g = this.g, p = g.player;

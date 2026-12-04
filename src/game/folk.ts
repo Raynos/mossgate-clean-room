@@ -10,7 +10,7 @@ import { angleDelta, clamp, damp, dampAngle, mulberry32 } from '../core/math';
 import { COURSES, FIRES, NPCS, type CourseId, type EliteId, type FireId, type NpcId, type PoiId } from '../data/roster';
 import { castShadow } from '../render/engine';
 import { outlineMaterial, toon } from '../render/toon';
-import type { NpcMarker } from '../sim/quests';
+import { SERVICE_LIVE, type NpcMarker } from '../sim/quests';
 import type { MapDot, TagOpts } from '../ui/hud';
 import { HOLLOW_NPCS } from '../world/hollow';
 import { UNDER_POI } from '../world/under';
@@ -54,6 +54,8 @@ const WORK: Partial<Record<NpcId, Mode>> = { maeve: 'hammer', dunmow: 'sweep', t
 const CHATTY: Partial<Record<NpcId, number>> = { marigold: 0.55, fennick: 0.15, wren: 0.3, tuft: 0.35, pip: 0.4, miller: 0.35 };
 
 const LOOK_AT = 5, TURN_TO = 3.4, CULL = 70, PLATE = 16, MARK = 40;
+/** The stable's talk-menu line for what Bryony will do. */
+const STABLE_LABEL = { loaner: 'Borrow the loaner boar', saddle: 'Saddle up your boar', stable: 'Stable your boar', busy: 'Visit the stable' } as const;
 const _v = new THREE.Vector3();
 
 export class Folk implements GameSystem {
@@ -109,6 +111,7 @@ export class Folk implements GameSystem {
     // services that need the world
     const prevService = g.service;
     g.service = (npc, job) => this.service(npc, job) || prevService(npc, job);
+    SERVICE_LIVE.stable = () => STABLE_LABEL[this.stableAction()];
   }
 
   // ------------------------------------------------------------ setting up
@@ -217,7 +220,46 @@ export class Folk implements GameSystem {
       if (!this.rest) { this.rest = { t: 0, stage: 0 }; this.g.hud.fade(true); }
       return true;
     }
+    if (job === 'stable') { this.stable(); return true; }
     return false;
+  }
+
+  /** What Bryony's stable does for you right now (the talk menu shows it as the service's label). */
+  stableAction(): 'loaner' | 'saddle' | 'stable' | 'busy' {
+    const tr = this.g.travel;
+    if (!tr) return 'loaner';
+    if (tr.riding && tr.loaner) return 'busy';
+    if (tr.boarAway) return 'stable';
+    return this.g.sim.state.boar.tamed ? 'saddle' : 'loaner';
+  }
+
+  /** Bryony's stable: lend the loaner, saddle up your own boar, or take him in for the night. */
+  private stable(): void {
+    const g = this.g, tr = g.travel;
+    const say = (text: string, then?: () => void): void => {
+      if (g.windows) g.windows.scene({ id: 'bryony.stable', lines: [{ speaker: 'bryony', text }] }, then);
+      else then?.();
+    };
+    const name = g.sim.state.boar.name ?? 'your boar';
+    switch (this.stableAction()) {
+      case 'busy':
+        say('Finish your laps first, love. Turnip hates to stop halfway.');
+        return;
+      case 'stable':
+        tr.stableBoar();
+        say(`In he goes. A brush, a bucket of turnips and a nap, and ${name === 'your boar' ? 'he' : name}’ll come running when you whistle.`);
+        return;
+      case 'saddle':
+        say('He’s been waiting by the gate all morning. Up you get!', () => tr.summon());
+        return;
+      case 'loaner': {
+        const gift = g.sim.countItem('boar_treat') < 1;
+        if (gift) g.sim.addItem('boar_treat', 1);
+        say(gift
+          ? 'Take old Turnip for a trot. He knows his own way home. And here, a treat: the wild one in the paddock can be won over, if you stand your ground.'
+          : 'Take old Turnip for a trot. He knows his own way home when you hop off.', () => tr.summon());
+      }
+    }
   }
 
   private restUpdate(real: number): void {
