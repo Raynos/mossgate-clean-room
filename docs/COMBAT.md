@@ -92,11 +92,25 @@ the thicket mashing is as quick as the answer (11.1 s against 10.8 s), and
 on the bog a masher wins 15 of 18 losing 43%, under the half the rule asks.
 The answer wins every fight there with under half the harm.
 
+Now a fast blade dulls on an unbroken chain into a foe that is not open
+(world.ts `snip*`): blows under 0.75 s apart are one chain, the first
+three cut in full, the fourth keeps 60% and each after it 25%. A blow into
+an open foe (a wind-up spent, a guard broken) cuts in full and starts the
+chain again, and so does any pause. The answer bot's numbers do not move
+to the tenth of a second, because it never cuts three into a shut foe
+without a break; only the masher pays. The test no longer lets any kit off.
+
+| Billhooks band     | Masher, before   | Masher, now      | Answer         |
+|--------------------|------------------|------------------|----------------|
+| 4-6, time          | 11.4 s           | 18.1 s           | 10.3 s         |
+| 4-6, answer/masher | 0.90             | 0.57             | (rule: < 0.9)  |
+| 7-9, won and lost  | 18 of 18, 42%    | 14 of 18, 51%    | 18 of 18, 10%  |
+
 | Kit        | Answer lost, worst band | Masher lost, 7-9 | Bands fully fair |
 |------------|-------------------------|------------------|------------------|
 | axe        | 26% (16-18)             | 63%              | all              |
 | greatsword | 19% (16-18, 19-20)      | 69%              | all              |
-| billhooks  | 13% (7-9)               | 43%              | all but 4-9      |
+| billhooks  | 20% (16-18)             | 51%              | all              |
 | kettle     | 14% (13-15)             | 50%              | all              |
 | longbow    | 16% (16-18)             | 50%              | all              |
 

@@ -22,16 +22,11 @@ const KITS: { name: string; melee: WeaponId; ranged: WeaponId }[] = [
 ];
 
 /**
- * Known short of the full rule, measured 2026-12-03 (docs/COMBAT.md): fast,
- * short billhooks cut so quickly that mashing the thicket is as quick as
- * answering it (11.1 s against 10.8 s), and on the bog a masher still wins
- * 15 of 18 though it loses 43% (the rule asks half, or a death in three).
- * Snips now glance off a shut hide (world.ts fastGlance), which took a
- * masher's loss at the toads from 35% to 61%. The answer still wins every
- * fight with under half the harm; only the speed and mash rules are let off.
+ * Billhooks were let off the speed and mash rules in the thicket and on the
+ * bog (mashing as quick as answering, 11.1 s against 10.8 s; a bog masher
+ * winning 15 of 18). A fast blade now dulls on an unbroken chain into a foe
+ * that is not open (world.ts TUNING.snip*), and no kit is let off.
  */
-const SHORT: Record<string, string[]> = { billhooks: ['4-6', '7-9'] };
-
 interface Tally { n: number; won: number; time: number; taken: number }
 function tally(kinds: EnemyId[], kit: (typeof KITS)[number], policy: 'masher' | 'answer'): Tally {
   const t: Tally = { n: 0, won: 0, time: 0, taken: 0 };
@@ -60,7 +55,6 @@ describe('every weapon keeps each band fair', () => {
           expect(m.taken / m.n).toBeLessThan(0.45);
           return;
         }
-        if (SHORT[kit.name]?.includes(key)) return;
         expect(a.time).toBeLessThan(m.time * 0.9);
         if (band[0] >= 7) expect(m.taken / m.n >= 0.5 || m.won <= (m.n * 2) / 3).toBe(true);
       });

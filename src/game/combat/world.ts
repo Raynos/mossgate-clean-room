@@ -56,6 +56,13 @@ export const TUNING = {
   strikerHold: 0.35,
   /** share of a shut hide's light-blow damage a fast blade keeps on top of the hide (it glances) */
   fastGlance: 0.4,
+  /** a fast blade's unbroken chain of light blows into a foe that is not open: blows this close together are one chain */
+  snipGap: 0.75,
+  /** the first this many of a chain cut in full */
+  snipFree: 3,
+  /** each blow past them keeps this much less, down to snipFloor */
+  snipDull: 0.4,
+  snipFloor: 0.25,
   /** an awake camp's respawns stay at least this far away */
   respawnMinDist: 12,
   campCheckEvery: 0.25,
@@ -244,6 +251,8 @@ class Mob implements Enemy {
   aggro = false;
   hitX = 0; hitZ = 1;
   sinceHit = 1e6;
+  /** a fast blade's chain into this foe while it is not open (TUNING.snipGap): how long, and when its last blow fell */
+  snips = 0; snipT = -1e6;
   spawnT = 0;
   hidden = false;
   shielded = false;
@@ -2257,6 +2266,12 @@ export class CombatWorld {
     const turned = m.prof.hide !== undefined && !m.boss && !heavy && !skill && !this.isOpen(m);
     // quick snips glance off a hide more than a slower blow: the cross cut is their answer (weapons.test.ts)
     if (turned) through *= (m.prof.hide as number) * (WEAPON_DATA[weapon]?.speed === 'fast' ? TUNING.fastGlance : 1);
+    // a fast blade cut on and on into a foe that is not open dulls: its speed is for openings, not for mashing (NEXT.md billhooks)
+    if (WEAPON_DATA[weapon]?.speed === 'fast' && !heavy && !skill && !ranged) {
+      m.snips = !this.isOpen(m) && this.time - m.snipT < TUNING.snipGap ? m.snips + 1 : 0;
+      m.snipT = this.time;
+      if (m.snips >= TUNING.snipFree) through *= Math.max(TUNING.snipFloor, 1 - TUNING.snipDull * (m.snips - TUNING.snipFree + 1));
+    }
     const mult = through * this.bonusMult(m, onFire);
     let dmg = Math.max(1, Math.round(amount * mult));
     const pendingPhase = m.boss !== null && m.phase < m.boss.phases.length;
