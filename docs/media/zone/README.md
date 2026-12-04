@@ -504,7 +504,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The mill's great wooden wheel turning in the dark water by its stone wall, its stone pier in front and millstone stepping stones on the left.
-- **Where:** The Drowned Places, the Sunken Mill at (194, 214); the wheel at (206, 212).
+- **Where:** The Drowned Places, the Sunken Mill at (194, 214); the wheel at (206, 212). In portrait the hero stands further out along the lens's line, so neither the narrow frame nor the buttons cut him.
 - **Why:** A mill sunk under the bog, its wheel still turning in the dark water (ZONE-DESCRIPTION.md, "Fights and happenings").
 
 ## The Barrow Roads (L15-18)
