@@ -52,6 +52,8 @@ void main() {
     col *= 0.955 + grain * 0.07 + (bloom - 0.5) * 0.14;
     float skyY = dot(col, vec3(0.3, 0.5, 0.2));
     col = mix(col, vec3(0.93, 0.89, 0.8) * max(skyY * 1.5, 0.2), (1.0 - smoothstep(0.0, 0.3, h)) * 0.3 * day);
+    // and the brush was loaded at the top of the page: a deeper cobalt overhead
+    col *= mix(vec3(1.0), vec3(0.66, 0.81, 1.05), smoothstep(0.05, 0.55, h) * day);
   }
 #endif
   // clouds: two drifting layers, lit on the side that faces the sun
@@ -81,6 +83,9 @@ void main() {
     float cy = dot(uCloudLit, vec3(0.3, 0.5, 0.2));
     vec3 paper = vec3(0.97, 0.94, 0.86) * cy * 1.05;
     vec3 body = mix(mix(paper, uCloudShade, 0.55) * vec3(0.94, 0.93, 1.04), paper, tone);
+    // one dried edge: where the shade wash stopped, it left a darker line just inside the cloud's rim
+    float dried = edge * (1.0 - smoothstep(cov + 0.03, cov + 0.075, dens)) * (1.0 - tone);
+    body *= 1.0 - 0.2 * dried;
     body += uSunDisk * pow(sat(sd), 10.0) * 0.4;
     col = mix(col, body, edge * fade * 0.96);
 #else
@@ -89,7 +94,12 @@ void main() {
   }
   // the veil of mist over unwoken land eats the lower sky
   float sw = sat(sd); sw *= sw;
+#ifdef LOOK_INK
+  // (in the book the veil is only the foot of the sky: paper at the ridge, the wash above it left alone)
+  col = mix(col, mix(uFogColor, uFogSun, sw * 0.75), uVeil * (1.0 - smoothstep(0.0, 0.2, h)));
+#else
   col = mix(col, mix(uFogColor, uFogSun, sw * 0.75), uVeil * (1.0 - smoothstep(0.0, 0.42, h)) );
+#endif
   col = mix(col, uFogColor, smoothstep(0.03, -0.1, h));
   col = mix(col, vec3(0.0), uCave);
   gl_FragColor = vec4(col, 1.0);

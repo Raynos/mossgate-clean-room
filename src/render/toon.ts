@@ -151,10 +151,9 @@ void main() {
   {
     // Leaf, turf and thatch are laid in dabs: short strokes of a lighter and a darker green that run down the
     // surface, so a roof or a bush is never one flat tone.
-    vec3 ds = cross(N, vec3(0.0, 1.0, 0.0));
-    ds = dot(ds, ds) > 0.02 ? normalize(ds) : vec3(1.0, 0.0, 0.0);
-    vec3 dt = cross(ds, N);
-    float du = dot(vWp, ds), dv = dot(vWp, dt);
+    // (laid out from the world, not from the face's own normal: a lumpy roof has a different normal on every
+    // facet, and the dabs would break at each one)
+    float du = dot(vWp.xz, vec2(0.8, 0.6)), dv = vWp.y + dot(vWp.xz, vec2(-0.6, 0.8)) * 0.6;
     float dfine = 1.0 - smoothstep(30.0, 80.0, distance(vWp, uCamPos));
     // (the noise is value noise on a square lattice: sampled askew, twice, so no dab comes out square)
     vec2 dp = vec2(du, dv * 0.3);
