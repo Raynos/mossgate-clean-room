@@ -114,33 +114,31 @@ layout. What the game had no switch for is done page-side in
 
 ## How it was shot
 
-Every section is shot from V2:
+Every section is shot from V2. Each still was shot from one of four
+production builds, newest first:
 
-| Section   | Shot from (production build) | Date       |
-|-----------|------------------------------|------------|
-| golden/   | `8cf636d`                    | 2026-12-04 |
-| zone/     | `8cf636d`                    | 2026-12-04 |
-| hud/      | `8cf636d`                    | 2026-12-04 |
-| features/ | `8cf636d`                    | 2026-12-04 |
-| combat/   | `0db0404`                    | 2026-12-04 |
-| clips/    | `0db0404`                    | 2026-12-04 |
-| trailer/  | `0db0404`                    | 2026-12-04 |
+| Build     | Stills and clips shot from it                            |
+|-----------|----------------------------------------------------------|
+| `981b70a` | every still under the hills: golden/ 14 to 18, zone/     |
+|           | under-*, hud/ map-under, under-hills and boss-mill,      |
+|           | features/ course-updraft, -swings, -rafts, -toadstool    |
+| `97aa770` | golden/ 01 to 13; zone/ hollow-* and downs-barrow        |
+| `0db0404` | combat/, clips/ and trailer/, whole                      |
+| `8cf636d` | the rest of zone/, hud/ and features/                    |
 
-golden/, zone/, hud/ and features/ were re-shot whole from `8cf636d`:
-the moss on level stone tops (8e4a15f) and the painted creature hides
-(c66b701) touch nearly every frame, so no older still was kept. That
-build also has the ford and mill stream, the beacon towers, the crowns
-near the lens, the Thornring paving, the bog's mud banks, the Great
-Barrow's door and the quarry pit's fingerposts.
+All were shot on 2026-12-04. `8cf636d` has the moss on level stone
+tops, the painted creature hides, the ford and mill stream, the beacon
+towers, the Thornring paving, the bog's mud banks and the quarry pit's
+fingerposts. `0db0404` adds the giant toadstools, the Great Barrow's
+cutting and the boss balance. `97aa770` (the game at a837545) adds the
+far tree crowns (44b014e), the deeper far flower drifts (6ccddc8),
+lichen on standing stones (9155620), the shut flowers at night
+(f5226f8) and the well-house's thatch (a837545). `981b70a` adds the
+hanging roots, buttressed root posts and round dripstone.
 
-Twenty-seven stills in golden/, zone/, hud/ and features/ are from a
-later build, `0db0404` (the giant toadstools, efc8cb4; the Great
-Barrow's cutting, c2ebb16 and 0db0404; the boss balance, 0938fc9):
-every still under the hills (golden/ 14 to 18; zone/ under-*; hud/
-map-under, under-hills and boss-mill; features/ course-updraft,
-course-swings, course-rafts and course-toadstool) and zone/
-downs-barrow. combat/, clips/ and trailer/ were shot whole from
-`0db0404`.
+So the stills from `8cf636d` and the fights, clips and trailers from
+`0db0404` still draw far broadleaf crowns as flat hexagons on the far
+hillsides, and the fights have none of the lichen.
 
 - **Stills** are shot three times, once per layout, each with that
   layout's own HUD: 402x874 portrait and 874x402 landscape (both

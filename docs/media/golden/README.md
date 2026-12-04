@@ -101,8 +101,8 @@ Re-shoot: `node tools/media/shoot.mjs golden/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The beacon tower on its tor, its fire burning.
-- **Where:** Lens 70 m from Sedge Tor (204, 204), looking at its beacon.
+- **What:** Sedge Tor's pale beacon tower at the right, its fire burning, over the bog's basin with the mill stream falling into it, and the meadows rising beyond toward the Hollow under the bog's haze.
+- **Where:** Lens 60 m south-east of Sedge Tor (204, 204), at (246, 246) and 45 m over the higher ground (55 m in portrait), looking north-west over the tor and the bog toward the Hollow, turned so the tower stands at the right third; 11:00.
 - **Why:** One of the four beacons of the Mistfall chapter (src/data/roster.ts, BEACONS).
 
 ## 09. The Unfinished Giant
@@ -121,8 +121,8 @@ Re-shoot: `node tools/media/shoot.mjs golden/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The white beacon tower on the summit against the sky, its fire burning.
-- **Where:** Lens 70 m from the High Beacon (-204, -204), the zone's top.
+- **What:** The beacon tower on the summit at the left, its fire burning, and the zone laid out below it: the Thistledown Drift's hoops, the Oldoak Thicket's crowns and roads, and another beacon on its hill far off.
+- **Where:** Lens 55 m north-west of the High Beacon (-204, -204), the zone's top, at (-243, -243) and 42 m over the higher ground (55 m in portrait), looking south-east over the tower toward the Hollow, turned so the tower stands at the left third.
 - **Why:** Lighting it breaks the morning over the zone (src/game/happenings.ts).
 
 ## 11. The Thistledown Leap at dusk
