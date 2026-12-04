@@ -74,8 +74,8 @@ describe('what the zone-complete card leaves behind', () => {
     // the card came up over Wren's talk (input blocked); the talk closed under it. Putting back the old block
     // left the hero frozen with no window on the screen
     expect(afterCard(false)).toEqual({ paused: false, blocked: false, hidden: false });
-    // the talk box still up under the card keeps the input and the HUD it owns
-    expect(afterCard(true)).toEqual({ paused: false, blocked: true, hidden: true });
+    // the talk box still up under the card keeps the input it owns (and the windows keep the HUD hidden under it)
+    expect(afterCard(true)).toEqual({ paused: false, blocked: true, hidden: false });
   });
 
   it('is down until shown, so the windows open as ever', () => {

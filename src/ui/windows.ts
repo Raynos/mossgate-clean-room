@@ -14,6 +14,7 @@ import { Hands } from '../game/hands';
 import { BagWin } from './win-bag';
 import { CharWin } from './win-char';
 import { END_CARD } from './endcard';
+import { HudHold } from './hudhold';
 import { Talk } from './win-dialogue';
 import { bindTaps, el, type Mode, type Win, type WinHost, type WinId } from './win-kit';
 import { MapWin } from './win-map';
@@ -30,7 +31,9 @@ export class Windows {
   private scrim: HTMLElement;
   private cur: Win | null = null;
   private box: Talk;
-  private saved: { paused: boolean; hidden: boolean } | null = null;
+  private saved: { paused: boolean } | null = null;
+  /** the HUD under the windows: a cutscene's show or hide while one is up is what the close puts back */
+  private hud: HudHold;
   private host: WinHost;
   private scrimT = 0;
   private ignoreMenuUntil = 0;
@@ -40,6 +43,9 @@ export class Windows {
   readonly hands: Hands;
 
   constructor(private g: Game) {
+    const hud = g.hud, apply = hud.hidden.bind(hud);
+    this.hud = new HudHold(apply, () => hud.layer.classList.contains('hide'));
+    hud.hidden = (on: boolean): void => this.hud.set(on);
     this.layer = el('wx-layer');
     g.ui.appendChild(this.layer);
     this.scrim = el('scrim');
@@ -249,20 +255,21 @@ export class Windows {
   private sync(): void {
     const g = this.g, any = this.isOpen;
     if (any && !this.saved) {
-      this.saved = { paused: g.paused, hidden: g.hud.layer.classList.contains('hide') };
+      this.saved = { paused: g.paused };
     }
     // the mouse is the window's while it is up (Hands gives it back to the camera when all is shut)
     if (any) g.input.unlockPointer();
     g.input.blocked = any;
     clearTimeout(this.scrimT);
     if (any) {
-      g.hud.hidden(true);
+      this.hud.hold();
       g.paused = !!this.cur || this.saved!.paused;
       this.scrim.classList.toggle('wx-soft', !this.cur);
       if (this.scrim.style.display === 'none') { this.scrim.style.display = ''; void this.scrim.offsetWidth; }
       this.scrim.classList.add('on');
     } else {
-      if (this.saved) { g.hud.hidden(this.saved.hidden); g.paused = this.saved.paused; this.saved = null; }
+      if (this.saved) { g.paused = this.saved.paused; this.saved = null; }
+      this.hud.release();
       this.scrim.classList.remove('on');
       this.scrimT = window.setTimeout(() => { if (!this.isOpen) this.scrim.style.display = 'none'; }, 220);
     }

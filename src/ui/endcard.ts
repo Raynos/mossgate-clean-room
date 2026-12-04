@@ -73,13 +73,14 @@ export function endCardCloses(ageMs: number, key: string | null, repeat = false)
 export const END_CARD = { up: false };
 
 /**
- * What the game is left as when the card is put away: running, and blocked and without its HUD only if the
- * talk box is still up under the card (a scene skipped with Esc can leave Wren greeting behind it). Not what
- * it was when the card came up: the talk box may have closed under the card since, and putting back its
- * block then left a hero who could not move with nothing on the screen.
+ * What the game is left as when the card is put away: running, with its HUD asked back (under a talk box still
+ * up the windows keep it hidden until the talk is shut, hudhold.ts), and blocked only if the talk box is still
+ * up under the card (a scene skipped with Esc can leave Wren greeting behind it). Not what it was when the card
+ * came up: the talk box may have closed under the card since, and putting back its block then left a hero who
+ * could not move with nothing on the screen.
  */
 export function afterCard(windowsOpen: boolean): { paused: boolean; blocked: boolean; hidden: boolean } {
-  return { paused: false, blocked: windowsOpen, hidden: windowsOpen };
+  return { paused: false, blocked: windowsOpen, hidden: false };
 }
 
 const esc = (t: string): string => t.replace(/[&<>"]/g, (c) => `&${({ '&': 'amp', '<': 'lt', '>': 'gt', '"': 'quot' } as Record<string, string>)[c]};`);
