@@ -238,11 +238,19 @@ void main() {
         float line = smoothstep(0.1, 0.045, abs(fract(c) - 0.5 - (rnd - 0.5) * 0.45));
         // (no two strokes the same length, and at the edge of a patch they are short flicks: a pen lifts as it
         // leaves the shade)
-        float len = mix(0.42, 1.0, smoothstep(0.35, 0.95, patchK)) * mix(0.58, 1.0, fract(rnd * 91.7));
+        // On a steep bank every place along the row would hold a stroke, and the bank reads as ruled lines. So the
+        // strokes come in clusters of uneven width with bare gaps between them, and a cluster's end strokes are
+        // shorter than its middle ones: a hand hatching a bank works in bursts.
+        float cw = c * 0.29 + sin(c * 0.13 + row * 1.7) * 0.7;
+        float clr = fract(sin((floor(cw) + row * 7.0 + float(k) * 13.0 + float(j) * 5.0) * 78.233) * 43758.5453);
+        float steepK = smoothstep(0.3, 0.55, slope);
+        float keep = step(0.4 * steepK, clr);
+        float endK = 1.0 - 0.4 * steepK * smoothstep(0.22, 0.5, abs(fract(cw) - 0.5));
+        float len = max(0.36, mix(0.42, 1.0, smoothstep(0.35, 0.95, patchK)) * mix(0.58, 1.0, fract(rnd * 91.7)) * endK * mix(1.0, 0.72 + 0.28 * fract(clr * 37.7), steepK));
         float seg = smoothstep(0.08, 0.16, fy - rnd2 * 0.2) * smoothstep(0.92 * len, 0.74 * len, fy + rnd * 0.22);
         // only the set that suits the bank's bearing: two at once would cross into a lattice
         float face = k == 0 ? smoothstep(-0.06, 0.06, an.y - an.x) : smoothstep(-0.06, 0.06, an.x - an.y);
-        h = max(h, line * seg * face * step(0.5 - slope * 0.7, rnd2));
+        h = max(h, line * seg * face * keep * step(0.5 - slope * 0.7, rnd2));
       }
       hInk = max(hInk, h * hk * 0.8);
     }
