@@ -247,7 +247,7 @@ export function buildHollow(H: Heights): PropSet {
   for (const [a0, a1] of [[2.5, 3.5], [4.5, 5.2], [0.2, 0.75]] as const) {
     const n = Math.round((a1 - a0) * 9);
     for (let i = 0; i < n; i++) {
-      const a = a0 + ((i + r() * 0.8) / n) * (a1 - a0), rr = 9.3 + r() * 0.9;
+      const a = a0 + ((i + r() * 0.8) / n) * (a1 - a0), rr = 7.3 + r() * 0.9; // (the waterline is 8 m out)
       const x = P.pond[0] + Math.cos(a) * rr, z = P.pond[1] + (Math.sin(a) * rr) / 1.15;
       reeds(ps, x, POND_Y, z, 0.7 + r() * 0.5, 300 + i + Math.round(a0 * 10));
       if (i % 3 === 1) ps.stone.ico(0.22 + r() * 0.2, 1, [x + r() - 0.5, POND_Y + 0.02, z + r() - 0.5, r(), r() * 6, r(), 1, 0.5, 1], { color: 0x4f5a5e, colorTop: 0x8f9a98, lumpy: 0.1, flat: true, seed: 70 + i });

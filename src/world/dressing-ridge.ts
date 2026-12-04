@@ -149,8 +149,9 @@ export function buildDrift(ps: PropSet, H: Heights): void {
   const pts: [number, number][] = [[sx0, sz0], ...c.gates.map((q) => [q.x, q.z] as [number, number])];
   c.gates.forEach((q, i) => {
     if (q.y <= 0.01) {
-      // the splash: a garland floating flat on the Hollow pond
-      ribbonHoop(ps, q.x, POND_Y + 0.12, q.z, 0, q.r, 1600 + i, true);
+      // the splash: a garland floating flat on the Hollow pond (no wider than the open water, which is narrower
+      // north to south: at the gate's own size it lay half buried in the bank)
+      ribbonHoop(ps, q.x, POND_Y + 0.03, q.z, 0, Math.min(q.r, 5.6), 1600 + i, true);
       return;
     }
     const [px, pz] = pts[i], [nx, nz] = pts[Math.min(pts.length - 1, i + 2)];
