@@ -156,7 +156,18 @@ void main() {
     dirt = mix(dirt, dirt * vec3(1.3, 1.0, 0.68), 0.75);
     float rut = smoothstep(0.085, 0.02, abs(mask.r + (n2 - 0.5) * 0.1 - 0.76)) * (1.0 - smoothstep(60.0, 140.0, rd));
     dirt *= 1.0 - 0.26 * rut * (0.55 + 0.45 * n3);
-    dirt *= 1.0 + 0.09 * smoothstep(0.87, 0.98, mask.r);
+    dirt *= 1.0 + 0.13 * smoothstep(0.87, 0.98, mask.r);
+    // trodden earth is laid in three values, in interlocking patches a boot wide: ochre, a warm grey where it is
+    // packed hard, and a pale dry one. Strong underfoot, half as strong across the yard, gone on the far hills.
+    vec2 pq = vWp.xz * 2.7 + (texture2D(uNoiseTex, mat2(0.8, -0.6, 0.6, 0.8) * vWp.xz * 0.31).rg - 0.5) * 2.4;
+    float qh = fract(sin(dot(floor(pq), vec2(41.3, 289.1))) * 43758.5453);
+    vec2 qf = abs(fract(pq) - 0.5);
+    float qin = smoothstep(0.5, 0.4, max(qf.x, qf.y));
+    float qk = qin * mix(0.45, 1.0, 1.0 - smoothstep(9.0, 30.0, rd)) * (1.0 - smoothstep(55.0, 110.0, rd));
+    float dl = dot(dirt, vec3(0.3, 0.5, 0.2));
+    vec3 packed = mix(dirt, vec3(dl) * vec3(1.03, 0.98, 0.93), 0.62) * 0.88;
+    vec3 dry = dirt * vec3(1.12, 1.1, 1.0);
+    dirt = mix(dirt, qh < 0.3 ? packed : dry, step(qh, 0.52) * qk * 0.85);
     vec2 pc = vWp.xz * 2.1;
     vec2 pcell = floor(pc), pf = fract(pc);
     float ph = fract(sin(dot(pcell, vec2(127.1, 311.7))) * 43758.5453);
