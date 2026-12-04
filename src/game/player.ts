@@ -16,6 +16,7 @@ import { CONTACT_HOLD, swingClock } from './combat/weight';
 import type { Hit, PlayerShot, PlayerStrike, PlayerTarget, ProjectileKind } from './combat/types';
 import type { Input } from './input';
 import type { Physics } from './physics';
+import { rollOverEdge } from './rolledge';
 import type { World } from './world';
 
 export interface PlayerHost {
@@ -34,6 +35,8 @@ export interface PlayerHost {
   skillCalled(name: string): void;
   /** called for every landed melee/ranged hit so the game can throw numbers and sparks */
   onHits(hits: Hit[], heavy: boolean, onFire: boolean): void;
+  /** the foes, if any: a boss or elite on the bar means a fight is on (a roll then stops at a long drop, rolledge.ts) */
+  foes?: { bossOnBar: object | null };
 }
 
 type State = 'normal' | 'attack' | 'roll' | 'hurt' | 'dead' | 'busy';
@@ -296,6 +299,8 @@ export class Player {
       const u = this.rollT / 0.5;
       const sp = lerp(11, 4.6, u * u);
       this.vel.x = this.rollDir.x * sp; this.vel.z = this.rollDir.z * sp;
+      // in a fight a roll stops short of an edge with a long drop under it (rolledge.ts)
+      if (g.foes?.bossOnBar && this.grounded && rollOverEdge((x, y, z, m) => g.physics.raycast(x, y, z, 0, -1, 0, m), this.pos.x, this.pos.y, this.pos.z, this.rollDir.x, this.rollDir.z, sp * dt)) { this.vel.x = 0; this.vel.z = 0; }
       this.anim.action = fp ? '' : 'roll'; this.anim.actionT = Math.min(1, u);
       control = 0;
       if (u >= 1) { this.state = 'normal'; this.anim.action = ''; }
