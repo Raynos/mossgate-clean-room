@@ -56,7 +56,9 @@ vec3 lookPools(vec3 wp, vec3 N, float ground, float w) {
   float dy = wp.y - ground;
   float near = 1.0 / (1.0 + dy * dy * 0.03);
   float facing = mix(0.45, 1.0, smoothstep(-0.7, 0.7, N.y));
-  return t * near * facing * max(uLamp.x, (1.0 - w) * 0.5);
+  // in true night a pool is laid in strokes of warm paint, with the cool ground showing between them
+  float broken = smoothstep(0.34, 0.62, texture2D(uNoiseTex, mat2(0.8, -0.6, 0.6, 0.8) * wp.xz * vec2(0.07, 0.19)).r);
+  return t * near * facing * max(uLamp.x, (1.0 - w) * 0.5) * (1.0 + uLamp.y * (0.25 + 1.5 * broken));
 }
 
 // Light over the hills on pigment \`a\`, painted \`w\` (0 paper, 1 paint): one sun, one sky term.
