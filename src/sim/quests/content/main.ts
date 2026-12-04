@@ -307,6 +307,8 @@ export const MAIN: QuestEntry[] = [
     minLevel: 8,
     requires: ['main_thistle_tusk'],
     blurb: 'Snuffers go down the sinkhole in Sedgemere Bog every dusk. Something under there is turning in the dark.',
+    // the wheel shows only to a flame, and no fire burns down there yet
+    startItems: [{ item: 'lamp_oil', count: 1 }],
     steps: [
       {
         text: 'Get past Mother Brindle on the bog road',
@@ -355,6 +357,7 @@ export const MAIN: QuestEntry[] = [
         'Sedgemere Bog. Lights out there at night. Not ours.',
         'Sedge the ferryman’s seen snuffers going down the sinkhole. Where the old mill was. Mill sank. Years back.',
         'Mother Brindle’s on the bog road. Big thornhound. Mean. Go round her, or through her.',
+        'Take this oil. Dark down there. Your flame’ll want it.',
       ],
       progress: ['Bog’s wet. Keep going.'],
       turnin: [
@@ -384,6 +387,8 @@ export const MAIN: QuestEntry[] = [
     minLevel: 10,
     requires: ['main_wheel_dark'],
     blurb: 'The glowworm caves have gone dim. Find Morel, who herds them, and show them something brighter than a hush.',
+    // the Glowworm Sky is a long cold walk from any lit fire: a flame to raise there
+    startItems: [{ item: 'lamp_oil', count: 1 }],
     steps: [
       {
         text: 'Find Morel in the Glowworm Caves',
@@ -412,6 +417,7 @@ export const MAIN: QuestEntry[] = [
         'The beacon! We felt it down here, warm through the floor, like a cat sat on the ceiling.',
         'Now hear me sideways: the glowworm caves have gone dim. When glowworms dim, the deep is listening.',
         'Find Morel, who herds them. She is shy and also not. Raise your flame where she says. Then we’ll know.',
+        'Take this oil, sprout. No fire burns that deep. Not yet.',
       ],
       progress: ['Morel is hard to find on purpose. Look where the dark looks back.'],
       turnin: [
