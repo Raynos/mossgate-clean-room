@@ -18,7 +18,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       const elder = v.elite === 'burrbeard';
       const moss = gloom ? 0x9c92c4 : elder ? 0x5f8a44 : 0x74a84c, top = gloom ? 0xcfc8ee : 0xa6d05c;
       const belly = gloom ? 0xe9e4fa : 0xd9e79a;
-      let cap = gloom ? 0x7fd6e8 : 0xb9503a, capTop = gloom ? 0xc9f6ff : 0xd9704a, spot = 0xfff1d0, capGlow = gloom ? 0.5 : 0;
+      let cap = gloom ? 0x7fd6e8 : 0x8e2f22, capTop = gloom ? 0xc9f6ff : 0xb8432c, spot = 0xfff1d0, capGlow = gloom ? 0.5 : 0;
       if (v.rare) { cap = gloom ? 0xf2efe6 : 0xe0a02c; capTop = gloom ? 0xffffff : 0xffd95a; capGlow = gloom ? 1.2 : 0.7; spot = gloom ? 0xbfe9ff : 0xfff6c0; }
       if (elder) { cap = 0x7c3f2c; capTop = 0x9a5236; }
       g.ico(0.36, 2, [0, 0.4, 0, 0, 0, 0, 1, 0.92, 1], { color: moss, colorTop: top, lumpy: 0.035, speckle: 0.14, bone: BODY });
@@ -33,11 +33,11 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
         g.cyl(0.4, 0.34, 0.06, 9, [0, 0.5, -0.02, -0.12, 0, 0], { color: shadeHex(cap, 0.8), bone: CAP });
         g.ico(0.05, 0, [0, 1.05, -0.08], { color: 0xffffff, bone: CAP, glow: 2 });
       } else {
-        g.sphere(0.43, [0, 0.62, -0.02, -0.1, 0, 0, 1, 0.58, 1], { color: cap, colorTop: capTop, bone: CAP, glow: capGlow || undefined }, 12, 8);
-        g.cyl(0.4, 0.3, 0.07, 10, [0, 0.52, -0.02, -0.1, 0, 0], { color: 0xf1e2c0, bone: CAP });
+        g.sphere(0.44, [0, 0.6, 0.0, 0.2, 0, 0, 1, 0.58, 1.04], { color: cap, colorTop: capTop, bone: CAP, glow: capGlow || undefined }, 12, 8);
+        g.cyl(0.4, 0.3, 0.07, 10, [0, 0.5, 0.0, 0.2, 0, 0], { color: 0xf1e2c0, bone: CAP });
         // moss hangs in tufts from the rim, so its edge is ragged, not turned on a lathe
         for (let i = 0; i < 7; i++) { const th = (i / 7) * TAU + 0.4; g.cone(0.085, 0.15 + (i % 3) * 0.04, 4, [Math.sin(th) * 0.37, 0.56 - Math.cos(th) * 0.035, Math.cos(th) * 0.37 - 0.02, Math.PI, th, 0, 1, 1, 0.5], { color: 0x9cc060, colorTop: 0x5f8a3a, bone: CAP }); }
-        const spots: [number, number, number, number][] = [[0, 0.86, 0.02, 0.09], [0.22, 0.78, 0.14, 0.07], [-0.24, 0.77, 0.06, 0.06], [0.1, 0.78, -0.26, 0.07], [-0.14, 0.8, -0.2, 0.05], [0.3, 0.7, -0.1, 0.05]];
+        const spots: [number, number, number, number][] = [[0.02, 0.845, 0.06, 0.12], [0.24, 0.74, 0.2, 0.09], [-0.25, 0.75, 0.14, 0.085], [0.12, 0.8, -0.2, 0.1], [-0.16, 0.81, -0.16, 0.075], [0.32, 0.71, -0.06, 0.07]];
         for (const [x, y, z, r] of spots) g.sphere(r, [x, y, z, 0, 0, 0, 1, 0.4, 1], { color: spot, bone: CAP, glow: v.rare ? 0.8 : undefined }, 7, 5);
       }
       if (elder) {
@@ -147,10 +147,10 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       for (let i = 0; i < 9; i++) { const th = (i / 9) * TAU; g.cone(0.1, 0.2 + (i % 3) * 0.07, 4, [Math.sin(th) * 0.29, 0.25, Math.cos(th) * 0.29, Math.PI, th, 0], { color: shadeHex(robe, 0.7), bone: HEM }); }
       g.ico(0.21, 1, [0, 0.99, 0, 0, 0, 0, 1, 1.05, 0.9], { color: robeTop, bone: CHEST });
       // cloth in three planes: a short cape off the shoulders, the pinched waist under it, and the hem flaring out below
-      g.lathe([[0.09, 1.1], [0.25, 1.02], [0.31, 0.86], [0.3, 0.8]], 9, [0, 0, 0], { color: shadeHex(robeTop, 0.85), colorTop: shadeHex(robeTop, 1.25), bone: CHEST });
+      g.lathe([[0.3, 0.8], [0.31, 0.86], [0.25, 1.02], [0.09, 1.1]], 9, [0, 0, 0], { color: shadeHex(robeTop, 1.25), colorTop: shadeHex(robeTop, 1.6), bone: CHEST });
       g.cyl(0.2, 0.21, 0.05, 9, [0, 0.7, 0], { color: shadeHex(hat, 0.7), bone: BODY });
-      g.lathe([[0.3, 0.36], [0.4, 0.2], [0.42, 0.14]], 9, [0, 0, 0], { color: shadeHex(robeTop, 0.9), colorTop: robe, bone: HEM });
-      g.cyl(0.2, 0.22, 0.09, 9, [0, 1.08, 0], { color: deep ? 0x6a5a9a : 0xcfd8e8, bone: CHEST });
+      g.lathe([[0.42, 0.14], [0.4, 0.2], [0.3, 0.36]], 9, [0, 0, 0], { color: robe, colorTop: shadeHex(robeTop, 0.9), bone: HEM });
+      g.cyl(0.16, 0.2, 0.07, 9, [0, 1.07, 0], { color: deep ? 0x6a5a9a : 0x8f9cc4, bone: CHEST });
       g.sphere(0.17, [0, 1.22, 0.01], { color: 0x171a26, bone: HEAD }, 9, 7);
       eyes(g, 0.07, 1.215, 0.15, 0.04, HEAD, eye, 2.4);
       // the hat: a snuffer bell with its crooked handle
@@ -170,11 +170,12 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       if (deep) for (const s of [1, -1]) g.cone(0.05, 0.5, 4, [0.16 * s, 1.0, -0.14, Math.PI - 0.5, 0, 0], { color: 0x6a5a9a, bone: CHEST });
       for (const s of [1, -1]) {
         const up = s > 0 ? AL : AR, lo = s > 0 ? FL : FR;
-        g.limb(0.2 * s, 1.05, 0, 0.34 * s, 0.8, 0.04, 0.05, 0.04, 5, { color: robe, bone: up });
-        g.limb(0.34 * s, 0.8, 0.04, 0.36 * s, 0.54, 0.2, 0.04, 0.03, 5, { color: shadeHex(robe, 0.8), bone: lo });
+        g.limb(0.2 * s, 1.05, 0, 0.36 * s, 0.8, 0.04, 0.06, 0.055, 5, { color: shadeHex(robeTop, 0.8), bone: up });
+        g.limb(0.36 * s, 0.8, 0.04, 0.42 * s, 0.56, 0.22, 0.055, 0.07, 5, { color: shadeHex(robeTop, 0.95), bone: lo });
+        g.cyl(0.075, 0.07, 0.035, 7, [0.425 * s, 0.545, 0.23, 0.9, 0, 0], { color: shadeHex(robeTop, 1.7), bone: lo });
         // a pair of wick-scissors for a hand
-        g.cone(0.028, 0.17, 4, [0.39 * s, 0.53, 0.2, H + 0.5, 0.25 * s, 0], { color: hatTop, bone: lo });
-        g.cone(0.028, 0.17, 4, [0.33 * s, 0.53, 0.2, H + 0.5, -0.25 * s, 0], { color: hatTop, bone: lo });
+        g.cone(0.034, 0.22, 4, [0.46 * s, 0.53, 0.24, H + 0.5, 0.25 * s, 0], { color: hatTop, bone: lo });
+        g.cone(0.034, 0.22, 4, [0.4 * s, 0.53, 0.24, H + 0.5, -0.25 * s, 0], { color: hatTop, bone: lo });
       }
     },
     pose(rig: Rig, a: CreatureAnim, w: number, s: number): void {
@@ -218,7 +219,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
     bones: [bone('hips', -1, 0, 0.6, -0.3), bone('chest', 0, 0, 0.62, 0.22), bone('head', 1, 0, 0.78, 0.52), bone('jaw', 2, 0, 0.72, 0.62), bone('tail', 0, 0, 0.68, -0.52), bone('fl', 1, 0.2, 0.5, 0.3), bone('fr', 1, -0.2, 0.5, 0.3), bone('bl', 0, 0.2, 0.5, -0.36), bone('br', 0, -0.2, 0.5, -0.36)],
     build(g: Geo, v: Variant): void {
       const queen = v.elite === 'thornqueen', mother = v.elite === 'brindle', rose = v.rare || queen || mother;
-      const bark = queen ? 0x624658 : mother ? 0x7a6244 : 0x80502e, belly = queen ? 0x93697e : mother ? 0x9c8259 : 0xa97a4c, leaf = queen ? 0x5a7a4a : 0x6f9a48, eye = queen ? 0xff7ab8 : 0xff6a5a;
+      const bark = queen ? 0x624658 : mother ? 0x7a6244 : 0x6b4a36, belly = queen ? 0x93697e : mother ? 0x9c8259 : 0x92704e, leaf = queen ? 0x5a7a4a : 0x6f9a48, eye = queen ? 0xff7ab8 : 0xff6a5a;
       // a barrel of a chest, deep through the brisket, and a ruff of shaggy fur where the neck leaves it
       g.ico(0.35, 2, [0, 0.64, 0.24, 0, 0, 0, 0.98, 1.06, 1.22], { color: shadeHex(bark, 0.82), colorTop: shadeHex(bark, 1.12), lumpy: 0.035, bone: CHEST });
       g.ico(0.34, 1, [0, 0.74, 0.43, 0.25, 0, 0, 1, 1.04, 0.4], { color: shadeHex(bark, 0.7), colorTop: shadeHex(bark, 1.2), lumpy: 0.075, seed: 5, bone: CHEST });
