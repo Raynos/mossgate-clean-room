@@ -50,14 +50,16 @@ export const UNDER_CAMPS: Camp[] = [
   camp('drowned_mudlurk_8', 'drowned', 'mudlurk', 213, 138, 2, 3, 11, 90), // the Flooded Hall's north-east ledge
   camp('drowned_rare_mudlurk_1', 'drowned', 'mudlurk', 178, 200, 2, 1, 11, 300), // Old Silt, in the Sunken Mill's north-west shallows, well back from Grindle's quay
   // ---- the Glowworm Caves (12–15): glowmoths down the long road from the market and round the sky
+  // (Glowworm Sky opens at level 10 and asks for five moths and the three lanterns, the last one in the Updraft
+  // Hall: the road, the sky and the passage on keep to the band's low end; the fifteens are the far corners)
   camp('glowworm_glowmoth_1', 'glowworm', 'glowmoth', -37, -60, 3.5, 3, 12, 45), // the glowworm road, below the market
   camp('glowworm_glowmoth_2', 'glowworm', 'glowmoth', -6, -92, 3.5, 3, 12, 45), // the glowworm road
-  camp('glowworm_glowmoth_3', 'glowworm', 'glowmoth', 44, -109, 3.5, 4, 13, 60), // the glowworm road, last reach
-  camp('glowworm_glowmoth_4', 'glowworm', 'glowmoth', 84, -104, 5, 4, 13, 60), // under the Glowworm Sky, west
+  camp('glowworm_glowmoth_3', 'glowworm', 'glowmoth', 44, -109, 3.5, 4, 12, 60), // the glowworm road, last reach
+  camp('glowworm_glowmoth_4', 'glowworm', 'glowmoth', 84, -104, 5, 4, 12, 60), // under the Glowworm Sky, west
   camp('glowworm_glowmoth_5', 'glowworm', 'glowmoth', 119, -136, 6, 4, 13, 60), // under the Glowworm Sky, south
-  camp('glowworm_glowmoth_6', 'glowworm', 'glowmoth', 139, -100, 5, 4, 14, 75), // under the Glowworm Sky, east
+  camp('glowworm_glowmoth_6', 'glowworm', 'glowmoth', 139, -100, 5, 4, 13, 75), // under the Glowworm Sky, east
   camp('glowworm_glowmoth_7', 'glowworm', 'glowmoth', 130, -80, 4, 3, 14, 75), // under the Glowworm Sky, north
-  camp('glowworm_glowmoth_8', 'glowworm', 'glowmoth', 161, -98, 3.5, 3, 15, 90), // the passage to the Updraft Hall
+  camp('glowworm_glowmoth_8', 'glowworm', 'glowmoth', 161, -98, 3.5, 3, 13, 90), // the passage to the Updraft Hall
   camp('glowworm_glowmoth_9', 'glowworm', 'glowmoth', 214, -100, 4, 3, 15, 90), // the Updraft Hall's far east side
   camp('glowworm_rare_glowmoth_1', 'glowworm', 'glowmoth', 141, -132, 3, 1, 15, 330), // Moonmoth, in the sky's dark south-east corner
   // ---- the Barrow Roads (15–18): road bogles down the stair, in the crypts and in the King's Hall's west half
