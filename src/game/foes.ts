@@ -13,6 +13,7 @@ import { zoneAt } from '../world/layout';
 import { CAMPS, ELITE_SPOTS } from './data/population';
 import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './data/underpop';
 import type { AttackDef, Enemy, Marker, Projectile, ProjectileKind } from './combat/types';
+import { restHeal } from './combat/hush';
 import { CombatWorld } from './combat/world';
 import type { Game, GameSystem } from './game';
 import { clearYaw, spotBy } from './resume';
@@ -122,10 +123,27 @@ export class Foes implements GameSystem {
     this.combat.setCamps([...CAMPS, ...UNDER_CAMPS.map(floor)], [...ELITE_SPOTS, ...UNDER_ELITE_SPOTS.map(floor)]);
     this.buildLooks();
     this.wire();
+    this.wireRest();
     g.strikeFn = (s) => this.combat.strike(s);
     g.shootFn = (s) => { this.combat.shoot(s); };
     g.softTargetFn = (x, y, z, yaw, range) => this.combat.nearestEnemy(x, y, z, range, { yaw, arc: 2.3, aliveOnly: true });
     g.aimDirFn = (out) => this.aim(out);
+  }
+
+  /** Rest fires (the brazier before Old Hush's ring): lighting one, or taking its flame, heals in full. */
+  private wireRest(): void {
+    const g = this.g;
+    const rest = (id: string): void => {
+      const share = restHeal(id);
+      if (share > 0 && g.player.alive) g.sim.healPlayer(g.sim.stats().maxHp * share);
+    };
+    g.bus.on('fireLit', (e) => rest(e.id));
+    // taking a flame happens at a lit fire you stand by
+    g.bus.on('flameChanged', (e) => {
+      if (!e.lit) return;
+      const p = g.player.pos;
+      for (const f of g.world.fires.all()) if (f.lit && restHeal(f.id) > 0 && Math.hypot(f.pos.x - p.x, f.pos.z - p.z) < 4 && Math.abs(f.pos.y - p.y) < 3) rest(f.id);
+    });
   }
 
   // ------------------------------------------------------------ looks

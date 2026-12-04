@@ -250,6 +250,8 @@ class Mob implements Enemy {
   fireCount = 0;
   pulledT = 0;
   cloakOn = false;
+  /** seconds until a cloaked boss sends its keepers for the fire that was lit (-1: none due) */
+  keeperT = -1;
   burnDps = 0;
   burnAcc = 0;
   burnTickT = 0;
@@ -381,7 +383,7 @@ export class CombatWorld {
     const st = enemyStats(kind, level, tier);
     const m = new Mob(
       this.mobUid++, kind, elite, tier, level, name, scale, prof.radius * scale, prof.height * scale, prof.flying, o.group ?? (elite ? `elite:${elite}` : kind),
-      prof, boss, attacks, st.maxHp, st.damage, st.poise * (boss ? 1 : prof.poise ?? 1), st.moveSpeed, boss?.attackEvery ?? st.attackEvery * (prof.pace ?? 1),
+      prof, boss, attacks, Math.round(st.maxHp * (boss?.hp ?? 1)), st.damage * (boss?.dmg ?? 1), st.poise * (boss ? 1 : prof.poise ?? 1), st.moveSpeed, boss?.attackEvery ?? st.attackEvery * (prof.pace ?? 1),
       o.leash ?? boss?.leash ?? TUNING.leash, !!o.relentless,
     );
     m.notice = boss?.notice ?? prof.notice;
@@ -636,6 +638,16 @@ export class CombatWorld {
     if (m.fleeCd > 0) m.fleeCd -= dt;
     if (m.exposedT > 0) m.exposedT -= dt;
     m.exposed = m.exposedT > 0;
+    if (m.keeperT > 0) {
+      m.keeperT -= dt;
+      const k = m.boss?.cloak?.keepers;
+      // the light is still up: send the little ones to put it out
+      // never more than `count` of them about at once
+      if (m.keeperT <= 0 && k && !m.cloakOn && m.aggro) {
+        const n = k.count - this.countInGroup(m.group, k.kind, m);
+        if (n > 0) this.summonAdds(m, k.kind, n, k.level);
+      }
+    }
     if (m.sinceHit > TUNING.poiseRegenDelay) m.poise = m.maxPoise;
     m.shielded = m.cloakOn || (m.state === 'attack' && m.attack !== null && (m.attack as AttackSpec).guard !== undefined);
     if (m.burning > 0) this.burn(m, dt);
@@ -810,6 +822,11 @@ export class CombatWorld {
         if (m.aggro && m.state !== 'dead') {
           const text = on ? m.boss.barks.cloak : m.boss.barks.uncloak;
           if (text) this.events.emit('bark', { enemy: m, text });
+          // the light catches it bare: a few seconds wide open, then it sends keepers for the fire
+          const c = m.boss.cloak;
+          if (!on && c.window) m.exposedT = Math.max(m.exposedT, c.window);
+          if (!on && c.keepers) m.keeperT = (c.window ?? 0) + c.keepers.delay;
+          if (on) m.keeperT = -1;
         }
       }
       return;

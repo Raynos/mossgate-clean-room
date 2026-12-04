@@ -4,6 +4,7 @@
 // fights stay fair on a phone.
 import type { EnemyTier } from '../../core/events';
 import { ELITES, type EliteId, type EnemyId } from '../../data/roster';
+import { HUSH } from './hush';
 import { KINDS, TELL, type AttackSpec } from './kinds';
 
 export interface BossPhase {
@@ -35,8 +36,16 @@ export interface BossDef {
   barks: { aggro: string; death: string; cloak?: string; uncloak?: string };
   /** multiplier on burning hits and burns (replaces the mist-kind 1.5) */
   fireWeak?: number;
-  /** cloaked in hush while no fire burns within `radius` of home: takes `mult` damage */
-  cloak?: { radius: number; mult: number };
+  /**
+   * Cloaked in hush while no fire burns within `radius` of home: takes `mult`
+   * damage. When a fire is lit it is wide open (exposed) for `window` s, and
+   * `delay` s after that sends `keepers` (fire-seeking kinds) to put it out.
+   */
+  cloak?: { radius: number; mult: number; window?: number; keepers?: { kind: EnemyId; count: number; level: number; delay: number } };
+  /** multiplies its health (a long fight you choose) */
+  hp?: number;
+  /** multiplies its damage (a long fight hits softer, so it can be learned) */
+  dmg?: number;
   /** seconds between choosing moves (default: the kind's attackEvery) */
   attackEvery?: number;
 }
@@ -235,21 +244,24 @@ export const BOSSES: Record<EliteId, BossDef> = {
   oldhush: {
     id: 'oldhush', tier: 'boss', scale: 2.6, notice: 40, leash: 80, arena: 20,
     fireWeak: 2.5,
-    cloak: { radius: 30, mult: 0.3 },
+    hp: HUSH.hp,
+    dmg: HUSH.dmg,
+    // light the hearth: three seconds wide open, then snuffers come for it
+    cloak: { radius: 30, mult: 0.3, window: HUSH.window, keepers: { kind: 'snuffer', count: 2, level: 19, delay: 0.5 } },
     attackEvery: 1.6,
     attacks: [
       A('coldgrasp', 'swipe', 'grasp', 0.9, 0.2, 0.8, 1.0, { range: 3.2, arc: 2.0, drain: 0.3, knock: 5 }),
-      { ...A('snuffbrazier', 'snuff', 'inhale', 1.8, 0.2, 1.0, 0, { marker: true, radius: 1.6, cooldown: 16, weight: 3 }), snuffRange: 40 },
       A('hushwave', 'nova', 'hush', 1.4, 1.6, 1.0, 1.0, { radius: 18, wave: 7, jumpable: true, marker: true, armored: true, cooldown: 8, maxDist: 14 }),
       A('vanish', 'nova', 'vanish', 1.4, 0.05, 0, 0, { radius: 0, blink: 9, hide: true, cooldown: 12, maxDist: 20, next: 'hushlunge', phase: 1 }),
       A('hushlunge', 'lunge', 'lunge', 1.4, 0.5, 1.2, 1.3, { range: 11, width: 1.2, marker: true, scripted: true, exposed: true, knock: 8 }),
       A('hushbolts', 'volley', 'cast', 1.1, 0.1, 0.8, 0.8, { projectile: 'hush', count: 5, spread: 1.2, speed: 10, minDist: 4, maxDist: 24, cooldown: 6, phase: 1 }),
       A('callhushlings', 'summon', 'call', 1.4, 0.2, 1.0, 0, { summons: 'hushling', summonCount: 2, summonLevel: 18, summonMax: 3, cooldown: 26, phase: 1 }),
-      A('deephush', 'nova', 'hush', 1.5, 1.6, 1.0, 1.0, { radius: 18, wave: 7, jumpable: true, rings: 2, ringGap: 1.2, marker: true, armored: true, cooldown: 11, maxDist: 14, phase: 2, weight: 1.5 }),
+      A('deephush', 'nova', 'hush', 1.5, 1.6, 1.0, 0.7, { radius: 18, wave: 7, jumpable: true, rings: 2, ringGap: 1.2, marker: true, armored: true, cooldown: 11, maxDist: 14, phase: 2, weight: 1.5 }),
     ],
     phases: [
-      { at: 0.66, bark: 'Every flame goes out in the end. Let me tuck them in.', beat: 2.4, snuffAll: true, haste: 1.1, summon: { kind: 'hushling', count: 2, level: 18 } },
-      { at: 0.33, bark: 'So bright... so tired... why won’t you rest?', beat: 2.4, snuffAll: true, haste: 1.2 },
+      // he no longer puts fires out from afar: his little ones walk to them, and can be stopped
+      { at: 0.66, bark: 'Every flame goes out in the end. Let me tuck them in.', beat: 2.4, haste: 1.1, summon: { kind: 'hushling', count: 2, level: 18 } },
+      { at: 0.33, bark: 'So bright... so tired... why won’t you rest?', beat: 2.4, haste: 1.2, summon: { kind: 'snuffer', count: 2, level: 19 } },
     ],
     barks: {
       aggro: 'Shh... shh. Little lamp, it is so very late. Put it out, and sleep.',

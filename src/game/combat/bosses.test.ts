@@ -114,7 +114,7 @@ describe('Old Hush at the Cold Hearth', () => {
     expect(barks.some((b) => b.text === BOSSES.oldhush.barks.uncloak)).toBe(true);
   });
 
-  it('snuffs the arena’s braziers mid-fight, sends hush waves and calls hushlings', () => {
+  it('never snuffs a fire from afar, sends hush waves and calls hushlings', () => {
     const r = arena();
     const h = r.world.spawnElite('oldhush', 0, 0, 6);
     const snuffed = record(r.world, 'fireSnuffedBy');
@@ -130,14 +130,14 @@ describe('Old Hush at the Cold Hearth', () => {
         if (snuffed.length && !r.env.fires.some((f) => f.lit)) relight();
       },
     });
-    expect(snuffed.some((s) => s.enemy === h)).toBe(true);
+    expect(snuffed.some((s) => s.enemy === h)).toBe(false);
     expect(sawWave).toBe(true);
     // phase 2: vanish + hushlings
     h.hp = Math.floor(h.maxHp * 0.6);
     strikeAt(r, h, 0.01);
     expect(h.phase).toBe(1);
     expect(r.world.enemies.filter((e) => e.kind === 'hushling').length).toBeGreaterThanOrEqual(2);
-    expect(r.env.fires.every((f) => !f.lit)).toBe(true); // the phase beat snuffs every brazier
+    expect(r.env.fires.some((f) => f.lit)).toBe(true); // the phase beat no longer snuffs the braziers; his little ones must walk to them
     relight();
     run(r, 60, 1 / 60, { each: () => void (sawHidden ||= h.hidden) });
     expect(sawHidden).toBe(true);

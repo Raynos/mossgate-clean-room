@@ -48,6 +48,12 @@ export interface BotOpts {
   /** uses the charged heavy and the skill (answer bot; default true) */
   heavies?: boolean;
   seed?: number;
+  /** the weapon's flame burns out after this many seconds and must be taken again at a lit fire (default: never) */
+  flameSeconds?: number;
+  /** a fire the answer bot keeps lit (Old Hush's hearth): it lights it when it is out and stops what comes for it */
+  hearth?: string;
+  /** food in the pack, as shares of max health; eaten below 45% health when nothing is about to land */
+  food?: number[];
 }
 
 interface Threat {
@@ -58,6 +64,8 @@ interface Threat {
   e: Enemy | null;
   /** a lunge or a beam: a lane you can step out of */
   lane: boolean;
+  /** a travelling ring: roll in through it, toward where it came from */
+  ring?: boolean;
   fx: number; fz: number;
 }
 
@@ -124,6 +132,8 @@ export class HeroBot {
     this.missOneIn = o.missOneIn ?? 5;
     this.heavies = o.heavies ?? true;
     this.rng = mulberry32((o.seed ?? 1) * 977 + 5);
+    if (o.flameSeconds !== undefined) this.flameLeft = o.flameSeconds;
+    this.food = [...(o.food ?? [])].sort((a, b) => a - b);
     this.x = r.player.x;
     this.z = r.player.z;
     r.player.radius = HERO.radius;
@@ -139,8 +149,14 @@ export class HeroBot {
   }
 
   get onFire(): boolean {
-    return this.flame;
+    return this.flame && this.flameLeft > 0;
   }
+
+  /** seconds of flame left on the weapon */
+  flameLeft = Infinity;
+  /** lit the hearth, took a flame, ate */
+  readonly chores = { lit: 0, took: 0, ate: 0 };
+  private food: number[] = [];
 
   private onHurt(amount: number, marked: boolean, kx: number, kz: number): void {
     this.stats.hitsTaken++;
@@ -171,7 +187,13 @@ export class HeroBot {
       case 'swipe':
         return winding && edge <= (a.range ?? 1.5) + 0.8 ? left : null;
       case 'nova':
-        if (a.wave) return winding && edge <= (a.radius ?? 8) ? left + d / a.wave : null;
+        // a travelling ring is coming from the moment its wind-up ends until it shows on the ground
+        if (a.wave) {
+          if (edge > (a.radius ?? 8) || (!winding && e.state !== 'attack')) return null;
+          const out = winding ? 0 : e.attackT * a.active; // how far the first ring has run
+          const t = left + d / a.wave - out;
+          return t > -0.1 ? Math.max(0, t) : null;
+        }
         return winding && edge <= (a.radius ?? 2) + 0.6 ? left : null;
       case 'slam': {
         if (!winding && !a.leap) return null;
@@ -228,7 +250,7 @@ export class HeroBot {
       if (t === null) continue;
       const key = `s${(e as unknown as { serial: number }).serial}`;
       const lane = a.shape === 'lunge' || a.shape === 'beam';
-      if (this.willDodge(key)) out.push({ t, x: e.x, z: e.z, e, lane, fx: Math.sin(e.yaw), fz: Math.cos(e.yaw) });
+      if (this.willDodge(key)) out.push({ t, x: e.x, z: e.z, e, lane, ring: a.shape === 'nova' && !!a.wave, fx: Math.sin(e.yaw), fz: Math.cos(e.yaw) });
     }
     // things in the air
     for (const p of this.r.world.projectiles) {
@@ -259,7 +281,7 @@ export class HeroBot {
       if (!m.alive || m.kind !== 'wave') continue;
       const d = Math.hypot(this.x - m.x, this.z - m.z);
       if (d < m.radius - 0.5 || d > 22) continue;
-      if (this.willDodge(`w${m.uid}`)) out.push({ t: Math.max(0, d - m.radius - 0.6) / 7, x: m.x, z: m.z, e: null, lane: false, fx: 0, fz: 0 });
+      if (this.willDodge(`w${m.uid}`)) out.push({ t: Math.max(0, d - m.radius - 0.6) / 7, x: m.x, z: m.z, e: null, lane: false, ring: true, fx: 0, fz: 0 });
     }
     return out;
   }
@@ -292,7 +314,8 @@ export class HeroBot {
     this.act = 'roll';
     this.rollT = 0;
     this.rollCd = HERO.rollCd;
-    this.rollX = -dz * side; this.rollZ = dx * side;
+    if (first.ring) { this.rollX = -dx; this.rollZ = -dz; } // in through a ring, not along with it
+    else { this.rollX = -dz * side; this.rollZ = dx * side; }
     this.yaw = Math.atan2(this.rollX, this.rollZ);
     this.pressT = -1;
     this.stats.rolled++;
@@ -471,6 +494,46 @@ export class HeroBot {
     return t.hp <= dmg || poise <= mv.stagger * mv.mult * share;
   }
 
+  /** The hearth and the flame: light the one when it is out, take the other when it is gone, when nothing is about to land. */
+  private chore(foes: Enemy[]): { target: Enemy | null; walk: { x: number; z: number } | null } | null {
+    if (this.act !== 'free') return null;
+    // eat: the smallest bite that does, when there is a moment
+    const sim = this.r.sim, max = sim.stats().maxHp;
+    if (this.food.length && sim.state.hp < max * 0.45 && this.nextRoll() > 0.9) {
+      const need = 1 - sim.state.hp / max;
+      const fit = this.food.findIndex((f) => f >= need * 0.6);
+      const i = fit >= 0 ? fit : this.food.length - 1;
+      const share = this.food.splice(i, 1)[0];
+      this.busy(0.5, () => { sim.healPlayer(max * share); this.chores.ate++; });
+      return { target: null, walk: null };
+    }
+    const fires = this.r.env.fires;
+    const hearth = this.o.hearth ? fires.find((f) => f.id === this.o.hearth) : undefined;
+    // no keeper walking to it, and nothing landing for a while
+    const quiet = this.nextRoll() > 1.6 && !foes.some((e) => KINDS[e.kind].snuffs && !e.elite && (e as unknown as { fireId: string | null }).fireId);
+    let job: { x: number; z: number; light: boolean } | null = null;
+    if (hearth && !hearth.lit) job = { x: hearth.x, z: hearth.z, light: true };
+    else if (this.flame && this.flameLeft < 4) {
+      let best = Infinity;
+      for (const f of fires) {
+        if (!f.lit) continue;
+        const d = Math.hypot(f.x - this.x, f.z - this.z);
+        if (d < best) { best = d; job = { x: f.x, z: f.z, light: false }; }
+      }
+    }
+    if (!job || !quiet) return null;
+    const d = Math.hypot(job.x - this.x, job.z - this.z);
+    if (d > 1.6) return { target: null, walk: { x: job.x, z: job.z } };
+    const j = job;
+    this.busy(j.light ? 1.1 : 0.85, () => {
+      const f = fires.find((q) => Math.hypot(q.x - j.x, q.z - j.z) < 0.01);
+      if (!f) return;
+      if (j.light) { f.lit = true; this.chores.lit++; }
+      else if (f.lit && this.o.flameSeconds !== undefined) { this.flameLeft = this.o.flameSeconds; this.chores.took++; }
+    });
+    return { target: null, walk: null };
+  }
+
   /** Picks a target and what to do; returns the point to walk to (or null to stand). */
   private decide(): { target: Enemy | null; walk: { x: number; z: number } | null } {
     const foes = this.alive();
@@ -490,10 +553,15 @@ export class HeroBot {
       return { target: t, walk: this.act === 'free' ? { x: t.x, z: t.z } : null };
     }
     // ---- the player who answers
+    const chore = this.chore(foes);
+    if (chore) return chore;
+    const keeping = !!this.o.hearth;
     const scored = foes.map((e) => {
       let s = this.distTo(e);
       if (e.exposed || e.state === 'stagger') s -= 4;
       if (KINDS[e.kind].snuffs && e.state === 'windup' && e.attack?.shape === 'snuff') s -= 20;
+      // whatever walks to the fire you keep is stopped first
+      if (keeping && KINDS[e.kind].snuffs && !e.elite && (e as unknown as { fireId: string | null }).fireId && (e as unknown as { pulledT: number }).pulledT <= 0) s -= 30;
       const high = e.y - HERO.reach > 0;
       if (high && !this.ranged) s += 8;
       return { e, s };
@@ -532,7 +600,7 @@ export class HeroBot {
         const prof = KINDS[t.kind] as { hide?: number };
         const tough = !!prof.hide || enemyStats(t.kind, t.level, t.tier).poise >= 40;
         // a heavy into an open foe: double weight on its guard, half again on its health
-        const openFor = t.exposed ? Math.max(t.state === 'recover' ? (1 - t.attackT) * (t.attack?.recover ?? 0) : 0, t.state === 'stagger' ? t.stateT : 0) : 0;
+        const openFor = t.exposed ? (t as unknown as { exposedT: number }).exposedT : 0;
         const wantHeavy = this.heavies && t.state !== 'windup' && (tough || openFor > this.commitTime('heavy') - 0.25);
         if (wantHeavy && soon > this.commitTime('heavy')) {
           this.heavy();
@@ -553,6 +621,7 @@ export class HeroBot {
     const p = this.r.player;
     this.now += dt;
     this.comboT += dt; this.rollCd -= dt; this.safeT -= dt; this.skillCd -= dt; this.drawT += dt; this.shotCd -= dt;
+    this.flameLeft -= dt;
     if (this.r.sim.isDead()) {
       p.alive = false;
       return;
