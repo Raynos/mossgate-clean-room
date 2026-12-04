@@ -542,3 +542,17 @@ div.wx-gap { height: 0.8rem; }
 @keyframes t-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes t-rise { from { opacity: 0; transform: translateY(1.2rem); } to { opacity: 1; transform: none; } }
 @keyframes t-pulse { 0% { opacity: 0; } 20%, 100% { opacity: 0.55; } 60% { opacity: 1; } }
+
+/* ================================================================ drawn, not glass
+   Every control is a paper token with an ink line and a wash shadow thrown down and to the right: the same hand as
+   the map, the tip cards and the world. Nothing on the page is smoked glass. */
+.ab { background: radial-gradient(circle at 32% 26%, rgba(255, 250, 232, 0.9), rgba(244, 232, 202, 0.84) 62%, rgba(226, 208, 168, 0.86)); border: 0.2rem solid var(--ink); color: var(--ink); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0.2rem 0.3rem 0 rgba(58, 52, 96, 0.26); }
+.ab > svg { filter: none; }
+.ab.big { border-width: 0.26rem; background: radial-gradient(circle at 32% 26%, rgba(255, 250, 232, 0.92), rgba(244, 232, 202, 0.88) 62%, rgba(226, 208, 168, 0.9)); }
+.ab.down { transform: translate(0.12rem, 0.2rem) scale(0.95); background: var(--amber); border-color: var(--ink); box-shadow: none; }
+.ab.lit { border-color: var(--ink); background: radial-gradient(circle at 32% 26%, #fff0c0, #ffcf7a 70%); box-shadow: 0 0 1.4rem rgba(255, 150, 60, 0.8), 0.2rem 0.3rem 0 rgba(58, 52, 96, 0.26); }
+.ab::after { background: conic-gradient(rgba(43, 33, 24, 0.62) calc(var(--cd, 0) * 360deg), transparent 0); }
+.ab .cdn { color: var(--cream); text-shadow: 0 0.1rem 0.2rem rgba(20, 12, 6, 0.9); }
+.ab .n { color: var(--cream); }
+.stickhint { border-color: rgba(43, 33, 24, 0.32); }
+.desktop .barback { background: none; border: none; }
