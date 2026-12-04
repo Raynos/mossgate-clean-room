@@ -109,8 +109,9 @@ export function zoneWeights(x: number, z: number, out: Record<string, number>): 
 // `grade`: the steepest the road may pitch, as rise over run (ROAD_GRADE if not given).
 // `profile: false`: the road keeps the plain smoothed land and is not put on its own profile (the quarry road's
 // spur, which the Quarry Run is built on). `ford: false`: a road near the stream that does not cross it, so the
-// stream keeps its own banks beside it (no wide, low ford banks cut round it).
-export const ROADS: { pts: V2[]; w: number; grade?: number; profile?: false; ford?: false }[] = [
+// stream keeps its own banks beside it (no wide, low ford banks cut round it). `ys`: a bench, a road with its own
+// height at every point, cut into the rock and built up off it to those heights (and not eased toward the land).
+export const ROADS: { pts: V2[]; w: number; grade?: number; profile?: false; ford?: false; ys?: number[] }[] = [
   { w: 3.2, pts: [[0, -9], [0, -34], [6, -84], [16, -128], [14, -176], [6, -214], [0, -244]] }, // north road, through the pass
   { w: 3.2, pts: [[0, 22], [0, 36], [10, 84], [12, 132], [4, 190], [0, 244]] }, // south road
   { w: 3.2, pts: [[15, 5], [36, 1.4], [84, 8], [128, 4], [180, -8], [244, 0]] }, // east road (past the mill pond turning; clear of the well-house wall)
@@ -128,15 +129,34 @@ export const ROADS: { pts: V2[]; w: number; grade?: number; profile?: false; for
   // to the sluice walk, which crosses to the Millrace flag
   // (the Ford Brazier stands on its apron just west of it)
   { w: 1.6, grade: 0.7, ford: false, pts: [[81, 116], [90.8, 103.6], [115.5, 69.5], [114, 64], [110, 56]] },
+  // the quarry ramp: the walked way down into the pit and back up out of it. From the quarry road's bend by the
+  // Quarry Run's start it turns east along the pit's south rim, then down a bench cut in the south wall and round the
+  // corner down the east wall to the floor, about 25 degrees all the way (the crest beyond is the Run's, and ends
+  // over the 95 m drop at the rope lift). Last in the list, so the other roads keep their numbers.
+  {
+    w: 2.0, profile: false,
+    // (it leaves the quarry road at one of the roads' graph knots, 113,-81, and passes north of the Run's start)
+    // (and its corner is cut round in two short legs, so its edges keep to the flat)
+    pts: [[113, -81], [119, -85], [126.5, -93.6], [167.09, -76.31], [172.17, -74.15], [175.71, -75.34], [210.79, -136.63], [207.8, -138.4]],
+    ys: [255.4, 251.9, 251.6, 230.75, 228.14, 225.78, 192.4, 192.3],
+  },
 ];
+
+/** The roads that are benches, each with the box it can touch the land in. */
+const BENCHES = ROADS.filter((r) => r.ys).map((r) => {
+  const xs = r.pts.map((p) => p[0]), zs = r.pts.map((p) => p[1]), m = r.w + 4;
+  return { ...r, box: [Math.min(...xs) - m, Math.min(...zs) - m, Math.max(...xs) + m, Math.max(...zs) + m] as const };
+});
 
 // The mill stream: mill pond → weir → ford → bog. Height falls along it.
 export const STREAM: V2[] = [[120, 52], [126, 74], [124, 96], [108, 108], [86, 118], [96, 136], [118, 144], [138, 140]];
 
-export function roadDist(x: number, z: number, fords = false): number {
+/** `noBench`: leave out the benches (the land is eased toward the other roads, a bench makes its own). */
+export function roadDist(x: number, z: number, fords = false, noBench = false): number {
   let best = 1e9;
   for (const r of ROADS) {
     if (fords && r.ford === false) continue;
+    if (noBench && r.ys) continue;
     for (let i = 0; i < r.pts.length - 1; i++) {
       const [d] = segDist(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1]);
       const dd = d - r.w;
@@ -522,10 +542,26 @@ function landHeight(x: number, z: number): number {
   }
 
   // --- roads: ease the ground toward a smoothed height so they are walkable ledges
-  const rd = roadDist(x, z);
+  const rd = roadDist(x, z, false, true);
   if (rd < 7) {
     const w = 1 - smoothstep(-0.5, 7, rd);
     h += (roadHeight(x, z) - h) * w * 0.9;
+  }
+  // --- benches: cut in and built up to their own heights, flat across a little wider than the road (the land's grid
+  // is 1.6 m, and a flat narrower than two of its cells reads as a slope), eased back to the land over 2.8 m where it
+  // is cut in
+  for (const r of BENCHES) {
+    const [x0, z0, x1, z1] = r.box;
+    if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+    let best = 1e9, y = 0, fade = 1;
+    for (let i = 0; i < r.pts.length - 1; i++) {
+      const [d, t] = segDist(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1]);
+      // (it grows out of the road it leaves over the first leg's first half: there the land is that road's own)
+      if (d < best) { best = d; y = r.ys![i] + (r.ys![i + 1] - r.ys![i]) * t; fade = i === 0 ? smoothstep(0.05, 0.6, t) : 1; }
+    }
+    // (built up, the bank falls away within a metre, so the floor beside it stays the floor)
+    const k = (1 - smoothstep(r.w + 1.2, r.w + (h < y ? 2.2 : 4), best)) * fade;
+    if (k > 0) h += (y - h) * k;
   }
 
   // --- flats

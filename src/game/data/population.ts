@@ -74,7 +74,7 @@ export const CAMPS: Camp[] = [
   camp('quarry_pelter_3', 'quarry', 'pelter', 123, -219, 8, 4, 12, 75),
   camp('quarry_pelter_4', 'quarry', 'pelter', 162, -225, 8, 4, 12, 75),
   camp('quarry_pelter_5', 'quarry', 'pelter', 225, -222, 8, 4, 12, 75),
-  camp('quarry_rare_cobble_1', 'quarry', 'cobble', 192, -124, 5, 1, 12, 330), // Geode Cobble, in the far corner of the pit floor
+  camp('quarry_rare_cobble_1', 'quarry', 'cobble', 190, -126, 5, 1, 12, 330), // Geode Cobble, in the far corner of the pit floor (off the ramp road's bank)
   camp('quarry_rare_pelter_1', 'quarry', 'pelter', 222, -150, 5, 1, 12, 330), // Sure-shot Pelter, on the high east bench
   // ---- Beacon Ridge (13–15): tor rams on the shoulders, gale crows on the crags
   camp('ridge_torram_1', 'ridge', 'torram', -90, -72, 8, 3, 13, 45),

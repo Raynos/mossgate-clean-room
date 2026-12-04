@@ -16,6 +16,9 @@ import {
   ropeFence, sagRope, type V3,
 } from './giantKit';
 import type { Heights } from './heights';
+import { P, ROADS } from './layout';
+
+const QUARRY_MID = P.quarry_floor;
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const unitXZ = (a: readonly number[], b: readonly number[]): [number, number] => { const l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1; return [(b[0] - a[0]) / l, (b[2] - a[2]) / l]; };
@@ -115,6 +118,16 @@ export function dressQuarry(ps: PropSet, H: Heights): void {
   ropeFence(ps, 109.5, -111, 117, -107.5, g);
   ropeFence(ps, 104, -163, 116, -176, g);
   ropeFence(ps, 116, -176, 120, -188, g);
+  // the ramp road down the south and east walls: a rope fence on its drop side, so it reads from the floor as a way
+  // up and a rider on it keeps to it (it stops short of the rim and of the floor)
+  // (the two long legs, down the south wall and down the east wall; not round the corner between them)
+  const ramp = ROADS.find((r) => r.ys)!, n = ramp.pts.length;
+  for (const [i, t0, cut] of [[n - 6, 6, 4], [n - 3, 4, 7]]) {
+    const [ax, az] = ramp.pts[i], [bx, bz] = ramp.pts[i + 1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+    // the side toward the middle of the floor
+    const s = Math.sign(-uz * (QUARRY_MID[0] - ax) + ux * (QUARRY_MID[1] - az)) || 1, o = ramp.w + 0.9, t1 = L - cut;
+    ropeFence(ps, ax + ux * t0 - uz * s * o, az + uz * t0 + ux * s * o, ax + ux * t1 - uz * s * o, az + uz * t1 + ux * s * o, g);
+  }
 }
 
 // ------------------------------------------------------------------ the Quarry Run

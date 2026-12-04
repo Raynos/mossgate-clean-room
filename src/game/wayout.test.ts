@@ -20,7 +20,8 @@ const stand = (w: SnagWorld, x: number, z: number) => Math.max(standAt(w, x, z, 
 /** Is there room for the hero standing there? (A little up, so a slope under one side does not count.) */
 const room = (w: SnagWorld, x: number, y: number, z: number) => !blocked(w, x, y + 0.22, z);
 
-interface Basin { name: string; pts: (w: SnagWorld) => V2[]; rides?: V2[]; within?: number }
+/** `above`: only a road this high up counts as out (a road that runs down into the basin is not out of it). */
+interface Basin { name: string; pts: (w: SnagWorld) => V2[]; rides?: V2[]; within?: number; above?: number }
 
 const wet = (w: SnagWorld, x: number, z: number) => waterAt(w.H, x, z) > -1e8;
 const wetNear = (w: SnagWorld, x: number, z: number, r: number) => {
@@ -64,6 +65,12 @@ const BASINS: Basin[] = [
     pts: (w) => grid(120, -170, 196, -96, 6, (x, z) => w.H.h(x, z) < QUARRY_FLOOR_Y + 3 && room(w, x, w.H.h(x, z), z)),
     rides: [[QUARRY_LIFT.b[0], QUARRY_LIFT.b[2]], [QUARRY_BUCKET.pts[0][0], QUARRY_BUCKET.pts[0][2]]],
   },
+  // and on foot, with no ride: from the corners and the middle of the floor (a glide off the Giant's crown lands in
+  // it too) up the ramp road to the quarry road at the rim; a playtester found no way up (docs/PLAYTHROUGH-R1.md, 37)
+  {
+    name: 'quarry floor on foot, up the ramp', within: 250, rides: [], above: QUARRY_FLOOR_Y + 50,
+    pts: () => [[116, -112], [156, -128], [176, -160], [134, -152], [184, -122], [196, -146]],
+  },
 ];
 /** How far a walker may have to go from anywhere in a basin before it is up out of it (on a road, or 2.5 m up). */
 const OUT_WITHIN = 40;
@@ -72,7 +79,7 @@ const OUT_WITHIN = 40;
 class Ways {
   readonly nx: number; readonly nz: number;
   readonly h: Float32Array; readonly open: Uint8Array; readonly next: Int32Array; readonly dist: Float64Array;
-  constructor(readonly w: SnagWorld, readonly x0: number, readonly z0: number, x1: number, z1: number, rides: V2[] = []) {
+  constructor(readonly w: SnagWorld, readonly x0: number, readonly z0: number, x1: number, z1: number, rides: V2[] = [], above = -Infinity) {
     this.nx = Math.ceil((x1 - x0) / G) + 1; this.nz = Math.ceil((z1 - z0) / G) + 1;
     const n = this.nx * this.nz, H = w.H;
     this.h = new Float32Array(n); this.open = new Uint8Array(n);
@@ -82,7 +89,7 @@ class Ways {
       this.open[i] = !H.isHole(x, z) && room(w, x, this.h[i], z) ? 1 : 0;
     }
     const seeds: number[] = [];
-    for (let i = 0; i < n; i++) { const [x, z] = this.xz(i); if (this.open[i] && (roadDist(x, z) < -0.6 || rides.some(([rx, rz]) => Math.hypot(x - rx, z - rz) < 2.5))) seeds.push(i); }
+    for (let i = 0; i < n; i++) { const [x, z] = this.xz(i); if (this.open[i] && ((roadDist(x, z) < -0.6 && this.h[i] > above) || rides.some(([rx, rz]) => Math.hypot(x - rx, z - rz) < 2.5))) seeds.push(i); }
     [this.dist, this.next] = this.search(seeds);
   }
   /** Dijkstra out from `seeds`, backwards along the steps a walker can take: how far, and the next step, from each point. */
@@ -192,7 +199,7 @@ describe('every drop has a way out', () => {
       expect(pts.length, `${b.name} has points`).toBeGreaterThan(0);
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
       for (const [x, z] of pts) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
-      const ways = new Ways(w, Math.floor(x0 - 60), Math.floor(z0 - 60), x1 + 60, z1 + 60, b.rides);
+      const ways = new Ways(w, Math.floor(x0 - 60), Math.floor(z0 - 60), x1 + 60, z1 + 60, b.rides, b.above);
       // WAYMAP="x0,z0,x1,z1" draws that patch of the grid
       if (WAYMAP) { const [a, b2, c, d] = WAYMAP.split(',').map(Number); console.info(`${b.name}\n${ways.map(a, b2, c, d)}`); }
       // out of it: on a road or ride, or on dry land 3 m clear of the water's edge with a way on from there
