@@ -197,7 +197,13 @@ export function buildMill(ps: PropSet, H: Heights): void {
     for (let s = 18; s < 46; s += 2.2) {
       const p = streamAt(s);
       const y = railY(p.x, p.z);
-      ps.glowG.box(1.6 + r() * 0.8, 0.04, 0.5, [p.x + (r() - 0.5) * 0.8, y + 0.05, p.z, 0, Math.atan2(p.dx, p.dz) + Math.PI / 2, 0], { color: 0x9ec8dc, colorTop: 0xe6f4fa });
+      // (a standing curl of foam: a few uneven blots strung across the flow, as the water's own foam is painted;
+      // each was one ruled white plank two metres long)
+      const cx = p.x + (r() - 0.5) * 0.8, n = 3 + Math.floor(r() * 3), ya = Math.atan2(p.dx, p.dz);
+      for (let k = 0; k < n; k++) {
+        const o = (k - (n - 1) / 2) * 0.42 + (r() - 0.5) * 0.2, al = (r() - 0.5) * 0.5, rad = 0.14 + r() * 0.2;
+        ps.glowG.cyl(rad, rad * 0.8, 0.03, 5 + Math.floor(r() * 3), [cx + p.dz * o + p.dx * al, y + 0.05, p.z - p.dx * o + p.dz * al, 0, ya + r() * 3, 0], { color: 0xb9d9e6, colorTop: 0xe6f4fa });
+      }
     }
     // stone-faced banks down the chute
     for (let s = 18; s < 47; s += 1.6) {
