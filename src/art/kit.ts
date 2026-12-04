@@ -621,11 +621,23 @@ export function beaconTower(ps: PropSet, id: string, h = 34, seed = 1): void {
   const tiers = Math.round(h / 3.4);
   for (let i = 0; i < tiers; i++) {
     const t = i / tiers, rad = 4.6 - t * 1.7, y = i * (h / tiers);
-    S.cyl(rad - 0.12, rad, h / tiers + 0.1, 9, [0, y, 0, 0, r() * 0.5, 0], { color: i % 2 ? C.stoneDark : C.stone, colorTop: i % 2 ? C.stone : C.stoneLight, lumpy: 0.16, flat: true, seed: seed * 20 + i, speckle: 0.06 });
+    // (laid in courses like every other built wall: as plain drums the tower was a blank prism with a door stuck on)
+    S.cyl(rad - 0.12, rad, h / tiers + 0.1, 9, [0, y, 0, 0, r() * 0.5, 0], { color: i % 2 ? C.stoneDark : C.stone, colorTop: i % 2 ? C.stone : C.stoneLight, lumpy: 0.07, flat: true, built: true, seed: seed * 20 + i, speckle: 0.06 });
+    // a string course where one drum sits on the next
+    if (i > 0) S.cyl(rad + 0.14, rad + 0.2, 0.32, 9, [0, y - 0.16, 0, 0, r() * 0.5, 0], { color: C.stoneLight, colorTop: C.stoneLight, lumpy: 0.05, flat: true, seed: seed * 20 + i + 50 });
     if (i > 0 && i % 2 === 0) { const a = i * 1.9; ps.glowG.box(0.5, 1.0, 0.12, [Math.cos(a) * (rad - 0.1), y + 1.5, Math.sin(a) * (rad - 0.1), 0, -a + Math.PI / 2, 0], { color: 0x30343c, colorTop: 0x30343c }); }
   }
-  // door
-  W.box(1.5, 2.6, 0.3, [0, 1.3, 4.5], { color: C.timber, colorTop: C.timberLight });
+  // a battered foot of big blocks
+  S.cyl(4.75, 5.15, 1.1, 9, [0, -0.2, 0, 0, 0.17, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.08, flat: true, built: true, seed: seed * 20 + 90 });
+  // the door: set back in a porch of dressed stone under a lintel with a keystone, iron straps, a worn step
+  W.box(1.5, 2.6, 0.24, [0, 1.3, 4.42], { color: 0x4a3423, colorTop: C.timber });
+  for (const y of [0.62, 1.95]) W.box(1.42, 0.1, 0.27, [0, y, 4.43], { color: C.iron, colorTop: C.iron, plain: true });
+  W.cyl(0.09, 0.09, 0.05, 8, [0.5, 1.3, 4.57, Math.PI / 2, 0, 0], { color: C.brass, flat: true });
+  for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) S.box(0.62 + (k % 2) * 0.16, 0.74, 0.86, [sx * (1.08 + (k % 2) * 0.08), 0.37 + k * 0.74, 4.62], { color: k % 2 ? C.stone : C.stoneLight, colorTop: C.stoneLight, lumpy: 0.04, plain: true, seed: seed + k });
+  S.box(3.1, 0.6, 0.95, [0, 3.2, 4.64], { color: C.stoneLight, colorTop: C.stoneLight, lumpy: 0.04, plain: true });
+  S.box(0.6, 0.86, 1.02, [0, 3.26, 4.66, 0, 0, 0], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.04, plain: true });
+  // (the step in the plain paint: the stone paint mosses whatever faces up, and a step is all top)
+  ps.wood.box(2.7, 0.22, 1.3, [0, 0.05, 5.15], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.05, plain: true });
   // gallery
   S.cyl(4.3, 3.2, 0.9, 10, [0, h - 0.2, 0], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.1, flat: true });
   for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283; S.box(1.0, 1.1, 0.6, [Math.cos(a) * 3.95, h + 1.2, Math.sin(a) * 3.95, 0, -a + Math.PI / 2, 0], { color: i % 2 ? C.stone : C.stoneLight, lumpy: 0.08, seed: i }); }
