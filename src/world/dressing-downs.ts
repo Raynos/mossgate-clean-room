@@ -92,6 +92,8 @@ export function buildBarrowDoor(ps: PropSet, H: Heights): void {
     }
   }
   for (const t of [-2.5, 0, 2.5]) lay(UNDER_AT + 1.0 + (t > 0 ? 1.3 : t < 0 ? -0.3 : 0.8), t, 2.8 + r() * 0.2, 3.6 + r() * 0.3);
+  // (and a fourth, smaller, over the last of the cut's own face between them)
+  lay(UNDER_AT + 2.9, -1.5, 2.5, 2.4);
   // offerings before the door: bowls, flowers, candles, a little cairn, a bronze blade
   for (const [s, t, kind] of [[-2.4, -1.6, 0], [-2.0, 1.4, 1], [-2.8, 2.6, 2], [-2.6, -2.8, 3], [-3.2, 0.4, 4]] as [number, number, number][]) {
     const [x, z] = at(s, t);
