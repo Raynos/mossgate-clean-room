@@ -1252,3 +1252,377 @@ Old Hush. I did not see his victory sequence or play every level
 continuously. Phone input, layout and frame timing were emulated.
 Sustained physical-device GPU performance, one-handed reach in hand
 and speaker playback remain unverified.
+
+
+## Fifth pass
+
+Build `e3844f1ae01839c900e9a91252cec064ff3036f7`, archived from
+main after pulling. The game loaded from that archive with its normal
+clock and HUD. Desktop used a new save at 1440 by 900. On the opening
+walk I took Wren's quest and lit the pond, shrine and gate in that
+order. First Light paid 12 acorns. Buying a Honey Cake at Dunmow's
+counter left two. The six screenshots from loading through purchase
+are in `astra/shots/fifth/`.
+
+### Opening route
+
+On desktop I finished The Meadow Wakes in the same save, with all four
+fires lit and six mosslings defeated. Teasel paid 30 acorns, three
+Honey Cakes and an Ember Sling. I could see the red health bar in
+combat and the gold objective on the map. The purchase preview, bag,
+journal and settings were all reachable from the keyboard. The pedlar
+at her cart opened a close view from the Talk prompt. The cart wheel,
+cloth bolts and the shape of her hat all remained in frame.
+
+At level 3 I held movement into the well-house. The rope stopped me
+at (15.5, -5.4) and the prompt gave both the level band and Wren's
+reason for barring the stair. From about a metre away the roof and
+the back of the hero's hood took up most of the right half of the
+screen. See `yard-bar-d.jpg`. At the board I could read the
+Snuffer Hunt's distinction between striking at a brazier and killing
+a snuffer. Sorrel Dunning answered my question about Rosethorn with
+the Toadstool Dell Brazier, south-west, 170 paces.
+
+The desktop save cleared A Wick Gone Missing, descended at the Great
+Oak and reached the Lantern Market. An ascent from the market floor
+at y 150 landed at y 236. I walked west off the deck and returned to
+Wren. At the Great Oak the lighting change made a useful landmark.
+Over the pool in the Root Halls several dark, straight root shafts
+ended in a line above the water. See `roots-field-d.jpg` in the
+preliminary frames.
+
+After my first thistledown glide I landed in the cut east of the hill.
+Near (97.7, 87.9), the arrow pointed straight at Bryony in the Hollow.
+Walking on that bearing for 8.98 s moved me 2.05 m across the ground
+and 3.35 m up the bank. The next useful landmark was outside the
+frame. Return to the road put me on a walkable line and I reached
+Bryony. Reuse the exit path for goals beyond this bank.
+See `ford-bank-bearing-d.jpg` and `ford-bank-road-d.jpg`.
+
+### Test setup correction
+
+During a preliminary run I found that closing a browser measurement
+session could restore a 1280 by 577 viewport. I repeated the opening
+from new saves with a persistent viewport and sampled both the game
+canvas and browser dimensions throughout. The preliminary route
+measurements above describe world coordinates. The layout scores use
+the repeated runs. Portrait input used Chromium touch events.
+
+On the repeated portrait opening, the projected standing body occupied
+16.3% of the screen from 68.6% to 84.8% of its height. A single tap
+started play. I bought the same cake and closed each of the map,
+journal, bag and character sheet with a 61 CSS pixel downward drag.
+At Marigold's first greeting the camera briefly framed the flowers
+while her line was already typing. A second approach centred her face
+at (201, 229) on the 402 by 874 display once the shot settled.
+Compare `pedlar-talk-p.jpg` with `cart-settled-p.jpg`.
+
+Before the location jumps the verified saves showed 20.6 game minutes
+on desktop and 10.6 on portrait. Desktop completed four chapters and
+glided into the meadow in chapter five. Portrait finished the meadow,
+fought Burrbeard and returned to the snuffers after a death. During
+the measured part of that opening I recorded 1,038 trusted touch
+presses, zero mouse presses and zero key presses on the portrait page.
+
+### Ten changes I would make first
+
+The names in the evidence column refer to JPEGs in `astra/shots/fifth/`.
+Coordinates give world X and Z unless a height is stated.
+
+| ID | Severity | Where to reproduce | Evidence |
+|----|----------|--------------------|----------|
+| F01 | Major | Quarry tower (196, -133) | `pit-leg32-p.jpg` |
+| F02 | Major | Long Stair (52, -9) | `bend-52-p.jpg` |
+| F03 | Major | First-glide bank (98, 88) | `ford-bank-bearing-d.jpg` |
+| F04 | Major | Lantern Market, Return to the road | `market-roadback-p.jpg` |
+| F05 | Major | Level-8 bog pack, turning in melee | `bog-sweep-p.jpg` |
+| F06 | Minor | Cold Hearth, light the bowl | `arena-ring-p.jpg` |
+| F07 | Minor | First greeting across Marigold's cart | `pedlar-talk-p.jpg` |
+| F08 | Minor | Chat, tap a place then ask about it | `sighting-map-d.jpg` |
+| F09 | Minor | Take several hits in the bog | `watch-numbers-d.jpg` |
+| F10 | Minor | Orbit the lit Stile from the bank | `stile-1-p.jpg` |
+
+1. **Keep the quarry exit marker on the near side of each corner.**
+   I followed the rolling marker towards Flint. At (196.1, -132.6) it
+   pointed to (200.5, -131.1) through the stair tower. I kept pushing
+   and a Geode Cobble reached me. I went from 340 HP to death. I repeated
+   the approach from (196.6, -133.8), steering first to (194.4, -130.8)
+   and then to (199.1, -128.7). I walked up the ramp to Flint with all
+   340 HP in 42.8 game seconds. Neither exit test used a jump. The
+   desktop marker run from the pit floor reached Flint in 60.5 seconds.
+   See also `posts-recovered-p.jpg` and `pit-result-d.jpg`.
+2. **Keep one tread and the hero visible through the first covered bend.**
+   Both 93-sample stair approaches reached the 0.4 m minimum camera
+   distance. The roof occupied the phone view near (52, -9) and the
+   body faded completely in the sequence. The pale hushling hems were
+   readable on the open flight. Cut back the roof between lens and
+   hero before reducing body opacity.
+3. **Give the return to Bryony a first waypoint on the road.** After
+   the glide the objective was 107 m away. Walking directly toward it
+   for nearly nine seconds gained two metres horizontally. The Ford's
+   plank route to the mill worked on both layouts. The failed bearing
+   goes from the landing bank back toward the Hollow.
+4. **Make Return to the road preserve the underground layer.** At the
+   market counter both layouts moved from (-44.5, 149.9, 23.8) to
+   (-52.0, 237.0, 7.3), a rise of 87.1 m. Offer the market path or
+   lift foot when the menu action begins in the market.
+5. **Keep the warning readable as a leaping toad leaves the frame.**
+   On each layout one off-screen hop hit without a matching edge mark
+   in my samples. Another gave 0.05 s on desktop and 0.02 s on portrait.
+   Two desktop tongue hits gave 0.65 and 0.67 s. I matched damage to
+   the attacker's bearing frame by frame. Turning could have carried
+   a previously visible attacker off screen just before impact. The
+   measurement establishes what warning was visible at the edge.
+6. **Protect the near ring stroke from the ignition flare.** I lit the
+   bowl while Old Hush was in frame. On portrait its pale flame washed
+   across the hood and the near orange arc. Mask the flare across the
+   hero and the first two metres of the warning circle.
+7. **Wait for Marigold to enter the shot before typing.** Approach from
+   the flowers and tap Talk. Her first line began over the flowers.
+   From the opposite approach the camera settled on her face at
+   (201, 229) CSS pixels. Use the face crossing the central half of
+   the screen as the signal to start the first line.
+8. **Attach the reply to the sighting I opened.** The Quarry Road link
+   opened the map at (107, -67). Once a newer sighting arrived,
+   “Where was it?” followed that newer conversation. Keep the speaker
+   and sighting together on the selected message.
+9. **Keep overlapping damage numbers in separate horizontal lanes.**
+   A group sweep produced a readable fan. In the same kind of packed
+   fight successive red damage values could rise on nearly the same
+   line before the earlier one expired. Reserve a lane for the
+   lifetime of each number.
+10. **Cut the Stile bowl rim back over the lower body.** Drag around
+    the lit bowl on the bank. The hood stayed visible around the orbit,
+    but the rim and flame still crossed the lower body. Start the cut
+    at the hero's belt on the near side of the rim.
+
+### What held up in play
+
+The selected level-8 bogtoad had a ring and a legible 8 on the actual
+minimap on portrait. The next striker showed a mark as its pale throat
+swelled. The new faces also read in motion. I sampled Wren, Teasel and
+Dunmow for 185 rendered frames each on each layout and saw movement in
+the lips, brows and lids. See `bog-focus-p.jpg`, `watch-toad-p.jpg`
+and `face-teasel-p.jpg`.
+
+I started the mill course and the Boar Run on each layout. The mill
+awarded bronze on both, 0.1 s short of silver. The boar started
+facing through its first hoop. Each archery attempt recorded a
+completed zero-point run. The desktop card gave aiming advice and
+the 300-point bronze threshold. In the market 14 acorns bought one
+oil, raising my stack from one to two. I used it from the pack.
+On the portrait weapons list, one continuous drag moved the list
+161 CSS pixels and I equipped the Thistle Longbow. The six portrait
+tray buttons were each 48 pixels wide and had readable names.
+
+**Mistfall on the Giant.** My first chapter setup left the earlier
+giant encounter active. Its foreman joined the hold, so I excluded
+that death from the balance verdict. I repeated with the preceding
+giant encounter marked complete and food bought from Dunmow. In
+66.04 game seconds I defeated all 16 attackers in three waves using
+the touch combat controls. Their sampled heights were 280.00 to
+281.70 m and the farthest was 14.39 m from the crown centre. I had
+251 HP at the end and the beacon objective advanced. No attacker
+was moved or given damage by the setup. The airborne-wave blocker
+from the earlier phone playthrough did not recur. See
+`prepared-crown-result-p.jpg`.
+
+**Old Hush and the ending.** Both layouts lit the bowl and beat the
+28,194 HP boss with an axe. Desktop ended at 103 HP. On portrait I
+first died with 5,678 boss HP remaining and returned at Last Rest
+with the arena empty. I won the provisioned repeat with 418 HP.
+From the first to last live boss samples the winning fights spanned
+38.3 s and 41.8 s. Old Hush bowed after his ring and began to raise
+his head near the end of recovery. Both keepers took the bowl as
+their target 3.50 s after ignition. A desktop reload retained the
+victory. For a separate ending check I staged the last two chapter
+hand-ins, collected the ember from Wren, lit the hearth and returned
+to her. The desktop card read “Morning, all the way down.” See
+`arena-outcome-p.jpg` and `fix09-zone-card-d.jpg`.
+
+### Code findings on the archived build
+
+The diff from the fourth-pass build touched 149 files under `src/`.
+I checked the recent commit log, then read the changed paths behind
+the failures above.
+
+- `src/game/roadback.ts:30` selects the nearest road using horizontal
+  coordinates. Line 33 places the hero at the surface terrain height.
+  This accounts for the measured market-to-surface jump on both layouts.
+- `src/game/vias.ts:208` classifies the west side of the quarry tower.
+  Lines 209 to 212 project the hero onto a route segment and return
+  a point farther along it. Test the segment from (196.1, -132.6) to
+  (200.5, -131.1) against the tower when changing that projection.
+- `src/game/game.ts:190` updates the camera each frame. During an
+  obstructed view, `src/game/camera.ts:270` creates arrays of pitch
+  candidates with `flatMap` and line 271 copies them into another
+  array at the extreme pitches. Iterating the existing pitch tables
+  directly would avoid those allocations. I did not measure a frame
+  stall attributable to them.
+- In a live 181-frame desktop sample, both the contact-shadow pool
+  and the speaker list kept the same array and first record. The
+  original C01 and C02 allocation regressions stayed fixed.
+
+### Scores against the fourth pass
+
+**7.78/10 overall**, against 7.67 in the fourth pass. The six groups have equal weight. The mean of the 56 individual scores is 7.80. The lowest score is 7/10.
+
+| Group | Fourth | Fifth | Change |
+|-------|-------:|------:|-------:|
+| Graphics | 7.67 | 7.67 | +0.00 |
+| Zone and content | 7.92 | 7.83 | -0.08 |
+| MMO systems and play | 7.67 | 7.75 | +0.08 |
+| Animation and detail | 7.50 | 8.00 | +0.50 |
+| UI and HUD | 7.82 | 8.00 | +0.18 |
+| Polish | 7.43 | 7.43 | +0.00 |
+
+#### Graphics
+
+- **G1 Look and feel** | 8/10 (0) | played. The ochre coat and blue water give the sleeping yard two points of colour. I could see the hills turn green from inside the yard at the third fire.
+  **For 9/10** Break the hard line between the green hillside and its still-white upper slope.
+- **G2 Detail of the zone** | 8/10 (+1) | played. The cart had individual cloth bolts, the quarry had cut steps and pennants, and the bogtoads had spots I could see at attack distance.
+  **For 9/10** Give the root shafts over the Root Halls pool irregular tips where they enter the water.
+- **G3 Light and image** | 7/10 (0) | played. The unlit arena separated the hood from the slate. At ignition the pale flare covered the portrait hero and the near edge of the orange warning.
+  **For 8/10** Mask the brightest part of the flare over the hero and the nearest two metres of the ring.
+- **G4 Composition** | 7/10 (-1) | played. Old Hush rose inside the shot and Wren settled into a close-up. From one approach Marigold’s first words appeared over flowers before she came into view.
+  **For 8/10** Start typing the first line when the speaker’s face enters the central half of the portrait frame.
+- **G5 Biomes look distinct** | 8/10 (0) | played. I could tell the chalky pond, the reed-lined bog, the giant’s cut quarry and the slate hearth apart even with the location label covered.
+  **For 9/10** Give the wet bog bank one patch of tall reeds that also reads against the night sky.
+- **G6 Effects** | 8/10 (0) | played. The expanding orange circle, projectile and damage numbers each had distinct shapes in the bog. Fire and the ring competed at the hearth.
+  **For 9/10** Keep the warning’s dark outer stroke visible through the ignition bloom.
+
+#### Zone and content
+
+- **W1 First five minutes** | 8/10 (0) | played. On both fresh saves Wren gave me First Light. The third fire woke the coloured yard, and the return paid 12 acorns.
+  **For 9/10** Name Dunmow and the price of a crumpet on the first reward card.
+- **W2 Zone depth** | 8/10 (0) | played. The Ford coffer, fingerpost, plank crossing, mill starting flag and water landing formed a walkable circuit on both layouts.
+  **For 9/10** Leave the coffer’s route inscription available to inspect after it opens.
+- **W3 Zone quests** | 8/10 (0) | played. The Meadow Wakes counted four fires and six mosslings. The Wick quest kept running after I had all five snuffers and still needed another wick.
+  **For 9/10** After the fifth snuffer, change the highlighted line to the remaining wick count.
+- **W4 Zone enemies** | 8/10 (0) | played. I fought mosslings, snuffers, bogtoads and robed hushlings. The toad’s pale throat showed up during a real windup.
+  **For 9/10** Hold the pale throat above the surface through the lowest part of the pre-leap crouch.
+- **W5 Special bosses** | 8/10 (0) | played. I beat Old Hush with the axe on both layouts. His head came up at the end of recovery, and two keepers targeted the hearth 3.50 s after I lit it.
+  **For 9/10** Give each keeper a visible path to the bowl while the ignition flare is still on screen.
+- **W6 Combat activities** | 8/10 (0) | played. I fought all three Mistfall waves on the Giant’s crown on portrait. All 16 enemies stayed within 1.71 m of crown height and the hold completed.
+  **For 9/10** Show the number of attackers still standing beside the current wave number.
+- **W7 Non-combat activities** | 8/10 (0) | played. Both mill runs awarded bronze, 0.1 s short of silver. On portrait the loaner started facing down-course and passed gate 1.
+  **For 9/10** Name the missed gate or slow split when the barrel result quotes the silver margin.
+- **W8 Exploring pays** | 8/10 (0) | played. At the two meadow coffers the portrait purse rose from two to 26 to 47. On desktop it went from two to 28 to 52.
+  **For 9/10** Keep the route clue beside the open lid while the reward feed counts the items.
+- **W9 Density and flow** | 7/10 (-1) | played. After the first glide the 107 m marker for Bryony pointed into the bank. Nearly nine seconds on that bearing gained 2.05 m horizontally.
+  **For 8/10** Lead the player down to the nearest road before pointing across the bank near (98, 88).
+- **W10 Built well** | 7/10 (0) | played. The Ford and the desktop pit exit were walkable. On portrait the direct marker led me into the tower wall, where the pack killed me. Steering around its north corner got me to Flint with full health.
+  **For 8/10** Put a turn marker at the tower’s north corner so a thumb following the arrow clears the flight.
+- **W11 Happenings** | 8/10 (0) | played. The Quarry Road sighting opened a map pin at (107, -67). A quick reply asked about the latest sighting, which could be a different one.
+  **For 9/10** Attach the follow-up question to the particular sighting I tapped.
+- **W12 Pillars and signature** | 8/10 (0) | played. The first fires coloured the yard, a market hearth opened a travel route, and the Cold Hearth gave me a timed attack opening against Old Hush.
+  **For 9/10** Send a narrow band of colour from the bowl to the boss when that opening begins.
+
+#### MMO systems and play
+
+- **M1 Feels alive** | 8/10 (0) | played. Sorrel Dunning answered the Rosethorn question with a brazier, bearing and distance. Other travellers posted sightings while I played the chapter.
+  **For 9/10** Show the age of a sighting beside the speaker’s name.
+- **M2 Levels and bands** | 8/10 (+1) | played. In the bog I could read 8 on the minimap beside the foe at striking distance. The level-3 well-house prompt explained the band ahead.
+  **For 9/10** Print the enemy family beside the level when I keep a minimap target selected.
+- **M3 A hub** | 8/10 (0) | played. Wren supplied the quest, Dunmow sold me food, Marigold had weapons, and the gate board showed my current Mossling Hunt tally.
+  **For 9/10** Let the innkeeper put a short-lived pin on the gate board when I ask for work.
+- **M4 Quests, chat, shops as systems** | 8/10 (0) | played. Buying changed my pack and purse, snuffer kills advanced the story, and a place link in chat opened the matching map pin.
+  **For 9/10** Keep the selected sighting highlighted when I return from its map pin.
+- **M5 Loot and economy** | 8/10 (0) | played. First Light paid 12, a Honey Cake cost 10, and the receipt left two acorns and four cakes in the pack on both layouts.
+  **For 9/10** Keep the last purchase price beside the new stack count until I leave the counter.
+- **M6 Core loop** | 8/10 (0) | played. The first chapter funded a purchase. Meadow kills and four fires advanced the next chapter, and the hand-in paid coins, food and a new weapon.
+  **For 9/10** Put an Equip action on the reward card when the first sling arrives.
+- **M7 Combat is fun** | 7/10 (0) | played. I beat the quarry hold and Old Hush by touch. Two portrait hops hit from off screen. For one I found no matching edge mark. For the other I found one just 0.02 s before impact.
+  **For 8/10** Keep the same attacker’s edge cue visible through the camera turn into a hop.
+- **M8 Movement and mounts** | 8/10 (0) | played. I glided from Thistle Hill, rode the market lift and steered a loan boar through its first gate. The glide could leave me below an unmarked bank.
+  **For 9/10** Mark a safe first-glide landing on the Hollow side of the cut.
+- **M9 Camera controls** | 7/10 (0) | played. On portrait the wall reduced the boom from 7.11 m to 0.19 m. At the stair bend the rig briefly withdrew the entire body, and a rock face filled the view near x 52.
+  **For 8/10** Preserve a view of the next tread when the follow camera reaches its 0.4 m minimum.
+- **M10 Audio (coverage)** | 7/10 (0) | played. The running audio graph ducked during Old Hush’s windups. Both layouts reached a music gain of 0.25 in the ring samples.
+  **For 8/10** Check the ring cue against music and rain on a handset speaker at normal volume.
+- **M11 World systems and return** | 8/10 (0) | played. After defeat on portrait, Carry On restored the hero to Last Rest. After desktop victory, reloading preserved the boss flag and left the ring empty.
+  **For 9/10** Put the saved brazier’s name directly under Carry On.
+- **M12 Verdict** | 8/10 (0) | played. I could finish four chapters from a new desktop save and navigate a marked level-8 fight. Route recovery at the Ford bank still called for the menu.
+  **For 9/10** Give return objectives a route off the steep bank west of the mill stream.
+
+#### Animation and detail
+
+- **A1 Main character model** | 8/10 (0) | seen in a shot. The orange hood, bent lamp staff and separate boots remained legible on the pale pond bank at normal portrait scale.
+  **For 9/10** Break the single dark shape where the right boot meets the end of the staff.
+- **A2 Main character motion** | 8/10 (0) | played. The hood and staff moved separately as I left the pond. I could see the turn into the run and the return to a standing pose on portrait.
+  **For 9/10** Let the planted foot finish the last short step before switching to idle.
+- **A3 Combat animations** | 8/10 (+1) | played. The staff sweep connected with several bodies. Hits in a tight sequence spread sideways, but successive red damage numbers could still sit on the same vertical line.
+  **For 9/10** Reserve separate lanes for incoming damage numbers whose lifetimes overlap.
+- **A4 Enemy models** | 8/10 (+1) | played. Dappled toad heads stood above the bog water. On the stair, a pale robe hem made the nearest hushling separable from its tread.
+  **For 9/10** Separate the hands from the robe silhouette when two hushlings approach shoulder to shoulder.
+- **A5 Enemy animations** | 8/10 (+1) | played. The next toad had the striker mark as its throat swelled. During Old Hush’s recovery I could see his head rise before he resumed chasing.
+  **For 9/10** Keep one side of the toad’s crouch lit when the next attacker turns away from the fire.
+- **A6 NPC models** | 8/10 (0) | played. Marigold’s brim, beard and blue coat and Wren’s lamp made their settled close-ups easy to distinguish. The shop counter kept the speaker’s name visible.
+  **For 9/10** Keep the pedlar’s eyes clear of the hat brim at the first three-quarter angle.
+- **A7 NPC animations** | 8/10 (0) | played. Across 185 rendered frames per speaker, Wren, Teasel and Dunmow moved mouth, brow and lids. The close views made the performance legible.
+  **For 9/10** Pause the mouth at punctuation long enough to match a visible pause in the line.
+- **A8 Mounts and creatures** | 8/10 (+1) | played. The loan boar carried the rider through a fast turn and the next gate. The ears and saddle stayed distinct in the countdown view.
+  **For 9/10** Let the outside rear hoof hold its plant long enough to read at portrait scale.
+
+#### UI and HUD
+
+- **U1 Title screen** | 8/10 (0) | played. The desktop title accepted Enter. The portrait title accepted a tap on the live pond view. Both started level 1 with First Light available.
+  **For 9/10** Hold the pressed Begin label through the first step of the camera move.
+- **U2 Loading screen** | 8/10 (0) | seen in a shot. The pond, title lettering, progress bar and a readable tip were visible while the game loaded on portrait.
+  **For 9/10** Keep the last loading tip available until the player dismisses the title.
+- **U3 HUD minimal** | 8/10 (0) | played. The fresh desktop pond had one menu glyph and no health plate. On portrait the four action circles left the quest and minimap visible.
+  **For 9/10** Delay the dodge lesson until the current danger cue is clear of the tracker.
+- **U4 HUD on the phone** | 8/10 (0) | played. A downward drag from the foot closed the map, journal, bag and character sheet on the fresh portrait save.
+  **For 9/10** Give the four windows the same small grab handle at their foot.
+- **U5 HUD on desktop** | 8/10 (0) | played. Enter began play. The keyboard opened every book, E opened conversations, and mouse input picked replies and bought food.
+  **For 9/10** Give keyboard focus to each linked place in the chat history.
+- **U6 Minimap** | 8/10 (+2) | played. With the hero near (207, 107), a nearby toad had both a ring and a legible 8 beside the player arrow on the actual minimap.
+  **For 9/10** Shift the selection badge outward when the foe and hero markers nearly coincide.
+- **U7 Zone map** | 8/10 (0) | played. The portrait hills map fitted all six region labels; tapping the Quarry Road Brazier in chat opened that location at (107, -67).
+  **For 9/10** Offset the selected label when it covers another nearby course or quest symbol.
+- **U8 Character and inventory** | 8/10 (0) | played. The Longbow initially sat behind the portrait detail pane. A continuous upward swipe moved the list 161 CSS pixels, exposed its row and let me equip it.
+  **For 9/10** Leave a visible scroll indicator on the weapons list while a ranged weapon is below the fold.
+- **U9 Quest HUD and log** | 8/10 (0) | played. The journal showed a completed First Light and the next giver. It let me read the two meadow objectives while the compact line followed the current one.
+  **For 9/10** Keep a small second counter visible while both meadow objectives are in progress.
+- **U10 Chat and shop UI** | 8/10 (0) | played. Dunmow’s counter clearly showed the price and remaining purse, and the named location in a traveller’s report opened the map.
+  **For 9/10** Add a reply button beside the linked place in each sighting.
+- **U11 Hints once, no dev chrome** | 8/10 (0) | played. The roll lesson appeared in my first meadow fight. After a chapter jump a previously queued boar tip appeared on the stair. I saw no duplicate roll lesson in the fresh opening.
+  **For 9/10** Discard a queued activity tip when the player leaves that activity.
+
+#### Polish
+
+- **P1 No placeholder** | 8/10 (+1) | played. The Cold Hearth had tapered pillars, a slab floor and a distinct standing bowl. The quarry had a built ramp, cut steps and warning pennants.
+  **For 9/10** Give the otherwise straight Root Halls shafts a fork or taper at the waterline.
+- **P2 No slop** | 8/10 (0) | played. The third fire, first hand-in and shop receipt agreed across the two new saves. The desktop save completed the snuffer hand-in and reached the next two chapters.
+  **For 9/10** Time the first dialogue letters to the completed speaker cut, particularly at Marigold’s cart.
+- **P3 Holds up in a 360° orbit** | 7/10 (0) | played. The lit Stile orbit kept the hood in view. In the stair approach the minimum boom reached 0.4 m on both layouts and the hero briefly disappeared.
+  **For 8/10** Cut the overhang in the line of sight near x 52, z -9 before fading the hero completely.
+- **P4 Physics** | 7/10 (-1) | played. The desktop hero climbed out of the pit. In the market, Return to the road moved me from y 149.9 to y 237.0 on both layouts.
+  **For 8/10** Choose a walkable point on the current underground route for Return to the road.
+- **P5 Stability** | 8/10 (0) | played. The old chapter 3 hand-in advanced. A normal reload after desktop victory preserved Old Hush’s defeat and the quest to light the hearth.
+  **For 9/10** Add a resume check for leaving the game while the hearth’s three-second opening is active.
+- **P6 Frame rate** | 7/10 (0) | played. On this Mac, 38,579 portrait animation-frame intervals over the opening gave a 16.7 ms p95. The verified desktop opening gave 16.8 ms across 74,231 intervals.
+  **For 8/10** Measure ten minutes on a physical medium-tier handset with a p95 below 33 ms.
+- **P7 Sanity check of done** | 7/10 (0) | played. The minimap projection and crown-wave reach both survived live checks. The remaining quarry failure took the phone player from full health to defeat beside the tower.
+  **For 8/10** Add a portrait arrival test that follows the quarry marker from the tower’s south side under ordinary combat pressure.
+
+### Scope and limits
+
+The fresh timings end at the first chapter or location jump. Later tests
+used chapter, level, equipment, checkpoint and starting-position setups
+in the isolated build. Running the courses, buying supplies, walking
+the pit, fighting and taking the final quest rewards used the game
+controls. In the first portrait stair attempt the hero was still down
+from the bog fight. I discarded it and repeated the full approach
+alive. This pass includes a desktop Grindle attempt at level 9. I dealt
+771 of 5,547 HP before dying. I did not complete that dungeon here.
+The continuous portrait story and its disclosed interventions are in
+`docs/PLAYTHROUGH-PHONE-R1.md` on the earlier build.
+
+The late camera, UI and combat comparisons used a Mac running Chromium
+at 1440 by 900 with mouse and keyboard or at 402 by 874 with emulated
+touch, DPR 3. Animation-frame intervals and audio gain came from that
+machine. Physical thumb reach, performance on a medium-tier phone and
+the mix through handset speakers remain unmeasured. I did not test
+every possible quarry fall, time the first-title notification again,
+or replay all 13 chapters continuously on the fifth-pass build.
