@@ -268,8 +268,8 @@ export class Under {
         }
         let f = pit ? pit.floor : fsum / wsum;
         const edge = (1 - best) * (1 - best) * (1 - best);
-        // how deep a mouth stays open to the sky. The Long Stair's is roofed from 6.5 m down (3 m of head room under
-        // a roof 3.5 m below the turf), so its open cut ends inside the yard wall; open to 9 m it ran on 3 m past the
+        // how deep a mouth stays open to the sky. The Long Stair's is roofed from 6.5 m down (4.8 m of head room under
+        // a roof 1.7 m below the turf), so its open cut ends inside the yard wall; open to 9 m it ran on 3 m past the
         // wall, a sheer unrailed drop of 9 m beside the east road that a walk round the wall fell into
         // (and never past the wall line, 30.5 m from the yard's middle, where a corner of its bank broke through)
         const OPEN = zone === DEEP ? (Math.hypot(x, z) < 30.5 ? 6.5 : 0) : 9;
@@ -279,7 +279,10 @@ export class Under {
         // (the Long Stair's open cut stops at the east road's edge: the road runs on whole beside it)
         if (mouth && H.surf[k] - f < OPEN && zone === DEEP && roadDist(x, z) < 1.2) { H.floor[k] = H.surf[k]; H.ceil[k] = H.surf[k]; continue; }
         if (mouth && H.surf[k] - f < OPEN) { sky[k] = 1; f = Math.min(f, H.surf[k]); }
-        else c = Math.min(c, H.surf[k] - 3.5);
+        // (the Long Stair's roof past its open cut is 1.7 m of land, not 3.5: its soffit sat a hero's height lower,
+        // 3.5 m over the first covered steps, and from a camera behind the hero going down it filled the view)
+        // (within 24 m of the well, past which the stair's own vault is lower than either)
+        else c = Math.min(c, H.surf[k] - (zone === DEEP && Math.hypot(x - WELL[0], z - WELL[1]) < 24 ? 1.7 : 3.5));
         if (c - f < 1.2 && !sky[k]) { const m = (c + f) / 2; H.floor[k] = m; H.ceil[k] = m; continue; }
         H.floor[k] = f; H.ceil[k] = c;
         this.zone[k] = zone;
