@@ -129,8 +129,14 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
 #ifdef ALIVE
   night *= 0.45;
 #endif
+  // a lamp or a carried flame paints what it lights, awake or not
+  vec3 lamps = pointLights(wp, N) + lookPools(wp, N, pl.ground, w) * (1.0 - pl.under);
   float oy = lkLuma(over);
-  over = mix(over, (vec3(oy) * vec3(0.46, 0.66, 1.42) + over * 0.35) * 2.1 + vec3(0.008, 0.014, 0.036), night * 0.72);
+  // (and where a fire's light falls the night's blue is held back, so the pool is ochre on the path and the
+  // turf, not pink on one and lime on the other)
+  float lit2 = clamp(lkLuma(lamps) * 2.2, 0.0, 1.0);
+  over = mix(over, (vec3(oy) * vec3(0.46, 0.66, 1.42) + over * 0.35) * 2.1 + vec3(0.008, 0.014, 0.036), night * 0.72 * (1.0 - 0.6 * lit2));
+  lamps = mix(lamps, vec3(lkLuma(lamps)) * vec3(1.5, 1.02, 0.42), 0.35 * night);
   float side = dot(N.xz, vec2(0.6, 0.8));
   float k = smoothstep(-0.05, 0.3, N.y * 0.7 + side * 0.4);
   vec3 shadeA = mix(a, vec3(lkLuma(a)) * vec3(0.94, 0.9, 1.16), 0.3);
@@ -169,8 +175,6 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
 #endif
     under *= mix(1.0, (0.5 + step_ * 1.3) * (1.0 - 0.26 * pooled), slabs);
   }
-  // a lamp or a carried flame paints what it lights, awake or not
-  vec3 lamps = pointLights(wp, N) + lookPools(wp, N, pl.ground, w) * (1.0 - pl.under);
   float lampK = clamp(lkLuma(lamps) * 1.4, 0.0, 1.0) * (1.0 - w);
   float lw;
   vec3 col = mix(over, under, pl.under) + mix(a, lookPigment(albedo, wp, 1.0, lw), lampK) * lamps;

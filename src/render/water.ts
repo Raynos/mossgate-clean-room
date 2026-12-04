@@ -103,9 +103,10 @@ void main() {
     for (int i = 0; i < 4; i++) {
       vec2 toL = uLightPos[i].xz - vWp.xz;
       float dl = length(toL), side = abs(toL.x * vh.y - toL.y * vh.x), beyond = -dot(toL, vh);
-      float streakL = smoothstep(0.55 + dl * 0.05, 0.1, side) * smoothstep(0.0, 1.5, beyond) * (1.0 - smoothstep(6.0, 22.0, dl));
+      // (a column of gold dashes that widens toward the viewer, from any flame within forty metres of the water)
+      float streakL = smoothstep(0.5 + dl * 0.045, 0.1, side) * smoothstep(0.0, 1.5, beyond) * (1.0 - smoothstep(16.0, 44.0, dl));
       streakL *= smoothstep(0.42, 0.6, st * 0.5 + st2 * 0.6) * step(abs(uLightPos[i].y - vWp.y - 3.0), 6.0);
-      col += uLightCol[i] * streakL * mix(0.25, 1.1, uLamp.y) * (1.0 - weed);
+      col += uLightCol[i] * vec3(1.0, 0.86, 0.5) * streakL * mix(0.25, 1.7, uLamp.y) * (1.0 - weed);
     }
   }
 #endif
