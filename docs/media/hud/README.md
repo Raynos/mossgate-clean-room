@@ -41,7 +41,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 - **What:** The hero walking up the road into the Hollow, the HUD at rest round the edges.
 - **Where:** The south road into Mossgate Hollow at (0, 50), walking north; late save, level 19.
-- **Why:** The resting HUD: health, acorns, menu row, minimap, the tracked quest and the waypoint (src/ui/hud.ts).
+- **Why:** The resting HUD: the menu glyph, the minimap, one objective line and the waypoint, with the thumb buttons on a touch screen; health, experience and acorns come up only in a fight or when they change (src/ui/quiet.ts).
 
 ## In a fight
 
@@ -50,7 +50,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Two Tor Rams closing on the hero with name plates and health over their heads, an orange charge mark on the grass under him.
-- **Where:** Dewfall Meadow at (60, 70), two level 18 Tor Rams spawned 3-4 m ahead; three staff blows.
+- **Where:** Dewfall Meadow at (60, 70) facing east, two level 18 Tor Rams spawned 3-4 m ahead; three staff blows.
 - **Why:** Enemy names, levels and health over their heads, coloured by level (src/game/foes.ts, the tag pass).
 
 ## An elite on the big bar
@@ -59,8 +59,8 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The Bellwether coming in over an orange charge mark, his line on screen, the purple bar at the top with "Ram of the High Pass".
-- **Where:** Dewfall Meadow at (60, 70), the Bellwether (level 16 gate elite) spawned 9 m ahead.
+- **What:** The Bellwether coming at the hero up the open slope, the purple bar at the top with "Ram of the High Pass" over his name, the hero's plate and (on desktop) the row of keys up for the fight.
+- **Where:** Dewfall Meadow at (60, 70) facing east, the Bellwether (level 16 gate elite) spawned 10 m ahead.
 - **Why:** An elite in a fight takes the bar at the top with its name and title (src/ui/hud.ts, boss()).
 
 ## Aiming the longbow
@@ -169,7 +169,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The painted map of the hills with fires, folk, places and courses marked, the legend along the bottom.
+- **What:** The painted map of the hills with fires, folk, places and courses marked, the index of the countries with their levels and fires down the side, and the legend along the bottom.
 - **Where:** The map window, standing in the Hollow; late save.
 - **Why:** The painted zone map with fires, folk and courses (src/ui/win-map.ts).
 
@@ -189,7 +189,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Level 19 with its xp bar, fires lit 55 of 55, the morning at 100%, and the stats list.
+- **What:** Level 19 with its xp bar, fires lit 56 of 56, the morning at 100%, and the stats list.
 - **Where:** The character window, You tab; late save, level 19.
 - **Why:** Level, stats and titles (src/ui/win-char.ts).
 
@@ -249,7 +249,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The gold "Level up / Level 20" banner over the road into the Hollow (the Dewfall Meadow place tag sits just above it).
+- **What:** The gold "Level up / Level 20" headline in the notice lane over the road into the Hollow, the plate up with the new level.
 - **Where:** The Hollow road, the level-up banner fired for level 20.
 - **Why:** The level-up banner and stinger (src/ui/hud.ts, the levelUp handler).
 
@@ -269,7 +269,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The hero among the market's lanterns and caps, the cave minimap and the Lantern Market zone line at the top.
+- **What:** The hero among the market's lanterns and caps under the cave minimap; on desktop the Lantern Market's name stands under the minimap, on a phone it has faded as the HUD rests.
 - **Where:** The Lantern Market under the Hollow.
 - **Why:** Under the hills the minimap draws the caves (src/ui/hud.ts, drawMinimap()).
 
@@ -279,7 +279,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Level 1 with 100 health and 49 acorns, the tracker on "Take the first flame", the hero by the Hollow's gate.
+- **What:** A new save at rest by the Hollow's gate: the land asleep under its pale mist, the tracker on "Take the first flame"; level, health and acorns stay hidden until they change.
 - **Where:** A new save by the Gate Brazier at level 1, before the first flame.
 - **Why:** The first step: take the flame (src/data/quests, main_first_light).
 
@@ -289,6 +289,6 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Grindle on the quay before his wheel, his line ("Who lit a lamp in MY mill?") and his bar at the top.
+- **What:** Grindle awake on the quay with his torch, his bar at the top under "King of the Sunken Mill", the hero's plate up for the fight; the portrait take has the mill wheel behind him.
 - **Where:** The Sunken Mill's quay; the Grindle lair wakes when the hero walks in.
 - **Why:** Dungeon bosses wake with a line and take the bar (src/game/trials.ts, lairs).

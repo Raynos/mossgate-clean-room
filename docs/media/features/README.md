@@ -56,8 +56,8 @@ Re-shoot: `node tools/media/shoot.mjs features/` (see `../README.md`). Captions 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The hero hanging under the thistle head, a ribbon hoop below, the land hazy far beneath.
-- **Where:** Over Beacon Ridge, 20 m below the Thistledown Leap and 25 m off the slope, gliding toward the Hollow.
+- **What:** The hero hanging under the thistle head through the first hoops of the Thistledown Drift, the next ribbon hoop ahead, the land hazy far beneath.
+- **Where:** Over Beacon Ridge just past the Thistledown Drift's first hoop, gliding toward the second and on to the Hollow.
 - **Why:** A seed head held overhead is a glider; the Thistledown Drift is a course of hoops off the ridge (src/game/travel.ts).
 
 ## The boar at a gallop
@@ -126,7 +126,7 @@ Re-shoot: `node tools/media/shoot.mjs features/` (see `../README.md`). Captions 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The hero on a glowing cap at the edge of the chasm, the clock at the top.
+- **What:** The chasm from above, its glowing violet, blue and teal caps below the hero, the clock and the gate count at the top.
 - **Where:** The course 'swings' started from its line, the count waited out, then run 3 s with the stick held forward. The landscape and desktop takes look down more, so the hero clears the HUD.
 - **Why:** Swing root to root across the glowworm chasm. (src/game/courses.ts)
 
@@ -166,7 +166,7 @@ Re-shoot: `node tools/media/shoot.mjs features/` (see `../README.md`). Captions 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The hero on a ledge of the crag with a "Climb the rope" prompt, the clock at the top.
+- **What:** A ledge of the crag: a plank platform on the slope with its rope post and pennant, the "Climb the rope" prompt and the clock at the top. Weak: the hero is out of sight under the platform; a lens close behind him is pulled in on him by the platform, so this one is held 9 m back.
 - **Where:** The course 'crag' started from its line, the count waited out, then run 3 s with the stick held forward.
 - **Why:** Climb root holds and ledges to the lookout. (src/game/courses.ts)
 
@@ -186,7 +186,7 @@ Re-shoot: `node tools/media/shoot.mjs features/` (see `../README.md`). Captions 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The scene's lens on the High Beacon's burning bowl, the banner "A wonder / Morning Breaks" over it.
+- **What:** The scene's lens on the High Beacon's burning bowl over the waking land; the HUD is away for the scene, so no banner is in the frame.
 - **Where:** The High Beacon on Beacon Ridge, the Morning Breaks scene started by hand; 4 s in.
 - **Why:** Lighting the High Beacon breaks the morning over the whole zone (src/game/happenings.ts, startMorning()).
 
@@ -196,7 +196,7 @@ Re-shoot: `node tools/media/shoot.mjs features/` (see `../README.md`). Captions 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The scene's close lens on the hero with the small moss spirit at his feet under the shrine's roof, the banner "Rain at the Shrine".
+- **What:** The scene's close lens on the hero under a broad leaf in the rain, the small moss spirit at his feet, the shrine behind; the HUD is away for the scene, so no banner is in the frame.
 - **Where:** The Moss Shrine in the Hollow, rain on, the Rain at the Shrine scene started; 3.5 s in.
 - **Why:** In rain a small wet spirit waits at the shrine; shelter it (src/game/happenings.ts, startShelter()).
 
