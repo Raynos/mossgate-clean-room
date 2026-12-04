@@ -1626,3 +1626,74 @@ machine. Physical thumb reach, performance on a medium-tier phone and
 the mix through handset speakers remain unmeasured. I did not test
 every possible quarry fall, time the first-title notification again,
 or replay all 13 chapters continuously on the fifth-pass build.
+
+## Sixth look
+
+All seven picture changes are **better**. The largest difference is
+visible from the Thornring. The Great Barrow now has a dark entrance
+where I previously saw blue sky through the hill. The smallest change
+is in the distant tree crowns at ordinary framing.
+
+I pulled `efa838624bfec316546608e09f24d4672b847d34` and ran it
+beside the fifth-pass archive, `e3844f1`. Each linked comparison has
+the fifth pass on the left and the pulled build on the right. I used
+the same world-space camera, lens, clear weather, hour and story setup
+in both builds. Each half is a real 1440 by 900 desktop frame at high
+quality. The HUD is hidden to expose the scenery. Coordinates are X
+and Z in metres.
+
+1. **Better** for meadow flowers close up. On the Stile approach at
+   (50, 65), the white flower at the bottom has a gold eye and a gap
+   between each blunt petal. At left the pink bells hang off alternating
+   sides of a stalk. The old head was a white star, and the old pink
+   spike was a straight string of diamonds. Even in shade the yellow
+   flower heads make a third silhouette.
+   [Meadow flowers][six-flowers]
+2. **Better** for the night yard and pond. At 23:00 from (8, 19), the
+   garland formerly made an almost continuous white oval. On the new
+   water the near rim is a cool, interrupted line, while the orange
+   reflection leads back to the lamps across the yard. The flower
+   flecks on the slope behind the house have receded. The near-left
+   reeds and bank are still visible.
+   [Night yard and pond][six-night]
+3. **Better** for standing stone lichen. From (-101, 157) the blue-marked
+   stone on the left has several irregular pale crusts descending one
+   side of its face. Stone still shows between them. Even on the
+   shadowed side I can distinguish those patches from the luminous
+   concentric sign. The same face used to be nearly uniform grey.
+   [Standing stone lichen][six-lichen]
+4. **Better** for the well-house roof. From the yard side at (10, 10),
+   dark moss breaks the long lower edge, pale rounded patches pick up
+   the ridge light, and loose straw hangs below the trim. Previously
+   most of the slope was a single striped yellow plane. The biggest
+   foreground moss clumps still have conspicuously straight sides.
+   [Well-house roof][six-roof]
+5. **Better** for roots and dripstone in the Root Halls. Across the pool from
+   (-142, 55) the hanging roots narrow, bend and fork at several
+   heights. The dark pole that crossed the old right foreground has
+   gone. In the lower pair, the stone rising from the pool has curved
+   shoulders between courses. It still has a sharp cap, but the old
+   hexagonal shelf halfway up has softened enough to read as stone.
+   [Root Halls, pool and dripstone detail][six-roots]
+6. **Better** for the Great Barrow doorway from the Thornring. From inside
+   the rings at (-125, 133), about 70 m from the entrance, I could see
+   blue between the uprights and above the lintel in the old picture.
+   Both openings now contain shadowed rock. The sunlit cut in the
+   hillside leads the eye straight to a dark, recessed doorway.
+   [Great Barrow from the Thornring][six-barrow]
+7. **Better** for far tree crowns. The upper pair shows the hillside from
+   (4, 22). Look at the broadleaf trees at lower left. At ordinary
+   scale the change is slight. The lower pair narrows the lens from
+   the same position. The oak about 168 m away has a small raised
+   lobe and an uneven lit shoulder where the earlier outline turned
+   along long straight edges. The conifers help locate the same trees
+   in both frames.
+   [Far tree crowns, hillside and detail][six-crowns]
+
+[six-flowers]: /private/tmp/claude-501/s/350859987179/scratchpad/astra/shots/sixth/meadow-flowers.jpg
+[six-night]: /private/tmp/claude-501/s/350859987179/scratchpad/astra/shots/sixth/night-yard-pond.jpg
+[six-lichen]: /private/tmp/claude-501/s/350859987179/scratchpad/astra/shots/sixth/standing-stone-lichen.jpg
+[six-roof]: /private/tmp/claude-501/s/350859987179/scratchpad/astra/shots/sixth/well-house-roof.jpg
+[six-roots]: /private/tmp/claude-501/s/350859987179/scratchpad/astra/shots/sixth/root-halls.jpg
+[six-barrow]: /private/tmp/claude-501/s/350859987179/scratchpad/astra/shots/sixth/barrow-from-thornring.jpg
+[six-crowns]: /private/tmp/claude-501/s/350859987179/scratchpad/astra/shots/sixth/far-tree-crowns.jpg
