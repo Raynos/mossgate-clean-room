@@ -69,7 +69,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
     barks: { aggro: 'Hrmm. Mind where you put your boots, young sprout.', death: 'Oof. Off to bed with me, then...' },
   },
   brindle: {
-    id: 'brindle', tier: 'elite', scale: 1.6, notice: 22, leash: 45,
+    id: 'brindle', tier: 'elite', scale: 1.6, notice: 17, leash: 45,
     attacks: [
       basic('thornhound', 1.3),
       A('pounce1', 'lunge', 'pounce', 0.9, 0.35, 0.15, 1.2, { range: 7, width: 0.9, marker: true, minDist: 3, maxDist: 9, cooldown: 7, next: 'pounce2', weight: 2 }),
@@ -82,7 +82,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
     barks: { aggro: 'Grrr... another little lamp in my brambles.', death: 'Mind my pups... they only bite a little...' },
   },
   gulper: {
-    id: 'gulper', tier: 'elite', scale: 1.8, notice: 18, leash: 40,
+    id: 'gulper', tier: 'elite', scale: 1.8, notice: 16, leash: 40,
     attacks: [
       A('gulp', 'beam', 'tongue', 0.9, 0.25, 0.8, 1.1, { range: 9, width: 0.8, marker: true, knock: -9, maxDist: 9 }),
       A('greathop', 'slam', 'hop', 1.2, 0.55, 1.1, 1.5, { at: 'target', leap: true, radius: 3.6, marker: true, minDist: 3, maxDist: 14, cooldown: 7, knock: 8, weight: 1.5 }),
@@ -104,7 +104,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
     barks: { aggro: 'Who’s that kicking my pebbles?', death: 'Just... a heap... of old stones... now.' },
   },
   bellwether: {
-    id: 'bellwether', tier: 'elite', scale: 1.6, notice: 22, leash: 50,
+    id: 'bellwether', tier: 'elite', scale: 1.6, notice: 17, leash: 50,
     attacks: [
       basic('torram', 1.3),
       A('bellcharge', 'lunge', 'charge', 1.4, 1.8, 1.0, 1.5, { range: 26, width: 1.2, marker: true, armored: true, wallStun: 3, minDist: 6, maxDist: 28, cooldown: 6, knock: 14, weight: 2 }),
@@ -116,7 +116,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
   },
   // ------------------------------------------------ roaming
   snipwick: {
-    id: 'snipwick', tier: 'elite', scale: 1.4, notice: 20, leash: 45,
+    id: 'snipwick', tier: 'elite', scale: 1.4, notice: 9, leash: 45,
     attacks: [
       basic('snuffer', 1.3),
       A('snipsnip', 'lunge', 'snip', 0.9, 0.3, 0.9, 1.3, { range: 6, width: 0.8, marker: true, minDist: 2.5, maxDist: 7, cooldown: 5 }),
