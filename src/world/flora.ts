@@ -277,6 +277,19 @@ export function buildFlora(H: Heights): Flora {
       if (roll < 0.011) tree('hawthorn', x, z, 0.9 + size * 0.6);
     }
   }
+  // ---- a stand of hawthorns along the crest of the bank above the Ford: seen from the pool it was the one bare
+  // skyline in the meadow. Every one leans the same way, down the wind. (Their own dice: the pass above is not moved.)
+  {
+    const q = mulberry32(8112);
+    for (const [x0, z0] of [[102, 67], [96, 71], [90, 82.5], [87, 85], [84, 90.5], [80, 96], [76, 99], [71.3, 103.6], [68, 105.3]] as const) {
+      const x = x0 + (q() - 0.5) * 1.2, z = z0 + (q() - 0.5) * 1.2;
+      const s = 1.3 + q() * 0.7, v = q() < 0.5 ? 0 : 1, turn = 0.35 + (q() - 0.5) * 0.4, tall = 0.95 + q() * 0.3, tint = 0.88 + q() * 0.2, tilt = 0.06 + q() * 0.06;
+      if (roadDist(x, z) < 4.5 || inClearing(x, z) || waterAt(H, x, z) > -1e8 || H.slope(x, z) > 0.7) continue;
+      const y = H.h(x, z) - 0.2;
+      field.add(`hawthorn${v}`, x, y, z, turn, s, s * tall, s, tint, tilt, 0);
+      trunks.push({ x, y, z, r: 0.2 * s, h: 3.2 * s * tall });
+    }
+  }
   field.build();
   field.group.name = 'flora';
   return { field, trunks };
