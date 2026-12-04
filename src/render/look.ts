@@ -70,6 +70,11 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
   vec3 shadeL = mix(skyL, vec3(skyY) * vec3(1.04, 0.93, 1.1), 0.4);
   vec3 litL = uSunColor * 0.9 + shadeL * 0.55;
   vec3 shadeA = mix(a, vec3(lkLuma(a)) * vec3(1.06, 0.9, 1.12), 0.2);
+#ifdef ALIVE
+  // the living keep their own colour in the shade, and never sink into it: they are what the eye follows
+  shadeA = a * 1.06;
+  shadeL = mix(shadeL, vec3(skyY), 0.35) * 1.3;
+#endif
   vec3 paint = mix(shadeA * shadeL, a * litL, lit);
   // asleep there is no colour in the light at all: white paper, and one blue-grey wash laid into the shade
   float litY = lkLuma(uSunColor) * 0.62 + skyY * 0.6;

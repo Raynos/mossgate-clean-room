@@ -78,11 +78,20 @@ void main() {
   rock *= 1.0 - 0.2 * max(la, lb) * near * smoothstep(0.3, 0.5, 1.0 - N.y);
   // where turf gives way to rock the ragged edge is cut on the leaned map too, so it breaks in clumps instead of running down the face in streaks
   float r3 = texture2D(uNoiseTex, rp * 0.063).g;
+  float steep = smoothstep(0.1, 0.26, slope);
+#ifdef LOOK_INK
+  // in the book a bank stays turf until it is a true cliff, and its edge is one soft break, not streaks
+  float rockAmt = smoothstep(0.43, 0.47, slope + (r3 - 0.5) * 0.16 + (mask.a - 0.5) * 0.1);
+  // the beds of a cliff are close in tone: the line and the hachures draw it, not the stripes
+  rock = mix(rock, mix(uRockB, uRockA, 0.62) * (0.92 + r1 * 0.16), 0.55);
+  // a steep bank takes a deeper, cooler wash, laid in broad patches
+  grass = mix(grass, grass * mix(vec3(0.78, 0.9, 0.84), vec3(0.92, 0.98, 0.9), smoothstep(0.4, 0.6, r3)), steep * 0.8);
+#else
   float rockAmt = smoothstep(0.362, 0.388, slope + (mix(n2, r3, smoothstep(0.2, 0.36, slope)) - 0.5) * 0.24 + (mask.a - 0.5) * 0.1 + (r1 - 0.5) * 0.13);
   // steep grass goes tawny and breaks into sheep-track terraces before it gives way to rock
-  float steep = smoothstep(0.1, 0.26, slope);
   float terr = smoothstep(0.3, 0.42, abs(fract(vWp.y * 0.46 + n1 * 1.6 + n2 * 0.35) - 0.5));
   grass = mix(grass, grass * mix(vec3(0.74, 0.82, 0.66), vec3(1.07, 1.0, 0.8), terr), steep * 0.85);
+#endif
   // and the light and dark patches of a steep bank are painted on the leaned map
   grass *= mix(1.0, mix(0.9, 1.08, smoothstep(0.42, 0.58, r3 * 0.8 + r2 * 0.4)) / mix(0.84, 1.1, pv), smoothstep(0.2, 0.36, slope));
   // close to, painted tufts keep the turf from going to a blank wash where the blades thin out: little fans
@@ -119,6 +128,32 @@ void main() {
   vec3 albedo = mix(grass, dirt, road * 0.94);
   albedo = mix(albedo, uMud * (0.8 + n2 * 0.5), smoothstep(0.25, 0.8, mask.g) * 0.85);
   albedo = mix(albedo, rock, rockAmt);
+#ifdef LOOK_INK
+  {
+    // hachures: short pen strokes down the fall line, in rows, as a map-maker draws a bank (the map itself is
+    // drawn the same way, ui/mapart.ts). Two sets, so a bank of any bearing has one.
+    float hd = distance(vWp, uCamPos);
+    float hk = smoothstep(0.17, 0.33, slope) * (1.0 - smoothstep(55.0, 120.0, hd)) * (1.0 - road);
+    if (hk > 0.01) {
+      vec2 an = abs(hn);
+      float hy = vWp.y * 0.5 + n2 * 0.9;
+      float row = floor(hy), fy = fract(hy);
+      float h = 0.0;
+      for (int k = 0; k < 2; k++) {
+        // the coordinate along the contour: x on a bank that faces north or south, z on one that faces east or west
+        float c = (k == 0 ? vWp.x : vWp.z) * 1.5 + row * 0.37 + n3 * 0.25;
+        float id = floor(c) + row * 17.0 + float(k) * 71.0;
+        float rnd = fract(sin(id * 12.9898) * 43758.5453), rnd2 = fract(rnd * 57.31);
+        float line = smoothstep(0.1, 0.045, abs(fract(c) - 0.5 - (rnd - 0.5) * 0.45));
+        float seg = smoothstep(0.08, 0.16, fy - rnd2 * 0.2) * smoothstep(0.92, 0.74, fy + rnd * 0.22);
+        // only the set that suits the bank's bearing: two at once would cross into a lattice
+        float face = k == 0 ? smoothstep(-0.06, 0.06, an.y - an.x) : smoothstep(-0.06, 0.06, an.x - an.y);
+        h = max(h, line * seg * face * step(0.5 - slope * 0.7, rnd2));
+      }
+      albedo = mix(albedo, albedo * vec3(0.4, 0.36, 0.46), h * hk * 0.8);
+    }
+  }
+#endif
   // dew: a cool sheen on flat ground where the land is still asleep
   albedo += vec3(0.02, 0.035, 0.05) * (1.0 - pl.wake) * (1.0 - rockAmt);
 
