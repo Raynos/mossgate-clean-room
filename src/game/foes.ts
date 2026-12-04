@@ -24,7 +24,7 @@ import { clearYaw, spotBy } from './resume';
 const _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion();
 const UP = new THREE.Vector3(0, 1, 0), FWD = new THREE.Vector3(0, 0, 1);
 
-interface View { c: Creature; e: Enemy; popped: boolean; wasHidden: boolean; lastHp: number; emberT: number; starT: number; seen: number }
+interface View { c: Creature; e: Enemy; popped: boolean; wasHidden: boolean; lastHp: number; emberT: number; starT: number; seen: number; lift: number }
 interface Shot { mesh: THREE.Mesh; p: Projectile | null; uid: number; look: ShotLook; trailT: number }
 interface ShotLook { geo: THREE.BufferGeometry; mat: THREE.Material; size: number; trail: number; trailSize: number; spin: number; light: [number, number, number] | null; point: boolean }
 interface Decal { mesh: THREE.Mesh; mat: THREE.ShaderMaterial; m: Marker | null; uid: number; key: string; fade: number }
@@ -333,7 +333,7 @@ export class Foes implements GameSystem {
       const rare = e.tier === 'rare';
       const c = new Creature({ kind: e.kind, rare, elite: e.elite }, (this.seed = (this.seed * 7 + 3) % 97) + 1);
       this.root.add(c.group);
-      v = { c, e, popped: false, wasHidden: false, lastHp: e.hp, emberT: 0, starT: 0, seen: 0 };
+      v = { c, e, popped: false, wasHidden: false, lastHp: e.hp, emberT: 0, starT: 0, seen: 0, lift: 0 };
       this.views.set(e.uid, v);
     }
     return v;
@@ -356,6 +356,14 @@ export class Foes implements GameSystem {
       // a creature on the other layer (the caves below, the land above) is as good as far away
       const dist = Math.abs(e.y - p.pos.y) < 14 ? Math.hypot(e.x - p.pos.x, e.z - p.pos.z) : 1e4;
       const fam = c.familyName, dead = e.state === 'dead';
+      // a swimmer floats: it stands on the bed, but it is drawn with its head and back above the water it is in,
+      // so its windup can be read from the bank
+      if (fam === 'toad') {
+        const wy = this.combat.env.water(e.x, e.z);
+        const want = Number.isFinite(wy) ? Math.max(0, wy - e.height * 0.4 - e.y) : 0;
+        v.lift += (want - v.lift) * Math.min(1, real * 6);
+      }
+      const ey = e.y + v.lift;
       if (!dead && e.exposed && !this.lesson) { const l = lessonFromOpen(true, e.aggro, dist); if (l) { this.lesson = l; this.lessonT = LESSON_SECONDS; } }
       // spawn: up out of the ground; death: a squash, then a pop of leaves
       const sp = e.state === 'spawn' ? e.spawnT : 1;
@@ -376,7 +384,7 @@ export class Foes implements GameSystem {
       c.group.visible = !e.hidden && s > 0.001;
       if (e.hidden !== v.wasHidden) { v.wasHidden = e.hidden; fx.puff(e.x, e.y + e.height * 0.5, e.z, 8, 0x9fb4ff, 0.8, 0.9, 0.6); fx.sparks(e.x, e.y + e.height * 0.5, e.z, 6, 0xbfd0ff, 3, 0.12); }
       if (!c.group.visible) continue;
-      c.group.position.set(e.x, e.y - (1 - sp) * e.height * 0.7, e.z);
+      c.group.position.set(e.x, ey - (1 - sp) * e.height * 0.7, e.z);
       c.group.rotation.y = e.yaw;
       c.group.scale.setScalar(s);
       a.speed = e.speed; a.state = e.state; a.stateT = e.stateT;
@@ -393,7 +401,7 @@ export class Foes implements GameSystem {
       if (dt > 0) {
         if (e.burning > 0 && !dead) { v.emberT -= dt; if (v.emberT <= 0) { v.emberT = 0.07; fx.ember(e.x + (Math.random() - 0.5) * e.radius, e.y + e.height * (0.3 + Math.random() * 0.6), e.z + (Math.random() - 0.5) * e.radius, 0.2, 1.8); if (Math.random() < 0.3) c.rig.hitFlash(1, 0.6, 0.2, 0.4, 5); } }
         // open to a blow: three drawn stars turn over its head for as long as the opening lasts
-        if (e.exposed && !dead) { v.starT -= dt; if (v.starT <= 0) { v.starT = 0.06; fx.daze(e.x, e.y + e.height + 0.3, e.z, e.radius * 0.75 + 0.2, g.time); } }
+        if (e.exposed && !dead) { v.starT -= dt; if (v.starT <= 0) { v.starT = 0.06; fx.daze(e.x, ey + e.height + 0.3, e.z, e.radius * 0.75 + 0.2, g.time); } }
         if (e.shielded && Math.random() < dt * 8) fx.sparks(e.x + (Math.random() - 0.5) * e.radius * 2, e.y + Math.random() * e.height, e.z + (Math.random() - 0.5) * e.radius * 2, 1, 0x9fb4ff, 1, 0.14);
         if (fam === 'wisp' && !dead) g.world.lights.add(e.x, e.y + 0.6, e.z, 5, 0.3, 0.8, 0.65);
       }
@@ -404,7 +412,7 @@ export class Foes implements GameSystem {
       const hurt = e.hp < e.maxHp - 0.5;
       if (!a.dormant && dist < 34 && (e.aggro || hurt || dist < 13) && !(big && e.aggro)) {
         const dl = e.level - t.level;
-        hud.tag(e.x, e.y + e.height * (c.family.floats ? 1.12 : 1) + 0.3, e.z, {
+        hud.tag(e.x, ey + e.height * (c.family.floats ? 1.12 : 1) + 0.3, e.z, {
           name: `${e.name}  ${e.level}`, hp: e.aggro || hurt ? e.hp / e.maxHp : undefined, cls: e.tier === 'normal' ? '' : 'elite',
           con: dl >= 4 ? 'red' : dl >= 2 ? 'orange' : dl >= -1 ? 'yellow' : dl >= -4 ? 'green' : 'grey',
         });
@@ -487,7 +495,7 @@ export class Foes implements GameSystem {
       const u = b.t / b.dur;
       if (u >= 1 || e.state === 'dead') { b.mesh.removeFromParent(); b.mesh.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.beams.splice(i, 1); continue; }
       const reach = b.range * Math.sin(Math.min(1, u * 1.6) * Math.PI * 0.5) * (u > 0.6 ? 1 - (u - 0.6) / 0.4 : 1);
-      b.mesh.position.set(e.x + Math.sin(e.yaw) * e.radius * 0.8, e.y + e.height * 0.55, e.z + Math.cos(e.yaw) * e.radius * 0.8);
+      b.mesh.position.set(e.x + Math.sin(e.yaw) * e.radius * 0.8, e.y + this.view(e).lift + e.height * 0.55, e.z + Math.cos(e.yaw) * e.radius * 0.8);
       b.mesh.rotation.set(0, e.yaw, 0);
       b.mesh.scale.set(b.width, b.width, Math.max(0.05, reach));
     }
