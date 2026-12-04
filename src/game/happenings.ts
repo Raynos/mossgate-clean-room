@@ -14,6 +14,7 @@ import { G } from '../render/globals';
 import { toon } from '../render/toon';
 import { STAMPEDE_RUN, STAMPEDE_WALL } from '../world/stampede';
 import { Encounter, snufferRaidWaves } from './combat/encounters';
+import { RaidWatch, type RaidView } from './raidwatch';
 import type { Game, GameSystem } from './game';
 import type { InteractHandle } from './interact';
 import { SkipGate } from './skipgate';
@@ -142,6 +143,8 @@ export class Happenings implements GameSystem {
 
   // the snuffer raid on the Gate Brazier
   private raid: Encounter | null = null; private raidCool = 45;
+  /** when a raid may start, and Wren's relighting after one nobody answers (raidwatch.ts) */
+  private watch = new RaidWatch();
 
   // the long drift
   private drift: { m: THREE.Mesh; puff: THREE.Mesh; k: number; a: number; r: number; h: number; ph: number }[] = [];
@@ -189,6 +192,10 @@ export class Happenings implements GameSystem {
     g.bus.on('fireLit', (e) => { if (e.id === 'beacon_ridge' && e.first && !g.sim.hasFlag('morning_broke') && this.mornT < 0) this.startMorning(); });
 
     g.bus.on('playerDied', () => { if (this.shelterT >= 0) this.endShelter(false); if (this.hillRide !== 'no') this.leaveHill(); });
+
+    // the raid: none for five minutes of play after the zone-complete card; what its snuffers put out, Wren relights if nobody answers
+    g.bus.on('questCompleted', (e) => { if (e.quest === 'main_last_ember') this.watch.ended(); });
+    g.foes.combat.events.on('fireSnuffedBy', ({ enemy, fire }) => { if (this.raid && enemy.group === this.raid.group) this.watch.snuff(fire); });
   }
 
   // ------------------------------------------------------------ what the music hears
@@ -390,10 +397,34 @@ export class Happenings implements GameSystem {
   }
 
   // ------------------------------------------------------------ the snuffer raid
+  /** What the raid sees of the hero: how far from the Gate Brazier, and free to answer it. */
+  private raidView(): RaidView {
+    const g = this.g, p = g.player, f = g.world.fires.fires.get('hollow_gate');
+    return {
+      dist: f ? Math.hypot(p.pos.x - f.pos.x, p.pos.z - f.pos.z) : 1e9,
+      free: !g.paused && !g.input.blocked && !g.windows?.isOpen && !p.override && !g.world.under && !g.travel.riding && !g.travel.gliding,
+      gateLit: !!f?.lit,
+      alive: p.alive && !g.sim.isDead(),
+    };
+  }
+
+  /** A raid nobody answered is over: Wren puts back every fire its snuffers put out. */
+  private wrenRelights(): void {
+    const g = this.g, ids = this.watch.relight().filter((id) => g.world.fires.light(id, false, true));
+    if (ids.length) g.hud.subtitle('Wren', ids.length > 1 ? 'Snuffers at the braziers again. I’ve relit them; they don’t like a broom.' : 'Snuffers at the brazier again. I’ve relit it; they don’t like a broom.', 5);
+  }
+
   private updateRaid(dt: number): void {
-    const g = this.g, p = g.player;
+    const g = this.g, p = g.player, v = this.raidView();
+    this.watch.tick(dt, v);
     if (this.raid) {
       this.raid.update(dt, p.target);
+      if (this.raid.state === 'running' && this.watch.unanswered(dt, v)) {
+        // the hero has gone and stayed gone: the raiders go too
+        this.raid.abort();
+        this.raidCool = 150;
+        this.wrenRelights();
+      }
       if (this.raid.state !== 'running') this.raid = null;
       return;
     }
@@ -402,11 +433,9 @@ export class Happenings implements GameSystem {
     this.raidCool = 4;
     const st = g.quests.status('happening_snuffer_raid');
     if (st !== 'available' && st !== 'active') return;
-    if (g.world.under || p.override || g.travel.riding || g.travel.gliding || g.world.sky.mistfall > 0.05 || this.rain > 0.05) return;
-    const f = g.world.fires.fires.get('hollow_gate');
-    if (!f || !f.lit) return;
-    const d = Math.hypot(p.pos.x - f.pos.x, p.pos.z - f.pos.z);
-    if (d > 26) return;
+    if (g.world.sky.mistfall > 0.05 || this.rain > 0.05) return;
+    if (!this.watch.mayStart(v)) return;
+    const f = g.world.fires.fires.get('hollow_gate')!;
     // not on top of another fight
     for (const e of g.foes.combat.enemies) if (e.state !== 'dead' && e.state !== 'idle' && e.state !== 'wander' && (e.x - p.pos.x) ** 2 + (e.z - p.pos.z) ** 2 < 900) return;
     if (st === 'available') g.quests.accept('happening_snuffer_raid');
@@ -423,7 +452,8 @@ export class Happenings implements GameSystem {
       g.hud.banner('A happening', 'The Gate Brazier holds', 'Wren will want to hear of it', true);
       this.raidCool = 240;
     });
-    enc.events.on('failed', () => { this.raidCool = 150; });
+    enc.events.on('failed', () => { this.raidCool = 150; this.wrenRelights(); });
+    this.watch.begin();
     this.raid = enc;
     g.hud.banner('A happening', 'Snuffer Raid', 'Drive them off the Gate Brazier', false);
     g.audio.stinger('mistfall');
