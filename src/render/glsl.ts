@@ -42,13 +42,22 @@ float sunShadow(vec3 wp, vec3 N) {
   vec4 sc = uShadowMatrix * vec4(wp + N * 0.12, 1.0);
   vec3 p = sc.xyz / sc.w;
   if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0 || p.z > 1.0) return 1.0;
-  float t = uShadow.x;
+  // A face the sun only grazes stretches each texel of the map down its length, and a shadow's edge on it comes
+  // out as a flight of steps. There the taps are spread and four more are taken, so the edge is a soft wash.
+  float graze = 1.0 - smoothstep(0.08, 0.5, dot(N, uSunDir));
+  float t = uShadow.x * mix(0.75, 2.1, graze);
   p.z -= 0.0012;
-  float s = texture(uShadowMap, vec3(p.xy + vec2(-t, -t) * 0.75, p.z))
-          + texture(uShadowMap, vec3(p.xy + vec2( t, -t) * 0.75, p.z))
-          + texture(uShadowMap, vec3(p.xy + vec2(-t,  t) * 0.75, p.z))
-          + texture(uShadowMap, vec3(p.xy + vec2( t,  t) * 0.75, p.z));
+  float s = texture(uShadowMap, vec3(p.xy + vec2(-t, -t), p.z))
+          + texture(uShadowMap, vec3(p.xy + vec2( t, -t), p.z))
+          + texture(uShadowMap, vec3(p.xy + vec2(-t,  t), p.z))
+          + texture(uShadowMap, vec3(p.xy + vec2( t,  t), p.z));
   s *= 0.25;
+  if (graze > 0.02) {
+    float u = t * 0.62;
+    float s2 = texture(uShadowMap, vec3(p.xy + vec2(-u, 0.0), p.z)) + texture(uShadowMap, vec3(p.xy + vec2(u, 0.0), p.z))
+             + texture(uShadowMap, vec3(p.xy + vec2(0.0, -u), p.z)) + texture(uShadowMap, vec3(p.xy + vec2(0.0, u), p.z));
+    s = mix(s, s * 0.5 + s2 * 0.125, graze);
+  }
   float d = distance(wp.xz, uPlayer.xz);
   float fade = smoothstep(uShadow.z, uShadow.w, d);
   return mix(mix(1.0, s, uShadow.y), 1.0, fade);
