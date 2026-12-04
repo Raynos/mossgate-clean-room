@@ -8,7 +8,7 @@
 // its path, and the arrow leads up the path (below).
 import { segDist } from '../core/math';
 import { MILLPOND_Y, P, QUARRY_FLOOR_Y, QUARRY_RAMP, ROADS, STREAM, surfaceHeight, TOR_PATH, type V2 } from '../world/layout';
-import { worldToGiant } from '../world/giant';
+import { giantToWorld, worldToGiant } from '../world/giant';
 import { YARD_R } from '../world/hollow';
 import { buildGraph, type Graph } from './life/paths';
 
@@ -197,7 +197,7 @@ export function pitVia(from: XZ & { y?: number }, to: XZ): { x: number; y: numbe
   const r = project(RAMP, from.x, from.z);
   if (r.off < 3.5 && Math.abs(from.y - benchY(QUARRY_RAMP, r.s)) < 3) {
     if (r.s < 10) return null;
-    const [x, z] = along(RAMP, Math.max(0, r.s - LEAD));
+    const [x, z] = offTower(from, ...roundTower(from, ...along(RAMP, Math.max(0, r.s - LEAD))));
     return onLand(x, z);
   }
   // on the floor: along the floor way, and past its end onto the ramp
@@ -207,8 +207,14 @@ export function pitVia(from: XZ & { y?: number }, to: XZ): { x: number; y: numbe
   // and the arrow goes no further than that corner, so it never points through the tower)
   const [lx, , lz] = worldToGiant(from.x, 0, from.z), west = lx < TOWER_X && lz < TOWER_N;
   const p = project(west ? PIT_FLOOR_WAY.slice(0, PIT_TOWER_NW + 1) : PIT_FLOOR_WAY, from.x, from.z);
-  const s = west ? Math.min(PIT_NW_S, p.s + (p.off > 5 ? 4 : LEAD)) : p.s + (p.off > 5 ? 4 : LEAD);
-  const [x, z] = s <= PIT_FLOOR_LEN ? along(PIT_FLOOR_WAY, s) : along(RAMP, RAMP_LEN - (s - PIT_FLOOR_LEN));
+  let s = west ? Math.min(PIT_NW_S, p.s + (p.off > 5 ? 4 : LEAD)) : p.s + (p.off > 5 ? 4 : LEAD);
+  const at = (s: number) => (s <= PIT_FLOOR_LEN ? along(PIT_FLOOR_WAY, s) : along(RAMP, RAMP_LEN - (s - PIT_FLOOR_LEN)));
+  // and never ahead round a corner of the tower: off the way's line by its north-east corner, (196.1, -132.6), the lead
+  // 7 m on cut across the tower's corner to (200.5, -131.1), and a hero on a phone pushed into its stones under a Geode
+  // Cobble's blows till he died; so no further on than the line from you clears the tower, and round it where none does
+  const pad = towerPad(from.x, from.z);
+  while (s > p.s + 0.5 && crossesTower(from.x, from.z, ...at(s), pad)) s -= 0.5;
+  const [x, z] = offTower(from, ...roundTower(from, ...at(s), pad));
   return onLand(x, z);
 }
 
@@ -227,6 +233,51 @@ function crossesTower(ax: number, az: number, bx: number, bz: number, pad = 0.5)
     if (lx > TOWER_X - pad && lx < 40.5 + pad && lz > 3.2 - pad && lz < 18.6 + pad) return true;
   }
   return false;
+}
+/** How much of a 0.8 m margin round the stair tower a hero at (x, z) has (the strip east of it is under 2 m wide). */
+function towerPad(x: number, z: number): number {
+  let pad = 0.8;
+  while (pad > 0.05 && crossesTower(x, z, x, z, pad)) pad -= 0.1;
+  return Math.max(0, pad);
+}
+/** The aim (x, z) for a hero at `from`, or where the line to it would cross the stair tower, the corner of the tower
+ * that makes the shorter walk round it: in its lee, south of it at (202.8, -146), the lead up the ramp's foot ran into
+ * the base of its south flight, and the hero stood there for good. */
+function roundTower(from: XZ, x: number, z: number, pad = towerPad(from.x, from.z)): [number, number] {
+  if (crossesTower(from.x, from.z, from.x, from.z, 0) || !crossesTower(from.x, from.z, x, z, Math.min(pad, 0.4))) return [x, z];
+  let best: [number, number] = [x, z], bd = Infinity;
+  for (const [cx, cz] of [[TOWER_X - 1.2, 3.2 - 1.2], [41.7, 3.2 - 1.2], [41.7, 18.6 + 1.2], [TOWER_X - 1.2, 18.6 + 1.2]]) {
+    const [wx, , wz] = giantToWorld(cx, 0, cz);
+    if (Math.hypot(wx - from.x, wz - from.z) < 1.5 || crossesTower(from.x, from.z, wx, wz, Math.min(pad, 0.4))) continue;
+    const d = Math.hypot(wx - from.x, wz - from.z) + Math.hypot(x - wx, z - wz);
+    if (d < bd) { bd = d; best = [wx, wz]; }
+  }
+  return best;
+}
+/** The aim (x, z) for a hero at `from`, or where one more pace toward it would brush the stair tower's stones, a point a
+ * few paces on along the tower's face and a little out from it: knocked against the stones in a fight the lead ran on
+ * along them at a hand's width, and a thumb on the arrow ground the hero's shoulder down the wall. */
+function offTower(from: XZ, x: number, z: number): [number, number] {
+  const near = (lx: number, lz: number): [number, number] => [Math.max(TOWER_X, Math.min(40.5, lx)), Math.max(3.2, Math.min(18.6, lz))];
+  const [gx, , gz] = worldToGiant(from.x, 0, from.z), [qx, qz] = near(gx, gz), d = Math.hypot(gx - qx, gz - qz);
+  if (d < 0.01) {
+    // on the footprint itself, against the foot of a flight: straight out by the nearest face, then round from there
+    // (in the lee of the south flight, (202.8, -146), the lead ran on north through its base and the hero stood for good)
+    const faces: [number, number, number][] = [[gx - TOWER_X, TOWER_X - 1.3, gz], [40.5 - gx, 40.5 + 1.3, gz], [gz - 3.2, gx, 3.2 - 1.3], [18.6 - gz, gx, 18.6 + 1.3]];
+    const f = faces.reduce((m, c) => (c[0] < m[0] ? c : m));
+    const [wx, , wz] = giantToWorld(f[1], 0, f[2]);
+    return [wx, wz];
+  }
+  if (d > 1.4) return [x, z];
+  const [ax, , az] = worldToGiant(x, 0, z), L = Math.hypot(ax - gx, az - gz);
+  if (L < 0.01) return [x, z];
+  const sx = gx + ((ax - gx) / L) * Math.min(0.9, L), sz = gz + ((az - gz) / L) * Math.min(0.9, L), [rx, rz] = near(sx, sz);
+  if (Math.hypot(sx - rx, sz - rz) >= 0.5) return [x, z];
+  const nx = (gx - qx) / d, nz = (gz - qz) / d, out = Math.max(0, 0.62 - d) * 3;
+  let tx = -nz, tz = nx;
+  if ((ax - gx) * tx + (az - gz) * tz < 0) { tx = -tx; tz = -tz; }
+  const [wx, , wz] = giantToWorld(gx + tx * 2.5 + nx * out, 0, gz + tz * 2.5 + nz * out);
+  return [wx, wz];
 }
 /** The point to lead a hero at `from` to, down into the pit, for a goal on its floor; null where the goal will do. */
 export function pitInVia(from: XZ & { y?: number }, to: XZ & { y?: number }): { x: number; y: number; z: number } | null {

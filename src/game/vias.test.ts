@@ -245,6 +245,36 @@ describe('ways round on the land', () => {
     expect(surfaceVia({ x: 148.5, y: 98.6, z: -104.4 }, flint)).toBe(null);
   });
 
+  it('round the stair tower a thumb on the arrow for Flint never walks into it, shoved about as in a fight', () => {
+    // from (196.1, -132.6), off the way by the tower's north-east corner, the lead cut the corner to (200.5, -131.1) and a
+    // hero on a phone pushed into the stones under a Geode Cobble's blows; in its lee south of it, (202.8, -146), the lead
+    // up the ramp's foot ran into the base of its south flight; and from every spot of floor round the tower
+    const flint = { x: 114, z: -96 }, inTower = (x: number, z: number, pad: number) => crossesTower([x, z], [x, z], pad);
+    const starts: [number, number][] = [[196.1, -132.6], [202.8, -146], [202, -147.5]];
+    for (let x = 184; x <= 208; x += 1.5) for (let z = -152; z <= -122; z += 1.5)
+      if (!inTower(x, z, 0.6) && inTower(x, z, 4) && surfaceHeight(x, z) < QUARRY_FLOOR_Y + 3) starts.push([x, z]);
+    expect(starts.length).toBeGreaterThan(20);
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+    for (const [x0, z0] of starts) {
+      // (the buddy's spot is inside the footprint drawn here, which is the flights' widest: there it must lead you out of
+      // it at once, not on along its edge; against a face, it may slide you along it, up the strip east of it, to the end)
+      let x = x0, z = z0, k = 0, out = !inTower(x0, z0, 0.35);
+      for (; k < 600 && Math.hypot(flint.x - x, flint.z - z) > 3; k++) {
+        const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, flint) ?? flint;
+        const d = Math.hypot(v.x - x, v.z - z);
+        let nx = x + ((v.x - x) / d) * Math.min(0.8, d), nz = z + ((v.z - z) / d) * Math.min(0.8, d);
+        // a blow every few paces knocks you up to a metre any way (not into the stones: they stop you)
+        if (out && k % 5 === 4) { const bx = nx + rnd(), bz = nz + rnd(); if (!inTower(bx, bz, 0.35)) { nx = bx; nz = bz; } }
+        if (!out && !inTower(nx, nz, 0.35)) out = true;
+        if (!out) expect(k, `${x0.toFixed(1)},${z0.toFixed(1)}: on along the tower at ${nx.toFixed(1)},${nz.toFixed(1)}`).toBeLessThan(inTower(x0, z0, 0) ? 3 : 20);
+        else expect(inTower(nx, nz, 0.35), `${x0.toFixed(1)},${z0.toFixed(1)}: into the tower at ${nx.toFixed(1)},${nz.toFixed(1)}`).toBe(false);
+        x = nx; z = nz;
+      }
+      expect(Math.hypot(flint.x - x, flint.z - z), `${x0.toFixed(1)},${z0.toFixed(1)}: stopped at ${x.toFixed(1)},${z.toFixed(1)}`).toBeLessThanOrEqual(3);
+    }
+  });
+
   it('for the Meadow Green brazier it leads a hero below the green round to the way up from the east', () => {
     const fire = { x: 66, z: -22 }, foot = UP_WAYS[0].foot;
     // below the 60 degree west bank, where a playtester was held, and further out toward the Hollow
