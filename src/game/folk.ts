@@ -39,6 +39,8 @@ interface Person {
   size: number;
   /** height of the nameplate above their feet */
   plate: number;
+  /** seconds of gladness left: a quest was just handed in to them */
+  gladT: number;
   look: number;
   gestureT: number;
   gestureLeft: number;
@@ -94,6 +96,8 @@ export class Folk implements GameSystem {
       ...(Object.entries(UNDER_NPCS) as [NpcId, [number, number, number]][]),
     ];
     const H = g.world.H;
+    // whoever a quest is handed in to is glad of it for a few seconds
+    g.bus.on('questCompleted', () => { if (this.talking) this.talking.gladT = 6; });
     const colliders: { type: 'cyl'; x: number; y: number; z: number; r: number; hh: number }[] = [];
     all.forEach(([id, [x, z, facing]], i) => {
       const look = NPC_LOOKS[id];
@@ -102,7 +106,7 @@ export class Folk implements GameSystem {
       const anim = newAnim(i * 1.37 + 0.4);
       const p: Person = {
         id, rig, anim, x, y: id in UNDER_NPCS ? H.floorAt(x, z) + (id === 'rootwhistle' ? 0.3 : 0) : H.h(x, z), z, home: facing, yaw: facing, work: WORK[id] ?? 'none', seated: false, size,
-        plate: 1.95 * size, look: 0, gestureT: 3 + (i % 5) * 1.7, gestureLeft: 0, rng: mulberry32(101 + i * 17), marker: 'none',
+        plate: 1.95 * size, gladT: 0, look: 0, gestureT: 3 + (i % 5) * 1.7, gestureLeft: 0, rng: mulberry32(101 + i * 17), marker: 'none',
         tag: { name: NPCS[id].name, sub: NPCS[id].role, marker: 'none' }, markOnly: { marker: 'none' },
         dot: { x, z, kind: 'npc' }, shown: true,
         round: ROUNDS[id] ? new Round(ROUNDS[id]!, i) : null, ia: null, body: null, held: false, doT: 2,
@@ -374,6 +378,9 @@ export class Folk implements GameSystem {
       a.time += step;
       a.mode = mode;
       a.speaking = talking;
+      // glad for a few seconds after a hand-in: the smile eases in and out
+      p.gladT = Math.max(0, p.gladT - step);
+      a.glad = damp(a.glad ?? 0, p.gladT > 0 ? 1 : 0, 7, step);
       a.speed = rd?.speed ?? 0;
       if (walking) a.phase += (a.speed / 0.6) * step;
       // a small thing done at a stop: a taper lit at the shrine now and then

@@ -7,7 +7,9 @@ import { glow, outlineMaterial, toon } from '../render/toon';
 import { Geo } from './geo';
 import { clip, play, Rig, type BoneDef, type Clip, type Key, type V3 } from './rig';
 
-export const enum B { Hips, Spine, Head, ArmL, ForeL, ArmR, ForeR, LegL, ShinL, LegR, ShinR, WeapR, WeapL, Cape, Hat, Lids, Mouth, Brow }
+export const enum B { Hips, Spine, Head, ArmL, ForeL, ArmR, ForeR, LegL, ShinL, LegR, ShinR, WeapR, WeapL, Cape, Hat, Lids, Mouth, Brow, Smile }
+/** how far inside the head the smile waits */
+const SMILE_SUNK = 0.075;
 
 const BONES: BoneDef[] = [
   { name: 'hips', parent: -1, at: [0, 0.62, 0] },
@@ -29,6 +31,8 @@ const BONES: BoneDef[] = [
   { name: 'lids', parent: B.Head, at: [0, 1.375, 0.22] },
   { name: 'mouth', parent: B.Head, at: [0.004, 1.179, 0.22] },
   { name: 'brow', parent: B.Head, at: [0, 1.337, 0.23] },
+  // a smile, kept inside the head until there is something to be glad of
+  { name: 'smile', parent: B.Head, at: [0.004, 1.179, 0.22] },
 ];
 
 export interface HumanLook {
@@ -179,6 +183,16 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   // a small mouth, a little to one side: a brush mark, not a feature
   // (it is a flat oval seen edge on: turned on its bone it opens)
   if (L.beard === undefined) g.sphere(0.02, [mouthX, hy - 0.096, 0.218, 0.25, 0, 0.05, mouthW, 0.24, 0.8], { color: 0x8a3a30, bone: B.Mouth }, 6, 4);
+  // The smile is a second mouth: an upturned line, at rest sunk SMILE_SUNK inside the head behind the plain one
+  // (as the lids wait behind the eyes). Gladness brings it forward and sends the plain mouth back (animateHuman).
+  if (L.beard === undefined) {
+    // one bent stroke (an arc of a ring, opening upward), so the pen draws it as a single line
+    const hw = 0.03 + 0.012 * mouthW, arc = 1.9, R = hw / Math.sin(arc / 2), cy = hy - 0.108 + R, z = 0.224 - SMILE_SUNK;
+    const m = new THREE.Matrix4().makeTranslation(mouthX, cy, z).multiply(new THREE.Matrix4().makeRotationZ(-Math.PI / 2 - arc / 2)).multiply(new THREE.Matrix4().makeScale(1, 1, 0.6));
+    g.add(new THREE.TorusGeometry(R, 0.0075, 5, 12, arc), { color: 0x8a3a30, bone: B.Smile }, m);
+    // a dimple at each corner closes the stroke's ends
+    for (const sd of [-1, 1]) g.ico(0.0095, 0, [mouthX + sd * hw, cy - R * Math.cos(arc / 2), z], { color: 0x8a3a30, bone: B.Smile });
+  }
   if (L.glasses) for (const s of [1, -1]) g.cyl(0.055, 0.055, 0.012, 8, [s * eyeGap, hy - 0.005, 0.232, Math.PI / 2, 0, 0], { color: 0xd0a444, bone: B.Head }, true);
   if (L.jaw) {
     // the head is no longer a ball: it is widest at the jaw, and the chin stands forward of the brow from the side
@@ -572,6 +586,8 @@ export interface HumanAnim {
   capeX?: number; capeV?: number; capeAt?: number;
   /** saying something just now, whatever the body is doing (a seated speaker's mouth works too) */
   speaking?: boolean;
+  /** glad of something just now, 0..1: a smile, lifted brows and a tilt of the head */
+  glad?: number;
   /** weapon in hand changes how the arms rest */
   armed: 'none' | 'one' | 'two' | 'dual';
   /** side lean while turning, -1..1 */
@@ -737,6 +753,14 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
     const syl = burst > -0.3 ? Math.max(0, Math.sin(t * 13 + a.seed) * 0.6 + Math.sin(t * 7.3) * 0.4) : 0;
     rig.r(B.Mouth, -1.2 * syl, 0, 0);
     rig.p(B.Brow, 0, 0.016 * Math.max(0, burst), 0);
+  }
+  // glad: the smile comes forward as the plain mouth goes back, the brows lift, and the head tips and rocks a little
+  const glad = a.glad ?? 0;
+  if (glad > 0.001) {
+    rig.p(B.Smile, 0, 0, SMILE_SUNK * glad);
+    rig.p(B.Mouth, 0, 0, -SMILE_SUNK * glad);
+    rig.p(B.Brow, 0, 0.013 * glad, 0);
+    rig.r(B.Head, -0.06 * glad, 0, 0.08 * glad * Math.sin(t * 2.4 + a.seed));
   }
   return rate;
 }
