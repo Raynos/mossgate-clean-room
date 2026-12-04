@@ -671,9 +671,11 @@ export class Sim implements QuestHost {
   /** A snuffer stopped as it reached for a fire: the Snuffer Hunt counts these, not bodies. */
   private onSnuffStopped(e: GameEvents['snuffStopped']): void {
     const s = this.state;
-    const n = ++s.snuffsStopped;
+    // only the hunt's own kind counts (a hushling caught at a lantern is not a snuffer)
     const hunt = (Object.values(BOUNTIES) as BountyDef[]).find((b) => b.caught && b.target === e.kind);
-    if (!hunt || s.bountiesClaimed.includes(hunt.id) || s.bountiesReady.includes(hunt.id)) return;
+    if (!hunt) return;
+    const n = ++s.snuffsStopped;
+    if (s.bountiesClaimed.includes(hunt.id) || s.bountiesReady.includes(hunt.id)) return;
     if (n < hunt.need) this.toast(`Caught a ${ENEMIES[e.kind].name.toLowerCase()} at the ${FIRES[e.fire].name}! ${n} of ${hunt.need} for the ${hunt.name}.`, 'quest');
     this.bountyReached(hunt.id, n);
   }

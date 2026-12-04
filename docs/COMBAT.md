@@ -256,7 +256,28 @@ stops once its happening is done. Two wild camps sit within the 24 m a
 snuffer looks for a fire (`snuffSeek`): by the Thicket-edge Brazier
 (21.8 m) and the Downs Wall Brazier (21.5 m). The reward is that of
 twelve kills, as before. The economy playthrough catches one snuffer in
-four.
+four. Only the hunt's own kind counts: a hushling struck as it reaches
+for a stair lantern does not (the first hand check counted three).
+
+By real input (desktop) the driver struck a snuffer reaching for the
+Gate Brazier: "Caught a snuffer at the Gate Brazier! 1 of 3 for the
+Snuffer Hunt." The board's card reads "Catch three in the act ... 0/3".
+
+## Third pass asks, by hand (desktop 1440x900, phone 402x874)
+
+- A5: four level-19 hushlings on the Long Stair, by real input: their
+  first windups came 0.45 s apart (26.60, 27.05, 27.50 s).
+- M7: the mark stood over one foe in 46% of frames on the stair (red 612,
+  amber 967 frames) and 37% on the phone against three mosslings. It
+  reads, but it is small; a drawn mark should replace the tag.
+- A3: every landed blow held its contact pose (10 of 10 on the stair, 8
+  of 8 on the phone); misses held nothing.
+- W5: in a hand fight he rang 8 times; the hero was open to him for
+  18.1 s (8 x 2.2 s) and landed 23 blows in those windows. Hand fights on
+  this build: 2 won (104, 117 s) and 4 lost (87 to 100 s) with the window
+  and 2.9x; with both undone in the page, 1 won (106 s) and 1 not won in
+  247 s. The losses are not from the window; the bots win 12 of 12.
+- M10: measured above. Real handset speakers not tried.
 
 By real input (keys and mouse on the desktop view, a level 20 hero in
 story gear: staff, sling, kiln 0, 60 s a light), three fights with the

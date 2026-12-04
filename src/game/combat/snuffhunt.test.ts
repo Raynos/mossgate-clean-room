@@ -44,6 +44,14 @@ describe('the Snuffer Hunt: catch three in the act', () => {
     expect(toasts.some((t) => t.includes('Snuffer Hunt done'))).toBe(true);
   });
 
+  it('only snuffers count: a hushling caught at a lantern does not', () => {
+    const r = makeRig(19, 3);
+    for (let i = 0; i < 4; i++) r.sim.bus.emit('snuffStopped', { kind: 'hushling', fire: 'hollow_gate' });
+    expect(r.sim.bountyStatus('snuffer').have).toBe(0);
+    r.sim.bus.emit('snuffStopped', { kind: 'snuffer', fire: 'hollow_gate' });
+    expect(r.sim.bountyStatus('snuffer').have).toBe(1);
+  });
+
   it('killing snuffers away from a fire does not finish it', () => {
     const r = makeRig(5, 2);
     for (let i = 0; i < 14; i++) r.sim.bus.emit('enemyKilled', { kind: 'snuffer', level: 5, tier: 'normal', zone: 'thicket', weapon: 'staff', onFire: false });
