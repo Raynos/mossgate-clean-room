@@ -57,6 +57,20 @@ describe('the way under the hills', () => {
     expect(door(P(-214, 279, 172), P(-216.4, 275, 154))).toBe(null);
   });
 
+  it('out of a tunnel into a room, it leads on along the tunnel\'s line before it turns, not over the rim beside the mouth', () => {
+    // the Glowworm passage from the Updraft Hall opens into the Glowworm Sky at (150, -100); the Sky's fire is at
+    // (112, -84). Straight at it from the mouth was over a 1.5 to 2.5 m lip; on out to (143, -102) the floor is gentle.
+    const fire = P(112, 100.8, -84);
+    for (const at of [P(148.5, 98.6, -104.4), P(154, 97.7, -100), P(148, 98.2, -98), P(150, 98, -106)]) {
+      expect(door(at, fire), `${at.x},${at.z}`).toEqual([143, -102]);
+    }
+    // out that far, on at the fire (and never back at the mouth while still near it)
+    expect(door(P(143.5, 99.8, -101.5), fire)).toBe(null);
+    expect(door(P(144.5, 99.6, -100), fire)).toBe(null);
+    // deep in the passage, the mouth first
+    expect(door(P(165, 92, -96.6), fire)).toEqual([150, -100]);
+  });
+
   it('no doorway when you are already there, or nothing is under', () => {
     expect(door(P(-55, 150, 5), P(-50, 150, 10))).toBe(null);
     expect(door(P(0, 236, 0), P(50, 240, 50))).toBe(null);

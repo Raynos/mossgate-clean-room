@@ -119,6 +119,9 @@ describe('ways round on the land', () => {
     // a goal on the floor (the Giant's boots) is left alone, and so is a hero on the rim
     expect(surfaceVia({ x: 116, y: QUARRY_FLOOR_Y + 0.5, z: -112 }, { x: 150, z: -134 })).toBe(null);
     expect(surfaceVia({ x: 100, y: 255, z: -70 }, flint)).toBe(null);
+    // under the pit, in the Glowworm caves, the pit's ways are not yours: the caves lead (underway.ts)
+    expect(surfaceVia({ x: 148.5, y: 98.6, z: -104.4 }, { x: 112, z: -84 })).toBe(null);
+    expect(surfaceVia({ x: 148.5, y: 98.6, z: -104.4 }, flint)).toBe(null);
   });
 
   it('for the Meadow Green brazier it leads a hero below the green round to the way up from the east', () => {

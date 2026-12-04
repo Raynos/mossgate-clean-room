@@ -205,6 +205,9 @@ export function upVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number
 
 /** Where to point instead of `to` for a hero at `from`, or null to point at `to` itself. */
 export function surfaceVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number; z: number } | null {
+  // under the hills these are not your ways: the caves lead room by tunnel (underway.ts). A hero in the Glowworm passage
+  // under the quarry pit was led toward the pit's floor way 90 m overhead, over a 2.5 m lip in the cave floor.
+  if (from.y !== undefined && from.y < surfaceHeight(from.x, from.z) - 9) return null;
   const byRoad = roadVia(from, to) ?? pitVia(from, to) ?? upVia(from, to);
   if (byRoad) return byRoad;
   if (Math.hypot(to.x - TOR_TOP[0], to.z - TOR_TOP[1]) < 14) {

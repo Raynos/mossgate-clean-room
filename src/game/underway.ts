@@ -17,6 +17,8 @@ const SURFACE = '';
 const THROUGH = 5;
 /** a tunnel end this far past a room's rim still opens into it */
 const RIM = 8;
+/** out of a tunnel's mouth into a room, the arrow leads this far on along the tunnel's line before it turns */
+const OUT = 7;
 
 const floorOf = (t: Tunnel, i: number): number => {
   const y = t.pts[i][2];
@@ -107,12 +109,37 @@ export function nextDoor(from: P3, to: P3, under: (p: P3) => boolean): { x: numb
   if (a === null || b === null) return null;
   const tun = a === SURFACE ? undefined : map().places.find((q) => q.id === a)?.tunnel;
   if (a === b) return tun ? bend(tun, from, [to.x, to.z, to.y]) : null;
+  // at a tunnel's mouth into the room you want: on out along the tunnel's line first
+  const room = tun && ROOMS.find((r) => r.id === b);
+  const onOut = room ? outOfMouth(tun, room, from) : null;
+  // (and once out that far you are in the room, though still near enough the mouth to count as in the tunnel)
+  if (onOut) return onOut === 'out' ? null : onOut;
   const out = doorOn(a, b, from);
   // a winding tunnel: the arrow follows its bends to the doorway (or the place), not the straight line through the rock
   const aim: Pt = out ? [out.x, out.z, out.y] : [to.x, to.z, to.y];
   // (no doorway left: you stand in the last one, at the head of the place's own winding road)
   const tb = out ? undefined : map().places.find((q) => q.id === b)?.tunnel;
   return (tun && bend(tun, from, aim)) || (tb && bend(tb, from, aim)) || out;
+}
+
+/**
+ * Near a tunnel's mouth into a room (the last few metres inside it, or the first few out): the point OUT metres out
+ * along the tunnel's line, so you leave by the mouth's own floor and not over the rim beside it. Where the Glowworm
+ * passage from the Updraft Hall opens into the Glowworm Sky, (150, -100), the floor climbs 1.5 to 2.5 m in 2 m
+ * either side of the mouth, and a hero led straight at the Sky's fire stuck on that lip; straight on is gentle.
+ */
+function outOfMouth(t: Tunnel, r: Room, from: P3): { x: number; z: number; y: number; land: boolean } | 'out' | null {
+  for (const i of [0, t.pts.length - 1]) {
+    const e = t.pts[i], q = t.pts[i === 0 ? 1 : i - 1];
+    if (Math.hypot(e[0] - r.x, e[1] - r.z) > r.r + RIM || Math.abs(floorOf(t, i) - r.floor) >= 8) continue;
+    const L = Math.hypot(e[0] - q[0], e[1] - q[1]) || 1, dx = (e[0] - q[0]) / L, dz = (e[1] - q[1]) / L;
+    // how far past the mouth you are along the tunnel's line, and how far to one side of it
+    const on = (from.x - e[0]) * dx + (from.z - e[1]) * dz, side = Math.abs((from.x - e[0]) * dz - (from.z - e[1]) * dx);
+    if (on < -THROUGH || side > t.w + 2) continue;
+    if (on > OUT - 2) return 'out';
+    return { x: e[0] + dx * OUT, z: e[1] + dz * OUT, y: r.floor, land: false };
+  }
+  return null;
 }
 
 /** Along a winding tunnel toward `at`: the next bend on the way, if one stands between. */
