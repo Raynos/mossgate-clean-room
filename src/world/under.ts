@@ -644,6 +644,27 @@ export class Under {
           const u = (i + 0.5) / 9, k = ((i * 7 + (s > 0 ? 3 : 0)) % 5) / 5;
           ps.leaf.cone(0.16, 0.5 + k * 0.3, 4, [x0 + L * u, wall + 0.6 + k * 1.3, zc + s * (hw * (1.0 - k * 0.75)), 0, i, 0], { color: C.turf, colorTop: 0xb4dc66, sway: [0.3, 0.8] });
         }
+        // the roof is laid as its neighbours' are: mats of dark moss gathered low on each slope, pale sods of old
+        // straw up by the ridge, and the thatch hanging out past the eave in a ragged fringe. (It was two bare
+        // planks of one green going to one yellow, the plainest roof in the yard and the longest.)
+        const ra = s * 0.62, D = hw * 1.32 + 0.7, cy = wall + 1.1, cz = zc + s * (hw * 0.5 + 0.14);
+        const on = (lx: number, lv: number, up: number): [number, number, number] => [xc + lx, cy + up * Math.cos(ra) - lv * s * Math.sin(ra), cz + up * Math.sin(ra) + lv * s * Math.cos(ra)];
+        const hq = (i: number, k: number): number => { const q = Math.sin((i + 1) * 12.9898 + k * 78.233 + s * 3.1) * 43758.5453; return q - Math.floor(q); };
+        for (let i = 0; i < 30; i++) {
+          const dark = i % 3 !== 0, f0 = hq(i, 1), f1 = hq(i, 2), f2 = hq(i, 3);
+          const x00 = (f0 - 0.5) * (L + 0.6), mat = Math.round(x00 / 2.6) * 2.6;
+          const lx = dark ? mat + (x00 - mat) * 0.5 : x00;
+          const lv = dark ? D * (0.16 + f1 * 0.26) : D * (-0.4 + f1 * 0.36);
+          const k = dark ? 1.25 : 0.9;
+          const [px, py, pz] = on(lx, lv, 0.17);
+          ps.leaf.ico(1, 1, [px, py, pz, ra, f2 * 0.6, 0, (0.55 + f2 * 0.6) * k, 0.06, (0.36 + f1 * 0.36) * k], { color: dark ? 0x35704e : 0xb39a52, colorTop: dark ? 0x4f9160 : 0xdcc47c, lumpy: 0.12, seed: 300 + i + (s > 0 ? 50 : 0) });
+        }
+        for (let i = 0; i < 46; i++) {
+          const f = hq(i, 5);
+          if (f < 0.16) continue;
+          const [px, py, pz] = on(-L / 2 - 0.5 + ((i + f * 0.6) / 46) * (L + 1.0), D / 2 - 0.04, 0.02);
+          ps.leaf.cone(0.1 + f * 0.05, 0.22 + f * 0.34, 4, [px, py, pz, s * (Math.PI - 0.5 - f * 0.3), 0, (f - 0.5) * 0.3], { color: 0xdcc47c, colorTop: f > 0.6 ? 0xa88e4c : 0xc4aa5e, flat: true });
+        }
       }
       W.cyl(0.19, 0.19, L + 1.9, 6, [x1 + 0.95, wall + 2.66, zc, 0, 0, Math.PI / 2], beam);
       // a lantern on a bracket over the door, and one hung inside over the stair
