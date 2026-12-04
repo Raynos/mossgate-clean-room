@@ -136,6 +136,20 @@ void main() {
     grass = mix(grass, grass * mix(vec3(0.84, 0.92, 0.86), vec3(0.52, 0.7, 0.64), clump), mix(0.85, 0.42, smoothstep(16.0, 40.0, gd)));
     // close to, blades stand over the turf and it lies in their shade: the darkest green on the hill
     grass *= mix(vec3(0.5, 0.62, 0.58), vec3(1.0), smoothstep(12.0, 42.0, gd));
+    // Far off, past the last blade, a hill is laid in bigger strokes: drifts a field long of straw and of shadow
+    // green with a firm edge, and where the meadow flowers, drifts of their yellow and pink that read from across
+    // the valley. A far hillside is painted as carefully as the yard.
+    {
+      float farK = smoothstep(42.0, 105.0, gd);
+      vec2 fq = mat2(0.47, 0.88, -0.88, 0.47) * vWp.xz;
+      float fs = texture2D(uNoiseTex, fq * vec2(0.011, 0.034)).g;
+      grass = mix(grass, grass * vec3(1.3, 1.14, 0.62), smoothstep(0.55, 0.59, fs) * 0.42 * farK);
+      grass = mix(grass, grass * vec3(0.7, 0.82, 0.72), smoothstep(0.43, 0.39, fs) * 0.46 * farK);
+      float bloom = smoothstep(0.5, 0.62, texture2D(uNoiseTex, vWp.xz * 0.0085 + 0.2).r + mask.b * 0.35);
+      float dab = texture2D(uNoiseTex, fq * vec2(0.06, 0.15) + 0.3).b;
+      vec3 flc = mix(vec3(0.98, 0.84, 0.3), vec3(0.93, 0.62, 0.72), step(0.5, fract(hueP * 9.0)));
+      grass = mix(grass, flc, smoothstep(0.6, 0.66, dab) * bloom * 0.55 * smoothstep(22.0, 60.0, gd) * (1.0 - smoothstep(170.0, 300.0, gd)) * (1.0 - smoothstep(0.2, 0.34, slope)));
+    }
   }
   // turf sits on the ledges where the face lies back
   float ledge = smoothstep(0.7, 0.77, fr + (r3 - 0.5) * 0.6 + (r1 - 0.5) * 0.16) * smoothstep(0.7, 0.4, slope);
