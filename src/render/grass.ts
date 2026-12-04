@@ -263,6 +263,9 @@ export class Grass {
   readonly group = new THREE.Group();
   private uniforms: Record<string, THREE.IUniform>;
   readonly groundTex: THREE.DataTexture;
+  /** each mesh's geometry and how many tufts it holds at full cover */
+  private full: [THREE.InstancedBufferGeometry, number][] = [];
+  private share = 1;
 
   constructor(H: Heights, maps: Maps, density: number) {
     this.groundTex = buildGroundTex(H);
@@ -308,18 +311,34 @@ export class Grass {
       off[i * 3 + 1] = (gz + r()) * cell;
       off[i * 3 + 2] = r();
     }
+    // In a shuffled order, so drawing only the first part of them thins the cover evenly (setShare) and does not
+    // cut a strip off one side of the patch.
+    for (let i = count - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      for (let k = 0; k < 3; k++) { const t = off[i * 3 + k]; off[i * 3 + k] = off[j * 3 + k]; off[j * 3 + k] = t; }
+    }
     g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 3));
     g.instanceCount = count;
+    this.full.push([g, count]);
     const m = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: vert, fragmentShader: frag, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(g, m);
     mesh.frustumCulled = false;
     return mesh;
   }
 
+  /** Draw only this share of the tufts and flowers (0.4 to 1): the frame-time governor's second lever on a slow device. */
+  setShare(k: number): void {
+    k = Math.min(1, Math.max(0.4, k));
+    if (k === this.share) return;
+    this.share = k;
+    for (const [g, n] of this.full) g.instanceCount = Math.round(n * k);
+  }
+
   /** Centre the patch a little ahead of the camera so most blades are in view. */
-  update(cam: THREE.Camera, visible: boolean): void {
+  update(cam: THREE.Camera, visible: boolean, share = 1): void {
     this.group.visible = visible;
     if (!visible) return;
+    this.setShare(share);
     cam.getWorldDirection(_d);
     const patch = this.uniforms.uPatch.value as number;
     const l = Math.hypot(_d.x, _d.z) || 1;

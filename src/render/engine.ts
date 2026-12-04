@@ -131,6 +131,8 @@ export class Engine {
   pixelScale = 1;
   /** Extra resolution scale chosen by the frame-time governor. */
   private dynScale = 1;
+  /** Share of fine scatter (grass and its flowers) to draw, 0.5 to 1, chosen by the frame-time governor. */
+  detail = 1;
   private frameAvg = 16;
   private govTimer = 0;
 
@@ -364,9 +366,19 @@ export class Engine {
     this.govTimer += dt;
     if (this.govTimer < 1.5) return;
     this.govTimer = 0;
+    // Three steps down when frames run long, and the same three back up in reverse: resolution to 0.8, then the
+    // grass thinned to half (it is half of an open hillside's triangles, and resolution does nothing for those),
+    // then resolution to 0.6.
     let s = this.dynScale;
-    if (this.frameAvg > 21 && s > 0.6) s = Math.max(0.6, s - 0.1);
-    else if (this.frameAvg < 17.2 && s < 1) s = Math.min(1, s + 0.05);
+    if (this.frameAvg > 21) {
+      if (s > 0.8) s = Math.max(0.8, s - 0.1);
+      else if (this.detail > 0.5) this.detail = Math.max(0.5, this.detail - 0.125);
+      else if (s > 0.6) s = Math.max(0.6, s - 0.1);
+    } else if (this.frameAvg < 17.2) {
+      if (s < 0.8) s = Math.min(0.8, s + 0.05);
+      else if (this.detail < 1) this.detail = Math.min(1, this.detail + 0.0625);
+      else if (s < 1) s = Math.min(1, s + 0.05);
+    }
     if (s !== this.dynScale) { this.dynScale = s; this.resize(); }
   }
 
