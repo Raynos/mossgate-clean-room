@@ -176,7 +176,7 @@ Re-shoot: `node tools/media/shoot.mjs features/` (see `../README.md`). Captions 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The hero at the heart-fire as the first wave comes, "Wave 1 of 5" at the top and the bark ("The thorns close round! Hold the flame!").
+- **What:** The hero at the heart-fire as the first wave comes, "Wave 1 of 5" at the top and the bark ("The thorns close round. Hold the flame!").
 - **Where:** The Thornring (-108, 150) on the Barrow Downs, the first ring started; 4 s in.
 - **Why:** A wave arena: three rings of five waves round a heart-fire (src/game/trials.ts).
 
@@ -216,8 +216,8 @@ Re-shoot: `node tools/media/shoot.mjs features/` (see `../README.md`). Captions 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The walking hill up close: its mossy green back with trees on top, a face, and stone legs striding over the slope. It walks its round on the clock, so each take catches it at a different place.
-- **Where:** The east of the zone, 45 m from the hill spirit wherever it stands on its walk; the lens set on it. The lens is 16 m up, over the near slope.
+- **What:** The walking hill up close: its mossy green back with trees on top and its long stone legs striding over the slope, a bush with hanging fronds at its feet and the Drift's hoops in the sky beyond.
+- **Where:** The east of the zone near (222, 68), 45 m from the hill spirit; every take starts it 185 m along its round, near (182, 48), so all three catch it at the same place. The lens is 16 m up, over the near slope.
 - **Why:** A spirit as big as a hill strides the east of the zone; climb on (src/game/happenings.ts).
 
 ## The day: Dawn
