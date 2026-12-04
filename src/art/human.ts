@@ -46,6 +46,10 @@ export interface HumanLook {
   cape?: number;
   capeLen?: number;
   scarf?: number;
+  /** a thick wrap with two tapering tails down the back (the hero's) */
+  scarfBig?: boolean;
+  /** half the cloak's width at the shoulders (0.27) */
+  capeW?: number;
   beard?: number;
   /** a lantern on the belt */
   lantern?: boolean;
@@ -63,7 +67,7 @@ export const HERO_LOOK: HumanLook = {
   // a little flame walking through the mist: the hood is the flame (it rises to a point and curls over
   // behind), the mantle and cloak are its glow, and the tunic under them is the dusk-teal of the Hollow
   skin: 0xf6c9a0, hair: 0x7a4a26, hairStyle: 'tuft', hat: 'hood', hatColor: 0xf2a93a,
-  top: 0x2a6f6c, trim: 0xfff0c4, sleeves: 0xf2e6cc, legs: 0x4a3b34, boots: 0x8a4f2a, cape: 0xe8922c, capeLen: 0.66, mantle: 0xf2a93a, scarf: 0xd8443a, lantern: true, satchel: 0x8a5a34,
+  top: 0x2a6f6c, trim: 0xfff0c4, sleeves: 0x337f78, legs: 0x4a3b34, boots: 0x8a4f2a, cape: 0xe8922c, capeLen: 0.56, capeW: 0.2, mantle: 0xf2a93a, scarf: 0xd8443a, scarfBig: true, lantern: true, satchel: 0x8a5a34,
 };
 
 export const NPC_LOOKS: Record<NpcId, HumanLook> = {
@@ -196,9 +200,17 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     g.ico(0.05, 0, [0.04, hy + 0.48, 0], { color: 0xfff0a0, bone: B.Hat });
   }
   if (L.scarf !== undefined) {
-    g.lathe([[0.15, 0], [0.17, 0.05], [0.13, 0.1]], 8, [0, 1.02, 0.01], { color: shade(L.scarf, 0.85), colorTop: L.scarf, bone: B.Spine });
-    g.box(0.11, 0.42, 0.03, [0.1, 0.84, -0.17, 0.3, 0, 0.14], { color: shade(L.scarf, 0.8), colorTop: L.scarf, bone: B.Cape });
-    g.box(0.1, 0.3, 0.03, [-0.04, 0.9, -0.18, 0.36, 0, -0.1], { color: shade(L.scarf, 0.7), colorTop: L.scarf, bone: B.Cape });
+    if (L.scarfBig) {
+      // the hero's: a thick wrap that sits over the mantle and reads from behind at any size, with two tails that
+      // taper down the back outside the cloak
+      g.lathe([[0.17, 0], [0.225, 0.04], [0.23, 0.09], [0.16, 0.14]], 10, [0, 1.0, 0.0], { color: shade(L.scarf, 0.8), colorTop: L.scarf, bone: B.Spine });
+      g.cone(0.085, 0.5, 5, [0.11, 0.8, -0.235, Math.PI + 0.22, 0, 0.16, 1, 1, 0.4], { color: shade(L.scarf, 0.72), colorTop: L.scarf, bone: B.Cape });
+      g.cone(0.075, 0.36, 5, [-0.05, 0.86, -0.24, Math.PI + 0.3, 0, -0.12, 1, 1, 0.4], { color: shade(L.scarf, 0.62), colorTop: shade(L.scarf, 0.9), bone: B.Cape });
+    } else {
+      g.lathe([[0.15, 0], [0.17, 0.05], [0.13, 0.1]], 8, [0, 1.02, 0.01], { color: shade(L.scarf, 0.85), colorTop: L.scarf, bone: B.Spine });
+      g.box(0.11, 0.42, 0.03, [0.1, 0.84, -0.17, 0.3, 0, 0.14], { color: shade(L.scarf, 0.8), colorTop: L.scarf, bone: B.Cape });
+      g.box(0.1, 0.3, 0.03, [-0.04, 0.9, -0.18, 0.36, 0, -0.1], { color: shade(L.scarf, 0.7), colorTop: L.scarf, bone: B.Cape });
+    }
   }
   if (L.mantle !== undefined) {
     const mc = L.mantle;
@@ -221,7 +233,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   }
   if (L.cape !== undefined) {
     const c = L.cape;
-    g.add(capeGeo(0.27, L.capeLen ?? 0.52), { color: shade(c, 0.86), colorTop: c, bone: B.Cape }, new THREE.Matrix4().makeTranslation(0, 1.02, -0.13));
+    g.add(capeGeo(L.capeW ?? 0.27, L.capeLen ?? 0.52), { color: shade(c, 0.86), colorTop: c, bone: B.Cape }, new THREE.Matrix4().makeTranslation(0, 1.02, -0.13));
   }
   if (L.pack !== undefined) {
     g.box(0.26, 0.26, 0.15, [0, 0.82, -0.2], { color: shade(L.pack, 0.8), colorTop: L.pack, bone: B.Spine });
