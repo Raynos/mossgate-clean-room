@@ -284,6 +284,8 @@ export class Happenings implements GameSystem {
     this.shelterAt.set(sx, g.world.H.h(sx, sz), sz);
     const from = p.pos.clone();
     let t = 0;
+    // held in the scene, so nothing lands on a hero who cannot move (Player.frozen: no harm, no prompts)
+    p.frozen = true;
     p.override = (dt) => {
       t += dt;
       const k = ease(clamp(t / 0.7, 0, 1));
@@ -345,7 +347,7 @@ export class Happenings implements GameSystem {
     const g = this.g;
     this.shelterT = -1;
     if (this.leaf) this.leaf.visible = false;
-    g.player.override = null;
+    g.player.override = null; g.player.frozen = false;
     g.hud.hidden(false);
     g.cam.cineEnd(1.3);
     if (done) {
@@ -362,6 +364,9 @@ export class Happenings implements GameSystem {
     if (!f) return;
     this.mornAt.copy(f.pos); this.mornT = 0; this.mornTod = g.world.sky.tod; this.skip.reset();
     const at = p.pos.clone();
+    // pinned at the beacon for the whole shot: the gale crows round the High Beacon killed a hero who could not
+    // dodge, and he woke still pinned there. Frozen, nothing lands on him (Player.frozen)
+    p.frozen = true;
     p.override = (dt) => { p.vel.set(0, 0, 0); p.pos.copy(at); g.physics.teleportPlayer(at.x, at.y, at.z); g.physics.step(dt); p.grounded = true; };
     g.hud.hidden(true);
   }
@@ -395,7 +400,7 @@ export class Happenings implements GameSystem {
       this.mornT = -1;
       if (this.mornWake) { const i = w.map.wake.indexOf(this.mornWake); if (i >= 0) w.map.wake.splice(i, 1); this.mornWake = null; }
       w.map.baseWake = 1; w.map.dirty = true; G.uWave.value.w = 0;
-      g.cam.cineEnd(1.6); g.hud.hidden(false); g.player.override = null;
+      g.cam.cineEnd(1.6); g.hud.hidden(false); g.player.override = null; g.player.frozen = false;
     }
   }
 
@@ -772,6 +777,8 @@ export class Happenings implements GameSystem {
     if (g.quests.status('happening_walking_hill') === 'available') g.quests.accept('happening_walking_hill');
     p.stow(true);
     g.sfx('giant_step', this.hillPos.x, this.hillPos.y, this.hillPos.z, 0.8, 0.6);
+    // carried and held on his back: nothing lands on a hero who cannot dodge (Player.frozen)
+    p.frozen = true;
     p.override = (dt) => {
       const seat = this.seatWorld(_a);
       let x = seat.x, y = seat.y, z = seat.z;
@@ -824,7 +831,7 @@ export class Happenings implements GameSystem {
     const g = this.g;
     if (this.hillRide === 'ride' && this.hillT < 10.5) { g.cam.cineEnd(0.8); g.hud.hidden(false); }
     this.hillRide = 'no';
-    g.player.override = null;
+    g.player.override = null; g.player.frozen = false;
     g.player.stow(false);
   }
 
