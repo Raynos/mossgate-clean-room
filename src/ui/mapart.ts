@@ -400,6 +400,9 @@ export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
       }
       if (hit) { room = Math.min(room, r); break; }
     }
+    // a country's name does not lie over a place that is drawn as itself (the Barrow Downs' lay on the Great Barrow)
+    const wx = ((gi + 0.5) * STEP / N) * 500 - 250, wz = ((gj + 0.5) * STEP / N) * 500 - 250;
+    for (const [sx, sz, sr] of SIGHTS) if (Math.abs(wx - sx) < sr + 48 && Math.abs(wz - sz) < sr + 14) room *= 0.25;
     // names are wide and short: a little room east and west is worth more than north and south, so prefer the middle rows
     const b = best[id];
     if (!b || room > b[2]) best[id] = [((gi + 0.5) * STEP / N) * 500 - 250, ((gj + 0.5) * STEP / N) * 500 - 250, room];
@@ -408,6 +411,9 @@ export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
     if (ZONES[id].layer !== 'over') continue;
     // the Hollow is small and full of pins: its name stands just north of it
     if (id === 'hollow') ZONE_LABELS.push({ id, x: 0, z: -52 });
+    // (the downs are full of old places drawn as themselves: their name stands on the open slope north of the Great
+    // Barrow and west of the Thornring, the one stretch wide enough for it)
+    else if (id === 'downs') ZONE_LABELS.push({ id, x: -190, z: 120 });
     else ZONE_LABELS.push({ id, x: best[id]![0], z: best[id]![1] });
   }
 
