@@ -255,12 +255,14 @@ four chapters can be won as they are tuned.
 
 **Phone: not finished.** The buddy is playing a fresh save by touch at
 402 by 874: `docs/PLAYTHROUGH-PHONE-R1.md`. It has finished chapters 1
-to 10 of 13. Chapter 6 alone cost nine deaths, and Grindle fell on the
+to 12 of 13. Chapter 6 alone cost nine deaths, and Grindle fell on the
 third try with an axe upgraded once. Glowworm Sky and the Giant cost
 none; the Great Barrow took 39 minutes and five deaths, and the
 Foreman and the Sleeper King both fell by touch, which answers the
 desktop run's caveat for chapter 9. Morning Breaks took 24 minutes
-with no deaths. In chapter
+with no deaths, Mistfall 59 with one (eight of its sixteen quarry foes
+stood in mid-air and had to be set down on the crown to be fought),
+the Long Stair 6 with none. In chapter
 3 it found a freeze (a quest step index ran past its end and stopped
 the frame loop), fixed in 5763475. In chapter 2 it walked down the
 open Long Stair at level 1 and died; the door is barred now. In
@@ -430,14 +432,29 @@ its own, and a finished game rather than a demo. What that became:
   [before and after](look/ink/moss-patches-before-after-d.jpg)). A mud
   bank in the bog is a pooled wash with weed stains, a wet margin and
   tide lines (df2a7ba;
-  [before and after](look/ink/bog-mud-banks-before-after-d.jpg)).
+  [before and after](look/ink/bog-mud-banks-before-after-d.jpg)). The
+  Great Barrow's door stones are each one great stone (5b98325;
+  [before and after](look/ink/barrow-megaliths-before-after-p.jpg)),
+  and the mill race's white water is foam, not planks (8bc96aa;
+  [before and after](look/ink/race-foam-before-after-d.jpg)).
+- **Hides.** Close to, fur has pen ticks, stone has cracks, a toad has
+  dapples, laid out in the beast's rest pose so the marks stay on the
+  body (c66b701; [three lineups](look/ink/creature-hides-d.jpg)).
+- **The map's old places.** The Thornring, the Nine Wicks, the Great
+  Barrow, the Tumbledown and the Great Oak are drawn as themselves
+  (a02271e; [the downs](look/ink/map-downs-landmarks-d.jpg)).
 - **Water sits in the ground.** The yard pond and the tarn had a dark
   ring of bare mud three paces wide; grass comes down to the water now,
   the yard's reeds stand in the shallows and the Drift's splash garland
   floats slim on open water (18baa57, e6654d4;
   [the pond before and after](look/ink/yard-pond-before-after-d.jpg)).
-  Still open: at the ford the mill stream hangs over its east bank as
-  a flat slab; the land wants a bank there (lane R).
+  At the ford the mill stream hung over its east bank as a flat slab;
+  the land is banked there now and the stream turns into the bog below
+  the pool (fa044f5, lane R;
+  [before and after](look/ink/ford-bank-before-after-d.jpg)). The
+  hillside before the Great Barrow's door is grass, where a patch of
+  cave floor lay on it (69db2cb, lane R;
+  [before and after](look/ink/barrow-apron-before-after-d.jpg)).
 - **The quarry pit has a way out you can read.** An arrow leads along
   the floor and up the ramp (0fe0498, lane G), and two fingerposts with
   the meadow's green on their tails stand at the bucket's foot and the
@@ -475,8 +492,8 @@ its own, and a finished game rather than a demo. What that became:
    tarn and the pit from ef9ff2a; HUD 78, fights 102, 17 clips and four
    trailers from a285157. Owed: the fights, clips and trailers once
    more after lane K's balance, the ford's stills after its bank, and
-   the stills that show a beacon tower, the Thornring, the Tumbledown,
-   the barrow door or the bog's mud banks, which were built on since.
+   the stills built on since (moss, hides, the towers, the barrow, the
+   bog, the ford), which lane Q is shooting again now.
 5. A fifth pass by the outside critic.
 6. A real phone: frame times over ten minutes and the ring warning on
    its speaker.

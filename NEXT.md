@@ -164,8 +164,32 @@ shuts) and the 0.6 s edge mark (bd7ab87); neither is re-checked yet.
   tiles (058c4ee). Moss gathers in patches on a level stone top, where
   every slab and wall cap was one sheet of green (8e4a15f). A mud bank
   in the bog is a pooled wash with weed stains, a wet margin and tide
-  lines, where it was one flat brown shape (df2a7ba). Four fingerposts
-  stand on the way out of the quarry pit (9ce1476).
+  lines, where it was one flat brown shape (df2a7ba), and asleep the
+  lines are pencil (b99e2b5). Four fingerposts stand on the way out of
+  the quarry pit (9ce1476). The Great Barrow's door stones are each one
+  great stone, where they were drawn as walls of small blocks
+  (5b98325), and the sod on its capstone is ragged pads of the hill's
+  green (8cf636d). The white water down the mill race is curls of foam
+  blots, where it was ruled white planks (8bc96aa). Under the hills and
+  by night the same camera found nothing broken.
+- **Creature hides** (c66b701). Close to, a furred beast has pen ticks
+  down its coat, a stone one has cracks and grit, a toad has dapples,
+  and the rest an uneven wash, all laid out in the beast's rest pose so
+  it stays on the body. Every hide was flat colour.
+- **The map's old places** (a02271e). The Thornring's three rings of
+  stones, the Nine Wicks, the Great Barrow as a hachured mound with its
+  door, the Tumbledown's walls and the Great Oak are drawn as
+  themselves, and show on the minimap.
+- **The ford** (fa044f5, lane R). Below the weir the land is banked on
+  the stream's low side, the water reaches each bank and no further,
+  and the game's water level reads the same triangles that are drawn.
+  Below the ford pool the stream turns east down its own gully into
+  the bog, off the lane. A test holds it: 61 of 128 edges hung on the
+  old ribbon, the worst 4.3 m; none do now.
+- **The barrow door's apron** (69db2cb, lane R). A patch of bare cave
+  floor lay on the hillside before the Great Barrow's door, and the
+  same at the Long Stair's mouth: a tunnel mouth's floor at the turf
+  was cut out of the land. Grass runs to the door now, with a test.
 - **Getting around, third queue** (lane G). An arrow out of the quarry
   pit and up Sedge Tor from the south (0fe0498), a way round to the
   Meadow Green brazier from below (a8aae43), E by Fennick talks to
@@ -227,14 +251,17 @@ the route and the last fight, not the difficulty of those four
 chapters.
 
 The phone run by touch is the buddy's, in progress in
-`docs/PLAYTHROUGH-PHONE-R1.md`: chapters 1 to 10 done, on to the ending.
+`docs/PLAYTHROUGH-PHONE-R1.md`: chapters 1 to 12 done, on to the ending.
 Glowworm Sky took 11.4 minutes with no deaths, the Giant 21.9 with
 none, the Great Barrow 39.1 with five. The Foreman and the Sleeper
 King were beaten by touch; the winning King fight drew 18 Road Bogles
 in 416 seconds, which lane K is weighing. Morning Breaks took 24.1
 minutes with no deaths; its notes name the ram and the ridge road's
-steep edge. The Long Stair's door is barred until the stair is due,
-after a level 1 hero died down it.
+steep edge. Mistfall took 58.6 minutes with one death and all four
+holds won, but eight of the sixteen quarry foes had to have their feet
+moved from mid-air onto the crown to be fought (problem 48, lane K).
+The Long Stair took 6.3 minutes with none. The Long Stair's door is
+barred until the stair is due, after a level 1 hero died down it.
 
 Open from the desktop run, with owners:
 
@@ -243,17 +270,9 @@ Open from the desktop run, with owners:
 | 48     | Quarry mist snuffers cannot be reached      | Lane K |
 | 30, 35 | Glowmoths and a Stone Warden out of reach   | Lane K |
 | 31     | No way out of one low place                 | Lane G |
-| new    | The ford's water hangs over its east bank   | Lane R |
 
 Lane G is now checking the arrow for every quest goal, after the High
 Beacon's was found to ignore its trail.
-
-The ford: from the footbridge to the bog the mill stream's water is a
-flat slab with square ends, 2 to 4 m above the ground on its east
-side. The lane's cutting took that bank away after the stream's bed
-was set, and the Millrace barrel ride is pinned to the old level, so
-it is a fix to the land and not to the water. Lane R has it, with a
-test that the land holds the water at every step of the stream.
 
 Closed since: boss health (36, 41: 7afa0fb), the ram in the Hollow
 (52: 7540bb6), the Giant's arrow (34: b0d967a), upgrades and acorns
@@ -337,12 +356,17 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 
 ## Graphics still owed
 
-- Creatures: every kind has been looked at in a lineup and six were
-  repainted. Still owed: fur and bark texture on hides.
+- Creatures: every kind has been looked at in a lineup, six were
+  repainted and every hide is painted close to. Still owed: the same
+  for the hero's and the folk's cloth.
 - Folk: more builds and hair. (The smile at a hand-in is in.)
-- The map: mound contours and standing stones on the Barrow Downs, reed
-  inlets on the bog's edge, a break in the quarry rim, crowns on the
-  thicket's edge.
+- The map: reed inlets on the bog's edge, a break in the quarry rim,
+  crowns on the thicket's edge. A country's name can lie over a drawn
+  place (the Barrow Downs' name over the Great Barrow).
+- The ford: where the lane runs into the pool the water's edge shows as
+  a short light rim, and the fall into the bog is a short steep chute.
+- The barrow door: a small dark notch on the sill where the cutting
+  begins, stepped to the grid.
 - Night: gold strokes under the flank lamps, a lit doorpost, gate post
   lights, an indigo road.
 - The market: the cart lantern lighting the jug and the canopy's
