@@ -172,7 +172,8 @@ export function buildHollow(H: Heights): PropSet {
   // ---- Bryony's boar stable and sty
   put(33, 16, face(33, 16), 1.1, () => {
     cottage(ps, { w: 8, d: 5, h: 2.5, rise: 2.0, seed: 31, open: true, chimney: false, name: 'stable' });
-    hayBale(ps, -2.6, -1.0); hayBale(ps, -2.5, -1.1, 1.05, 1.2); hayBale(ps, 2.9, 3.6, 0, 0.4);
+    // the stack stands hard in the back corner: a pace out from both walls it left a pocket a hero could drop into
+    hayBale(ps, -3.2, -1.7); hayBale(ps, -3.1, -1.75, 1.05, 1.2); hayBale(ps, 2.9, 3.6, 0, 0.4);
     ps.wood.box(1.6, 0.5, 0.6, [1.6, 0.25, 1.2], { color: C.plank }); // trough
     ps.spot('boar_stall', 0.6, 0, 0.0, 0);
     ps.spot('poi:stable', 0, 0, 4.0);
