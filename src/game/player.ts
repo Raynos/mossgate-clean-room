@@ -11,6 +11,7 @@ import { Trail, type Flame } from '../render/fx';
 import { SWING_SECONDS, WEAPON_DATA, type MoveDef } from '../sim/data/weapons';
 import type { Sim } from '../sim/sim';
 import type { CameraRig } from './camera';
+import { strikePoise } from './combat/poise';
 import type { Hit, PlayerShot, PlayerStrike, PlayerTarget, ProjectileKind } from './combat/types';
 import type { Input } from './input';
 import type { Physics } from './physics';
@@ -564,7 +565,7 @@ export class Player {
     const power = a.kind === 'heavy' ? a.move.mult * lerp(0.55, 1, a.charge) : a.move.mult * (a.at.length > 1 && a.kind === 'skill' && !a.move.hits ? (index === a.at.length - 1 ? 0.7 : 0.3) : 1);
     const hits = g.strike({
       weapon: this.melee, x: this.pos.x, y: this.pos.y, z: this.pos.z, yaw: this.yaw, range: a.range, arc: a.ring ? TAU : a.arc, reach: 2.2,
-      power, heavy, skill: a.kind === 'skill', onFire: this.onFire, knock: heavy ? 7 : 2.5, poise: a.move.stagger / Math.max(1, d.light[0].stagger),
+      power, heavy, skill: a.kind === 'skill', onFire: this.onFire, knock: heavy ? 7 : 2.5, poise: strikePoise(d, a.kind, a.move, power),
     });
     this.charge = 0;
     const fx = this.pos.x + Math.sin(this.yaw) * a.range * 0.7, fz = this.pos.z + Math.cos(this.yaw) * a.range * 0.7;

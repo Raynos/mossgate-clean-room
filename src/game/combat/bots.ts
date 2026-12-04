@@ -7,6 +7,7 @@ import type { EnemyId, WeaponId } from '../../data/roster';
 import { SWING_SECONDS, WEAPON_DATA, type MoveDef } from '../../sim/data/weapons';
 import { mulberry32 } from '../../sim/rng';
 import { enemyStats, levelDiffMult } from '../../sim/rules';
+import { strikePoise } from './poise';
 import { KINDS, type AttackSpec } from './kinds';
 import { makeRig, type Rig } from './testing';
 import type { Enemy } from './types';
@@ -373,7 +374,7 @@ export class HeroBot {
     const power = s.kind === 'heavy' ? s.move.mult * (0.55 + 0.45 * s.charge) : s.move.mult * (s.at.length > 1 && s.kind === 'skill' && !s.move.hits ? (index === s.at.length - 1 ? 0.7 : 0.3) : 1);
     this.r.world.strike({
       weapon: this.melee, x: this.x, y: 0, z: this.z, yaw: this.yaw, range: s.range, arc: s.ring ? TAU : s.arc, reach: HERO.reach,
-      power, heavy, skill: s.kind === 'skill', onFire: this.onFire, knock: heavy ? 7 : 2.5, poise: s.move.stagger / Math.max(1, d.light[0].stagger),
+      power, heavy, skill: s.kind === 'skill', onFire: this.onFire, knock: heavy ? 7 : 2.5, poise: strikePoise(d, s.kind, s.move, power),
     });
   }
 

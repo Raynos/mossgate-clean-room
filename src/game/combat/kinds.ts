@@ -186,7 +186,7 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   }),
   // Circles, then pounces.
   thornhound: P({
-    kind: 'thornhound', radius: 0.55, height: 1.0, notice: 20, turn: 5, prefer: 5.5, circle: 1.8, poise: 2,
+    kind: 'thornhound', radius: 0.55, height: 1.0, notice: 20, turn: 5, prefer: 5.5, circle: 1.8, poise: 1.4,
     attacks: [
       A('bite', 'swipe', 'bite', 0.45, 0.15, 0.5, 0.87, { range: 1.5, arc: 1.3, knock: 2 }),
       A('pounce', 'lunge', 'pounce', 0.8, 0.35, 1.6, 1.25, { range: 7, width: 0.7, minDist: 3.5, maxDist: 8.5, cooldown: 3, knock: 5, weight: 2, exposed: true }),

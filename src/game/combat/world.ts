@@ -543,7 +543,8 @@ export class CombatWorld {
     if (!cand.length) return out;
     const n = Math.min(cand.length, s.maxTargets ?? cand.length);
     const data = WEAPON_DATA[s.weapon];
-    const poiseBase = s.heavy ? data.heavy.stagger : s.skill ? data.skill.stagger : data.light[0].stagger * s.power;
+    // a skill is flagged heavy too: its own stagger, not the heavy's
+    const poiseBase = s.skill ? data.skill.stagger : s.heavy ? data.heavy.stagger : data.light[0].stagger * s.power;
     const poise = poiseBase * (s.poise ?? 1);
     const knock = s.knock ?? (s.heavy ? 4 : 1.5);
     const st = this.sim.stats();
