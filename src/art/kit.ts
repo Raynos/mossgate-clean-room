@@ -270,6 +270,23 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       L.cone(0.1 + f * 0.05, 0.2 + f * 0.34, 4, [x, ey + 0.08, sz * (ez - 0.03), sz * (Math.PI - 0.42 - f * 0.3), 0, (f - 0.5) * 0.3], { color: 0xdcc47c, colorTop: f > 0.6 ? 0xa88e4c : 0xc4aa5e, flat: true });
     }
   }
+  // a stroke of weathered straw along the crown, broken in a place or two, and tufts of bright moss low on the eave:
+  // in shade the mats alone read as dark plates, and the roof needs its lightest and its greenest notes to hold a shape
+  {
+    const rr = rise + 0.35, n = Math.round(len * 1.5), m = Math.round(len * 1.1);
+    for (let i = 0; i < n; i++) {
+      const q = Math.sin((i + 1) * 78.233 + (o.seed ?? 1) * 3.71) * 43758.5453, f = q - Math.floor(q);
+      if (f < 0.14) continue;
+      const x = -len / 2 + 0.5 + (i / (n - 1)) * (len - 1.0), a = Math.PI / 2 + (f - 0.5) * 0.18;
+      L.ico(1, 1, [x, base + h - 0.04 + Math.sin(a) * rr, Math.cos(a) * half, 0, 0, 0, 0.42 + f * 0.2, 0.07, 0.2 + f * 0.12], { color: 0xcdb568, colorTop: 0xf0dc98, lumpy: 0.1, seed: (o.seed ?? 1) + 400 + i });
+    }
+    for (const sz of [-1, 1]) for (let i = 0; i < m; i++) {
+      const q = Math.sin((i + 1) * 39.346 + (o.seed ?? 1) * 5.13 + sz * 1.7) * 43758.5453, f = q - Math.floor(q);
+      if (f < 0.35) continue;
+      const x = -len / 2 + 0.4 + f * 0.5 + (i / m) * (len - 0.9), a0 = 0.1 + f * 0.14, a = sz > 0 ? a0 : Math.PI - a0;
+      L.ico(1, 1, [x, base + h - 0.04 + Math.sin(a) * rr, Math.cos(a) * half * 1.01, Math.atan2(Math.cos(a) / half, Math.sin(a) / rr), 0, 0, 0.3 + f * 0.3, 0.07, 0.2 + f * 0.16], { color: 0x5f9a44, colorTop: 0x9fd060, lumpy: 0.14, seed: (o.seed ?? 1) + 600 + i });
+    }
+  }
   // long grass and flowers along the ridge
   for (let i = 0; i < 16; i++) {
     const x = (r() - 0.5) * len * 0.92, a = Math.PI / 2 + (r() - 0.5) * 1.5;
@@ -473,14 +490,22 @@ export function pedlarCart(ps: PropSet): void {
   }
   // shop shelf folded down on the front, with wares
   W.box(2.6, 0.08, 0.7, [0, 1.05, 1.15], { color: C.plankLight });
+  // a lip along the shelf's front edge, and the lantern's own light lying on the boards under it and up the side panel
+  W.box(2.64, 0.05, 0.045, [0, 1.105, 1.49], { color: C.timber });
+  W.cyl(0.3, 0.3, 0.01, 10, [0.96, 1.096, 1.14, 0, 0, 0, 1.12, 1, 0.88], { color: 0xd4a860, plain: true });
+  W.cyl(0.16, 0.16, 0.012, 8, [1.1, 1.099, 1.14, 0, 0, 0, 1.1, 1, 0.9], { color: 0xe6c07a, plain: true });
+  W.box(0.012, 0.52, 0.66, [1.412, 1.52, 0.5], { color: 0xb7a67a, colorTop: 0xd9c48c, plain: true });
   for (const s of [-1, 1]) W.limb(s * 1.2, 0.0, 1.45, s * 1.2, 1.05, 1.45, 0.05, 0.05, 4, { color: C.timber });
-  // the awning: sun-faded strips that sag between their two poles, more in the middle than at the ends
+  // the awning: sun-faded strips that sag between their two poles, more in the middle than at the ends. Its front
+  // edge is folded down into a red lip that follows the sag, and the bunting hangs from the lip.
   for (let i = 0; i < 7; i++) {
-    const u = (i - 3) / 3, sag = (1 - u * u) * 0.09;
-    W.box(0.46, 0.05, 1.22, [-1.35 + i * 0.45, 2.36 - sag, 1.3, 0.3 + sag * 0.9, 0, u * 0.05], { color: i % 2 ? 0xe9dcb4 : 0xd9a441, colorTop: i % 2 ? 0xf3ead0 : 0xe8bd5c, plain: true });
+    const u = (i - 3) / 3, sag = (1 - u * u) * 0.17, rx = 0.3 + sag * 0.8;
+    const x = -1.35 + i * 0.45, ey = 2.36 - sag - 0.61 * Math.sin(rx), ez = 1.3 + 0.61 * Math.cos(rx);
+    W.box(0.47, 0.05, 1.22, [x, 2.36 - sag, 1.3, rx, 0, Math.atan(0.25 * u)], { color: i % 2 ? 0xe9dcb4 : 0xd9a441, colorTop: i % 2 ? 0xf3ead0 : 0xe8bd5c, plain: true });
+    W.box(0.49, 0.12, 0.035, [x, ey - 0.04, ez + 0.005, 0.12, 0, Math.atan(0.37 * u)], { color: 0xa83a30, colorTop: 0xd0523f, plain: true });
+    W.cone(0.19, 0.2, 4, [x, ey - 0.09, ez, Math.PI, 0.78, 0], { color: i % 2 ? C.cloth : C.clothBlue });
   }
   for (const s of [-1, 1]) W.limb(s * 1.5, 1.05, 1.45, s * 1.5, 2.2, 1.85, 0.03, 0.03, 4, { color: C.timber });
-  for (let i = 0; i < 7; i++) W.cone(0.22, 0.22, 4, [-1.35 + i * 0.45, 2.02, 1.85, Math.PI, 0.78, 0], { color: i % 2 ? C.cloth : C.clothBlue });
   // shafts
   for (const s of [-1, 1]) W.limb(s * 0.6, 0.9, -0.85, s * 0.5, 0.45, -2.6, 0.05, 0.04, 4, { color: C.timber });
   // a framed lantern on an iron bracket at the corner of the shelf
@@ -494,8 +519,9 @@ export function pedlarCart(ps: PropSet): void {
   const bolts = [0xb8443a, 0x3f6fae, 0xe2b23c];
   bolts.forEach((c, i) => W.cyl(0.085, 0.085, 0.5, 7, [-1.05 + (i % 2) * 0.09, 1.175 + (i === 2 ? 0.15 : 0), 1.02 + (i === 2 ? 0.09 : i * 0.18), Math.PI / 2, 0, 0.1 * i], { color: c, colorTop: shadeHex(c, 1.25), plain: true }));
   for (let i = 0; i < 3; i++) {
-    const x = -0.35 + i * 0.3, z = 1.1 + (i % 2) * 0.14, c = [0x4d8a7a, 0xc98a3c, 0x7a5aa6][i];
+    const x = -0.35 + i * 0.3, z = 1.27 + (i % 2) * 0.1, c = [0x4d8a7a, 0xc98a3c, 0x7a5aa6][i];
     W.lathe([[0.0, 0.0], [0.08, 0.0], [0.11, 0.1], [0.09, 0.2], [0.045, 0.25], [0.055, 0.3]], 8, [x, 1.09, z], { color: shadeHex(c, 0.8), colorTop: shadeHex(c, 1.3), plain: true });
+    W.cyl(0.15, 0.15, 0.008, 8, [x - 0.04, 1.094, z + 0.03, 0, 0, 0, 1.15, 1, 0.8], { color: 0x6a4e30, plain: true });
   }
   W.box(0.9, 0.05, 0.05, [0.85, 1.42, 0.92], { color: C.timber });
   for (const sx of [0.5, 1.2]) W.limb(sx, 1.09, 0.92, sx, 1.42, 0.92, 0.022, 0.022, 4, { color: C.timber });
@@ -505,7 +531,8 @@ export function pedlarCart(ps: PropSet): void {
     W.box(0.14, 0.025, 0.03, [x, 1.44, 0.955], { color: C.brass, plain: true });
     W.box(0.035, 0.1, 0.03, [x, 1.5, 0.955], { color: 0x5b3d24, plain: true });
   }
-  for (let i = 0; i < 2; i++) L.ico(0.09, 0, [0.15 + i * 0.2, 1.17, 1.3], { color: [0xd8344a, 0x6fae3e][i] });
+  for (let i = 0; i < 2; i++) { L.ico(0.09, 0, [0.44 + i * 0.2, 1.17, 1.36], { color: [0xd8344a, 0x6fae3e][i] }); W.cyl(0.11, 0.11, 0.008, 7, [0.42 + i * 0.2, 1.094, 1.38], { color: 0x6a4e30, plain: true }); }
+  W.box(0.62, 0.008, 0.2, [-1.0, 1.094, 1.16], { color: 0x6a4e30, plain: true });
   ps.box(0, 1.2, 0.2, 1.55, 1.2, 1.3);
   ps.spot('pedlar', 2.1, 0, 1.4, -0.6);
 }
