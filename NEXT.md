@@ -282,7 +282,8 @@ in the log. Old Hush fell on the first try in 211 game seconds and 176
 axe hits. Two caveats, both written out in that file: in chapter 6 the
 browser lost its save and the run went on from a save rebuilt at the
 last written checkpoint, and in chapter 11 eight quarry foes were
-moved by hand (below). Glowworm Sky took 11.4 minutes with no deaths, the Giant 21.9 with
+moved by hand (below). Glowworm Sky took 11.4 minutes with no deaths,
+the Giant 21.9 with
 none, the Great Barrow 39.1 with five. The Foreman and the Sleeper
 King were beaten by touch; the winning King fight drew 18 Road Bogles
 in 416 seconds, which lane K is weighing. Morning Breaks took 24.1
