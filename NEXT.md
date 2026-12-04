@@ -27,21 +27,59 @@ the work stands and what is owed.
 
 | Row | Ask                                         | State           |
 |-----|---------------------------------------------|-----------------|
-| W10 | Cut back the stair bend's overhang          | Lane G, running |
-| M9  | Shorten the boom at the stair bend          | Lane G, running |
-| P3  | Cut away cave roof between lens and hero    | Lane G, running |
+| W10 | Cut back the stair bend's overhang          | Open, lane G    |
+| M9  | Shorten the boom at the stair bend          | Open, lane G    |
+| P3  | Cut away cave roof between lens and hero    | Open, lane G    |
 | M7  | Larger next-striker mark with a backing     | Done, 2d4b48d   |
 | M2  | Foe level on the minimap from both axes     | Done, 89bbaf0   |
 | P7  | Minimap check with X and Z 100 m apart      | Done, 89bbaf0   |
-| G2  | Vary hatch cluster spacing on the bog bank  | Owed            |
-| G3  | Thin the flame over the near shoulder       | Owed            |
-| A3  | Offset simultaneous hit numbers sideways    | Owed            |
-| A4  | Light the nearest robe's lower edge         | Owed            |
-| A5  | A weight shift on the next waiting toad     | Owed            |
-| A8  | More haunch motion on the first fast turn   | Owed            |
-| P1  | Taper the cold chamber's tallest pillars    | Owed            |
+| G2  | Vary hatch cluster spacing on the bog bank  | Done, adcac4c   |
+| G3  | Thin the flame over the near shoulder       | Done, 2bac3cd   |
+| A3  | Offset simultaneous hit numbers sideways    | Done, 2bac3cd   |
+| A4  | Light the nearest robe's lower edge         | Done, 8335656   |
+| A5  | A weight shift on the next waiting toad     | Done, 2bac3cd   |
+| A8  | More haunch motion on the first fast turn   | Done, 2bac3cd   |
+| P1  | Taper the cold chamber's tallest pillars    | Done, 99d6c82   |
 | M10 | Ring warning on a real phone speaker        | Needs a phone   |
 | P6  | Ten minutes of frame times on a real phone  | Needs a phone   |
+
+None of the rows marked done has been re-scored: the critic has not
+played since the fourth pass.
+
+The stair bend: lane G's camera change is in (ca7322c), but the lead's
+own check on a phone-sized view still lost the hero at (32.7, -3.1) and
+had the lens in the hood at (35.8, -3.2). Lane G has the frames.
+
+## Built since the fourth pass
+
+- **Minimap.** Markers and the selected foe's ring are placed from the
+  hero's east and south (89bbaf0, with a test).
+- **Stairs under the hills.** Hero and creatures are drawn on the tread
+  they stand on, and their contact shadow lies on it (8335656, 4ddae6e).
+  Before, boots and robe hems were sunk up to 0.3 m into each step.
+- **Old Hush.** He lifts his head in the last half second of his
+  recovery (2bac3cd, on lane K's timer 1e4357d). Lane K's eight fresh
+  hand fights: six won in 106 to 190 s, no hit over 17% (ca5d1a3).
+- **Combat reading.** The toad due next shifts its weight, a robe's hem
+  is its lightest line, hit numbers fan sideways, warning marks lie flat
+  on the floor they were cast on (4564de2), and on a small screen a
+  crowd prints two names and slim bars for the rest (28bd143).
+- **The Cold Hearth.** Ring stones are tapering menhirs, kerb stones are
+  worn teeth, the hearth crackles under the ring cue (99d6c82, 2fa28fe).
+- **Water.** Sky strokes are measured from the eye, so the bog's water
+  has level strokes, not hairlines from bank to boots (e433a56).
+- **From the desktop play-through** (`docs/PLAYTHROUGH-R1.md`): the
+  market passage into the Drowned Places has no sill, the Sinkhole's lip
+  is roped, the Giant's crown has a parapet, the quarry pit has a ramp
+  road out and the Ford pit a walked way out (f91b975, 882b9c9, 4ef8949,
+  a6270ba).
+
+Still open from that play-through, with their owners: glowmoths that
+melee cannot reach, a Stone Warden that cannot be hit, the wake-up fire
+after a death in the Drowned Places, scene lines opening under attack
+(lane K); Sedge Tor's sides, Fennick's corner, the Updraft Hall climb,
+the Ford Brazier on its lip (lane G); a way up out of the Glowworm Caves
+and an arrow for the next landing inside the Giant (not started).
 
 ## Built since the third pass
 
@@ -76,24 +114,23 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 
 ## Owed, in order
 
-1. **The Long Stair's first covered bend** on a phone: the lens goes into
-   rock and hides the hero near (32.7, -3.1). Three rows hang on it. Lane
-   G has it.
-2. **Old Hush by hand.** Lane K's input driver won 2 of 6 on HEAD where
-   earlier builds won 4 of 4, and the critic lost to him too. Lane K is
-   logging what kills it before anything is retuned.
-3. **A fresh run by real input**, level 1 to the ending. Lane P is playing
-   the story through; its notes are `docs/PLAYTHROUGH-R1.md`.
-4. **The lead's own blind score** on the 56 rows, written to
-   `docs/ROUND-1.md`, with `docs/media/` re-shot.
-5. **The owed rows in the table above**, then the fourth pass's "For
-   9/10" asks, lowest group first (polish, then animation).
-6. **Play it on a real iPhone** (P6, M10). Every phone look so far was a
+1. **The Long Stair's first covered bend** on a phone (above).
+2. **The play-through's open problems** (above), then lane P's run on to
+   the ending card.
+3. **The item check.** The Codex buddy is checking every BORROW-R1 item
+   by real input on both layouts and writing `docs/ROUND-1-CHECK.md`;
+   the lead folds that into `docs/ROUND-1.md`.
+4. **A fresh run on a phone-sized screen by touch**, also the buddy's:
+   `docs/PLAYTHROUGH-PHONE-R1.md`.
+5. **The lead's own blind score** on the 56 rows, in `docs/ROUND-1.md`,
+   with `docs/media/` re-shot.
+6. **A fifth blind pass** once 1 and 2 are in.
+7. **Play it on a real iPhone** (P6, M10). Every phone look so far was a
    402x874 headless browser on the Mac.
-7. **Round seven of the target loop.** Round six's notes are answered for
-   the pedlar's cart, roofs, the night yard, pennants, flower stands, the
-   mushroom pools and cottage end walls. For the hearth frame hand over
-   the cold chamber (`hearthcold`), not the lit one.
+8. **Round eight of the target loop.** Round seven's notes are in
+   `astra/loop/r7/` in the lead's scratch; built from them so far: flat
+   warning marks, crowd names, contact shadows, the bog's water, the
+   hood's fold.
 
 ## Graphics still owed
 
