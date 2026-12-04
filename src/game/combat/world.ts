@@ -2156,7 +2156,11 @@ export class CombatWorld {
     }
     // a hit pulls snuffers off their fire, wakes sleepers, starts fights
     if (m.prof.snuffs && !m.boss) {
-      if (m.state === 'windup' && atk?.shape === 'snuff') this.cancelToChase(m);
+      if (m.state === 'windup' && atk?.shape === 'snuff') {
+        // caught in the act (the Snuffer Hunt counts these)
+        if (m.fireId) this.bus.emit('snuffStopped', { kind: m.kind, fire: m.fireId });
+        this.cancelToChase(m);
+      }
       m.pulledT = TUNING.pulledTime;
     }
     if (!m.aggro && m.hp > 0 && m.state !== 'spawn') {

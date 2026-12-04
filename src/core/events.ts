@@ -8,6 +8,8 @@ export interface GameEvents {
   enemyKilled: { kind: EnemyId; level: number; tier: EnemyTier; elite?: EliteId; zone: ZoneId; weapon: WeaponId; onFire: boolean };
   fireLit: { id: FireId; first: boolean }; // first=false when relit during Mistfall
   fireSnuffed: { id: FireId };
+  /** the hero's blow stopped a snuffer reaching for this fire */
+  snuffStopped: { kind: EnemyId; fire: FireId };
   npcTalked: { npc: NpcId };
   zoneEntered: { zone: ZoneId; first: boolean };
   poiReached: { poi: PoiId; first: boolean };

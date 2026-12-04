@@ -242,6 +242,22 @@ foes.ts puts three values on each creature's anim input every frame:
 They are not yet in `CreatureAnim` (src/art/creatures.ts); add them there
 when a pose reads them.
 
+## The Snuffer Hunt: caught in the act (snuffhunt.test.ts)
+
+The third blind pass found the hunts near the Hollow all asked for a body
+count (W6). The Snuffer Hunt now asks for three snuffers caught in the
+act: a blow that lands while a snuffer winds up to put out a fire stops
+it (the fire stays lit), and the world sends `snuffStopped` with the fire.
+The sim counts these (`snuffsStopped`, saved), and each catch before the
+last says where: "Caught a snuffer at the Gate Brazier! 1 of 3 for the
+Snuffer Hunt." Kills no longer count toward it. Any named fire will do:
+the snuffer raid on the Gate Brazier is the sure place, but the raid
+stops once its happening is done. Two wild camps sit within the 24 m a
+snuffer looks for a fire (`snuffSeek`): by the Thicket-edge Brazier
+(21.8 m) and the Downs Wall Brazier (21.5 m). The reward is that of
+twelve kills, as before. The economy playthrough catches one snuffer in
+four.
+
 By real input (keys and mouse on the desktop view, a level 20 hero in
 story gear: staff, sling, kiln 0, 60 s a light), three fights with the
 hold and the cap at health 2.35x were all won, in 122, 123 and 154 s, with

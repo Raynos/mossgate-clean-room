@@ -496,7 +496,7 @@ export class Sim implements QuestHost {
   bountyStatus(id: BountyId): BountyStatus {
     const def = BOUNTIES[id];
     const s = this.state;
-    const have = def.type === 'elite' ? s.eliteKills[id as keyof typeof ELITES] ?? 0 : s.kills[id as keyof typeof ENEMIES] ?? 0;
+    const have = def.caught ? s.snuffsStopped : def.type === 'elite' ? s.eliteKills[id as keyof typeof ELITES] ?? 0 : s.kills[id as keyof typeof ENEMIES] ?? 0;
     return { def, have: Math.min(have, def.need), ready: s.bountiesReady.includes(id), claimed: s.bountiesClaimed.includes(id) };
   }
 
@@ -619,6 +619,7 @@ export class Sim implements QuestHost {
       this.offs.push(this.bus.on(k, fn));
     };
     on('enemyKilled', (e) => this.onEnemyKilled(e));
+    on('snuffStopped', (e) => this.onSnuffStopped(e));
     on('fireLit', (e) => this.onFireLit(e.id));
     on('fireSnuffed', (e) => {
       this.state.litFires = this.state.litFires.filter((f) => f !== e.id);
@@ -664,6 +665,21 @@ export class Sim implements QuestHost {
     }
     const def = BOUNTIES[bounty];
     if (count === 1) this.earnTitle(def.title);
+    if (!def.caught) this.bountyReached(bounty, count);
+  }
+
+  /** A snuffer stopped as it reached for a fire: the Snuffer Hunt counts these, not bodies. */
+  private onSnuffStopped(e: GameEvents['snuffStopped']): void {
+    const s = this.state;
+    const n = ++s.snuffsStopped;
+    const hunt = (Object.values(BOUNTIES) as BountyDef[]).find((b) => b.caught && b.target === e.kind);
+    if (!hunt || s.bountiesClaimed.includes(hunt.id) || s.bountiesReady.includes(hunt.id)) return;
+    if (n < hunt.need) this.toast(`Caught a ${ENEMIES[e.kind].name.toLowerCase()} at the ${FIRES[e.fire].name}! ${n} of ${hunt.need} for the ${hunt.name}.`, 'quest');
+    this.bountyReached(hunt.id, n);
+  }
+
+  private bountyReached(bounty: BountyId, count: number): void {
+    const s = this.state, def = BOUNTIES[bounty];
     if (count >= def.need && !s.bountiesReady.includes(bounty) && !s.bountiesClaimed.includes(bounty)) {
       s.bountiesReady.push(bounty);
       this.bus.emit('bountyDone', { bounty, title: def.name });

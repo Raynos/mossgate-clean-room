@@ -12,6 +12,8 @@ export interface BountyDef {
   /** Enemy kind for hunts, elite id for elite notices. */
   target: BountyId;
   need: number;
+  /** A catch, not a body count: `need` counts snuffers stopped in the act at a fire. */
+  caught?: boolean;
   /** Level the reward is pitched at. */
   level: number;
   name: string;
@@ -25,10 +27,10 @@ export interface BountyDef {
 
 interface Text { notice: string; trophy: string; title: string }
 
-const HUNTS: Record<EnemyId, Text & { need: number }> = {
+const HUNTS: Record<EnemyId, Text & { need: number; caught?: boolean }> = {
   mossling: { need: 15, notice: 'Mosslings are sitting in the cabbages again, pretending to be cabbages. Shoo fifteen.', trophy: 'Mossling’s Best Hat', title: 'Lawn Botherer' },
   burrback: { need: 10, notice: 'Burrbacks keep rolling through the washing line. Unroll ten, and mind the sheets.', trophy: 'A Burr the Size of a Pudding', title: 'Prickle Picker' },
-  snuffer: { need: 12, notice: 'Snuffers pinched every candle off Granny Teasel’s windowsill. Twelve, please.', trophy: 'A Very Long Snuffing Hood', title: 'Wick Defender' },
+  snuffer: { need: 3, caught: true, notice: 'Snuffers pinched every candle off Granny Teasel’s windowsill. Catch three in the act: strike one as it reaches for a brazier, before the flame goes out.', trophy: 'A Very Long Snuffing Hood', title: 'Wick Defender' },
   thornhound: { need: 10, notice: 'Thornhounds are chewing the gateposts to splinters. Ten should teach them manners.', trophy: 'A Thornhound’s Chewed Ball', title: 'Good Boy (Honorary)' },
   gloomling: { need: 15, notice: 'The root-folk would like fifteen gloomlings moved along, nicely, from the mushroom beds.', trophy: 'A Pearl-pale Mossling Cap', title: 'Cave Gardener' },
   bogtoad: { need: 10, notice: 'Bogtoads are croaking through choir practice. Ten fewer would be lovely.', trophy: 'A Toad-tongue Bookmark', title: 'Kisser of No Toads' },
@@ -69,11 +71,11 @@ const huntDefs = (Object.keys(HUNTS) as EnemyId[]).map((id): BountyDef => {
   const level = Math.round((lo + hi) / 2);
   const t = HUNTS[id];
   return {
-    id, type: 'hunt', target: id, need: t.need, level,
+    id, type: 'hunt', target: id, need: t.need, level, ...(t.caught ? { caught: true } : {}),
     name: `${ENEMIES[id].name} Hunt`, notice: t.notice, trophy: t.trophy, title: t.title,
-    // Worth ~60% extra xp and ~40% extra acorns on top of the kills themselves.
-    xp: Math.round(t.need * mobXp(level) * 0.6),
-    acorns: Math.round(t.need * mobAcorns(level) * 0.4),
+    // Worth ~60% extra xp and ~40% extra acorns on top of the kills themselves (a catch pays as four kills).
+    xp: Math.round(t.need * (t.caught ? 4 : 1) * mobXp(level) * 0.6),
+    acorns: Math.round(t.need * (t.caught ? 4 : 1) * mobAcorns(level) * 0.4),
   };
 });
 

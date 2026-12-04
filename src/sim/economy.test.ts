@@ -122,6 +122,8 @@ function playthrough(seed: number): Run {
     const tier = rng() < 0.05 ? 'rare' : 'normal';
     const xpBefore = sim.state.xp + sumXpTo(sim.level());
     const before = sim.state.acorns;
+    // a snuffer fought where snuffers go, by the fires: one in four is caught in the act first (the Snuffer Hunt)
+    if (kind === 'snuffer' && rng() < 0.25) sim.bus.emit('snuffStopped', { kind, fire: 'hollow_gate' });
     sim.bus.emit('enemyKilled', { kind, level, tier, zone: 'meadow', weapon: 'staff', onFire: false });
     const gained = sim.state.acorns - before;
     run.killAcorns += gained;

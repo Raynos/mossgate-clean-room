@@ -61,6 +61,8 @@ export interface SaveData {
   flags: string[];
   kills: Partial<Record<EnemyId, number>>;
   eliteKills: Partial<Record<EliteId, number>>;
+  /** Snuffers stopped in the act of putting out a fire (the Snuffer Hunt). */
+  snuffsStopped: number;
   /** Target reached, reward waiting at the board. */
   bountiesReady: BountyId[];
   bountiesClaimed: BountyId[];
@@ -115,6 +117,7 @@ export function newSave(): SaveData {
     flags: [],
     kills: {},
     eliteKills: {},
+    snuffsStopped: 0,
     bountiesReady: [],
     bountiesClaimed: [],
     titles: [],
@@ -211,6 +214,7 @@ export function migrate(raw: unknown): SaveData {
   s.flags = listOf(raw.flags, str);
   s.kills = countsOf(raw.kills, isEnemy);
   s.eliteKills = countsOf(raw.eliteKills, isElite);
+  s.snuffsStopped = int(raw.snuffsStopped, 0, 0);
   s.bountiesClaimed = listOf(raw.bountiesClaimed, isBounty);
   s.bountiesReady = listOf(raw.bountiesReady, isBounty).filter((b) => !s.bountiesClaimed.includes(b));
   s.titles = listOf(raw.titles, str);
