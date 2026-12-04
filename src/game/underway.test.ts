@@ -19,6 +19,18 @@ describe('the way under the hills', () => {
     expect(d.land).toBe(true);
   });
 
+  it('to a way in on the land it leads by the land\'s ways round: out of the Hollow\'s yard by a gap, not at the wall', () => {
+    // from Wren for the Great Barrow's first step, the Way Down's root fall and the Drowned Steps: the straight line at the
+    // door crosses the yard wall away from its gaps, and the audit's walker stood at it (-24, 19.8), (-29.4, -6.3), (25.6, 15.8)
+    for (const to of [P(-190.6, 295.86, 181), P(-35, 150, -20), P(130, 149, 172)]) {
+      const d = nextDoor(P(9.19, 235.87, -6.98), to, under);
+      expect(d).not.toBe(null);
+      // a point by the yard (the way out of it), not the far door
+      expect(Math.hypot(d!.x, d!.z), `${to.x},${to.z}`).toBeLessThan(40);
+      expect(d!.land).toBe(true);
+    }
+  });
+
   it('from the Way Down to the Lantern Market: along the tunnels, not through the rock', () => {
     expect(door(P(-165, 151, -25), P(-50, 150, 10))).toEqual([-178, -4]);
     expect(door(P(-128, 146, 52), P(-50, 150, 10))).toEqual([-106, 48]);

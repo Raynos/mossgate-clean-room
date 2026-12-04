@@ -260,6 +260,10 @@ export function pitInVia(from: XZ & { y?: number }, to: XZ & { y?: number }): { 
 // Hollow a playtester was held on it at (52.4, -16.2), and the way up is from the east (docs/PLAYTHROUGH-R1.md).
 export const UP_WAYS: readonly { name: string; top: [number, number]; r: number; foot: [number, number] }[] = [
   { name: 'the Meadow Green', top: [66, -22], r: 14, foot: [80, 5] },
+  // the Barrow Door Brazier stands on the Great Barrow's mound 7 m over its door, where the mound climbs at 60 degrees:
+  // from Nine Wicks, south-east, the straight line held the hero against the door's jamb at (-178.3, 176.4); from the
+  // east it is a walk of 2 s
+  { name: 'the Barrow Door Brazier', top: [-178, 181], r: 5, foot: [-166, 180] },
 ];
 /** The foot of the way up for a goal on a top, for a hero below it; null where the goal itself will do. */
 export function upVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number; z: number } | null {
@@ -312,12 +316,14 @@ function steepAlong(i: number, k: number, to: XZ): boolean {
 export function fordOutVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number; z: number } | null {
   if (Math.hypot(from.x - FORD_AT[0], from.z - FORD_AT[1]) > 60 || Math.hypot(to.x - from.x, to.z - from.z) < 3 || !steepOn(from.x, from.z, to)) return null;
   // where you get onto each way out: where you are on it; off it in the bowl, at the water's edge (the Ford Brazier's
-  // apron stands a bank's height above the lane where it starts to climb); off it out of the bowl, not at all
+  // apron stands a bank's height above the lane where it starts to climb); off it out of the bowl, down to it from up to
+  // 15 m away (a thistledown glide can end anywhere in the cut the Ford path climbs: from its west bank, 4 to 10 m off
+  // the path, the line to Bryony in the Hollow ran up the hill and a hero walked 2 m in 9 s, (97.7, 87.9))
   const inBowl = Math.hypot(from.x - FORD_AT[0], from.z - FORD_AT[1]) < 9;
   let best: { cost: number; road: readonly V2[]; s: number; exit: number } | null = null;
   for (let i = 0; i < FORD_OUTS.length; i++) {
     const road = FORD_OUTS[i], p = project(road, from.x, from.z), on = p.off <= ON_WAY;
-    if (!inBowl && p.off > 4) continue;
+    if (!inBowl && p.off > 15) continue;
     const s = on || !inBowl ? p.s : Math.min(p.s, 2), len = FORD_OUT_LEN[i];
     // the first point on along it from which the straight line can be climbed
     let k = Math.ceil(s / 2);
@@ -343,7 +349,7 @@ export function fordOutVia(from: XZ & { y?: number }, to: XZ): { x: number; y: n
 // leave the yard and 45 of those that come into it. Across the wall the arrow now goes by the gap that makes the
 // shortest way, first to a point on your side of it, then through it.
 /** the gaps' bearings round the yard, as hollow.ts lays them out (atan2(z, x)), and how far either side of each a
- * body passes clear (posts 0.02 rad out from a gap's edge, 0.6 m round; the stile's slabs 1.6 m either side) */
+ * body passes clear (posts 0.02 rad out from a gap's edge, 0.6 m round) */
 const YARD_WAYS: readonly { a: number; half: number; inner: readonly V2[] }[] = (() => {
   const out: { a: number; half: number; inner: V2[] }[] = [];
   for (const rd of ROADS) {
@@ -359,8 +365,8 @@ const YARD_WAYS: readonly { a: number; half: number; inner: readonly V2[] }[] = 
       break;
     }
   }
-  const st = Math.atan2(26.8, 17.4);
-  out.push({ a: st, half: 0.7, inner: [[Math.cos(st) * (YARD_R - 5), Math.sin(st) * (YARD_R - 5)], [Math.cos(st) * YARD_R, Math.sin(st) * YARD_R]] });
+  // (not the stile south-east: from Teasel for the mill pond, led out over it, the hero stood at (10.9, 20.1) and at
+  // (8.5, 31.9) for 90 s in the game; its slabs pass a body only square on, so the arrow leaves and comes in by roads)
   return out;
 })();
 const wrapA = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));

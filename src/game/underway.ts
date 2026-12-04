@@ -4,6 +4,7 @@
 // the arrow points at the next doorway on that road, never straight through rock
 // or up onto the hill over a cave.
 import { ROOMS, SHAFTS, TUNNELS, type Room, type Tunnel } from '../world/under';
+import { surfaceVia } from './vias';
 
 export type P3 = { x: number; y: number; z: number };
 type Pt = [x: number, z: number, y: number];
@@ -119,7 +120,14 @@ export function nextDoor(from: P3, to: P3, under: (p: P3) => boolean): { x: numb
   const aim: Pt = out ? [out.x, out.z, out.y] : [to.x, to.z, to.y];
   // (no doorway left: you stand in the last one, at the head of the place's own winding road)
   const tb = out ? undefined : map().places.find((q) => q.id === b)?.tunnel;
-  return (tun && bend(tun, from, aim)) || (tb && bend(tb, from, aim)) || out;
+  const next = (tun && bend(tun, from, aim)) || (tb && bend(tb, from, aim)) || out;
+  // a way in on the land is walked to over the land, and so by the land's own ways round (vias.ts): from the Hollow
+  // straight at the Way Down, the Great Barrow's door or the Drowned Steps held the hero at the yard wall
+  if (next && next.land) {
+    const v = surfaceVia(from, { x: next.x, z: next.z, y: next.y });
+    if (v) return { x: v.x, z: v.z, y: v.y, land: true };
+  }
+  return next;
 }
 
 /**

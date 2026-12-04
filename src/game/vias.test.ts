@@ -154,6 +154,21 @@ describe('ways round on the land', () => {
         if (Math.hypot(x, z) > YARD_R + 6 && Math.hypot(gx, gz) > YARD_R) break;
       }
     }
+    // and never over the stile (south-east, atan2(26.8, 17.4)): from Teasel for the mill pond, led over it, the hero stood
+    // at (10.9, 20.1) in the game
+    const st = Math.atan2(26.8, 17.4);
+    for (const [x0, z0] of [[-19.56, 7.78], [10.9, 20.1]]) {
+      let x = x0, z = z0;
+      for (let k = 0; k < 200; k++) {
+        const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, { x: 138, z: 50 }) ?? { x: 138, z: 50 };
+        const d = Math.hypot(v.x - x, v.z - z), nx = x + ((v.x - x) / d) * Math.min(0.8, d), nz = z + ((v.z - z) / d) * Math.min(0.8, d);
+        if ((Math.hypot(x, z) - YARD_R) * (Math.hypot(nx, nz) - YARD_R) <= 0) {
+          expect(Math.abs(Math.atan2(Math.sin(Math.atan2(nz, nx) - st), Math.cos(Math.atan2(nz, nx) - st))) * YARD_R, `${x0},${z0}: out over the stile`).toBeGreaterThan(3);
+          break;
+        }
+        x = nx; z = nz;
+      }
+    }
     // inside to inside, and outside to outside: left alone
     expect(yardVia({ x: 9.2, z: -7 }, { x: -19.6, z: 7.8 })).toBe(null);
     expect(yardVia({ x: 80, z: 112 }, { x: -33, z: 75 })).toBe(null);
@@ -242,6 +257,17 @@ describe('ways round on the land', () => {
     expect(surfaceVia({ x: 79, y: surfaceHeight(79, 4), z: 4 }, fire)).toBe(null);
     expect(surfaceVia({ x: 70, y: surfaceHeight(70, -20), z: -20 }, fire)).toBe(null);
   });
+  it('for the Barrow Door Brazier it leads round to the mound\'s gentle east side, not up over the door', () => {
+    const fire = { x: -178, z: 181 }, foot = UP_WAYS.find((u) => u.name === 'the Barrow Door Brazier')!.foot;
+    // by the door's jamb, where the hero from Nine Wicks was held, south of it, and out toward Nine Wicks
+    for (const [x, z] of [[-178.3, 176.4], [-176, 166], [-170, 170], [-150, 130]]) {
+      const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, fire);
+      expect(v, `${x},${z}`).not.toBe(null);
+      expect(Math.hypot(v!.x - foot[0], v!.z - foot[1]), `${x},${z}`).toBeLessThan(0.01);
+    }
+    // from the east side: the brazier itself
+    expect(surfaceVia({ x: -166, y: surfaceHeight(-166, 178), z: 178 }, fire)).toBe(null);
+  });
 
   it('on the walk, at its near end, or across the race it points at the flag', () => {
     for (const [x, z] of [[112, 53.5], [121, 53.2], [130, 53.4], [130, 62], [138, 66], [134, 70]]) expect(surfaceVia({ x, z }, flag)).toBe(null);
@@ -252,6 +278,8 @@ describe('ways round on the land', () => {
     // from its apron, where the game set a hero down, to the Hollow, the green, the High Pass, the Great Oak, the barrow
     // road and the Millrace flag. Straight at the Hollow he stood at (78.3, 109.6) under the hill north of the ford.
     const legs: [number, number, number, number][] = [[70, 110, 134, 56]];
+    // and from a ring of thistledown landings in the cut the Ford path climbs, round (97.7, 87.9), to Bryony in the Hollow
+    for (const r of [0, 3, 6, 10]) for (let a = 0; a < (r ? 8 : 1); a++) legs.push([97.7 + r * Math.cos((a * Math.PI) / 4), 87.9 + r * Math.sin((a * Math.PI) / 4), 19.26, 13.08]);
     for (const [x0, z0] of [[80, 112], [78.3, 109.6], [82, 117]])
       for (const [gx, gz] of [[9.2, -7], [-18, -14], [66, -22], [0, -150], [-170, -28], [10, 84], [150, 152], [134, 56]]) legs.push([x0, z0, gx, gz]);
     for (const [x0, z0, gx, gz] of legs) {
