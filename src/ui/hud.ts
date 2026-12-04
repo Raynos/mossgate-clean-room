@@ -31,7 +31,9 @@ import { mmPoint } from './minimap-proj';
 import { TIP_ORDER, tipStep, tipText, type TipId } from './tips';
 
 export type HudMode = 'portrait' | 'landscape' | 'desktop';
-export interface TagOpts { name?: string; sub?: string; hp?: number; cls?: string; marker?: 'yellow' | 'grey' | 'turnin' | 'active' | 'none'; con?: string }
+export interface TagOpts { name?: string; sub?: string; hp?: number; cls?: string; marker?: 'yellow' | 'grey' | 'turnin' | 'active' | 'none'; con?: string;
+  /** this tag keeps its name when names crowd (the foe you are on, the one about to strike) */
+  keep?: boolean }
 export interface Prompt { label: string; sub?: string; icon?: IconId }
 export interface MapDot { x: number; z: number; kind: 'fire' | 'unlit' | 'npc' | 'quest' | 'turnin' | 'enemy' | 'elite' | 'poi' | 'chest' | 'traveller' }
 
@@ -44,7 +46,7 @@ const FIGHT_R = 28;
 const LOG_SECS = 14;
 type MenuId = 'bag' | 'quests' | 'map' | 'char' | 'menu';
 
-interface Tag { e: HTMLElement; sig: string; hpEl: HTMLElement | null; used: boolean; dim?: boolean }
+interface Tag { e: HTMLElement; sig: string; hpEl: HTMLElement | null; used: boolean; dim?: boolean; slim?: boolean }
 interface Dmg { e: HTMLElement; t: number; life: number; x: number; y: number; z: number; ox: number; rise: number; on: boolean }
 interface Foe { uid: number; name: string; level: number; hp: number; maxHp: number; tier: string; aggro: boolean; state: string; x: number; y: number; z: number }
 
@@ -101,6 +103,8 @@ export class Hud {
   private bossEl!: HTMLElement; private bossFill!: HTMLElement; private bossGhost!: HTMLElement; private bossSig = ''; private bossOn = false;
   private tf!: HTMLElement; private tfName!: HTMLElement; private tfLvl!: HTMLElement; private tfFill!: HTMLElement; private tfGhost!: HTMLElement; private tfTxt!: HTMLElement;
   private tfUid = -1; private tfSig = '';
+  /** the foe the HUD is on (its target frame and minimap ring), or -1 */
+  get focusUid(): number { return this.tfUid; }
   private vig!: HTMLElement; private fadeEl!: HTMLElement; private cineEl!: HTMLElement;
   private courseEl!: HTMLElement; private courseOn = false; private countEl!: HTMLElement;
   private tagsEl!: HTMLElement; private tags: Tag[] = []; private tagN = 0;
@@ -417,17 +421,32 @@ export class Hud {
     const rem = parseFloat(document.documentElement.style.fontSize) || 10, pl = this.placed;
     const hw = Math.max(o.hp !== undefined ? 3.6 : 0, (o.name?.length ?? 0) * 0.36, (o.sub?.length ?? 0) * 0.27, o.marker && o.marker !== 'none' ? 1.5 : 0) * rem;
     const th = ((o.name ? 1.65 : 0) + (o.sub ? 1.25 : 0) + (o.hp !== undefined ? 1 : 0) + (o.marker && o.marker !== 'none' ? 3 : 0)) * rem;
-    for (let pass = 0; pass < 3; pass++) {
-      let moved = false;
-      for (let i = 0; i < pl.length; i += 4) {
-        if (Math.abs(_v.x - pl[i]) < hw + pl[i + 2] && _v.y > pl[i + 1] - pl[i + 3] && _v.y - th < pl[i + 1]) { _v.y = pl[i + 1] - pl[i + 3] - 2; moved = true; }
+    const y0 = _v.y;
+    const stand = (w: number, h: number): boolean => {
+      let bumped = false;
+      _v.y = y0;
+      for (let pass = 0; pass < 3; pass++) {
+        let moved = false;
+        for (let i = 0; i < pl.length; i += 4) {
+          if (Math.abs(_v.x - pl[i]) < w + pl[i + 2] && _v.y > pl[i + 1] - pl[i + 3] && _v.y - h < pl[i + 1]) { _v.y = pl[i + 1] - pl[i + 3] - 2; moved = true; bumped = true; }
+        }
+        if (!moved) break;
       }
-      if (!moved) break;
-    }
-    pl.push(_v.x, _v.y, hw, th);
+      return bumped;
+    };
+    let w = hw, h = th;
+    const crowded = stand(w, h), dim = !!this.promptSub && !!o.name && o.hp === undefined && o.name !== this.promptSub;
+    // On a phone a crowd's names are not all printed. A foe whose name would have to climb onto another's shrinks
+    // to its health bar, unless it is the one you are on or the one about to strike; and while a prompt names
+    // someone, a bystander's name that would crowd another is not shown at all.
+    const small = this.mode !== 'desktop';
+    const slim = small && crowded && o.hp !== undefined && !!o.name && !o.keep && !(o.cls ?? '').includes('strike');
+    if (slim) { w = 3.6 * rem; h = rem; stand(w, h); }
+    if (small && crowded && dim) { t.e.style.display = 'none'; t.used = true; return; }
+    if (slim !== !!t.slim) { t.slim = slim; t.e.classList.toggle('slim', slim); }
+    pl.push(_v.x, _v.y, w, h);
     t.e.style.display = 'block';
     t.e.style.transform = `translate(${_v.x.toFixed(1)}px,${_v.y.toFixed(1)}px)`;
-    const dim = !!this.promptSub && !!o.name && o.hp === undefined && o.name !== this.promptSub;
     if (dim !== !!t.dim) { t.dim = dim; t.e.style.opacity = dim ? '0.45' : ''; }
     t.used = true;
   }

@@ -444,6 +444,7 @@ export class Foes implements GameSystem {
         hud.tag(e.x, ey + e.height * (c.family.floats ? 1.12 : 1) + 0.3, e.z, {
           name: `${e.name}  ${e.level}`, hp: e.aggro || hurt ? e.hp / e.maxHp : undefined, cls: e.tier === 'normal' ? '' : 'elite',
           con: dl >= 4 ? 'red' : dl >= 2 ? 'orange' : dl >= -1 ? 'yellow' : dl >= -4 ? 'green' : 'grey',
+          keep: e.uid === hud.focusUid || next?.enemy === e,
         });
       }
       if (dist < 80 && !a.dormant) hud.dots.push({ x: e.x, z: e.z, kind: big ? 'elite' : 'enemy' });
