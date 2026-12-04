@@ -44,6 +44,19 @@ describe('the way under the hills', () => {
     expect(door(P(-38, 150, 6), P(20, 236, 20))).toEqual([Math.round(-36.5), 6]);
   });
 
+  it('standing in a walk-in mouth, the arrow points on down the road', () => {
+    // the Barrow Roads' mouth on the downs: on to the first lantern, not at your own feet
+    expect(door(P(-181.7, 295.5, 175.2), P(-216.4, 275, 154))).not.toEqual([-182, 174]);
+    expect(door(P(-160, 300, 160), P(-216.4, 275, 154))).toEqual([-182, 174]);
+  });
+
+  it('down a winding road the arrow takes the bends, not the line through the rock', () => {
+    // just inside the Barrow Roads, for the first road lantern: the road turns at (-203, 190) and (-214, 176)
+    expect(door(P(-193.8, 293.8, 181.6), P(-216.4, 275, 154))).toEqual([-203, 190]);
+    expect(door(P(-203, 288, 189), P(-216.4, 275, 154))).toEqual([-214, 176]);
+    expect(door(P(-214, 279, 172), P(-216.4, 275, 154))).toBe(null);
+  });
+
   it('no doorway when you are already there, or nothing is under', () => {
     expect(door(P(-55, 150, 5), P(-50, 150, 10))).toBe(null);
     expect(door(P(0, 236, 0), P(50, 240, 50))).toBe(null);

@@ -10,7 +10,7 @@ type Pt = [x: number, z: number, y: number];
 
 interface Place { id: string; room?: Room; tunnel?: Tunnel }
 /** A doorway between two places (or between a place and the land: `to` null). */
-interface Door { a: string; b: string | null; at: Pt; up: boolean; down: boolean }
+interface Door { a: string; b: string | null; at: Pt; up: boolean; down: boolean; walk?: boolean }
 
 const SURFACE = '';
 /** standing this close to a doorway, you are through it */
@@ -71,7 +71,7 @@ function build(): { places: Place[]; doors: Door[] } {
       }
     });
     // a walk-in mouth opens on the land
-    if (mouth(t)) doors.push({ a: t.id, b: null, at: e[0], up: true, down: true });
+    if (mouth(t)) doors.push({ a: t.id, b: null, at: e[0], up: true, down: true, walk: true });
   }
   for (const s of SHAFTS) {
     const r = ROOMS.find((m) => Math.hypot(s.x - m.x, s.z - m.z) <= m.r);
@@ -104,7 +104,40 @@ export function nextDoor(from: P3, to: P3, under: (p: P3) => boolean): { x: numb
   const fu = under(from), tu = under(to);
   if (!fu && !tu) return null;
   const a = fu ? placeAt(from) : SURFACE, b = tu ? placeAt(to) : SURFACE;
-  if (a === null || b === null || a === b) return null;
+  if (a === null || b === null) return null;
+  const tun = a === SURFACE ? undefined : map().places.find((q) => q.id === a)?.tunnel;
+  if (a === b) return tun ? bend(tun, from, [to.x, to.z, to.y]) : null;
+  const out = doorOn(a, b, from);
+  // a winding tunnel: the arrow follows its bends to the doorway (or the place), not the straight line through the rock
+  const aim: Pt = out ? [out.x, out.z, out.y] : [to.x, to.z, to.y];
+  // (no doorway left: you stand in the last one, at the head of the place's own winding road)
+  const tb = out ? undefined : map().places.find((q) => q.id === b)?.tunnel;
+  return (tun && bend(tun, from, aim)) || (tb && bend(tb, from, aim)) || out;
+}
+
+/** Along a winding tunnel toward `at`: the next bend on the way, if one stands between. */
+function bend(t: Tunnel, from: P3, at: Pt): { x: number; z: number; y: number; land: boolean } | null {
+  const near = (x: number, z: number): number => {
+    let best = 0, bd = Infinity;
+    for (let i = 1; i < t.pts.length; i++) {
+      const s = segDist(x, z, t.pts[i - 1][0], t.pts[i - 1][1], t.pts[i][0], t.pts[i][1]);
+      if (s.d < bd) { bd = s.d; best = i - 1 + s.k; }
+    }
+    return best;
+  };
+  const u = near(from.x, from.z), v = near(at[0], at[1]);
+  if (Math.abs(v - u) < 1e-3) return null;
+  // the bends between, in the order you meet them
+  const step = v > u ? 1 : -1;
+  for (let i = step > 0 ? Math.floor(u) + 1 : Math.ceil(u) - 1; step > 0 ? i < v : i > v; i += step) {
+    const p = t.pts[i];
+    if (Math.hypot(p[0] - from.x, p[1] - from.z) < THROUGH) continue;
+    return { x: p[0], z: p[1], y: floorOf(t, i), land: false };
+  }
+  return null;
+}
+
+function doorOn(a: string, b: string, from: P3): { x: number; z: number; y: number; land: boolean } | null {
   const { doors } = map();
   // Dijkstra over places; the cost is the walk from where you came in to the doorway out
   const cost = new Map<string, number>([[a, 0]]);
@@ -134,10 +167,10 @@ export function nextDoor(from: P3, to: P3, under: (p: P3) => boolean): { x: numb
     path.unshift(d);
     k = d.a === k ? (d.b ?? SURFACE) : d.a;
   }
-  // a doorway between two caves you are standing in is behind you already: point on at the next one, or the place
-  // itself (a way in from the land, or the lift up, is passed only once you are on its other side)
+  // a doorway you are standing in is behind you already: point on at the next one, or the place itself (but a lift
+  // or a shaft is passed only once you are on its other side)
   let i = 0;
-  while (i < path.length && path[i].b !== null && Math.hypot(path[i].at[0] - from.x, path[i].at[1] - from.z) < THROUGH && Math.abs(path[i].at[2] - from.y) < 4) i++;
+  while (i < path.length && (path[i].b !== null || path[i].walk) && Math.hypot(path[i].at[0] - from.x, path[i].at[1] - from.z) < THROUGH && Math.abs(path[i].at[2] - from.y) < 4) i++;
   if (i >= path.length) return null;
   const d = path[i];
   return { x: d.at[0], z: d.at[1], y: d.at[2], land: d.b === null && i === 0 && a === SURFACE };
