@@ -34,9 +34,17 @@ vec3 lookPigment(vec3 albedo, vec3 wp, float wake, out float w) {
   float lime = clamp((albedo.g - max(albedo.r, albedo.b)) * 4.0, 0.0, 1.0) * smoothstep(0.45, 0.85, albedo.r / max(albedo.g, 0.001));
   p = mix(p, mix(vec3(lkLuma(p)), p, 0.8) * vec3(0.93, 0.9, 0.84), lime);
   // the front of the paint is ragged, like a wash stopping on dry paper
-  float n = texture2D(uNoiseTex, wp.xz * 0.031).r * 0.65 + texture2D(uNoiseTex, wp.xz * 0.17).g * 0.35;
+  float nFine = texture2D(uNoiseTex, wp.xz * 0.17).g;
+  float n = texture2D(uNoiseTex, wp.xz * 0.031).r * 0.65 + nFine * 0.35;
   float front = wake + (n - 0.5) * 0.34;
-  w = smoothstep(0.455, 0.5, front);
+  float wFront = smoothstep(0.455, 0.5, front);
+  // and past its front the brush runs dry: streaks of thin colour dragged on over the paper, fewer the further out,
+  // so green meets the sleeping slope in a broken edge and not along one line
+  float dry = smoothstep(0.03, 0.455, front);
+  float hair = texture2D(uNoiseTex, mat2(0.8, -0.6, 0.6, 0.8) * wp.xz * vec2(0.014, 0.17)).b * 0.7 + nFine * 0.3;
+  float th = mix(0.74, 0.28, dry);
+  // (under the streaks a thin first wash, the paper tinted before the paint proper)
+  w = max(wFront, max(smoothstep(th, th + 0.06, hair) * mix(0.4, 0.82, dry), dry * dry * 0.3) * step(0.001, dry));
   #ifdef ALIVE
     // the living are always painted: the hero, the folk and whatever hunts them
     w = max(w, 0.92);
@@ -45,8 +53,8 @@ vec3 lookPigment(vec3 albedo, vec3 wp, float wake, out float w) {
   vec3 wash = mix(LK_PAPER * (0.66 + 0.5 * l), p * 1.25, 0.2);
   vec3 c = mix(wash, p, w);
   // pigment gathers at the wet edge
-  float rim = w * (1.0 - smoothstep(0.5, 0.66, front));
-  return c * (1.0 - 0.42 * rim);
+  float rim = wFront * (1.0 - smoothstep(0.5, 0.66, front));
+  return c * (1.0 - 0.3 * rim);
 }
 
 // Lamp and fire light lying on the ground, from the baked map: strongest by night and where the land is still paper.
