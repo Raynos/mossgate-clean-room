@@ -255,11 +255,12 @@ four chapters can be won as they are tuned.
 
 **Phone: not finished.** The buddy is playing a fresh save by touch at
 402 by 874: `docs/PLAYTHROUGH-PHONE-R1.md`. It has finished chapters 1
-to 9 of 13. Chapter 6 alone cost nine deaths, and Grindle fell on the
+to 10 of 13. Chapter 6 alone cost nine deaths, and Grindle fell on the
 third try with an axe upgraded once. Glowworm Sky and the Giant cost
 none; the Great Barrow took 39 minutes and five deaths, and the
 Foreman and the Sleeper King both fell by touch, which answers the
-desktop run's caveat for chapter 9. In chapter
+desktop run's caveat for chapter 9. Morning Breaks took 24 minutes
+with no deaths. In chapter
 3 it found a freeze (a quest step index ran past its end and stopped
 the frame loop), fixed in 5763475. In chapter 2 it walked down the
 open Long Stair at level 1 and died; the door is barred now. In
@@ -292,8 +293,9 @@ Nothing built after 0ae5576 has been scored by the critic.
 Scored by the lead on build f91cd65, from the stills shot again from
 V2, the two play-throughs, the item check and the frames looked at
 through the night, and revised on build b77efb3 for two rows that were
-built on since (A7, M9). It is lower than the critic's: **7.18
-overall, and polish at 6.71 is under the bar of 7.** The lead knows
+built on since (A7, M9) and on build a408116 for one that was walked
+(P4). It is lower than the critic's: **7.20 overall, and polish at
+6.86 is under the bar of 7.** The lead knows
 what is still open and gave no row an 8 it could not point at.
 
 | Group     | Rows                          | Mean |
@@ -307,22 +309,24 @@ what is still open and gave no row an 8 it could not point at.
 |           | A7 7, A8 7                    | 7.25 |
 | UI        | U1 8, U2 7, U3 8, U4 7, U5 8, U6 7 |      |
 |           | U7 8, U8 7, U9 7, U10 7, U11 7 | 7.36 |
-| Polish    | P1 7, P2 7, P3 7, P4 6, P5 7, P6 6 |      |
-|           | P7 7                          | 6.71 |
+| Polish    | P1 7, P2 7, P3 7, P4 7, P5 7, P6 6 |      |
+|           | P7 7                          | 6.86 |
 
-The four rows at 6, and what would lift each:
+The three rows at 6, and what would lift each:
 
 | Row | Why it is a 6                              | What lifts it        |
 |-----|--------------------------------------------|----------------------|
 | W10 | A phone run still finds walls and pits     | Buddy's re-check     |
 | M7  | Chapters 9 to 12 never won by hand         | Lane K's balance     |
-| P4  | Ridge road slide measured, not re-walked   | A check by hand      |
 | P6  | Never timed on a real phone                | A real phone         |
 
-Two rows left 6 on the way: folk smile at a hand-in now (A7: f8c2e6a,
-[plain and glad](look/ink/folk-plain-and-glad-d.jpg)), and the lens
-comes in to the hood against a wall with no frame inside the stone,
-the hero 13 to 17% of a phone's height at rest (M9: 5850fcd, lane G).
+Three rows left 6 on the way: folk smile at a hand-in now (A7:
+f8c2e6a, [plain and glad](look/ink/folk-plain-and-glad-d.jpg)); the
+lens comes in to the hood against a wall with no frame inside the
+stone, the hero 13 to 17% of a phone's height at rest (M9: 5850fcd,
+lane G); and the ridge trail was walked by thumb both ways with no
+slip on foot and one of 0.9 m on the boar, after its arrow was made to
+follow the trail (P4: a408116, lane G).
 
 The rows at 8 are the ones with something to point at: the look
 itself (G1), each country's own ground and air (G5), fourteen
@@ -412,8 +416,21 @@ its own, and a finished game rather than a demo. What that became:
   [before and after](look/ink/bog-shallows-before-after-d.jpg)). Rain
   at the Moss Shrine is thick enough to see on a phone, under a slate
   sky (5f7426c, bda8b9b; [the shower](look/ink/rain-shower-p.jpg)). A
-  tree crown the lens sits under fades clump by clump (36335ba;
-  [before and after](look/ink/canopy-fade-before-after-p.jpg)).
+  clump of leaves near the line from the lens to the hero is not drawn
+  and every other clump is drawn whole, so a crown beside the lens is
+  never a stippled veil (5512768, aca929e;
+  [before and after](look/ink/canopy-veil-before-after-d.jpg)).
+- **Stone reads as stone from above.** A steep camera, the one a phone
+  player holds, showed flat stone painted as green tiles. The three
+  beacon towers are laid in courses with a porch at the door (0b35039;
+  [before and after](look/ink/beacon-tower-before-after-d.jpg)), the
+  Thornring's setts are grey stone with the warm ones firelit (058c4ee;
+  [before and after](look/ink/thornring-setts-before-after-d.jpg)), and
+  moss gathers in patches on any level top (8e4a15f;
+  [before and after](look/ink/moss-patches-before-after-d.jpg)). A mud
+  bank in the bog is a pooled wash with weed stains, a wet margin and
+  tide lines (df2a7ba;
+  [before and after](look/ink/bog-mud-banks-before-after-d.jpg)).
 - **Water sits in the ground.** The yard pond and the tarn had a dark
   ring of bare mud three paces wide; grass comes down to the water now,
   the yard's reeds stand in the shallows and the Drift's splash garland
@@ -428,8 +445,11 @@ its own, and a finished game rather than a demo. What that became:
   floor is drawn as cut stone
   ([asleep and awake](look/ink/pit-floor-saw-lines-d.jpg), bad8e02) and
   the Giant's two lower stone flights are solid, where a hero walked
-  through them (28dfafd, lane G). Still open: the arrow's last leg
-  must go round the tower.
+  through them (28dfafd, lane G). The arrow goes round the tower's
+  north end past four posts, and six starts on the floor reach Flint
+  in 25 to 38 seconds (9a38de8, 9ce1476). Under the hills the arrow
+  leads straight on out of a tunnel mouth before it turns, which ends
+  the hold at the Glowworm passage's lip (cd3dd35).
 - **A review of the night's logic** (lane R) found five real faults
   and fixed each with a test: the ending card could leave the game
   paused or the hero frozen (3c9327f), the HUD could stay hidden after
@@ -449,12 +469,14 @@ its own, and a finished game rather than a demo. What that became:
 1. The buddy's second look at the four partials (F2, F4, B1, B5).
    Lane G's camera measures for B1 are in (5850fcd).
 2. The phone run on to the ending card.
-3. The four rows the lead holds at 6, above.
+3. The three rows the lead holds at 6, above.
 4. `docs/media/` is shot again from V2 (lane Q): golden 54, zone 150
    and features 69 from build bad8e02, with 30 stills of the pond, the
    tarn and the pit from ef9ff2a; HUD 78, fights 102, 17 clips and four
    trailers from a285157. Owed: the fights, clips and trailers once
-   more after lane K's balance, and the ford's stills after its bank.
+   more after lane K's balance, the ford's stills after its bank, and
+   the stills that show a beacon tower, the Thornring, the Tumbledown,
+   the barrow door or the bog's mud banks, which were built on since.
 5. A fifth pass by the outside critic.
 6. A real phone: frame times over ten minutes and the ring warning on
    its speaker.

@@ -153,9 +153,19 @@ shuts) and the 0.6 s edge mark (bd7ab87); neither is re-checked yet.
   small leaves, not a flat green sheet (b9c39e6), and the bog's
   shallows carry no hard foam sheet (9c67f73). Rain at the Moss Shrine
   falls two and a half times as thick with drops near the lens
-  (5f7426c) under a slate sky (bda8b9b). A tree crown the lens sits
-  under fades clump by clump, where it hung as a dark veil over half a
-  phone (36335ba).
+  (5f7426c) under a slate sky (bda8b9b). A clump of leaves near the
+  line from the lens to the hero is not drawn and every other clump is
+  drawn whole (5512768, aca929e); a crown the lens sat under hung as a
+  dark stippled veil over half a phone.
+- **The high camera pass.** Every place above ground was looked at from
+  a steep camera, a quarter turn at a time. The three beacon towers are
+  laid in courses with a porch of dressed stone at the door (0b35039).
+  The Thornring's setts are stone; they were grass-green and yellow
+  tiles (058c4ee). Moss gathers in patches on a level stone top, where
+  every slab and wall cap was one sheet of green (8e4a15f). A mud bank
+  in the bog is a pooled wash with weed stains, a wet margin and tide
+  lines, where it was one flat brown shape (df2a7ba). Four fingerposts
+  stand on the way out of the quarry pit (9ce1476).
 - **Getting around, third queue** (lane G). An arrow out of the quarry
   pit and up Sedge Tor from the south (0fe0498), a way round to the
   Meadow Green brazier from below (a8aae43), E by Fennick talks to
@@ -163,6 +173,19 @@ shuts) and the 0.6 s edge mark (bd7ab87); neither is re-checked yet.
   in a boss fight stops short of a drop over 2.5 m (78494f0). Two
   fingerposts in the pit show the way out (34f0f16) and the stable's
   hay stack leaves no pocket to fall into (e68a07b).
+- **Getting around, fourth queue** (lane G). The Giant's stone stair
+  flights are solid to the floor (28dfafd) and the pit's arrow goes
+  round the tower's north end: six starts on the floor reach Flint in
+  25 to 38 seconds with no frame inside stone (9a38de8). In the caves
+  the arrow leads 7 m straight on out of a tunnel mouth before it
+  turns, and the land's leads no longer run for a hero under the
+  hills: five of five starts reach the Glowworm Sky's fire, where
+  three of four were held at a 2.5 m lip (cd3dd35). For the High
+  Beacon the arrow follows the ridge trail to its end; it pointed
+  straight up the High Pass slopes and held the hero (a408116). The
+  ridge trail was then walked by thumb both ways: on foot 53 and 38
+  seconds with no slip, on the boar 35 and 26 seconds with one slip
+  of 0.9 m where the trail meets the north road.
 - **A review of the night's logic** (lane R). Five real faults found
   and fixed, each with a test: the ending card could leave the game
   paused or the hero frozen (3c9327f); the HUD could stay hidden after
@@ -204,12 +227,14 @@ the route and the last fight, not the difficulty of those four
 chapters.
 
 The phone run by touch is the buddy's, in progress in
-`docs/PLAYTHROUGH-PHONE-R1.md`: chapters 1 to 9 done, on to the ending.
+`docs/PLAYTHROUGH-PHONE-R1.md`: chapters 1 to 10 done, on to the ending.
 Glowworm Sky took 11.4 minutes with no deaths, the Giant 21.9 with
 none, the Great Barrow 39.1 with five. The Foreman and the Sleeper
 King were beaten by touch; the winning King fight drew 18 Road Bogles
-in 416 seconds, which lane K is weighing. The Long Stair's door is
-barred until the stair is due, after a level 1 hero died down it.
+in 416 seconds, which lane K is weighing. Morning Breaks took 24.1
+minutes with no deaths; its notes name the ram and the ridge road's
+steep edge. The Long Stair's door is barred until the stair is due,
+after a level 1 hero died down it.
 
 Open from the desktop run, with owners:
 
@@ -217,17 +242,11 @@ Open from the desktop run, with owners:
 |--------|---------------------------------------------|--------|
 | 48     | Quarry mist snuffers cannot be reached      | Lane K |
 | 30, 35 | Glowmoths and a Stone Warden out of reach   | Lane K |
-| 37     | The pit: the arrow crosses drawn stone      | Lane G |
-| 32     | A 2.5 m lip in the Glowworm passage         | Lane G |
 | 31     | No way out of one low place                 | Lane G |
 | new    | The ford's water hangs over its east bank   | Lane R |
 
-On 37: the arrow and two fingerposts lead out of the pit (0fe0498,
-34f0f16) and four starts on the floor reach Flint in 26 to 39 seconds.
-But the Giant's two lower stone stair flights are drawn solid to the
-floor and only collide at the treads, so the last leg walks through
-masonry. The stone is solid now (28dfafd); the way round the tower's
-north end is lane G's next.
+Lane G is now checking the arrow for every quest goal, after the High
+Beacon's was found to ignore its trail.
 
 The ford: from the footbridge to the bog the mill stream's water is a
 flat slab with square ends, 2 to 4 m above the ground on its east
@@ -240,8 +259,10 @@ Closed since: boss health (36, 41: 7afa0fb), the ram in the Hollow
 (52: 7540bb6), the Giant's arrow (34: b0d967a), upgrades and acorns
 (54, 55: 5472d05), Old Hush's teaching line (57: 40a1387), the north
 road arrow (46: c99e3fb), the fires out after the ending (53: 88d08da).
-The ridge road slide (45) was measured and left: the worst slide is
-0.75 m out, and a test finds a way back within 47 m (0c01447).
+The pit's arrow (37: 28dfafd, 9a38de8, 9ce1476) and the Glowworm lip
+(32: cd3dd35). The ridge road slide (45) was measured (the worst slide
+is 0.75 m out, and a test finds a way back within 47 m, 0c01447) and
+then walked by thumb with no slip on foot (a408116).
 
 ## Built since the fourth pass
 
@@ -335,11 +356,9 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
   flames are.
 - A hard-edged dark shape on the bog water in an early-chapter view,
   likely the wake mask's edge.
-- The quarry pit's floor asleep is blank paper: it wants pencil setts or
-  chisel marks.
-- A clump of leaves in the fade's half metre band still shows as a soft
-  ghost for a moment (36335ba); a per-clump fade would want a clump
-  centre on every leaf vertex.
+- The bog's waterline follows the land's coarse triangles in straight
+  runs; the mud paint's wet margin softens it but does not hide it.
+- Shadows of thin posts on the high ridge are soft blue blots.
 - A low-tier and phone performance check of the heavier trees, flowers and
   shaders. Then delete `?look=old`.
 
