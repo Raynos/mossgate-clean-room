@@ -100,6 +100,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .menurow.tray.open { display: flex; animation: lane-in 0.18s ease-out; }
 .menurow.tray .ab { width: 4.8rem; height: 4.8rem; background: var(--paper2); color: var(--ink); border-color: var(--ink2); backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
 .menurow.tray .ab > svg { filter: none; }
+/* the open tray names its keys: nobody should have to tap one to learn what it is */
+.menurow .ab .nm { display: none; }
+.menurow.tray .ab { height: 6.1rem; border-radius: 1.3rem; } .menurow.tray .ab > svg { width: 50%; height: auto; aspect-ratio: 1; transform: translateY(-0.75rem); }
+.menurow.tray .ab .nm { display: block; position: absolute; left: 0; right: 0; bottom: 0.45rem; text-align: center; font: 800 0.98rem/1 var(--body); letter-spacing: 0.02em; color: var(--ink); pointer-events: none; }
+.portrait .wx header h2 small { white-space: normal; }
 
 /* ---------------------------------------------------------------- the stack: target, boss, course, the one lane */
 .tframe, .boss, .course, .lane { display: none; }
@@ -343,7 +348,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .row .ico > * { width: 70%; height: 70%; }
 .row .t { flex: 1; min-width: 0; } .row .t b { display: block; font: 800 1.55rem var(--body); } .row .t small { display: block; font: 600 1.2rem var(--body); opacity: 0.75; }
 .row .p { display: flex; align-items: center; gap: 0.3rem; font: 800 1.5rem var(--body); flex: none; } .row .p svg { width: 1.8rem; height: 1.8rem; color: #b9772a; }
-.row.dis { opacity: 0.5; }
+/* a row you cannot take yet keeps its name in full ink: only its picture and its small print stand back */
+.row.dis { opacity: 1; background: rgba(120, 100, 70, 0.06); } .row.dis .ico { opacity: 0.55; } .row.dis .t small, .row.dis .t span { opacity: 0.7; } .row.dis .t b { color: var(--ink2); }
 h3 { margin: 0 0 0.5rem; font: italic 800 2.1rem/1.1 var(--head); } h3 small { display: block; font: 800 1.05rem var(--body); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.65; font-style: normal; }
 h5 { margin: 1.4rem 0 0.5rem; font: 800 1.1rem var(--body); letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.6; border-bottom: 0.15rem solid var(--paper3); padding-bottom: 0.3rem; }
 h5:first-child { margin-top: 0; }

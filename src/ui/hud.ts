@@ -211,13 +211,13 @@ export class Hud {
     this.trk.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.onMenu('quests'); });
     // the menu: a row of keys on a desktop; on a phone one glyph that opens the same row as a tray
     this.menuRow = el('menurow');
-    for (const [id, ic, key] of [['bag', ICON.bag, 'B'], ['quests', ICON.quest, 'J'], ['map', ICON.map, 'M'], ['char', ICON.char, 'C'], ['menu', ICON.menu, 'Esc']] as const) {
-      const e = el('ab sq', ic + `<i class="dot"></i><span class="key">${key}</span>`);
+    for (const [id, ic, key, nm] of [['bag', ICON.bag, 'B', 'Pack'], ['quests', ICON.quest, 'J', 'Journal'], ['map', ICON.map, 'M', 'Map'], ['char', ICON.char, 'C', 'Hero'], ['menu', ICON.menu, 'Esc', 'Menu']] as const) {
+      const e = el('ab sq', ic + `<i class="dot"></i><span class="key">${key}</span><span class="nm">${nm}</span>`);
       e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); ev.preventDefault(); g.sfx('ui_tap'); this.tray(false); this.onMenu(id); });
       this.menuRow.appendChild(e); this.b['m_' + id] = e;
       if (id === 'char') {
         // the zone channel: unread lines counted on it (and the phone's glyph lit while any wait)
-        const c = el('ab sq b-chat', ICON.talk + `<i class="dot"></i><b class="n"></b><span class="key">Enter</span>`);
+        const c = el('ab sq b-chat', ICON.talk + `<i class="dot"></i><b class="n"></b><span class="key">Enter</span><span class="nm">Chat</span>`);
         c.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); ev.preventDefault(); g.sfx('ui_tap'); this.tray(false); this.onChat(); });
         this.menuRow.appendChild(c); this.b.m_chat = c;
       }
