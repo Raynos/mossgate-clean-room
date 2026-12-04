@@ -68,6 +68,7 @@ export class Contact {
   }
 
   private near: number[][] = [];
+  private pool: number[][] = [];
   update(cam: THREE.Vector3, under: boolean): void {
     let n = 0;
     const near = this.near;
@@ -97,7 +98,10 @@ export class Contact {
       // stronger under the hills than under open sky, fading with height and into the distance
       const k = (under ? 0.8 : 0.62) * (1 - Math.max(0, lift) / 2.5) * (1 - Math.max(0, (d - FAR * 0.7) / (FAR * 0.3)));
       this.k.setX(n, k);
-      near.push([d, x, z, r, k]);
+      // records are kept from frame to frame: nothing is thrown away to draw a shadow
+      const rec = (this.pool[n] ??= [0, 0, 0, 0, 0]);
+      rec[0] = d; rec[1] = x; rec[2] = z; rec[3] = r; rec[4] = k;
+      near.push(rec);
       n++;
     }
     // the nearest eight also darken the grass that stands round their feet: blades hide the wash on the turf
