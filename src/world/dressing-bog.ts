@@ -8,6 +8,7 @@ import { postById } from './posts';
 import { ropeFence } from './giantKit';
 import { Heights } from './heights';
 import { BOG_WATER_Y } from './layout';
+import { streamRibbon } from '../render/water';
 
 export const SINKHOLE = { x: 146, z: 186, r: 6.5, keep: 7 } as const;
 /** Stone tops stand this far above the bog water. */
@@ -155,6 +156,33 @@ export function buildSinkhole(ps: PropSet, H: Heights): void {
 }
 
 export function buildBogDressing(ps: PropSet, H: Heights): void {
+  // Where the mill stream comes down into the bog it falls seven metres in a few paces: a bare tilted sheet of
+  // water with a saw edge. Boulders stand down both sides of the fall, white water curls on each step of it, and
+  // a raft of foam lies on the bog at its foot.
+  {
+    const rib = streamRibbon(H), fr = mulberry32(8811);
+    const steep = rib.filter((q, i) => i > 0 && q.t > 0.5 && rib[i - 1].y - q.y > 0.3);
+    for (let i = 1; i < rib.length; i++) {
+      const a = rib[i - 1], q = rib[i];
+      if (q.t < 0.5 || a.y - q.y < 0.3) continue;
+      for (const side of [-1, 1]) {
+        const w = (side < 0 ? a.wl : a.wr) - 0.1 + fr() * 0.5, x = a.x - a.dz * w * side, z = a.z + a.dx * w * side, sz = 0.55 + fr() * 0.5;
+        rock(ps, x, Math.min(H.h(x, z), a.y) - 0.15, z, sz, 8820 + i * 2 + side, false, 0.85);
+      }
+      const n = 2 + Math.floor(fr() * 2);
+      for (let k = 0; k < n; k++) {
+        const o = (fr() - 0.5) * Math.min(a.wl, a.wr) * 1.2, rad = 0.2 + fr() * 0.26;
+        ps.glowG.cyl(rad, rad * 0.8, 0.03, 5 + Math.floor(fr() * 3), [a.x - a.dz * o, a.y + 0.04, a.z + a.dx * o, 0, fr() * 6, 0], { color: 0xb9d9e6, colorTop: 0xe6f4fa });
+      }
+    }
+    const foot = steep[steep.length - 1];
+    if (foot) for (let k = 0; k < 11; k++) {
+      const d = 0.4 + fr() * 3.0, al = (fr() - 0.5) * 2.4, rad = 0.22 + fr() * 0.4 * (1 - d / 4);
+      const x = foot.x + (foot.dx * Math.cos(al) - foot.dz * Math.sin(al)) * d, z = foot.z + (foot.dz * Math.cos(al) + foot.dx * Math.sin(al)) * d;
+      if (H.h(x, z) > BOG_WATER_Y - 0.05) continue;
+      ps.glowG.cyl(rad, rad * 0.8, 0.02, 5 + Math.floor(fr() * 3), [x, BOG_WATER_Y + 0.04, z, 0, fr() * 6, 0], { color: 0xb9d9e6, colorTop: 0xe6f4fa });
+    }
+  }
   const g: Ground = (x, z) => H.h(x, z);
   const put = (x: number, z: number, ry: number, fn: () => void, sink = 0, rad = 0) => ps.at(x, (rad ? seat(g, x, z, rad) : g(x, z)) - sink, z, ry, 1, fn);
   const yaw = (dx: number, dz: number) => Math.atan2(dx, dz);
