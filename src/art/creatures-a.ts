@@ -16,9 +16,10 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
     build(g: Geo, v: Variant): void {
       const gloom = v.kind === 'gloomling';
       const elder = v.elite === 'burrbeard';
-      const moss = gloom ? 0x9c92c4 : elder ? 0x5f8a44 : 0x74a84c, top = gloom ? 0xcfc8ee : 0xa6d05c;
-      const belly = gloom ? 0xe9e4fa : 0xd9e79a;
-      let cap = gloom ? 0x7fd6e8 : 0x8e2f22, capTop = gloom ? 0xc9f6ff : 0xb8432c, spot = 0xfff1d0, capGlow = gloom ? 0.5 : 0;
+      // (the gloomling's violets and the mudlurk's browns are two steps down from where they were: in daylight they came out near white)
+      const moss = gloom ? 0x5f558e : elder ? 0x5f8a44 : 0x74a84c, top = gloom ? 0x8f86c0 : 0xa6d05c;
+      const belly = gloom ? 0xb4abd8 : 0xd9e79a;
+      let cap = gloom ? 0x2f7f98 : 0x8e2f22, capTop = gloom ? 0x6cc4d8 : 0xb8432c, spot = 0xfff1d0, capGlow = gloom ? 0.5 : 0;
       if (v.rare) { cap = gloom ? 0xf2efe6 : 0xe0a02c; capTop = gloom ? 0xffffff : 0xffd95a; capGlow = gloom ? 1.2 : 0.7; spot = gloom ? 0xbfe9ff : 0xfff6c0; }
       if (elder) { cap = 0x7c3f2c; capTop = 0x9a5236; }
       g.ico(0.36, 2, [0, 0.4, 0, 0, 0, 0, 1, 0.92, 1], { color: shadeHex(moss, 0.6), colorTop: top, lumpy: 0.035, speckle: 0.14, bone: BODY });
@@ -141,7 +142,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
     build(g: Geo, v: Variant): void {
       const deep = v.kind === 'hushling', old = v.elite === 'oldhush', cap = v.elite === 'snipwick';
       const robe = deep ? 0x241d3c : 0x2e3a52, robeTop = deep ? 0x45376c : 0x4d5d84;
-      let hat = deep ? 0x8f98a8 : 0xb88a3a, hatTop = deep ? 0xc9d2e0 : 0xecc96a;
+      let hat = deep ? 0x4c556a : 0xb88a3a, hatTop = deep ? 0x8490aa : 0xecc96a;
       if (v.rare) { hat = deep ? 0x6d5a9a : 0xd9a03a; hatTop = deep ? 0xc2b0f0 : 0xffe07a; }
       const eye = deep ? 0xd8c8ff : 0xa8ecff;
       // the skirt is the dark of the figure: the light is kept for the cape, the cuffs and a thin gold hem
@@ -320,8 +321,8 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
     bones: [bone('body', -1, 0, 0.5, 0), bone('head', 0, 0, 0.66, 0.05), bone('fl', 0, 0.5, 0.34, 0.36), bone('fr', 0, -0.5, 0.34, 0.36), bone('bl', 0, 0.58, 0.3, -0.3), bone('br', 0, -0.58, 0.3, -0.3), bone('throat', 0, 0, 0.36, 0.42)],
     build(g: Geo, v: Variant): void {
       const lurk = v.kind === 'mudlurk', king = v.elite === 'grindle', old = v.elite === 'gulper';
-      let skin = lurk ? 0x6e6253 : 0x7fa04a, top = lurk ? 0x8a7c66 : 0x9cbb55, wart = lurk ? 0x9a8c74 : 0xb4cc6c, wartGlow = 0;
-      const belly = lurk ? 0xd2c7aa : 0xeae09c;
+      let skin = lurk ? 0x4a4234 : 0x7fa04a, top = lurk ? 0x6a5d44 : 0x9cbb55, wart = lurk ? 0x7f8a4c : 0xb4cc6c, wartGlow = 0;
+      const belly = lurk ? 0xa3966f : 0xeae09c;
       if (v.rare && !lurk) { skin = 0x3f8a7a; top = 0x58b09a; wart = 0xff7ad0; wartGlow = 1.4; }
       if (v.rare && lurk) { skin = 0x8d8a82; top = 0xb4b2a8; wart = 0xd8d6cc; }
       g.ico(0.7, 2, [0, 0.55, -0.05, 0, 0, 0, 1.1, 0.74, 1.05], { color: skin, colorTop: top, lumpy: 0.05, speckle: 0.1, bone: BODY });
