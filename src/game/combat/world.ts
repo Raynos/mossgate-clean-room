@@ -33,6 +33,14 @@ export const TUNING = {
   sleepDist: 135,
   /** a waking camp never pops a member closer than this */
   popMinDist: 40,
+  /** seconds between one foe's windup and the next foe's first of the fight: a pack coming in does not wind up as one (CRITIC-R1 A5) */
+  windupGap: 0.4,
+  /** metres between two bodies' edges, across the hero's line of sight, within which the later one's first windup waits */
+  windupNear: 1.5,
+  /** each foe's own pace on the way in: its speed is up to this much either side of its kind's, so a pack does not march in step */
+  paceSpread: 0.08,
+  /** metres beyond its preferred distance at which a foe stops walking at its own pace and fights */
+  paceNear: 3,
   /** share of a shut hide's light-blow damage a fast blade keeps on top of the hide (it glances) */
   fastGlance: 0.4,
   /** an awake camp's respawns stay at least this far away */
@@ -245,6 +253,10 @@ class Mob implements Enemy {
   strafeDir = 1;
   strafeT = 0;
   circleT = 0;
+  /** has begun a windup at the hero since it last noticed them (the first one waits its turn in the pack) */
+  opened = false;
+  /** its own walking pace on the way in, near 1 (TUNING.paceSpread) */
+  pace = 1;
   fleeT = 0;
   fleeCd = 0;
   thinkT = 0;
@@ -311,6 +323,15 @@ class Mob implements Enemy {
 }
 
 // ---------------------------------------------------------------- the world
+/** Seen from (x, z), does body b stand within `near` metres (edge to edge) of body a's line of sight, on the same side? */
+export function overlapsFrom(x: number, z: number, a: { x: number; z: number; radius: number }, b: { x: number; z: number; radius: number }, near: number): boolean {
+  const ax = a.x - x, az = a.z - z, bx = b.x - x, bz = b.z - z;
+  const la = Math.hypot(ax, az);
+  if (la < 1e-3 || ax * bx + az * bz <= 0) return la < 1e-3;
+  const across = Math.abs(ax * bz - az * bx) / la;
+  return across < a.radius + b.radius + near;
+}
+
 export class CombatWorld {
   readonly events = new Bus<CombatEvents>();
   readonly enemies: Enemy[] = [];
@@ -391,6 +412,8 @@ export class CombatWorld {
       o.leash ?? boss?.leash ?? TUNING.leash, !!o.relentless,
     );
     m.notice = boss?.notice ?? prof.notice;
+    // from its uid, not the fight's dice, so the spread does not reshuffle every roll after it
+    if (!boss) m.pace = 1 + TUNING.paceSpread * (2 * ((m.uid * 0.6180339887) % 1) - 1);
     m.x = o.x; m.z = o.z;
     const g = this.env.ground(o.x, o.y + 1.5, o.z);
     const ground = Number.isFinite(g) ? g : o.y;
@@ -798,6 +821,7 @@ export class CombatWorld {
   private alert(m: Mob, p: PlayerTarget, pack: boolean): void {
     if (m.aggro || m.state === 'dead') return;
     m.aggro = true;
+    m.opened = false;
     this.setState(m, 'alert');
     m.nextAttack = 0.3 + this.env.rng() * 0.9;
     m.circleT = m.prof.circle * (0.7 + 0.6 * this.env.rng());
@@ -822,6 +846,19 @@ export class CombatWorld {
   }
 
   // ---------------------------------------------------------------- fires
+  /** When a foe (not a boss) last began a windup at the hero, and which (see tooSoon). */
+  private lastWindupT = -9;
+  private lastWindupBy: Mob | null = null;
+
+  /** A foe's first windup of a fight comes less than TUNING.windupGap after that of another foe it overlaps on
+   *  screen: seen from the hero (the camera stands behind them), its body is within TUNING.windupNear of the
+   *  other's line. A boss is not held. */
+  private tooSoon(m: Mob): boolean {
+    const o = this.lastWindupBy, p = this.lastPlayer;
+    if (m.boss || m.opened || !o || !p || o === m || this.time - this.lastWindupT >= TUNING.windupGap) return false;
+    return overlapsFrom(p.x, p.z, o, m, TUNING.windupNear);
+  }
+
   /** Seconds a fire lit in a cloaked boss's ring still holds against snuffers (bosses.ts cloak.hold). */
   private readonly fireHold = new Map<FireId, number>();
   /** How often each such fire has been put out this fight: every snuff makes the next hold longer. */
@@ -943,7 +980,8 @@ export class CombatWorld {
       this.seekFire(m, dt, p);
       return;
     }
-    const sp = m.moveSpeed * m.haste;
+    // on the way in each keeps its own pace; once at the fight they all move alike
+    const sp = m.moveSpeed * m.haste * (edge > m.prof.prefer + TUNING.paceNear ? m.pace : 1);
     // toward the player; when right on top of them, whichever way it faces
     const near = dist < 1e-3;
     const ux = near ? Math.sin(m.yaw) : dx / dist, uz = near ? Math.cos(m.yaw) : dz / dist;
@@ -974,6 +1012,8 @@ export class CombatWorld {
     if (m.circleT > 0 && edge < m.prof.prefer + 3) m.circleT -= dt;
 
     // choose an attack
+    // a pack opens one at a time: a foe's first blow, due just after that of a foe it overlaps on screen, waits a beat
+    if (!m.plan && m.nextAttack <= 0 && this.tooSoon(m)) m.nextAttack = TUNING.windupGap - (this.time - this.lastWindupT) + 0.05;
     if (!m.plan && m.nextAttack <= 0 && !(m.circleT > 0 && edge > 1.2)) {
       m.plan = this.pick(m, edge, p);
       m.planT = 0;
@@ -991,6 +1031,8 @@ export class CombatWorld {
           if (m.planT > 2) this.dropPlan(m, 0.6);
           return;
         }
+        // in reach, but a foe it overlaps has just begun: its first blow waits a beat
+        if (this.tooSoon(m)) return;
         this.startAttack(m, a, p);
         return;
       }
@@ -1199,6 +1241,7 @@ export class CombatWorld {
     m.stateT = 0;
     m.attack = a;
     m.attackT = 0;
+    if (!m.boss && a.shape !== 'snuff') { this.lastWindupT = this.time; this.lastWindupBy = m; m.opened = true; }
     m.resolved = false;
     m.landed = false;
     m.serial = this.serialSeq++;
@@ -1517,6 +1560,8 @@ export class CombatWorld {
       const dx = m.fireX - m.x, dz = m.fireZ - m.z;
       const lim = SNUFF_RANGE + m.radius + 1;
       if (dx * dx + dz * dz > lim * lim) return;
+      // a boss that has not yet looked since the fire was lit looks now, so a fresh light holds from the first frame
+      this.recloak(m.fireX, m.fireZ);
       if (this.fireHold.has(id)) { m.fireId = null; m.fireScanT = 0; return; }
     }
     this.fireSnuffs.set(id, (this.fireSnuffs.get(id) ?? 0) + 1);
@@ -1527,11 +1572,11 @@ export class CombatWorld {
     if (!m.boss) this.recloak(m.fireX, m.fireZ);
   }
 
-  /** A fire in a cloaked boss's ring went out: it looks again now, so the next light always counts (window, hold). */
+  /** A fire in a cloaked boss's ring went out or is about to: it looks again now, so every light counts (window, hold). */
   private recloak(x: number, z: number): void {
     for (const b of this.mobs) {
       const c = b.boss?.cloak;
-      if (!c || b.state === 'dead' || b.cloakOn) continue;
+      if (!c || b.state === 'dead') continue;
       const dx = x - b.homeX, dz = z - b.homeZ;
       if (dx * dx + dz * dz > c.radius * c.radius) continue;
       b.fireScanT = 0;
@@ -2059,7 +2104,7 @@ export class CombatWorld {
       }
     }
     // a blade on guard cuts back at the blow it turned
-    if (turned && m.prof.riposte && m.hp > 0 && m.aggro && (m.state === 'chase' || m.state === 'strafe') && !m.plan) {
+    if (turned && m.prof.riposte && m.hp > 0 && m.aggro && (m.state === 'chase' || m.state === 'strafe') && !m.plan && !this.tooSoon(m)) {
       const i = this.attackIndex(m, m.prof.riposte);
       if (i >= 0 && m.cd[i] <= 0) {
         const p = this.lastPlayer;

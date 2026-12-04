@@ -169,7 +169,37 @@ and the hearth went out up to 15 times. "No answer" is the longest spell
 with no foe in the open within 8 m and no blow winding up at the hero;
 hush.test.ts holds it under 15 s, and the snuffs at 3 or fewer, in every
 fight. A snuff in his ring makes him look again at once, so relighting
-within half a second still counts as a new light (window and hold).
+within half a second still counts as a new light (window and hold). A
+snuffer about to put a fire out makes him look first too, so a fire lit a
+frame before a second keeper's blow lands already holds (the hold test
+once saw two snuffs 0.1 s apart).
+
+## A pack is a crowd (world.ts, pack.test.ts)
+
+The third blind pass saw stair hushlings advance in step and wind up as
+one body (A5), and could not pick the next attacker out of the pile (M7).
+
+- Each foe walks in at its own pace, up to 8% either side of its kind's
+  (`TUNING.paceSpread`), taken from its uid, not the fight's dice. Within
+  3 m of its preferred distance (`paceNear`) it moves like the rest, so the
+  close fight is unchanged.
+- Each foe's walk cycle starts at its own place (a golden-angle step per
+  uid, foes.ts), so no two feet land together.
+- A foe's first windup of a fight waits until 0.4 s after the last windup
+  of a foe it overlaps on screen (`windupGap`): seen from the hero, with
+  the camera behind them, its body within 1.5 m of the other's line of
+  sight (`windupNear`, `overlapsFrom`). A boss, a foe's own combo, and a
+  snuff are never held.
+
+Why only overlapping foes and only the first blow: holding every windup
+0.4 s apart moved the speed and harm rules in skills.test.ts and
+weapons.test.ts. The answer bot has fewer free windows to swing when
+blows come one after another, and a thornhound fight is won by punishing
+lunges, so later lunges mean a later win. Over 40 seeds the band 4 to 6
+answer bot takes 0.90 of the masher's time with this rule, as before it
+(0.906; the rule asks under 0.9 on its six seeds). Holding every windup
+gave 0.96. The roadbogle at 17 with a greatsword costs the answer bot 39%
+of its health over 30 seeds (34% before), with no death.
 
 By real input (keys and mouse on the desktop view, a level 20 hero in
 story gear: staff, sling, kiln 0, 60 s a light), three fights with the

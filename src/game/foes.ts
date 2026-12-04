@@ -332,6 +332,8 @@ export class Foes implements GameSystem {
     if (!v) {
       const rare = e.tier === 'rare';
       const c = new Creature({ kind: e.kind, rare, elite: e.elite }, (this.seed = (this.seed * 7 + 3) % 97) + 1);
+      // each its own place in the walk cycle (a golden-angle step per foe), so a pack does not step as one
+      c.anim.phase = e.uid * 2.39996;
       this.root.add(c.group);
       v = { c, e, popped: false, wasHidden: false, lastHp: e.hp, emberT: 0, starT: 0, seen: 0, lift: 0 };
       this.views.set(e.uid, v);
