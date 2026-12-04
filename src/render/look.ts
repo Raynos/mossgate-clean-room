@@ -274,11 +274,16 @@ void main() {
   float pr = uView.z * r * wc;
   float turn = max(abs(atan((wc - wl) / pr) - atan((wr - wc) / pr)), abs(atan((wc - wd) / pr) - atan((wu - wc) / pr)));
   float cont = 1.0 - smoothstep(0.03, 0.06, max(abs(lx), abs(ly)));
-  float crease = smoothstep(0.6, 0.95, turn) * cont * (1.0 - smoothstep(110.0, 340.0, z));
+  // A crease is a fold in one surface, so all of its taps must lie on surfaces that take a line. Without this the
+  // turf beside every grass blade reads as a fold (a blade stands a hand off the ground, no jump at all at a
+  // distance) and a meadow becomes a field of grey stipple.
+  float vn = min(min(texture2D(tScene, uvw - dx).a, texture2D(tScene, uvw + dx).a), min(texture2D(tScene, uvw - dy).a, texture2D(tScene, uvw + dy).a));
+  float crease = smoothstep(0.6, 0.95, turn) * cont * (1.0 - smoothstep(110.0, 340.0, z)) * smoothstep(0.5, 0.9, vn);
   float line = max(sil, crease * 0.75);
   // the pen's pressure varies; far lines are paler; nothing is drawn on the veil or over a flame
   line *= clamp(0.72 + 0.5 * texture2D(uNoiseTex, q / 150.0).b, 0.0, 1.0) * mix(1.0, 0.55, smoothstep(50.0, 500.0, z));
-  line *= clamp(sc.a, 0.0, 1.0) * (1.0 - smoothstep(3.0, 6.0, max(sc.r, max(sc.g, sc.b))));
+  float va = clamp(sc.a, 0.0, 1.0);
+  line *= va * (1.0 - smoothstep(3.0, 6.0, max(sc.r, max(sc.g, sc.b))));
   // a warm dark ink, and never lighter than what it is drawn on (a night scene is darker than the ink)
   vec3 ink = min(vec3(0.085, 0.045, 0.062) + col * 0.12, col * 0.42);
   col = mix(col, ink, line * 0.92);
