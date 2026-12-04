@@ -14,7 +14,7 @@ import { Shape } from '../render/fx';
 import { BOUNCERS, RAILS, SWINGS, ZIPLINES, type Rail, type Swing, type ZipLine } from './data/rigs';
 import type { Game, GameSystem } from './game';
 import type { InteractPrompt } from './interact';
-import { bounceSpeed, landsOnCap, RailPath, steer, SWING, swingGrab, swingStep, swingVel, zipStep, ZIP_EASE, type P3 } from './rigmath';
+import { bounceSpeed, landsOnCap, RailPath, rideStep, SWING, swingGrab, swingStep, swingVel, zipStep, ZIP_EASE, RIDE, type P3 } from './rigmath';
 
 /** Everything worth a tweak while playing. */
 export const RIG_TUNE = {
@@ -29,7 +29,7 @@ export const RIG_TUNE = {
   /** toadstools: no second bounce within this, and how deep the squash goes */
   bounceCooldown: 0.25, squash: 0.32,
   /** rails: seconds to get up to speed, extra speed per unit of downhill slope */
-  railEaseIn: 1.6, railSlope: 2.0,
+  railEaseIn: RIDE.easeIn, railSlope: RIDE.slope,
   /** rails: up-speed when you bail out with jump, and hopping off at the end */
   railBailUp: 6.5, railHopOff: 5.2,
   /** rails: seconds before a ride you left floats back to its start */
@@ -404,15 +404,10 @@ export class Rigs implements GameSystem {
   private driveRail(dt: number): void {
     const g = this.g, p = g.player, r = this.rail!, d = r.def, inp = g.input, cam = g.cam;
     const kind = d.kind;
-    // speed: ease in, quicker downhill, held still while a course counts down
+    // speed and steering (rigmath rideStep): ease in, quicker downhill, held still while a course
+    // counts down; on the water the stream flings the barrel to the outside of a bend
     r.path.at(this.rs.s, _p, _t);
     const slope = -_t.y;
-    const want = this.hold ? 0 : d.speed * (1 + clamp(slope * RIG_TUNE.railSlope, -0.3, 0.8));
-    const rate = this.hold ? 6 : this.rs.v < want ? 3 / RIG_TUNE.railEaseIn : 2;
-    this.rs.v = damp(this.rs.v, want, rate, dt);
-    this.rs.s = Math.min(r.path.length, this.rs.s + this.rs.v * dt);
-    const acc = (this.rs.v - this.prevRailV) / Math.max(dt, 1e-4);
-    this.prevRailV = this.rs.v;
     // steering against the path's side
     let lateral = 0;
     if (!this.hold && inp.moving) {
@@ -421,7 +416,9 @@ export class Rigs implements GameSystem {
       const fl = Math.hypot(_t.x, _t.z) || 1;
       lateral = clamp(mx * (-_t.z / fl) + mz * (_t.x / fl), -1, 1);
     }
-    const bump = d.sway > 0.01 ? steer(this.steerS, lateral, d.sway, dt) : 0;
+    const bump = rideStep(this.rs, this.steerS, r.path, d.speed, d.sway, lateral, this.hold, kind === 'barrel', dt);
+    const acc = (this.rs.v - this.prevRailV) / Math.max(dt, 1e-4);
+    this.prevRailV = this.rs.v;
     const water = this.railBase(r, this.rs.s, this.steerS.o);
     const yaw = Math.atan2(_t.x, _t.z);
     const turn = r.path.turn(this.rs.s);

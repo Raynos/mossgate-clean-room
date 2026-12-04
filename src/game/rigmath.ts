@@ -168,6 +168,40 @@ export function steer(st: { o: number; ov: number }, input: number, sway: number
   return 0;
 }
 
+// ================================================================ riding a rail
+/**
+ * A rail ride: ease in, quicker downhill, held while a course counts down.
+ * On the water (`current`) the stream flings the barrel toward the outside of
+ * every bend, harder the faster it goes, and a barrel against the bank
+ * scrapes and slows: steer into the bend to keep the fast water (CRITIC-R1
+ * D09, so a hands-off ride is no longer a clean one).
+ */
+export const RIDE = {
+  /** seconds to get up to speed; extra speed per unit of downhill slope */
+  easeIn: 1.6, slope: 2.0,
+  /** sideways push (m/s per s) per (rad/m of bend) per (m/s)^2 */
+  fling: 4,
+  /** speed kept while scraping the bank */
+  scrape: 0.45,
+} as const;
+
+export interface RideState { /** metres along */ s: number; /** m/s */ v: number }
+
+const _rp: P3 = { x: 0, y: 0, z: 0 }, _rt: P3 = { x: 0, y: 0, z: 0 };
+
+/** One step of a rail ride. `lateral` is the steer input (-1..1); returns the bump off a bank (see steer). */
+export function rideStep(rs: RideState, st: { o: number; ov: number }, path: RailPath, speed: number, sway: number, lateral: number, hold: boolean, current: boolean, dt: number): number {
+  path.at(rs.s, _rp, _rt);
+  const slope = -_rt.y;
+  let want = hold ? 0 : speed * (1 + Math.min(0.8, Math.max(-0.3, slope * RIDE.slope)));
+  if (current && sway > 0.01 && Math.abs(st.o) >= sway - 0.05) want *= RIDE.scrape;
+  const rate = hold ? 6 : rs.v < want ? 3 / RIDE.easeIn : 2;
+  rs.v += (want - rs.v) * (1 - Math.exp(-rate * dt));
+  rs.s = Math.min(path.length, rs.s + rs.v * dt);
+  if (current && !hold) st.ov += path.turn(rs.s) * rs.v * rs.v * RIDE.fling * dt;
+  return sway > 0.01 ? steer(st, lateral, sway, dt) : 0;
+}
+
 // ================================================================ gates and laps
 /** Is a point inside a gate's sphere? */
 export function inGate(x: number, y: number, z: number, cx: number, cy: number, cz: number, r: number): boolean {

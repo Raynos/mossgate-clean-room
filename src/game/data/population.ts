@@ -306,7 +306,7 @@ export interface CourseDef {
 export const COURSE_PACE = {
   glide: 11, glideSink: 2.2, gravity: 9.81, leap: 3,
   boar: 12.5, boarStart: 2, laps: 3,
-  barrel: 3.6,
+  barrel: 6.4, // the barrel on the race, as ridden: 5.8 m/s on the flat, quicker down the chute
   sprint: 6.5, runAscent: 3, lift: 6,
   climbAcross: 4.5, climbUp: 1.2,
   hop: 5,
@@ -322,7 +322,7 @@ export const ARCHERY_SCORE = { still: 50, moving: 100, longBonus: 25, longFrom: 
 export const COURSE_PAR: Partial<Record<CourseId, number>> = {
   drift: 41.5, // 365 m of rings at 11 m/s + the 131 m drop into the pond + the leap (gold 48)
   boarrun: 74, // 297 m loop × 3 laps at 12.5 m/s + the start (gold 85)
-  millrace: 27.4, // 99 m of stream at 3.6 m/s (gold 31)
+  millrace: 15.5, // 99 m of stream at 6.4 m/s (gold 16.6: steer into the bends; hands off is bronze)
   crag: 50.5, // 75 m across at 4.5 m/s + 41 m up at 1.2 m/s (gold 60)
   quarryrun: 71.6, // 226 m at 6.5 m/s + the climbs + 152 m of rope lift and bucket at 6 m/s (gold 80)
   tumbledown: 44.9, // 257 m at 6.5 m/s + the climbs at 3 m/s (gold 55)
@@ -411,6 +411,6 @@ export const COURSES_AT: Partial<Record<CourseId, CourseDef>> = {
   millrace: {
     id: 'millrace', kind: 'ride', start: [134, 56, -1.42],
     gates: [g(121, 58, 1.6), g(125, 74, 1.5), g(124.6, 94, 1.3), g(112, 105, 1.3), g(94, 114, 1.3), g(87, 124, 1.0)],
-    limit: 90, blurb: 'Into the barrel, over the weir, and hold on to your hat.',
+    limit: 90, blurb: 'Into the barrel and over the weir. Lean into the bends, or the current puts you on the bank.',
   },
 };
