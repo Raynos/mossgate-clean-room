@@ -22,7 +22,7 @@ export interface ToonOpts {
   /** Soft colour variation painted over the surface from the shared noise texture. */
   mottle?: number;
   /** A creature's hide, drawn in its rest pose: 1 fur, 2 stone, 3 dappled skin, 4 an uneven wash only. Ink look only. */
-  hide?: 1 | 2 | 3 | 4;
+  hide?: 1 | 2 | 3 | 4 | 5;
   /** Wood: boards and grain drawn along each part's long axis. Needs an `aGrain` attribute (art/geo.ts). Ink look only. */
   grain?: boolean;
   /** Leaf, turf and thatch: laid in short dabs of the brush that run down the surface. Ink look only. */
@@ -196,6 +196,10 @@ void main() {
       float hr = 0.12 + 0.2 * fract(h2 * 91.7);
       float spot = (1.0 - smoothstep(hr - 0.05, hr, length(hf - 0.5 - (vec2(h1, h2) - 0.5) * 0.45))) * step(0.3, h1);
       albedo *= 1.0 - 0.2 * spot * hk * (1.0 - smoothstep(0.42, 0.6, dot(albedo, vec3(0.3, 0.5, 0.2))));
+    #elif HIDE == 5
+      // cloth: the brush was dragged down it, and left long soft streaks of thicker and thinner paint
+      float drag = texture2D(uNoiseTex, vec2(hp.x * 2.6, hp.y * 0.21) + 0.43).r - 0.5;
+      albedo *= 1.0 + drag * 0.42 * hk;
     #endif
   }
   #endif

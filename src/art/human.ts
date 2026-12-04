@@ -315,7 +315,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     g.cone(0.06, 0.04, 6, [-tw * 0.95, 0.65, 0.08], { color: 0x3c3f45, bone: B.Hips });
     g.cyl(0.055, 0.055, 0.015, 6, [-tw * 0.95, 0.55, 0.08], { color: 0x3c3f45, bone: B.Hips });
   }
-  const rig = new Rig(BONES, g, { outline: 0.013, mat: toon({ vertexColors: true, rim: 0.35, side: THREE.DoubleSide }) });
+  const rig = new Rig(BONES, g, { outline: 0.013, mat: toon({ vertexColors: true, rim: 0.35, side: THREE.DoubleSide, hide: 5 }) });
   rig.root.scale.setScalar(L.size ?? 1);
   return rig;
 }
