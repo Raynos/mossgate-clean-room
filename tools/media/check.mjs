@@ -84,7 +84,10 @@ const walk = (d) => {
   }
   return out;
 };
-const mediaFiles = walk(MEDIA);
+// docs/media/v2/ is not part of the library: it is the look and fix evidence other agents keep (before and after
+// shots at their own sizes), so it is held to none of the library's rules
+const NOT_LIBRARY = join(MEDIA, 'v2');
+const mediaFiles = walk(MEDIA).filter((f) => !f.startsWith(NOT_LIBRARY + '/'));
 const isImg = (f) => /\.(jpe?g|png|webp|gif)$/i.test(f);
 const isVid = (f) => /\.(mp4|webm|mov)$/i.test(f);
 
@@ -360,7 +363,7 @@ for (const f of [...mediaFiles, ...walk(TOOLS)]) {
 }
 if (!NO_GIT) {
   try {
-    const log = execFileSync('git', ['-C', ROOT, 'log', '--format=%h%x1f%B%x1e', '--', relative(ROOT, MEDIA) || '.', relative(ROOT, TOOLS) || '.'], { encoding: 'utf8', maxBuffer: 64e6 });
+    const log = execFileSync('git', ['-C', ROOT, 'log', '--format=%h%x1f%B%x1e', '--', relative(ROOT, MEDIA) || '.', relative(ROOT, TOOLS) || '.', ':(exclude)' + relative(ROOT, NOT_LIBRARY)], { encoding: 'utf8', maxBuffer: 64e6 });
     for (const rec of log.split('\x1e')) {
       const [h, body] = rec.trim().split('\x1f');
       if (h) scan(body || '', 'commit ' + h);
