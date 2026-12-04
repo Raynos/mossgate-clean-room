@@ -402,11 +402,9 @@ export class Foes implements GameSystem {
       a.hitF = -(e.hitX * sy + e.hitZ * cy); a.hitS = -(e.hitX * cy - e.hitZ * sy);
       a.dead = dead ? e.deadT : -1;
       a.exposed = !!e.exposed; a.aggro = e.aggro;
-      // lunge, spent and next (combat/animhooks.ts): rule-side values a pose can be drawn against.
-      // Until a pose is drawn for spent (Old Hush after his ring), the open window borrows the stagger slump.
-      const hk = animHooks(e, next);
-      Object.assign(a, hk);
-      if (hk.spent > 0) a.state = 'stagger';
+      // lunge, spent and next (combat/animhooks.ts): rule-side values the poses are drawn against (the toad's
+      // swelling throat, Old Hush bowed and spent after his ring: art/creatures-a.ts).
+      Object.assign(a, animHooks(e, next));
       a.dormant = e.kind === 'stonewarden' && !e.aggro && (e.state === 'idle' || e.state === 'wander');
       // far ones pose at half rate
       if (dist < 45 || (v.seen++ & 1)) c.update(dist < 45 ? dt : dt * 2);

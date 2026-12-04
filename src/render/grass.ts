@@ -147,7 +147,8 @@ void main() {
   float pd = length(away);
   float push = (1.0 - smoothstep(0.25, 1.25, pd)) * step(abs(uPlayer.y - gt.r), 2.0);
   p.xz += (away / max(pd, 0.05)) * push * t * 0.42;
-  p.y *= 1.0 - push * 0.45;
+  // (and under the boots themselves it is trodden nearly flat, a stance wide, so the feet and their shadow show)
+  p.y *= 1.0 - push * 0.45 - 0.37 * (1.0 - smoothstep(0.3, 0.8, pd)) * step(abs(uPlayer.y - gt.r), 2.0);
 
   vec3 wp = vec3(base.x, gt.r - 0.03, base.y) + p;
 

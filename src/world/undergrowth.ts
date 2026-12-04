@@ -58,6 +58,9 @@ function toadstool(ps: PropSet, h: number, r: number, hue: keyof typeof HUES, li
 /** A huddle of little glowing mushrooms. */
 function shrooms(ps: PropSet, r: Rng, n: number, s: number, hue: keyof typeof HUES, lit: number): void {
   const [c0, c1] = HUES[hue];
+  // their light lies on the stone under them: a thin pool of the cap's colour, brightest at its heart (no dice drawn)
+  ps.leaf.cyl(s * 1.3, s * 1.3, 0.01, 9, [0, 0.016, 0, 0, 0, 0, 1.15, 1, 0.8], { color: lerpHex(c0, 0x1a2238, 0.62), glow: lit * 0.06, flat: true });
+  ps.leaf.cyl(s * 0.62, s * 0.62, 0.012, 8, [s * 0.1, 0.022, 0, 0, 0, 0, 1.1, 1, 0.8], { color: lerpHex(c0, 0x1a2238, 0.4), glow: lit * 0.13, flat: true });
   for (let i = 0; i < n; i++) {
     const a = r() * TAU, d = r() * s * 1.6, h = s * (0.35 + r() * 0.9), cr = h * (0.3 + r() * 0.2);
     const x = Math.cos(a) * d, z = Math.sin(a) * d;
