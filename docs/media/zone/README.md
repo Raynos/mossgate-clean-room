@@ -203,7 +203,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The stream running blue down its rocky cut below terraced cliffs, a long ladder climbing the cliff beside it.
+- **What:** The stream coming down from the weir into the ford pool by a lit brazier where the lane crosses, then turning east past a footbridge down its own gully toward the bog.
 - **Where:** Dewfall Meadow, the ford at (88, 121), south-east of the Hollow. The landscape and desktop takes look from higher up, or the wide frame is all cliff.
 - **Why:** The stream falls from the mill pond over the weir to the ford, where the Boar Run crosses (src/world/layout.ts).
 

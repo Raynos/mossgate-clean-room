@@ -50,7 +50,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** Two Tor Rams closing on the hero with name plates and health over their heads, an orange charge mark on the grass under him.
-- **Where:** Dewfall Meadow at (60, 70) facing east, two level 18 Tor Rams spawned 3-4 m ahead; three staff blows.
+- **Where:** Dewfall Meadow at (60, 70) facing east, two level 18 Tor Rams spawned 3-4 m ahead, one to each side; three staff blows.
 - **Why:** Enemy names, levels and health over their heads, coloured by level (src/game/foes.ts, the tag pass).
 
 ## An elite on the big bar

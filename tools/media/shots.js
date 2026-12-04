@@ -198,7 +198,7 @@ const MEDIA_SHOTS = [
     where: 'Dewfall Meadow, the ford at (88, 121), south-east of the Hollow. The landscape and desktop takes look from higher up, or the wide frame is all cliff.',
     why: 'The stream falls from the mill pond over the weir to the ford, where the Boar Run crosses (src/world/layout.ts).',
     async setup(M, A) { MS.late(A); await MS.over(M, A, 88, 112, 0.8, 50, 16); },
-    what: 'The stream running blue down its rocky cut below terraced cliffs, a long ladder climbing the cliff beside it.' },
+    what: 'The stream coming down from the weir into the ford pool by a lit brazier where the lane crosses, then turning east past a footbridge down its own gully toward the bog.' },
   { id: 'zone/meadow-paddock', hour: 9, title: 'The Boar Run paddock',
     where: 'Dewfall Meadow, the Boar Run at (10, 150), south of the Hollow.',
     why: 'Laps on a loaner boar, through hedges and over walls (ZONE-DESCRIPTION.md, "The Boar Run").',
@@ -480,12 +480,12 @@ const MEDIA_SHOTS = [
     async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 50, Math.PI, { zoom: 1.3, pitch: -0.1 }); A.stick({ x: 0, y: 1 }); await M.secs(1.2); A.stick(null); A.hideClutter(); },
     what: 'The hero walking up the road into the Hollow, the HUD at rest round the edges.' },
   { id: 'hud/fight', hour: 9.5, title: 'In a fight',
-    where: 'Dewfall Meadow at (60, 70) facing east, two level 18 Tor Rams spawned 3-4 m ahead; three staff blows.',
+    where: 'Dewfall Meadow at (60, 70) facing east, two level 18 Tor Rams spawned 3-4 m ahead, one to each side; three staff blows.',
     why: 'Enemy names, levels and health over their heads, coloured by level (src/game/foes.ts, the tag pass).',
     async setup(M, A) {
       // facing east up the open slope: north of (60, 70) a tree crown fills the frame
       MS.late(A); await MS.stand(M, A, 60, 70, Math.PI / 2, { zoom: 1.6, pitch: -0.22, secs: 0.2 });
-      for (const [k, sd] of [[3.2, 0.9], [3.8, -1.1]]) { const [x, z] = MS.ahead(60, 70, Math.PI / 2, k, sd); A.spawn('torram', x, z, { level: 18, relentless: true, yaw: -Math.PI / 2 }); }
+      for (const [k, sd] of [[3.2, 2.4], [3.8, -2.6]]) { const [x, z] = MS.ahead(60, 70, Math.PI / 2, k, sd); A.spawn('torram', x, z, { level: 18, relentless: true, yaw: -Math.PI / 2 }); }
       await M.secs(0.8);
       for (let i = 0; i < 3; i++) await A.tap('attack', M, 9);
       await M.frames(4);
@@ -887,9 +887,9 @@ const MEDIA_SHOTS = [
     async setup(M, A) { MS.late(A); A.weather('rain'); await M.secs(2); const h = A.hap; const sp = h.spiritHome; A.place(sp.x + 3, sp.z + 3, Math.atan2(-3, -3)); M.cam({ yaw: Math.atan2(-3, -3) + 0.4, pitch: -0.12, zoom: 1.0 }); await M.secs(1.5); },
     what: 'The hero by the shrine in the rain, the small round moss spirit on the grass at his side.' },
   { id: 'features/walking-hill', hour: 9.5, title: 'The Walking Hill',
-    where: 'The east of the zone, 45 m from the hill spirit wherever it stands on its walk; the lens set on it. The portrait and landscape takes look from higher, over the near slope.',
+    where: 'The east of the zone, 45 m from the hill spirit wherever it stands on its walk; the lens set on it. The lens is 16 m up, over the near slope.',
     why: 'A spirit as big as a hill strides the east of the zone; climb on (src/game/happenings.ts).',
-    async setup(M, A) { MS.late(A); await M.secs(0.5); const h = A.hap; const hp = h.hillPos; const [x, z] = [hp.x + 40, hp.z + 20]; A.place(x, z, Math.atan2(hp.x - x, hp.z - z)); await M.secs(1); const up = M.lens({ up: 16, d: { up: 6 } }).up; M.cam({ pos: [x + 6, A.ground(x, z) + up, z + 4], at: [hp.x, A.ground(hp.x, hp.z) + 10, hp.z], fov: 55 }); await M.secs(1.5); },
+    async setup(M, A) { MS.late(A); await M.secs(0.5); const h = A.hap; const hp = h.hillPos; const [x, z] = [hp.x + 40, hp.z + 20]; A.place(x, z, Math.atan2(hp.x - x, hp.z - z)); await M.secs(1); const up = M.lens({ up: 16 }).up; M.cam({ pos: [x + 6, Math.max(A.ground(x, z), A.ground(x + 6, z + 4)) + up, z + 4], at: [hp.x, A.ground(hp.x, hp.z) + 10, hp.z], fov: 55 }); await M.secs(1.5); },
     what: 'The walking hill up close: its mossy green back with trees on top, a face, and stone legs striding over the slope. It walks its round on the clock, so each take catches it at a different place.' },
   { id: 'features/day-dawn', hour: 9.5, hour: 6.4, title: 'The day: Dawn',
     where: 'The same lens over the Hollow from the south-east slope, 6:24.',

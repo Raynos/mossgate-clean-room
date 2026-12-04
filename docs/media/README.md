@@ -116,26 +116,25 @@ Every section is shot from V2:
 
 | Section   | Shot from (production build) | Date       |
 |-----------|------------------------------|------------|
-| golden/   | `bad8e02`                    | 2026-12-04 |
-| zone/     | `bad8e02`                    | 2026-12-04 |
-| hud/      | `a285157`                    | 2026-12-04 |
-| features/ | `bad8e02`                    | 2026-12-04 |
+| golden/   | `8cf636d`                    | 2026-12-04 |
+| zone/     | `8cf636d`                    | 2026-12-04 |
+| hud/      | `8cf636d`                    | 2026-12-04 |
+| features/ | `8cf636d`                    | 2026-12-04 |
 | combat/   | `a285157`                    | 2026-12-04 |
 | clips/    | `a285157`                    | 2026-12-04 |
 | trailer/  | `a285157`                    | 2026-12-04 |
 
-Thirty stills in golden/, zone/ and features/ are from a later build,
-`ef9ff2a` (the yard pond's new bank, 18baa57; the tarn's, e6654d4;
-the quarry pit's stair tower, 28dfafd): every still with the yard pond,
-the tarn or the quarry pit in frame. golden/ 01 to 04, 09 and 11;
-zone/ hollow-*, ridge-tarn, ridge-from-tarn, ridge-dusk and the three
-quarry stills; features/ light-a-brazier, flame-at-dusk, glide-ridge,
-the four day-* stills and course-quarryrun.
+golden/, zone/, hud/ and features/ were re-shot whole from `8cf636d`:
+the moss on level stone tops (8e4a15f) and the painted creature hides
+(c66b701) touch nearly every frame, so no older still was kept. That
+build also has the ford and mill stream, the beacon towers, the crowns
+near the lens, the Thornring paving, the bog's mud banks, the Great
+Barrow's door and the quarry pit's fingerposts.
 
 The game at `a285157` is the game at `d0b0f39`: the commits after it
-change only this library. hud/ stays at `a285157`: nothing after it
-changes the minimap or the windows. combat/, clips/ and trailer/ stay
-at `a285157` until the boss balance work lands.
+change only this library. combat/, clips/ and trailer/ stay at
+`a285157` until the boss balance work lands, so their foes still wear
+the flat hides and their land has none of the work listed above.
 
 - **Stills** are shot three times, once per layout, each with that
   layout's own HUD: 402x874 portrait and 874x402 landscape (both

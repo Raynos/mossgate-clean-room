@@ -217,7 +217,7 @@ Re-shoot: `node tools/media/shoot.mjs features/` (see `../README.md`). Captions 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The walking hill up close: its mossy green back with trees on top, a face, and stone legs striding over the slope. It walks its round on the clock, so each take catches it at a different place.
-- **Where:** The east of the zone, 45 m from the hill spirit wherever it stands on its walk; the lens set on it. The portrait and landscape takes look from higher, over the near slope.
+- **Where:** The east of the zone, 45 m from the hill spirit wherever it stands on its walk; the lens set on it. The lens is 16 m up, over the near slope.
 - **Why:** A spirit as big as a hill strides the east of the zone; climb on (src/game/happenings.ts).
 
 ## The day: Dawn
