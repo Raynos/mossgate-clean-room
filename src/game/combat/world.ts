@@ -102,6 +102,8 @@ export const TUNING = {
   hopHeight: 2.5,
   wanderSpeed: 0.35,
   returnSpeed: 1.25,
+  /** seconds a boss taken off mid-fight keeps its wounds for the hero's return (keepWounds) */
+  woundsKeep: 300,
   /** seconds a foe going home may get no nearer before it gives up the way and stays (returnHome) */
   returnStuck: 2.5,
   fleeTime: 1.2,
@@ -431,6 +433,15 @@ export class CombatWorld {
       o.leash ?? boss?.leash ?? TUNING.leash, !!o.relentless,
     );
     m.notice = boss?.notice ?? prof.notice;
+    const w = boss && elite ? this.wounds.get(elite) : undefined;
+    if (boss && elite && w) {
+      this.wounds.delete(elite);
+      if (this.time - w.t < TUNING.woundsKeep) {
+        m.hp = Math.max(1, Math.round(m.maxHp * w.frac));
+        m.phase = w.phase;
+        m.haste = boss.phases.slice(0, w.phase).reduce((h, q) => q.haste ?? h, 1);
+      }
+    }
     // from its uid, not the fight's dice, so the spread does not reshuffle every roll after it
     if (!boss) m.pace = 1 + TUNING.paceSpread * (2 * ((m.uid * 0.6180339887) % 1) - 1);
     m.x = o.x; m.z = o.z;
@@ -462,9 +473,22 @@ export class CombatWorld {
   despawnGroup(group: string): void {
     for (let i = this.mobs.length - 1; i >= 0; i--) {
       const m = this.mobs[i];
-      if (m.group === group) this.removeMob(m);
+      if (m.group !== group) continue;
+      this.keepWounds(m);
+      this.removeMob(m);
     }
   }
+
+  /**
+   * A boss taken off the map mid-fight while the hero lives (he fell off the Foreman's crown, or walked off)
+   * keeps its wounds for when he comes back (PLAYTHROUGH-R1 problem 36): the next spawn of it within
+   * TUNING.woundsKeep seconds starts where this one left off. A fall that kills the hero resets it (reset).
+   */
+  private keepWounds(m: Mob): void {
+    if (!m.boss || !m.elite || m.state === 'dead' || m.hp >= m.maxHp || !this.lastPlayer?.alive) return;
+    this.wounds.set(m.elite, { frac: m.hp / m.maxHp, phase: m.phase, t: this.time });
+  }
+  private readonly wounds = new Map<EliteId, { frac: number; phase: number; t: number }>();
 
   groupAlive(group: string): number {
     let n = 0;
@@ -474,6 +498,7 @@ export class CombatWorld {
 
   /** Player died / load: everything goes home at full health. Summoned adds vanish. */
   reset(): void {
+    this.wounds.clear();
     for (let i = this.mobs.length - 1; i >= 0; i--) {
       const m = this.mobs[i];
       if (m.summoned || m.state === 'dead') {

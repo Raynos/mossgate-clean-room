@@ -470,6 +470,36 @@ so each step home put it back on the palm. Reproduced on the old build at
   there whole. world.test.ts holds both: one walks home and is whole, one
   set back each step is fighting and hittable within 4 s.
 
+## The Foreman: his health, and falling off his crown (world.ts)
+
+PLAYTHROUGH-R1 problem 36: the Foreman has 10,699 health at level 14
+(Grindle 5,644 at 10), and each of three falls off the crown found him
+whole again.
+
+His health is a boss's 22x on a cobble's 1.7x (the stone shell), so in
+light staff blows of an on-level hero at the story's tier he is the
+longest of the dungeon bosses. But the shell turns light blows until a
+heavy or a miss opens him, and the answer is to open him, so the fight
+itself is the shortest of the three. Bot fights, the answer bot with
+human limits (staff or axe at the story's tier, sling, flame, three
+pasties), six seeds:
+
+| Boss         | Level | Health | Light blows | Staff, won | Axe, won   |
+|--------------|-------|--------|-------------|------------|------------|
+| Grindle      | 10    | 5,644  | 123         | 5/6, 97 s  | 4/6, 74 s  |
+| The Foreman  | 14    | 10,699 | 161         | 6/6, 77 s  | 6/6, 80 s  |
+| Sleeper King | 18    | 9,362  | 104         | 6/6, 98 s  | 1/6, 147 s |
+
+By hand he fell in 70 s without rolling. His health is within the band
+of the other two by the time and the harm it costs, so it stays.
+
+Falling off: his lair takes him off the map when the hero is 30 m below
+(trials.ts), and that made him whole. Now a boss taken off mid-fight while
+the hero lives keeps his wounds and phase for five minutes
+(`woundsKeep`); a death resets him as before. By real input, desktop: the
+Foreman at 5,884 of 10,699, the hero put at the boots and back on the
+crown: whole again before, 5,884 now.
+
 ## Hit weight (weight.ts, weight.test.ts)
 
 Every landed blow carries a strength and a suggested hit-pause in ms.

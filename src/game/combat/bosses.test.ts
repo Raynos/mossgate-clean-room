@@ -165,3 +165,45 @@ describe('Old Hush at the Cold Hearth', () => {
     expect(t).toBeLessThan(400);
   });
 });
+
+describe('a boss the hero can come back to keeps his wounds', () => {
+  // PLAYTHROUGH-R1 problem 36: a roll threw the hero off the Foreman's crown to the boots three times, and each
+  // time the lair took him off the map and he was whole again when the hero climbed back.
+  const wound = (r: Rig): Enemy => {
+    const e = r.world.spawnElite('foreman', 0, 0, 12, 'lair:foreman');
+    run(r, 0.5);
+    while (e.hp / e.maxHp > 0.5) { strikeAt(r, e, (e.maxHp * 0.05) / r.sim.weaponStats('staff').hit); run(r, 0.3); }
+    return e;
+  };
+
+  it('taken off mid-fight while the hero lives, he comes back as hurt as he was, in the same phase', () => {
+    const r = makeRig(14, 1);
+    r.player.invulnerable = true;
+    const e = wound(r);
+    const frac = e.hp / e.maxHp, phase = e.phase;
+    expect(phase).toBeGreaterThan(0);
+    r.world.despawnGroup('lair:foreman'); // the hero fell 80 m: the lair puts him away
+    run(r, 60); // and climbs back up
+    const back = r.world.spawnElite('foreman', 0, 0, 12, 'lair:foreman');
+    expect(back.hp / back.maxHp).toBeCloseTo(frac, 2);
+    expect(back.phase).toBe(phase);
+  });
+
+  it('whole again after the hero dies, or after five minutes away', () => {
+    const r = makeRig(14, 2);
+    r.player.invulnerable = true;
+    wound(r);
+    r.world.despawnGroup('lair:foreman');
+    r.world.reset(); // the hero died and woke
+    expect(r.world.spawnElite('foreman', 0, 0, 12, 'lair:foreman').hp).toBe(r.world.enemies.find((e) => e.elite === 'foreman')!.maxHp);
+    r.world.despawnGroup('lair:foreman');
+
+    const r2 = makeRig(14, 3);
+    r2.player.invulnerable = true;
+    wound(r2);
+    r2.world.despawnGroup('lair:foreman');
+    run(r2, 301);
+    const late = r2.world.spawnElite('foreman', 0, 0, 12, 'lair:foreman');
+    expect(late.hp).toBe(late.maxHp);
+  });
+});
