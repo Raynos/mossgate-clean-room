@@ -20,6 +20,7 @@ import { HOLLOW_NPCS } from '../../world/hollow';
 import { Director, type Speaker, type World } from './director';
 import type { QuickId } from './lines';
 import { ADVENTURERS, lookOf } from './people';
+import { SpeakerRoll } from './speakers';
 import { buildLifeMap, Travellers, type Traveller } from './travellers';
 
 /** Bodies at once, by quality (the rest are simulated, not drawn). */
@@ -57,7 +58,10 @@ export class Life implements GameSystem {
   private now = 0;
   private builds = 0;
   private dots: MapDot[] = [];
-  private speakers: Speaker[] = [];
+  private roll = new SpeakerRoll();
+  private placeFolk = (f: Speaker): void => { const p = this.g.locate(f.id); if (p) { f.x = p.x; f.z = p.z; } };
+  /** what the director reads each frame, filled in place */
+  private seen: World = { level: 1, hx: 0, hz: 0, zone: 'hollow', night: false, rain: false, speakers: this.roll.list };
   private folk: Speaker[];
   private watchT = 0;
   private wasRain = false;
@@ -103,7 +107,7 @@ export class Life implements GameSystem {
     }
     // the channel: happenings from the road, then whatever is due
     for (const e of this.sim.events.splice(0)) this.fromRoad(e.kind, e.who, e.foe, e.zone);
-    this.speakers = this.speakersNow();
+    this.roll.update(this.sim.list, this.folk, this.placeFolk);
     const world = this.world();
     for (const l of this.director.tick(this.now, world)) { this.panel.add(l); this.sayAloud(l.who, l.text); }
     this.panel.update(real, g.zoneName);
@@ -186,19 +190,10 @@ export class Life implements GameSystem {
     return best ? theName(best) : ZONES[zoneAt(x, z)].name;
   }
 
-  private speakersNow(): Speaker[] {
-    const out: Speaker[] = [];
-    for (const tr of this.sim.list) {
-      if (tr.mode === 'away') continue;
-      out.push({ id: tr.def.id, name: tr.def.name, level: tr.level, temper: tr.def.temper, x: tr.x, z: tr.z, zone: tr.zone, busy: tr.mode === 'fight', foe: tr.foe ? ENEMIES[tr.foe.kind].name : undefined });
-    }
-    for (const f of this.folk) { const p = this.g.locate(f.id); if (p) { f.x = p.x; f.z = p.z; } out.push(f); }
-    return out;
-  }
-
   private world(): World {
-    const g = this.g, pl = g.player.pos, sky = g.world.sky;
-    return { level: g.sim.level(), hx: pl.x, hz: pl.z, zone: g.zone, night: sky.daylight < 0.3, rain: sky.overcast > 0.5, speakers: this.speakers };
+    const g = this.g, pl = g.player.pos, sky = g.world.sky, w = this.seen;
+    w.level = g.sim.level(); w.hx = pl.x; w.hz = pl.z; w.zone = g.zone; w.night = sky.daylight < 0.3; w.rain = sky.overcast > 0.5;
+    return w;
   }
 
   /** A quick reply: the hero's line at once, the answer a moment later. */
