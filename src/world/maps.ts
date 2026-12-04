@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { fbm, hash2, sat, smoothstep, vnoise } from '../core/math';
 import { G } from '../render/globals';
 import { Heights } from './heights';
-import { BOG_WATER_Y, HALF, MILLPOND_Y, P, POND_Y, TARN_Y, roadDist, streamDist, zoneWeights } from './layout';
+import { BOG_WATER_Y, HALF, MILLPOND_Y, P, POND_Y, QUARRY_FLOOR_Y, TARN_Y, roadDist, streamDist, zoneWeights } from './layout';
 
 export const MAP_N = 256;
 export const MASK_N = 512;
@@ -103,7 +103,11 @@ export function buildMaps(H: Heights): Maps {
       c.setHex(t[0], THREE.SRGBColorSpace);
       ea.r += c.r * ww; ea.g += c.g * ww; ea.b += c.b * ww; es += ww;
     }
-    if (es > 1e-4) { ea.multiplyScalar(1 / es); ea.convertLinearToSRGB(); }
+    if (es > 1e-4) ea.multiplyScalar(1 / es);
+    // the pit floor's dust is paler than the quarry road's: it lies in the walls' shade all morning
+    const pitK = (1 - smoothstep(0.5, 1.5, hs[j * n + i] - QUARRY_FLOOR_Y)) * (Math.hypot(x - P.quarry_floor[0], z - P.quarry_floor[1]) < 80 ? 1 : 0);
+    if (pitK > 0) { c.setHex(0xe4dcc4, THREE.SRGBColorSpace); ea.lerp(c, es > 1e-4 ? pitK * 0.9 : 1); es = Math.max(es, pitK); }
+    if (es > 1e-4) ea.convertLinearToSRGB();
     earth[k] = Math.round(sat(ea.r) * 255); earth[k + 1] = Math.round(sat(ea.g) * 255); earth[k + 2] = Math.round(sat(ea.b) * 255); earth[k + 3] = Math.round(sat(es) * 255);
   }
   const biomeTex = new THREE.DataTexture(biome, n, n, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -130,6 +134,10 @@ export function buildMaps(H: Heights): Maps {
     const yard = smoothstep(10.4, 11.6, dp + wob * 0.6) * (1 - smoothstep(14.6, 16.6, dp + wob * 1.6));
     road = Math.max(road, yard * 0.8);
     const h = H.h(x, z);
+    // the quarry's pit floor is stone dust trodden hard, in worn patches; as turf it lay in the walls' shade as a
+    // black-green lawn
+    const pit = (1 - smoothstep(0.5, 1.5, h - QUARRY_FLOOR_Y)) * (Math.hypot(x - P.quarry_floor[0], z - P.quarry_floor[1]) < 80 ? 1 : 0);
+    road = Math.max(road, pit * (0.82 + wob * 0.12));
     const [sd] = streamDist(x, z);
     let wet = 1 - smoothstep(1.5, 5.5, sd + wob);
     wet = Math.max(wet, 1 - smoothstep(0.0, 1.6, h - BOG_WATER_Y));
