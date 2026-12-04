@@ -21,7 +21,9 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       let cap = gloom ? 0x7fd6e8 : 0x8e2f22, capTop = gloom ? 0xc9f6ff : 0xb8432c, spot = 0xfff1d0, capGlow = gloom ? 0.5 : 0;
       if (v.rare) { cap = gloom ? 0xf2efe6 : 0xe0a02c; capTop = gloom ? 0xffffff : 0xffd95a; capGlow = gloom ? 1.2 : 0.7; spot = gloom ? 0xbfe9ff : 0xfff6c0; }
       if (elder) { cap = 0x7c3f2c; capTop = 0x9a5236; }
-      g.ico(0.36, 2, [0, 0.4, 0, 0, 0, 0, 1, 0.92, 1], { color: moss, colorTop: top, lumpy: 0.035, speckle: 0.14, bone: BODY });
+      g.ico(0.36, 2, [0, 0.4, 0, 0, 0, 0, 1, 0.92, 1], { color: shadeHex(moss, 0.6), colorTop: top, lumpy: 0.035, speckle: 0.14, bone: BODY });
+      // a ragged skirt of darker moss under it, so the body sits down into the grass and does not float on it
+      for (let i = 0; i < 7; i++) { const th = (i / 7) * TAU + 0.2; g.cone(0.1, 0.13 + (i % 3) * 0.035, 4, [Math.sin(th) * 0.25, 0.2, Math.cos(th) * 0.25 - 0.02, Math.PI - 0.45, th, 0, 1, 1, 0.55], { color: shadeHex(moss, 0.62), colorTop: shadeHex(moss, 0.42), bone: BODY }); }
       g.sphere(0.25, [0, 0.33, 0.17, 0, 0, 0, 1, 0.88, 0.62], { color: belly, bone: BODY });
       eyes(g, 0.13, 0.46, 0.3, 0.072, BODY, 0x1c1a14, gloom ? 0 : 0);
       for (const s of [1, -1]) g.sphere(0.05, [0.22 * s, 0.37, 0.27, 0, 0.5 * s, 0, 1, 0.8, 0.35], { color: 0xf09a8a, bone: BODY });
@@ -142,14 +144,16 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       let hat = deep ? 0x8f98a8 : 0xb88a3a, hatTop = deep ? 0xc9d2e0 : 0xecc96a;
       if (v.rare) { hat = deep ? 0x6d5a9a : 0xd9a03a; hatTop = deep ? 0xc2b0f0 : 0xffe07a; }
       const eye = deep ? 0xd8c8ff : 0xa8ecff;
-      g.cyl(0.17, 0.33, 0.62, 9, [0, 0.36, 0], { color: robe, colorTop: robeTop, bone: BODY });
-      g.cyl(0.33, 0.37, 0.14, 9, [0, 0.23, 0], { color: shadeHex(robe, 0.85), bone: HEM });
+      // the skirt is the dark of the figure: the light is kept for the cape, the cuffs and a thin gold hem
+      g.cyl(0.17, 0.33, 0.62, 9, [0, 0.36, 0], { color: shadeHex(robe, 0.62), colorTop: shadeHex(robeTop, 0.8), bone: BODY });
+      g.cyl(0.33, 0.37, 0.14, 9, [0, 0.23, 0], { color: shadeHex(robe, 0.6), bone: HEM });
+      g.cyl(0.405, 0.425, 0.028, 9, [0, 0.155, 0], { color: shadeHex(hat, 0.95), colorTop: hatTop, bone: HEM }, true);
       for (let i = 0; i < 9; i++) { const th = (i / 9) * TAU; g.cone(0.1, 0.2 + (i % 3) * 0.07, 4, [Math.sin(th) * 0.29, 0.25, Math.cos(th) * 0.29, Math.PI, th, 0], { color: shadeHex(robe, 0.7), bone: HEM }); }
       g.ico(0.21, 1, [0, 0.99, 0, 0, 0, 0, 1, 1.05, 0.9], { color: robeTop, bone: CHEST });
       // cloth in three planes: a short cape off the shoulders, the pinched waist under it, and the hem flaring out below
       g.lathe([[0.3, 0.8], [0.31, 0.86], [0.25, 1.02], [0.09, 1.1]], 9, [0, 0, 0], { color: shadeHex(robeTop, 1.25), colorTop: shadeHex(robeTop, 1.6), bone: CHEST });
       g.cyl(0.2, 0.21, 0.05, 9, [0, 0.7, 0], { color: shadeHex(hat, 0.7), bone: BODY });
-      g.lathe([[0.42, 0.14], [0.4, 0.2], [0.3, 0.36]], 9, [0, 0, 0], { color: robe, colorTop: shadeHex(robeTop, 0.9), bone: HEM });
+      g.lathe([[0.42, 0.14], [0.4, 0.2], [0.3, 0.36]], 9, [0, 0, 0], { color: shadeHex(robe, 0.66), colorTop: shadeHex(robeTop, 0.72), bone: HEM });
       g.cyl(0.16, 0.2, 0.07, 9, [0, 1.07, 0], { color: deep ? 0x6a5a9a : 0x8f9cc4, bone: CHEST });
       g.sphere(0.17, [0, 1.22, 0.01], { color: 0x171a26, bone: HEAD }, 9, 7);
       eyes(g, 0.07, 1.215, 0.15, 0.04, HEAD, eye, 2.4);
@@ -224,7 +228,12 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       g.ico(0.35, 2, [0, 0.64, 0.24, 0, 0, 0, 0.98, 1.06, 1.22], { color: shadeHex(bark, 0.82), colorTop: shadeHex(bark, 1.12), lumpy: 0.035, bone: CHEST });
       g.ico(0.34, 1, [0, 0.74, 0.43, 0.25, 0, 0, 1, 1.04, 0.4], { color: shadeHex(bark, 0.7), colorTop: shadeHex(bark, 1.2), lumpy: 0.075, seed: 5, bone: CHEST });
       for (let i = 0; i < 4; i++) g.cone(0.07, 0.2, 4, [(i - 1.5) * 0.11, 0.36, 0.26 - Math.abs(i - 1.5) * 0.05, Math.PI - 0.25, 0, (i - 1.5) * 0.12, 1, 1, 0.5], { color: belly, colorTop: shadeHex(belly, 0.8), bone: CHEST });
-      g.ico(0.24, 1, [0, 0.61, -0.3, 0, 0, 0, 0.95, 0.95, 1.2], { color: bark, lumpy: 0.02, bone: HIPS });
+      g.ico(0.26, 1, [0, 0.62, -0.3, 0, 0, 0, 0.98, 0.95, 1.28], { color: shadeHex(bark, 0.82), colorTop: shadeHex(bark, 1.12), lumpy: 0.02, bone: HIPS });
+      // the flank's fur lies down over the top of each haunch in a tapering lap, so thigh and barrel are one animal
+      for (const s of [1, -1]) {
+        g.ico(0.16, 1, [0.165 * s, 0.67, -0.24, 0.5, 0.12 * s, 0, 0.62, 0.62, 1.75], { color: shadeHex(bark, 0.9), colorTop: shadeHex(bark, 1.12), lumpy: 0.03, seed: 3, bone: HIPS });
+        for (let i = 0; i < 3; i++) g.cone(0.06, 0.17 - i * 0.02, 4, [0.225 * s, 0.63 - i * 0.012, -0.2 - i * 0.1, Math.PI - 0.7, 0, 0.5 * s, 1, 1, 0.45], { color: belly, colorTop: shadeHex(belly, 0.78), bone: HIPS });
+      }
       g.limb(0, 0.6, -0.3, 0, 0.6, 0.2, 0.21, 0.26, 7, { color: belly, bone: HIPS, bone2: CHEST });
       g.limb(0, 0.7, 0.4, 0, 0.82, 0.58, 0.16, 0.14, 6, { color: bark, bone: CHEST });
       // head and long jaws
@@ -252,7 +261,8 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       for (const [i, sx, z] of [[FL, 1, 0.3], [FR, -1, 0.3], [BL, 1, -0.36], [BR, -1, -0.36]] as const) {
         // thick through the shoulder and the haunch, a hock that bends, and a broad paw with three pale claws
         const front = z > 0, kz = z + (front ? 0.03 : -0.1);
-        g.ico(front ? 0.15 : 0.17, 1, [0.2 * sx, 0.55, z + (front ? 0 : 0.04), 0, 0, 0, 0.8, 1.15, 1.05], { color: shadeHex(bark, 0.9), colorTop: bark, bone: i });
+        // (the haunch is a long drop of muscle raked back, not a ball)
+        g.ico(front ? 0.15 : 0.16, 1, [0.2 * sx, front ? 0.55 : 0.53, z + (front ? 0 : 0.05), front ? 0 : -0.5, 0, 0, front ? 0.8 : 0.7, front ? 1.15 : 1.42, front ? 1.05 : 0.92], { color: shadeHex(bark, 0.84), colorTop: shadeHex(bark, 1.08), bone: i });
         g.limb(0.2 * sx, 0.52, z, 0.21 * sx, 0.25, kz, 0.115, 0.075, 6, { color: bark, bone: i });
         g.limb(0.21 * sx, 0.25, kz, 0.21 * sx, 0.05, z + 0.03, 0.075, 0.07, 6, { color: shadeHex(bark, 0.82), bone: i });
         g.sphere(0.1, [0.21 * sx, 0.05, z + 0.09, 0, 0, 0, 1.05, 0.6, 1.4], { color: shadeHex(bark, 0.7), colorTop: shadeHex(bark, 0.95), bone: i }, 7, 5);
