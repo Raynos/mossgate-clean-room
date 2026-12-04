@@ -55,6 +55,14 @@ export class Windows {
     let drag: { id: number; x: number; y: number } | null = null;
     this.layer.addEventListener('pointerdown', (e) => { drag = e.pointerType === 'mouse' ? null : { id: e.pointerId, x: e.clientX, y: e.clientY }; });
     this.layer.addEventListener('pointermove', (e) => {
+      // On a phone the close button is a reach away in the far top corner: a thumb put down on the foot of an open
+      // window and pulled down off the screen puts the window away. (Not from a list that has scrolled: there a
+      // pull down is a scroll.)
+      if (drag && e.pointerId === drag.id && this.cur && this.mode() !== 'desktop' && drag.y > window.innerHeight - 120) {
+        const dy = e.clientY - drag.y, dx = Math.abs(e.clientX - drag.x);
+        const sc = (e.target as HTMLElement | null)?.closest?.('.scroll') as HTMLElement | null;
+        if (dy > 34 && dx < dy && !(sc && sc.scrollTop > 0)) { drag = null; this.close(); return; }
+      }
       if (!drag || e.pointerId !== drag.id || this.cur || !this.box.walksOut) return;
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 14) return;
       g.input.adoptStick(drag.id, drag.x, drag.y);

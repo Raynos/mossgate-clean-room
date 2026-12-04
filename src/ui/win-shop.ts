@@ -118,6 +118,8 @@ export class ShopWin extends Win {
       for (const [id, n] of Object.entries(e.cost.items ?? {})) if (n) body += line(`<span class="wx-ci">${itemIcon(id)}</span>`, itemDef(id).name, n, sim.countItem(id));
       for (const k of COL_IDS) { const n = e.cost.collectibles?.[k]; if (n) body += line(`<span class="wx-ci">${itemIcon(k)}</span>`, COLLECTIBLES[k].name, n, sim.collectibleBalance(k)); }
       if (!e.cost.acorns && !e.cost.items && !e.cost.collectibles) body += `<p class="muted">Nothing at all.</p>`;
+      // what the purse will hold afterwards, before the button is pressed
+      if (e.cost.acorns > 0 && e.affordable && !e.locked) body += `<div class="kv"><span class="wx-costname">${acornIcon()}Left in your purse</span><b>${fmt(sim.state.acorns - e.cost.acorns)}</b></div>`;
     }
     if (this.msg) body += `<p class="bad wx-msg">${esc(this.msg)}</p>`;
     const verb = this.npc === 'tuft' ? 'Trade' : e.type === 'upgrade' || e.type === 'kiln' ? 'Upgrade' : 'Buy';

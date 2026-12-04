@@ -9,9 +9,14 @@ const KIND: Record<ItemDef['kind'], string> = { oddment: 'Oddment', consumable: 
 const RARITY: Record<ItemDef['rarity'], string> = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic' };
 
 /** What a consumable does, in plain words. */
-export function useText(u: UseDef): string[] {
+export function useText(u: UseDef, hp?: { now: number; max: number }): string[] {
   const out: string[] = [];
   if (u.heal) out.push(u.heal >= 1 ? 'Heals you fully' : `Heals ${pct(u.heal)} of your health`);
+  // with the hero's health to hand, the share is worked out: what this bite would put back right now
+  if (u.heal && hp) {
+    const gain = Math.min(hp.max - hp.now, Math.round(hp.max * Math.min(1, u.heal)));
+    out.push(gain <= 0 ? 'You are at full health' : `Now: +${gain} health, to ${hp.now + gain} of ${hp.max}`);
+  }
   if (u.regen) out.push(`Heals ${pct(u.regen.fraction)} more over ${u.regen.seconds} seconds`);
   if (u.relight) out.push('Relights your flame anywhere');
   if (u.glide) out.push('One more glide while in the air');
@@ -77,7 +82,7 @@ export class BagWin extends Win {
       const st = sim.state.pack[sel.i];
       if (st) {
         const d = itemDef(st.item);
-        const uses = d.use ? useText(d.use) : [];
+        const uses = d.use ? useText(d.use, { now: Math.ceil(this.g.sim.state.hp), max: Math.round(this.g.sim.stats().maxHp) }) : [];
         const body = detailHead(itemIcon(st.item), d.name, `${KIND[d.kind]} · ${RARITY[d.rarity]}`) +
           `<p class="wx-flav">${esc(d.flavour)}</p>` +
           uses.map((u) => `<div class="kv"><span>${esc(u)}</span></div>`).join('') +

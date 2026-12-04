@@ -64,7 +64,8 @@ export function tipText(id: TipId, f: Pick<TipFacts, 'touch' | 'ranged'>): Tip {
 export function tipDue(id: TipId, f: TipFacts): boolean {
   switch (id) {
     case 'move': return f.since > 2.5;
-    case 'look': return f.since > 9 && f.walked > 3;
+    // (never over a prompt: at a course flag or a door the thing in front of you has the floor, not the camera)
+    case 'look': return f.since > 9 && f.walked > 3 && !f.prompt;
     case 'talk': return !!f.prompt && /^talk/i.test(f.prompt);
     case 'fire': return f.flame;
     case 'dodge': return f.fight;

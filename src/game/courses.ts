@@ -262,6 +262,8 @@ export class Courses implements GameSystem {
     if (tr.gliding || this.rigs.mode !== 'none') return;
     if (tr.riding) tr.dismount();
     this.active = id; this.cur = c; this.lastId = id; this.retryT = 0;
+    // the last run's result card does not stand over this run's countdown
+    g.hud.clearNotices(); this.resultT = 0;
     this.seq = new GateSeq(c.def.gates.length, c.laps);
     this.splits.length = 0;
     this.labels = [];
