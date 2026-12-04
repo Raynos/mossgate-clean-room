@@ -98,9 +98,14 @@ Build `f91b975cf983872b27cebac454260236cabef88c`, pulled main, 4 December 2026. 
 
 ## Borrow 3. Resting HUD
 
-**partial** on `42114a5`. At full health I counted three persistent groups on desktop and four on portrait. The desktop had one menu button at rest, brought up seven action buttons on a skill key and eight in the later fight, then put the action row away. The phone kept its thumb positions, with four action buttons at the pond and seven in archery, plus the menu glyph.
+**done** after the health recheck on `324b1dd` (includes `9b4932a`). On `42114a5` at full health I counted three persistent groups on desktop and four on portrait. The desktop had one menu button at rest, brought up seven action buttons on a skill key and eight in the later fight, then put the action row away. The phone kept its thumb positions, with four action buttons at the pond and seven in archery, plus the menu glyph.
 
-Ordinary coffer and event messages used one lane. Six complete queued messages stayed legible for 2.48 to 2.50 seconds each, sampled about every 35 ms across both layouts. The sampled Walk and Draw tips each appeared once per layout. **The remaining failure is health outside a fight.** After a mossling took 7 HP, I moved to the quiet yard and waited ten seconds. Both screens still showed 133/140 with no foe in pursuit. Desktop also kept a food button visible.
+Ordinary coffer and event messages used one lane. Six complete queued messages stayed legible for 2.48 to 2.50 seconds each, sampled about every 35 ms across both layouts. The sampled Walk and Draw tips each appeared once per layout. On that build a mossling hit left 133/140 visible after ten quiet seconds.
+
+On `324b1dd` I repeated the same hit and left the fight. At 133/140 the number finished fading 4.65 s after combat ended on desktop and 4.62 s on portrait, including the 0.6 s fade. The food button stayed available. I repeated the retreat at 40/140 and 41/140 respectively. Both numbers were still visible 8.5 s later, as specified for a hero under 35% health.
+
+[Light injury, desktop](media/v2/round1/borrow3-health-light-d.jpg) · [portrait](media/v2/round1/borrow3-health-light-p.jpg)  
+[Critical injury, desktop](media/v2/round1/borrow3-health-critical-d.jpg) · [portrait](media/v2/round1/borrow3-health-critical-p.jpg)
 
 [Fresh pond, desktop](media/v2/round1/borrow3-recheck-rest-d.jpg) · [portrait](media/v2/round1/borrow3-recheck-rest-p.jpg)  
 [Action input, desktop](media/v2/round1/borrow3-recheck-act-d.jpg) · [portrait](media/v2/round1/borrow3-recheck-act-p.jpg)  
