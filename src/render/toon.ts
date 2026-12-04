@@ -95,9 +95,14 @@ ${LIGHTING}
 ${FOG}
 void main() {
   #ifdef WIND
-    // foliage melts away right in front of the lens, so a bush never blinds the camera
-    float cd = distance(vWp, uCamPos);
-    if (cd < 3.4) { float th = fract(dot(gl_FragCoord.xy, vec2(0.7548777, 0.5698403))); if (cd < 1.3 + th * 2.1) discard; }
+    // foliage melts away in front of the lens, so a bush never blinds the camera. It is measured at a point a pace
+    // and a half in under the leaf, which for a round clump is near its middle, so a clump goes whole and not as a
+    // slice with a rim; and behind a hero at arm's length it goes most of the way out to him: a crown the lens sat
+    // under was a dark veil over half a phone.
+    float cd = distance(vWp - normalize(vN) * 1.5, uCamPos);
+    float boom = distance(uPlayer.xyz + vec3(0.0, 0.95, 0.0), uCamPos);
+    float near = boom < 15.0 ? clamp(boom * 0.76, 2.6, 5.0) : 2.6, band = boom < 15.0 ? 0.7 : 2.1;
+    if (cd < near + band) { float th = fract(dot(gl_FragCoord.xy, vec2(0.7548777, 0.5698403))); if (cd < near + th * band) discard; }
   #endif
   #ifndef ALIVE
   {
