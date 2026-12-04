@@ -63,6 +63,8 @@ export interface HumanLook {
   /** a bag on the hip, its strap across the chest */
   satchel?: number;
   glasses?: boolean;
+  /** which face they were born with: 0 is the plain one (the hero's); left out, it is drawn from their colours */
+  face?: number;
   /** green and mossy all over (Tuft) */
   mossy?: boolean;
 }
@@ -70,7 +72,7 @@ export interface HumanLook {
 export const HERO_LOOK: HumanLook = {
   // a little flame walking through the mist: the hood is the flame (it rises to a point and curls over
   // behind), the mantle and cloak are its glow, and the tunic under them is the dusk-teal of the Hollow
-  skin: 0xf6c9a0, hair: 0x7a4a26, hairStyle: 'tuft', hat: 'hood', hatColor: 0xf2a93a,
+  skin: 0xf6c9a0, hair: 0x7a4a26, hairStyle: 'tuft', hat: 'hood', hatColor: 0xf2a93a, face: 0,
   top: 0x2a6f6c, trim: 0xfff0c4, sleeves: 0x337f78, legs: 0x4a3b34, boots: 0x8a4f2a, cape: 0xe8922c, capeLen: 0.56, capeW: 0.2, mantle: 0xf2a93a, scarf: 0xd8443a, scarfBig: true, lantern: true, satchel: 0x8a5a34,
 };
 
@@ -144,21 +146,38 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   const hy = 1.275;
   g.sphere(0.232, [0, hy, 0.01, 0, 0, 0, 1, 0.94, 0.97], { color: shade(skin, 0.93), colorTop: skin, bone: B.Head }, 12, 9);
   g.cyl(0.07, 0.08, 0.08, 6, [0, 1.03, 0], { color: shade(skin, 0.86), bone: B.Head });
+  // No two of the folk have one face. Each is drawn from their own colours: how big and how far apart the eyes
+  // are and whether a lid hoods them, the set and weight of the brow, the nose (a button, a knob, a long one, a
+  // flat one), a blush or a ruddy cheek or neither, how wide the mouth. Face 0 is the plain one, and it is the hero's.
+  const fseed = L.face ?? (((skin * 31 + hair * 17 + top * 7 + (L.hatColor ?? 0) * 3) >>> 0) % 9973) + 1;
+  let fr = fseed * 2654435761 >>> 0;
+  const fv = (): number => { fr = (Math.imul(fr ^ (fr >>> 15), 2246822507) + 0x9e3779b9) >>> 0; return fseed === 0 ? 0.5 : (fr >>> 8) / 16777216; };
+  const eyeR = 0.036 * (0.84 + fv() * 0.3), eyeH = fseed === 0 ? 1.4 : 1.0 + fv() * 0.75, eyeGap = 0.086 + (fv() - 0.5) * 0.02;
+  const hooded = fseed !== 0 && fv() < 0.3;
+  const browTilt = fseed === 0 ? -0.12 : -0.42 + fv() * 0.72, browT = fseed === 0 ? 0.016 : 0.011 + fv() * 0.017, browW = 0.07 * (0.85 + fv() * 0.4);
+  const browY = hy + 0.062 + (fv() - 0.5) * 0.02 + (eyeH - 1.4) * 0.02;
+  const noseKind = fseed === 0 ? 0 : Math.floor(fv() * 4), blush = fseed === 0 || fv() < 0.6, ruddy = fseed !== 0 && fv() < 0.28;
+  const mouthW = fseed === 0 ? 1.15 : 0.8 + fv() * 0.85, mouthX = fseed === 0 ? 0.004 : (fv() - 0.5) * 0.02;
   for (const s of [1, -1]) {
-    g.sphere(0.036, [s * 0.086, hy - 0.005, 0.212, 0, s * 0.3, 0, 1, 1.4, 0.5], { color: 0x2a1c14, bone: B.Head }, 6, 5);
-    g.ico(0.012, 0, [s * 0.078, hy + 0.018, 0.236], { color: 0xffffff, bone: B.Head });
-    g.sphere(0.04, [s * 0.148, hy - 0.075, 0.165, 0, s * 0.7, 0, 1, 0.7, 0.3], { color: 0xf09a8a, bone: B.Head }, 6, 4);
+    g.sphere(eyeR, [s * eyeGap, hy - 0.005, 0.212, 0, s * 0.3, 0, 1, eyeH, 0.5], { color: 0x2a1c14, bone: B.Head }, 6, 5);
+    g.ico(0.012, 0, [s * (eyeGap - 0.008), hy - 0.005 + eyeR * eyeH * 0.46, 0.236], { color: 0xffffff, bone: B.Head });
+    if (blush) g.sphere(ruddy ? 0.05 : 0.04, [s * 0.148, hy - 0.075, 0.165, 0, s * 0.7, 0, 1, 0.7, 0.3], { color: ruddy ? 0xe07a66 : 0xf09a8a, bone: B.Head }, 6, 4);
     g.sphere(0.05, [s * 0.228, hy - 0.01, 0, 0, 0, 0, 0.45, 1, 0.8], { color: shade(skin, 0.9), bone: B.Head }, 5, 4);
-    g.box(0.07, 0.016, 0.02, [s * 0.086, hy + 0.062, 0.228, 0, 0, s * -0.12], { color: shade(hair, 0.8), bone: B.Brow });
+    g.box(browW, browT, 0.02, [s * eyeGap, browY, 0.228, 0, 0, s * browTilt], { color: shade(hair, 0.8), bone: B.Brow });
+    // a heavy upper lid that never quite lifts: a sleepy, kindly or doubtful look, by the brow over it
+    if (hooded) g.sphere(eyeR * 1.04, [s * eyeGap, hy - 0.005 + eyeR * eyeH * 0.7, 0.214, 0.3, s * 0.3, 0, 1.0, eyeH * 0.36, 0.5], { color: skin, bone: B.Head }, 6, 4);
     // a lid with a lash line, at rest inside the head behind the eye: it comes forward over the eye for a blink
-    g.sphere(0.04, [s * 0.086, hy - 0.005, 0.166, 0, s * 0.3, 0, 1.08, 1.36, 0.3], { color: shade(skin, 0.97), bone: B.Lids }, 6, 5);
-    g.box(0.07, 0.013, 0.012, [s * 0.086, hy - 0.022, 0.176, 0, s * 0.3, s * 0.1], { color: 0x2a1c14, bone: B.Lids });
+    g.sphere(eyeR * 1.11, [s * eyeGap, hy - 0.005, 0.166, 0, s * 0.3, 0, 1.08, eyeH * 0.97, 0.3], { color: shade(skin, 0.97), bone: B.Lids }, 6, 5);
+    g.box(eyeR * 1.95, 0.013, 0.012, [s * eyeGap, hy - 0.022, 0.176, 0, s * 0.3, s * 0.1], { color: 0x2a1c14, bone: B.Lids });
   }
-  g.ico(0.021, 0, [0, hy - 0.04, 0.234], { color: shade(skin, 0.86), bone: B.Head });
+  if (noseKind === 0) g.ico(0.021, 0, [0, hy - 0.04, 0.234], { color: shade(skin, 0.86), bone: B.Head });
+  else if (noseKind === 1) g.sphere(0.034, [0, hy - 0.046, 0.236, 0, 0, 0, 1, 0.9, 0.8], { color: shade(skin, 0.9), colorTop: shade(skin, 1.02), bone: B.Head }, 6, 5);
+  else if (noseKind === 2) g.cone(0.026, 0.085, 5, [0, hy - 0.012, 0.222, 2.1, 0, 0], { color: shade(skin, 0.84), colorTop: shade(skin, 0.95), bone: B.Head });
+  else g.sphere(0.03, [0, hy - 0.05, 0.228, 0, 0, 0, 1.5, 0.62, 0.7], { color: shade(skin, 0.86), bone: B.Head }, 6, 4);
   // a small mouth, a little to one side: a brush mark, not a feature
   // (it is a flat oval seen edge on: turned on its bone it opens)
-  if (L.beard === undefined) g.sphere(0.02, [0.004, hy - 0.096, 0.218, 0.25, 0, 0.05, 1.15, 0.24, 0.8], { color: 0x8a3a30, bone: B.Mouth }, 6, 4);
-  if (L.glasses) for (const s of [1, -1]) g.cyl(0.055, 0.055, 0.012, 8, [s * 0.086, hy - 0.005, 0.228, Math.PI / 2, 0, 0], { color: 0xd0a444, bone: B.Head }, true);
+  if (L.beard === undefined) g.sphere(0.02, [mouthX, hy - 0.096, 0.218, 0.25, 0, 0.05, mouthW, 0.24, 0.8], { color: 0x8a3a30, bone: B.Mouth }, 6, 4);
+  if (L.glasses) for (const s of [1, -1]) g.cyl(0.055, 0.055, 0.012, 8, [s * eyeGap, hy - 0.005, 0.232, Math.PI / 2, 0, 0], { color: 0xd0a444, bone: B.Head }, true);
   if (L.beard !== undefined) {
     g.sphere(0.17, [0, hy - 0.15, 0.09, 0.2, 0, 0, 1.05, 0.95, 0.75], { color: shade(L.beard, 0.86), colorTop: L.beard, bone: B.Head }, 8, 6);
     g.cone(0.1, 0.2, 6, [0, hy - 0.2, 0.13, Math.PI + 0.25, 0, 0], { color: shade(L.beard, 0.8), bone: B.Head });
