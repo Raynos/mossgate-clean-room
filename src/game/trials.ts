@@ -15,6 +15,9 @@ import { QUAY } from '../world/mill';
 import { Encounter, MISTFALL_BEACON_WAVES, THORNRING_WAVES } from './combat/encounters';
 import type { Enemy } from './combat/types';
 import type { Game, GameSystem } from './game';
+import { showEndCard } from '../ui/endcard';
+import { CHESTS } from './data/population';
+import { UNDER_CHESTS } from './data/underpop';
 
 const KEY = 'mossgate.trials.v1';
 const RING_R = [11, 18.5, 26.5];
@@ -56,6 +59,7 @@ export class Trials implements GameSystem {
 
   // the Cold Hearth catching: the end of the long dark
   private finaleT = -1;
+  private dawned = false;
 
   constructor(private g: Game) {
     this.load();
@@ -80,14 +84,34 @@ export class Trials implements GameSystem {
     });
     g.bus.on('playerDied', () => this.onDeath());
     // the last chapter handed in: everyone has a word to say
-    g.bus.on('questCompleted', (e) => { const d = e.quest === 'main_last_ember' ? g.quests.dialogue(EPILOGUE_DIALOGUE) : undefined; if (d) g.windows?.scene(d); });
+    // then the zone-complete card, once the last word is said
+    g.bus.on('questCompleted', (e) => {
+      if (e.quest !== 'main_last_ember') return;
+      const card = (): void => { showEndCard(g, CHESTS.length + UNDER_CHESTS.length); };
+      const d = g.quests.dialogue(EPILOGUE_DIALOGUE);
+      if (d && g.windows) g.windows.scene(d, card);
+      else card();
+    });
     g.bus.on('fireLit', (e) => {
       if (e.id === 'thornring') this.startRing();
-      else if (e.id === 'cold_hearth') { this.finaleT = 0; g.audio.stinger('morning_breaks'); g.hud.banner('The Cold Hearth burns', 'Morning, all the way down', 'Carry the news up to Wren', true); g.cam.shake(0.6); }
+      else if (e.id === 'cold_hearth') this.dawn();
     });
+    // the morning waits for Old Hush to be tucked up: a hearth lit mid-fight only dawns when he falls
+    g.bus.on('flagSet', (e) => { if (e.flag === 'old_hush_beaten') this.dawn(); });
 
     this.buildHedges();
     if (g.sim.state.mistfall === 'active') this.mist = 1;
+  }
+
+  /** The Cold Hearth burns and Old Hush is beaten: morning, all the way down (once). */
+  private dawn(): void {
+    const g = this.g;
+    if (this.dawned || !g.sim.hasFlag('old_hush_beaten') || !g.world.fires.isLit('cold_hearth')) return;
+    this.dawned = true;
+    this.finaleT = 0;
+    g.audio.stinger('morning_breaks');
+    g.hud.banner('The Cold Hearth burns', 'Morning, all the way down', 'Carry the news up to Wren', true);
+    g.cam.shake(0.6);
   }
 
   /** Register a boss whose lair someone else built (the Foreman up in the Giant's head). */
