@@ -48,7 +48,8 @@ export class BagWin extends Win {
     const sim = this.g.sim, s = sim.state, slots = sim.packSlots();
     const right = `<div class="acorns">${ICON.acorn}<b>${fmt(s.acorns)}</b></div>`;
     let grid = '';
-    for (let i = 0; i < slots; i++) {
+    // (a quest's gift can squeeze in past the last slot: every stack shows, so it can be used or sold)
+    for (let i = 0; i < Math.max(slots, s.pack.length); i++) {
       const st = s.pack[i];
       if (!st) { grid += '<div class="slot empty"></div>'; continue; }
       const d = itemDef(st.item);

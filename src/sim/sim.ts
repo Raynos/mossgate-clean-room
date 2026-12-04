@@ -162,8 +162,17 @@ export class Sim implements QuestHost {
     this.bus.emit('acornsChanged', { delta, total: this.state.acorns });
   }
 
+  /**
+   * A quest's gift or reward: never lost to a full pack (it would sell itself for a few acorns, and a
+   * chapter's Lamp Oil with it). It squeezes in past the last slot; the pack is over-full until you
+   * free one.
+   */
   grantItem(item: string, count: number): number {
-    return this.addItem(item, count);
+    const n = Math.floor(count);
+    if (n <= 0 || isTrinket(item) || !usesPackSlot(item)) return this.addItem(item, count);
+    const added = addToPack(this.state.pack, Infinity, item, n);
+    if (added > 0) this.bus.emit('itemGained', { item, count: added, name: itemDef(item).name });
+    return added;
   }
 
   countItem(item: string): number {

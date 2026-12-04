@@ -110,12 +110,29 @@ describe('pack', () => {
     expect(sim.addItem('moss_tuft', 20 * slots)).toBe(20 * slots);
     expect(sim.packUsed()).toBe(slots);
     const before = sim.state.acorns;
-    expect(sim.grantItem('wisp_glass', 4)).toBe(0);
+    expect(sim.addItem('wisp_glass', 4)).toBe(0);
     expect(sim.state.acorns).toBe(before + Math.floor((13 * 4) / 2));
     expect(toasts.at(-1)?.kind).toBe('warn');
     // Topping up an existing stack still works when full.
     sim.removeItem('moss_tuft', 3);
     expect(sim.addItem('moss_tuft', 5)).toBe(3);
+  });
+
+  it('a quest gift squeezes into a full pack rather than selling itself', () => {
+    const sim = new Sim();
+    sim.state.pack = [];
+    const slots = sim.packSlots();
+    sim.addItem('moss_tuft', 20 * slots);
+    const before = sim.state.acorns;
+    // the Long Stair's Lamp Oil, handed over with every slot taken
+    expect(sim.grantItem('lamp_oil', 2)).toBe(2);
+    expect(sim.countItem('lamp_oil')).toBe(2);
+    expect(sim.state.acorns).toBe(before);
+    expect(sim.packUsed()).toBe(slots + 1);
+    // and it is still there after a reload
+    const back = new Sim();
+    expect(back.importJson(sim.exportJson())).toBe(true);
+    expect(back.countItem('lamp_oil')).toBe(2);
   });
 
   it('keeps key items and trinkets off the pack', () => {

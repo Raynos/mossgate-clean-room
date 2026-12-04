@@ -42,7 +42,7 @@ export interface SaveData {
   xp: number;
   acorns: number;
   hp: number;
-  /** Stacks in pack order, never longer than the pack's slot count. */
+  /** Stacks in pack order, no longer than the pack's slot count but for quest gifts squeezed in past it. */
   pack: PackSlot[];
   /** Key items and quest items: no slots, no selling. */
   keyItems: Record<string, number>;
@@ -182,7 +182,8 @@ export function migrate(raw: unknown): SaveData {
     s.pack = raw.pack
       .filter((p): p is Rec => isRec(p) && str(p.item) && p.item.length > 0)
       .map((p) => ({ item: p.item as string, count: int(p.count, 1, 1) }))
-      .slice(0, PACK_TIERS[s.packTier].slots);
+      // (a few past the slots: quest gifts squeeze into a full pack, Sim.grantItem)
+      .slice(0, PACK_TIERS[s.packTier].slots + 4);
   }
   if (isRec(raw.keyItems)) {
     s.keyItems = {};
