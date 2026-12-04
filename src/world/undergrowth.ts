@@ -986,7 +986,15 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       if (!H.caveOpen(x, z) || axis(x, z) < 1.3) continue;
       const h = 7 + (i % 3) * 2.5;
       ps.at(x, H.floorAt(x, z), z, -a, 1, () => {
-        ps.stone.box(2.2, h, 1.3, [0, h / 2 - 0.5, 0, 0.03 * ((i % 5) - 2), 0, 0.04 * ((i % 3) - 1)], { color: 0x3e4258, colorTop: 0x7c84a4, lumpy: 0.14, seed: i });
+        // each stone is three courses raised one on another, the middle one set off to a side and the top one
+        // leaning back the other way under a broken, slanted crown: no stone in the ring has two plumb sides
+        const sx = (i % 2 ? 1 : -1) * (0.17 + (i % 3) * 0.05), lean = 0.04 * ((i % 3) - 1);
+        const h0 = h * 0.4, h1 = h * 0.34, h2 = h * 0.28;
+        ps.stone.box(2.45, h0, 1.45, [0, h0 / 2 - 0.5, 0, 0.03 * ((i % 5) - 2), 0, 0], { color: 0x363a50, colorTop: 0x5c6282, lumpy: 0.14, seed: i });
+        ps.stone.box(2.05, h1 + 0.12, 1.3, [sx, h0 + h1 / 2 - 0.5, 0, 0, 0, lean], { color: 0x4a5070, colorTop: 0x6c7494, lumpy: 0.12, seed: i + 20 });
+        ps.stone.box(1.7, h2 + 0.12, 1.14, [sx * -0.55, h0 + h1 + h2 / 2 - 0.5, 0.02, 0.02, 0.05 * ((i % 4) - 1.5), 0.05 - lean * 1.6], { color: 0x5a6284, colorTop: 0x848cac, lumpy: 0.12, seed: i + 40 });
+        ps.stone.box(1.15, 0.8, 1.0, [sx * -0.55 + (i % 2 ? 0.3 : -0.3), h0 + h1 + h2 - 0.62, 0, 0, 0, i % 2 ? 0.42 : -0.42], { color: 0x6a7294, colorTop: 0x9098b8, lumpy: 0.1, seed: i + 60 });
+        for (const s of [1, -1]) ps.stone.ico(0.42 + (i % 3) * 0.1, 0, [s * 1.45, -0.25, 0.3 * s, i, i * 2, 0, 1.2, 0.7, 1], { color: 0x2e3246, colorTop: 0x565c7a, lumpy: 0.1, flat: true, seed: i + 80 + s });
         for (let q = 0; q < 3; q++) ringGlyph(ps, 0.16 + q * 0.14, 0, h * 0.62, 0.68, 0x9ad0ff, 0.035);
         ps.box(0, h / 2, 0, 1.1, h / 2, 0.65);
       });
