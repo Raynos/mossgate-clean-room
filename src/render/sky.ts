@@ -42,6 +42,18 @@ void main() {
   // sun: a soft storybook disc with a wide glow
   float disc = smoothstep(0.99905, 0.99935, sd);
   col += uSunDisk * (disc * 6.0 + pow(sat(sd), 900.0) * 1.5 + pow(sat(sd), 48.0) * 0.32 + pow(sat(sd), 7.0) * 0.12);
+#ifdef LOOK_INK
+  // the sky is a graded wash: the pigment settles into the paper's tooth, pools in soft blooms, and thins
+  // toward the horizon until the paper shows
+  {
+    vec2 gp = d.xz / (abs(h) + 0.35);
+    float grain = texture2D(uNoiseTex, gp * 2.6).g, bloom = texture2D(uNoiseTex, gp * 0.16 + 0.37).r;
+    float day = 1.0 - uStars;
+    col *= 0.955 + grain * 0.07 + (bloom - 0.5) * 0.14;
+    float skyY = dot(col, vec3(0.3, 0.5, 0.2));
+    col = mix(col, vec3(0.93, 0.89, 0.8) * max(skyY * 1.5, 0.2), (1.0 - smoothstep(0.0, 0.3, h)) * 0.3 * day);
+  }
+#endif
   // clouds: two drifting layers, lit on the side that faces the sun
   if (h > -0.02) {
     vec2 p = d.xz / (h + 0.16);
@@ -59,7 +71,21 @@ void main() {
     vec3 cc = mix(uCloudShade, uCloudLit, lit);
     cc += uSunDisk * pow(sat(sd), 10.0) * 0.5;
     float fade = smoothstep(-0.02, 0.2, h);
+#ifdef LOOK_INK
+    // a cloud is paper left unpainted: a crisp reserved shape, one grey-violet wash on its shade side, and the
+    // sky's pigment pooled a little darker along its edge
+    float edge = smoothstep(cov, cov + 0.028, dens);
+    float pool = smoothstep(cov - 0.05, cov, dens) * (1.0 - edge);
+    col *= 1.0 - 0.2 * pool * fade;
+    float tone = smoothstep(0.3, 0.42, lit);
+    float cy = dot(uCloudLit, vec3(0.3, 0.5, 0.2));
+    vec3 paper = vec3(0.97, 0.94, 0.86) * cy * 1.05;
+    vec3 body = mix(mix(paper, uCloudShade, 0.55) * vec3(0.94, 0.93, 1.04), paper, tone);
+    body += uSunDisk * pow(sat(sd), 10.0) * 0.4;
+    col = mix(col, body, edge * fade * 0.96);
+#else
     col = mix(col, cc, m * fade * 0.94);
+#endif
   }
   // the veil of mist over unwoken land eats the lower sky
   float sw = sat(sd); sw *= sw;
