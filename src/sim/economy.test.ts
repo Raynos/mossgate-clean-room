@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ELITES, ENEMIES, WEAPONS, type EliteId, type EnemyId, type OddmentId, type WeaponId } from '../data/roster';
 import { ITEMS } from './data/items';
 import { kindsNearLevel } from './data/loot';
-import { GOODS, KILN_TIERS, PACK_TIERS, WEAPON_PRICES } from './data/shops';
+import { GOODS, KILN_TIERS, kilnCost, PACK_TIERS, WEAPON_PRICES } from './data/shops';
 import { MAIN } from './quests/content/main';
 import { mulberry32 } from './rng';
 import { KILLS_PER_MINUTE, MAX_LEVEL, QUEST_ACORN_RATIO, xpToNext } from './rules';
@@ -48,7 +48,7 @@ function playthrough(seed: number): Run {
       for (const [k, n] of Object.entries(items ?? {}) as [OddmentId, number][]) need.set(k, Math.max(need.get(k) ?? 0, n));
     };
     const k = sim.state.kilnTier;
-    for (let t = k; t < Math.min(k + 2, KILN_TIERS.length); t++) want(KILN_TIERS[t].items);
+    for (let t = k; t < Math.min(k + 2, KILN_TIERS.length); t++) want(kilnCost(t + 1, sim.level()).items);
     want(sim.nextUpgradeCost(sim.state.equipped.melee)?.items);
     return need;
   };

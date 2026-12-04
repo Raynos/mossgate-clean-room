@@ -2,7 +2,7 @@
 import { COLLECTIBLES, WEAPONS, type CollectibleId, type OddmentId, type WeaponId } from '../data/roster';
 import { itemDef, TRINKETS, type Rarity } from './data/items';
 import {
-  GOODS, KILN_TIERS, PACK_TIERS, TRINKET_STOCK, WEAPON_PRICES, trinketCost, upgradeCost,
+  GOODS, KILN_TIERS, kilnCost, PACK_TIERS, TRINKET_STOCK, WEAPON_PRICES, trinketCost, upgradeCost,
   type Cost, type ShopNpc,
 } from './data/shops';
 import { WEAPON_DATA, WEAPON_TIER_MAX } from './data/weapons';
@@ -77,7 +77,7 @@ export function buildStock(view: ShopView, npc: ShopNpc): ShopEntry[] {
         if (tier >= WEAPON_TIER_MAX) {
           return entry(view, { id: `upgrade:${w}`, type: 'upgrade', name: `${WEAPONS[w].name} +${tier}`, blurb: 'Fully upgraded.', rarity: 'epic', cost: { acorns: 0 }, locked: 'Fully upgraded' });
         }
-        const c = upgradeCost(w, tier + 1);
+        const c = upgradeCost(w, tier + 1, s.level);
         return entry(view, {
           id: `upgrade:${w}`, type: 'upgrade', name: `${WEAPONS[w].name} +${tier + 1}`,
           blurb: `+12% damage on every ${WEAPON_DATA[w].kind === 'melee' ? 'swing' : 'shot'}.`, rarity: tier + 1 >= 4 ? 'epic' : 'rare',
@@ -89,7 +89,7 @@ export function buildStock(view: ShopView, npc: ShopNpc): ShopEntry[] {
         ? entry(view, { id: 'kiln', type: 'kiln', name: `Kiln at full heat`, blurb: 'Every weapon burns as hot as it can.', rarity: 'epic', cost: { acorns: 0 }, locked: 'Kiln at full heat' })
         : entry(view, {
           id: 'kiln', type: 'kiln', name: `Kiln tier ${k + 1}`, blurb: 'Every weapon burns hotter, and its flame lasts longer.', rarity: 'epic',
-          cost: { acorns: KILN_TIERS[k].acorns, items: KILN_TIERS[k].items }, locked: levelLock(s.level, KILN_TIERS[k].minLevel),
+          cost: { acorns: KILN_TIERS[k].acorns, items: kilnCost(k + 1, s.level).items }, locked: levelLock(s.level, KILN_TIERS[k].minLevel),
         });
       return [kiln, ...ups];
     }

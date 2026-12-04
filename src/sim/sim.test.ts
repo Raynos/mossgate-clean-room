@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GameEvents } from '../core/events';
 import { FIRES, type FireId } from '../data/roster';
 import { BOUNTIES } from './data/bounties';
-import { PACK_TIERS, WEAPON_PRICES } from './data/shops';
+import { kilnCost, PACK_TIERS, WEAPON_PRICES } from './data/shops';
 import { mulberry32 } from './rng';
 import { deathPenalty, xpToNext } from './rules';
 import { Sim, type KeyValueStorage } from './sim';
@@ -217,8 +217,8 @@ describe('shops', () => {
     sim.cheat.giveAcorns(100_000);
     expect(sim.upgradeKiln().reason).toBe('Reach level 4');
     sim.cheat.setLevel(20);
-    sim.addItem('snuffer_wick', 3);
-    sim.addItem('burr', 2);
+    // at level 20 Maeve asks for the downs' drops, not the thicket's (problem 54)
+    for (const [id, n] of Object.entries(kilnCost(1, 20).items ?? {})) sim.addItem(id, n!);
     const kiln = record(sim, 'kilnUpgraded');
     expect(sim.upgradeKiln().ok).toBe(true);
     expect(kiln).toEqual([{ tier: 1 }]);

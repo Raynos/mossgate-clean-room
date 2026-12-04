@@ -466,7 +466,7 @@ export class Sim implements QuestHost {
   /** Cost of the next upgrade of a weapon, or null at max tier. */
   nextUpgradeCost(weapon: WeaponId): (Cost & { minLevel: number }) | null {
     const tier = this.state.weapons[weapon] ?? 0;
-    return tier >= WEAPON_TIER_MAX ? null : upgradeCost(weapon, tier + 1);
+    return tier >= WEAPON_TIER_MAX ? null : upgradeCost(weapon, tier + 1, this.level());
   }
 
   canAfford(cost: Cost): boolean {

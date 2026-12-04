@@ -1,7 +1,7 @@
 // Shop stock and price tables. The Sim turns these into a live stock list.
 // Prices are pitched against the income curve in rules.ts (mob acorns plus
 // ~40% from quests); economy.test.ts checks that they stay affordable.
-import { WEAPONS, type CollectibleId, type NpcId, type OddmentId, type WeaponId } from '../../data/roster';
+import { WEAPONS, ZONES, type CollectibleId, type NpcId, type OddmentId, type WeaponId } from '../../data/roster';
 import { TRINKETS, TRINKET_IDS, type ConsumableId, type TrinketId } from './items';
 import { WEAPON_DATA } from './weapons';
 
@@ -26,36 +26,79 @@ export const WEAPON_PRICES: Record<WeaponId, number> = {
 };
 
 // ---------------------------------------------------------------- upgrades (Maeve)
-interface UpgradeTier { acorns: number; items: Partial<Record<OddmentId, number>>; minLevel: number }
+interface UpgradeTier { acorns: number; minLevel: number }
 
-// Each tier wants the common drops of the country you should be fighting in by then.
+export type Country = 'meadow' | 'thicket' | 'bog' | 'quarry' | 'ridge' | 'downs';
+/** The countries in the order you fight through them, with their level bands (ZONES in data/roster.ts). */
+export const COUNTRIES: readonly Country[] = ['meadow', 'thicket', 'bog', 'quarry', 'ridge', 'downs'];
+
+/**
+ * What Maeve asks of each country: for a weapon tier its common drop three times and another of its drops
+ * twice; for a kiln tier more of them. A tier wants the drops of the country you fight in at the level it
+ * opens at, and if you come to it later, of the country you are in by then: never of one left behind
+ * (PLAYTHROUGH-R1 problem 54: at level 20 an axe +3 still wanted bog drops, the kiln's next tier the bog's).
+ */
+export const COUNTRY_DROPS: Record<Country, Partial<Record<OddmentId, number>>> = {
+  meadow: { moss_tuft: 3, acorn_cap: 2 },
+  thicket: { bramble_tooth: 3, cold_wax: 2 },
+  bog: { wisp_glass: 3, cold_wax: 2 },
+  quarry: { sling_cord: 3, quarry_dust: 2 },
+  ridge: { crow_feather: 3, wool_tuft: 2 },
+  downs: { bronze_bit: 3, rune_chip: 2 },
+};
+// (never the same drop as the weapon tier of the same country, so saving for one does not starve the other)
+export const KILN_DROPS: Record<Country, Partial<Record<OddmentId, number>>> = {
+  meadow: { burr: 3 },
+  thicket: { snuffer_wick: 3, burr: 2 },
+  bog: { toad_wart: 3, reed_bundle: 2 },
+  quarry: { flint_chip: 5 },
+  ridge: { ram_horn: 3, bright_button: 2 },
+  downs: { grave_ribbon: 5 },
+};
+
+/** The country you should be fighting in at this level (past the downs' band, still the downs). */
+export function countryAt(level: number): Country {
+  for (const c of COUNTRIES) if (level <= ZONES[c].band[1]) return c;
+  return 'downs';
+}
+
 export const UPGRADE_TIERS: readonly UpgradeTier[] = [
-  { acorns: 80, items: { moss_tuft: 3, acorn_cap: 2 }, minLevel: 2 },
-  { acorns: 240, items: { bramble_tooth: 3, cold_wax: 2 }, minLevel: 5 },
-  { acorns: 600, items: { wisp_glass: 3, river_pearl: 1 }, minLevel: 9 },
-  { acorns: 1500, items: { crow_feather: 3, wool_tuft: 2 }, minLevel: 13 },
+  { acorns: 80, minLevel: 2 },
+  { acorns: 240, minLevel: 5 },
+  { acorns: 600, minLevel: 9 },
+  { acorns: 1500, minLevel: 13 },
   // the last tier is the late game's big purchase: something worth saving the downs' acorns for
-  { acorns: 3200, items: { bronze_bit: 3, rune_chip: 2 }, minLevel: 17 },
+  { acorns: 3200, minLevel: 17 },
 ];
 
-/** Cost of raising `weapon` to `tier` (1..5). Never below the weapon's own unlock level. */
-export function upgradeCost(weapon: WeaponId, tier: number): Cost & { minLevel: number } {
+/**
+ * Cost of raising `weapon` to `tier` (1..5) for a hero of `level`. Never below the weapon's own unlock level;
+ * it wants the drops of the country of that level, or of the hero's own if further on.
+ */
+export function upgradeCost(weapon: WeaponId, tier: number, level = 0): Cost & { minLevel: number } {
   const t = UPGRADE_TIERS[tier - 1];
+  const minLevel = Math.max(WEAPONS[weapon].unlock, t.minLevel);
   return {
     acorns: Math.round((t.acorns * WEAPON_DATA[weapon].upgradeCost) / 5) * 5,
-    items: { ...t.items },
-    minLevel: Math.max(WEAPONS[weapon].unlock, t.minLevel),
+    items: { ...COUNTRY_DROPS[countryAt(Math.max(minLevel, level))] },
+    minLevel,
   };
 }
 
 // Kiln tiers make every weapon burn hotter, so they are the big shared sink.
-export const KILN_TIERS: readonly (Cost & { minLevel: number })[] = [
-  { acorns: 200, items: { snuffer_wick: 3, burr: 2 }, minLevel: 4 },
-  { acorns: 550, items: { toad_wart: 3, reed_bundle: 2 }, minLevel: 8 },
-  { acorns: 1100, items: { flint_chip: 4, quarry_dust: 2 }, minLevel: 11 },
-  { acorns: 1900, items: { moth_dust: 3, ram_horn: 3 }, minLevel: 14 },
-  { acorns: 3600, items: { grave_ribbon: 4, rune_chip: 3 }, minLevel: 17 },
+export const KILN_TIERS: readonly { acorns: number; minLevel: number }[] = [
+  { acorns: 200, minLevel: 4 },
+  { acorns: 550, minLevel: 8 },
+  { acorns: 1100, minLevel: 11 },
+  { acorns: 1900, minLevel: 14 },
+  { acorns: 3600, minLevel: 17 },
 ];
+
+/** Cost of kiln `tier` (1..5) for a hero of `level`: the drops of the country of its level, or the hero's own if further on. */
+export function kilnCost(tier: number, level = 0): Cost & { minLevel: number } {
+  const t = KILN_TIERS[tier - 1];
+  return { acorns: t.acorns, items: { ...KILN_DROPS[countryAt(Math.max(t.minLevel, level))] }, minLevel: t.minLevel };
+}
 
 // ---------------------------------------------------------------- packs (Osier)
 export const PACK_TIERS: readonly { slots: number; name: string; acorns: number; minLevel: number }[] = [
