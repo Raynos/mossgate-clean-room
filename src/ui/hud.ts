@@ -98,6 +98,8 @@ export class Hud {
   private vig!: HTMLElement; private fadeEl!: HTMLElement; private cineEl!: HTMLElement;
   private courseEl!: HTMLElement; private courseOn = false; private countEl!: HTMLElement;
   private tagsEl!: HTMLElement; private tags: Tag[] = []; private tagN = 0;
+  /** this frame's tags as (x, foot y, half width, height), so a later one steps up over an earlier one it would print on */
+  private placed: number[] = [];
   private way!: HTMLElement; private wayTxt!: HTMLElement;
   private cache = { hp: -1, max: -1, xp: -1, lvl: -1, acorns: -1, weapon: '', swap: '?', flame: -1, zone: '', q0: '?', q1: '?', trk: '?', line: '?', seat: '?' as Seat | '?' };
   private trkT = 0; private mmT = 0; private w = 1; private h = 1;
@@ -397,6 +399,18 @@ export class Hud {
       t.hpEl = t.e.querySelector('.hp i');
     }
     if (t.hpEl && o.hp !== undefined) t.hpEl.style.transform = `scaleX(${Math.max(0, o.hp).toFixed(3)})`;
+    // two names never print on one another: the later one stands on the earlier one's head
+    const rem = parseFloat(document.documentElement.style.fontSize) || 10, pl = this.placed;
+    const hw = Math.max(o.hp !== undefined ? 3.6 : 0, (o.name?.length ?? 0) * 0.36, (o.sub?.length ?? 0) * 0.27, o.marker && o.marker !== 'none' ? 1.5 : 0) * rem;
+    const th = ((o.name ? 1.65 : 0) + (o.sub ? 1.25 : 0) + (o.hp !== undefined ? 1 : 0) + (o.marker && o.marker !== 'none' ? 3 : 0)) * rem;
+    for (let pass = 0; pass < 3; pass++) {
+      let moved = false;
+      for (let i = 0; i < pl.length; i += 4) {
+        if (Math.abs(_v.x - pl[i]) < hw + pl[i + 2] && _v.y > pl[i + 1] - pl[i + 3] && _v.y - th < pl[i + 1]) { _v.y = pl[i + 1] - pl[i + 3] - 2; moved = true; }
+      }
+      if (!moved) break;
+    }
+    pl.push(_v.x, _v.y, hw, th);
     t.e.style.display = 'block';
     t.e.style.transform = `translate(${_v.x.toFixed(1)}px,${_v.y.toFixed(1)}px)`;
     t.used = true;
@@ -531,6 +545,7 @@ export class Hud {
     // retire unused tags
     for (let i = this.tagN; i < this.tags.length; i++) if (this.tags[i].used) { this.tags[i].used = false; this.tags[i].e.style.display = 'none'; }
     this.tagN = 0;
+    this.placed.length = 0;
   }
 
   private setIcon(b: HTMLElement, svg: string): void { b.querySelector('svg')?.remove(); b.insertAdjacentHTML('afterbegin', svg); }
