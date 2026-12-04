@@ -53,6 +53,8 @@ export class Rig {
     this.shown = new Float32Array(defs.length * PF);
     const g = (geo as Geo).build ? (geo as Geo).build({ smooth: true }) : (geo as THREE.BufferGeometry);
     this.mat = opts.mat ?? toon({ vertexColors: true, rim: opts.rim ?? 0.35 });
+    // the living are always painted, even where the land around them is still a drawing (render/look.ts)
+    this.mat.defines = { ...this.mat.defines, ALIVE: '' };
     this.root.updateMatrixWorld(true);
     const skeleton = new THREE.Skeleton(this.bones);
     this.mesh = new THREE.SkinnedMesh(g, this.mat);

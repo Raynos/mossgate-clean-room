@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, sat, smoothstep } from '../core/math';
 import { G } from './globals';
-import { LOOK, LOOK_DEFINES, LOOK_SKY_LOBES } from './look';
+import { LOOK_DEFINES } from './look';
 
 const skyVert = /* glsl */ `
 varying vec3 vDir;
@@ -42,8 +42,8 @@ void main() {
   // sun: a soft storybook disc with a wide glow
   float disc = smoothstep(0.99905, 0.99935, sd);
   col += uSunDisk * (disc * 6.0 + pow(sat(sd), 900.0) * 1.5 + pow(sat(sd), 48.0) * 0.32 + pow(sat(sd), 7.0) * 0.12);
-  // clouds: two drifting layers, lit on the side that faces the sun${LOOK === 'paint' ? LOOK_SKY_LOBES : ''}
-  if (h > ${LOOK === 'paint' ? '9.0' : '-0.02'}) {
+  // clouds: two drifting layers, lit on the side that faces the sun
+  if (h > -0.02) {
     vec2 p = d.xz / (h + 0.16);
     vec2 w = vec2(uTime * 0.0035, uTime * 0.0012);
     float a = texture2D(uNoiseTex, p * 0.21 + w).r;

@@ -11,13 +11,14 @@ export const MASK_N = 512;
 
 // Biome ground tints (sRGB hex): [grass, dry/alt grass]
 export const BIOME_TINT: Record<string, [number, number]> = {
-  hollow: [0x6aa63f, 0x86b84a],
-  meadow: [0x66a83e, 0x93bf4c],
-  thicket: [0x3f8238, 0x5c9440],
-  bog: [0x6c7a3c, 0x8a8744],
-  quarry: [0x8c9a58, 0xa9a468],
-  ridge: [0x7c9f62, 0x9aae74],
-  downs: [0x7ea34e, 0xa2b254],
+  // the palettes of docs/LOOK.md: moss, spring green, viridian, olive and ochre, chalk, straw, sage and bone
+  hollow: [0x64934a, 0x86a65a],
+  meadow: [0x6fa64a, 0x9dbd5e],
+  thicket: [0x3a7a48, 0x4f8f54],
+  bog: [0x74783e, 0x968a4a],
+  quarry: [0xa9a878, 0xc9c090],
+  ridge: [0x9aa86a, 0xbcb880],
+  downs: [0x86a070, 0xa8b088],
 };
 
 export interface Maps {
