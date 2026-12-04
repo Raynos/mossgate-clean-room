@@ -253,9 +253,15 @@ unkillable, after four deaths in the Great Barrow with no food left.
 The run proves the route and the last fight. It does not prove those
 four chapters can be won as they are tuned.
 
-**Phone: not finished.** The buddy is playing a fresh save by touch at
-402 by 874: `docs/PLAYTHROUGH-PHONE-R1.md`. It has finished chapters 1
-to 12 of 13. Chapter 6 alone cost nine deaths, and Grindle fell on the
+**Phone: done, with two caveats.** The buddy played a fresh save by
+touch at 402 by 874 through all 13 chapters to the ending card:
+`docs/PLAYTHROUGH-PHONE-R1.md`. The card showed 4 h 36 min, level 20
+and 34 of 56 fires; the log has 20 deaths. Old Hush fell on the first
+try in 211 game seconds and 176 axe hits. The caveats: in chapter 6
+the browser lost its save, and the run went on from a save rebuilt at
+the last written checkpoint (what was restored is listed in that
+file); and in chapter 11 eight quarry foes were moved by hand, below.
+Chapter 6 alone cost nine deaths, and Grindle fell on the
 third try with an axe upgraded once. Glowworm Sky and the Giant cost
 none; the Great Barrow took 39 minutes and five deaths, and the
 Foreman and the Sleeper King both fell by touch, which answers the
@@ -295,9 +301,10 @@ Nothing built after 0ae5576 has been scored by the critic.
 Scored by the lead on build f91cd65, from the stills shot again from
 V2, the two play-throughs, the item check and the frames looked at
 through the night, and revised on build b77efb3 for two rows that were
-built on since (A7, M9) and on build a408116 for one that was walked
-(P4). It is lower than the critic's: **7.20 overall, and polish at
-6.86 is under the bar of 7.** The lead knows
+built on since (A7, M9), on build a408116 for one that was walked
+(P4), and on build 0938fc9 for one that was won by another hand (M7).
+It is lower than the critic's: **7.21 overall, and polish at 6.86 is
+under the bar of 7.** The lead knows
 what is still open and gave no row an 8 it could not point at.
 
 | Group     | Rows                          | Mean |
@@ -306,7 +313,7 @@ what is still open and gave no row an 8 it could not point at.
 | Zone      | W1 7, W2 8, W3 7, W4 7, W5 7, W6 7 |      |
 |           | W7 8, W8 7, W9 7, W10 6, W11 7, W12 8 | 7.17 |
 | MMO       | M1 7, M2 7, M3 8, M4 7, M5 7, M6 7 |      |
-|           | M7 6, M8 8, M9 7, M10 8, M11 7, M12 7 | 7.17 |
+|           | M7 7, M8 8, M9 7, M10 8, M11 7, M12 7 | 7.25 |
 | Animation | A1 8, A2 7, A3 7, A4 8, A5 7, A6 7 |      |
 |           | A7 7, A8 7                    | 7.25 |
 | UI        | U1 8, U2 7, U3 8, U4 7, U5 8, U6 7 |      |
@@ -314,15 +321,18 @@ what is still open and gave no row an 8 it could not point at.
 | Polish    | P1 7, P2 7, P3 7, P4 7, P5 7, P6 6 |      |
 |           | P7 7                          | 6.86 |
 
-The three rows at 6, and what would lift each:
+The two rows at 6, and what would lift each:
 
 | Row | Why it is a 6                              | What lifts it        |
 |-----|--------------------------------------------|----------------------|
 | W10 | A phone run still finds walls and pits     | Buddy's re-check     |
-| M7  | Chapters 9 to 12 never won by hand         | Lane K's balance     |
 | P6  | Never timed on a real phone                | A real phone         |
 
-Three rows left 6 on the way: folk smile at a hand-in now (A7:
+Four rows left 6 on the way: chapters 9 to 12 were won by touch on
+the phone run with no help to the hero, and an eating test player now
+beats Grindle 5 of 8, the Foreman 7 of 8, the Sleeper King 6 of 8 and
+Old Hush 7 of 8 (M7: 0938fc9, lane K; the eight quarry foes moved by
+hand in chapter 11 keep it from an 8); folk smile at a hand-in now (A7:
 f8c2e6a, [plain and glad](look/ink/folk-plain-and-glad-d.jpg)); the
 lens comes in to the hood against a wall with no frame inside the
 stone, the hero 13 to 17% of a phone's height at rest (M9: 5850fcd,
@@ -475,6 +485,16 @@ its own, and a finished game rather than a demo. What that became:
   killed (547269e), and quest gifts past a full pack were dropped on
   reload (1fd0a7c). A save from before the night loads and plays on
   (bb7cee5).
+- **Late in the night.** The mill stream's fall into the bog has
+  boulders, curls of white water and foam at its foot (e3844f1;
+  [before and after](look/ink/bog-fall-before-after-d.jpg)). Giant
+  toadstools have a swollen foot, a ring and gills (efc8cb4;
+  [before and after](look/ink/toadstools-before-after-d.jpg)). The
+  Great Barrow's cutting is lined with stepped uprights and roofed at
+  its head (c2ebb16;
+  [before and after](look/ink/barrow-cutting-before-after-d.jpg)).
+  The arrow gets through the Hollow's yard wall and down the pit by
+  its ramp (b9f15c4, lane G).
 - **The windows.** The character sheet has a plate of the hero
   (d0b0f39; [desktop](look/ink/char-plate-d.jpg),
   [phone](look/ink/char-plate-p.jpg)), the minimap's far quest marks
@@ -483,10 +503,12 @@ its own, and a finished game rather than a demo. What that became:
 
 ## Owed
 
-1. The buddy's second look at the four partials (F2, F4, B1, B5).
-   Lane G's camera measures for B1 are in (5850fcd).
-2. The phone run on to the ending card.
-3. The three rows the lead holds at 6, above.
+1. The buddy's fifth blind pass on HEAD, running, with a second look
+   at the four partials (F2, F4, B1, B5). Lane G's camera measures for
+   B1 are in (5850fcd).
+2. Fights, clips and trailers shot again from the balanced build
+   (lane Q).
+3. The two rows the lead holds at 6, above.
 4. `docs/media/` is shot again from V2 (lane Q): golden 54, zone 150
    and features 69 from build bad8e02, with 30 stills of the pond, the
    tarn and the pit from ef9ff2a; HUD 78, fights 102, 17 clips and four

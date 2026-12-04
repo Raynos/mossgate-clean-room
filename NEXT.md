@@ -13,9 +13,9 @@ the work stands and what is owed.
   **7.67 with the lowest row at 6**. All four reports are in
   `docs/CRITIC-R1.md`.
 - The bar is 7.5 overall with no row under 6. The outside critic's fourth
-  pass meets it. The fresh run by hand is done on desktop (with one
-  caveat, below) and under way on a phone. The lead's own blind score is
-  still owed before the round is handed over.
+  pass meets it. The fresh run by hand is done on desktop and on a phone
+  (each with caveats, below). A fifth outside pass is running on HEAD;
+  the lead's own count stands at 7.21 until it is in.
 - The fourth pass by group: graphics 7.67, zone 7.92, MMO 7.67, animation
   7.50, UI 7.82, polish 7.43.
 - Its one row at 6 was the minimap (U6): every marker's north and south
@@ -233,6 +233,31 @@ shuts) and the 0.6 s edge mark (bd7ab87); neither is re-checked yet.
   passes (88899b5 exempts `docs/media/v2/`). Known in the set: the
   trailer's Bellwether passes behind a boulder, and stills of the ford
   show the fault below.
+- **The bog fall** (e3844f1). Where the mill stream drops into the bog,
+  boulders stand down both sides, white water curls on each step and
+  foam lies at the foot. It was a bare tilted sheet with a saw edge.
+- **Giant toadstools** (efc8cb4). Under the hills a giant toadstool has
+  a swollen foot with scales of old skin, a bowed stalk in one skin, a
+  ragged ring under the cap and gills as dark blades from stem to rim.
+  It was a seven-sided post under a blank funnel.
+- **The Great Barrow's cutting** (c2ebb16). A row of great uprights
+  lines each lip, every stone on its own ground and stepping up with
+  the hill, and three slabs lie over the head where the cut goes
+  under. Level slabs had hung over the uphill lip like shelves. Still
+  open: brown cave floor shows at turf height outside the stones
+  (lane R has it).
+- **Getting around, fifth queue** (lane G, running). A walker now
+  checks the arrow for all 376 quest legs. Fixed so far: the trail's
+  hairpin at its foot (45be0b3), and the Hollow's yard wall and the
+  quarry pit's rim (b9f15c4): the wall held 146 legs going out and 45
+  coming in, and the rim sent the hero off drops of 40 to 89 m.
+- **Boss balance** (0938fc9, lane K). An eating test player now beats
+  Grindle 5 of 8, the Foreman 7 of 8 and the Sleeper King 6 of 8; the
+  King was 0 of 8. Old Hush is 7 of 8. Numbers and method are in
+  `docs/COMBAT.md`.
+- **Stills, a third time** (0107bc4, lane Q). Golden 54, zone 150, HUD
+  78 and features 69 are from 8cf636d. Fights, clips and trailers are
+  next, now that the balance is in.
 - **A freeze in chapter 3 on a phone** (5763475, lane P). A quest step
   index ran past its end and stopped the frame loop. Fixed with three
   tests; the frame loop now survives a throw.
@@ -250,9 +275,14 @@ after four deaths in the Great Barrow with no food. So the run proves
 the route and the last fight, not the difficulty of those four
 chapters.
 
-The phone run by touch is the buddy's, in progress in
-`docs/PLAYTHROUGH-PHONE-R1.md`: chapters 1 to 12 done, on to the ending.
-Glowworm Sky took 11.4 minutes with no deaths, the Giant 21.9 with
+The phone run by touch is the buddy's, in
+`docs/PLAYTHROUGH-PHONE-R1.md`: all 13 chapters to the ending card,
+which showed 4 h 36 min, level 20 and 34 of 56 fires, with 20 deaths
+in the log. Old Hush fell on the first try in 211 game seconds and 176
+axe hits. Two caveats, both written out in that file: in chapter 6 the
+browser lost its save and the run went on from a save rebuilt at the
+last written checkpoint, and in chapter 11 eight quarry foes were
+moved by hand (below). Glowworm Sky took 11.4 minutes with no deaths, the Giant 21.9 with
 none, the Great Barrow 39.1 with five. The Foreman and the Sleeper
 King were beaten by touch; the winning King fight drew 18 Road Bogles
 in 416 seconds, which lane K is weighing. Morning Breaks took 24.1
@@ -339,14 +369,14 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 
 ## Owed, in order
 
-1. **The buddy's phone run** on to the ending card.
+1. **The buddy's phone run**: done, to the ending card.
 2. **The open partials and play-through problems** in the two tables
-   above (lanes K, G and Q are on them).
+   above (lanes K and G are on them; problem 48 is lane K's now).
 3. **`docs/ROUND-1.md`**: each item done, partial or skipped with its
    commit and shot (written, kept current), the lead's own blind score
-   on the 56 rows, and `docs/media/` re-shot (done by lane Q, twice;
-   the fights, clips and trailers once more after lane K lands).
-4. **A fifth blind pass** by the outside critic once 1 and 2 are in.
+   on the 56 rows, and `docs/media/` re-shot (stills done three times;
+   the fights, clips and trailers once more, lane Q, next).
+4. **A fifth blind pass** by the outside critic: running on HEAD.
 5. **Play it on a real iPhone** (P6, M10). Every phone look so far was a
    402x874 headless browser on the Mac.
 6. **Round eight of the target loop.** Round seven's notes are in
