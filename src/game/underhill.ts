@@ -56,6 +56,8 @@ export class UnderHill implements GameSystem {
   private wheelGlow = 0;
   private wheelHeld = 0;
   private wheelSeen = false;
+  /** told once that the dark wants a flame */
+  private wheelHint = false;
   private wheelLoop: { set(o: { volume?: number; pitch?: number; x?: number; y?: number; z?: number }): void; stop(): void } | null = null;
   // the glowworm sky
   private swirl = 0;
@@ -453,6 +455,12 @@ export class UnderHill implements GameSystem {
     }
     if (!this.wheelSeen) {
       this.wheelHeld = found && d < 34 ? this.wheelHeld + dt : 0;
+      // near it in the dark with no flame: say what it wants (the step only says to see it)
+      if (!found && d < 30 && !this.wheelHint) {
+        this.wheelHint = true;
+        const oil = g.sim.countItem('lamp_oil') > 0;
+        g.hud.toast(oil ? 'Something huge turns out there in the black. Your flame would show it: a Lamp Oil relights it.' : 'Something huge turns out there in the black. Your flame would show it.', 'info');
+      }
       if (this.wheelHeld > 1.6) {
         this.wheelSeen = true;
         g.bus.emit('flagSet', { flag: 'wheel_seen' });
