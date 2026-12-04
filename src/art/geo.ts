@@ -25,7 +25,7 @@ export interface PartOpts {
   glow?: number;
 }
 
-const _c = new THREE.Color(), _c2 = new THREE.Color(), _v = new THREE.Vector3(), _n = new THREE.Vector3();
+const _c = new THREE.Color(), _c2 = new THREE.Color(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _g = new THREE.Vector3();
 const _nm = new THREE.Matrix3();
 
 export class Geo {
@@ -33,6 +33,8 @@ export class Geo {
   private nor: number[] = [];
   private col: number[] = [];
   private sway: number[] = [];
+  /** per vertex, the way its part's grain runs: the long axis of the part (a board's length, a post's height) */
+  private grain: number[] = [];
   private skinI: number[] = [];
   private skinW: number[] = [];
   private idx: number[] = [];
@@ -71,6 +73,10 @@ export class Geo {
     _nm.getNormalMatrix(mat);
     geo.computeBoundingBox();
     const y0 = geo.boundingBox!.min.y, y1 = geo.boundingBox!.max.y, dy = Math.max(1e-6, y1 - y0);
+    // the grain runs the long way of the part; a part with no long way (a ball, a block) stands it upright
+    const ex = geo.boundingBox!.max.x - geo.boundingBox!.min.x, ez = geo.boundingBox!.max.z - geo.boundingBox!.min.z;
+    if (ex > dy * 1.25 && ex >= ez) _g.set(1, 0, 0); else if (ez > dy * 1.25 && ez > ex) _g.set(0, 0, 1); else _g.set(0, 1, 0);
+    _g.transformDirection(mat);
     const base = this.pos.length / 3;
     _c.setHex(o.color ?? 0xffffff, THREE.SRGBColorSpace);
     if (o.colorTop !== undefined) _c2.setHex(o.colorTop, THREE.SRGBColorSpace);
@@ -94,6 +100,7 @@ export class Geo {
       const sw = o.sway ? o.sway[0] + (o.sway[1] - o.sway[0]) * t : 0;
       if (sw) this.hasSway = true;
       this.sway.push(sw);
+      this.grain.push(_g.x, _g.y, _g.z);
       if (o.bone !== undefined) {
         this.rigged = true;
         const w2 = o.bone2 !== undefined ? t * t * 0.5 : 0;
@@ -209,12 +216,13 @@ export class Geo {
 
   get vertexCount(): number { return this.pos.length / 3; }
 
-  build(opts: { smooth?: boolean } = {}): THREE.BufferGeometry {
+  build(opts: { smooth?: boolean; grain?: boolean } = {}): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     if (this.hasSway) g.setAttribute('aSway', new THREE.Float32BufferAttribute(this.sway, 1));
+    if (opts.grain && this.grain.length === this.pos.length) g.setAttribute('aGrain', new THREE.Float32BufferAttribute(this.grain, 3));
     if (this.rigged) {
       g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(this.skinI, 4));
       g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(this.skinW, 4));

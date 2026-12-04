@@ -21,6 +21,10 @@ export interface ToonOpts {
   noShadow?: boolean;
   /** Soft colour variation painted over the surface from the shared noise texture. */
   mottle?: number;
+  /** Wood: boards and grain drawn along each part's long axis. Needs an `aGrain` attribute (art/geo.ts). Ink look only. */
+  grain?: boolean;
+  /** Stone: a few wandering cracks and a settled, grainy wash. Ink look only. */
+  cracks?: boolean;
   /** Moss creeping over upward faces (0..1). */
   moss?: number;
   mossColor?: THREE.ColorRepresentation;
@@ -37,8 +41,15 @@ varying vec3 vCol;
 attribute float aSway;
 uniform float uWindAmt;
 #endif
+#ifdef GRAIN
+attribute vec3 aGrain;
+varying vec3 vGrain;
+#endif
 void main() {
   ${VERT_BODY}
+  #ifdef GRAIN
+    vGrain = mat3(modelMatrix) * aGrain;
+  #endif
   #ifdef WIND
     float ph = uTime * 1.5 + wp.x * 0.09 + wp.z * 0.12;
     float gust = sin(ph) * 0.6 + sin(ph * 2.3 + 1.7) * 0.28 + sin(ph * 5.3 + wp.y) * 0.1;
@@ -72,6 +83,9 @@ uniform vec3 uMossCol;
 varying vec3 vWp;
 varying vec3 vN;
 varying vec3 vCol;
+#ifdef GRAIN
+varying vec3 vGrain;
+#endif
 ${COMMON}
 ${LIGHTING}
 ${FOG}
@@ -109,6 +123,41 @@ void main() {
     float steep = 1.0 - smoothstep(0.45, 0.85, abs(N.y));
     albedo *= 1.0 + (smoothstep(0.42, 0.5, sb) * 0.6 + smoothstep(0.62, 0.66, sb) * 0.4 - 0.5) * uStrata * steep;
   #endif
+  #ifdef GRAIN
+  {
+    // Wood is drawn as boards: a pen line between one board and the next, each board its own tone, and long dry
+    // streaks of the brush down its length. The grain runs the long way of the part it is on.
+    vec3 gd = dot(vGrain, vGrain) > 0.25 ? normalize(vGrain) : vec3(0.0, 1.0, 0.0);
+    vec3 sd = cross(gd, N);
+    sd = dot(sd, sd) > 0.01 ? normalize(sd) : normalize(cross(gd, vec3(0.31, 0.2, 0.93)));
+    float along = dot(vWp, gd), across = dot(vWp, sd) / 0.23;
+    float bi = floor(across), bf = fract(across);
+    float bh = fract(sin(bi * 12.9898 + floor(dot(vWp, N) * 3.0) * 4.1) * 43758.5453);
+    float gdist = distance(vWp, uCamPos), fine = 1.0 - smoothstep(26.0, 70.0, gdist);
+    float seam = smoothstep(0.09, 0.03, min(bf, 1.0 - bf)) * fine;
+    // a butt joint here and there along a board
+    float jf = fract(along / 2.3 + bh * 7.0);
+    seam = max(seam, smoothstep(0.012, 0.004, min(jf, 1.0 - jf)) * step(0.72, bh) * fine);
+    float streak = texture2D(uNoiseTex, vec2(across * 0.33 + bh, along * 0.035)).r;
+    float streak2 = texture2D(uNoiseTex, vec2(across * 1.3, along * 0.09 + bh)).g;
+    albedo *= 0.9 + bh * 0.2;
+    albedo *= 1.0 + ((streak - 0.5) * 0.36 + (streak2 - 0.5) * 0.2) * mix(0.35, 1.0, fine);
+    albedo *= 1.0 - 0.5 * seam;
+  }
+  #endif
+  #ifdef CRACKS
+  {
+    // Stone: pigment settled in the grain, and a few wandering cracks where two low waves of noise cross level
+    vec3 cq = vWp + N * 0.35;
+    vec2 cp = cq.xz + cq.y * vec2(0.58, 0.81);
+    float c1 = texture2D(uNoiseTex, cp * 0.11).r, c2 = texture2D(uNoiseTex, cp * 0.047 + 0.31).b;
+    float cdist = distance(vWp, uCamPos), cfine = 1.0 - smoothstep(22.0, 60.0, cdist);
+    float crack = smoothstep(0.018, 0.004, abs(c1 - 0.5)) * smoothstep(0.42, 0.6, c2) * cfine;
+    float grainy = texture2D(uNoiseTex, cp * 0.9).a;
+    albedo *= 1.0 + (grainy - 0.5) * 0.22 * cfine;
+    albedo *= 1.0 - 0.55 * crack;
+  }
+  #endif
   #ifdef MOSS
     float mn = texture2D(uNoiseTex, vWp.xz * 0.17 + vWp.y * 0.11).g;
     float mossy = smoothstep(0.62, 0.9, N.y + (mn - 0.5) * 0.5) * uMoss;
@@ -131,6 +180,8 @@ export function toon(o: ToonOpts = {}): ToonMaterial {
   if (o.mottle) defines.MOTTLE = '';
   if (o.moss) defines.MOSS = '';
   if (o.strata) defines.STRATA = '';
+  if (o.grain && LOOK) defines.GRAIN = '';
+  if (o.cracks && LOOK) defines.CRACKS = '';
   const m = new THREE.ShaderMaterial({
     uniforms: {
       ...G,

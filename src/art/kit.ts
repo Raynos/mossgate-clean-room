@@ -19,8 +19,8 @@ let _bare: THREE.Material | null = null;
 function mats() {
   if (!_mats) {
     _mats = {
-      stone: toon({ vertexColors: true, moss: 0.75, mossColor: 0x5a8a3c, mottle: 0.45 }),
-      wood: toon({ vertexColors: true, mottle: 0.3 }),
+      stone: toon({ vertexColors: true, moss: 0.75, mossColor: 0x5a8a3c, mottle: 0.45, cracks: true }),
+      wood: toon({ vertexColors: true, mottle: 0.3, grain: true }),
       leaf: toon({ vertexColors: true, wind: 0.12, rim: 0.15 }),
       glow: glow(0xffffff, 2.4, { vertexColors: true }),
     };
@@ -78,10 +78,10 @@ export class PropSet {
   build(name: string, bare = false, cell = 0): THREE.Group {
     const g = new THREE.Group();
     g.name = name;
-    const m = bare ? { ...mats(), stone: (_bare ??= toon({ vertexColors: true, mottle: 0.45 })) } : mats();
+    const m = bare ? { ...mats(), stone: (_bare ??= toon({ vertexColors: true, mottle: 0.45, cracks: true })) } : mats();
     const add = (geo: Geo, mat: THREE.Material, shadow: boolean) => {
       if (!geo.vertexCount) return;
-      for (const part of cell > 0 ? splitByCell(geo.build(), cell) : [geo.build()]) {
+      for (const part of cell > 0 ? splitByCell(geo.build({ grain: geo === this.wood }), cell) : [geo.build({ grain: geo === this.wood })]) {
         const mesh = new THREE.Mesh(part, mat);
         mesh.matrixAutoUpdate = false;
         if (shadow) castShadow(mesh);
