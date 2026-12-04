@@ -131,12 +131,16 @@ export const ELITE_SPOTS: EliteSpot[] = [
 ];
 
 // ------------------------------------------------------------------ chests
-export interface ChestSpot { id: string; zone: ZoneId; x: number; z: number; tier: 'coffer' | 'barrow'; yaw: number; hint: string }
+export interface ChestSpot {
+  id: string; zone: ZoneId; x: number; z: number; tier: 'coffer' | 'barrow'; yaw: number; hint: string;
+  /** words scratched on the lid, read when you open it: a pointer on to somewhere near */
+  note?: string;
+}
 
 export const CHESTS: ChestSpot[] = [
   { id: 'chest_meadow_archery_hill', zone: 'meadow', x: 98, z: -70, tier: 'coffer', yaw: -0.95, hint: 'Behind the top straw butt on the Archery Green hill.' },
   { id: 'chest_meadow_stile', zone: 'meadow', x: 48, z: 92, tier: 'coffer', yaw: -2.66, hint: 'In the hedge bottom past the stile, where the lane bends.' },
-  { id: 'chest_meadow_weir', zone: 'meadow', x: 106, z: 86, tier: 'coffer', yaw: -2.25, hint: 'On the bank above the weir pool, under the alders.' },
+  { id: 'chest_meadow_weir', zone: 'meadow', x: 106, z: 86, tier: 'coffer', yaw: -2.25, hint: 'On the bank above the weir pool, under the alders.', note: 'Scratched on the lid: “Barrels at the mill flag. Up the path to the signpost, left, and over the sluice planks.”' },
   { id: 'chest_meadow_crag_foot', zone: 'meadow', x: -40, z: -66, tier: 'coffer', yaw: 0.54, hint: 'Tucked behind a boulder at the foot of the ridge, below Hob’s Crag.' },
   { id: 'chest_meadow_quarry_hedge', zone: 'meadow', x: 145, z: -33, tier: 'coffer', yaw: -1.35, hint: 'At the dead end of the old hedge line by the quarry fence, where the Goldcap sits.' },
   { id: 'chest_meadow_boar_bend', zone: 'meadow', x: 44, z: 160, tier: 'coffer', yaw: -2.87, hint: 'In the hay ricks inside the Boar Run’s far bend.' },
