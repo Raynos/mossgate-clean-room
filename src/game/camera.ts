@@ -88,6 +88,13 @@ export class CameraRig {
   great: { x: number; z: number } | null = null;
   private hadGreat = false;
   private intro = 0;
+  /**
+   * A place that wants to be seen from the side with room (set each frame by whoever owns it, null otherwise): with the
+   * look hand at rest the view eases round until the spot is ahead of the hero. The barred well-house door sets it, so
+   * a hero stopped at the rope with the view along the house's front is seen from the yard, the door and rope past him,
+   * not from a metre behind his hood with the roof and a door post filling the screen.
+   */
+  lean: { x: number; z: number } | null = null;
 
   /** Point the camera straight at something (used after respawn and when a talk begins). */
   face(yaw: number, pitch = -0.2): void { this.yaw = yaw; this.pitch = pitch; }
@@ -129,6 +136,15 @@ export class CameraRig {
         // a portrait screen sees a narrow slice: hold the foe closer to the middle there
         const free = portrait ? 0.13 : 0.34, over = Math.abs(d) - free;
         if (over > 0) this.yaw += Math.sign(d) * over * Math.min(1, dt * 2.6) * Math.min(1, (this.lookIdle - 0.8) * 2);
+      }
+    }
+    if (this.lean && !great && !fight && this.fp < 0.3 && this.cine < 0.01 && this.lookIdle > 0.35) {
+      const dx = this.lean.x - feet.x, dz = this.lean.z - feet.z;
+      if (dx * dx + dz * dz > 0.5 * 0.5) {
+        let d = Math.atan2(dx, dz) - this.yaw;
+        d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2;
+        const over = Math.abs(d) - 0.2;
+        if (over > 0) this.yaw += Math.sign(d) * over * Math.min(1, dt * 3) * Math.min(1, (this.lookIdle - 0.35) * 2.5);
       }
     }
     // under the hills a stair tips the view with it: looking level down a falling tunnel shows nothing but its roof
@@ -267,9 +283,12 @@ export class CameraRig {
       let pick = -1, pickSide = 1, best = -1, pickF = 0;
       const held = clear(this.side, 0);
       if (Math.abs(this.lift) > 0.01 || this.sideK < 0.99 || held < 0.98) {
-        const to = (ps: readonly number[]) => ps.flatMap((p) => [[1, this.pitch - p], [0, this.pitch - p]] as const);
-        const tries = this.pitch > -0.05 ? [...CRANE, ...to(CRANE_TO)] : this.pitch < -0.6 ? [...CRANE, ...to(CRANE_OUT)] : CRANE;
-        for (const [sk, l] of tries) {
+        // (the fixed tries, then each pitch of the table that suits the look, kept and dropped shoulder in turn: read
+        // from the tables in place, nothing built per frame)
+        const to = this.pitch > -0.05 ? CRANE_TO : this.pitch < -0.6 ? CRANE_OUT : NO_PITCHES;
+        for (let q = 0, n = CRANE.length + to.length * 2; q < n; q++) {
+          const c = q < CRANE.length ? CRANE[q] : null;
+          const sk = c ? c[0] : 1 - ((q - CRANE.length) & 1), l = c ? c[1] : this.pitch - to[(q - CRANE.length) >> 1];
           // (l is from the player's own pitch; boom() swings from the pitch in use, which already holds the lift)
           const f = clear(sideRoom * sk, now - lifted(l));
           if (f >= 0.98) { pick = l; pickSide = sk; pickF = f; break; }
@@ -377,4 +396,5 @@ const CRANE: readonly (readonly [number, number])[] = [[1, 0], [1, 0.15], [0, 0]
 const CRANE_TO = [-0.3, -0.5, -0.7, -0.9];
 // and a steep look down, its boom up into a low roof (a house, a cave's ceiling), comes out flatter, under it
 const CRANE_OUT = [-0.6, -0.45, -0.3];
+const NO_PITCHES: readonly number[] = [];
 const _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _m = new THREE.Matrix4();

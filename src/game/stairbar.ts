@@ -38,6 +38,8 @@ export class StairBar implements GameSystem {
   private body: RAPIER.Collider | null = null;
   private ground: number;
   private readonly text = 'Levels 18 to 20. Wren has barred it until you are ready.';
+  /** just inside the doorway: what the view eases round to keep ahead of a hero held at the rope */
+  private readonly lean = { x: STAIR_DOOR.x + 1.5, z: STAIR_DOOR.z };
 
   constructor(private g: Game) {
     const D = STAIR_DOOR;
@@ -56,5 +58,9 @@ export class StairBar implements GameSystem {
     // (it closes behind a hero coming out only once they are a step clear of the doorway)
     if (want && !this.body && !inDoorway(p.x, p.z)) this.body = g.physics.addBox(STAIR_DOOR.x - 0.1, this.ground + 1.4, STAIR_DOOR.z, 0.15, 1.7, STAIR_DOOR.half + 0.15);
     else if (!want && this.body) { g.physics.remove(this.body); this.body = null; }
+    // a hero held at the rope is seen from the yard, the door and the rope past him: with the view along the house's
+    // front its boom ran into the doorway's bar and the lens closed in to a metre behind the hood
+    const D = STAIR_DOOR;
+    g.cam.lean = STAIR_BAR.barred && p.x < D.x && Math.hypot(p.x - (D.x - 1), p.z - D.z) < 2.2 && barSolid(p.x, p.y, p.z, this.ground) ? this.lean : null;
   }
 }
