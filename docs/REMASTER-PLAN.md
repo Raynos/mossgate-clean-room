@@ -196,12 +196,26 @@ whose markers were measured from the hero's east on both axes; fixed
 with a test in 89bbaf0. Of its fifteen rows at 7, ten asks are built
 since (bodies stand on stair treads, Old Hush lifts his head before he
 is up, hit numbers fan, the bog's water and bank, the Cold Hearth's
-stones), three hang on the Long Stair's first bend on a phone, which
-still fails the lead's own check, and two need a real phone. None is
-re-scored yet. Still owed before the round is handed over: that bend,
-the open problems from the desktop play-through, the buddy's item check
-and phone run, the lead's own blind score, and the fresh run by hand.
-`NEXT.md` has the table and the list.
+stones), three hung on the Long Stair's first bend on a phone, which
+passes the lead's own check since 68a30b7, and two need a real phone.
+None is re-scored yet.
+
+The item check (`docs/ROUND-1-CHECK.md`, the buddy, build f91b975):
+all sixteen BORROW-R1 items by real input on both layouts, ten done and
+six partial. Two of the six are built since and wait on a re-check:
+borrow 3 (a desktop that rests, full-length toasts, 56de8de) and borrow
+4 (a fingerpost with levels at every fork, waymarks, each country its
+own road earth and air: 5301512, c62a636, bd4dfa8). Four are open with
+lanes G and K: the desktop bearing to the gate bowl, road pitch and
+drops, three camera measures, and when the snuffers go for the hearth.
+
+The fresh run by hand reached the ending card on desktop
+(`docs/PLAYTHROUGH-R1.md`, 59 problems, Old Hush beaten by hand), with
+chapters 9 to 12 fought unkillable. The phone run is at chapter 3.
+Still owed before the round is handed over: the four open partials,
+the play-through's open problems, the phone run to the ending, the
+lead's own blind score, and `docs/ROUND-1.md`. `NEXT.md` has the tables
+and the list.
 
 ## State
 

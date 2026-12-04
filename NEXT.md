@@ -1,6 +1,6 @@
 # What is next
 
-Written 2026-12-03, during the V2 remaster night. `README.md` is the brief,
+Written 2026-12-04, during the V2 remaster night. `README.md` is the brief,
 `docs/REMASTER-PLAN.md` is the plan and its decisions, and this file is where
 the work stands and what is owed.
 
@@ -13,7 +13,8 @@ the work stands and what is owed.
   **7.67 with the lowest row at 6**. All four reports are in
   `docs/CRITIC-R1.md`.
 - The bar is 7.5 overall with no row under 6. The outside critic's fourth
-  pass meets it. The lead's own blind score and the fresh run by hand are
+  pass meets it. The fresh run by hand is done on desktop (with one
+  caveat, below) and under way on a phone. The lead's own blind score is
   still owed before the round is handed over.
 - The fourth pass by group: graphics 7.67, zone 7.92, MMO 7.67, animation
   7.50, UI 7.82, polish 7.43.
@@ -27,9 +28,9 @@ the work stands and what is owed.
 
 | Row | Ask                                         | State           |
 |-----|---------------------------------------------|-----------------|
-| W10 | Cut back the stair bend's overhang          | Open, lane G    |
-| M9  | Shorten the boom at the stair bend          | Open, lane G    |
-| P3  | Cut away cave roof between lens and hero    | Open, lane G    |
+| W10 | Cut back the stair bend's overhang          | Done, 68a30b7   |
+| M9  | Shorten the boom at the stair bend          | Done, 68a30b7   |
+| P3  | Cut away cave roof between lens and hero    | Done, 68a30b7   |
 | M7  | Larger next-striker mark with a backing     | Done, 2d4b48d   |
 | M2  | Foe level on the minimap from both axes     | Done, 89bbaf0   |
 | P7  | Minimap check with X and Z 100 m apart      | Done, 89bbaf0   |
@@ -46,9 +47,85 @@ the work stands and what is owed.
 None of the rows marked done has been re-scored: the critic has not
 played since the fourth pass.
 
-The stair bend: lane G's camera change is in (ca7322c), but the lead's
-own check on a phone-sized view still lost the hero at (32.7, -3.1) and
-had the lens in the hood at (35.8, -3.2). Lane G has the frames.
+The stair bend: on a phone-sized view the hero is now in frame at both
+points that failed before, (32.7, -3.1) and (35.8, -3.2), checked by the
+lead on 68a30b7. At the first of them the top half of the screen is a
+plain coursed wall; dressing it is the lead's.
+
+## The item check
+
+The Codex buddy checked all sixteen BORROW-R1 items by real input on
+both layouts, on build f91b975: `docs/ROUND-1-CHECK.md`, with 87 frames
+in `docs/media/v2/round1/`. Ten done, six partial. What became of the
+six:
+
+| Item     | What was short                        | State               |
+|----------|---------------------------------------|---------------------|
+| Fix 02   | Desktop bearing stopped at Osier      | Open, lane G        |
+| Fix 04   | Pitch and drops not all certified     | Open, lane G        |
+| Borrow 1 | Hero 28% tall, mark 0.55 s, walls     | Open, lanes G and K |
+| Borrow 3 | 13 desktop buttons, toasts cut short  | Built, 56de8de      |
+| Borrow 4 | Ridge like meadow, forks, bare roads  | Built, see below    |
+| Borrow 5 | Snuffers reach the hearth 28 s late   | Open, lane K        |
+
+Borrow 3 and Borrow 4 are built and waiting on the buddy's re-check.
+
+## Built since the item check
+
+- **A fingerpost at every fork** (5301512). Twelve posts, one at each
+  place three roads meet and one in the yard. Standing within 8 m of a
+  post brings up a plate: an arrow for each arm, where it leads, and the
+  levels that country asks for. A test finds the forks from the road
+  table and fails if one has no post.
+- **Waymarks** (c62a636). Seventeen painted stones with their country's
+  own things about them, so no road runs more than 60 m with nothing
+  beside it. A test walks every road.
+- **Each country its own road and air** (bd4dfa8). The road's earth is
+  grey stone on the ridge, leaf mould in the thicket, peat in the bog,
+  chalk on the downs and pale dust in the quarry. The sun, sky and haze
+  shift with the country: thin blue light on the ridge, green shade in
+  the thicket, sallow mist on the bog.
+- **A desktop that rests** (56de8de). At rest a desktop shows one menu
+  glyph, the map and the tracker. The row of hands comes up near a foe,
+  on an act key, or with the sling drawn, and goes five seconds after.
+  Every toast holds its full 2.5 s with others waiting.
+- **The ending** (8e2fdff, 42114a5, lane Q). The zone-complete card
+  stays up until its own press a second after it shows, and the night
+  turns to morning as Wren starts her hand-in.
+- **A freeze in chapter 3 on a phone** (5763475, lane P). A quest step
+  index ran past its end and stopped the frame loop. Fixed with three
+  tests; the frame loop now survives a throw.
+
+## The play-through by hand
+
+`docs/PLAYTHROUGH-R1.md` (lane P): a fresh save played on desktop from
+level 1 to the ending card at level 20, 59 problems written down with
+owners. Old Hush was beaten by hand on the second try in 2.9 minutes
+(`docs/media/v2/story/old-hush-beaten-by-hand.jpg`); the first try was
+lost by following him out of the hearth's light.
+
+One caveat: chapters 9 to 12 were fought with the hero made unkillable,
+after four deaths in the Great Barrow with no food. So the run proves
+the route and the last fight, not the difficulty of those four
+chapters.
+
+The phone run by touch is the buddy's, in progress in
+`docs/PLAYTHROUGH-PHONE-R1.md`: chapters 1 to 3 done, two deaths.
+
+Open from the desktop run, with owners:
+
+| No.    | Problem                                     | Owner  |
+|--------|---------------------------------------------|--------|
+| 48     | Quarry mist snuffers cannot be reached      | Lane K |
+| 36, 41 | Boss health pools too long or too short     | Lane K |
+| 57     | Old Hush leads the hero out of the light    | K, Q   |
+| 52     | A ram walks into the Hollow                 | Lane K |
+| 30, 35 | Glowmoths and a Stone Warden out of reach   | Lane K |
+| 37, 31 | No way out of two low places                | G, Q   |
+| 45, 46 | Ridge road slide; north road arrow          | Lane G |
+| 34     | No arrow to the next landing in the Giant   | Lane Q |
+| 54, 55 | Upgrades and acorns never asked for         | Lane Q |
+| 53     | The Hollow's fires out after the ending     | Lane Q |
 
 ## Built since the fourth pass
 
@@ -68,18 +145,10 @@ had the lens in the hood at (35.8, -3.2). Lane G has the frames.
   worn teeth, the hearth crackles under the ring cue (99d6c82, 2fa28fe).
 - **Water.** Sky strokes are measured from the eye, so the bog's water
   has level strokes, not hairlines from bank to boots (e433a56).
-- **From the desktop play-through** (`docs/PLAYTHROUGH-R1.md`): the
-  market passage into the Drowned Places has no sill, the Sinkhole's lip
-  is roped, the Giant's crown has a parapet, the quarry pit has a ramp
-  road out and the Ford pit a walked way out (f91b975, 882b9c9, 4ef8949,
-  a6270ba).
-
-Still open from that play-through, with their owners: glowmoths that
-melee cannot reach, a Stone Warden that cannot be hit, the wake-up fire
-after a death in the Drowned Places, scene lines opening under attack
-(lane K); Sedge Tor's sides, Fennick's corner, the Updraft Hall climb,
-the Ford Brazier on its lip (lane G); a way up out of the Glowworm Caves
-and an arrow for the next landing inside the Giant (not started).
+- **From the desktop play-through:** the market passage into the
+  Drowned Places has no sill, the Sinkhole's lip is roped, the Giant's
+  crown has a parapet, the quarry pit has a ramp road out and the Ford
+  pit a walked way out (f91b975, 882b9c9, 4ef8949, a6270ba).
 
 ## Built since the third pass
 
@@ -114,20 +183,17 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 
 ## Owed, in order
 
-1. **The Long Stair's first covered bend** on a phone (above).
-2. **The play-through's open problems** (above), then lane P's run on to
-   the ending card.
-3. **The item check.** The Codex buddy is checking every BORROW-R1 item
-   by real input on both layouts and writing `docs/ROUND-1-CHECK.md`;
-   the lead folds that into `docs/ROUND-1.md`.
-4. **A fresh run on a phone-sized screen by touch**, also the buddy's:
-   `docs/PLAYTHROUGH-PHONE-R1.md`.
-5. **The lead's own blind score** on the 56 rows, in `docs/ROUND-1.md`,
-   with `docs/media/` re-shot.
-6. **A fifth blind pass** once 1 and 2 are in.
-7. **Play it on a real iPhone** (P6, M10). Every phone look so far was a
+1. **The buddy's re-check of Borrow 3 and Borrow 4**, and its phone run
+   on to the ending card.
+2. **The open partials and play-through problems** in the two tables
+   above (lanes K, G and Q are on them).
+3. **`docs/ROUND-1.md`**: each item done, partial or skipped with its
+   commit and shot, the lead's own blind score on the 56 rows, and
+   `docs/media/` re-shot.
+4. **A fifth blind pass** by the outside critic once 1 and 2 are in.
+5. **Play it on a real iPhone** (P6, M10). Every phone look so far was a
    402x874 headless browser on the Mac.
-8. **Round eight of the target loop.** Round seven's notes are in
+6. **Round eight of the target loop.** Round seven's notes are in
    `astra/loop/r7/` in the lead's scratch; built from them so far: flat
    warning marks, crowd names, contact shadows, the bog's water, the
    hood's fold.
