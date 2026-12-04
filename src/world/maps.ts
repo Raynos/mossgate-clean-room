@@ -144,7 +144,7 @@ export function buildMaps(H: Heights): Maps {
     // (the yard's pond has a kept bank: mud for a pace above the water and then turf, not a dark ring three wide)
     wet = Math.max(wet, (1 - smoothstep(0.0, 0.5, h - POND_Y)) * (dh < 60 ? 1 : 0));
     wet = Math.max(wet, (1 - smoothstep(0.0, 1.2, h - MILLPOND_Y)) * (Math.hypot(x - P.millpond[0], z - P.millpond[1]) < 40 ? 1 : 0));
-    wet = Math.max(wet, (1 - smoothstep(0.0, 1.2, h - TARN_Y)) * (Math.hypot(x - P.tarn[0], z - P.tarn[1]) < 34 ? 1 : 0));
+    wet = Math.max(wet, (1 - smoothstep(0.0, 0.55, h - TARN_Y)) * (Math.hypot(x - P.tarn[0], z - P.tarn[1]) < 34 ? 1 : 0));
     const fl = sat(fbm(x * 0.035, z * 0.035, 3, 311) * 1.6 + 0.15) * (1 - road) * (1 - wet);
     const scree = sat(fbm(x * 0.05, z * 0.05, 3, 321) * 1.4 - 0.25);
     mask[k] = Math.round(road * 255); mask[k + 1] = Math.round(wet * 255); mask[k + 2] = Math.round(fl * 255); mask[k + 3] = Math.round(scree * 255);
