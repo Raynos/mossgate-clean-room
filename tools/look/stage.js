@@ -16,8 +16,8 @@
   const CAMS = {
     // the Hollow yard from above the pond: seven fires lit, the west third in hill shade
     yard: [EARLY, 7.5, () => over(0, 4, 2.9, 33, 10, 1.5), [8, 16, 3.6]],
-    // the meadow road: near land awake, far land asleep
-    meadow: [EARLY, 9.5, () => over(46, 96, 3.6, 46, 11, 2), [38, 108, 0.4]],
+    // the meadow road from eye height: the stile's fire near, the pennants on the crest, sleeping land past it
+    meadow: [EARLY, 9.5, () => over(46, 96, 3.78, 30, 2.3, 2), [38, 108, 0.4]],
     // Lantern Market, under the hills
     market: [LATE, 9, () => ({ yaw: Math.atan2(-14, -20), pitch: 0.05, zoom: 1.6 }), [-38, 32, Math.atan2(-14, -20), 'under']],
     // the Cold Hearth from the rest brazier: the last warm place, and the ring beyond it

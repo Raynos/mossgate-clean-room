@@ -225,8 +225,14 @@ export function pennant(ps: PropSet, x: number, y: number, z: number, h: number,
   ps.wood.limb(x, y - 0.25, z, x, y + h, z, 0.07, 0.05, 5, { color: C.timber, colorTop: C.timberLight });
   ps.wood.ico(0.09, 0, [x, y + h + 0.05, z], { color: C.brass });
   ps.at(x, y + h - 0.45, z, ry, 1, () => {
-    ps.leaf.box(1.1, 0.5, 0.03, [0.6, 0, 0], { color: col, colorTop: col, sway: [0.1, 0.6], flat: true });
-    ps.leaf.cone(0.25, 0.6, 3, [1.35, -0.12, 0, 0, 0, -Math.PI / 2, 1, 1, 0.1], { color: col, sway: [0.6, 0.9] });
+    // the cloth is a quarter of the mast deep at the hoist and runs out to a point: big enough to name a place
+    // from across a field
+    // (and a touch brighter than the same dye on a stall, since it is always seen against the sky)
+    const fh = Math.max(0.5, h * 0.24);
+    const hi = (v: number) => Math.min(255, Math.round(v * 1.22 + 16));
+    const lit = (hi((col >> 16) & 255) << 16) | (hi((col >> 8) & 255) << 8) | hi(col & 255);
+    ps.leaf.box(0.95, fh, 0.03, [0.52, -fh * 0.5 + 0.25, 0], { color: lit, colorTop: lit, sway: [0.1, 0.6], flat: true });
+    ps.leaf.cone(fh * 0.5, 1.0, 3, [1.48, -fh * 0.5 + 0.25, 0, 0, 0, -Math.PI / 2, 1, 1, 0.08], { color: lit, sway: [0.6, 0.9] });
   });
   if (collide) ps.cyl(x, y + h / 2, z, 0.1, h / 2);
 }
