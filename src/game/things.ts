@@ -568,7 +568,8 @@ export class Things implements GameSystem {
     if (this.trackT > 0) return;
     this.trackT = 0.25;
     if (q.tracked !== this.lastTracked) { this.lastTracked = q.tracked; this.store.poke(); }
-    const where = q.currentWaypoint();
+    // the Mistfall's last step has no place of its own: point at the nearest beacon still to be held
+    const where = q.currentWaypoint() ?? (q.tracked === 'main_mistfall' ? pickTarget<string>(g.trials.unheldBeacons(), (t) => g.locate(t), g.player.pos, 0, () => false) : null);
     const at = where ? this.wayTo(g.locate(where)) : null;
     if (!q.tracked) {
       // nothing in hand: point at whoever has the next chapter, or a side quest while your level catches up

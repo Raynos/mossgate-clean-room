@@ -35,7 +35,7 @@ interface Lair {
   entered: boolean;
 }
 
-interface Saved { beaten: string[]; rings: number }
+interface Saved { beaten: string[]; rings: number; held?: string[] }
 
 export class Trials implements GameSystem {
   private lairs: Lair[] = [];
@@ -45,6 +45,17 @@ export class Trials implements GameSystem {
   private mist = 0;
   private mistT = -1;
   private mistEnc = new Map<FireId, Encounter>();
+
+  /** In the Mistfall, the beacons not yet held against their snuffers (the arrow's next stops). */
+  /** A beacon held through the Mistfall stays held over a reload (the save keeps which). */
+  private held(id: FireId): boolean {
+    return this.mistEnc.get(id)?.state === 'done' || !!this.saved.held?.includes(id);
+  }
+
+  unheldBeacons(): FireId[] {
+    if (this.g.sim.state.mistfall !== 'active') return [];
+    return BEACONS.filter((id) => !this.held(id));
+  }
   private mistEndT = -1;
   private wallT = 0;
 
@@ -123,7 +134,7 @@ export class Trials implements GameSystem {
     try {
       const fresh = this.g.sim.level() <= 1 && !this.g.sim.hasFlag('got_first_flame');
       const raw = fresh ? null : localStorage.getItem(KEY);
-      if (raw) { const s = JSON.parse(raw) as Saved; this.saved = { beaten: Array.isArray(s.beaten) ? s.beaten : [], rings: s.rings | 0 }; }
+      if (raw) { const s = JSON.parse(raw) as Saved; this.saved = { beaten: Array.isArray(s.beaten) ? s.beaten : [], rings: s.rings | 0, held: Array.isArray(s.held) ? s.held : [] }; }
       else if (fresh) localStorage.removeItem(KEY);
     } catch { /* private mode: nothing is kept */ }
   }
@@ -219,14 +230,14 @@ export class Trials implements GameSystem {
     for (const id of BEACONS) {
       if (fires.isLit(id)) lit++;
       let enc = this.mistEnc.get(id);
-      if (enc?.state === 'done') { held++; continue; }
+      if (this.held(id)) { held++; continue; }
       const foot = this.beaconFoot(id);
       const d = Math.hypot(pl.pos.x - foot.x, pl.pos.z - foot.z);
       if ((!enc || enc.state === 'ready' || enc.state === 'failed') && d < 42 && pl.alive) {
         enc = new Encounter(g.foes.combat, { waves: MISTFALL_BEACON_WAVES[id as 'beacon_bog'], x: foot.x, y: foot.y, z: foot.z, radius: 15, group: `mist:${id}` });
         this.mistEnc.set(id, enc);
         enc.events.on('waveStarted', (e) => { if (e.bark) g.hud.subtitle('', e.bark, 4.5); g.bus.emit('toast', { text: `Snuffers at the beacon: wave ${e.index + 1} of ${e.total}`, kind: 'warn' }); });
-        enc.events.on('done', () => { g.audio.stinger('victory'); g.bus.emit('toast', { text: 'The beacon is yours. Keep it lit.', kind: 'good' }); });
+        enc.events.on('done', () => { (this.saved.held ??= []).push(id); this.save(); g.audio.stinger('victory'); g.bus.emit('toast', { text: 'The beacon is yours. Keep it lit.', kind: 'good' }); });
         enc.start();
       }
       if (enc?.state === 'running') {
