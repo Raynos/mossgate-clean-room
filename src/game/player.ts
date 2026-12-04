@@ -137,7 +137,7 @@ export class Player {
     const m = this.weaponM, r = this.weaponR, rig = this.rig;
     const back = (obj: THREE.Object3D, tilt: number, x: number) => { rig.bones[B.Spine].add(obj); obj.position.set(x, 0.02, -0.17); obj.rotation.set(-Math.PI / 2, 0, tilt); };
     if (m) {
-      if (this.drawn === 'melee' && !this.stowed) {
+      if (this.drawn === 'melee' && !this.stowed && !this.sheathed) {
         rig.bones[B.WeapR].add(m.group); m.group.position.set(0, 0, 0); m.group.rotation.set(0, 0, 0);
         if (m.off) { rig.bones[B.WeapL].add(m.off); m.off.position.set(0, 0, 0); m.off.rotation.set(0, 0, 0); }
       } else { back(m.group, 0.5, 0.04); if (m.off) back(m.off, -0.5, -0.04); }
@@ -152,6 +152,18 @@ export class Player {
   /** hands free (gliding, riding): the weapon rides on the back */
   stowed = false;
   stow(on: boolean): void { if (this.stowed !== on) { this.stowed = on; this.attach(); } }
+  /** the weapon is put away (the holster key, or a safe place): the hands are free */
+  sheathed = false;
+  /** Put the weapon away (true) or draw it (false). */
+  sheathe(on: boolean): void {
+    if (this.sheathed === on || this.state === 'dead') return;
+    if (on && this.drawn === 'ranged') { this.drawn = 'melee'; this.g.cam.wantFP = false; this.pressing = false; this.charge = 0; }
+    if (on && this.atk) { this.atk = null; this.state = 'normal'; this.anim.action = ''; }
+    this.sheathed = on;
+    this.drawT = 0;
+    this.attach();
+    this.g.sfx('ui_equip', this.pos.x, this.pos.y + 1, this.pos.z, 0.6, on ? 0.85 : 1.1);
+  }
   get weapon(): WeaponId { return this.drawn === 'ranged' && this.ranged ? this.ranged : this.melee; }
   get onFire(): boolean { return this.flame > 0; }
   get alive(): boolean { return this.state !== 'dead'; }
@@ -162,6 +174,7 @@ export class Player {
   swap(): void {
     if (!this.ranged || this.state === 'dead' || this.state === 'roll') return;
     if (this.atk) { this.atk = null; this.state = 'normal'; }
+    this.sheathed = false;
     this.drawn = this.drawn === 'ranged' ? 'melee' : 'ranged';
     this.drawT = 0; this.pressing = false; this.charge = 0;
     this.attach();
@@ -242,6 +255,9 @@ export class Player {
     this.runT = want > 0.92 && this.grounded ? this.runT + dt : 0;
     this.sprinting = want > 0.6 && !fp && this.state === 'normal' && (inp.is('sprint') || (inp.is('dodge') && this.rollCd < 0.3) || this.runT > 1.6);
     if (inp.pressed('swap') && free) this.swap();
+    if (inp.pressed('sheathe') && free) this.sheathe(!this.sheathed);
+    // reaching for a fight draws the weapon, and the swing goes on
+    if (this.sheathed && free && (inp.pressed('attack') || inp.pressed('heavy') || inp.pressed('skill'))) this.sheathe(false);
 
     // ---- water
     const wy = g.world.waterAt(this.pos.x, this.pos.z, this.pos.y);
@@ -379,7 +395,7 @@ export class Player {
     const stride = 0.52 + Math.min(1, sp / SPRINT) * 0.62;
     a.phase += (sp / stride) * dt * (this.grounded ? 1 : 0.35);
     const style = this.weaponM?.style;
-    a.armed = this.drawn === 'ranged' ? 'none' : style === 'dual' ? 'dual' : style === 'staff' || style === 'greatsword' ? 'two' : 'one';
+    a.armed = this.drawn === 'ranged' || this.sheathed ? 'none' : style === 'dual' ? 'dual' : style === 'staff' || style === 'greatsword' ? 'two' : 'one';
     if (a.mode === 'none' || a.mode === 'aim') a.mode = fp ? 'aim' : 'none';
     a.pitch = fp ? g.cam.pitch : 0;
     const rate = poseHuman(rig, a);

@@ -40,6 +40,9 @@ export interface InteractHost {
   windows?: { readonly isOpen: boolean } | null;
 }
 
+/** A usable thing near a point, and what its prompt says (for the free cursor). */
+export interface InteractSpot { readonly entry: InteractDef; readonly prompt: InteractPrompt }
+
 interface Entry extends InteractDef {
   key: number;
   live: boolean;
@@ -179,6 +182,40 @@ export class Interact {
       g.input.eat?.('interact');
       this.fire(cur);
     }
+  }
+
+  /**
+   * Everything usable within `r` metres of a point (flat), with what its prompt
+   * says now: the free cursor picks from these. The array is reused.
+   */
+  around(x: number, z: number, r: number): readonly InteractSpot[] {
+    const out = this.aroundOut;
+    out.length = 0;
+    const n = Math.ceil(r / CELL), cx = cellOf(x), cz = cellOf(z);
+    const look = (e: Entry): void => {
+      if (!e.live || (e.x - x) ** 2 + (e.z - z) ** 2 > r * r) return;
+      const p = e.prompt();
+      if (p) out.push({ entry: e, prompt: p });
+    };
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) this.cells.get(key(cx + i, cz + j))?.forEach(look);
+    this.wide.forEach(look);
+    return out;
+  }
+  private aroundOut: InteractSpot[] = [];
+
+  /** Is the player in reach of this one (flat reach, less a little, and the height)? */
+  inReach(e: InteractDef, slack = 0.25): boolean {
+    const p = this.g.player.pos;
+    const r = Math.max(0.6, e.radius - slack);
+    return (e.x - p.x) ** 2 + (e.z - p.z) ** 2 <= r * r && Math.abs(p.y - e.y) <= (e.reachY ?? 2.2);
+  }
+
+  /** Use a thing now (a click walked up to it). False if it cannot be used from here or at all. */
+  use(e: InteractDef): boolean {
+    const entry = e as Entry;
+    if (!entry.live || !this.canUse() || !this.inReach(entry, 0) || !entry.prompt()) return false;
+    this.fire(entry);
+    return true;
   }
 
   /** 0..1 of a hold in progress, for anyone drawing a ring. */

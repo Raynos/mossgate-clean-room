@@ -1,0 +1,51 @@
+/* The hands on a desktop: key caps and the highlighted row in the talk box,
+   the keyboard's pick in shop lists, the free cursor's tooltip, and the small
+   "Click to return" hint. Pages of the same book: parchment, ink, the serif.
+   Nothing here shows on a phone. */
+
+/* ---- talk box: the key that picks each row, and the row E takes */
+.dlg .opt .hk-cap { display: none; }
+.desktop .dlg .opt .hk-cap {
+  display: inline-grid; place-items: center; flex: none; min-width: 2.3rem; height: 2.3rem; padding: 0 0.4rem;
+  border-radius: 0.5rem; border: 0.15rem solid var(--ink); background: var(--paper); color: var(--ink);
+  font: 800 1.2rem/1 var(--body); box-shadow: 0 0.15rem 0 var(--ink);
+}
+.desktop .dlg .opt.hk-hi { background: linear-gradient(#fbe7b0, var(--paper2)); box-shadow: 0 0 0 0.22rem var(--amber), 0 0.2rem 0 var(--ink); }
+.desktop .dlg .opt.hk-hi .hk-cap { background: var(--amber); }
+.desktop .dlg .opt:hover { background: #f3e2b8; }
+
+/* ---- lists picked by the keys (bounty board) */
+.desktop .row.hk-kb { box-shadow: 0 0 0 0.22rem var(--amber); border-color: var(--ink); }
+
+/* ---- the free cursor */
+body.hk-free { cursor: default; }
+body.hk-point { cursor: pointer; }
+body.hk-drag { cursor: grabbing; }
+.hk-tip {
+  position: absolute; left: 0; top: 0; display: none; align-items: center; gap: 0.6rem; pointer-events: none; white-space: nowrap;
+  padding: 0.4rem 1.1rem 0.4rem 0.6rem; border-radius: 1.2rem; border: 0.2rem solid var(--ink); background: var(--paper); color: var(--ink);
+  font: 800 1.45rem var(--body); box-shadow: 0 0.25rem 0.9rem rgba(0, 0, 0, 0.35); z-index: 5;
+}
+.hk-tip.on { display: flex; }
+.hk-tip i { width: 2.2rem; height: 2.2rem; color: var(--ember); } .hk-tip i svg { width: 100%; height: 100%; }
+.hk-tip b { font: italic 800 1.6rem var(--head); }
+.hk-tip small { font: 700 1.15rem var(--body); opacity: 0.7; }
+.hk-tip.hk-foe i { color: var(--red); }
+
+/* ---- "Click to return": the mouse is wanted back but the browser said wait */
+.hk-hint {
+  position: absolute; left: 50%; top: 39%; transform: translate(-50%, 0.6rem); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+  padding: 0.5rem 1.4rem; border-radius: 2rem; background: rgba(247, 237, 211, 0.92); color: var(--ink); border: 0.18rem solid var(--ink);
+  font: 700 1.4rem var(--body); box-shadow: 0 0.25rem 0.9rem rgba(0, 0, 0, 0.3);
+}
+.hk-hint b { font: italic 800 1.55rem var(--head); }
+.hk-hint.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- a word on the free cursor, each time the weapon goes away */
+.hk-chip {
+  position: absolute; left: 50%; top: 2.6rem; transform: translate(-50%, -0.6rem); opacity: 0; pointer-events: none; transition: opacity 0.4s, transform 0.4s;
+  display: flex; gap: 1.4rem; padding: 0.5rem 1.4rem; border-radius: 2rem; background: var(--glass2); color: var(--cream); font: 700 1.3rem var(--body); white-space: nowrap;
+}
+.hk-chip.on { opacity: 1; transform: translate(-50%, 0); }
+.hk-chip kbd { display: inline-block; margin-right: 0.4rem; padding: 0 0.45rem; border-radius: 0.4rem; background: var(--paper); color: var(--ink); font: 800 1.1rem/1.8rem var(--body); }
+#ui:not(.desktop) .hk-chip, #ui:not(.desktop) .hk-hint, #ui:not(.desktop) .hk-tip { display: none; }

@@ -10,6 +10,7 @@ import type { Game } from '../game/game';
 import type { ShopNpc } from '../sim/data/shops';
 import { SHOP_NPCS } from '../sim/data/shops';
 import type { Dialogue } from '../sim/quests';
+import { Hands } from '../game/hands';
 import { BagWin } from './win-bag';
 import { CharWin } from './win-char';
 import { Talk } from './win-dialogue';
@@ -31,9 +32,11 @@ export class Windows {
   private saved: { paused: boolean; hidden: boolean } | null = null;
   private host: WinHost;
   private scrimT = 0;
-  private wasLocked = false;
-  private selfUnlock = false;
   private ignoreMenuUntil = 0;
+  /** the shop or trophy wall up now was opened from this talk: Esc goes back to it */
+  private from: NpcId | null = null;
+  /** who owns the mouse, and what a click does */
+  readonly hands: Hands;
 
   constructor(private g: Game) {
     this.layer = el('wx-layer');
@@ -60,8 +63,8 @@ export class Windows {
       g,
       busy: () => !!this.cur,
       changed: () => this.sync(),
-      shop: (npc) => this.shop(npc),
-      trophies: () => this.trophies(),
+      shop: (npc) => { this.shop(npc); if (this.cur) this.from = npc; },
+      trophies: () => { this.trophies(); this.from = 'dunmow'; },
     });
     this.layer.appendChild(this.box.el);
 
@@ -79,17 +82,39 @@ export class Windows {
     window.addEventListener('resize', relayout);
     window.addEventListener('orientationchange', relayout);
     // Desktop: Esc while the mouse is captured only frees the mouse (the key
-    // never reaches the page), so losing the lock opens the menu instead.
-    document.addEventListener('pointerlockchange', () => {
-      if (document.pointerLockElement) { this.wasLocked = true; return; }
-      const ours = this.selfUnlock;
-      this.selfUnlock = false;
-      if (!ours && this.wasLocked && !this.isOpen && this.mode() === 'desktop' && !g.sim.isDead()) {
+    // never reaches the page), so the player letting go of it opens the menu.
+    // One Esc, one thing: Esc in the menu closes it and the mouse goes back.
+    g.input.onLockLost = (byUser) => {
+      if (byUser && !this.isOpen && this.mode() === 'desktop' && !g.sim.isDead()) {
         this.open('menu');
         this.ignoreMenuUntil = performance.now() + 400;
       }
-      this.wasLocked = false;
-    });
+    };
+    g.input.uiKey = (e) => this.key(e);
+    this.hands = new Hands(g, () => this.isOpen);
+  }
+
+  /** A key, before the game sees it. True when a window or the talk box used it. */
+  private key(e: KeyboardEvent): boolean {
+    if (e.code === 'Escape' && performance.now() < this.ignoreMenuUntil) return this.isOpen; // the same Esc that freed the mouse
+    if (this.cur) {
+      if (e.code !== 'Escape') return this.cur.key(e.code, e.repeat);
+      if (!e.repeat) this.back();
+      return true;
+    }
+    if (this.box.isOpen) return this.box.key(e);
+    return false;
+  }
+
+  /** Esc in a window: its own step back first, then back to the talk it came from, else close. */
+  private back(): void {
+    if (!this.cur || this.cur.back()) return;
+    const npc = this.from;
+    if (!npc) { this.close(); return; }
+    this.from = null;
+    this.dropWindow();
+    this.g.sfx('ui_close');
+    this.box.resume(npc);
   }
 
   /** Any window or the talk box is up. */
@@ -103,6 +128,7 @@ export class Windows {
 
   /** Close whatever is up (window and talk box). */
   close(): void {
+    this.from = null;
     const w = this.cur;
     if (w) {
       this.cur = null;
@@ -136,7 +162,7 @@ export class Windows {
     if (inp.pressedRaw('menu')) {
       inp.eat('menu');
       if (performance.now() < this.ignoreMenuUntil) { /* the same Esc that freed the mouse */ }
-      else if (this.cur) { if (!this.cur.back()) this.close(); }
+      else if (this.cur) this.back();
       else if (this.box.isOpen) this.box.escape();
       else this.open('menu');
     }
@@ -147,6 +173,7 @@ export class Windows {
     }
     this.box.update(real);
     this.cur?.update(real);
+    this.hands.update(real);
   }
 
   // ------------------------------------------------------------ internals
@@ -167,6 +194,7 @@ export class Windows {
   }
 
   private show(w: Win): void {
+    this.from = null;
     const old = this.cur;
     this.cur = w;
     if (old) { old.destroy(); old.el.remove(); } else this.g.sfx('ui_open');
@@ -192,8 +220,9 @@ export class Windows {
     const g = this.g, any = this.isOpen;
     if (any && !this.saved) {
       this.saved = { paused: g.paused, hidden: g.hud.layer.classList.contains('hide') };
-      if (document.pointerLockElement) { this.selfUnlock = true; g.input.unlockPointer(); }
     }
+    // the mouse is the window's while it is up (Hands gives it back to the camera when all is shut)
+    if (any) g.input.unlockPointer();
     g.input.blocked = any;
     clearTimeout(this.scrimT);
     if (any) {

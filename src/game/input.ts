@@ -3,12 +3,39 @@
 export type Btn =
   | 'attack' | 'heavy' | 'skill' | 'jump' | 'dodge' | 'interact' | 'sprint'
   | 'swap'      // draw / holster the ranged weapon
-  | 'mount' | 'use1' | 'use2' | 'map' | 'bag' | 'quests' | 'menu' | 'char';
+  | 'mount' | 'use1' | 'use2' | 'map' | 'bag' | 'quests' | 'menu' | 'char'
+  | 'sheathe';  // put the weapon away, or draw it
 
 const KEYS: Record<string, Btn> = {
   Space: 'jump', ShiftLeft: 'dodge', ShiftRight: 'dodge', KeyE: 'interact', KeyQ: 'skill', KeyR: 'swap', KeyF: 'mount',
-  Digit1: 'use1', Digit2: 'use2', KeyM: 'map', Tab: 'map', KeyB: 'bag', KeyI: 'bag', KeyJ: 'quests', KeyL: 'quests', Escape: 'menu', KeyC: 'char',
+  Digit1: 'use1', Digit2: 'use2', KeyM: 'map', Tab: 'map', KeyB: 'bag', KeyI: 'bag', KeyJ: 'quests', KeyL: 'quests', Escape: 'menu', KeyC: 'char', KeyX: 'sheathe',
 };
+
+/** What a mouse button press does, given where the hands are. */
+export type MouseAct = 'none' | 'lock' | 'pick' | 'drag' | 'attack' | 'interact' | 'heavy' | 'swap';
+export interface MouseState {
+  /** a window or the talk box is up: it takes its own clicks */
+  blocked: boolean;
+  /** the cursor is free on purpose (weapon away, or Alt held) */
+  cursor: boolean;
+  locked: boolean;
+  touch: boolean;
+  /** an interact prompt is the best thing to do (no foe in reach) */
+  smart: boolean;
+  /** a ranged weapon is equipped: right click toggles aim */
+  rmbAim: boolean;
+}
+export function mouseDownAct(button: number, s: MouseState): MouseAct {
+  if (s.blocked || (button !== 0 && button !== 2)) return 'none';
+  if (s.cursor) return button === 0 ? 'pick' : 'drag';
+  // the first click on a free page only takes the mouse back: it never swings
+  if (!s.locked) return s.touch ? 'none' : 'lock';
+  if (button === 0) return s.smart ? 'interact' : 'attack';
+  return s.rmbAim ? 'swap' : 'heavy';
+}
+
+/** True for the keys that walk (they cancel a click-to-walk). */
+export const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
 export interface Settings {
   /** look sensitivity multipliers */
@@ -40,6 +67,30 @@ export class Input {
   auto: { x: number; y: number } | null = null;
   /** wheel steps since last frame (desktop zoom) */
   wheel = 0;
+  /** desktop: the cursor is free on purpose (weapon put away, or Alt held), so clicks pick things in the world */
+  cursor = false;
+  /** Left Alt is held (a cursor for the HUD while the weapon is out) */
+  alt = false;
+  /** right mouse toggles aim instead of the heavy attack (a ranged weapon is equipped) */
+  rmbAim = false;
+  /** the mouse, in CSS px, while the cursor is free */
+  readonly mouse = { x: -1, y: -1, seen: false };
+  /** the right button is held on a free cursor: dragging turns the camera */
+  dragging = false;
+  /** the browser refused the pointer lock (or is cooling down after an Esc) */
+  lockRefused = false;
+  /** when the lock was last asked for (performance.now ms; 0 never) */
+  lockAsked = 0;
+  /** a click-to-walk heading, used while no walking key is held: x right, y forward */
+  steer: { x: number; y: number } | null = null;
+  /** windows and the talk box see each key first; true eats it */
+  uiKey: ((e: KeyboardEvent) => boolean) | null = null;
+  /** a left click on the world with the cursor free */
+  onPick: ((x: number, y: number) => void) | null = null;
+  /** asked on a left click while the mouse is captured: true uses the prompt instead of attacking */
+  smartClick: (() => boolean) | null = null;
+  /** the pointer lock went away: by the player (Esc) or by us */
+  onLockLost: ((byUser: boolean) => void) | null = null;
 
   private held = new Set<Btn>();
   private down = new Set<Btn>();
@@ -52,6 +103,9 @@ export class Input {
   private fireIds = new Map<number, { x: number; y: number; t: number; btn: Btn }>();
   private now = 0;
   private gyroLast: { a: number; b: number } | null = null;
+  private scriptUnlock = false;
+  private eaten = new Set<string>();
+  private smartHeld = false;
 
   constructor(root: HTMLElement, private canvas: HTMLCanvasElement) {
     const opts = { passive: false } as AddEventListenerOptions;
@@ -61,9 +115,20 @@ export class Input {
     window.addEventListener('pointercancel', (e) => this.onUp(e), opts);
     window.addEventListener('keydown', (e) => this.onKey(e, true));
     window.addEventListener('keyup', (e) => this.onKey(e, false));
-    window.addEventListener('blur', () => { this.keys.clear(); for (const b of [...this.held]) this.release(b); });
+    window.addEventListener('blur', () => { this.keys.clear(); this.alt = false; this.dragging = false; for (const b of [...this.held]) this.release(b); });
     window.addEventListener('wheel', (e) => { if (!this.blocked) this.wheel += Math.sign(e.deltaY); }, { passive: true });
-    document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === this.canvas; });
+    document.addEventListener('pointerlockchange', () => {
+      const was = this.locked;
+      this.locked = document.pointerLockElement === this.canvas;
+      if (this.locked) { this.lockRefused = false; this.scriptUnlock = false; return; }
+      if (!was) return;
+      const byUser = !this.scriptUnlock;
+      this.scriptUnlock = false;
+      // the browser drops the mouse up with the lock: nothing stays held down
+      this.release('attack'); this.release('heavy'); this.release('interact');
+      this.onLockLost?.(byUser);
+    });
+    document.addEventListener('pointerlockerror', () => { this.lockRefused = true; });
     // iOS Safari: no pinch, no double-tap zoom, no long-press menu, no rubber band
     for (const ev of ['gesturestart', 'gesturechange', 'contextmenu', 'dblclick']) document.addEventListener(ev, (e) => e.preventDefault(), opts);
     document.addEventListener('touchmove', (e) => { if (!(e.target as HTMLElement).closest?.('.scroll')) e.preventDefault(); }, opts);
@@ -115,10 +180,19 @@ export class Input {
   // ------------------------------------------------------------ pointers
   private onDown(e: PointerEvent): void {
     if (e.pointerType === 'mouse') {
-      if (this.blocked) return;
-      if (!this.locked && !this.touch) { this.canvas.requestPointerLock?.(); return; }
-      if (e.button === 0) this.press('attack');
-      if (e.button === 2) this.press('heavy');
+      this.mouse.x = e.clientX; this.mouse.y = e.clientY; this.mouse.seen = true;
+      const s: MouseState = { blocked: this.blocked, cursor: this.cursor, locked: this.locked, touch: this.touch, smart: false, rmbAim: this.rmbAim };
+      if (e.button === 0 && this.locked && !this.blocked && !this.cursor) s.smart = this.smartClick?.() ?? false;
+      switch (mouseDownAct(e.button, s)) {
+        case 'lock': this.lockNow(); break;
+        case 'pick': e.preventDefault(); this.onPick?.(e.clientX, e.clientY); break;
+        case 'drag': e.preventDefault(); this.dragging = true; break;
+        case 'attack': this.press('attack'); break;
+        case 'interact': this.press('interact'); this.smartHeld = true; break;
+        case 'heavy': this.press('heavy'); break;
+        case 'swap': this.press('swap'); break;
+        case 'none': break;
+      }
       return;
     }
     this.touch = true;
@@ -139,7 +213,9 @@ export class Input {
   }
   private onMove(e: PointerEvent): void {
     if (e.pointerType === 'mouse') {
-      if (this.locked && !this.blocked) {
+      this.mouse.x = e.clientX; this.mouse.y = e.clientY; this.mouse.seen = true;
+      if (this.dragging && !(e.buttons & 2)) this.dragging = false;
+      if ((this.locked || this.dragging) && !this.blocked) {
         const k = 0.0023 * this.settings.sensMouse * (this.aiming ? 0.8 * this.settings.sensAim : 1);
         this.lookX += e.movementX * k; this.lookY -= e.movementY * k * (this.settings.invertY ? -1 : 1);
       }
@@ -163,7 +239,11 @@ export class Input {
     }
   }
   private onUp(e: PointerEvent): void {
-    if (e.pointerType === 'mouse') { if (e.button === 0) this.release('attack'); if (e.button === 2) this.release('heavy'); return; }
+    if (e.pointerType === 'mouse') {
+      if (e.button === 0) { this.release('attack'); if (this.smartHeld) { this.smartHeld = false; this.release('interact'); } }
+      if (e.button === 2) { this.release('heavy'); this.release('swap'); this.dragging = false; }
+      return;
+    }
     if (e.pointerId === this.stickId) { this.stickId = -1; this.stick.on = false; this.moveX = this.moveY = 0; }
     if (e.pointerId === this.lookId) { this.lookId = -1; this.looking = this.fireIds.size > 0; }
   }
@@ -195,7 +275,12 @@ export class Input {
   // ------------------------------------------------------------ keys
   private onKey(e: KeyboardEvent, down: boolean): void {
     if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
-    if (e.code === 'Tab' || e.code === 'Space') e.preventDefault();
+    if (e.code === 'Tab' || e.code === 'Space' || e.code === 'AltLeft') e.preventDefault();
+    if (e.code === 'AltLeft') { this.alt = down; return; }
+    // an open window or the talk box takes its keys first; a key it took never reaches the game,
+    // not even its release (E must not talk again, Space must not jump, as the box closes)
+    if (down && this.uiKey?.(e)) { e.preventDefault(); this.eaten.add(e.code); return; }
+    if (!down && this.eaten.delete(e.code)) return;
     if (down) { if (e.repeat) return; this.keys.add(e.code); } else this.keys.delete(e.code);
     const b = KEYS[e.code];
     if (b) { if (down) this.press(b); else this.release(b); }
@@ -211,6 +296,7 @@ export class Input {
       const y = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
       if (this.stickId < 0) { const m = Math.hypot(x, y) || 1; this.moveX = x / m; this.moveY = y / m; }
     }
+    if (this.steer && this.stickId < 0 && !this.keyMove) { this.moveX = this.steer.x; this.moveY = this.steer.y; }
     const pad = navigator.getGamepads?.()[0];
     if (pad) {
       const dz = (v: number) => (Math.abs(v) < 0.15 ? 0 : v);
@@ -232,5 +318,23 @@ export class Input {
   }
 
   get moving(): boolean { return !this.blocked && (this.moveX !== 0 || this.moveY !== 0); }
-  unlockPointer(): void { if (document.pointerLockElement) document.exitPointerLock(); }
+  /** a walking key is held */
+  get keyMove(): boolean { for (const k of MOVE_KEYS) if (this.keys.has(k)) return true; return false; }
+
+  /** Give the mouse back to the camera. Allowed without a click when we were the ones who let it go. */
+  lockNow(): void {
+    if (this.locked || this.touch || !this.canvas.requestPointerLock) return;
+    this.lockAsked = performance.now();
+    this.lockRefused = false;
+    try {
+      const p = this.canvas.requestPointerLock() as unknown as Promise<void> | undefined;
+      p?.catch?.(() => { this.lockRefused = true; });
+    } catch { this.lockRefused = true; }
+  }
+  /** Free the mouse (a window opened, the weapon went away, Alt is held). */
+  unlockPointer(): void {
+    if (!document.pointerLockElement) return;
+    this.scriptUnlock = true;
+    document.exitPointerLock();
+  }
 }

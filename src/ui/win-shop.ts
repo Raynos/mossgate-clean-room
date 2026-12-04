@@ -11,7 +11,7 @@ import { detailHead, useText } from './win-bag';
 import { trinketText } from './win-char';
 import { ICON } from './icons';
 import { itemIcon } from './itemicons';
-import { acornIcon, empty, esc, fmt, header, meter, pips, shortReason, tabs, Win, type TapKind, type WinHost } from './win-kit';
+import { acornIcon, empty, esc, fmt, header, listKey, meter, pips, shortReason, stepId, tabs, Win, type TapKind, type WinHost } from './win-kit';
 
 type ShopTab = 'buy' | 'sell';
 const BUY_LABEL: Record<ShopNpc, string> = { marigold: 'Buy', dunmow: 'Menu', glim: 'Buy', maeve: 'Upgrades', osier: 'Baskets', tuft: 'Trinkets' };
@@ -30,6 +30,8 @@ export class ShopWin extends Win {
   private sel: string | null = null;
   private msg = '';
   private confirm = false;
+  /** the pack row the keys have picked on the sell page (-1: none yet) */
+  private sellSel = -1;
 
   constructor(host: WinHost, private npc: ShopNpc) {
     super(host, 'shop');
@@ -135,7 +137,7 @@ export class ShopWin extends Win {
       list = `<p class="muted wx-note">Tap to sell one. Hold to sell the whole stack.</p>` + pack.map((st, i) => {
         const d = itemDef(st.item);
         const can = d.sell > 0;
-        return `<div class="row${can ? '' : ' dis'}" ${can ? `data-t="sell" data-long data-i="${i}"` : ''} data-row="${i}"><div class="ico">${itemIcon(st.item)}</div><div class="t"><b>${esc(d.name)}</b><small>${st.count > 1 ? `×${st.count} · ` : ''}${can ? `stack worth ${fmt(d.sell * st.count)}` : 'Not for selling'}</small></div><div class="p">${can ? `${ICON.acorn}${fmt(d.sell)}` : ''}</div></div>`;
+        return `<div class="row${can ? '' : ' dis'}${i === this.sellSel ? ' sel' : ''}" ${can ? `data-t="sell" data-long data-i="${i}"` : ''} data-row="${i}"><div class="ico">${itemIcon(st.item)}</div><div class="t"><b>${esc(d.name)}</b><small>${st.count > 1 ? `×${st.count} · ` : ''}${can ? `stack worth ${fmt(d.sell * st.count)}` : 'Not for selling'}</small></div><div class="p">${can ? `${ICON.acorn}${fmt(d.sell)}` : ''}</div></div>`;
       }).join('');
     }
     const odd = pack.filter((s) => itemDef(s.item).kind === 'oddment');
@@ -156,29 +158,81 @@ export class ShopWin extends Win {
     return true;
   }
 
+  /** The buy page's rows in the order they are drawn. */
+  private buyOrder(): string[] {
+    return this.groups(this.g.sim.shopStock(this.npc)).flatMap(([, rows]) => rows.map((e) => e.id));
+  }
+  /** Pack rows that can be sold, by index. */
+  private sellable(): number[] {
+    return this.g.sim.state.pack.flatMap((st, i) => (itemDef(st.item).sell > 0 ? [i] : []));
+  }
+
+  private setTab(tab: ShopTab): void {
+    this.tab = tab;
+    this.confirm = false;
+    this.msg = '';
+    this.sellSel = -1;
+  }
+
+  /** Keys: Up/Down (or W/S) pick a row, E or Enter buys or sells one, Tab turns between buying and selling. */
+  override key(code: string, repeat: boolean): boolean {
+    const k = listKey(code, repeat);
+    if (!k) return false;
+    if (k === 'tab') {
+      if (this.npc === 'tuft') return true;
+      this.setTab(this.tab === 'buy' ? 'sell' : 'buy');
+      if (this.tab === 'sell') this.sellSel = this.sellable()[0] ?? -1;
+      this.host.sfx('ui_tap');
+      this.render();
+      return true;
+    }
+    if (k === 'use') {
+      if (this.tab === 'buy') this.buy();
+      else if (this.sellSel >= 0) this.sell(this.sellSel, false);
+      else { this.sellSel = this.sellable()[0] ?? -1; this.render(); }
+      return true;
+    }
+    const d = k === 'up' ? -1 : 1;
+    if (this.tab === 'buy') { this.sel = stepId(this.buyOrder(), this.sel, d); this.msg = ''; }
+    else this.sellSel = stepId(this.sellable(), this.sellSel >= 0 ? this.sellSel : null, d) ?? -1;
+    this.host.sfx('ui_tap');
+    this.render();
+    this.reveal('.body > .scroll .row.sel');
+    return true;
+  }
+
+  private buy(): void {
+    if (!this.sel) return;
+    const r = this.g.sim.buy(this.npc, this.sel);
+    if (!r.ok) { this.msg = r.reason ?? 'That didn’t work.'; this.g.sfx('ui_error'); this.render(); return; }
+    this.msg = '';
+    this.g.sfx('ui_buy');
+    this.render();
+    this.flash(`.row[data-id="${CSS.escape(this.sel)}"]`);
+  }
+
+  private sell(i: number, all: boolean): void {
+    const sim = this.g.sim, st = sim.state.pack[i];
+    if (!st) return;
+    const got = sim.sellItem(st.item, all ? st.count : 1);
+    this.g.sfx(got > 0 ? 'ui_buy' : 'ui_error');
+    this.confirm = false;
+    // a stack sold out: the keys move on to the row that took its place (or the last one)
+    if (this.sellSel >= 0) { const left = this.sellable(); this.sellSel = left.includes(this.sellSel) ? this.sellSel : left.find((j) => j >= this.sellSel) ?? left[left.length - 1] ?? -1; }
+    this.render();
+    this.flash(`.row[data-row="${i}"]`);
+  }
+
   protected onTap(t: HTMLElement, kind: TapKind): void | 'quiet' {
     const sim = this.g.sim;
     switch (t.dataset.t) {
-      case 'tab': this.tab = t.dataset.id as ShopTab; this.confirm = false; this.msg = ''; break;
+      case 'tab': this.setTab(t.dataset.id as ShopTab); break;
       case 'item': this.sel = t.dataset.id ?? null; this.msg = ''; break;
-      case 'buy': {
-        if (!this.sel) return 'quiet';
-        const r = sim.buy(this.npc, this.sel);
-        if (!r.ok) { this.msg = r.reason ?? 'That didn’t work.'; this.g.sfx('ui_error'); this.render(); return 'quiet'; }
-        this.msg = '';
-        this.g.sfx('ui_buy');
-        this.render();
-        this.flash(`.row[data-id="${CSS.escape(this.sel)}"]`);
-        return 'quiet';
-      }
+      case 'buy': this.buy(); return 'quiet';
       case 'sell': {
-        const i = Number(t.dataset.i), st = sim.state.pack[i];
-        if (!st) return 'quiet';
-        const got = sim.sellItem(st.item, kind === 'long' ? st.count : 1);
-        this.g.sfx(got > 0 ? 'ui_buy' : 'ui_error');
-        this.confirm = false;
-        this.render();
-        this.flash(`.row[data-row="${i}"]`);
+        const i = Number(t.dataset.i);
+        if (this.sellSel >= 0) this.sellSel = i;
+        this.sell(i, kind === 'long');
         return 'quiet';
       }
       case 'sellall': {
@@ -207,6 +261,8 @@ function bountyOrder(a: BountyStatus): number {
 
 export class BountyWin extends Win {
   private tab: BountyTab = 'hunt';
+  /** the notice the keys have picked */
+  private sel: BountyId | null = null;
 
   constructor(host: WinHost) {
     super(host, 'bounty');
@@ -220,10 +276,38 @@ export class BountyWin extends Win {
     const ready = (t: BountyTab): boolean => board.some((b) => b.def.type === t && b.ready);
     const strip = tabs([['hunt', 'Hunts', ready('hunt')], ['elite', 'Wanted', ready('elite')]], this.tab);
     const right = `<div class="acorns">${ICON.acorn}<b>${fmt(sim.state.acorns)}</b></div>`;
-    const list = board.filter((b) => b.def.type === this.tab)
-      .sort((a, b) => bountyOrder(a) - bountyOrder(b) || (b.have / b.def.need) - (a.have / a.def.need) || a.def.level - b.def.level)
-      .map((b) => this.row(b)).join('');
+    const list = this.list(board).map((b) => this.row(b)).join('');
     return header(this.mode, '<h2>Bounty Board</h2>', right, strip) + `<div class="body"><div class="scroll">${list}</div></div>`;
+  }
+
+  /** This page's notices, ready ones first. */
+  private list(board = this.g.sim.bountyBoard()): BountyStatus[] {
+    return board.filter((b) => b.def.type === this.tab)
+      .sort((a, b) => bountyOrder(a) - bountyOrder(b) || (b.have / b.def.need) - (a.have / a.def.need) || a.def.level - b.def.level);
+  }
+
+  /** Keys: Up/Down pick a notice, E or Enter claims it, Tab turns between hunts and the wanted. */
+  override key(code: string, repeat: boolean): boolean {
+    const k = listKey(code, repeat);
+    if (!k) return false;
+    if (k === 'tab') { this.tab = this.tab === 'hunt' ? 'elite' : 'hunt'; this.sel = null; }
+    else if (k === 'use') {
+      const b = this.list().find((x) => x.def.id === this.sel) ?? this.list().find((x) => x.ready);
+      if (b?.ready) this.claim(b.def.id); else this.g.sfx('ui_error');
+      return true;
+    } else this.sel = stepId(this.list().map((b) => b.def.id), this.sel, k === 'up' ? -1 : 1);
+    this.host.sfx('ui_tap');
+    this.render();
+    this.reveal('.row.hk-kb');
+    return true;
+  }
+
+  private claim(id: BountyId): void {
+    if (!this.g.sim.claimBounty(id)) { this.g.sfx('ui_error'); return; }
+    this.g.sfx('ui_buy');
+    this.g.audio.stinger('quest_complete');
+    this.render();
+    this.flash(`.row[data-row="${id}"]`);
   }
 
   private row(b: BountyStatus): string {
@@ -231,7 +315,7 @@ export class BountyWin extends Win {
     const earned = s.titles.includes(d.title);
     const title = earned ? `Title earned: “${esc(d.title)}”` : `The first one earns the title “${esc(d.title)}”`;
     const right = b.claimed ? `<span class="wx-tag wx-tag-plain">On the inn wall</span>` : b.ready ? `<div class="btn green" data-t="claim" data-id="${d.id}">${ICON.check}Claim</div>` : '';
-    return `<div class="row wx-wrap${b.claimed ? ' dis' : ''}${b.ready ? ' sel' : ''}" data-row="${d.id}">` +
+    return `<div class="row wx-wrap${b.claimed ? ' dis' : ''}${b.ready ? ' sel' : ''}${this.sel === d.id ? ' hk-kb' : ''}" data-row="${d.id}">` +
       `<div class="ico">${b.claimed ? ICON.trophy : ICON.skull}</div>` +
       `<div class="t"><b>${esc(d.name)}</b><small>${esc(d.notice)}</small></div>` +
       `<div class="p">${ICON.acorn}${fmt(d.acorns)}</div>` +
@@ -241,16 +325,8 @@ export class BountyWin extends Win {
 
   protected onTap(t: HTMLElement, _k: TapKind): void | 'quiet' {
     switch (t.dataset.t) {
-      case 'tab': this.tab = t.dataset.id as BountyTab; break;
-      case 'claim': {
-        const id = t.dataset.id as BountyId;
-        if (!this.g.sim.claimBounty(id)) { this.g.sfx('ui_error'); return 'quiet'; }
-        this.g.sfx('ui_buy');
-        this.g.audio.stinger('quest_complete');
-        this.render();
-        this.flash(`.row[data-row="${id}"]`);
-        return 'quiet';
-      }
+      case 'tab': this.tab = t.dataset.id as BountyTab; this.sel = null; break;
+      case 'claim': this.claim(t.dataset.id as BountyId); return 'quiet';
       default: return 'quiet';
     }
     this.render();
@@ -274,4 +350,13 @@ export class TrophyWin extends Win {
   }
 
   protected onTap(): 'quiet' { return 'quiet'; }
+
+  /** Up/Down scroll the wall. */
+  override key(code: string): boolean {
+    const k = listKey(code, false);
+    if (k !== 'up' && k !== 'down') return false;
+    const s = this.el.querySelector<HTMLElement>('.scroll');
+    if (s) s.scrollTop += k === 'up' ? -120 : 120;
+    return true;
+  }
 }

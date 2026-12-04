@@ -44,6 +44,25 @@ export function shortReason(reason: string): string {
 
 export const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
+/** The list keys every window shares: Up/W and Down/S step, E/Enter use (never Space: no buying by a stray jump), Tab turns the page. */
+export type ListKey = 'up' | 'down' | 'use' | 'tab' | null;
+export function listKey(code: string, repeat = false): ListKey {
+  if (code === 'ArrowUp' || code === 'KeyW') return 'up';
+  if (code === 'ArrowDown' || code === 'KeyS') return 'down';
+  if (repeat) return null;
+  if (code === 'KeyE' || code === 'Enter' || code === 'NumpadEnter') return 'use';
+  if (code === 'Tab') return 'tab';
+  return null;
+}
+
+/** Step through a list of ids, wrapping; an id not in the list starts from the top or bottom. */
+export function stepId<T>(ids: readonly T[], cur: T | null, d: -1 | 1): T | null {
+  if (!ids.length) return null;
+  const i = cur === null ? -1 : ids.indexOf(cur);
+  if (i < 0) return d > 0 ? ids[0] : ids[ids.length - 1];
+  return ids[(i + d + ids.length) % ids.length];
+}
+
 // ---------------------------------------------------------------- markup
 export const el = (cls: string, html = '', tag = 'div'): HTMLElement => {
   const e = document.createElement(tag);
@@ -176,6 +195,8 @@ export abstract class Win {
 
   /** Esc: return true if the window handled it (closed a confirm, etc.). */
   back(): boolean { return false; }
+  /** A key while the window is up (Esc aside). True when the window used it. */
+  key(_code: string, _repeat: boolean): boolean { return false; }
   update(_real: number): void {}
   destroy(): void {}
 
