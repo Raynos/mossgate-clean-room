@@ -21,14 +21,18 @@ export class FightCam implements GameSystem {
 
   update(_dt: number, real: number): void {
     const g = this.g, p = g.player.pos, cam = g.cam;
-    let sx = 0, sz = 0, ws = 0, need = 0, n = 0;
+    let sx = 0, sz = 0, ws = 0, need = 0, n = 0, bx = 0, bz = 0, bd = 1e9;
     this.marks.begin();
     const quiet = !g.player.alive || cam.inCine || !!g.windows?.isOpen;
     for (const e of g.foes.combat.enemies) {
-      if (e.state === 'dead' || e.state === 'spawn' || !e.aggro) continue;
+      if (e.state === 'dead') continue;
       const d = Math.hypot(e.x - p.x, e.z - p.z);
-      if (d > 26 || Math.abs(e.y - p.y) > 14) continue;
       const big = e.tier === 'elite' || e.tier === 'boss';
+      // the great ones are in the picture from the moment they rise, before they have so much as looked at the hero
+      if (big && e.tier === 'boss' && d < 34 && Math.abs(e.y - p.y) < 14 && (e.aggro || e.state === 'spawn') && d < bd) { bd = d; bx = e.x; bz = e.z; }
+      if (e.state === 'spawn' || !e.aggro) continue;
+      if (d > 26 || Math.abs(e.y - p.y) > 14) continue;
+      if (big && d < bd) { bd = d; bx = e.x; bz = e.z; }
       const w = weigh(d, big, e.state === 'windup' || e.state === 'attack');
       sx += e.x * w; sz += e.z * w; ws += w; n++;
       need = Math.max(need, fightNeed(d, e.height, e.radius));
@@ -42,6 +46,7 @@ export class FightCam implements GameSystem {
     this.marks.end();
     // into a fight quickly, out of it slowly: the shot does not snap back the moment the last one falls
     this.k = n > 0 && !quiet ? Math.min(1, this.k + real * 2.2) : Math.max(0, this.k - real * 0.7);
+    cam.great = bd < 1e9 && !quiet ? { x: bx, z: bz } : null;
     if (n > 0) {
       const tx = sx / ws, tz = sz / ws;
       const a = 1 - Math.exp(-real * 5);

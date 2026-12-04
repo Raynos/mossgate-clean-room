@@ -82,6 +82,10 @@ export class CameraRig {
    */
   fight: { x: number; z: number; need: number; k: number; turn: boolean } | null = null;
   private lookIdle = 0;
+  /** the boss or elite of the fight, if one is up: the lens keeps it in the picture on any screen (set by FightCam) */
+  great: { x: number; z: number } | null = null;
+  private hadGreat = false;
+  private intro = 0;
 
   /** Point the camera straight at something (used after respawn and when a talk begins). */
   face(yaw: number, pitch = -0.2): void { this.yaw = yaw; this.pitch = pitch; }
@@ -92,7 +96,21 @@ export class CameraRig {
     this.yaw -= o.lookX;
     this.lookIdle = Math.abs(o.lookX) + Math.abs(o.lookY) > 0.0005 ? 0 : this.lookIdle + dt;
     const fight = this.fight, fk = fight ? fight.k : 0;
-    if (fight && fight.turn && this.fp < 0.3 && this.cine < 0.01 && this.lookIdle > 0.45) {
+    // a great foe is brought into the picture as it rises, and kept there while the look hand is at rest:
+    // on a desktop too, where the lens is otherwise the player's alone
+    const great = this.great;
+    if (great && !this.hadGreat) this.intro = 1.6;
+    this.hadGreat = !!great;
+    this.intro = Math.max(0, this.intro - dt);
+    if (great && this.fp < 0.3 && this.cine < 0.01 && (this.intro > 0 || this.lookIdle > (fight && fight.turn ? 0.45 : 0.9))) {
+      const dx = great.x - feet.x, dz = great.z - feet.z;
+      if (dx * dx + dz * dz > 1.5 * 1.5) {
+        let d = Math.atan2(dx, dz) - this.yaw;
+        d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2;
+        const over = Math.abs(d) - (portrait ? 0.14 : 0.3);
+        if (over > 0) this.yaw += Math.sign(d) * over * Math.min(1, dt * (this.intro > 0 ? 3.4 : 2.2));
+      }
+    } else if (fight && fight.turn && this.fp < 0.3 && this.cine < 0.01 && this.lookIdle > 0.45) {
       // touch: with the look thumb at rest the camera eases round to keep the fight in the picture
       const dx = fight.x - feet.x, dz = fight.z - feet.z;
       if (dx * dx + dz * dz > 1.5 * 1.5) {
@@ -109,6 +127,17 @@ export class CameraRig {
         // a portrait screen sees a narrow slice: hold the foe closer to the middle there
         const free = portrait ? 0.13 : 0.34, over = Math.abs(d) - free;
         if (over > 0) this.yaw += Math.sign(d) * over * Math.min(1, dt * 2.6) * Math.min(1, (this.lookIdle - 0.8) * 2);
+      }
+    }
+    // under the hills a stair tips the view with it: looking level down a falling tunnel shows nothing but its roof
+    if (o.under && this.cave && this.fp < 0.3 && this.cine < 0.01 && this.lookIdle > 0.6) {
+      const f0 = this.cave.floorAt(feet.x, feet.z), f1 = this.cave.floorAt(feet.x + Math.sin(this.yaw) * 4, feet.z + Math.cos(this.yaw) * 4);
+      if (Number.isFinite(f0) && Number.isFinite(f1) && Math.abs(feet.y - f0) < 1.5) {
+        const slope = Math.atan2(f1 - f0, 4);
+        if (Math.abs(slope) > 0.16) {
+          const d = -0.2 + slope * 0.85 - this.pitch;
+          if (Math.abs(d) > 0.06) this.pitch += d * Math.min(1, dt * 1.8) * Math.min(1, (this.lookIdle - 0.6) * 2);
+        }
       }
     }
     this.pitch = clamp(this.pitch + o.lookY, this.fp > 0.5 ? -1.35 : -1.15, this.fp > 0.5 ? 1.35 : 0.95);
