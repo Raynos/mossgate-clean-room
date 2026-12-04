@@ -269,6 +269,8 @@ export class Particles {
   }
   ring(x: number, y: number, z: number, color = 0xffe2a0, size = 3, life = 0.4, glow = 2): void {
     this.emit({ x, y, z, life, size: size * 0.2, sizeEnd: size, color, glow, shape: Shape.Ring, additive: true });
+    // light alone is lost on pale ground (lit slate, a paper yard): an ink line runs round the outside of the ring
+    this.emit({ x, y, z, life, size: size * 0.2 * 1.17, sizeEnd: size * 1.17, color: 0x1c1426, glow: 1, shape: Shape.Ring, additive: false });
   }
   flash(x: number, y: number, z: number, color = 0xfff0c8, size = 2.4, life = 0.14, glow = 4): void {
     this.emit({ x, y, z, life, size, sizeEnd: size * 0.3, color, glow, shape: Shape.Star, additive: true });
