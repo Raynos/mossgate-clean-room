@@ -414,13 +414,22 @@ its own, and a finished game rather than a demo. What that became:
   sky (5f7426c, bda8b9b; [the shower](look/ink/rain-shower-p.jpg)). A
   tree crown the lens sits under fades clump by clump (36335ba;
   [before and after](look/ink/canopy-fade-before-after-p.jpg)).
+- **Water sits in the ground.** The yard pond and the tarn had a dark
+  ring of bare mud three paces wide; grass comes down to the water now,
+  the yard's reeds stand in the shallows and the Drift's splash garland
+  floats slim on open water (18baa57, e6654d4;
+  [the pond before and after](look/ink/yard-pond-before-after-d.jpg)).
+  Still open: at the ford the mill stream hangs over its east bank as
+  a flat slab; the land wants a bank there (lane R).
 - **The quarry pit has a way out you can read.** An arrow leads along
   the floor and up the ramp (0fe0498, lane G), and two fingerposts with
   the meadow's green on their tails stand at the bucket's foot and the
-  ramp's foot (34f0f16; [the posts](look/ink/pit-posts-d.jpg)). Still
-  open: the Giant's two lower stone flights are drawn solid and collide
-  only at the treads, so the last leg walks through masonry (lane G is
-  on it).
+  ramp's foot (34f0f16; [the posts](look/ink/pit-posts-d.jpg)). The
+  floor is drawn as cut stone
+  ([asleep and awake](look/ink/pit-floor-saw-lines-d.jpg), bad8e02) and
+  the Giant's two lower stone flights are solid, where a hero walked
+  through them (28dfafd, lane G). Still open: the arrow's last leg
+  must go round the tower.
 - **A review of the night's logic** (lane R) found five real faults
   and fixed each with a test: the ending card could leave the game
   paused or the hero frozen (3c9327f), the HUD could stay hidden after
@@ -441,11 +450,11 @@ its own, and a finished game rather than a demo. What that became:
    Lane G's camera measures for B1 are in (5850fcd).
 2. The phone run on to the ending card.
 3. The four rows the lead holds at 6, above.
-4. `docs/media/` is shot again from V2 (lane Q): golden 54, zone 150,
-   HUD 78, features 69, fights 102, 17 clips and four trailers. The
-   look commits after build a285157 are not in the stills, so one last
-   pass of golden, zone and features from the final build is owed, and
-   the fights again if lane K's balance changes how they read.
+4. `docs/media/` is shot again from V2 (lane Q): golden 54, zone 150
+   and features 69 from build bad8e02, with 30 stills of the pond, the
+   tarn and the pit from ef9ff2a; HUD 78, fights 102, 17 clips and four
+   trailers from a285157. Owed: the fights, clips and trailers once
+   more after lane K's balance, and the ford's stills after its bank.
 5. A fifth pass by the outside critic.
 6. A real phone: frame times over ten minutes and the ring warning on
    its speaker.

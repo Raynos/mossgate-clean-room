@@ -171,16 +171,21 @@ shuts) and the 0.6 s edge mark (bd7ab87); neither is re-checked yet.
   could be killed there (547269e); quest gifts past a full pack were
   dropped on reload (1fd0a7c). A save from before the V2 night loads
   and plays on (bb7cee5).
-- **Stills shot again from V2** (lane Q). Golden 54 (420c12d); zone
-  150, HUD 78 and features 69 from a285157 (7c6e007); fights 102
-  (f9176df); 17 clips (c06d389); four trailers (513a660). The look
-  commits after a285157 (bark, cliffs, shadows, the pit floor,
-  duckweed, rain, the canopy fade) are not in the stills: one more
-  pass of golden, zone and features from the final build is owed.
-  Known in the set: the course-crag feature still has the hero under a
-  platform, the trailer's Bellwether passes behind a boulder, and
-  `tools/media/check.mjs` fails 127 off-size files under
-  `docs/media/v2/`.
+- **The yard pond and the tarn** (18baa57, e6654d4). Grass comes down
+  to a pace of mud at the water; both had a dark ring of bare mud three
+  paces wide. The yard's reeds stand in the shallows and the Drift's
+  splash garland floats slim on open water; it lay half buried in the
+  bank as a ring of red tents. The quarry pit's floor is drawn as cut
+  stone (bad8e02).
+- **Stills shot again from V2, twice** (lane Q). Golden 54, zone 150
+  and features 69 are from bad8e02 (f7e93f1, ef9ff2a), with the 30
+  stills that show the yard pond, the tarn or the pit from ef9ff2a
+  (e6ad3da). HUD 78 (7c6e007), fights 102 (f9176df), 17 clips
+  (c06d389) and four trailers (513a660) are from a285157; the fights,
+  clips and trailers wait on lane K's balance. `tools/media/check.mjs`
+  passes (88899b5 exempts `docs/media/v2/`). Known in the set: the
+  trailer's Bellwether passes behind a boulder, and stills of the ford
+  show the fault below.
 - **A freeze in chapter 3 on a phone** (5763475, lane P). A quest step
   index ran past its end and stopped the frame loop. Fixed with three
   tests; the frame loop now survives a throw.
@@ -215,13 +220,21 @@ Open from the desktop run, with owners:
 | 37     | The pit: the arrow crosses drawn stone      | Lane G |
 | 32     | A 2.5 m lip in the Glowworm passage         | Lane G |
 | 31     | No way out of one low place                 | Lane G |
+| new    | The ford's water hangs over its east bank   | Lane R |
 
 On 37: the arrow and two fingerposts lead out of the pit (0fe0498,
 34f0f16) and four starts on the floor reach Flint in 26 to 39 seconds.
 But the Giant's two lower stone stair flights are drawn solid to the
 floor and only collide at the treads, so the last leg walks through
-masonry. Lane G is making the stone solid and leading round the
-tower's north end.
+masonry. The stone is solid now (28dfafd); the way round the tower's
+north end is lane G's next.
+
+The ford: from the footbridge to the bog the mill stream's water is a
+flat slab with square ends, 2 to 4 m above the ground on its east
+side. The lane's cutting took that bank away after the stream's bed
+was set, and the Millrace barrel ride is pinned to the old level, so
+it is a fix to the land and not to the water. Lane R has it, with a
+test that the land holds the water at every step of the stream.
 
 Closed since: boss health (36, 41: 7afa0fb), the ram in the Hollow
 (52: 7540bb6), the Giant's arrow (34: b0d967a), upgrades and acorns
@@ -291,8 +304,8 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
    above (lanes K, G and Q are on them).
 3. **`docs/ROUND-1.md`**: each item done, partial or skipped with its
    commit and shot (written, kept current), the lead's own blind score
-   on the 56 rows, and `docs/media/` re-shot (done by lane Q; one last
-   pass of golden, zone and features from the final build is owed).
+   on the 56 rows, and `docs/media/` re-shot (done by lane Q, twice;
+   the fights, clips and trailers once more after lane K lands).
 4. **A fifth blind pass** by the outside critic once 1 and 2 are in.
 5. **Play it on a real iPhone** (P6, M10). Every phone look so far was a
    402x874 headless browser on the Mac.
