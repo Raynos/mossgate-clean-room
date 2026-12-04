@@ -32,7 +32,7 @@ import { tipStep, tipText, type TipId } from './tips';
 export type HudMode = 'portrait' | 'landscape' | 'desktop';
 export interface TagOpts { name?: string; sub?: string; hp?: number; cls?: string; marker?: 'yellow' | 'grey' | 'turnin' | 'active' | 'none'; con?: string }
 export interface Prompt { label: string; sub?: string; icon?: IconId }
-export interface MapDot { x: number; z: number; kind: 'fire' | 'unlit' | 'npc' | 'quest' | 'turnin' | 'enemy' | 'elite' | 'poi' | 'chest' }
+export interface MapDot { x: number; z: number; kind: 'fire' | 'unlit' | 'npc' | 'quest' | 'turnin' | 'enemy' | 'elite' | 'poi' | 'chest' | 'traveller' }
 
 const el = (cls: string, html = '', tag = 'div'): HTMLElement => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; return e; };
 const KEYS: Partial<Record<Btn, string>> = { attack: 'LMB', heavy: 'RMB', skill: 'Q', swap: 'R', jump: 'Spc', dodge: 'Shft', mount: 'F', use1: '1', use2: '2' };
@@ -54,6 +54,9 @@ export class Hud {
   readonly layer: HTMLElement;
   /** called when a menu button is pressed */
   onMenu: (id: MenuId) => void = () => {};
+  /** the chat button (life/life.ts opens the zone channel) and its panel, for the check */
+  onChat: () => void = () => {};
+  chatEl: HTMLElement | null = null;
   /** extra dots for the minimap, refilled by the game each frame it wants */
   dots: MapDot[] = [];
   /** where the tracked quest wants the player to go */
@@ -210,6 +213,12 @@ export class Hud {
       const e = el('ab sq', ic + `<i class="dot"></i><span class="key">${key}</span>`);
       e.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); ev.preventDefault(); g.sfx('ui_tap'); this.tray(false); this.onMenu(id); });
       this.menuRow.appendChild(e); this.b['m_' + id] = e;
+      if (id === 'char') {
+        // the zone channel: unread lines counted on it (and the phone's glyph lit while any wait)
+        const c = el('ab sq b-chat', ICON.talk + `<i class="dot"></i><b class="n"></b><span class="key">Enter</span>`);
+        c.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); ev.preventDefault(); g.sfx('ui_tap'); this.tray(false); this.onChat(); });
+        this.menuRow.appendChild(c); this.b.m_chat = c;
+      }
     }
     this.glyph = el('ab sq mglyph', ICON.book + '<i class="dot"></i>');
     this.glyph.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); ev.preventDefault(); g.sfx('ui_tap'); this.tray(this.trayT <= 0); });
@@ -344,6 +353,13 @@ export class Hud {
   markMenu(id: string, on: boolean): void {
     this.b['m_' + id]?.classList.toggle('new', on);
     this.glyph.classList.toggle('new', !!this.menuRow.querySelector('.new'));
+  }
+  /** Unread lines on the zone channel. */
+  chatBadge(n: number): void {
+    const c = this.b.m_chat;
+    if (!c) return;
+    c.querySelector('.n')!.textContent = n > 0 ? String(Math.min(n, 9)) + (n > 9 ? '+' : '') : '';
+    this.markMenu('chat', n > 0);
   }
   private tray(open: boolean): void {
     if (this.mode === 'desktop') return;
@@ -627,7 +643,7 @@ export class Hud {
       ['menu', this.mode === 'desktop' ? this.menuRow : this.glyph], ['tray', this.mode === 'desktop' ? null : this.menuRow.classList.contains('open') ? this.menuRow : null],
       ['plate', this.plate], ['acorns', this.pipAcorn], ['flame', this.pipFlame], ['minimap', this.mmEl], ['zone', this.zoneEl], ['tracker', this.trk],
       ['target', this.tf], ['boss', this.bossEl], ['course', this.courseEl], ['lane', this.toasts], ['feed', this.lootEl], ['log', this.logEl],
-      ['prompt', this.promptEl], ['speech', this.subEl],
+      ['prompt', this.promptEl], ['speech', this.subEl], ['chat', this.chatEl],
       ['hands-hint', this.g.ui.querySelector('.hk-hint')], ['hands-chip', this.g.ui.querySelector('.hk-chip')],
     ];
     const boxes: Box[] = [];
@@ -724,6 +740,7 @@ export class Hud {
       if (d.kind === 'fire') { ctx.fillStyle = '#ff9a2e'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = u; ctx.arc(x, y, 3.4 * u, 0, 7); ctx.fill(); ctx.stroke(); }
       else if (d.kind === 'unlit') { ctx.strokeStyle = '#4a3a2a'; ctx.lineWidth = 1.3 * u; ctx.arc(x, y, 3 * u, 0, 7); ctx.stroke(); }
       else if (d.kind === 'enemy' || d.kind === 'elite') { ctx.fillStyle = d.kind === 'elite' ? '#b0306a' : '#d8443a'; ctx.arc(x, y, (d.kind === 'elite' ? 3.6 : 2.4) * u, 0, 7); ctx.fill(); }
+      else if (d.kind === 'traveller') { ctx.fillStyle = '#5fcf8f'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = u; ctx.arc(x, y, 2.6 * u, 0, 7); ctx.fill(); ctx.stroke(); }
       else if (d.kind === 'npc') { ctx.fillStyle = '#3f8ad8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = u; ctx.arc(x, y, 3 * u, 0, 7); ctx.fill(); ctx.stroke(); }
       else if (d.kind === 'quest' || d.kind === 'turnin') { ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.2 * u; ctx.moveTo(x, y - 5.5 * u); ctx.lineTo(x + 4.4 * u, y); ctx.lineTo(x, y + 5.5 * u); ctx.lineTo(x - 4.4 * u, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
       else { ctx.fillStyle = '#fff3d0'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = u; ctx.rect(x - 2.4 * u, y - 2.4 * u, 4.8 * u, 4.8 * u); ctx.fill(); ctx.stroke(); }

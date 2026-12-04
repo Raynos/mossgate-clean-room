@@ -146,7 +146,7 @@ add('mist', ['Mist coming down off the hills. Stay near a light till it lifts.',
 add('fire', [
   'The {fire}’s lit! Saw it catch from up the road.',
   'Someone’s woken the {fire}. Good hands, whoever you are.',
-  '{fire} burning again. Hasn’t been that bright since my gran’s day.',
+  'The {fire}, burning again! Hasn’t been that bright since my gran’s day.',
   'Look at that, the {fire}! That’s the road safe for a while.',
   'Bless whoever lit the {fire}. My toes had given up.',
   'Was that the {fire}? I felt it go up from here.',
@@ -237,7 +237,7 @@ export const QUICK: readonly Quick[] = [
 
 /** What the hero says for each (a joke is picked from the jokes). {place} is where they ask after. */
 export const MINE: Record<Exclude<QuickId, 'joke'>, string> = {
-  wave: '*waves*',
+  wave: '*wave*',
   thanks: 'Thanks, friend!',
   where: 'Which way to {place}?',
   hand: 'Anyone need a hand?',

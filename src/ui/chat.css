@@ -1,0 +1,49 @@
+/* The zone channel (src/ui/chat.ts): a paper card of lines and six quick replies. */
+.chat { position: absolute; display: none; flex-direction: column; pointer-events: auto; z-index: 6; background: rgba(43, 33, 24, 0.84); color: var(--cream); border: 0.2rem solid var(--ink); border-radius: 1.2rem; box-shadow: 0 0.4rem 1.4rem rgba(0, 0, 0, 0.45); font: 600 1.4rem/1.45 var(--body); overflow: hidden; }
+.chat.on { display: flex; animation: chatin 0.16s ease-out; }
+@keyframes chatin { from { opacity: 0; transform: translateY(0.6rem); } to { opacity: 1; transform: none; } }
+.chat header { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.6rem 0.4rem 1rem; border-bottom: 0.12rem solid rgba(255, 243, 208, 0.18); }
+.chat header i { display: flex; width: 1.9rem; height: 1.9rem; color: var(--amber); }
+.chat header i svg { width: 100%; height: 100%; }
+.chat header b { font: 800 1.5rem var(--head); color: var(--paper); letter-spacing: 0.04em; }
+.chat header small { flex: 1; font: italic 600 1.25rem var(--head); color: rgba(255, 243, 208, 0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat .x { position: relative; width: 3rem; height: 3rem; border: 0.15rem solid var(--ink); border-radius: 0.8rem; background: var(--paper); color: var(--ink); padding: 0.45rem; cursor: pointer; }
+.chat .x svg { width: 100%; height: 100%; }
+.chat ol { list-style: none; margin: 0; padding: 0.5rem 1rem; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: thin; }
+.chat li { margin: 0.25rem 0; overflow-wrap: anywhere; }
+.chat li b { font-weight: 800; }
+.chat li i { font: 800 1.05rem var(--body); font-style: normal; margin-left: 0.3rem; padding: 0 0.35rem; border-radius: 0.5rem; background: rgba(166, 240, 194, 0.18); color: #a6f0c2; vertical-align: 0.1rem; }
+.chat li > span::before { content: ': '; }
+.chat li.act > span::before { content: ''; }
+.chat li.act span { font-style: italic; color: rgba(255, 243, 208, 0.85); }
+.chat li.folk b { color: #ffe7a8; }
+.chat li.me b { color: var(--amber); }
+.chat .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; padding: 0.6rem 0.8rem 0.8rem; border-top: 0.12rem solid rgba(255, 243, 208, 0.18); }
+.chat .quick button { position: relative; min-height: 3.6rem; padding: 0.3rem 0.5rem 0.3rem 2.6rem; border: 0.15rem solid var(--ink); border-radius: 0.9rem; background: var(--paper); color: var(--ink); font: 800 1.25rem/1.2 var(--body); text-align: left; cursor: pointer; }
+.chat .quick button:active { background: var(--paper3); transform: translateY(0.1rem); }
+.chat .quick .key { position: absolute; left: 0.5rem; top: 50%; margin-top: -0.95rem; min-width: 1.9rem; height: 1.9rem; border-radius: 0.5rem; background: var(--ink); color: var(--paper); font: 800 1.1rem/1.9rem var(--body); text-align: center; }
+.chat .x .key { display: none; }
+
+/* desktop: down the left, over the log (which waits while the panel is up) */
+.desktop .chat { left: 2.4rem; bottom: 2.4rem; width: 34rem; height: 30rem; }
+.desktop .chat .x .key { display: block; position: absolute; right: -0.5rem; bottom: -0.7rem; padding: 0 0.3rem; height: 1.6rem; border-radius: 0.4rem; background: var(--paper); border: 0.12rem solid var(--ink); font: 800 0.95rem/1.4rem var(--body); }
+.chatting.desktop .log { visibility: hidden; }
+
+/* phones: a sheet over the thumbs (which step aside while it is up) */
+.portrait .chat { left: calc(0.8rem + var(--sal)); right: calc(0.8rem + var(--sar)); bottom: calc(0.8rem + var(--sab)); height: 46%; }
+.landscape .chat { right: calc(1.2rem + var(--sar)); bottom: calc(0.8rem + var(--sab)); width: 46%; height: 62%; }
+.chatting.portrait .hud > .ab, .chatting.landscape .hud > .ab, .chatting.portrait .prompt, .chatting.landscape .prompt, .chatting.portrait .stick, .chatting.landscape .stick { visibility: hidden; }
+.portrait .chat .quick button, .landscape .chat .quick button { min-height: 4.2rem; font-size: 1.3rem; }
+
+/* the chat key in the menu row: its unread count */
+.menurow .b-chat .n { display: none; position: absolute; right: -0.4rem; top: -0.5rem; bottom: auto; min-width: 1.9rem; height: 1.9rem; padding: 0 0.35rem; border-radius: 1rem; background: var(--amber); color: var(--ink); border: 0.15rem solid var(--ink); font: 800 1.1rem/1.6rem var(--body); text-align: center; }
+.menurow .b-chat.new .n:not(:empty) { display: block; }
+.menurow .b-chat.new .dot { display: none !important; }
+
+/* adventurers' plates: mint names, their trade beneath; a line said shows there a while */
+.tag.adv .nm { color: #a6f0c2; }
+.tag.adv .rl { color: rgba(255, 243, 208, 0.9); font-style: italic; }
+.tag.advsay .nm { color: #a6f0c2; }
+.tag.advsay .rl { max-width: 22rem; white-space: normal; font-style: italic; color: var(--cream); }
+.tag.advfoe .nm { color: #e8dcc0; opacity: 0.9; }
+.tag.advfoe .rl { color: rgba(255, 243, 208, 0.75); font-style: italic; }

@@ -10,6 +10,7 @@ import { ZONES, type NpcId, type ZoneId } from '../data/roster';
 import type { Dialogue } from '../sim/quests/dialogue';
 import { Hud } from '../ui/hud';
 import { Windows } from '../ui/windows';
+import { Life } from './life/life';
 import { Foes } from './foes';
 import { Interact } from './interact';
 import { Folk } from './folk';
@@ -69,6 +70,8 @@ export class Game implements PlayerHost {
   trials!: Trials;
   view!: ViewModel;
   zoo: { update(dt: number): void; list: unknown[] } | null = null;
+  /** the other adventurers and the zone channel (src/game/life) */
+  life: Life | null = null;
   /** gameplay seconds (stops in hitstop and pause) */
   time = 0;
   paused = false;
@@ -139,6 +142,8 @@ export class Game implements PlayerHost {
     g.windows = win;
     g.hud.onMenu = (id) => win.open(id);
     g.systems.push({ update: (_dt, real) => win.update(real) });
+    // the zone's other adventurers, the folk's talk and the zone channel (after the windows: its keys come second)
+    g.systems.push((g.life = new Life(g)));
     g.systems.push(new TalkCam(g), new FightCam(g));
     if (location.search.includes('zoo=')) void import('./zoo').then((m) => { g.zoo = m.buildZoo(g); });
     // fires that were burning when we last played
