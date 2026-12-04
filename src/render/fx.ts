@@ -287,7 +287,8 @@ export class Particles {
   daze(x: number, y: number, z: number, r: number, t: number): void {
     for (let k = 0; k < 3; k++) {
       const a = t * 4.2 + k * 2.094;
-      this.emit({ x: x + Math.cos(a) * r, y: y + Math.sin(a * 2 + k) * 0.05, z: z + Math.sin(a) * r, life: 0.1, size: 0.34, sizeEnd: 0.34, color: 0xffd24a, shape: Shape.Mark, rot: k * 0.5 });
+      // (a quarter of a metre clear of the head, and small enough that a hat's tip still reads under them)
+      this.emit({ x: x + Math.cos(a) * r, y: y + 0.24 + Math.sin(a * 2 + k) * 0.05, z: z + Math.sin(a) * r, life: 0.1, size: 0.26, sizeEnd: 0.26, color: 0xffd24a, shape: Shape.Mark, rot: k * 0.5 });
     }
   }
   /** Blots thrown along (dx, dz): ink when something is unmade, paint when something is struck. */

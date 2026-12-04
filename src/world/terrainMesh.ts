@@ -121,12 +121,21 @@ void main() {
     // under a tussock it is the tussock's dark root. Far off, where no blades are drawn, the same dabs at a
     // lighter touch keep a hillside painted and not one flat tint.
     float hueP = texture2D(uNoiseTex, vWp.xz * 0.023).g;
-    grass *= vec3(0.76, 0.82, 0.6);
+    grass *= vec3(0.8, 0.8, 0.5);
     grass = mix(grass, grass * vec3(1.16, 1.06, 0.66), smoothstep(0.55, 0.78, hueP) * 0.6);
     grass = mix(grass, grass * vec3(0.8, 0.96, 1.02), smoothstep(0.45, 0.22, hueP) * 0.55);
+    // combed swaths: drifts of straw and of olive lying aslant across the hill, a hound long and a stride wide
+    {
+      vec2 sq = mat2(0.8, -0.6, 0.6, 0.8) * vWp.xz;
+      float sw = texture2D(uNoiseTex, sq * vec2(0.055, 0.19)).r;
+      grass = mix(grass, grass * vec3(1.32, 1.12, 0.58), smoothstep(0.58, 0.7, sw) * 0.55);
+      grass = mix(grass, grass * vec3(0.72, 0.8, 0.62), smoothstep(0.42, 0.3, sw) * 0.5);
+    }
     float clump = smoothstep(0.36, 0.7, texture2D(uNoiseTex, vWp.xz * 0.047).b * 0.62 + texture2D(uNoiseTex, vWp.xz * 0.19).r * 0.5);
     float gd = distance(vWp.xz, uCamPos.xz);
     grass = mix(grass, grass * mix(vec3(0.84, 0.92, 0.86), vec3(0.52, 0.7, 0.64), clump), mix(0.85, 0.42, smoothstep(16.0, 40.0, gd)));
+    // close to, blades stand over the turf and it lies in their shade: the darkest green on the hill
+    grass *= mix(vec3(0.5, 0.62, 0.58), vec3(1.0), smoothstep(12.0, 42.0, gd));
   }
   // turf sits on the ledges where the face lies back
   float ledge = smoothstep(0.7, 0.77, fr + (r3 - 0.5) * 0.6 + (r1 - 0.5) * 0.16) * smoothstep(0.7, 0.4, slope);

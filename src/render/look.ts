@@ -195,10 +195,17 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
     // Painted in three values, as a brush lays grass: a cool dark at the root (deepest inside a tussock), the
     // turf's own green through the body, and a warm light on the tips. Whole patches lean sunny or cool.
     float hueP = texture2D(uNoiseTex, base * 0.023).g;
-    vec3 body = ground * vec3(0.76, 0.82, 0.6);
+    vec3 body = ground * vec3(0.8, 0.8, 0.5);
     body = mix(body, body * vec3(1.16, 1.06, 0.66), smoothstep(0.55, 0.78, hueP) * 0.6);
     body = mix(body, body * vec3(0.8, 0.96, 1.02), smoothstep(0.45, 0.22, hueP) * 0.55);
-    vec3 deep = body * mix(vec3(0.74, 0.86, 0.8), vec3(0.46, 0.66, 0.6), clump);
+    // combed swaths: drifts of straw and of olive lying aslant across the hill, a hound long and a stride wide
+    {
+      vec2 sq = mat2(0.8, -0.6, 0.6, 0.8) * base;
+      float sw = texture2D(uNoiseTex, sq * vec2(0.055, 0.19)).r;
+      body = mix(body, body * vec3(1.32, 1.12, 0.58), smoothstep(0.58, 0.7, sw) * 0.55);
+      body = mix(body, body * vec3(0.72, 0.8, 0.62), smoothstep(0.42, 0.3, sw) * 0.5);
+    }
+    vec3 deep = body * mix(vec3(0.6, 0.74, 0.68), vec3(0.36, 0.54, 0.5), clump);
     vec3 lit = body * vec3(1.55, 1.38, 0.8) + vec3(0.03, 0.03, 0.0);
     vec3 al = mix(mix(deep, body, smoothstep(0.0, 0.5, t)), lit, smoothstep(0.45, 1.0, t) * (0.35 + 0.65 * aBlade.y));
     // a seed head: pale straw on the top of a tall stalk
