@@ -4,6 +4,7 @@ import { ELITES, NPCS, type EliteId, type NpcId } from '../data/roster';
 import type { Game } from '../game/game';
 import { npcMenu, objectiveNeed, objectiveText, type Dialogue, type DialogueLine, type NpcMenu, type QuestDef, type Speaker } from '../sim/quests';
 import { ICON, WICON } from './icons';
+import { sceneLetsGo, WALK_KEYS } from '../game/skipgate';
 import { questRewardChips } from './itemicons';
 import { bindTaps, el, esc } from './win-kit';
 import './keys.css';
@@ -116,6 +117,8 @@ export class Talk {
   /** quests whose news was heard in this conversation (E moves past them) */
   private heard = new Set<string>();
   private queue: { d: Dialogue; done?: () => void }[] = [];
+  /** how long the scene on screen has run (real seconds) */
+  private sceneAge = 0;
 
   constructor(private host: TalkHost) {
     this.el = el('dlg wx-d', `<div class="who"></div><div class="say"></div><i class="more">${DOWN}</i><div class="opts scroll"></div>`);
@@ -134,6 +137,8 @@ export class Talk {
 
   get g(): Game { return this.host.g; }
   get isOpen(): boolean { return this.mode !== 'closed'; }
+  /** a scene the world played on its own, not a conversation the player opened */
+  private get worldScene(): boolean { return this.inScene && !this.npc && this.mode === 'lines'; }
 
   // ------------------------------------------------------------ public
   talk(npc: NpcId): void {
@@ -168,6 +173,9 @@ export class Talk {
 
   /** A key while the box is up. True when the box used it (or ate it). */
   key(e: KeyboardEvent): boolean {
+    // a scene the world played (no one was talked to) lets the walking keys through: held once its beat
+    // has played, they end it (see update) and the hero walks straight on
+    if (this.worldScene && WALK_KEYS.has(e.code)) return false;
     const act = talkKey(e.code, { typing: this.typing, mode: this.mode, rows: this.live.length, repeat: e.repeat });
     if (!act) return false;
     switch (act.k) {
@@ -230,6 +238,8 @@ export class Talk {
   }
 
   update(real: number): void {
+    if (this.inScene) this.sceneAge += real;
+    if (this.worldScene && sceneLetsGo(this.sceneAge, this.g.input.keyMove || this.g.input.stick.on)) this.escape();
     if (this.typing) {
       const before = Math.floor(this.shown);
       this.shown = Math.min(this.full.length, this.shown + real * CPS);
@@ -268,6 +278,7 @@ export class Talk {
   private playScene(): void {
     const q = this.queue.shift();
     if (!q) return;
+    if (!this.inScene) this.sceneAge = 0;
     this.inScene = true;
     this.playLines(q.d.lines, () => {
       this.inScene = false;

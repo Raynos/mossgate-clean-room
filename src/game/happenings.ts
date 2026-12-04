@@ -16,6 +16,7 @@ import { STAMPEDE_RUN, STAMPEDE_WALL } from '../world/stampede';
 import { Encounter, snufferRaidWaves } from './combat/encounters';
 import type { Game, GameSystem } from './game';
 import type { InteractHandle } from './interact';
+import { SkipGate } from './skipgate';
 import type { WakeSource } from '../world/maps';
 
 const TAU = Math.PI * 2;
@@ -131,6 +132,8 @@ export class Happenings implements GameSystem {
   private shrine = new THREE.Vector3(); private spiritHome = new THREE.Vector3();
   private spirit: THREE.Mesh | null = null; private spiritIn = 0;
   private leaf: THREE.Mesh | null = null;
+  /** a fresh walk gives the hero back from a wonder once its beat has played */
+  private skip = new SkipGate();
   private shelterT = -1; private shelterAt = new THREE.Vector3(); private shelterYaw = 0;
 
   // morning breaks
@@ -263,7 +266,7 @@ export class Happenings implements GameSystem {
   private startShelter(): void {
     const g = this.g, p = g.player;
     if (this.shelterT >= 0 || !this.spirit) return;
-    this.shelterT = 0;
+    this.shelterT = 0; this.skip.reset();
     // stand a step from the small one, facing out over the Hollow
     const dx = -this.spiritHome.x, dz = -this.spiritHome.z, d = Math.hypot(dx, dz) || 1;
     this.shelterYaw = Math.atan2(dx, dz);
@@ -325,7 +328,7 @@ export class Happenings implements GameSystem {
     g.cam.cineMove(_a, _b);
     if (t > 2.6 && t - dt <= 2.6) g.hud.banner('A wonder', 'Rain at the Shrine', '', true);
     if (t > 5.6 && this.rainOn) { this.rainOn = false; this.rainCool = 1e9; }
-    if (t > 9.1) this.endShelter(true);
+    if (t > 9.1 || this.skip.update(dt, g.input.moving)) this.endShelter(true);
   }
 
   private endShelter(done: boolean): void {
@@ -347,7 +350,7 @@ export class Happenings implements GameSystem {
   private startMorning(): void {
     const g = this.g, p = g.player, f = g.world.fires.fires.get('beacon_ridge');
     if (!f) return;
-    this.mornAt.copy(f.pos); this.mornT = 0; this.mornTod = g.world.sky.tod;
+    this.mornAt.copy(f.pos); this.mornT = 0; this.mornTod = g.world.sky.tod; this.skip.reset();
     const at = p.pos.clone();
     p.override = (dt) => { p.vel.set(0, 0, 0); p.pos.copy(at); g.physics.teleportPlayer(at.x, at.y, at.z); g.physics.step(dt); p.grounded = true; };
     g.hud.hidden(true);
@@ -377,7 +380,8 @@ export class Happenings implements GameSystem {
     if (t > 2.4 && t - dt <= 2.4) { g.hud.banner('A wonder', 'Morning Breaks', '', true); g.cam.shake(0.25); }
     // sparks off the beacon, carried out over the land
     if (Math.random() < dt * 26) w.particles.emit({ x: f.x + (Math.random() - 0.5) * 2, y: f.y + 1 + Math.random() * 2, z: f.z + (Math.random() - 0.5) * 2, vx: dx * (5 + Math.random() * 6), vy: 1.5 + Math.random() * 2.5, vz: dz * (5 + Math.random() * 6), life: 2.2, size: 0.3, sizeEnd: 0.04, color: 0xffd98a, glow: 2.5, alpha: 0.95, gravity: -0.4, drag: 0.4, shape: Shape.Star, additive: true });
-    if (t > 11.2 || (t > 3.5 && g.input.pressed('jump'))) {
+    const walk = this.skip.update(dt, g.input.moving) && t > 3;
+    if (t > 11.2 || walk || (t > 3 && g.input.pressed('jump'))) {
       this.mornT = -1;
       if (this.mornWake) { const i = w.map.wake.indexOf(this.mornWake); if (i >= 0) w.map.wake.splice(i, 1); this.mornWake = null; }
       w.map.baseWake = 1; w.map.dirty = true; G.uWave.value.w = 0;
@@ -758,13 +762,15 @@ export class Happenings implements GameSystem {
     const g = this.g, t = (this.hillT += dt);
     if (this.hillRide === 'up') {
       if (t > 3.2) {
-        this.hillRide = 'ride'; this.hillT = 0;
+        this.hillRide = 'ride'; this.hillT = 0; this.skip.reset();
         g.hud.banner('A wonder', 'The Walking Hill', '', true);
         g.audio.stinger('discover');
         g.hud.hidden(true);
       }
     } else if (this.hillRide === 'ride') {
       // the clip: a long look at him striding, with you small on his back
+      // walking cuts the long look short: the camera comes home and jump climbs down
+      if (t < 10.5 && this.skip.update(dt, g.input.moving)) { this.hillT = 10.5 - dt * 0.5; return; }
       if (t < 10.5) {
         const a = this.hillYaw + 1.15 - t * 0.05, r = 58 - t * 1.2;
         _a.set(this.hillPos.x + Math.sin(a) * r, this.hillPos.y - 6 + t * 0.6, this.hillPos.z + Math.cos(a) * r);
