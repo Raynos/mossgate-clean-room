@@ -128,21 +128,28 @@ void main() {
   vec3 albedo = mix(grass, dirt, road * 0.94);
   albedo = mix(albedo, uMud * (0.8 + n2 * 0.5), smoothstep(0.25, 0.8, mask.g) * 0.85);
   albedo = mix(albedo, rock, rockAmt);
+  // how much pen lies on this fragment: laid over the finished colour, so sleeping paper is drawn on too
+  float hInk = 0.0;
 #ifdef LOOK_INK
   {
     // hachures: short pen strokes down the fall line, in rows, as a map-maker draws a bank (the map itself is
     // drawn the same way, ui/mapart.ts). Two sets, so a bank of any bearing has one.
+    // Drawn twice: fine strokes close to, and a coarser set four times the size for the far hills, so distant land
+    // is still a drawing and not a flat tint.
     float hd = distance(vWp, uCamPos);
-    float hk = smoothstep(0.17, 0.33, slope) * (1.0 - smoothstep(55.0, 120.0, hd)) * (1.0 - road);
-    if (hk > 0.01) {
-      vec2 an = abs(hn);
-      float hy = vWp.y * 0.5 + n2 * 0.9;
+    float hs = smoothstep(0.17, 0.33, slope) * (1.0 - road);
+    vec2 an = abs(hn);
+    for (int j = 0; j < 2; j++) {
+      float S = j == 0 ? 1.0 : 0.25;
+      float hk = hs * (j == 0 ? 1.0 - smoothstep(55.0, 120.0, hd) : smoothstep(60.0, 125.0, hd) * (1.0 - smoothstep(330.0, 470.0, hd)) * 0.7);
+      if (hk < 0.01) continue;
+      float hy = vWp.y * 0.5 * S + n2 * 0.9 + float(j) * 0.4;
       float row = floor(hy), fy = fract(hy);
       float h = 0.0;
       for (int k = 0; k < 2; k++) {
         // the coordinate along the contour: x on a bank that faces north or south, z on one that faces east or west
-        float c = (k == 0 ? vWp.x : vWp.z) * 1.5 + row * 0.37 + n3 * 0.25;
-        float id = floor(c) + row * 17.0 + float(k) * 71.0;
+        float c = (k == 0 ? vWp.x : vWp.z) * 1.5 * S + row * 0.37 + n3 * 0.25;
+        float id = floor(c) + row * 17.0 + float(k) * 71.0 + float(j) * 31.0;
         float rnd = fract(sin(id * 12.9898) * 43758.5453), rnd2 = fract(rnd * 57.31);
         float line = smoothstep(0.1, 0.045, abs(fract(c) - 0.5 - (rnd - 0.5) * 0.45));
         float seg = smoothstep(0.08, 0.16, fy - rnd2 * 0.2) * smoothstep(0.92, 0.74, fy + rnd * 0.22);
@@ -150,7 +157,7 @@ void main() {
         float face = k == 0 ? smoothstep(-0.06, 0.06, an.y - an.x) : smoothstep(-0.06, 0.06, an.x - an.y);
         h = max(h, line * seg * face * step(0.5 - slope * 0.7, rnd2));
       }
-      albedo = mix(albedo, albedo * vec3(0.4, 0.36, 0.46), h * hk * 0.8);
+      hInk = max(hInk, h * hk * 0.8);
     }
   }
 #endif
@@ -160,6 +167,8 @@ void main() {
   float sh = sunShadow(vWp, N);
   vec3 col = shade(albedo, N, vWp, pl, sh, 0.0, 0.0);
   col = applyFog(col, vWp, pl);
+  // the pen goes on last, over the mist that lies on sleeping land: an unpainted hill is still a drawn one
+  col = mix(col, col * vec3(0.4, 0.36, 0.46), hInk * mix(0.5, 1.0, pl.wake));
   gl_FragColor = vec4(col, 1.0);
 }
 `;
