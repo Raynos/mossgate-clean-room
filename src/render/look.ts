@@ -47,6 +47,16 @@ vec3 lookPigment(vec3 albedo, vec3 wp, float wake, out float w) {
   return c * (1.0 - 0.42 * rim);
 }
 
+// Lamp and fire light lying on the ground, from the baked map: strongest by night and where the land is still paper.
+vec3 lookPools(vec3 wp, vec3 N, float ground, float w) {
+  vec3 t = texture2D(uLampTex, wp.xz / 500.0 + 0.5).rgb * 2.0;
+  t = t / max(1.0 - t * 0.25, 0.3);
+  float dy = wp.y - ground;
+  float near = 1.0 / (1.0 + dy * dy * 0.03);
+  float facing = mix(0.45, 1.0, smoothstep(-0.7, 0.7, N.y));
+  return t * near * facing * max(uLamp.x, (1.0 - w) * 0.5);
+}
+
 // Light over the hills on pigment \`a\`, painted \`w\` (0 paper, 1 paint): one sun, one sky term.
 vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
   float ndl = dot(N, uSunDir);
@@ -94,7 +104,7 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
   vec3 under = mix(shadeA * (uCaveAmb * 1.5 + pl.caveLight * 0.27), a * (uCaveAmb * 0.9 + pl.caveLight * 1.12), k);
   under *= 1.0 - 0.18 * k * (1.0 - k) * 4.0;
   // a lamp or a carried flame paints what it lights, awake or not
-  vec3 lamps = pointLights(wp, N);
+  vec3 lamps = pointLights(wp, N) + lookPools(wp, N, pl.ground, w) * (1.0 - pl.under);
   float lampK = clamp(lkLuma(lamps) * 1.4, 0.0, 1.0) * (1.0 - w);
   float lw;
   vec3 col = mix(over, under, pl.under) + mix(a, lookPigment(albedo, wp, 1.0, lw), lampK) * lamps;
@@ -148,11 +158,14 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
     float lw;
     vec3 pg = lookPigment(al, vec3(base.x, gt.r, base.y), wake, lw);
     vec3 c = lookOver(pg, gn, sh, lw);
+    vec3 lampL = lookPools(wp, gn, gt.r, lw);
     for (int i = 0; i < 4; i++) {
       float la = clamp(1.0 - length(uLightPos[i].xyz - wp) / uLightPos[i].w, 0.0, 1.0);
-      c += pg * uLightCol[i] * la * la;
+      lampL += uLightCol[i] * la * la;
     }
-    vCol = c;
+    // a lamp paints what it lights
+    float lw2;
+    vCol = c + mix(pg, lookPigment(al, vec3(base.x, gt.r, base.y), 1.0, lw2), clamp(lkLuma(lampL) * 1.4, 0.0, 1.0) * (1.0 - lw)) * lampL;
   }
 ` : '';
 export const LOOK_FLOWER = LOOK ? /* glsl */ `

@@ -1,0 +1,75 @@
+// Lamp pools on the surface, baked into a map (the graphics bible, 2.8): every fixed lamp and every lit fire
+// lays a pool of its own colour on the ground, for one texture read and no draws. Redrawn when a fire changes.
+import * as THREE from 'three';
+import { G } from '../render/globals';
+import type { Heights } from './heights';
+import { HALF } from './layout';
+
+export const LAMP_N = 512;
+
+export interface LampSource {
+  x: number; y: number; z: number;
+  /** linear colour times power */
+  r: number; g: number; b: number;
+  /** metres to nothing */
+  reach: number;
+}
+
+/** What one source gives a point on the ground `d` metres off along the ground, hanging `hang` metres over it. */
+export function lampFall(d: number, hang: number, reach: number): number {
+  const dist = Math.sqrt(d * d + hang * hang);
+  if (dist >= reach) return 0;
+  const win = 1 - (dist / reach) ** 4;
+  // decay 1.6, not 2: a square law burns the lamp's own post and reaches nowhere
+  return ((win * win) / Math.pow(Math.max(dist, 1), 1.6)) * (hang / dist);
+}
+
+export class LampMap {
+  readonly data = new Uint8Array(LAMP_N * LAMP_N * 4);
+  readonly tex: THREE.DataTexture;
+  /** lamps that never change */
+  readonly fixed: LampSource[] = [];
+  private acc = new Float32Array(LAMP_N * LAMP_N * 3);
+  private base: Float32Array | null = null;
+  private sig = '';
+
+  constructor(private H: Heights) {
+    this.tex = new THREE.DataTexture(this.data, LAMP_N, LAMP_N, THREE.RGBAFormat, THREE.UnsignedByteType);
+    this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter;
+    this.tex.needsUpdate = true;
+    G.uLampTex.value = this.tex;
+  }
+
+  private lay(out: Float32Array, L: LampSource): void {
+    const n = LAMP_N, H = this.H;
+    const i0 = Math.max(0, Math.floor(((L.x - L.reach + HALF) / 500) * n)), i1 = Math.min(n - 1, Math.ceil(((L.x + L.reach + HALF) / 500) * n));
+    const j0 = Math.max(0, Math.floor(((L.z - L.reach + HALF) / 500) * n)), j1 = Math.min(n - 1, Math.ceil(((L.z + L.reach + HALF) / 500) * n));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const x = -HALF + ((i + 0.5) / n) * 500, z = -HALF + ((j + 0.5) / n) * 500;
+      const hang = Math.max(1, L.y - H.h(x, z));
+      const e = lampFall(Math.hypot(x - L.x, z - L.z), hang, L.reach);
+      if (e <= 0) continue;
+      const k = (j * n + i) * 3;
+      out[k] += L.r * e; out[k + 1] += L.g * e; out[k + 2] += L.b * e;
+    }
+  }
+
+  /** Redraw if the set of burning fires has changed. `fires` are the lit ones. */
+  update(fires: readonly LampSource[], sig: string): void {
+    if (sig === this.sig && this.base) return;
+    this.sig = sig;
+    if (!this.base) {
+      this.base = new Float32Array(LAMP_N * LAMP_N * 3);
+      for (const L of this.fixed) this.lay(this.base, L);
+    }
+    const a = this.acc, d = this.data;
+    a.set(this.base);
+    for (const L of fires) this.lay(a, L);
+    // stored at half strength with a soft shoulder, so a pool never clips to a flat disc
+    for (let k = 0, n = LAMP_N * LAMP_N; k < n; k++) {
+      for (let c = 0; c < 3; c++) { const v = a[k * 3 + c]; d[k * 4 + c] = Math.min(255, Math.round((v / (1 + v * 0.25)) * 127.5)); }
+      d[k * 4 + 3] = 255;
+    }
+    this.tex.needsUpdate = true;
+  }
+}

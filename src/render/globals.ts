@@ -26,6 +26,10 @@ export const G = {
   /** r: surface height, g: blurred surface height, b: hollowness (mist pools here) */
   uHeightTex: { value: null as THREE.Texture | null },
   uNoiseTex: { value: null as THREE.Texture | null },
+  /** rgb: lamp and fire light lying on the surface (x2), world/lampmap.ts */
+  uLampTex: { value: null as THREE.Texture | null },
+  /** x: how much lamps count now (1 by night, little by day) */
+  uLamp: { value: new THREE.Vector4(0, 0, 0, 0) },
   uLightPos: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector4(0, -999, 0, 1)) },
   uLightCol: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Color(0, 0, 0)) },
   /** xyz: player position, w: unused */

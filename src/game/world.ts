@@ -23,6 +23,7 @@ import { buildSunkenMill } from '../world/mill';
 import { buildUndergrowth } from '../world/undergrowth';
 import { buildHollow } from '../world/hollow';
 import { buildLandmarks } from '../world/landmarks';
+import { LampMap, type LampSource } from '../world/lampmap';
 import { buildMaps, WorldMap, type Maps } from '../world/maps';
 import { buildTerrain } from '../world/terrainMesh';
 
@@ -34,6 +35,8 @@ export class World {
   readonly caveColliders: { verts: Float32Array; idx: Uint32Array }[];
   readonly maps: Maps;
   readonly map: WorldMap;
+  readonly lamps: LampMap;
+  private lampFires: LampSource[] = [];
   readonly sky = new Sky();
   readonly grass: Grass;
   readonly particles = new Particles();
@@ -65,6 +68,7 @@ export class World {
     this.caves = new Under(this.H);
     this.maps = buildMaps(this.H);
     this.map = new WorldMap();
+    this.lamps = new LampMap(this.H);
     const scene = engine.scene;
     scene.add(this.sky.mesh);
     const terrain = buildTerrain(this.H, this.maps);
@@ -120,6 +124,8 @@ export class World {
       } else if (k.startsWith('ufire:')) {
         this.fires.add(k.slice(6) as FireId, s.x, s.y, s.z, true);
       } else if (k.startsWith('smoke:')) this.smokeSpots.push(s);
+      // a lantern on the surface lays an amber pool (the ones under the hills light the cave map)
+      else if (k.startsWith('lamp:') && s.y > this.H.h(s.x, s.z) - 3) this.lamps.fixed.push({ x: s.x, y: s.y, z: s.z, r: 4.6, g: 2.5, b: 0.95, reach: 12 });
     }
     return group;
   }
@@ -197,6 +203,17 @@ export class World {
       }
     }
     this.map.update();
+    // lamp pools: redrawn when a fire is lit or put out; they count by night and in unwoken land, hardly by day
+    let sig = '';
+    this.lampFires.length = 0;
+    for (const f of this.fires.all()) {
+      if (!f.lit || f.under) continue;
+      sig += f.id + ',';
+      const big = f.kind === 'beacon';
+      this.lampFires.push({ x: f.pos.x, y: f.pos.y + 0.8, z: f.pos.z, r: big ? 7 : 3.4, g: big ? 3.6 : 1.75, b: big ? 1.2 : 0.6, reach: big ? 40 : 15 });
+    }
+    this.lamps.update(this.lampFires, sig);
+    G.uLamp.value.x = 0.1 + 0.9 * (1 - Math.min(1, Math.max(0, (this.sky.elevation + 0.04) / 0.26)));
     this.grass.update(cam, !this.under);
     this.flora.field.update(c, this.engine.quality.drawDistance);
     this.flames.gutter = this.sky.mistfall;

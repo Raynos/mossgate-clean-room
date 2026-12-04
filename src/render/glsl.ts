@@ -22,6 +22,8 @@ uniform vec4 uShadow;
 uniform sampler2D uWorldTex;
 uniform sampler2D uHeightTex;
 uniform sampler2D uNoiseTex;
+uniform sampler2D uLampTex;
+uniform vec4 uLamp;
 uniform vec4 uLightPos[4];
 uniform vec3 uLightCol[4];
 uniform vec4 uPlayer;

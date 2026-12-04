@@ -145,7 +145,8 @@ export class FireSystem {
       const f = near[i];
       const flick = 0.86 + 0.14 * Math.sin(time * 11 + f.flame.phase * 7) * Math.sin(time * 7.3 + f.flame.phase);
       const k = f.flame.heat * flick * (f.kind === 'beacon' ? 2.2 : 1.25) * (f.flame.steady ? 1 : 1 - 0.45 * this.flames.gutter);
-      lights.add(f.pos.x, f.pos.y + 0.5, f.pos.z, f.kind === 'beacon' ? 46 : 15, 2.3 * k, 1.15 * k, 0.4 * k);
+      // the steady pool is in the lamp map (lampmap.ts); this is the part that flickers and lights walls
+      lights.add(f.pos.x, f.pos.y + 0.5, f.pos.z, f.kind === 'beacon' ? 46 : 15, 1.0 * k, 0.5 * k, 0.17 * k);
     }
   }
 }
