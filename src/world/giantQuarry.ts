@@ -115,12 +115,15 @@ export function dressQuarry(ps: PropSet, H: Heights): void {
   // lanterns with cold glass along the floor paths
   const lamps: [number, number, number][] = [[165, -141, 0.5], [176.5, -127, 2.6], [170, -100, -2.8], [141, -105, 1.4], [129, -125, -0.8], [152, -154.5, 2.2], [125.5, -145.5, 0.4], [130, -169, -1.2]];
   for (const [x, z, ry] of lamps) ps.at(x, g(x, z), z, ry, 1, () => dimLantern(ps, 2.9));
-  // the way out of the pit: at the bucket's foot an arm along the floor way that goes south of the Giant's feet, and
-  // by the ramp's foot one up the ramp, each with the meadow's green on its tail (a playtester walked the
-  // floor's walls looking for the way up, PLAYTHROUGH-R1.md, 37). The second stands clear of the stair tower's foot.
+  // the way out of the pit, which goes south of the Giant's feet and round the north end of the stair tower: four
+  // posts on it, each with the meadow's green on its tail (a playtester walked the floor's walls looking for the way
+  // up, PLAYTHROUGH-R1.md, 37). Each stands two paces off the line the arrow leads along (vias.ts, PIT_FLOOR_WAY).
   const aim = (dx: number, dz: number) => Math.atan2(dx, dz);
-  ps.at(122, g(122, -114), -114, 0, 1, () => fingerPost(ps, [aim(142.8 - 122, -139.7 + 114)], 706, [COUNTRY_PAINT.meadow]));
-  ps.at(204.6, g(204.6, -136.9), -136.9, 0, 1, () => fingerPost(ps, [aim(207 - 204.6, -128 + 136.9)], 707, [COUNTRY_PAINT.meadow]));
+  const wayPost = (x: number, z: number, tx: number, tz: number, seed: number) => ps.at(x, g(x, z), z, 0, 1, () => fingerPost(ps, [aim(tx - x, tz - z)], seed, [COUNTRY_PAINT.meadow]));
+  wayPost(122, -114, 139.8, -142.2, 706);
+  wayPost(187.5, -136.8, 199.1, -128.7, 708);
+  wayPost(198.0, -127.0, 204.4, -138, 709);
+  wayPost(205.0, -139.6, 207, -128, 707);
   // rope fences along the west rim either side of the bucket landing, and round the rim brazier
   ropeFence(ps, 98, -117.5, 106.5, -112.5, g);
   ropeFence(ps, 109.5, -111, 117, -107.5, g);
