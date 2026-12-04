@@ -19,7 +19,8 @@ import type { Camp } from './combat/types';
 import { CAMPS, COURSES_AT, ELITE_SPOTS, FIELD_NPCS, POI_AT } from './data/population';
 import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './data/underpop';
 import type { Game, GameSystem } from './game';
-import type { Interact, InteractPrompt } from './interact';
+import type { Interact, InteractHandle, InteractPrompt } from './interact';
+import { Round, ROUNDS, wanted } from './life/rounds';
 
 type Mode = HumanAnim['mode'];
 
@@ -46,6 +47,15 @@ interface Person {
   markOnly: TagOpts;
   dot: MapDot;
   shown: boolean;
+  /** folk on a daily round (life/rounds.ts), and the talk spot that follows them */
+  round: Round | null;
+  ia: InteractHandle | null;
+  /** their body in the physics world, moved with them (they stop while the hero is close, so it never walks into anyone) */
+  body: ReturnType<Game['physics']['addKinematicBox']> | null;
+  /** wanted by a quest, or night: they keep (or go back to) their post */
+  held: boolean;
+  /** seconds to the next small thing done at a stop (lighting a taper at the shrine) */
+  doT: number;
 }
 
 /** Working folk: what they do and what they hold while they do it. */
@@ -57,6 +67,13 @@ const LOOK_AT = 5, TURN_TO = 3.4, CULL = 70, PLATE = 16, MARK = 40;
 /** The stable's talk-menu line for what Bryony will do. */
 const STABLE_LABEL = { loaner: 'Borrow the loaner boar', saddle: 'Saddle up your boar', stable: 'Stable your boar', busy: 'Visit the stable' } as const;
 const _v = new THREE.Vector3();
+
+/** The hands of someone on a round: their own work at their post, the stop's job elsewhere, and an armful carried on from a 'carry' stop. */
+function roundMode(r: Round, work: Mode): Mode {
+  if (r.walking) return r.doing === 'carry' ? 'carry' : 'none';
+  if (r.home) return work;
+  return r.doing === 'carry' || r.doing === 'sweep' || r.doing === 'talk' ? r.doing : 'none';
+}
 
 export class Folk implements GameSystem {
   readonly people = new Map<NpcId, Person>();
@@ -87,7 +104,9 @@ export class Folk implements GameSystem {
         plate: 1.95 * size, look: 0, gestureT: 3 + (i % 5) * 1.7, gestureLeft: 0, rng: mulberry32(101 + i * 17), marker: 'none',
         tag: { name: NPCS[id].name, sub: NPCS[id].role, marker: 'none' }, markOnly: { marker: 'none' },
         dot: { x, z, kind: 'npc' }, shown: true,
+        round: ROUNDS[id] ? new Round(ROUNDS[id]!, i) : null, ia: null, body: null, held: false, doT: 2,
       };
+      if (p.round) p.body = g.physics.addKinematicBox(x, p.y + 0.8 * size, z, 0.26 * size, 0.8 * size, 0.26 * size);
       if (p.work === 'sit' && !this.seat(p)) p.work = 'none';
       this.dress(p);
       rig.root.position.set(p.x, p.y, p.z);
@@ -95,9 +114,9 @@ export class Folk implements GameSystem {
       g.engine.scene.add(rig.root);
       this.people.set(id, p);
       this.list.push(p);
-      if (!p.seated) colliders.push({ type: 'cyl', x: p.x, y: p.y + 0.8 * size, z: p.z, r: 0.3 * size * Math.max(1, (look.bulk ?? 1) * 0.9), hh: 0.8 * size });
+      if (!p.seated && !p.round) colliders.push({ type: 'cyl', x: p.x, y: p.y + 0.8 * size, z: p.z, r: 0.3 * size * Math.max(1, (look.bulk ?? 1) * 0.9), hh: 0.8 * size });
       this.prompts.set(id, { label: 'Talk', sub: NPCS[id].name, icon: 'talk' });
-      interact.add({
+      p.ia = interact.add({
         id: `npc:${id}`, x: p.x, y: p.seated && !(id in UNDER_NPCS) ? H.h(p.x, p.z) : p.y, z: p.z, radius: p.seated ? 2.4 : 2.7, priority: 1,
         prompt: () => this.prompts.get(id)!,
         act: () => this.talk(p),
@@ -305,9 +324,13 @@ export class Folk implements GameSystem {
         p.marker = g.quests.markerFor(p.id);
         p.tag.marker = p.marker; p.markOnly.marker = p.marker;
         p.dot.kind = p.marker === 'yellow' ? 'quest' : p.marker === 'turnin' ? 'turnin' : 'npc';
+        // on a round: home and stay when a quest wants them, at night, or (Pip) while his course is run
+        if (p.round) p.held = g.world.sky.daylight < 0.3 || wanted(g.quests, p.id) || (p.id === 'pip' && !!g.courses?.active);
       }
-      const dx = pl.x - p.x, dz = pl.z - p.z;
       // folk on the other layer (the market under the Hollow, say) are as good as far away: no plate, no turning to look
+      const d0 = Math.abs(pl.y - p.y) < 14 ? Math.hypot(pl.x - p.x, pl.z - p.z) : 1e4;
+      if (p.round) this.walk(p, step, d0);
+      const dx = pl.x - p.x, dz = pl.z - p.z;
       const d = Math.abs(pl.y - p.y) < 14 ? Math.hypot(dx, dz) : 1e4;
       // the minimap: folk nearby, and quest givers from anywhere (pinned to the rim)
       if (d < 120 || p.dot.kind !== 'npc') hud.dots.push(p.dot);
@@ -321,10 +344,11 @@ export class Folk implements GameSystem {
       const talking = this.talking === p;
       const toPlayer = Math.atan2(dx, dz);
       const near = d < LOOK_AT && g.player.alive;
-      let mode: Mode = p.work;
+      const rd = p.round, walking = !!rd?.walking;
+      let mode: Mode = rd ? roundMode(rd, p.work) : p.work;
       if (talking) mode = p.seated ? 'sit' : 'talk';
-      else if (p.work !== 'sit' && p.work !== 'none' && d < TURN_TO) mode = 'none'; // down tools to greet you
-      if (mode === 'none' && !talking) {
+      else if (mode !== 'sit' && mode !== 'none' && d < TURN_TO) mode = 'none'; // down tools to greet you
+      if (mode === 'none' && !talking && !walking) {
         p.gestureT -= step;
         if (p.gestureT <= 0) {
           p.gestureLeft = 1.4 + p.rng() * 1.4;
@@ -333,21 +357,31 @@ export class Folk implements GameSystem {
         if (p.gestureLeft > 0) { p.gestureLeft -= step; mode = 'talk'; }
       }
       // ---- turning: the body to you when talking or close by, back home when you leave
-      if (!p.seated) {
+      if (walking) p.yaw = dampAngle(p.yaw, rd!.yaw, 9, step);
+      else if (!p.seated) {
         const want = talking || (near && d < TURN_TO) ? toPlayer : p.home;
         p.yaw = dampAngle(p.yaw, want, talking ? 6 : near ? 2.6 : 1.2, step);
       }
-      const headWant = talking || near ? clamp(angleDelta(p.yaw, toPlayer), -1.1, 1.1) : 0;
+      // (stopped to take in a view, they look slowly about)
+      const idleLook = rd && !walking && rd.doing === 'look' ? Math.sin(p.anim.time * 0.4 + p.anim.seed) * 0.7 : 0;
+      const headWant = talking || near ? clamp(angleDelta(p.yaw, toPlayer), -1.1, 1.1) : idleLook;
       p.look = damp(p.look, headWant, 5, step);
 
       // ---- pose
       const a = p.anim;
       a.time += step;
       a.mode = mode;
+      a.speed = rd?.speed ?? 0;
+      if (walking) a.phase += (a.speed / 0.6) * step;
+      // a small thing done at a stop: a taper lit at the shrine now and then
+      if (rd && !walking && rd.doing === 'kindle' && !talking && !near) {
+        if (!a.action && (p.doT -= step) <= 0) { a.action = 'kindle'; a.actionT = 0; p.doT = 3.5 + p.rng() * 3; }
+      }
+      if (a.action === 'kindle') { a.actionT += step / 1.2; if (a.actionT >= 1) { a.action = ''; a.actionT = 0; } }
       const rate = poseHuman(p.rig, a);
       const r = p.rig;
       // a slow shift of weight from foot to foot, and the head turned toward you
-      if (!p.seated) { const sway = Math.sin(a.time * 0.45 + a.seed) * 0.03; r.r(B.Hips, 0, 0, sway); r.r(B.Spine, 0, 0, -sway * 0.8); }
+      if (!p.seated && !walking) { const sway = Math.sin(a.time * 0.45 + a.seed) * 0.03; r.r(B.Hips, 0, 0, sway); r.r(B.Spine, 0, 0, -sway * 0.8); }
       r.r(B.Head, -0.05 * Math.min(1, Math.abs(p.look)), p.look * 0.78, 0);
       r.r(B.Spine, 0, p.look * 0.22, 0);
       r.apply(step, rate);
@@ -358,6 +392,25 @@ export class Folk implements GameSystem {
       if (d < PLATE) hud.tag(p.x, p.y + p.plate, p.z, p.tag);
       else if (d < MARK && p.marker !== 'none') hud.tag(p.x, p.y + p.plate, p.z, p.markOnly);
     }
+  }
+
+  /** On their round: step along it, and take their talk spot, map dot and body with them. */
+  private walk(p: Person, step: number, d: number): void {
+    const r = p.round!, g = this.g;
+    r.tick(step, { hold: p.held, stay: this.talking === p || (d < 4.5 && g.player.alive) });
+    if (r.x !== p.x || r.z !== p.z) {
+      p.x = r.x; p.z = r.z; p.y = g.world.H.h(p.x, p.z);
+      p.dot.x = p.x; p.dot.z = p.z;
+      p.ia?.move(p.x, p.y, p.z);
+      p.body?.setNextKinematicTranslation({ x: p.x, y: p.y + 0.8 * p.size, z: p.z });
+    }
+    if (!r.walking) p.home = r.yaw;
+  }
+
+  /** Who is out on their round just now (for the map and tests). */
+  roundState(id: NpcId): { x: number; z: number; walking: boolean; at: number; held: boolean } | null {
+    const p = this.people.get(id);
+    return p?.round ? { x: p.x, z: p.z, walking: p.round.walking, at: p.round.at, held: p.held } : null;
   }
 
   /** World position of a folk's head, for cameras that want to frame them. */
