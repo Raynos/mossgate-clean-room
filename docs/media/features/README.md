@@ -166,8 +166,8 @@ Re-shoot: `node tools/media/shoot.mjs features/` (see `../README.md`). Captions 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** A ledge of the crag: a plank platform on the slope with its rope post and pennant, the "Climb the rope" prompt and the clock at the top. Weak: the hero is out of sight under the platform; a lens close behind him is pulled in on him by the platform, so this one is held 9 m back.
-- **Where:** The course 'crag' started from its line, the count waited out, then run 3 s with the stick held forward.
+- **What:** The hero climbing the crag's grass slope toward the first gate, its beam of light and the rope platform above him, the clock and "Gate 1/5" at the top.
+- **Where:** The course 'crag' started from its line, the count waited out, then run 1.4 s with the stick held forward and jump tapped.
 - **Why:** Climb root holds and ledges to the lookout. (src/game/courses.ts)
 
 ## The Thornring wakes

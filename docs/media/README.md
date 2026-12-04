@@ -117,16 +117,17 @@ Every section is shot from V2:
 | Section   | Shot from (production build) | Date       |
 |-----------|------------------------------|------------|
 | golden/   | `bad8e02`                    | 2026-12-04 |
-| zone/     | `a285157`                    | 2026-12-04 |
+| zone/     | `bad8e02`                    | 2026-12-04 |
 | hud/      | `a285157`                    | 2026-12-04 |
-| features/ | `a285157`                    | 2026-12-04 |
+| features/ | `bad8e02`                    | 2026-12-04 |
 | combat/   | `a285157`                    | 2026-12-04 |
 | clips/    | `a285157`                    | 2026-12-04 |
 | trailer/  | `a285157`                    | 2026-12-04 |
 
 The game at `a285157` is the game at `d0b0f39`: the commits after it
-change only this library. golden/ has the HUD off, so the HUD and
-name-tag changes after `622683a` do not reach it.
+change only this library. hud/ stays at `a285157`: nothing after it
+changes the minimap or the windows. combat/, clips/ and trailer/ stay
+at `a285157` until the boss balance work lands.
 
 - **Stills** are shot three times, once per layout, each with that
   layout's own HUD: 402x874 portrait and 874x402 landscape (both

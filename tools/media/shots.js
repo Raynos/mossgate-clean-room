@@ -107,12 +107,6 @@ const MS = {
     if (o.stick !== false) A.stick({ x: 0, y: 1 });
     if (o.jumpEvery) { const n = Math.round(secs / o.jumpEvery); for (let i = 0; i < n; i++) { await A.tap('jump', M, 4); await M.secs(o.jumpEvery); } }
     else await M.secs(secs);
-    // a held lens o.back metres behind the hero, where the course's scaffolds would pull the boom in on him
-    if (o.back) {
-      const p = A.g.player.pos, y = A.g.player.yaw ?? A.g.cam.yaw;
-      M.cam({ pos: [p.x - Math.sin(y) * o.back, p.y + o.back * 0.5, p.z - Math.cos(y) * o.back], at: [p.x, p.y + 1, p.z] });
-      await M.secs(0.3);
-    }
     return c;
   },
 };
@@ -868,10 +862,10 @@ const MEDIA_SHOTS = [
     async setup(M, A) { await MS.course(M, A, 'quarryrun', 3); },
     what: 'The hero on the long plank bridge over the quarry, the clock at the top.' },
   { id: 'features/course-crag', hour: 9.5, title: "Hob's Crag",
-    where: "The course 'crag' started from its line, the count waited out, then run 3 s with the stick held forward.",
+    where: "The course 'crag' started from its line, the count waited out, then run 1.4 s with the stick held forward and jump tapped.",
     why: 'Climb root holds and ledges to the lookout. (src/game/courses.ts)',
-    async setup(M, A) { await MS.course(M, A, 'crag', 3, { jumpEvery: 0.7, back: 9 }); },
-    what: 'A ledge of the crag: a plank platform on the slope with its rope post and pennant, the "Climb the rope" prompt and the clock at the top. Weak: the hero is out of sight under the platform; a lens close behind him is pulled in on him by the platform, so this one is held 9 m back.' },
+    async setup(M, A) { await MS.course(M, A, 'crag', 1.4, { jumpEvery: 0.7 }); },
+    what: 'The hero climbing the crag\'s grass slope toward the first gate, its beam of light and the rope platform above him, the clock and "Gate 1/5" at the top.' },
   { id: 'features/thornring', hour: 9.5, keep: true, title: 'The Thornring wakes',
     where: 'The Thornring (-108, 150) on the Barrow Downs, the first ring started; 4 s in.',
     why: 'A wave arena: three rings of five waves round a heart-fire (src/game/trials.ts).',
