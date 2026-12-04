@@ -258,6 +258,14 @@ void main() {
   #ifdef MOSS
     float mn = texture2D(uNoiseTex, vWp.xz * 0.17 + vWp.y * 0.11).g;
     float mossy = smoothstep(0.62, 0.9, N.y + (mn - 0.5) * 0.5) * uMoss;
+    // A dressed top is level all over, so the rule above painted it one flat green (a slab or a wall cap read as a
+    // green tile). On the level, moss gathers in patches a pace or two across and the stone shows between them.
+    float mpatch = texture2D(uNoiseTex, vWp.xz * 0.061 + 0.37).r * 0.65 + mn * 0.35;
+    float level = smoothstep(0.93, 0.99, N.y);
+    #ifdef COURSE
+      level = max(level, step(0.25, dot(vGrain, vGrain))); // a dressed block's top is one flat face even when it lies to a hill
+    #endif
+    mossy *= mix(1.0, smoothstep(0.44, 0.56, mpatch), level);
     albedo = mix(albedo, uMossCol * (0.8 + mn * 0.45), mossy);
   #endif
   vec3 col = shade(albedo, N, vWp, pl, sh, uRim, uEmissive + lit * 1.6);
