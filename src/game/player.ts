@@ -96,6 +96,8 @@ export class Player {
   /** seconds off the ground */
   airT = 0;
   private runT = 0;
+  /** walking on with the stick and getting nowhere: where it started, and for how long */
+  private pushing = false; private heldX = 0; private heldZ = 0; private heldT = 0;
   private stepPhase = 0;
   private busyT = 0; private busyDur = 1; private busyAt = 0; private busyCb: (() => void) | null = null;
   private deadT = 0;
@@ -253,6 +255,7 @@ export class Player {
       want = Math.min(1, Math.hypot(ix, iy));
       const m = Math.hypot(mx, mz) || 1; mx /= m; mz /= m;
     }
+    this.pushing = want > 0.5 && this.state === 'normal';
     // sprint: hold dodge after a roll, or just keep running flat out
     this.runT = want > 0.92 && this.grounded ? this.runT + dt : 0;
     this.sprinting = want > 0.6 && !fp && this.state === 'normal' && (inp.is('sprint') || (inp.is('dodge') && this.rollCd < 0.3) || this.runT > 1.6);
@@ -385,6 +388,41 @@ export class Player {
       this.airT = 0;
     }
     if (this.grounded) this.airT = 0;
+    this.unstick(dt);
+  }
+
+  /**
+   * The unstuck rule: two seconds of walking on with the stick without getting half a metre from where it started
+   * (wedged between a post and a bank, caught in a crease of rock) and the hero is set free: lifted onto the nearest
+   * clear, standable ground within 2.5 m the way they were pushing, with a clear way to it at the chest.
+   */
+  private unstick(dt: number): void {
+    const p = this.pos;
+    if (!this.pushing || Math.hypot(p.x - this.heldX, p.z - this.heldZ) > 0.5) { this.heldX = p.x; this.heldZ = p.z; this.heldT = 0; return; }
+    if ((this.heldT += dt) < 2) return;
+    this.heldT = 0;
+    const ph = this.g.physics;
+    // (only on the way they were pushing, give or take 60 degrees: a flat wall met square on is a stop, not a snag)
+    for (const r of [0.8, 1.3, 1.9, 2.5]) for (const turn of [0, 0.5, -0.5, 1.0, -1.0]) {
+      const a = this.yaw + turn, x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
+      // ground there: no more than a step up or a short drop, and not a slope steeper than the hero can walk
+      const top = p.y + 1.4, d = ph.raycast(x, top, z, 0, -1, 0, 3.4);
+      if (d >= 3.4) continue;
+      const y = top - d;
+      const dx = ph.raycast(x + 0.35, top, z, 0, -1, 0, 3.4), dz = ph.raycast(x, top, z + 0.35, 0, -1, 0, 3.4);
+      if (Math.abs(dx - d) > 0.4 || Math.abs(dz - d) > 0.4) continue;
+      if (!ph.fitsPlayer(x, y + 0.05, z)) continue;
+      // never through or over a wall, a fence or a gate: there must be a clear way from here to there at the knee
+      // and at the chest (so it frees the hero from a crease in the ground, not from anything built)
+      const ux = x - p.x, uy = y - p.y, uz = z - p.z, ul = Math.hypot(ux, uy, uz);
+      if (ph.sweep(p.x, p.y + 0.5, p.z, ux / ul, uy / ul, uz / ul, ul, 0.12) < ul) continue;
+      if (ph.sweep(p.x, p.y + 1.15, p.z, ux / ul, uy / ul, uz / ul, ul, 0.12) < ul) continue;
+      ph.teleportPlayer(x, y + 0.05, z);
+      p.set(x, y + 0.05, z);
+      this.vel.set(0, 0, 0);
+      this.heldX = x; this.heldZ = z;
+      return;
+    }
   }
 
   /** Pose, place and dress the body. Shared by every movement mode. */

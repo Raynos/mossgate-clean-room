@@ -143,6 +143,14 @@ export class Physics {
     return { x: mx, y: my, z: mz, grounded };
   }
 
+  private fitShape: RAPIER.Capsule | null = null;
+  /** Whether the player's capsule, feet at (x, y, z), would stand clear of everything solid. */
+  fitsPlayer(x: number, y: number, z: number): boolean {
+    this.fitShape ??= new RAPIER.Capsule(this.capsuleHalf, this.capsuleR - 0.02);
+    const at = { x, y: y + this.capsuleHalf + this.capsuleR + 0.03, z };
+    return !this.world.intersectionWithShape(at, IDENTITY, this.fitShape, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP_PLAYER, GROUP_WORLD | GROUP_PROP), this.playerCollider);
+  }
+
   teleportPlayer(x: number, y: number, z: number): void {
     const p = { x, y: y + this.capsuleHalf + this.capsuleR, z };
     this.playerBody.setTranslation(p, true);
