@@ -238,6 +238,8 @@ void main() {
       float tide = (1.0 - smoothstep(tw, tw * 2.2, abs(fract(tl) - 0.5))) * step(0.0, hw) * step(hw, 0.6);
       tide *= smoothstep(0.34, 0.42, texture2D(uNoiseTex, vWp.xz * 0.05 + floor(tl) * 0.23).b) * (1.0 - smoothstep(35.0, 70.0, distance(vWp, uCamPos)));
       albedo *= 1.0 + 0.5 * tide * bank;
+      // (asleep the bank is paper, and a pale line on paper is nothing: there the tide lines are pencil)
+      hInk = max(hInk, tide * bank * 0.55 * (1.0 - pl.wake));
       hInk = max(hInk, bank * (1.0 - smoothstep(0.012, 0.03, abs(hw - 0.02))) * 0.6 * (1.0 - smoothstep(40.0, 80.0, distance(vWp, uCamPos))));
     }
     // hachures: short pen strokes down the fall line, in rows, as a map-maker draws a bank (the map itself is
