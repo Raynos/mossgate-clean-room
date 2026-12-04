@@ -17,6 +17,8 @@ export const PAUSE_MS = {
   /** a blow on the hero */
   hurt: 45,
   hurtHeavy: 90,
+  /** the hero slipped a blow in the i-frames */
+  dodge: 50,
 } as const;
 
 /** A blow that does less than this share of its full damage reads as blocked. */

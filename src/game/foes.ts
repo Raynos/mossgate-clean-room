@@ -14,6 +14,7 @@ import { CAMPS, ELITE_SPOTS } from './data/population';
 import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './data/underpop';
 import type { AttackDef, Enemy, Marker, Projectile, ProjectileKind } from './combat/types';
 import { restHeal } from './combat/hush';
+import { PAUSE_MS } from './combat/weight';
 import { CombatWorld } from './combat/world';
 import type { Game, GameSystem } from './game';
 import { clearYaw, spotBy } from './resume';
@@ -202,22 +203,24 @@ export class Foes implements GameSystem {
       if (hit.staggered) { fx.ring(e.x, e.y + 0.1, e.z, 0xfff0c8, e.radius * 4.5, 0.3, 2); g.sfx('stagger', e.x, e.y, e.z, 0.8); }
       const fam = ENEMIES[e.kind].shape;
       g.sfx(hit.crit ? 'hit_crit' : fam === 'golem' || fam === 'warden' ? 'hit_stone' : fam === 'hound' || fam === 'burrback' ? 'hit_wood' : 'hit_soft', hit.x, hit.y, hit.z, big ? 1 : 0.8, 0.9 + Math.random() * 0.25);
-      if (h.ranged) { hud.hitMarker(hit.killed); if (hit.crit) g.sfx('headshot', undefined, undefined, undefined, 0.7); g.hitstop(hit.killed ? 0.05 : 0.02); }
+      if (h.ranged) { hud.hitMarker(hit.killed); if (hit.crit) g.sfx('headshot', undefined, undefined, undefined, 0.7); }
+      // the hit's weight (combat/weight.ts) decides the pause, for every blow, shot and kill
+      if (h.pause > 0) g.hitstop(h.pause / 1000);
     });
     ev.on('enemyDied', ({ enemy: e }) => {
       g.sfx(ENEMIES[e.kind].shape === 'mossling' ? 'mossling_pop' : 'enemy_die', e.x, e.y, e.z, 0.9, 0.85 + Math.random() * 0.3);
-      if (e.tier === 'elite' || e.tier === 'boss') { g.hitstop(0.22); g.cam.shake(0.6); g.audio.stinger('victory'); hud.banner(e.tier === 'boss' ? 'Laid to rest' : 'Bested', e.name, e.elite ? ELITES[e.elite].title : '', true); }
+      if (e.tier === 'elite' || e.tier === 'boss') { g.cam.shake(0.6); g.audio.stinger('victory'); hud.banner(e.tier === 'boss' ? 'Laid to rest' : 'Bested', e.name, e.elite ? ELITES[e.elite].title : '', true); }
     });
     ev.on('playerHit', (h) => {
-      const p = g.player, heavy = h.amount > g.sim.stats().maxHp * 0.13 || !!h.attack?.marker;
+      const p = g.player, heavy = h.strength === 'heavy';
       p.hurt(h.knockX, h.knockZ, heavy);
       g.cam.shake(heavy ? 0.6 : 0.32);
-      g.hitstop(heavy ? 0.09 : 0.045);
+      g.hitstop(h.pause / 1000);
       hud.number(p.pos.x, p.pos.y + 1.7, p.pos.z, `-${Math.max(1, Math.round(h.amount))}`, 'me', 0.9);
       fx.sparks(h.x, h.y, h.z, 7, 0xff8a6a, 5, 0.16);
       g.sfx(heavy ? 'slam' : 'enemy_hurt', undefined, undefined, undefined, 0.9);
     });
-    ev.on('playerDodged', () => { hud.number(g.player.pos.x, g.player.pos.y + 1.9, g.player.pos.z, 'Dodged', 'heal', 0.8); g.hitstop(0.05); });
+    ev.on('playerDodged', () => { hud.number(g.player.pos.x, g.player.pos.y + 1.9, g.player.pos.z, 'Dodged', 'heal', 0.8); g.hitstop(PAUSE_MS.dodge / 1000); });
     ev.on('projectileHit', ({ p, x, y, z, what }) => {
       const look = this.lookFor(p);
       if (what === 'water') { fx.puff(x, y, z, 5, 0xdff2ff, 0.6, 0.4, 1.4); g.sfx('splash', x, y, z, 0.5); }

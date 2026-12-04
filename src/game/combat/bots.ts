@@ -140,7 +140,7 @@ export class HeroBot {
     r.player.radius = HERO.radius;
     r.player.height = HERO.height;
     const ev = r.world.events;
-    this.offs.push(ev.on('playerHit', (h) => this.onHurt(h.amount, !!h.attack?.marker, h.knockX, h.knockZ)));
+    this.offs.push(ev.on('playerHit', (h) => this.onHurt(h.strength === 'heavy', h.knockX, h.knockZ)));
     this.offs.push(ev.on('playerDodged', () => void this.stats.dodged++));
   }
 
@@ -159,9 +159,8 @@ export class HeroBot {
   readonly chores = { lit: 0, took: 0, ate: 0 };
   private food: number[] = [];
 
-  private onHurt(amount: number, marked: boolean, kx: number, kz: number): void {
+  private onHurt(heavy: boolean, kx: number, kz: number): void {
     this.stats.hitsTaken++;
-    const heavy = amount > this.r.sim.stats().maxHp * 0.13 || marked;
     this.vx += kx;
     this.vz += kz;
     if ((heavy || this.act === 'free') && this.swing?.kind !== 'skill' && this.act !== 'busy') {

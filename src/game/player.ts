@@ -570,8 +570,7 @@ export class Player {
     this.charge = 0;
     const fx = this.pos.x + Math.sin(this.yaw) * a.range * 0.7, fz = this.pos.z + Math.cos(this.yaw) * a.range * 0.7;
     if (hits.length) {
-      g.onHits(hits, heavy, this.onFire);
-      g.hitstop(heavy ? 0.11 : 0.055);
+      g.onHits(hits, heavy, this.onFire); // the pause comes with each enemyHit (combat/weight.ts)
       g.cam.shake(heavy ? 0.42 : 0.16);
       this.rig.root.position.addScaledVector(_v.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), -0.04);
     } else if (heavy && !a.ring) {
