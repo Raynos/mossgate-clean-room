@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { UNDER_FIRE_XZ } from '../../world/under';
 import { BOSSES } from './bosses';
 import { HeroBot, runFight, type BotOpts, type FightResult } from './bots';
-import { HUSH, HUSH_REST, restHeal } from './hush';
+import { HUSH, HUSH_REST, restHeal, wakeFire } from './hush';
 import { TELL } from './kinds';
 import { makeRig, record, run, strikeAt, type Rig } from './testing';
 import type { Enemy } from './types';
@@ -38,6 +38,14 @@ describe('Old Hush: the rules of the fight', () => {
     expect(fromHearth).toBeGreaterThan(27); // the lair wakes at 27 m
     expect(fromHearth).toBeLessThan(42); // on the Cold Hearth's floor
     expect(Math.hypot(HUSH_REST.x - 100, HUSH_REST.z - 45)).toBeGreaterThan(BOSSES.oldhush.cloak!.radius);
+  });
+
+  it('lighting the hearth mid-fight still wakes you by the rest brazier, not in his ring', () => {
+    const lit = new Set(['cold_hearth', HUSH_REST.fire]);
+    expect(wakeFire('cold_hearth', (id) => lit.has(id))).toBe(HUSH_REST.fire);
+    lit.delete(HUSH_REST.fire);
+    expect(wakeFire('cold_hearth', (id) => lit.has(id))).toBe('cold_hearth');
+    expect(wakeFire('hollow_pond', () => true)).toBe('hollow_pond');
   });
 
   it('no snuffer ever puts out the rest brazier', () => {

@@ -13,7 +13,7 @@ import { zoneAt } from '../world/layout';
 import { CAMPS, ELITE_SPOTS } from './data/population';
 import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './data/underpop';
 import type { AttackDef, Enemy, Marker, Projectile, ProjectileKind } from './combat/types';
-import { restHeal } from './combat/hush';
+import { restHeal, wakeFire } from './combat/hush';
 import { hitMark, hurtMark } from '../render/hitmarks';
 import { PAUSE_MS } from './combat/weight';
 import { CombatWorld } from './combat/world';
@@ -500,6 +500,9 @@ export class Foes implements GameSystem {
     this.layerT -= real;
     if (this.layerT > 0 || !g.player.alive) return;
     this.layerT = 0.5;
+    // the hearth lit mid-fight: you still wake by the rest fire outside his ring
+    const at = sim.respawnFire(), wake = wakeFire(at, (id) => g.world.fires.isLit(id as FireId));
+    if (wake !== at) sim.setRespawnFire(wake as FireId);
     const under = g.world.caves.isUnder(p.x, p.y + 0.5, p.z);
     const cur = g.world.fires.fires.get(sim.respawnFire());
     if (cur && cur.under === under) return;

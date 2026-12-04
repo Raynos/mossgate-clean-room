@@ -86,7 +86,9 @@ fight as 180 s.
 ## Old Hush, a fight you choose (hush.test.ts)
 
 - The rest brazier `hush_rest` before the ring heals in full when lit or
-  when its flame is taken, and is the respawn fire. It stands at (130, 29)
+  when its flame is taken, and is the respawn fire, even after the hearth
+  is lit mid-fight (the real game woke the hero by the hearth, inside his
+  ring, until the wake was handed to the brazier). It stands at (130, 29)
   on the Cold Hearth floor: 30 m from the hearth (100, 32), outside the 27 m
   wake ring, and 34 m from where he rises (100, 45), outside his cloak.
 - His big blow, the hush-lunge, winds up for 1.4 s on a marked lane.

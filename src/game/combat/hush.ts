@@ -37,3 +37,16 @@ export const REST_FIRES: Readonly<Record<string, number>> = { [HUSH_REST.fire]: 
 export function restHeal(fire: string): number {
   return REST_FIRES[fire] ?? 0;
 }
+
+/** A fire inside a waiting lair, and the rest fire outside the ring that stands for it. */
+export const WAKE_AT: Readonly<Record<string, string>> = { cold_hearth: HUSH_REST.fire };
+
+/**
+ * Where the hero wakes when the last fire lit is `fire`: lighting the hearth
+ * mid-fight must not wake you inside Old Hush's ring, so a lit rest fire
+ * outside it takes the wake.
+ */
+export function wakeFire(fire: string, isLit: (id: string) => boolean): string {
+  const r = WAKE_AT[fire];
+  return r !== undefined && isLit(r) ? r : fire;
+}
