@@ -641,6 +641,7 @@ export class Hud {
       touch: this.mode !== 'desktop', since: this.tipSince, walked: this.walked, looked: this.looked, prompt: this.promptLabel,
       flame: p.flame > 0, fight: this.fighting && foesNear, dodged: this.dodged, ranged: p.ranged ?? null, drawn: p.drawn === 'ranged',
       canMount: this.canMount, riding: !!tr?.riding, seed: !!tr?.holding, gliding: !!tr?.gliding, answer: g.foes.lesson,
+      course: !!g.courses?.active,
     });
     for (const id of retire) this.retireTip(id);
     if (due) this.tipNow(due);

@@ -26,6 +26,8 @@ export interface TipFacts {
   /** a thistle head held, and gliding under it */
   seed: boolean;
   gliding: boolean;
+  /** a course is running (and with it any weapon lent for it): only the course's own tips speak */
+  course?: boolean;
   /** the answer the fight asks for right now (Foes.lesson, src/game/combat/lessons.ts) */
   answer?: 'hide' | 'mist' | 'riposte' | 'open' | null;
 }
@@ -33,6 +35,9 @@ export interface TipFacts {
 export interface Tip { title: string; text: string }
 
 export const TIP_ORDER: TipId[] = ['move', 'look', 'talk', 'fire', 'dodge', 'bow', 'mount', 'glide', 'hide', 'mist', 'riposte', 'open'];
+
+/** Tips that may speak on a course: drawing the bow (the archery green lends one) and drifting. */
+export const COURSE_TIPS: ReadonlySet<TipId> = new Set<TipId>(['bow', 'glide']);
 
 /** Tips that may speak in a fight: the roll, and each answer a foe asks for. */
 export const FIGHT_TIPS: ReadonlySet<TipId> = new Set<TipId>(['dodge', 'hide', 'mist', 'riposte', 'open']);
@@ -93,8 +98,8 @@ export function tipStep(done: ReadonlySet<TipId>, f: TipFacts): { retire: TipId[
   for (const id of TIP_ORDER) {
     if (done.has(id)) continue;
     if (tipKnown(id, f)) { retire.push(id); continue; }
-    // in a fight only the fight's own tip may speak
-    if (!due && tipDue(id, f) && (!f.fight || FIGHT_TIPS.has(id))) due = id;
+    // in a fight only the fight's own tip may speak, and on a course only the course's
+    if (!due && tipDue(id, f) && (!f.fight || FIGHT_TIPS.has(id)) && (!f.course || COURSE_TIPS.has(id))) due = id;
   }
   return { retire, due };
 }
