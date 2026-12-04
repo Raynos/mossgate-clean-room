@@ -48,7 +48,10 @@ caption says so and starts "Weak:".
 
 In all: 151 stills (zone 50, golden 18, HUD 26, combat 34, features
 23), each shot in portrait, landscape and desktop (453 takes), 17
-clips with their posters and 4 trailers, about 97 MB.
+clips with their posters and 4 trailers, about 116 MB: stills 49 MB
+(zone 16, golden 5, HUD 8, combat 12, features 8), clips 24 MB and
+trailers 44 MB. All of it is from one build, `f985a3c` (see "How it
+was shot").
 
 ## What is not here yet
 
@@ -102,6 +105,12 @@ layout. What the game had no switch for is done page-side in
   clock it is kept still; the HUD's toast and loot timers
   (`setTimeout`) are moved onto the fixed clock; camera shake is off
   for stills.
+- The walking hill: the game starts it on its round where the wall
+  clock puts it, so it strode into whichever lens was shot at that
+  hour (one take of the mill pond had its belly over the lens). Every
+  take now starts it at one place on the east edge, and the two
+  walking-hill items start it 185 m along its round, beside the slope
+  they look over.
 - The resting HUD: staging a save moves health, acorns, the quest and
   the zone all at once, and each would hold its bar or card up for
   seconds. The adapter sets those clocks long past and runs the fades
@@ -114,24 +123,20 @@ layout. What the game had no switch for is done page-side in
 
 ## How it was shot
 
-Every section is shot from V2, from two production builds, and one
-clip from a third:
-
-| Build     | Sections shot from it, whole                             |
-|-----------|----------------------------------------------------------|
-| `e4d43a7` | golden/, zone/, hud/ and features/                       |
-| `0db0404` | combat/, clips/ and trailer/                             |
-| `202703a` | clips/elite alone, re-shot off the boulder               |
-
-All were shot on 2026-12-04. `e4d43a7` has every look change of the
-day: the moss on stone tops, the painted hides, the ford, the beacon
-towers, the bog's banks, the giant toadstools, the Great Barrow's
-cutting and its throat drawn from afar, the far tree crowns, lichen on
-standing stones, the rebuilt meadow flowers, the shut flowers and dark
-garland at night, the well-house's thatch and the new roots.
-`0db0404` has the hides, the toadstools, the Barrow's cutting and the
-boss balance, but its far broadleaf crowns are flat hexagons, its
-standing stones have no lichen and its meadow flowers are the old ones.
+Every section, stills, clips and trailers alike, is shot from one
+production build, `f985a3c`, on 2026-12-04, so every picture shows the
+same game. It has every look change of the V2 night: the moss on stone
+tops, the painted hides and cloth, the ford, the beacon towers, the
+bog's banks and its tall reed beds, the giant toadstools, the Great
+Barrow's cutting and its throat drawn from afar, the far tree crowns,
+lichen on standing stones, the rebuilt meadow flowers, the shut
+flowers and dark garland at night, the well-house's thatch, the new
+roots, the dry-brush edge where the woken paint meets the sleeping
+land, and the flare when a fire catches. It also has the boss balance,
+the arrow's newest routes (round the quarry's stair tower, the stile
+and the glide landings), the talk shot
+that frames the speaker from its first frame, and the camera at the
+well-house rope.
 
 - **Stills** are shot three times, once per layout, each with that
   layout's own HUD: 402x874 portrait and 874x402 landscape (both
