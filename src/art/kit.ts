@@ -141,6 +141,9 @@ export const C = {
   plaster: 0xeadfc6, plasterWarm: 0xf0d9b0, plasterShade: 0xcdbf9f,
   timber: 0x4f3826, timberLight: 0x7a5a3c, plank: 0x93704a, plankLight: 0xb08b5e,
   turf: 0x4f9038, turfLight: 0x93c552, thatch: 0xc9a85a,
+  // a roof is old thatch gone to moss: deep moss at the eaves, weathered straw at the ridge, so it never reads as
+  // one more piece of the hill behind it
+  roofMoss: 0x3f8058, roofStraw: 0xd2b76a,
   iron: 0x3c3f45, brass: 0xd0a444, rope: 0xb99a66, cloth: 0xc9493a, clothBlue: 0x3f6fae, clothGold: 0xe2b23c, clothGreen: 0x4d8a4a,
   glowWarm: 0xffc66e, glowHot: 0xffe6a8, coal: 0x2a2523,
 };
@@ -227,7 +230,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   }
   // the turf roof, thick, with a plank fascia
   const half = d / 2 + 0.75, len = w + 1.1;
-  L.add(archRoof(len, half, rise + 0.35), { color: C.turf, colorTop: C.turfLight, lumpy: 0.09, speckle: 0.08, seed: o.seed }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
+  L.add(archRoof(len, half, rise + 0.35), { color: C.roofMoss, colorTop: C.roofStraw, lumpy: 0.09, speckle: 0.08, seed: o.seed }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
   // the underside: dark boards, for anyone standing in a doorway looking up
   W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 9, 0.25, true), { color: C.timber, colorTop: C.plank }, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
   for (const sx of [-1, 1]) {
@@ -241,7 +244,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     const rr = rise + 0.35, y = base + h - 0.05 + Math.sin(a) * rr, z = Math.cos(a) * half;
     const rx = Math.atan2(Math.cos(a) / half, Math.sin(a) / rr);
     const dark = i % 3 !== 0;
-    L.ico(1, 1, [x, y - 0.02, z, rx, 0, 0, 0.5 + r() * 0.65, 0.06, 0.34 + r() * 0.38], { color: dark ? 0x3f7c2f : 0x7fb648, colorTop: dark ? 0x5c9c3c : 0xa9d260, lumpy: 0.12, seed: (o.seed ?? 1) + i });
+    L.ico(1, 1, [x, y - 0.02, z, rx, 0, 0, 0.5 + r() * 0.65, 0.06, 0.34 + r() * 0.38], { color: dark ? 0x35704e : 0xb39a52, colorTop: dark ? 0x4f9160 : 0xdcc47c, lumpy: 0.12, seed: (o.seed ?? 1) + i });
   }
   // long grass and flowers along the ridge
   for (let i = 0; i < 16; i++) {
@@ -452,7 +455,7 @@ export function pedlarCart(ps: PropSet): void {
 export function kiln(ps: PropSet): void {
   const S = ps.stone, W = ps.wood, L = ps.leaf;
   S.lathe([[1.9, 0], [1.95, 0.5], [1.7, 1.3], [1.15, 2.0], [0.5, 2.35], [0.28, 2.45], [0.28, 2.7], [0.2, 2.7]], 10, [0, 0, 0], { color: 0x6b5a4a, colorTop: 0x8c7b66, lumpy: 0.08, flat: true, seed: 4 });
-  L.lathe([[1.98, 0.35], [1.76, 1.3], [1.2, 2.02], [0.7, 2.3]], 10, [0, 0.02, 0], { color: C.turf, colorTop: C.turfLight, lumpy: 0.07, speckle: 0.08 });
+  L.lathe([[1.98, 0.35], [1.76, 1.3], [1.2, 2.02], [0.7, 2.3]], 10, [0, 0.02, 0], { color: C.roofMoss, colorTop: 0x8fae5c, lumpy: 0.07, speckle: 0.08 });
   // the fire mouth
   W.box(0.9, 0.8, 0.3, [0, 0.4, 1.8], { color: 0x241a16 });
   ps.glowG.box(0.62, 0.42, 0.06, [0, 0.36, 1.96], { color: 0xff7a2a, colorTop: 0xffc66e });

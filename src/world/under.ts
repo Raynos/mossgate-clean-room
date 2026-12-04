@@ -589,7 +589,7 @@ export class Under {
       for (let i = 0; i < 3; i++) ps.leaf.box(0.05, 0.1, 0.1, [x0 - 0.43, 3.14 + i * 0.16, zc + (i - 1) * 0.16, 0.785, 0, 0], { color: 0xffd27a, glow: 1.2 });
       // a turf roof with timber eaves and a ridge log
       for (const s of [-1, 1]) {
-        ps.leaf.box(L + 1.5, 0.36, hw * 1.32 + 0.7, [xc, wall + 1.1, zc + s * (hw * 0.5 + 0.14), s * 0.62, 0, 0], { color: C.turf, colorTop: C.turfLight, lumpy: 0.14, seed: 40 + s });
+        ps.leaf.box(L + 1.5, 0.36, hw * 1.32 + 0.7, [xc, wall + 1.1, zc + s * (hw * 0.5 + 0.14), s * 0.62, 0, 0], { color: C.roofMoss, colorTop: C.roofStraw, lumpy: 0.14, seed: 40 + s });
         W.box(L + 1.7, 0.2, 0.3, [xc, wall + 0.02, zc + s * (hw + 0.72), s * 0.62, 0, 0], beam);
         for (const gx of [x0 - 0.75, x1 + 0.75]) W.box(0.16, 0.26, hw * 1.32 + 0.9, [gx, wall + 1.2, zc + s * (hw * 0.5 + 0.14), s * 0.62, 0, 0], beam);
         for (let i = 0; i < 9; i++) {
