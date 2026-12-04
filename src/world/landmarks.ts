@@ -132,7 +132,10 @@ export function buildLandmarks(H: Heights): PropSet {
     put(cx, cz, 0, 1, () => {
       for (const [R, n] of [[2.5, 11], [3.7, 16]] as const) for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + R, warm = (i * 7 + n) % 5 === 0;
-        ps.stone.box(0.72 + r() * 0.3, 0.14, 1.0 + r() * 0.16, [Math.cos(a) * R, 0, Math.sin(a) * R, 0, Math.PI / 2 - a + (r() - 0.5) * 0.12, 0], warm ? { color: 0xffb060, glow: 0.3 } : { color: 0x77766c, colorTop: 0xa9a892, lumpy: 0.03, flat: true, seed: 660 + i });
+        // (in the plain paint: the stone paint mosses whatever faces up, and a sett is all top, so the paving was
+        // a ring of grass-green tiles)
+        const tone = [0x8d8a7c, 0xa39f8c, 0x7c7b70, 0x97927f][(i * 3 + n) % 4];
+        ps.wood.box(0.72 + r() * 0.3, 0.14, 1.0 + r() * 0.16, [Math.cos(a) * R, 0, Math.sin(a) * R, 0, Math.PI / 2 - a + (r() - 0.5) * 0.12, 0], warm ? { color: 0xe9a868, colorTop: 0xf2b872, plain: true, flat: true } : { color: tone, colorTop: tone, lumpy: 0.03, flat: true, plain: true, seed: 660 + i });
       }
     });
   }
