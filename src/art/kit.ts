@@ -21,7 +21,7 @@ function mats() {
     _mats = {
       stone: toon({ vertexColors: true, moss: 0.75, mossColor: 0x5a8a3c, mottle: 0.45, cracks: true }),
       wood: toon({ vertexColors: true, mottle: 0.3, grain: true }),
-      leaf: toon({ vertexColors: true, wind: 0.12, rim: 0.15 }),
+      leaf: toon({ vertexColors: true, wind: 0.12, rim: 0.15, dabs: true }),
       glow: glow(0xffffff, 2.4, { vertexColors: true }),
     };
   }

@@ -23,6 +23,8 @@ export interface ToonOpts {
   mottle?: number;
   /** Wood: boards and grain drawn along each part's long axis. Needs an `aGrain` attribute (art/geo.ts). Ink look only. */
   grain?: boolean;
+  /** Leaf, turf and thatch: laid in short dabs of the brush that run down the surface. Ink look only. */
+  dabs?: boolean;
   /** Stone: a few wandering cracks and a settled, grainy wash. Ink look only. */
   cracks?: boolean;
   /** Moss creeping over upward faces (0..1). */
@@ -145,6 +147,27 @@ void main() {
     albedo *= 1.0 - 0.5 * seam;
   }
   #endif
+  #ifdef DABS
+  {
+    // Leaf, turf and thatch are laid in dabs: short strokes of a lighter and a darker green that run down the
+    // surface, so a roof or a bush is never one flat tone.
+    vec3 ds = cross(N, vec3(0.0, 1.0, 0.0));
+    ds = dot(ds, ds) > 0.02 ? normalize(ds) : vec3(1.0, 0.0, 0.0);
+    vec3 dt = cross(ds, N);
+    float du = dot(vWp, ds), dv = dot(vWp, dt);
+    float dfine = 1.0 - smoothstep(30.0, 80.0, distance(vWp, uCamPos));
+    // (the noise is value noise on a square lattice: sampled askew, twice, so no dab comes out square)
+    vec2 dp = vec2(du, dv * 0.3);
+    float dn = texture2D(uNoiseTex, mat2(0.8, -0.6, 0.6, 0.8) * dp * 0.23).r * 0.6 + texture2D(uNoiseTex, mat2(0.47, 0.88, -0.88, 0.47) * dp * 0.31 + 0.3).g * 0.4;
+    float dn2 = texture2D(uNoiseTex, mat2(0.92, 0.39, -0.39, 0.92) * dp * 0.07 + 0.5).b;
+    float lightDab = smoothstep(0.56, 0.6, dn) * dfine, darkDab = smoothstep(0.44, 0.4, dn) * dfine;
+    albedo *= 1.0 + 0.24 * lightDab - 0.32 * darkDab;
+    // and thin strokes down the slope, the straw or the blades themselves
+    float straw = smoothstep(0.52, 0.6, texture2D(uNoiseTex, vec2(du * 0.9, dv * 0.045)).g) * (1.0 - smoothstep(18.0, 50.0, distance(vWp, uCamPos)));
+    albedo *= 1.0 - 0.2 * straw;
+    albedo *= 0.9 + 0.2 * smoothstep(0.35, 0.65, dn2);
+  }
+  #endif
   #ifdef CRACKS
   {
     // Stone: pigment settled in the grain, and a few wandering cracks where two low waves of noise cross level
@@ -182,6 +205,7 @@ export function toon(o: ToonOpts = {}): ToonMaterial {
   if (o.strata) defines.STRATA = '';
   if (o.grain && LOOK) defines.GRAIN = '';
   if (o.cracks && LOOK) defines.CRACKS = '';
+  if (o.dabs && LOOK) defines.DABS = '';
   const m = new THREE.ShaderMaterial({
     uniforms: {
       ...G,
