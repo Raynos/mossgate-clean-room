@@ -51,12 +51,18 @@ void main() {
   vec3 body = mix(shallow, deep, dz) * light;
   // duckweed drifts on the bog
   float weed = smoothstep(0.56, 0.62, texture2D(uNoiseTex, vWp.xz * 0.045 + uTime * 0.0015).r + (b.r - 0.5) * 0.12) * murk;
-  body = mix(body, uWeed * light * (0.85 + b.g * 0.3), weed * 0.85);
+  // the mat is small leaves, not a sheet of paint: dark water shows in the gaps between rafts of them, a paler
+  // scatter lies on top, and its green is an olive that sits with the peat
+  float leafy = texture2D(uNoiseTex, vWp.xz * 0.83 + rip * 0.03).g, raft = texture2D(uNoiseTex, vWp.xz * 0.19 + 0.4).b;
+  float gap = smoothstep(0.36, 0.27, leafy) + smoothstep(0.3, 0.2, raft) * 0.6;
+  vec3 weedCol = uWeed * light * (0.6 + b.g * 0.2 + 0.24 * smoothstep(0.56, 0.72, leafy) + 0.12 * smoothstep(0.45, 0.7, raft));
+  weedCol = mix(vec3(dot(weedCol, vec3(0.3, 0.55, 0.15))), weedCol, 0.72) * vec3(0.9, 0.8, 0.86);
+  body = mix(body, weedCol, weed * 0.85 * (1.0 - min(gap, 1.0) * 0.72));
   // and loose flecks of it between the mats, with peat-brown tea swirling slowly underneath
   float fleck = step(0.83, texture2D(uNoiseTex, vWp.xz * 0.61 + rip * 0.05 + uTime * 0.004).g) * murk * (1.0 - weed);
   float tea = smoothstep(0.38, 0.7, texture2D(uNoiseTex, vWp.xz * 0.021 - uTime * 0.0021).b + (a.g - 0.5) * 0.25) * murk * dz;
   body = mix(body, uBogShallow * light * 1.25, tea * 0.4);
-  body = mix(body, uWeed * light * 1.2, fleck * 0.8);
+  body = mix(body, uWeed * light * vec3(0.8, 0.74, 0.78), fleck * 0.8);
   // bubbles come up through the peat: a ring opens here, then there
   vec2 bc = vWp.xz / 3.4, bi = floor(bc);
   float bh = fract(sin(dot(bi, vec2(127.1, 311.7))) * 43758.5453), bt = fract(uTime * 0.13 + bh * 9.0);
