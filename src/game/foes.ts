@@ -14,6 +14,7 @@ import { CAMPS, ELITE_SPOTS } from './data/population';
 import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './data/underpop';
 import type { AttackDef, Enemy, Marker, Projectile, ProjectileKind } from './combat/types';
 import { restHeal, wakeFire } from './combat/hush';
+import { LESSON_SECONDS, lessonFromHit, lessonFromOpen, lessonFromWindup, type Lesson } from './combat/lessons';
 import { hitMark, hurtMark } from '../render/hitmarks';
 import { PAUSE_MS } from './combat/weight';
 import { CombatWorld } from './combat/world';
@@ -86,6 +87,9 @@ function decalGeo(): THREE.BufferGeometry {
 
 export class Foes implements GameSystem {
   readonly combat: CombatWorld;
+  /** The answer this fight is asking for right now, for the hints-once tips (combat/lessons.ts). */
+  lesson: Lesson | null = null;
+  private lessonT = 0;
   private views = new Map<number, View>();
   private shots: Shot[] = [];
   private decals: Decal[] = [];
@@ -186,7 +190,9 @@ export class Foes implements GameSystem {
       hud.number(e.x, e.y + e.height + 0.5, e.z, '!', 'crit', 0.7);
       g.sfx(VOICE[ENEMIES[e.kind].shape] ?? 'enemy_alert', e.x, e.y, e.z, 0.6, 0.9 + Math.random() * 0.3);
     });
+    const learn = (l: Lesson | null): void => { if (l) { this.lesson = l; this.lessonT = LESSON_SECONDS; } };
     ev.on('windup', ({ enemy: e, attack: a }) => {
+      learn(lessonFromWindup(e.kind, a.id));
       const v = this.views.get(e.uid);
       v?.c.rig.hitFlash(1, 0.55, 0.3, a.marker ? 0.55 : 0.32, 3);
       if (a.windup > 0.85) g.sfx(VOICE[ENEMIES[e.kind].shape] ?? 'enemy_alert', e.x, e.y, e.z, 0.5, 0.7);
@@ -194,6 +200,7 @@ export class Foes implements GameSystem {
     ev.on('struck', ({ enemy: e, attack: a }) => this.struck(e, a));
     ev.on('enemyHit', (h) => {
       const hit = h.hit, e = hit.enemy, v = this.views.get(e.uid);
+      learn(lessonFromHit(e.kind, { strength: h.strength, onFire: h.onFire, ranged: h.ranged, exposed: !!e.exposed }));
       v?.c.rig.hitFlash(1, h.onFire ? 0.75 : 1, h.onFire ? 0.4 : 1, 0.95, 9);
       const n = Math.max(1, Math.round(hit.amount));
       hud.number(hit.x, hit.y + 0.35, hit.z, hit.crit ? `${n}!` : String(n), hit.crit ? 'crit' : h.onFire ? 'fire' : '', hit.crit ? 1.05 : 0.8);
@@ -338,6 +345,8 @@ export class Foes implements GameSystem {
     const t = p.target;
     t.level = g.sim.level();
     if (dt > 0) this.combat.update(dt, t);
+    this.lessonT -= real;
+    if (this.lessonT <= 0) this.lesson = null;
 
     // ---- creatures
     let boss: Enemy | null = null, bossD = 1e9;
@@ -347,6 +356,7 @@ export class Foes implements GameSystem {
       // a creature on the other layer (the caves below, the land above) is as good as far away
       const dist = Math.abs(e.y - p.pos.y) < 14 ? Math.hypot(e.x - p.pos.x, e.z - p.pos.z) : 1e4;
       const fam = c.familyName, dead = e.state === 'dead';
+      if (!dead && e.exposed && !this.lesson) { const l = lessonFromOpen(true, e.aggro, dist); if (l) { this.lesson = l; this.lessonT = LESSON_SECONDS; } }
       // spawn: up out of the ground; death: a squash, then a pop of leaves
       const sp = e.state === 'spawn' ? e.spawnT : 1;
       let s = e.scale * c.size * (0.25 + 0.75 * (1 - (1 - sp) * (1 - sp)));

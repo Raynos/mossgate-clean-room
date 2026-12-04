@@ -2,7 +2,7 @@
 // then retires for the save (hud.ts keeps a `tip:<id>` flag in the save). A tip the player has
 // already acted on retires without ever showing.
 
-export type TipId = 'move' | 'look' | 'talk' | 'fire' | 'dodge' | 'bow' | 'mount' | 'glide';
+export type TipId = 'move' | 'look' | 'talk' | 'fire' | 'dodge' | 'bow' | 'mount' | 'glide' | 'hide' | 'mist' | 'riposte' | 'open';
 
 export interface TipFacts {
   touch: boolean;
@@ -26,11 +26,16 @@ export interface TipFacts {
   /** a thistle head held, and gliding under it */
   seed: boolean;
   gliding: boolean;
+  /** the answer the fight asks for right now (Foes.lesson, src/game/combat/lessons.ts) */
+  answer?: 'hide' | 'mist' | 'riposte' | 'open' | null;
 }
 
 export interface Tip { title: string; text: string }
 
-export const TIP_ORDER: TipId[] = ['move', 'look', 'talk', 'fire', 'dodge', 'bow', 'mount', 'glide'];
+export const TIP_ORDER: TipId[] = ['move', 'look', 'talk', 'fire', 'dodge', 'bow', 'mount', 'glide', 'hide', 'mist', 'riposte', 'open'];
+
+/** Tips that may speak in a fight: the roll, and each answer a foe asks for. */
+export const FIGHT_TIPS: ReadonlySet<TipId> = new Set<TipId>(['dodge', 'hide', 'mist', 'riposte', 'open']);
 
 export function tipText(id: TipId, f: Pick<TipFacts, 'touch' | 'ranged'>): Tip {
   const t = f.touch, w = (f.ranged ?? 'bow').replace(/^long/, '');
@@ -43,6 +48,10 @@ export function tipText(id: TipId, f: Pick<TipFacts, 'touch' | 'ranged'>): Tip {
     case 'bow': return { title: 'Draw', text: t ? `Tap the swap button to draw your ${w}; drag the fire button to aim.` : `<b>R</b> draws your ${w}. Hold the left button to draw, let go to loose.` };
     case 'mount': return { title: 'The boar', text: t ? 'Tap the boar button to whistle him up.' : 'Press <b>F</b> to whistle up your boar.' };
     case 'glide': return { title: 'Thistledown', text: t ? 'Jump, then tap jump again in the air to drift.' : 'Jump, then press <b>Space</b> again in the air to drift.' };
+    case 'hide': return { title: 'Hard hide', text: t ? 'Light blows glance off. Hold the attack button for a heavy, or hit it while it is open.' : 'Light blows glance off. Hold the left button for a heavy, or hit it while it is open.' };
+    case 'mist': return { title: 'Mist', text: 'Mist shrugs off a cold staff. Take a flame from a lit brazier and it burns.' };
+    case 'riposte': return { title: 'Riposte', text: t ? 'Its blade turns a light blow and cuts back. Roll, then break its guard with a held heavy.' : 'Its blade turns a light blow and cuts back. <b>Shift</b> out, then break its guard with a held heavy.' };
+    case 'open': return { title: 'Open', text: 'It missed and is open: every blow lands double. Hit it now.' };
   }
 }
 
@@ -57,6 +66,7 @@ export function tipDue(id: TipId, f: TipFacts): boolean {
     case 'bow': return !!f.ranged && !f.fight;
     case 'mount': return f.canMount && !f.fight;
     case 'glide': return f.seed;
+    case 'hide': case 'mist': case 'riposte': case 'open': return f.answer === id;
   }
 }
 
@@ -84,7 +94,7 @@ export function tipStep(done: ReadonlySet<TipId>, f: TipFacts): { retire: TipId[
     if (done.has(id)) continue;
     if (tipKnown(id, f)) { retire.push(id); continue; }
     // in a fight only the fight's own tip may speak
-    if (!due && tipDue(id, f) && (!f.fight || id === 'dodge')) due = id;
+    if (!due && tipDue(id, f) && (!f.fight || FIGHT_TIPS.has(id))) due = id;
   }
   return { retire, due };
 }

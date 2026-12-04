@@ -31,6 +31,15 @@ describe('hints once', () => {
     expect(tipStep(new Set(), { ...f0, since: 30, fight: true }).due).toBe('dodge');
     expect(tipStep(new Set<TipId>(['dodge']), { ...f0, since: 30, fight: true }).due).toBe(null);
   });
+  it('teaches each answer a foe asks for, once, even mid-fight', () => {
+    const done = new Set<TipId>(['move', 'look', 'dodge']);
+    for (const id of ['hide', 'mist', 'riposte', 'open'] as const) {
+      expect(tipStep(done, { ...f0, fight: true, answer: id }).due).toBe(id);
+      expect(tipStep(new Set<TipId>([...done, id]), { ...f0, fight: true, answer: id }).due).toBe(null);
+    }
+    expect(tipStep(done, { ...f0, fight: true, answer: null }).due).toBe(null);
+    expect(tipText('hide', { touch: true, ranged: null }).text).toContain('Hold the attack button');
+  });
   it('speaks to the device in hand', () => {
     expect(tipText('dodge', { touch: false, ranged: null }).text).toContain('Shift');
     expect(tipText('dodge', { touch: true, ranged: null }).text).toContain('Tap');
