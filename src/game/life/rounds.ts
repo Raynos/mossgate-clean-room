@@ -76,8 +76,10 @@ export const ROUNDS: Partial<Record<NpcId, RoundDef>> = {
     via: [[[6, -11.2], [0, -8], [-13, -6]], [[-13, -6], [0, -8], [6, -11.2]]],
   },
   // the basket weaver: down to the reeds at the pond's edge and back with an armful
+  // (at the reeds east of the shrine-to-gate line: at (-8.6, 14.9) she stood on it, and a hero walking from the
+  // shrine's brazier to the gate's was held against her and opened her talk, docs/ROUND-1-CHECK.md, fix 02)
   osier: {
-    stops: [post('osier', 55, 'none'), stop(-8.6, 14.9, at(-8.6, 14.9, -6, 10), 8, 'carry')],
+    stops: [post('osier', 55, 'none'), stop(-4.6, 17.4, at(-4.6, 17.4, -3, 13), 8, 'carry')],
     via: [[], []],
   },
   // the Archery Green's warden: out to the butts to pull the arrows, along the line, and back
