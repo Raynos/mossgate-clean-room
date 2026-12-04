@@ -174,6 +174,14 @@ export class MapWin extends Win {
     const g = this.g, s = this.scale();
     ctx.fillStyle = under ? '#2a2630' : '#d9c9a0';
     ctx.fillRect(0, 0, W, H);
+    if (!under) {
+      // the margins are paper too: a warm wash that darkens a little toward the window's edge, and a fine tooth
+      const eg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.56);
+      eg.addColorStop(0, 'rgba(176,138,78,0)'); eg.addColorStop(1, 'rgba(176,138,78,0.22)');
+      ctx.fillStyle = eg; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(120,92,52,0.05)';
+      for (let i = 0; i < 260; i++) { const h1 = Math.sin(i * 127.1) * 43758.5453, h2 = Math.sin(i * 311.7) * 43758.5453; ctx.fillRect((h1 - Math.floor(h1)) * W, (h2 - Math.floor(h2)) * H, 14 + (i % 5) * 9, 1); }
+    }
     const art = under ? this.underArt() : g.hud.mapArt;
     const x0 = this.sx(-HALF), y0 = this.sy(-HALF), side = HALF * 2 * s;
     ctx.imageSmoothingEnabled = true;
@@ -398,9 +406,14 @@ export class MapWin extends Win {
     ctx.strokeText(zd.name, x, y);
     ctx.fillStyle = '#3a281c'; ctx.fillText(zd.name, x, y);
     const band = 'band' in zd && zd.band ? `LEVELS ${zd.band[0]}\u2013${zd.band[1]}` : 'A SAFE PLACE';
-    ctx.font = `800 ${Math.round(size * 0.5)}px Nunito, system-ui, sans-serif`;
-    if ('letterSpacing' in sp) sp.letterSpacing = `${(size * 0.11).toFixed(1)}px`;
-    ctx.lineWidth = size * 0.22;
+    // the levels under it: never under nine pixels, and on a strip of bare paper so they read over hatching
+    const bs = Math.max(9 * this.u, Math.round(size * 0.5));
+    ctx.font = `800 ${bs}px Nunito, system-ui, sans-serif`;
+    if ('letterSpacing' in sp) sp.letterSpacing = `${(bs * 0.14).toFixed(1)}px`;
+    const bw = ctx.measureText(band).width / 2 + bs * 0.5;
+    ctx.fillStyle = 'rgba(244,234,208,0.86)';
+    ctx.beginPath(); ctx.roundRect(x - bw, y + size * 0.88 - bs * 0.72, bw * 2, bs * 1.44, bs * 0.5); ctx.fill();
+    ctx.lineWidth = bs * 0.3;
     ctx.strokeText(band, x, y + size * 0.88);
     ctx.fillStyle = '#7a4a22'; ctx.fillText(band, x, y + size * 0.88);
     if ('letterSpacing' in sp) sp.letterSpacing = '0px';
