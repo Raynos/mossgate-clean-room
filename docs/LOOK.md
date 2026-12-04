@@ -118,8 +118,45 @@ shader text as before. Results: `docs/look/spike/README.md`.
 | Paper tooth          | §10.6: in the last pass        | 5% of value        |
 | Low tier shot        | law 10                         | one frame a look   |
 
+### Lead: the look built (light and atmosphere)
+
+> Written by: Claude (Fable 5.2, lead)
+
+Read: the ten laws, §2 whole, §11, and lane S's notes above. The
+room stays on WebGL (§1.8), so each entry is built in the room's own
+GLSL, in `src/render/look.ts`.
+
+| Built               | Bible entry                     | Started from        |
+|---------------------|---------------------------------|---------------------|
+| One sky term        | §2.5: two numbers, not eleven   | sky x1.55, 40% plum |
+| Lamp pools          | §2.8: a baked plan of the       | 512 over 500 m,     |
+|                     | ground, zero draws              | decay 1.6, reach 12 |
+| Fires in the bake   | §2.8: more, smaller pools       | reach 15, beacon 40 |
+| Flicker stays live  | §2.7: a fixed pool of lights    | 4 lights, as before |
+| Sun kept pale       | §2.9: colour in the sky         | the room's own keys |
+| Asleep as paper     | LOOK rule 3 (not in the bible)  | paper 0.86 0.79 0.64|
+| Contact discs       | §2.4: one draw for all bodies   | not built yet       |
+
+Not taken: §2.1 to §2.3 (the room has one sun map and a moving sun),
+§2.4 GTAO (no normal target on this path; the line and the disc do
+the job of contact in this look), §2.6 (the room already has one
+switch for under the hills).
+
 ## Rounds
 
 Each critic round is a table here: Seen, Cause, Fix, commit.
 
-(none yet)
+### Round 1 (lead, by eye, six staged cameras)
+
+| Seen                         | Cause                    | Fix               |
+|------------------------------|--------------------------|-------------------|
+| Asleep land reads as snow    | a cold blue tint on      | paper, one blue   |
+|                              | everything, blue haze    | wash in the shade |
+| Hero grey in asleep land     | the wash took the living | rigs always paint |
+| Night line glows orange      | ink lighter than a dark  | ink never above   |
+|                              | scene                    | 42% of its ground |
+| Lime grass                   | a loud biome palette     | repainted to the  |
+|                              |                          | LOOK.md countries |
+| Lanterns light nothing       | four live lights only    | baked lamp pools  |
+
+Commits `0eb627f`, `26e8b9c`. Frames in `docs/look/ink/`.

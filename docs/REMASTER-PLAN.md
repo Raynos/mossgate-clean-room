@@ -91,12 +91,13 @@ wraps up. Lanes own files; no lane edits another's without the lead.
 
 | Lane | Who   | Owns                                      | State    |
 |------|-------|-------------------------------------------|----------|
-| H    | Opus  | input, windows, talk box, shop keys       | running  |
+| H    | Opus  | input, windows, talk box, shop keys       | done     |
 | X    | Opus  | quests, trials, services, items           | running  |
 | U    | Opus  | HUD rest, notices, loading screen         | running  |
-| S    | Fable | the style spike (asked to wrap up)        | wrapping |
-| C    | Fable | camera (asked to checkpoint, hand over)   | wrapping |
-| Lead | Fable | the look, camera, and all graphics after  | waiting  |
+| K    | Opus  | combat rules, tells, elites, Old Hush     | running  |
+| S    | Fable | the style spike                           | done     |
+| C    | Fable | camera (handed over to the lead)          | done     |
+| Lead | Fable | the look, camera, and all graphics after  | building |
 
 Next Opus lanes, opened as the three close: combat rules (tells, a
 skill per kind, fair elites, Old Hush), life (adventurers, chat
@@ -138,7 +139,17 @@ director, folk rounds), getting around (snags, stairs, ways out).
 
 | Phase | State        | Commit | Board |
 |-------|--------------|--------|-------|
-| 1     | started      |        |       |
-| 2     | started      |        |       |
-| 3     | started      |        |       |
-| 4-10  | not started  |        |       |
+| 1     | done         | 71c970e | (owed)                  |
+| 2     | done         | 0ddd3a3 | "Mossgate V2: three     |
+|       |              |         | looks" (artifact)       |
+| 3     | running (X)  |         |                         |
+| 4     | started      | 26e8b9c | (owed)                  |
+| 6     | camera done; | 0dc9023 | (owed)                  |
+|       | combat (K)   |         |                         |
+| 7     | HUD rest in  | aede1cd |                         |
+| 5, 8  | not started  |         |                         |
+| 9, 10 | not started  |         |                         |
+
+Phase 4 so far: ink is the default picture, asleep land is paper,
+lamp pools are baked. Owed in it: contact discs, the wet edge seen
+close, the sky as a wash, form in the mesh, each country's trees.
