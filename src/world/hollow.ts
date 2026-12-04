@@ -54,6 +54,10 @@ export function buildHollow(H: Heights): PropSet {
     }
   }
   const GAP = 0.175;
+  // A stile, where the wall stood between a traveller and the folk just inside it: south-east by Marigold's cart,
+  // the way in from the meadow lane and the bog (the phone run walked 20 m of wall to the south gate to buy cakes
+  // 9 m away). A gap a body wide between two upright slabs, with a step either side.
+  const STILES = [Math.atan2(26.8, 17.4)], STILE = 0.048;
   const segs = 60;
   const wrap = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));
   for (let i = 0; i < segs; i++) {
@@ -68,7 +72,21 @@ export function buildHollow(H: Heights): PropSet {
     }
     if (open || a1 - a0 < 0.02) continue;
     const wob = (k: number) => YARD_R + Math.sin(k * 3.0) * 0.8 + Math.sin(k * 7.0 + 1) * 0.4;
-    stoneWall(ps, Math.cos(a0) * wob(a0), Math.sin(a0) * wob(a0), Math.cos(a1) * wob(a1), Math.sin(a1) * wob(a1), gh, r, 1.25);
+    // (a stile is narrower than a run of wall, so the run it falls in is built in two pieces either side of it)
+    const g = STILES.find((q) => wrap(a0 - q) < STILE && wrap(a1 - q) > -STILE);
+    const runs: [number, number][] = g === undefined ? [[a0, a1]] : [[a0, a0 - wrap(a0 - g) - STILE], [a1 - wrap(a1 - g) + STILE, a1]];
+    for (const [b0, b1] of runs) if (b1 - b0 > 0.012) stoneWall(ps, Math.cos(b0) * wob(b0), Math.sin(b0) * wob(b0), Math.cos(b1) * wob(b1), Math.sin(b1) * wob(b1), gh, r, 1.25);
+  }
+  for (const g of STILES) {
+    const rr = YARD_R + Math.sin(g * 3.0) * 0.8 + Math.sin(g * 7.0 + 1) * 0.4;
+    ps.at(Math.cos(g) * rr, gh(Math.cos(g) * rr, Math.sin(g) * rr), Math.sin(g) * rr, Math.PI / 2 - g, 1, () => {
+      const S = ps.stone, slab = { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.06 };
+      for (const q of [-1, 1]) S.box(0.34, 1.7, 0.7, [q * (rr * STILE + 0.12), 0.75, 0, 0, 0, q * 0.05], { ...slab, seed: 900 + q });
+      S.box(1.5, 0.2, 0.8, [0, 0.04, 0.55], { ...slab, seed: 903 });
+      S.box(1.5, 0.2, 0.8, [0, 0.04, -0.55], { ...slab, seed: 904 });
+      ps.leaf.box(0.5, 0.34, 0.05, [rr * STILE + 0.12, 1.25, 0.37], { color: 0xe8d6a8 });
+      ps.leaf.box(0.3, 0.04, 0.06, [rr * STILE + 0.12, 1.25, 0.38], { color: 0x5e4630 });
+    });
   }
   // gateposts with lanterns at each gap
   for (const g of gaps) for (const s of [-1, 1]) {
