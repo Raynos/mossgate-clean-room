@@ -240,7 +240,12 @@ export interface SpawnOpts {
   relentless?: boolean;
   /** skip the rise-from-the-ground beat */
   instant?: boolean;
+  /** a ring it never steps out of (a hold's spawns keep to the hold) */
+  pen?: Pen;
 }
+
+/** A ring on the ground, centre and radius. */
+export interface Pen { x: number; z: number; r: number }
 
 /**
  * How a landed hit should feel, strongest first: 'kill' (it died), 'stagger'

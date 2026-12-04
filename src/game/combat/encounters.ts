@@ -3,8 +3,8 @@
 // point, waits for the group to be cleared, then runs the next.
 import { Bus } from '../../core/events';
 import { THORNRING, type EliteId, type EnemyId, type FireId } from '../../data/roster';
-import type { CombatWorld } from './world';
-import type { PlayerTarget, Wave } from './types';
+import { TUNING, type CombatWorld } from './world';
+import type { CombatEnv, PlayerTarget, Wave } from './types';
 
 export interface EncounterEvents {
   waveStarted: { index: number; total: number; bark?: string };
@@ -22,6 +22,35 @@ export interface EncounterOpts {
   group?: string;
   /** seconds between a clear and the next wave when the wave gives none (default 3) */
   delay?: number;
+}
+
+/** How far past the spawn ring a hold's foes may go (its pen). */
+export const PEN_MARGIN = 1;
+/** Steps the walk from a hold's centre out to a spawn point takes. */
+const HOLD_STEP = 0.5;
+
+/**
+ * Where a foe would stand at (x,z) if it walked there from the hold's centre
+ * on the hold's own floor, or null if it cannot: every step no steeper than a
+ * foe can climb, never off an edge, and the floor under each step a real one
+ * (asked from two heights it gives the same answer, where a platform's
+ * fallback hands back the height it was asked from). The Giant's Head beacon
+ * sits on his crown, a deck in the air: a point off it is no ground at all.
+ */
+export function holdFloor(env: CombatEnv, cx: number, cy: number, cz: number, x: number, z: number): number | null {
+  const real = (px: number, py: number, pz: number): number | null => {
+    const a = env.ground(px, py + 1.5, pz), b = env.ground(px, py + 2.5, pz);
+    return Number.isFinite(a) && Math.abs(a - b) < 0.05 ? a : null;
+  };
+  let y = real(cx, cy, cz) ?? cy;
+  const dx = x - cx, dz = z - cz, d = Math.sqrt(dx * dx + dz * dz);
+  const n = Math.max(1, Math.ceil(d / HOLD_STEP)), step = d / n;
+  for (let i = 1; i <= n; i++) {
+    const g = real(cx + (dx * i) / n, y, cz + (dz * i) / n);
+    if (g === null || Math.abs(g - y) > 0.03 + step * TUNING.maxSlopeTan) return null;
+    y = g;
+  }
+  return y;
 }
 
 export type EncounterState = 'ready' | 'running' | 'done' | 'failed';
@@ -124,28 +153,43 @@ export class Encounter {
     let eliteRing = 0;
     for (const s of wave.spawns) {
       for (let c = 0; c < s.count; c++) {
-        let sx: number, sz: number;
+        let a: number, r: number;
         if (s.elite) {
           // elites stride in from the far side, closer in
-          const a = base + Math.PI + eliteRing++ * 1.3;
-          sx = x + Math.sin(a) * this.radius * 0.7;
-          sz = z + Math.cos(a) * this.radius * 0.7;
+          a = base + Math.PI + eliteRing++ * 1.3;
+          r = this.radius * 0.7;
         } else {
-          const a = base + (i++ / Math.max(1, n)) * Math.PI * 2 + (env.rng() - 0.5) * 0.4;
-          const r = this.radius * (0.85 + env.rng() * 0.25);
-          sx = x + Math.sin(a) * r;
-          sz = z + Math.cos(a) * r;
+          a = base + (i++ / Math.max(1, n)) * Math.PI * 2 + (env.rng() - 0.5) * 0.4;
+          r = this.radius * (0.85 + env.rng() * 0.1);
         }
-        const g = env.ground(sx, y + 3, sz);
+        const at = this.place(a, r);
         this.world.spawn({
-          kind: s.kind, elite: s.elite, level: s.level, tier: s.tier, x: sx, y: Number.isFinite(g) ? g : y, z: sz,
-          group: this.group, relentless: true,
+          kind: s.kind, elite: s.elite, level: s.level, tier: s.tier, x: at.x, y: at.y, z: at.z,
+          group: this.group, relentless: true, pen: { x, z, r: this.radius + PEN_MARGIN },
         });
       }
     }
     this.events.emit('waveStarted', { index: this.index, total: this.total, ...(wave.bark ? { bark: wave.bark } : {}) });
     // an empty wave clears at once
     if (n === 0) this.onCleared();
+  }
+
+  /**
+   * A spawn point on the hold's own floor near bearing a, radius r: the point
+   * itself if a foe could walk there from the centre, else the nearest bearing
+   * either side that it could, else closer in, else the centre.
+   */
+  private place(a: number, r: number): { x: number; y: number; z: number } {
+    const { x, y, z } = this.opts, env = this.world.env;
+    for (let rr = r; rr > 1.5; rr *= 0.75) {
+      for (let k = 0; k < 12; k++) {
+        const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.26;
+        const px = x + Math.sin(b) * rr, pz = z + Math.cos(b) * rr;
+        const g = holdFloor(env, x, y, z, px, pz);
+        if (g !== null) return { x: px, y: g, z: pz };
+      }
+    }
+    return { x, y: holdFloor(env, x, y, z, x, z) ?? y, z };
   }
 }
 

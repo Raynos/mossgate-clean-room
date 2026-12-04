@@ -24,7 +24,7 @@ import { restHeal } from './hush';
 import { enemyHitWeight, PAUSE_MS, playerHitWeight } from './weight';
 import type {
   Camp, CombatEnv, CombatEvents, Enemy, EnemyState, EliteSpot, Hit, Marker, PlayerShot, PlayerStrike, PlayerTarget,
-  Projectile, ProjectileKind, SpawnOpts,
+  Pen, Projectile, ProjectileKind, SpawnOpts,
 } from './types';
 
 // ---------------------------------------------------------------- tuning
@@ -297,6 +297,8 @@ class Mob implements Enemy {
   returnStuck = 0;
   /** seconds this recover lasts (recoverOf, fixed when the recover begins) */
   recoverFor = 0;
+  /** the ring it may not leave (a hold's spawns), or null */
+  pen: Pen | null = null;
   wanderX = 0; wanderZ = 0; wanderT = 0; wanderR = 4;
   haste = 1;
   ringsLeft = 0;
@@ -445,6 +447,7 @@ export class CombatWorld {
     // from its uid, not the fight's dice, so the spread does not reshuffle every roll after it
     if (!boss) m.pace = 1 + TUNING.paceSpread * (2 * ((m.uid * 0.6180339887) % 1) - 1);
     m.x = o.x; m.z = o.z;
+    m.pen = o.pen ?? null;
     const g = this.env.ground(o.x, o.y + 1.5, o.z);
     const ground = Number.isFinite(g) ? g : o.y;
     if (m.flying) {
@@ -1724,7 +1727,7 @@ export class CombatWorld {
     for (let i = 0; i < count; i++) {
       const ang = this.env.rng() * TAU;
       const r = m.radius + 2 + this.env.rng() * 2.5;
-      const add = this.spawn({ kind, level: lvl, x: m.x + Math.sin(ang) * r, y: m.y, z: m.z + Math.cos(ang) * r, group: m.group, relentless: true }) as Mob;
+      const add = this.spawn({ kind, level: lvl, x: m.x + Math.sin(ang) * r, y: m.y, z: m.z + Math.cos(ang) * r, group: m.group, relentless: true, ...(m.pen ? { pen: m.pen } : {}) }) as Mob;
       add.summoned = true;
       add.homeX = m.homeX; add.homeY = m.homeY; add.homeZ = m.homeZ;
     }
@@ -2462,6 +2465,7 @@ export class CombatWorld {
       const vx = m.dvx + (armoredNow ? 0 : m.kx);
       const vz = m.dvz + (armoredNow ? 0 : m.kz);
       if (vx !== 0 || vz !== 0) this.moveMob(m, vx * dt, vz * dt);
+      if (m.flying && m.pen) this.keepIn(m, m.pen);
       if (m.flying && m.state !== 'spawn') {
         const g = this.env.ground(m.x, m.y + 0.5, m.z);
         const w = this.env.water(m.x, m.z);
@@ -2504,8 +2508,22 @@ export class CombatWorld {
     return false;
   }
 
+  /** A flyer that has drifted past its pen's edge is set back on it. */
+  private keepIn(m: Mob, pen: Pen): void {
+    const dx = m.x - pen.x, dz = m.z - pen.z, d = Math.sqrt(dx * dx + dz * dz);
+    if (d <= pen.r) return;
+    m.x = pen.x + (dx / d) * pen.r;
+    m.z = pen.z + (dz / d) * pen.r;
+  }
+
   /** Can a ground mob step to (x,z)? Sets this.gy to the ground height there. */
   private canStand(m: Mob, x: number, z: number): boolean {
+    const pen = m.pen;
+    if (pen) {
+      // no step out past a hold's ring (a step back in from outside it is fine)
+      const nd = (x - pen.x) ** 2 + (z - pen.z) ** 2;
+      if (nd > pen.r * pen.r && nd > (m.x - pen.x) ** 2 + (m.z - pen.z) ** 2) return false;
+    }
     const g = this.env.ground(x, m.y + 1.5, z);
     if (!Number.isFinite(g)) return false;
     const sx = x - m.x, sz = z - m.z;
@@ -2513,6 +2531,8 @@ export class CombatWorld {
     const dy = g - m.y;
     if (dy > 0.03 + step * TUNING.maxSlopeTan) return false;
     if (dy < -8) return false;
+    // a hold's foes keep to its floor: no dropping off a ledge out of the hero's reach
+    if (pen && -dy > 0.03 + step * TUNING.maxSlopeTan) return false;
     if (!m.prof.swim) {
       const w = this.env.water(x, z);
       if (w - g > TUNING.maxWade) return false;
