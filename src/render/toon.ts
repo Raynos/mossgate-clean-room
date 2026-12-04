@@ -161,14 +161,29 @@ void main() {
     vec3 gd = normalize(vGrain);
     vec3 sd = cross(gd, N);
     sd = dot(sd, sd) > 0.01 ? normalize(sd) : normalize(cross(gd, vec3(0.31, 0.2, 0.93)));
-    float along = dot(vWp, gd), across = dot(vWp, sd) / 0.23;
+    float along = dot(vWp, gd);
+    // A round part (a trunk, a post, a rail) has a normal that turns across it, and a board laid out from the
+    // normal and the place in the world comes out as moire: fine rings where the two beat. Its strips of bark are
+    // laid by the angle round the grain instead, fourteen to the turn, which needs no place in the world at all.
+    float bent = step(2e-5, dot(fwidth(N), vec3(1.0)));
+    vec3 gu = cross(gd, vec3(0.31, 0.2, 0.93));
+    gu = dot(gu, gu) > 0.01 ? normalize(gu) : normalize(cross(gd, vec3(1.0, 0.0, 0.0)));
+    float turn = atan(dot(N, cross(gd, gu)), dot(N, gu)) * (14.0 / 6.2832);
+    // metres to a strip: a handle's strips are too small to draw, a great trunk's are a pace wide
+    float girth = length(fwidth(vWp)) / max(fwidth(turn), 1e-5);
+    float body = mix(1.0, smoothstep(0.012, 0.05, girth), bent);
+    // (the furrows of bark wander a little on their way up, where a sawn board's edge is ruled)
+    float wander = (texture2D(uNoiseTex, vec2(turn * 0.05 + 0.3, along * 0.07)).r - 0.5) * 0.7;
+    float across = bent > 0.5 ? turn + wander : dot(vWp, sd) / 0.23;
     float bi = floor(across), bf = fract(across);
-    float bh = fract(sin(bi * 12.9898 + floor(dot(vWp, N) * 3.0) * 4.1) * 43758.5453);
+    float bh = fract(sin(bi * 12.9898 + (1.0 - bent) * floor(dot(vWp, N) * 3.0) * 4.1) * 43758.5453);
+    bh = mix(0.5, bh, body);
     float gdist = distance(vWp, uCamPos), fine = 1.0 - smoothstep(26.0, 70.0, gdist);
-    float seam = smoothstep(0.09, 0.03, min(bf, 1.0 - bf)) * fine;
+    float pen = clamp(0.011 / max(girth, 1e-4), 0.015, 0.3);
+    float seam = mix(smoothstep(0.09, 0.03, min(bf, 1.0 - bf)), smoothstep(pen * 2.6, pen, min(bf, 1.0 - bf)) * body, bent) * fine;
     // a butt joint here and there along a board
     float jf = fract(along / 2.3 + bh * 7.0);
-    seam = max(seam, smoothstep(0.012, 0.004, min(jf, 1.0 - jf)) * step(0.72, bh) * fine);
+    seam = max(seam, smoothstep(0.012, 0.004, min(jf, 1.0 - jf)) * step(0.72, bh) * fine * (1.0 - bent));
     float streak = texture2D(uNoiseTex, vec2(across * 0.33 + bh, along * 0.035)).r;
     float streak2 = texture2D(uNoiseTex, vec2(across * 1.3, along * 0.09 + bh)).g;
     albedo *= 0.9 + bh * 0.2;
