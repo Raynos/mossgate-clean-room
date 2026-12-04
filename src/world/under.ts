@@ -531,7 +531,10 @@ export class Under {
           S.cyl(10.5, 11.2, 0.3, 26, [0, 0.0, 0], { color: 0x4a4c5c, colorTop: 0x6b6e80, lumpy: 0.04, flat: true });
           S.cyl(8.2, 8.8, 0.3, 22, [0, 0.25, 0], { color: 0x53566a, colorTop: 0x777a8e, lumpy: 0.04, flat: true });
           S.lathe([[0, 0.38], [3.2, 0.4], [4.0, 0.62], [4.5, 1.0], [4.2, 1.06], [3.6, 0.78], [0, 0.66]], 18, [0, 0, 0], { color: 0x3b3d4c, colorTop: 0x6a6d82, flat: true });
-          for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; S.box(0.9, 1.5 + (i % 3) * 0.35, 0.6, [Math.cos(a) * 6.6, 1.0, Math.sin(a) * 6.6, 0, -a, 0.06], { color: 0x45475a, colorTop: 0x7c7f96, lumpy: 0.08, seed: i }); ps.cyl(Math.cos(a) * 6.6, 1, Math.sin(a) * 6.6, 0.5, 1); }
+          for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; { const hh = 1.5 + (i % 3) * 0.35, cx = Math.cos(a) * 6.6, cz = Math.sin(a) * 6.6, tl = i % 2 ? 0.09 : -0.07;
+            // (each kerb stone is a worn tooth: five-sided, flattened, narrowing to a slanted chipped top, leaning its own way)
+            S.cyl(0.3, 0.58, hh, 5, [cx, 1.0, cz, 0.05 * ((i % 3) - 1), -a + i * 0.7, tl, 1, 1, 0.7], { color: 0x45475a, colorTop: 0x7c7f96, lumpy: 0.08, flat: true, seed: i });
+            S.cyl(0.05, 0.29, 0.36, 5, [cx - Math.sin(tl) * hh * 0.5, 1.0 + hh / 2 + 0.12, cz, 0, -a + i * 0.7, tl + (i % 2 ? 0.3 : -0.3), 1, 1, 0.7], { color: 0x5a5d72, colorTop: 0x9296ae, lumpy: 0.06, flat: true, seed: i + 30 }); } ps.cyl(Math.cos(a) * 6.6, 1, Math.sin(a) * 6.6, 0.5, 1); }
           for (let i = 0; i < 7; i++) { const a = i * 0.9; W.limb(Math.cos(a) * 1.6, 0.7, Math.sin(a) * 1.6, -Math.cos(a) * 1.2, 0.95, -Math.sin(a) * 1.2, 0.2, 0.16, 5, { color: 0x2a2630 }); }
           ps.cyl(0, 0.2, 0, 8.6, 0.2);
           ps.spot(`ufire:${id}`, 0, 1.5, 0);
