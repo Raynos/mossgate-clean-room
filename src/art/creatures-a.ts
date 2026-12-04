@@ -35,6 +35,8 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       } else {
         g.sphere(0.43, [0, 0.62, -0.02, -0.1, 0, 0, 1, 0.58, 1], { color: cap, colorTop: capTop, bone: CAP, glow: capGlow || undefined }, 12, 8);
         g.cyl(0.4, 0.3, 0.07, 10, [0, 0.52, -0.02, -0.1, 0, 0], { color: 0xf1e2c0, bone: CAP });
+        // moss hangs in tufts from the rim, so its edge is ragged, not turned on a lathe
+        for (let i = 0; i < 7; i++) { const th = (i / 7) * TAU + 0.4; g.cone(0.085, 0.15 + (i % 3) * 0.04, 4, [Math.sin(th) * 0.37, 0.56 - Math.cos(th) * 0.035, Math.cos(th) * 0.37 - 0.02, Math.PI, th, 0, 1, 1, 0.5], { color: 0x9cc060, colorTop: 0x5f8a3a, bone: CAP }); }
         const spots: [number, number, number, number][] = [[0, 0.86, 0.02, 0.09], [0.22, 0.78, 0.14, 0.07], [-0.24, 0.77, 0.06, 0.06], [0.1, 0.78, -0.26, 0.07], [-0.14, 0.8, -0.2, 0.05], [0.3, 0.7, -0.1, 0.05]];
         for (const [x, y, z, r] of spots) g.sphere(r, [x, y, z, 0, 0, 0, 1, 0.4, 1], { color: spot, bone: CAP, glow: v.rare ? 0.8 : undefined }, 7, 5);
       }
@@ -144,12 +146,18 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       g.cyl(0.33, 0.37, 0.14, 9, [0, 0.23, 0], { color: shadeHex(robe, 0.85), bone: HEM });
       for (let i = 0; i < 9; i++) { const th = (i / 9) * TAU; g.cone(0.1, 0.2 + (i % 3) * 0.07, 4, [Math.sin(th) * 0.29, 0.25, Math.cos(th) * 0.29, Math.PI, th, 0], { color: shadeHex(robe, 0.7), bone: HEM }); }
       g.ico(0.21, 1, [0, 0.99, 0, 0, 0, 0, 1, 1.05, 0.9], { color: robeTop, bone: CHEST });
+      // cloth in three planes: a short cape off the shoulders, the pinched waist under it, and the hem flaring out below
+      g.lathe([[0.09, 1.1], [0.25, 1.02], [0.31, 0.86], [0.3, 0.8]], 9, [0, 0, 0], { color: shadeHex(robeTop, 0.85), colorTop: shadeHex(robeTop, 1.25), bone: CHEST });
+      g.cyl(0.2, 0.21, 0.05, 9, [0, 0.7, 0], { color: shadeHex(hat, 0.7), bone: BODY });
+      g.lathe([[0.3, 0.36], [0.4, 0.2], [0.42, 0.14]], 9, [0, 0, 0], { color: shadeHex(robeTop, 0.9), colorTop: robe, bone: HEM });
       g.cyl(0.2, 0.22, 0.09, 9, [0, 1.08, 0], { color: deep ? 0x6a5a9a : 0xcfd8e8, bone: CHEST });
       g.sphere(0.17, [0, 1.22, 0.01], { color: 0x171a26, bone: HEAD }, 9, 7);
       eyes(g, 0.07, 1.215, 0.15, 0.04, HEAD, eye, 2.4);
       // the hat: a snuffer bell with its crooked handle
       g.cone(0.31, 0.6, 9, [0, 1.25, -0.02, -0.1, 0, 0], { color: hat, colorTop: hatTop, bone: HEAD });
       g.cyl(0.33, 0.33, 0.045, 9, [0, 1.235, -0.02, -0.1, 0, 0], { color: shadeHex(hat, 0.8), bone: HEAD });
+      // the inside of the bell catches what light there is: a warm rim under the brim
+      g.cyl(0.3, 0.26, 0.03, 9, [0, 1.205, -0.02, -0.1, 0, 0], { color: deep ? 0x9a8ad0 : 0xf0b04a, bone: HEAD, glow: 0.35 });
       g.limb(0, 1.83, -0.08, 0, 1.95, -0.2, 0.025, 0.022, 5, { color: shadeHex(hat, 0.8), bone: HEAD });
       g.limb(0, 1.95, -0.2, 0, 1.88, -0.34, 0.022, 0.02, 5, { color: shadeHex(hat, 0.8), bone: HEAD });
       g.ico(0.04, 0, [0, 1.87, -0.36], { color: hatTop, bone: HEAD });
