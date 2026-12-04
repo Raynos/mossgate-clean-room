@@ -93,7 +93,7 @@ export class Boar {
   constructor(readonly saddled: boolean, seed = 1) {
     let geo = boarGeo.get(saddled);
     if (!geo) { const g = new Geo(); buildBoar(g, saddled); geo = g.build({ smooth: true }); boarGeo.set(saddled, geo); }
-    this.rig = new Rig(BOAR_BONES, geo, { outline: 0.02, mat: toon({ vertexColors: true, rim: 0.4 }) });
+    this.rig = new Rig(BOAR_BONES, geo, { outline: 0.02, mat: toon({ vertexColors: true, rim: 0.4, hide: 1 }) });
     this.group.add(this.rig.root);
     this.anim.time = seed * 5.7;
   }

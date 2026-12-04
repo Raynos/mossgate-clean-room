@@ -11,6 +11,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const BODY = 0, CAP = 1, LL = 2, LR = 3, AL = 4, AR = 5;
   FAMILIES.mossling = {
+    hide: 'wash',
     stride: 7.5,
     bones: [bone('body', -1, 0, 0.3, 0), bone('cap', 0, 0, 0.6, 0), bone('legL', -1, 0.16, 0.18, 0), bone('legR', -1, -0.16, 0.18, 0), bone('armL', 0, 0.3, 0.42, 0.05), bone('armR', 0, -0.3, 0.42, 0.05)],
     build(g: Geo, v: Variant): void {
@@ -91,6 +92,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const BODY = 0, HEAD = 1, FL = 2, FR = 3, BL = 4, BR = 5, LEGS = [FL, FR, BL, BR];
   FAMILIES.burrback = {
+    hide: 'fur',
     stride: 6,
     bones: [bone('body', -1, 0, 0.44, 0), bone('head', 0, 0, 0.36, 0.4), bone('fl', 0, 0.26, 0.22, 0.25), bone('fr', 0, -0.26, 0.22, 0.25), bone('bl', 0, 0.28, 0.22, -0.25), bone('br', 0, -0.28, 0.22, -0.25)],
     build(g: Geo, v: Variant): void {
@@ -136,6 +138,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const BODY = 0, CHEST = 1, HEAD = 2, AL = 3, FL = 4, AR = 5, FR = 6, HEM = 7;
   FAMILIES.snuffer = {
+    hide: 'wash',
     stride: 3,
     floats: 0.05,
     bones: [bone('body', -1, 0, 0.55, 0), bone('chest', 0, 0, 0.95, 0), bone('head', 1, 0, 1.15, 0), bone('armL', 1, 0.2, 1.05, 0), bone('foreL', 3, 0.34, 0.8, 0.04), bone('armR', 1, -0.2, 1.05, 0), bone('foreR', 5, -0.34, 0.8, 0.04), bone('hem', 0, 0, 0.36, 0)],
@@ -238,6 +241,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const HIPS = 0, CHEST = 1, HEAD = 2, JAW = 3, TAIL = 4, FL = 5, FR = 6, BL = 7, BR = 8, LEGS = [FL, FR, BL, BR];
   FAMILIES.hound = {
+    hide: 'fur',
     stride: 4.2,
     bones: [bone('hips', -1, 0, 0.6, -0.3), bone('chest', 0, 0, 0.62, 0.22), bone('head', 1, 0, 0.78, 0.52), bone('jaw', 2, 0, 0.72, 0.62), bone('tail', 0, 0, 0.68, -0.52), bone('fl', 1, 0.2, 0.5, 0.3), bone('fr', 1, -0.2, 0.5, 0.3), bone('bl', 0, 0.2, 0.5, -0.36), bone('br', 0, -0.2, 0.5, -0.36)],
     build(g: Geo, v: Variant): void {
@@ -317,6 +321,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const BODY = 0, HEAD = 1, FL = 2, FR = 3, BL = 4, BR = 5, THROAT = 6, LEGS = [FL, FR, BL, BR];
   FAMILIES.toad = {
+    hide: 'skin',
     stride: 3.2,
     bones: [bone('body', -1, 0, 0.5, 0), bone('head', 0, 0, 0.66, 0.05), bone('fl', 0, 0.5, 0.34, 0.36), bone('fr', 0, -0.5, 0.34, 0.36), bone('bl', 0, 0.58, 0.3, -0.3), bone('br', 0, -0.58, 0.3, -0.3), bone('throat', 0, 0, 0.36, 0.42)],
     build(g: Geo, v: Variant): void {
@@ -437,6 +442,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const BODY = 0, HEAD = 1, AL = 2, AR = 3, LL = 4, LR = 5, EL = 6, ER = 7;
   FAMILIES.imp = {
+    hide: 'wash',
     stride: 8,
     bones: [bone('body', -1, 0, 0.42, 0), bone('head', 0, 0, 0.72, 0), bone('armL', 0, 0.2, 0.64, 0), bone('armR', 0, -0.2, 0.64, 0), bone('legL', 0, 0.1, 0.32, 0), bone('legR', 0, -0.1, 0.32, 0), bone('earL', 1, 0.17, 0.86, 0), bone('earR', 1, -0.17, 0.86, 0)],
     build(g: Geo, v: Variant): void {

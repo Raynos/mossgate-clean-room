@@ -11,6 +11,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const HIPS = 0, CHEST = 1, HEAD = 2, AL = 3, FL = 4, AR = 5, FR = 6, LL = 7, LR = 8;
   FAMILIES.golem = {
+    hide: 'stone',
     stride: 2.1,
     outline: 0.022,
     bones: [bone('hips', -1, 0, 0.95, 0), bone('chest', 0, 0, 1.5, 0.05), bone('head', 1, 0, 2.05, 0.2), bone('armL', 1, 0.85, 1.95, 0), bone('foreL', 3, 1.0, 1.25, 0.1), bone('armR', 1, -0.85, 1.95, 0), bone('foreR', 5, -1.0, 1.25, 0.1), bone('legL', 0, 0.4, 0.85, 0), bone('legR', 0, -0.4, 0.85, 0)],
@@ -93,6 +94,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const BODY = 0, WL = 1, WR = 2, HL = 3, HR = 4, AB = 5, HEAD = 6;
   FAMILIES.moth = {
+    hide: 'wash',
     stride: 2,
     outline: 0.012,
     double: true,
@@ -143,6 +145,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const BODY = 0, HEAD = 1, WL = 2, TL = 3, WR = 4, TR = 5, TAIL = 6, LEGS = 7;
   FAMILIES.crow = {
+    hide: 'fur',
     stride: 2,
     outline: 0.013,
     double: true,
@@ -192,6 +195,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const HIPS = 0, CHEST = 1, HEAD = 2, TAIL = 3, FL = 4, FR = 5, BL = 6, BR = 7, LEGS = [FL, FR, BL, BR];
   FAMILIES.ram = {
+    hide: 'fur',
     stride: 3.4,
     outline: 0.02,
     bones: [bone('hips', -1, 0, 0.95, -0.4), bone('chest', 0, 0, 0.98, 0.28), bone('head', 1, 0, 1.2, 0.66), bone('tail', 0, 0, 1.0, -0.86), bone('fl', 1, 0.26, 0.76, 0.36), bone('fr', 1, -0.26, 0.76, 0.36), bone('bl', 0, 0.26, 0.76, -0.46), bone('br', 0, -0.26, 0.76, -0.46)],
@@ -263,6 +267,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const BODY = 0, HEAD = 1, AR = 2, FR = 3, AL = 4, HEM = 5, FL = 6;
   FAMILIES.bogle = {
+    hide: 'wash',
     stride: 2.5,
     floats: 0.06,
     bones: [bone('body', -1, 0, 1.0, 0), bone('head', 0, 0, 1.5, 0), bone('armR', 0, -0.32, 1.32, 0), bone('bladeR', 2, -0.42, 0.95, 0.12), bone('armL', 0, 0.32, 1.32, 0), bone('hem', 0, 0, 0.62, 0), bone('foreL', 4, 0.42, 0.95, 0.12)],
@@ -346,6 +351,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 {
   const BODY = 0, AL = 1, AR = 2, LL = 3, LR = 4;
   FAMILIES.warden = {
+    hide: 'stone',
     stride: 1.9,
     outline: 0.024,
     bones: [bone('body', -1, 0, 1.5, 0), bone('armL', 0, 0.98, 1.9, 0), bone('armR', 0, -0.98, 1.9, 0), bone('legL', -1, 0.4, 0.62, 0), bone('legR', -1, -0.4, 0.62, 0)],

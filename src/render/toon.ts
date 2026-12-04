@@ -21,6 +21,8 @@ export interface ToonOpts {
   noShadow?: boolean;
   /** Soft colour variation painted over the surface from the shared noise texture. */
   mottle?: number;
+  /** A creature's hide, drawn in its rest pose: 1 fur, 2 stone, 3 dappled skin, 4 an uneven wash only. Ink look only. */
+  hide?: 1 | 2 | 3 | 4;
   /** Wood: boards and grain drawn along each part's long axis. Needs an `aGrain` attribute (art/geo.ts). Ink look only. */
   grain?: boolean;
   /** Leaf, turf and thatch: laid in short dabs of the brush that run down the surface. Ink look only. */
@@ -49,8 +51,15 @@ uniform float uWindAmt;
 attribute vec3 aGrain;
 varying vec3 vGrain;
 #endif
+#ifdef HIDE
+varying vec3 vRest;
+varying vec3 vRestN;
+#endif
 void main() {
   ${VERT_BODY}
+  #ifdef HIDE
+    vRest = position; vRestN = normal;
+  #endif
   #if defined(GRAIN) || defined(COURSE)
     vGrain = mat3(modelMatrix) * aGrain;
   #endif
@@ -89,6 +98,10 @@ varying vec3 vN;
 varying vec3 vCol;
 #if defined(GRAIN) || defined(COURSE)
 varying vec3 vGrain;
+#endif
+#ifdef HIDE
+varying vec3 vRest;
+varying vec3 vRestN;
 #endif
 ${COMMON}
 ${LIGHTING}
@@ -149,6 +162,42 @@ void main() {
   #ifdef MOTTLE
     float n = texture2D(uNoiseTex, vWp.xz * 0.09 + vWp.y * 0.05).r + texture2D(uNoiseTex, vWp.xy * 0.31 + vWp.z * 0.17).g * 0.5;
     albedo *= 1.0 + (n - 0.75) * uMottle;
+  #endif
+  #ifdef HIDE
+  if (lit < 0.001) {
+    // A hide is painted on the beast, not on the air it walks through: all of this is laid out in the model's own
+    // rest pose, so it stays put on the body as it runs. Close to only; from across a field a beast is its flat colour.
+    float hk = 1.0 - smoothstep(16.0, 34.0, distance(vWp, uCamPos));
+    // the wash pooled unevenly as it dried
+    albedo *= 1.0 + (texture2D(uNoiseTex, vRest.xy * 0.83 + vRest.z * 0.61).r - 0.5) * 0.2;
+    vec3 ra = abs(vRestN);
+    vec2 hp = ra.y > max(ra.x, ra.z) ? vRest.xz : (ra.x > ra.z ? vRest.zy : vRest.xy);
+    #if HIDE == 1
+      // fur: short pen ticks down the coat, in staggered columns, gathered into patches with bare coat between
+      vec2 hq = hp * vec2(8.0, 5.0);
+      hq.y += fract(sin(floor(hq.x) * 12.9898) * 43758.5453);
+      vec2 hid = floor(hq), hf = fract(hq);
+      float h1 = fract(sin(dot(hid, vec2(127.1, 311.7))) * 43758.5453), h2 = fract(h1 * 57.31);
+      float gather = smoothstep(0.34, 0.52, texture2D(uNoiseTex, hp * 0.37 + 0.2).g);
+      float hx = 0.5 + (h1 - 0.5) * 0.5 + (hf.y - 0.5) * (0.3 + (h2 - 0.5) * 0.5);
+      float hwd = max(fwidth(hq.x) * 0.8, 0.07);
+      float tick = (1.0 - smoothstep(hwd, hwd * 1.8, abs(hf.x - hx))) * smoothstep(0.1, 0.2, hf.y) * (1.0 - smoothstep(0.42 + h2 * 0.3, 0.54 + h2 * 0.3, hf.y)) * step(0.25, h2) * gather;
+      albedo *= 1.0 - 0.42 * tick * hk;
+    #elif HIDE == 2
+      // stone: a few wandering cracks and grit
+      float hc1 = texture2D(uNoiseTex, hp * 0.31 + 0.17).r, hc2 = texture2D(uNoiseTex, hp * 0.13 + 0.31).b;
+      albedo *= 1.0 - 0.5 * smoothstep(0.022, 0.006, abs(hc1 - 0.5)) * smoothstep(0.38, 0.56, hc2) * hk;
+      albedo *= 1.0 + (texture2D(uNoiseTex, hp * 1.9).a - 0.5) * 0.22 * hk;
+    #elif HIDE == 3
+      // skin: darker dapples of uneven size, none on a pale belly
+      vec2 hq = hp * 5.0;
+      vec2 hid = floor(hq), hf = fract(hq);
+      float h1 = fract(sin(dot(hid, vec2(127.1, 311.7))) * 43758.5453), h2 = fract(h1 * 57.31);
+      float hr = 0.12 + 0.2 * fract(h2 * 91.7);
+      float spot = (1.0 - smoothstep(hr - 0.05, hr, length(hf - 0.5 - (vec2(h1, h2) - 0.5) * 0.45))) * step(0.3, h1);
+      albedo *= 1.0 - 0.2 * spot * hk * (1.0 - smoothstep(0.42, 0.6, dot(albedo, vec3(0.3, 0.5, 0.2))));
+    #endif
+  }
   #endif
   #ifdef STRATA
     float sw = texture2D(uNoiseTex, vWp.xz * 0.013).r;
@@ -289,6 +338,7 @@ export function toon(o: ToonOpts = {}): ToonMaterial {
   if (o.cracks && LOOK) defines.CRACKS = '';
   if (o.dabs && LOOK) defines.DABS = '';
   if (o.course && LOOK) defines.COURSE = '';
+  if (o.hide && LOOK) defines.HIDE = String(o.hide);
   const m = new THREE.ShaderMaterial({
     uniforms: {
       ...G,
