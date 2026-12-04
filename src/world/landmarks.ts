@@ -1,7 +1,7 @@
 // Hand-placed landmarks out in the hills: the four gates, the beacon towers,
 // every brazier, the standing stones.
 import { mulberry32 } from '../core/math';
-import { C, PropSet, beaconTower, brazier, menhir, oldGate } from '../art/kit';
+import { C, PropSet, beaconTower, brazier, menhir, oldGate, signPost } from '../art/kit';
 import { FIRES, type FireId } from '../data/roster';
 import { FIRE_XZ } from './fires';
 import { Heights } from './heights';
@@ -48,6 +48,16 @@ export function buildLandmarks(H: Heights): PropSet {
   // a tall standing stone on the crest where the Ford path tops out of the gorge, beside the path: from the ford
   // below it marks the way up toward the mill
   put(119, 69.4, 0.4, 1, () => menhir(ps, 3.4, 917, 0.05));
+  // and a fingerpost on the outside of the bend just below it, where the path leaves the line to the Millrace flag
+  // and turns down to the sluice walk: a pale board facing whoever climbs from the Ford, a dark arrow on it pointing
+  // the way the path goes (to their left), so the turn reads from the bowl and no one walks on at the mill wall
+  put(118.2, 70.75, -0.63, 1, () => {
+    const h = 2.8, y = h - 0.45, z = 0.12, tip = -0.3, ink = { color: 0x3a2a1c, colorTop: 0x3a2a1c };
+    signPost(ps, 0xe8d6a8, h);
+    ps.wood.box(0.62, 0.1, 0.03, [tip + 0.33, y, z], ink);
+    ps.wood.box(0.34, 0.1, 0.03, [tip + 0.11, y + 0.11, z, 0, 0, Math.PI / 4], ink);
+    ps.wood.box(0.34, 0.1, 0.03, [tip + 0.11, y - 0.11, z, 0, 0, -Math.PI / 4], ink);
+  });
 
   // fires out in the hills (the Hollow builds its own three)
   for (const key in FIRE_XZ) {
