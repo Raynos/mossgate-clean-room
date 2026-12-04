@@ -30,9 +30,13 @@ export class TalkCam implements GameSystem {
     const g = this.g, open = !!g.windows?.isOpen;
     if (!this.on) {
       if (!open) { this.who = null; return; }
-      if (!this.who || g.cam.inCine || g.cam.fp > 0.2) return;
+      if (!this.who || g.cam.inCine) return;
       const at = g.locate(this.who);
       if (!at) return;
+      // a sling drawn has the view at the hero's own eye: it is put away for the talk and the shot starts at once,
+      // gliding out of the eye. (The shot used to wait for the eye view to end, which with the sling drawn it never
+      // did: the speaker's first line typed over whatever the hero's eye was on, grass and flowers at her feet.)
+      if (g.player.drawn === 'ranged') g.player.swap();
       this.begin(at);
     }
     if (!open || !this.who) { this.end(); return; }
