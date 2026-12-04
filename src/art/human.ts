@@ -223,7 +223,9 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     // and the light catches the outside of the curve, up top
     g.sweep([[-0.03, hy + 0.5, -0.13, 0.03], [-0.07, hy + 0.575, -0.21, 0.04], [-0.125, hy + 0.598, -0.29, 0.032], [-0.185, hy + 0.578, -0.355, 0.018]], 5, { color: tint(shade(hc, 1.14), 1.0, 1.04, 1.3), bone: B.Head, bone2: B.Hat }, 0.5);
     // one darker fold down the back of it
-    g.sweep([[0, hy + 0.1, -0.25, 0.05], [-0.01, hy + 0.3, -0.21, 0.058], [-0.04, hy + 0.44, -0.255, 0.044], [-0.09, hy + 0.51, -0.31, 0.022]], 5, { color: burnt, bone: B.Head, bone2: B.Hat }, 0.5);
+    // (it runs from inside the curl right down the cowl to the scarf, a finger wide all the way: against yellow
+    // grass at a phone's size the back of the hood is then two shapes, not one flat ochre)
+    g.sweep([[0.012, hy - 0.115, -0.212, 0.04], [0.004, hy - 0.01, -0.262, 0.056], [0, hy + 0.1, -0.262, 0.06], [-0.01, hy + 0.3, -0.218, 0.064], [-0.04, hy + 0.44, -0.258, 0.048], [-0.09, hy + 0.51, -0.31, 0.024]], 5, { color: shade(burnt, 0.9), bone: B.Head, bone2: B.Hat }, 0.5);
     // a second, shorter fold off to one side of it, and the broad shaded plane low on the back of the cowl: from
     // behind, which is how the hero is mostly seen, the hood is three values and not one
     g.sweep([[0.09, hy + 0.04, -0.235, 0.04], [0.085, hy + 0.2, -0.2, 0.04], [0.05, hy + 0.33, -0.17, 0.02]], 5, { color: shade(burnt, 0.92), bone: B.Head, bone2: B.Hat }, 0.5);
