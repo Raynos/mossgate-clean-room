@@ -8,7 +8,7 @@ import type { Collider, PropSet } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
 import { RAILS, ZIPLINES } from '../game/data/rigs';
 import { RailPath } from '../game/rigmath';
-import { BOWL_FLAME_H, buildGiant, GIANT, PLINTH_H, ROPE_HANG, worldToGiant, type V3 } from './giant';
+import { BOWL_FLAME_H, buildGiant, GIANT, giantToWorld, PLINTH_H, ROPE_HANG, worldToGiant, type V3 } from './giant';
 import { QUARRY_BUCKET, QUARRY_LIFT, QUARRY_RUN } from './giantQuarry';
 import { Heights } from './heights';
 
@@ -236,6 +236,21 @@ describe('the climb', () => {
     const [lx, , lz] = worldToGiant(GIANT.crown[0], GIANT.crown[1], GIANT.crown[2]);
     expect(lz).toBeGreaterThan(5);
     expect(Math.abs(lx)).toBeLessThan(20);
+  });
+  it('builds the stair tower\'s stone flights solid to the floor, and still walks up their treads', () => {
+    const at = (x: number, y: number, z: number): V3 => {
+      const p = giantToWorld(x, y, z);
+      return y === 0 ? [p[0], H.h(p[0], p[2]), p[2]] : p;
+    };
+    // on the floor beside each flight's middle a body meets stone (they were drawn solid but walked through)
+    for (const lx of [33.5, 38.5]) for (const lz of [9, 12, 15]) {
+      const [x, y, z] = at(lx, 0, lz);
+      expect(w.blocked(x, z, y + 0.55, y + 1.7, 0.3), `${lx},${lz}`).toBe(true);
+    }
+    // up the first flight from its foot on the floor, along the landing, and up the second to the plank deck
+    const up: V3[] = [at(33.5, 0, 20.5), at(33.5, 0, 18.5), at(33.5, 8.5, 6.5), at(33.5, 8.5, 5), at(38.5, 8.5, 5),
+      at(38.5, 8.5, 6.5), at(38.5, 17, 18.5), at(38.5, 17, 20)];
+    expect(walk(w, up)).toEqual([]);
   });
 });
 

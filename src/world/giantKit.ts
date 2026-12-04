@@ -121,6 +121,20 @@ export function flight(ps: PropSet, a: V3, b: V3, hw: number, style: FlightStyle
       const top = p[1] + Math.abs(dy) / n * 0.3, h = Math.max(0.4, top - base);
       ps.stone.box(hw * 2, h, run / n + 0.06, [p[0], top - h / 2, p[2], 0, yaw, 0], { color: i % 2 ? HS.lo : HS.roughLo, colorTop: r() > 0.4 ? HS.hi : HS.mid, lumpy: 0.04, seed: i + 3, speckle: 0.05 });
     }
+    // the mass under the treads is as solid as it is drawn: stepped boxes, each topped a little under the ramp's
+    // underside at its lower end, so the treads are walked on the ramp as before and a hero on the floor beside the
+    // flight meets stone, not air (the stair tower's flights in the quarry pit were walked through, lead's queue 4).
+    // A step too low to matter at the foot is left out, so the flight is still stepped onto there.
+    if (o.base !== undefined) {
+      const k = Math.max(2, Math.ceil(run / 1.2));
+      for (let i = 0; i < k; i++) {
+        const t0 = i / k, t1 = (i + 1) / k, p0 = at(t0), p1 = at(t1);
+        const top = Math.min(p0[1], p1[1]) - 0.45, h = top - base;
+        if (h < 0.3) continue;
+        const m = at((t0 + t1) / 2);
+        ps.box(m[0], base + h / 2, m[2], hw, h / 2, run / k / 2 + 0.02, yaw);
+      }
+    }
   } else {
     // two stringers along the slope
     for (const s of [-1, 1]) {
