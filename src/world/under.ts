@@ -184,6 +184,7 @@ const dome = (p: number): number => Math.pow(p, 0.36);
 /** tunnels that climb until they break the surface */
 const MOUTHS = new Set(['barrow_mouth', 'barrow_road', 'stair_mouth', 'stair_1']);
 const WALL = 3.2; // how far the floor climbs and the roof drops to meet at a wall
+const SKY_MIN = 0.05; // how far under the turf a mouth's floor lies before the land is cut away over it
 
 export class Under {
   /** zone index + 1 per grid sample (0: solid rock) */
@@ -294,7 +295,10 @@ export class Under {
         let c = Math.max(top, f) - ridged(x * 0.085, z * 0.085, 3, 21) * Math.min(6, (top - f) * 0.16) * (stairs ? 0.3 : 1);
         // (the Long Stair's open cut stops at the east road's edge: the road runs on whole beside it)
         if (mouth && H.surf[k] - f < OPEN && zone === DEEP && roadDist(x, z) < 1.2) { H.floor[k] = H.surf[k]; H.ceil[k] = H.surf[k]; continue; }
-        if (mouth && H.surf[k] - f < OPEN) { sky[k] = 1; f = Math.min(f, H.surf[k]); }
+        // (open to the sky only where the cut has begun to sink: round a mouth's first point its floor is the turf
+        // itself, and a hole punched there showed the cave's bare floor at the land's own height, a grid-stepped brown
+        // patch on the open hillside before the Great Barrow's door; there the land runs on, grass and all)
+        if (mouth && H.surf[k] - f < OPEN && H.surf[k] - f > SKY_MIN) { sky[k] = 1; f = Math.min(f, H.surf[k]); }
         // (the Long Stair's roof past its open cut is 1.7 m of land, not 3.5: its soffit sat a hero's height lower,
         // 3.5 m over the first covered steps, and from a camera behind the hero going down it filled the view)
         // (within 24 m of the well, past which the stair's own vault is lower than either)
