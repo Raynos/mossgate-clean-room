@@ -140,7 +140,19 @@ export const ROADS: { pts: V2[]; w: number; grade?: number; profile?: false; for
     pts: [[113, -81], [119, -85], [126.5, -93.6], [167.09, -76.31], [172.17, -74.15], [175.71, -75.34], [210.79, -136.63], [207.8, -138.4]],
     ys: [255.4, 251.9, 251.6, 230.75, 228.14, 225.78, 192.4, 192.3],
   },
+  // the Tor path: from the causeway's end up the bog's east side, wide of the Sinkhole, round the tor's south-west
+  // foot, then two legs across its south face, east and, round a wide turn on the east shoulder, back west well
+  // above the first, and in onto the top between the crags (the west and north faces are 60 degrees; a playtester
+  // was held on both, docs/PLAYTHROUGH-R1.md, 22). 24 degrees at most.
+  {
+    w: 1.8, profile: false,
+    pts: [[150, 152], [166, 176], [168, 200], [172, 226], [186, 234], [224, 231], [226.5, 229.8], [228, 227.8], [228.2, 225.2], [227, 223], [224.5, 221.7],
+      [206, 219.2], [204.6, 216.5], [208, 210.5]],
+    ys: [212, 225.0, 235.8, 247.2, 254.5, 270.0, 271.0, 271.8, 272.7, 273.6, 274.6, 283.1, 283.1, 286],
+  },
 ];
+/** The quarry ramp and the Tor path, by name. */
+export const QUARRY_RAMP = ROADS[ROADS.length - 2], TOR_PATH = ROADS[ROADS.length - 1];
 
 /** The roads that are benches, each with the box it can touch the land in. */
 const BENCHES = ROADS.filter((r) => r.ys).map((r) => {
@@ -547,23 +559,6 @@ function landHeight(x: number, z: number): number {
     const w = 1 - smoothstep(-0.5, 7, rd);
     h += (roadHeight(x, z) - h) * w * 0.9;
   }
-  // --- benches: cut in and built up to their own heights, flat across a little wider than the road (the land's grid
-  // is 1.6 m, and a flat narrower than two of its cells reads as a slope), eased back to the land over 2.8 m where it
-  // is cut in
-  for (const r of BENCHES) {
-    const [x0, z0, x1, z1] = r.box;
-    if (x < x0 || x > x1 || z < z0 || z > z1) continue;
-    let best = 1e9, y = 0, fade = 1;
-    for (let i = 0; i < r.pts.length - 1; i++) {
-      const [d, t] = segDist(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1]);
-      // (it grows out of the road it leaves over the first leg's first half: there the land is that road's own)
-      if (d < best) { best = d; y = r.ys![i] + (r.ys![i + 1] - r.ys![i]) * t; fade = i === 0 ? smoothstep(0.05, 0.6, t) : 1; }
-    }
-    // (built up, the bank falls away within a metre, so the floor beside it stays the floor)
-    const k = (1 - smoothstep(r.w + 1.2, r.w + (h < y ? 2.2 : 4), best)) * fade;
-    if (k > 0) h += (y - h) * k;
-  }
-
   // --- flats
   h = flat(h, x, z, 0, 0, 38, 32, HOLLOW_Y + fbm(x * 0.05, z * 0.05, 2, 5) * 0.35);
   h = basin(h, x, z, P.millpond[0], P.millpond[1], 24, MILLPOND_Y, 2.4);
@@ -580,6 +575,25 @@ function landHeight(x: number, z: number): number {
   h = flat(h, x, z, P.great_oak[0], P.great_oak[1], 16, 14, 266);
   h = flat(h, x, z, P.hobs_crag[0] - 3, P.hobs_crag[1] - 8, 5, 4, 335);
   for (const g of [P.gate_north, P.gate_south, P.gate_east, P.gate_west]) h = flat(h, x, z, g[0], g[1], 12, 20, GATE_Y);
+
+  // --- benches: cut in and built up to their own heights, flat across a little wider than the road (the land's grid
+  // is 1.6 m, and a flat narrower than two of its cells reads as a slope), eased back to the land over 2.8 m where it
+  // is cut in (after the flats: a bench that climbs onto a top is cut through the flat's rim, and meets the top level)
+  for (const r of BENCHES) {
+    const [x0, z0, x1, z1] = r.box;
+    if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+    let best = 1e9, y = 0, fade = 1;
+    for (let i = 0; i < r.pts.length - 1; i++) {
+      const [d, t] = segDist(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1]);
+      // (it grows out of the road it leaves over the first leg's first half: there the land is that road's own)
+      if (d < best) { best = d; y = r.ys![i] + (r.ys![i + 1] - r.ys![i]) * t; fade = i === 0 ? smoothstep(0.05, 0.6, t) : 1; }
+    }
+    // (built up, the bank falls away within a metre, so the floor beside it stays the floor; and the top is a little
+    // wider, as the land's grid smears the fall a cell inward and a walker on the inside of a turn cuts in toward it)
+    const fill = h < y;
+    const k = (1 - smoothstep(r.w + (fill ? 1.6 : 1.2), r.w + (fill ? 2.6 : 4), best)) * fade;
+    if (k > 0) h += (y - h) * k;
+  }
 
   // the great barrow: a long mound
   h += bump(x, z, P.barrow[0] - 6, P.barrow[1] + 5, 30) * 13;

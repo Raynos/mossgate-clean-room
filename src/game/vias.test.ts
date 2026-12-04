@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MILLPOND_Y, ROADS } from '../world/layout';
+import { MILLPOND_Y, P, ROADS, TOR_PATH } from '../world/layout';
 import { MILL_FLAG, SLUICE_NEAR, fordSide, project, surfaceVia } from './vias';
 
 const FORD = ROADS.find((r) => r.pts[0][0] === 81 && r.pts[0][1] === 116)!.pts;
@@ -28,6 +28,20 @@ describe('ways round on the land', () => {
       expect(p.s).toBeGreaterThan(project(FORD, x, z).s);
       expect(p.s).toBeLessThanOrEqual(bend + 2.01);
     }
+  });
+
+  it('round Sedge Tor it leads onto the Tor path and up it, and on the top at the beacon', () => {
+    const beacon = { x: P.sedge_tor[0], z: P.sedge_tor[1] };
+    const end = project(TOR_PATH.pts, ...(TOR_PATH.pts.at(-1) as [number, number])).s;
+    // where a playtester was held on the west and north faces, at the causeway's end, and along the path
+    for (const [x, z] of [[184, 203], [172, 206], [150, 152], [168, 190], [190, 236], [220, 230], [205, 225], [219, 214]]) {
+      const v = surfaceVia({ x, z }, beacon)!;
+      expect(v, `${x},${z}`).not.toBe(null);
+      expect(project(TOR_PATH.pts, v.x, v.z).off).toBeLessThan(0.01);
+      const here = project(TOR_PATH.pts, x, z);
+      if (here.off < 5) expect(project(TOR_PATH.pts, v.x, v.z).s).toBeGreaterThan(Math.min(end - 0.01, here.s));
+    }
+    expect(surfaceVia({ x: 205, z: 207 }, beacon)).toBe(null);
   });
 
   it('on the walk, at its near end, or across the race it points at the flag', () => {

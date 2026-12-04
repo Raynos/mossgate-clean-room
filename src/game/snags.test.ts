@@ -44,7 +44,11 @@ void AROUND;
 // (places went 104 to 105 on purpose, once: the straight line from the Bog Mill fire to the Causeway fire clips the
 // Sinkhole's rim, and a rope now runs stone to stone round that rim so nobody rides into the hole by mistake
 // (docs/PLAYTHROUGH-R1.md, problem 21). The walker stops at the rope at (139, 179): that is the rope doing its work.)
-const CEILING = { roads: 19, places: 105, props: 38 };
+// (and 105 to 107, once more: the straight lines from the Sinkhole and the Bog Mill fire to Sedge Tor's top run up
+// its 60 degree west face, where nobody can walk; they now also cross the Tor path, which is cut into the slope
+// below the face, and the walker stops at the path's uphill bank as well as at the face. The way up is the path,
+// walked as a road above, docs/PLAYTHROUGH-R1.md, problem 22.)
+const CEILING = { roads: 19, places: 107, props: 38 };
 
 let w: SnagWorld;
 const roadSnags: Snag[] = [];

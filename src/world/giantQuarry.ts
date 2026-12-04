@@ -16,7 +16,7 @@ import {
   ropeFence, sagRope, type V3,
 } from './giantKit';
 import type { Heights } from './heights';
-import { P, ROADS } from './layout';
+import { P, QUARRY_RAMP } from './layout';
 
 const QUARRY_MID = P.quarry_floor;
 
@@ -121,7 +121,7 @@ export function dressQuarry(ps: PropSet, H: Heights): void {
   // the ramp road down the south and east walls: a rope fence on its drop side, so it reads from the floor as a way
   // up and a rider on it keeps to it (it stops short of the rim and of the floor)
   // (the two long legs, down the south wall and down the east wall; not round the corner between them)
-  const ramp = ROADS.find((r) => r.ys)!, n = ramp.pts.length;
+  const ramp = QUARRY_RAMP, n = ramp.pts.length;
   for (const [i, t0, cut] of [[n - 6, 6, 4], [n - 3, 4, 7]]) {
     const [ax, az] = ramp.pts[i], [bx, bz] = ramp.pts[i + 1], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
     // the side toward the middle of the floor

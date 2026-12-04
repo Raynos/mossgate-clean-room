@@ -57,8 +57,9 @@ export const CAMPS: Camp[] = [
   camp('bog_bogtoad_3', 'bog', 'bogtoad', 102, 201, 7, 4, 8, 60),
   camp('bog_bogtoad_4', 'bog', 'bogtoad', 216, 108, 7, 4, 8, 75),
   camp('bog_wisp_2', 'bog', 'wisp', 198, 168, 6, 3, 8, 60),
-  camp('bog_wisp_3', 'bog', 'wisp', 162, 216, 6, 4, 9, 75),
-  camp('bog_wisp_4', 'bog', 'wisp', 219, 216, 6, 3, 9, 75),
+  camp('bog_wisp_3', 'bog', 'wisp', 154, 212, 6, 4, 9, 75),
+  // (on the tor's east shoulder, below the Tor path's turn)
+  camp('bog_wisp_4', 'bog', 'wisp', 231, 199, 6, 3, 9, 75),
   camp('bog_rare_bogtoad_1', 'bog', 'bogtoad', 178, 100, 5, 1, 9, 300), // Jewelback, on the north pools
   camp('bog_rare_wisp_1', 'bog', 'wisp', 224, 152, 5, 1, 9, 300), // Blue Jenny, deep in the east reeds
   // ---- Giant's Quarry (10–12): cobbles on the pit floor and the approaches, pelters up on the rims
@@ -155,7 +156,7 @@ export const CHESTS: ChestSpot[] = [
   { id: 'chest_bog_sinkhole', zone: 'bog', x: 140, z: 194, tier: 'coffer', yaw: -2.52, hint: 'On the lip of the Sinkhole, behind the old mill stones.' },
   { id: 'chest_bog_reeds', zone: 'bog', x: 217, z: 126, tier: 'coffer', yaw: -2.1, hint: 'Deep in the east reedbed, where the ferryman hides his eel traps.' },
   { id: 'chest_bog_south_pools', zone: 'bog', x: 121, z: 219, tier: 'coffer', yaw: -2.64, hint: 'On a tussock among the south pools.' },
-  { id: 'chest_bog_tor_foot', zone: 'bog', x: 173, z: 199, tier: 'coffer', yaw: -2.43, hint: 'In a cleft at the foot of Sedge Tor.' },
+  { id: 'chest_bog_tor_foot', zone: 'bog', x: 164, z: 213, tier: 'coffer', yaw: -2.43, hint: 'Beside the Tor path, at the foot of Sedge Tor.' },
   { id: 'chest_quarry_north_ledge', zone: 'quarry', x: 196, z: -90, tier: 'coffer', yaw: -1.14, hint: 'On a bench ledge above the north wall of the pit, looking down on the floor.' },
   { id: 'chest_quarry_floor_corner', zone: 'quarry', x: 183, z: -105, tier: 'coffer', yaw: -1.05, hint: 'Behind the spoil heaps in the north-east corner of the pit floor.' },
   { id: 'chest_quarry_top', zone: 'quarry', x: 214, z: -216, tier: 'barrow', yaw: -0.78, hint: 'Behind the Giant’s Head beacon, at the very top of the quarry cliff.' },

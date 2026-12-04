@@ -73,6 +73,15 @@ const BASINS: Basin[] = [
     name: 'quarry floor on foot, up the ramp', within: 250, rides: [], above: QUARRY_FLOOR_Y + 50,
     pts: () => [[116, -112], [156, -128], [176, -160], [134, -152], [184, -122], [196, -146]],
   },
+  // the foot of Sedge Tor's 60 degree west face, where a playtester was held twice (docs/PLAYTHROUGH-R1.md, 22): the
+  // Tor path runs below it
+  { name: 'under Sedge Tor\'s west face', within: 30, pts: () => [[184, 203], [172, 206], [188, 214]] },
+  // the long slope north of the ridge trail west of the saddle, where a playtester slid to (-48.8, -134) and ran out of
+  // flame walking back (docs/PLAYTHROUGH-R1.md, 45)
+  {
+    name: 'below the ridge trail west of the saddle', within: 80,
+    pts: () => [[-48.8, -134], [-44, -150], [-56, -150], [-42, -164], [-34, -168], [-30, -162], [-60, -160]],
+  },
 ];
 /** How far a walker may have to go from anywhere in a basin before it is up out of it (on a road, or 2.5 m up). */
 const OUT_WITHIN = 40;

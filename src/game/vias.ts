@@ -4,9 +4,10 @@
 // The Millrace flag (134, 56) stands east of the race, below the mill. From the Ford, and from anywhere on the
 // Ford path's side of the stream, the line to it runs up the bank into the mill's round wall; the way that works
 // is the Ford path to its bend and down to the sluice, and over the plank walk. So on that side the arrow points
-// at the walk's near end, and once you are on the walk (or at its end) at the flag itself.
+// at the walk's near end, and once you are on the walk (or at its end) at the flag itself. Sedge Tor is climbed by
+// its path, and the arrow leads up the path (below).
 import { segDist } from '../core/math';
-import { MILLPOND_Y, ROADS, STREAM, surfaceHeight } from '../world/layout';
+import { MILLPOND_Y, P, ROADS, STREAM, surfaceHeight, TOR_PATH } from '../world/layout';
 
 type XZ = { x: number; z: number };
 
@@ -63,8 +64,22 @@ const onLand = (x: number, z: number) => ({ x, y: surfaceHeight(x, z), z });
 const FORD_PATH = ROADS.find((r) => r.pts[0][0] === 81 && r.pts[0][1] === 116)!.pts;
 const FORD_BEND = project(FORD_PATH, 115.5, 69.5).s;
 
+// Sedge Tor: its beacon stands on a top whose west and north faces are 60 degrees. The Tor path climbs it from the
+// causeway's end round the south-west foot and across the south face; anywhere round the tor the arrow leads onto
+// the path and up it, and only on the top at the beacon itself.
+const TOR_TOP: [number, number] = [P.sedge_tor[0], P.sedge_tor[1]];
+const TOR_PATH_LEN = project(TOR_PATH.pts, ...(TOR_PATH.pts.at(-1) as [number, number])).s;
+
 /** Where to point instead of `to` for a hero at `from`, or null to point at `to` itself. */
 export function surfaceVia(from: XZ, to: XZ): { x: number; y: number; z: number } | null {
+  if (Math.hypot(to.x - TOR_TOP[0], to.z - TOR_TOP[1]) < 14) {
+    const top = Math.hypot(from.x - TOR_TOP[0], from.z - TOR_TOP[1]);
+    if (top < 10 || top > 90) return null;
+    const p = project(TOR_PATH.pts, from.x, from.z);
+    // off the path: to the nearest of it; on it: up it
+    const [x, z] = along(TOR_PATH.pts, p.off > 5 ? p.s : Math.min(TOR_PATH_LEN, p.s + LEAD));
+    return onLand(x, z);
+  }
   if (Math.hypot(to.x - MILL_FLAG[0], to.z - MILL_FLAG[1]) > 4) return null;
   // on the walk, or at its near end: on to the flag
   if (Math.abs(from.z - SLUICE_NEAR[1]) < 1.6 && from.x > SLUICE_NEAR[0] - 2.5 && from.x < SLUICE_FAR_X + 1) return null;
