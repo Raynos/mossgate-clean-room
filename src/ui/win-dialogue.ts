@@ -54,6 +54,18 @@ export function talkKey(code: string, s: { typing: boolean; mode: Mode; rows: nu
   return { k: 'eat' };
 }
 
+/**
+ * What the box does once a scene's last line is read: play the next queued
+ * scene, go back to whoever was being talked to, or close. A scene that ends
+ * the talk (the epilogue, with the zone card coming up) always closes, so no
+ * greeting types behind what comes next.
+ */
+export function afterScene(s: { ends: boolean; queued: boolean; npc: boolean; busy: boolean }): 'next' | 'greet' | 'close' {
+  if (s.ends) return 'close';
+  if (s.queued && (s.npc || !s.busy)) return 'next';
+  return s.npc ? 'greet' : 'close';
+}
+
 export type RowKind = 'turnin' | 'accept' | 'progress' | 'service' | 'farewell';
 
 /** Which greeting row E takes: a hand-in, a new quest, news not yet heard, a service, else farewell. */
@@ -116,7 +128,7 @@ export class Talk {
   private hi = 0;
   /** quests whose news was heard in this conversation (E moves past them) */
   private heard = new Set<string>();
-  private queue: { d: Dialogue; done?: () => void }[] = [];
+  private queue: { d: Dialogue; done?: () => void; ends?: boolean }[] = [];
   /** how long the scene on screen has run (real seconds) */
   private sceneAge = 0;
 
@@ -158,9 +170,10 @@ export class Talk {
     else this.greet();
   }
 
-  scene(d: Dialogue, done?: () => void): void {
-    if (!d.lines.length) { done?.(); return; }
-    this.queue.push({ d, done });
+  /** Queue a scene. `ends`: the box closes when it is read (no greeting after), then `done` runs. */
+  scene(d: Dialogue, done?: () => void, ends = false): void {
+    if (!d.lines.length) { if (ends && this.isOpen) this.close(); done?.(); return; }
+    this.queue.push({ d, done, ends });
     this.pump();
   }
 
@@ -284,10 +297,11 @@ export class Talk {
     this.inScene = true;
     this.playLines(q.d.lines, () => {
       this.inScene = false;
+      const then = afterScene({ ends: !!q.ends, queued: this.queue.length > 0, npc: !!this.npc, busy: this.host.busy() });
+      if (then === 'close') this.close();
       q.done?.();
-      if (this.queue.length && (this.npc || !this.host.busy())) this.playScene();
-      else if (this.npc) this.greet();
-      else this.close();
+      if (then === 'next') this.playScene();
+      else if (then === 'greet') this.greet();
     });
   }
 

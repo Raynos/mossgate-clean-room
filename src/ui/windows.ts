@@ -180,8 +180,8 @@ export class Windows {
   bounty(): void { this.show(new BountyWin(this.host)); }
   trophies(): void { this.show(new TrophyWin(this.host)); }
 
-  /** Play a scripted scene in the talk box (queued behind anything already playing). */
-  scene(d: Dialogue, done?: () => void): void { this.box.scene(d, done); }
+  /** Play a scripted scene in the talk box (queued behind anything already playing). `ends`: the box closes after it. */
+  scene(d: Dialogue, done?: () => void, ends = false): void { this.box.scene(d, done, ends); }
 
   update(real: number): void {
     const inp = this.g.input;

@@ -100,7 +100,8 @@ export class Trials implements GameSystem {
       if (e.quest !== 'main_last_ember') return;
       const card = (): void => { showEndCard(g, CHESTS.length + UNDER_CHESTS.length); };
       const d = g.quests.dialogue(EPILOGUE_DIALOGUE);
-      if (d && g.windows) g.windows.scene(d, card);
+      // the talk box closes with the epilogue's last line: Wren's greeting does not type behind the card
+      if (d && g.windows) g.windows.scene(d, card, true);
       else card();
     });
     g.bus.on('fireLit', (e) => {

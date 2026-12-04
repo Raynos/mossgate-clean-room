@@ -48,7 +48,8 @@ export interface WindowsApi {
   shop(npc: NpcId): void;
   bounty(): void;
   trophies(): void;
-  scene(d: Dialogue, done?: () => void): void;
+  /** `ends`: the talk box closes when the scene is read (no greeting after it). */
+  scene(d: Dialogue, done?: () => void, ends?: boolean): void;
   update(real: number): void;
 }
 

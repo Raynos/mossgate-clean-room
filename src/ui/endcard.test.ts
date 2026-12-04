@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { FIRES } from '../data/roster';
 import { newSave } from '../sim/state';
-import { endCardStats, playedFor } from './endcard';
+import { END_CARD_HOLD_MS, endCardCloses, endCardStats, playedFor } from './endcard';
+import { afterScene } from './win-dialogue';
 
 describe('the zone-complete card', () => {
   it('reads time played like a person would say it', () => {
@@ -34,5 +35,36 @@ describe('the zone-complete card', () => {
     expect(c('Millrace')).toMatchObject({ medal: 'Silver', best: '47.3 s' });
     expect(c('Boar Run')).toMatchObject({ medal: 'No medal' });
     expect(c('Drift')).toMatchObject({ medal: 'Not run', best: '' });
+  });
+});
+
+describe('putting the zone-complete card away (problem 59)', () => {
+  it('the press that read the last line cannot close it: nothing closes it in its first second', () => {
+    expect(END_CARD_HOLD_MS).toBeGreaterThanOrEqual(1000);
+    for (const k of ['Enter', ' ', 'Escape', null]) {
+      expect(endCardCloses(0, k)).toBe(false);
+      expect(endCardCloses(16, k)).toBe(false);
+      expect(endCardCloses(999, k)).toBe(false);
+      expect(endCardCloses(1000, k)).toBe(true);
+    }
+  });
+
+  it('a held key repeating is not a press, nor are other keys', () => {
+    expect(endCardCloses(5000, 'Enter', true)).toBe(false);
+    expect(endCardCloses(5000, ' ', true)).toBe(false);
+    expect(endCardCloses(5000, 'e')).toBe(false);
+    expect(endCardCloses(5000, 'w')).toBe(false);
+    expect(endCardCloses(5000, 'Enter', false)).toBe(true);
+  });
+
+  it('the epilogue closes the talk box: no greeting types behind the card', () => {
+    // the epilogue plays inside Wren's hand-in, so someone is being talked to
+    expect(afterScene({ ends: true, queued: false, npc: true, busy: false })).toBe('close');
+    expect(afterScene({ ends: true, queued: true, npc: true, busy: false })).toBe('close');
+    // any other scene goes back to the talk as before
+    expect(afterScene({ ends: false, queued: false, npc: true, busy: false })).toBe('greet');
+    expect(afterScene({ ends: false, queued: true, npc: true, busy: true })).toBe('next');
+    expect(afterScene({ ends: false, queued: true, npc: false, busy: true })).toBe('close');
+    expect(afterScene({ ends: false, queued: false, npc: false, busy: false })).toBe('close');
   });
 });

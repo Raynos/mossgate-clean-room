@@ -55,6 +55,20 @@ export function endCardStats(s: SaveData, chestTotal: number): EndStats {
   };
 }
 
+/** The card has to be read before it can be put away: nothing closes it for this long. */
+export const END_CARD_HOLD_MS = 1000;
+
+/**
+ * Does this press put the card away? Only a fresh press (not a held key's
+ * repeat) of Enter, Space or Esc, a second or more after the card came up, so
+ * the press that read the last line of the epilogue cannot also close it.
+ * `key` is null for a click or tap on "Keep playing".
+ */
+export function endCardCloses(ageMs: number, key: string | null, repeat = false): boolean {
+  if (key !== null && key !== 'Enter' && key !== 'Escape' && key !== ' ') return false;
+  return !repeat && ageMs >= END_CARD_HOLD_MS;
+}
+
 const esc = (t: string): string => t.replace(/[&<>"]/g, (c) => `&${({ '&': 'amp', '<': 'lt', '>': 'gt', '"': 'quot' } as Record<string, string>)[c]};`);
 
 /** Put the card up over a paused game; "Keep playing" puts everything back. */
@@ -79,6 +93,9 @@ export function showEndCard(g: Game, chestTotal: number, done?: () => void): HTM
   requestAnimationFrame(() => el.classList.add('on'));
   const keep = el.querySelector<HTMLButtonElement>('.ec-keep')!;
   keep.focus({ preventScroll: true });
+  const shownAt = performance.now();
+  // a hook for the look: the button can be pressed from now on
+  setTimeout(() => { keep.dataset.ready = '1'; }, END_CARD_HOLD_MS);
   let closed = false;
   const close = (): void => {
     if (closed) return;
@@ -92,9 +109,16 @@ export function showEndCard(g: Game, chestTotal: number, done?: () => void): HTM
     done?.();
   };
   const onKey = (e: KeyboardEvent): void => {
-    if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); close(); }
+    if (e.key !== 'Enter' && e.key !== 'Escape' && e.key !== ' ') return;
+    // eaten either way: nothing behind the card acts on it
+    e.preventDefault();
+    e.stopPropagation();
+    if (endCardCloses(performance.now() - shownAt, e.key, e.repeat)) close();
   };
-  keep.addEventListener('click', close);
+  keep.addEventListener('click', (e) => {
+    if (endCardCloses(performance.now() - shownAt, null)) close();
+    else e.preventDefault();
+  });
   window.addEventListener('keydown', onKey, true);
   return el;
 }
