@@ -10,6 +10,8 @@ import { WEAPON_TIER_MAX } from './data/weapons';
 import { KILN_MAX, basePlayerHp } from './rules';
 
 export const SAVE_VERSION = 1;
+/** No real pack comes near this many stacks; a save with more is junk past it. */
+export const PACK_STACKS_MAX = 500;
 export const SAVE_KEY = 'mossgate.save.v1';
 
 export type MistfallState = 'before' | 'active' | 'done';
@@ -182,8 +184,10 @@ export function migrate(raw: unknown): SaveData {
     s.pack = raw.pack
       .filter((p): p is Rec => isRec(p) && str(p.item) && p.item.length > 0)
       .map((p) => ({ item: p.item as string, count: int(p.count, 1, 1) }))
-      // (a few past the slots: quest gifts squeeze into a full pack, Sim.grantItem)
-      .slice(0, PACK_TIERS[s.packTier].slots + 4);
+      // every stack is kept, past the slots too: quest gifts squeeze into a full pack (Sim.grantItem), one stack
+      // per gift with no limit, and a cap at the slots plus four lost the fifth on a reload. (The bound is only
+      // against a junk save.)
+      .slice(0, PACK_STACKS_MAX);
   }
   if (isRec(raw.keyItems)) {
     s.keyItems = {};

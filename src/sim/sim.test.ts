@@ -135,6 +135,20 @@ describe('pack', () => {
     expect(back.countItem('lamp_oil')).toBe(2);
   });
 
+  it('every gift squeezed past a full pack stays over a reload, however many', () => {
+    // chapter after chapter handed in with the pack full: each reward's food and oil is a stack of its own
+    const sim = new Sim();
+    sim.state.pack = [];
+    const slots = sim.packSlots();
+    sim.addItem('moss_tuft', 20 * slots);
+    const gifts = ['lamp_oil', 'honey_cake', 'blackberry_tart', 'boar_treat', 'nettle_soup', 'elderflower_cordial'];
+    for (const g of gifts) expect(sim.grantItem(g, 1)).toBe(1);
+    expect(sim.packUsed()).toBe(slots + gifts.length);
+    const back = new Sim();
+    expect(back.importJson(sim.exportJson())).toBe(true);
+    for (const g of gifts) expect(back.countItem(g), g).toBe(1);
+  });
+
   it('keeps key items and trinkets off the pack', () => {
     const sim = new Sim();
     const used = sim.packUsed();
