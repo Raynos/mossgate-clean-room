@@ -7,7 +7,8 @@
 // at the walk's near end, and once you are on the walk (or at its end) at the flag itself. Sedge Tor is climbed by
 // its path, and the arrow leads up the path (below).
 import { segDist } from '../core/math';
-import { MILLPOND_Y, P, ROADS, STREAM, surfaceHeight, TOR_PATH } from '../world/layout';
+import { MILLPOND_Y, P, ROADS, STREAM, surfaceHeight, TOR_PATH, type V2 } from '../world/layout';
+import { buildGraph, type Graph } from './life/paths';
 
 type XZ = { x: number; z: number };
 
@@ -70,8 +71,57 @@ const FORD_BEND = project(FORD_PATH, 115.5, 69.5).s;
 const TOR_TOP: [number, number] = [P.sedge_tor[0], P.sedge_tor[1]];
 const TOR_PATH_LEN = project(TOR_PATH.pts, ...(TOR_PATH.pts.at(-1) as [number, number])).s;
 
+// Goals got to by road and only by road: round them the arrow leads along the roads (the same graph the other
+// adventurers walk, life/paths.ts) from the road nearest you to the road nearest the goal, `LEAD` ahead, and off the
+// road back onto it, no further along than `gate`: past it the last stretch of `road` runs between a cliff and a
+// drop, and a hero below its edge is sent back down to the gate to get onto it.
+// The High Pass brazier, the Bellwether and the pass itself stand at the top of the north road: a straight line
+// from below leaves the road for the slope east of it, where a playtester was held at (21.6, -186), under the
+// road's edge (docs/PLAYTHROUGH-R1.md, problem 46).
+const NORTH_ROAD = ROADS.find((r) => r.pts[1][0] === 0 && r.pts[1][1] === -34)!.pts;
+export const BY_ROAD: readonly { name: string; at: [number, number]; r: number; gate: [number, number]; road: readonly V2[] }[] = [
+  { name: 'the High Pass', at: [16, -176], r: 25, gate: [15.2, -150], road: NORTH_ROAD },
+];
+let GRAPH: Graph | null = null;
+const routes = new Map<string, { pts: [number, number][]; len: number; gate: number }>();
+/** The roads' way from the node nearest `from` to the node nearest the goal, as a polyline. */
+function roadRoute(from: XZ, to: XZ, gate: [number, number]) {
+  const g = (GRAPH ??= buildGraph());
+  const a = g.nearest(from.x, from.z), b = g.nearest(to.x, to.z), key = `${a}.${b}`;
+  let r = routes.get(key);
+  if (!r) {
+    const pts = g.route(a, b).map((i) => [g.nodes[i].x, g.nodes[i].z] as [number, number]);
+    const len = pts.length > 1 ? project(pts, ...pts[pts.length - 1]).s : 0;
+    const gp = project(pts, gate[0], gate[1]);
+    r = { pts, len, gate: gp.off < 3 ? gp.s : len };
+    routes.set(key, r);
+  }
+  return r;
+}
+/** The point to lead a hero at `from` to, by road, for a goal at `to`; null where the goal itself will do. */
+export function roadVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number; z: number } | null {
+  const goal = BY_ROAD.find((b) => Math.hypot(to.x - b.at[0], to.z - b.at[1]) < b.r);
+  if (!goal) return null;
+  // under the edge of the road's last stretch: back to the gate
+  const q = project(goal.road, from.x, from.z), [rx, rz] = along(goal.road, q.s);
+  const under = from.y !== undefined && q.off > 3 && from.y < surfaceHeight(rx, rz) - 2;
+  const stretch = Math.hypot(goal.gate[0] - goal.at[0], goal.gate[1] - goal.at[1]) + 6;
+  if (under && Math.hypot(from.x - goal.at[0], from.z - goal.at[1]) < stretch) return onLand(goal.gate[0], goal.gate[1]);
+  const r = roadRoute(from, to, goal.gate);
+  if (r.pts.length < 2) return null;
+  const p = project(r.pts, from.x, from.z);
+  // far from any road, or the last stretch: the goal
+  if (p.off > 60 || r.len - p.s < 12) return null;
+  // on the road: along it; off it: onto it, short of the gate
+  const s = p.off <= 4 ? Math.min(r.len, p.s + LEAD) : Math.min(r.gate, p.s + 2);
+  const [x, z] = along(r.pts, s);
+  return onLand(x, z);
+}
+
 /** Where to point instead of `to` for a hero at `from`, or null to point at `to` itself. */
-export function surfaceVia(from: XZ, to: XZ): { x: number; y: number; z: number } | null {
+export function surfaceVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number; z: number } | null {
+  const byRoad = roadVia(from, to);
+  if (byRoad) return byRoad;
   if (Math.hypot(to.x - TOR_TOP[0], to.z - TOR_TOP[1]) < 14) {
     const top = Math.hypot(from.x - TOR_TOP[0], from.z - TOR_TOP[1]);
     if (top < 10 || top > 90) return null;
