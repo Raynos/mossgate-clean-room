@@ -112,7 +112,9 @@ export class Resume implements GameSystem {
 
   private save(): void {
     const p = this.g.player;
-    if (!p.alive || !p.grounded || p.override) return;
+    // a ride on the boar holds the hero (an override) the whole way: it is still where you are
+    const riding = !!this.g.travel?.riding;
+    if (!p.alive || !p.grounded || (p.override && !riding)) return;
     try { localStorage.setItem(KEY, JSON.stringify([+p.pos.x.toFixed(1), +p.pos.y.toFixed(1), +p.pos.z.toFixed(1)])); } catch { /* private mode */ }
   }
 }
