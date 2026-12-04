@@ -27,6 +27,10 @@ Every attack in the game is checked:
 - One blow from a same-level normal or rare foe takes at most 25% of the
   hero's health; from an elite or boss, at most 45%.
 - No elite's chain of blows kills a hero one level below it from full.
+- Every blow that leaves its foe open on a miss is marked on the ground:
+  in the real game a hound pouncing from the screen's edge is read by its
+  lane, not its pose (the thornhound pounce, glowmoth dive and galecrow
+  swoop gained lanes; the dive's wind-up went from 0.7 to 0.8 s).
 
 ## A skill asked by each kind (skills.test.ts)
 

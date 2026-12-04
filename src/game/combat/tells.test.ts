@@ -17,6 +17,12 @@ describe('tells: every blow can be read and answered', () => {
     expect(bad).toEqual([]);
   });
 
+  it('every blow that leaves its foe open on a miss is marked on the ground', () => {
+    // in a real fight the hound circling at the screen's edge is read by its lane, not its pose
+    const bad = blows.filter((b) => b.a.exposed && b.a.dmg > 0 && !b.a.marker).map((b) => `${b.who}.${b.a.id}`);
+    expect(bad).toEqual([]);
+  });
+
   it('one blow from a same-level foe: at most a quarter of the hero (normal and rare), 45% (elites and bosses)', () => {
     const bad = blows
       .filter((b) => blowShare(b.kind, b.tier, b.a) > BLOW_CAP[b.tier] + 1e-9)

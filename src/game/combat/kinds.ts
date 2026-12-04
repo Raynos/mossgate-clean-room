@@ -189,7 +189,7 @@ export const KINDS: Record<EnemyId, KindProfile> = {
     kind: 'thornhound', radius: 0.55, height: 1.0, notice: 20, turn: 5, prefer: 5.5, circle: 1.8, poise: 1.4,
     attacks: [
       A('bite', 'swipe', 'bite', 0.45, 0.15, 0.5, 0.87, { range: 1.5, arc: 1.3, knock: 2 }),
-      A('pounce', 'lunge', 'pounce', 0.8, 0.35, 1.6, 1.25, { range: 7, width: 0.7, minDist: 3.5, maxDist: 8.5, cooldown: 3, knock: 5, weight: 2, exposed: true }),
+      A('pounce', 'lunge', 'pounce', 0.8, 0.35, 1.6, 1.25, { range: 7, width: 0.7, marker: true, minDist: 3.5, maxDist: 8.5, cooldown: 3, knock: 5, weight: 2, exposed: true }),
     ],
     rare: A('thorns', 'volley', 'shake', 0.7, 0.1, 0.6, 0.7, { projectile: 'thorn', count: 3, spread: 0.5, speed: 16, minDist: 5, maxDist: 15, cooldown: 6 }),
   }),
@@ -250,7 +250,7 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   glowmoth: P({
     kind: 'glowmoth', radius: 0.5, height: 0.6, flying: true, hover: 2.6, notice: 18, turn: 4, prefer: 6,
     attacks: [
-      A('dive', 'lunge', 'dive', 0.7, 0.45, 1.0, 1.0, { range: 8, width: 0.7, dive: true, minDist: 2.5, maxDist: 9, knock: 3, exposed: true, settle: 1.4 }),
+      A('dive', 'lunge', 'dive', 0.8, 0.45, 1.0, 1.0, { range: 8, width: 0.7, dive: true, marker: true, minDist: 2.5, maxDist: 9, knock: 3, exposed: true, settle: 1.4 }),
       A('spores', 'lob', 'shed', 0.8, 0.1, 0.6, 0.35, { projectile: 'spore', speed: 7, radius: 2.2, marker: true, linger: 4, minDist: 2, maxDist: 10, cooldown: 6 }),
     ],
     rare: A('moonring', 'nova', 'flare', 1.0, 0.2, 0.8, 1.0, { radius: 3.5, marker: true, cooldown: 8, maxDist: 3 }),
@@ -260,7 +260,7 @@ export const KINDS: Record<EnemyId, KindProfile> = {
     kind: 'galecrow', radius: 0.5, height: 0.6, flying: true, hover: 5, notice: 22, turn: 3.5, prefer: 9,
     attacks: [
       // the swoop pulls up just past you, low and labouring: a beat in staff reach before it climbs again
-      A('swoop', 'lunge', 'swoop', 0.8, 0.55, 1.2, 0.9, { range: 11, width: 0.9, dive: true, minDist: 4, maxDist: 12, knock: 4, exposed: true, settle: 1.2 }),
+      A('swoop', 'lunge', 'swoop', 0.8, 0.55, 1.2, 0.9, { range: 11, width: 0.9, dive: true, marker: true, minDist: 4, maxDist: 12, knock: 4, exposed: true, settle: 1.2 }),
       A('gust', 'shot', 'flap', 0.65, 0.1, 0.6, 0.5, { projectile: 'gust', speed: 14, knock: 11, minDist: 4, maxDist: 15, cooldown: 4 }),
     ],
     rare: A('feathers', 'volley', 'flap', 0.8, 0.1, 0.6, 0.65, { projectile: 'arrow', count: 5, spread: 0.7, speed: 18, minDist: 4, maxDist: 16, cooldown: 6 }),
