@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MILLPOND_Y, P, QUARRY_FLOOR_Y, QUARRY_RAMP, ROADS, surfaceHeight, TOR_PATH } from '../world/layout';
-import { BY_ROAD, MILL_FLAG, PIT_FLOOR_WAY, SLUICE_NEAR, along, benchY, fordSide, project, surfaceVia } from './vias';
+import { BY_ROAD, MILL_FLAG, PIT_FLOOR_WAY, SLUICE_NEAR, UP_WAYS, along, benchY, fordSide, project, surfaceVia } from './vias';
 
 const FORD = ROADS.find((r) => r.pts[0][0] === 81 && r.pts[0][1] === 116)!.pts;
 
@@ -102,6 +102,19 @@ describe('ways round on the land', () => {
     // a goal on the floor (the Giant's boots) is left alone, and so is a hero on the rim
     expect(surfaceVia({ x: 116, y: QUARRY_FLOOR_Y + 0.5, z: -112 }, { x: 150, z: -134 })).toBe(null);
     expect(surfaceVia({ x: 100, y: 255, z: -70 }, flint)).toBe(null);
+  });
+
+  it('for the Meadow Green brazier it leads a hero below the green round to the way up from the east', () => {
+    const fire = { x: 66, z: -22 }, foot = UP_WAYS[0].foot;
+    // below the 60 degree west bank, where a playtester was held, and further out toward the Hollow
+    for (const [x, z] of [[52.4, -16.2], [40, -10], [50, -30]]) {
+      const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, fire)!;
+      expect(v, `${x},${z}`).not.toBe(null);
+      expect(Math.hypot(v.x - foot[0], v.z - foot[1])).toBeLessThan(0.01);
+    }
+    // at the foot of the way up, and on the green: the brazier itself
+    expect(surfaceVia({ x: 79, y: surfaceHeight(79, 4), z: 4 }, fire)).toBe(null);
+    expect(surfaceVia({ x: 70, y: surfaceHeight(70, -20), z: -20 }, fire)).toBe(null);
   });
 
   it('on the walk, at its near end, or across the race it points at the flag', () => {

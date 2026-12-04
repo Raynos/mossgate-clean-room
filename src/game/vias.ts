@@ -171,9 +171,24 @@ export function pitVia(from: XZ & { y?: number }, to: XZ): { x: number; y: numbe
   return onLand(x, z);
 }
 
+// Tops with one way up: for a goal on the top, a hero below it is led to the foot of that way first, and from there
+// at the goal. The Meadow Green brazier (66, -22) stands on a plateau whose west bank is about 60 degrees; from the
+// Hollow a playtester was held on it at (52.4, -16.2), and the way up is from the east (docs/PLAYTHROUGH-R1.md).
+export const UP_WAYS: readonly { name: string; top: [number, number]; r: number; foot: [number, number] }[] = [
+  { name: 'the Meadow Green', top: [66, -22], r: 14, foot: [80, 5] },
+];
+/** The foot of the way up for a goal on a top, for a hero below it; null where the goal itself will do. */
+export function upVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number; z: number } | null {
+  if (from.y === undefined) return null;
+  const w = UP_WAYS.find((u) => Math.hypot(to.x - u.top[0], to.z - u.top[1]) < u.r);
+  if (!w || Math.hypot(from.x - w.top[0], from.z - w.top[1]) > 80) return null;
+  if (from.y > surfaceHeight(w.top[0], w.top[1]) - 4 || Math.hypot(from.x - w.foot[0], from.z - w.foot[1]) < 8) return null;
+  return onLand(w.foot[0], w.foot[1]);
+}
+
 /** Where to point instead of `to` for a hero at `from`, or null to point at `to` itself. */
 export function surfaceVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number; z: number } | null {
-  const byRoad = roadVia(from, to) ?? pitVia(from, to);
+  const byRoad = roadVia(from, to) ?? pitVia(from, to) ?? upVia(from, to);
   if (byRoad) return byRoad;
   if (Math.hypot(to.x - TOR_TOP[0], to.z - TOR_TOP[1]) < 14) {
     const top = Math.hypot(from.x - TOR_TOP[0], from.z - TOR_TOP[1]);
