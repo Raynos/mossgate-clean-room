@@ -148,7 +148,15 @@ ever noticed them.
   He never snuffs a fire from afar.
 - No more than three of his little ones (hushlings and snuffers) are about
   at once, whatever calls them.
-- Health 2.7x (was 2.35x), blows 0.7x (hush.ts). A level-20 bot in quest gear
+- After his ring (hushwave, and deephush in the last phase) he stands
+  spent for 2.2 s (`HUSH.spent`, the ring's recover): open to double
+  damage whether the ring caught the hero or not, with the stars over his
+  head. That is the time to step in (CRITIC-R1 W5). The creature anim
+  input carries `spent`, 1 as the window opens and falling to 0 as it
+  shuts; until a pose is drawn for it, the window borrows the stagger
+  slump.
+- Health 2.9x (was 2.7x before the spent window, 2.35x before that), blows
+  0.7x (hush.ts). A level-20 bot in quest gear
   (staff, sling, flame, 3 honey cakes, 2 tarts) with human limits wins in 3 to
   5 minutes; one that never lights the hearth loses; a masher dies in 35 s.
 
@@ -226,6 +234,9 @@ hit landed, or 9.4 s without a foe in reach or a blow to answer. The hand
 reads every tell the moment it shows, so health went up to 2.7x to put a
 careful player nearer 3 minutes; a fourth fight at 2.7x was won in 149 s
 with the hearth never put out (11.3 s the longest without a hit landed).
+
+The spent window cut the bots' wins from 196 to 313 s to 135 to 231 s at
+2.7x (12 seeds); at 2.9x they win in 171 to 232 s, all 12.
 
 ## In the real game (desktop 1440x900, phone 402x874)
 

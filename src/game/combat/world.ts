@@ -1516,8 +1516,8 @@ export class CombatWorld {
       m.state = 'recover';
       m.stateT = 0;
       m.attackT = 0;
-      // a big blow that misses leaves it open; one that lands does not
-      if (a.exposed && !m.landed) m.exposedT = a.recover;
+      // a big blow that misses leaves it open; one that lands does not; a spent one leaves it open either way
+      if ((a.exposed && !m.landed) || a.spent) m.exposedT = a.recover;
     }
   }
 

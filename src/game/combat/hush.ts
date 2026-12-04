@@ -15,11 +15,13 @@
 /** Tuning for the Old Hush fight. */
 export const HUSH = {
   /** multiplies his health (boss tier, level 20): a quest-geared level-20 hero takes 3 to 5 minutes */
-  hp: 2.7,
+  hp: 2.9,
   /** multiplies his damage: a long fight hits softer, so it can be learned (a blow is 12% of a level-20 hero's health) */
   dmg: 0.7,
   /** seconds he stands wide open when the hearth catches */
   window: 3,
+  /** seconds he stands spent and open after his ring (hushwave, deephush): the time to step in */
+  spent: 2.2,
   /** seconds the hearth holds against snuffers once lit */
   hold: 30,
   /** seconds longer it holds for every time it has been put out */

@@ -257,12 +257,13 @@ export const BOSSES: Record<EliteId, BossDef> = {
     attackEvery: 1.6,
     attacks: [
       A('coldgrasp', 'swipe', 'grasp', 0.9, 0.2, 0.8, 1.0, { range: 3.2, arc: 2.0, drain: 0.3, knock: 5 }),
-      A('hushwave', 'nova', 'hush', 1.4, 1.6, 1.0, 1.0, { radius: 18, wave: 7, jumpable: true, marker: true, armored: true, cooldown: 8, maxDist: 14 }),
+      // the ring leaves him spent: open for HUSH.spent seconds, the time to step in (CRITIC-R1 W5)
+      A('hushwave', 'nova', 'hush', 1.4, 1.6, HUSH.spent, 1.0, { radius: 18, wave: 7, jumpable: true, marker: true, armored: true, cooldown: 8, maxDist: 14, spent: true }),
       A('vanish', 'nova', 'vanish', 1.4, 0.05, 0, 0, { radius: 0, blink: 9, hide: true, cooldown: 12, maxDist: 20, next: 'hushlunge', phase: 1 }),
       A('hushlunge', 'lunge', 'lunge', 1.4, 0.5, 1.2, 1.3, { range: 11, width: 1.2, marker: true, scripted: true, exposed: true, knock: 8 }),
       A('hushbolts', 'volley', 'cast', 1.1, 0.1, 0.8, 0.8, { projectile: 'hush', count: 5, spread: 1.2, speed: 10, minDist: 4, maxDist: 24, cooldown: 6, phase: 1 }),
       A('callhushlings', 'summon', 'call', 1.4, 0.2, 1.0, 0, { summons: 'hushling', summonCount: 2, summonLevel: 18, summonMax: 3, cooldown: 26, phase: 1 }),
-      A('deephush', 'nova', 'hush', 1.5, 1.6, 1.0, 0.7, { radius: 18, wave: 7, jumpable: true, rings: 2, ringGap: 1.2, marker: true, armored: true, cooldown: 11, maxDist: 14, phase: 2, weight: 1.5 }),
+      A('deephush', 'nova', 'hush', 1.5, 1.6, HUSH.spent, 0.7, { radius: 18, wave: 7, jumpable: true, rings: 2, ringGap: 1.2, marker: true, armored: true, cooldown: 11, maxDist: 14, phase: 2, weight: 1.5, spent: true }),
     ],
     phases: [
       // he no longer puts fires out from afar: his little ones walk to them, and can be stopped

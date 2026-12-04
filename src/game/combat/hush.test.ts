@@ -90,6 +90,34 @@ describe('Old Hush: the rules of the fight', () => {
     }
   });
 
+  it('after his ring he stands spent and open, hit or missed: the time to step in', () => {
+    const rings = BOSSES.oldhush.attacks.filter((a) => a.shape === 'nova' && (a.radius ?? 0) > 0);
+    expect(rings.map((a) => a.id).sort()).toEqual(['deephush', 'hushwave']);
+    for (const a of rings) { expect(a.spent).toBe(true); expect(a.recover).toBe(HUSH.spent); }
+    // in a real fight: every ring, whether it caught the hero or not, is followed by HUSH.spent open seconds
+    let seen = 0, caught = 0;
+    for (const seed of [1, 2, 3]) {
+      const { r, h } = lair(seed, true);
+      r.player.x = 0; r.player.z = 3;
+      const bot = new HeroBot(r, { ...GEAR, seed });
+      let ringAt = -1, t = 0, hitHero = false;
+      r.world.events.on('playerHit', () => { if (ringAt >= 0) hitHero = true; });
+      runFight(r, bot, () => seen >= 6, 240, 1 / 60, () => {
+        t += 1 / 60;
+        const a = h.attack;
+        if (h.state === 'attack' && a && (a.id === 'hushwave' || a.id === 'deephush') && ringAt < 0) { ringAt = t; hitHero = false; }
+        if (ringAt >= 0 && h.state === 'recover') {
+          // open from the recover's first frames (the flag is read at the top of a frame) to its end
+          if (h.stateT > 0.05) expect(h.exposed).toBe(true);
+          if (h.stateT > HUSH.spent - 0.1) { seen++; if (hitHero) caught++; ringAt = -1; }
+        } else if (ringAt >= 0 && h.state !== 'attack') ringAt = -1;
+      });
+    }
+    expect(seen).toBeGreaterThan(2);
+    // some of those rings caught the hero, and he was open after them all the same
+    expect(caught).toBeGreaterThan(0);
+  });
+
   it('never puts a fire out from afar: no snuff of his own, no phase that snuffs', () => {
     expect(BOSSES.oldhush.attacks.some((a) => a.shape === 'snuff')).toBe(false);
     expect(BOSSES.oldhush.phases.some((p) => p.snuffAll)).toBe(false);
@@ -112,7 +140,8 @@ describe('Old Hush: the rules of the fight', () => {
     // uncloaked (x3.3) and exposed (x2)
     expect(open.amount / cloaked.amount).toBeGreaterThan(5);
     run(r, HUSH.window);
-    expect(h.exposed).toBe(false);
+    // the window is shut (he may be spent after a ring, which is its own opening)
+    expect(h.exposed && !(h.state === 'recover' && (h.attack as { spent?: boolean } | null)?.spent)).toBe(false);
     run(r, HUSH.hold - HUSH.window - 1);
     expect(r.world.enemies.some((e) => e.kind === 'snuffer' && e.state !== 'dead')).toBe(false);
     run(r, 2);

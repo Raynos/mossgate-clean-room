@@ -397,6 +397,11 @@ export class Foes implements GameSystem {
       a.hitF = -(e.hitX * sy + e.hitZ * cy); a.hitS = -(e.hitX * cy - e.hitZ * sy);
       a.dead = dead ? e.deadT : -1;
       a.exposed = !!e.exposed; a.aggro = e.aggro;
+      // spent after a big ring (Old Hush, CRITIC-R1 W5): 1 as the window opens, falling to 0 as it shuts; 0 when not.
+      // Until a pose is drawn against it, the open window borrows the stagger slump.
+      const spent = e.state === 'recover' && e.exposed && (e.attack as { spent?: boolean } | null)?.spent ? 1 - e.attackT : 0;
+      (a as typeof a & { spent: number }).spent = spent;
+      if (spent > 0) a.state = 'stagger';
       a.dormant = e.kind === 'stonewarden' && !e.aggro && (e.state === 'idle' || e.state === 'wander');
       // far ones pose at half rate
       if (dist < 45 || (v.seen++ & 1)) c.update(dist < 45 ? dt : dt * 2);

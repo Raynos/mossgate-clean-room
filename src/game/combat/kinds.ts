@@ -43,6 +43,8 @@ export interface AttackSpec extends AttackDef {
   guard?: number;
   /** a miss leaves it open for its recover: double damage taken, double poise damage */
   exposed?: boolean;
+  /** spent: open for its whole recover whether it landed or not (Old Hush after his ring; the time to step in) */
+  spent?: boolean;
   /** a lunge that runs into a wall stuns it this long (exposed) */
   wallStun?: number;
   /** heals itself by this fraction of the damage it deals */
