@@ -28,7 +28,7 @@ Re-shoot: `node tools/media/shoot.mjs clips/` (see `../README.md`). Captions liv
 
 [![The title screen](title.jpg)](title.mp4)
 
-Video: [title.mp4](title.mp4), 5 s, portrait 402x874, 119 KB.
+Video: [title.mp4](title.mp4), 5 s, portrait 402x874, 353 KB.
 
 - **What:** The title over the sleeping Hollow at first light, "Tap to begin"; the screen holds still.
 - **Where:** A new visit, before the tap.
@@ -38,7 +38,7 @@ Video: [title.mp4](title.mp4), 5 s, portrait 402x874, 119 KB.
 
 [![A staff fight in the meadow](staff-fight.jpg)](staff-fight.mp4)
 
-Video: [staff-fight.mp4](staff-fight.mp4), 7 s, portrait 402x874, 1372 KB.
+Video: [staff-fight.mp4](staff-fight.mp4), 7 s, portrait 402x874, 1485 KB.
 
 - **What:** The hero with a lit staff in a scrum of two Goldcap Mosslings and a Silverquill: chained blows, the Burning Arc's ring, numbers and embers off every hit, the Silverquill rolling in at the end.
 - **Where:** Dewfall Meadow (60, 70); two Goldcap Mosslings and a Silverquill (the rares, level 20, so they last the clip) set on the hero.
@@ -48,7 +48,7 @@ Video: [staff-fight.mp4](staff-fight.mp4), 7 s, portrait 402x874, 1372 KB.
 
 [![Greatsword heavies on two rams](greatsword.jpg)](greatsword.mp4)
 
-Video: [greatsword.mp4](greatsword.mp4), 6 s, portrait 402x874, 975 KB.
+Video: [greatsword.mp4](greatsword.mp4), 6 s, portrait 402x874, 1114 KB.
 
 - **What:** Charged greatsword heavies landing on the rams (a 428 off one), their charge marks orange on the grass.
 - **Where:** Dewfall Meadow (60, 70); two level 18 Tor Rams; the heavy held and let go twice.
@@ -58,7 +58,7 @@ Video: [greatsword.mp4](greatsword.mp4), 6 s, portrait 402x874, 975 KB.
 
 [![The longbow on a gale crow](longbow.jpg)](longbow.mp4)
 
-Video: [longbow.mp4](longbow.mp4), 7 s, portrait 402x874, 566 KB.
+Video: [longbow.mp4](longbow.mp4), 7 s, portrait 402x874, 800 KB.
 
 - **What:** Weak: the crow is in frame only in the first seconds and the rest is sky. First person over the bow, three draws loosed upward.
 - **Where:** Beacon Ridge (-100, -130); the longbow drawn in first person, a level 18 Gale Crow coming in.
@@ -68,7 +68,7 @@ Video: [longbow.mp4](longbow.mp4), 7 s, portrait 402x874, 566 KB.
 
 [![The Bellwether charges](elite.jpg)](elite.mp4)
 
-Video: [elite.mp4](elite.mp4), 8 s, portrait 402x874, 1687 KB.
+Video: [elite.mp4](elite.mp4), 8 s, portrait 402x874, 1508 KB.
 
 - **What:** Weak: the Bellwether charges through and out of the frame and the hero chases. His charge mark on the grass, the roll, the blows and his bar at the top.
 - **Where:** Dewfall Meadow (60, 70); the Bellwether (gate elite, level 16) set on the hero 10 m out.
@@ -78,7 +78,7 @@ Video: [elite.mp4](elite.mp4), 8 s, portrait 402x874, 1687 KB.
 
 [![Old Hush at the Cold Hearth](boss-old-hush.jpg)](boss-old-hush.mp4)
 
-Video: [boss-old-hush.mp4](boss-old-hush.mp4), 8 s, portrait 402x874, 815 KB.
+Video: [boss-old-hush.mp4](boss-old-hush.mp4), 8 s, portrait 402x874, 766 KB.
 
 - **What:** Old Hush in the grey cold with his bar up, the hero hitting him with a lit staff, his sweep red on the floor, the hero rolling clear.
 - **Where:** The Cold Hearth (84, 16), deep under the hills; Old Hush (final boss, level 20) set on the hero.
@@ -88,9 +88,9 @@ Video: [boss-old-hush.mp4](boss-old-hush.mp4), 8 s, portrait 402x874, 815 KB.
 
 [![The Thornring's first wave](thornring.jpg)](thornring.mp4)
 
-Video: [thornring.mp4](thornring.mp4), 9 s, portrait 402x874, 1355 KB.
+Video: [thornring.mp4](thornring.mp4), 9 s, portrait 402x874, 1837 KB.
 
-- **What:** The banner "The Thornring", the bark, the first wave of thornhounds coming over the hedge line and the hero meeting them by the heart-fire.
+- **What:** The bark ("The thorns close round. Hold the flame.") and the wave count, the first wave of thornhounds coming over the hedge line and the hero meeting them by the heart-fire.
 - **Where:** The Thornring (-108, 150) on the Barrow Downs; the first ring started by hand.
 - **Why:** A wave arena: the hedge rises and five waves come at the heart-fire (src/game/trials.ts).
 
@@ -98,7 +98,7 @@ Video: [thornring.mp4](thornring.mp4), 9 s, portrait 402x874, 1355 KB.
 
 [![Gliding off the ridge](glide.jpg)](glide.mp4)
 
-Video: [glide.mp4](glide.mp4), 9 s, portrait 402x874, 774 KB.
+Video: [glide.mp4](glide.mp4), 9 s, portrait 402x874, 1323 KB.
 
 - **What:** The hero hanging under the thistle head past a ribbon hoop, drifting down over the hazy hills.
 - **Where:** Over Beacon Ridge below the Thistledown Leap, 22 m up, gliding toward the Hollow.
@@ -108,7 +108,7 @@ Video: [glide.mp4](glide.mp4), 9 s, portrait 402x874, 774 KB.
 
 [![The boar at a gallop](boar.jpg)](boar.mp4)
 
-Video: [boar.mp4](boar.mp4), 7 s, portrait 402x874, 1602 KB.
+Video: [boar.mp4](boar.mp4), 7 s, portrait 402x874, 2006 KB.
 
 - **What:** The boar running flat out up the meadow past the course flags, bending right toward the bog at the end.
 - **Where:** Dewfall Meadow (40, 90), on the boar, sprinting north-east.
@@ -118,7 +118,7 @@ Video: [boar.mp4](boar.mp4), 7 s, portrait 402x874, 1602 KB.
 
 [![The Millrace](millrace.jpg)](millrace.mp4)
 
-Video: [millrace.mp4](millrace.mp4), 9 s, portrait 402x874, 2714 KB.
+Video: [millrace.mp4](millrace.mp4), 9 s, portrait 402x874, 2382 KB.
 
 - **What:** The hero in a barrel out of the mill race and down the white water past the gates, the clock running.
 - **Where:** The Millrace course, started from its line; the count waited out before the clip.
@@ -128,7 +128,7 @@ Video: [millrace.mp4](millrace.mp4), 9 s, portrait 402x874, 2714 KB.
 
 [![The Canopy Walk](canopy.jpg)](canopy.mp4)
 
-Video: [canopy.mp4](canopy.mp4), 9 s, portrait 402x874, 1479 KB.
+Video: [canopy.mp4](canopy.mp4), 9 s, portrait 402x874, 2006 KB.
 
 - **What:** The hero up the ladder onto a platform in the oaks and out along the rope walk, the clock running.
 - **Where:** The Canopy Walk course in the Oldoak Thicket, started from its line; the stick held forward.
@@ -138,7 +138,7 @@ Video: [canopy.mp4](canopy.mp4), 9 s, portrait 402x874, 1479 KB.
 
 [![The Walking Hill](walking-hill.jpg)](walking-hill.mp4)
 
-Video: [walking-hill.mp4](walking-hill.mp4), 9 s, portrait 402x874, 378 KB.
+Video: [walking-hill.mp4](walking-hill.mp4), 9 s, portrait 402x874, 812 KB.
 
 - **What:** The walking hill striding across the frame, trees on its back, until it walks out of the lens to the right.
 - **Where:** The east of the zone, 45 m from the hill spirit wherever it is on its walk; the lens held on it.
@@ -148,9 +148,9 @@ Video: [walking-hill.mp4](walking-hill.mp4), 9 s, portrait 402x874, 378 KB.
 
 [![Morning Breaks](morning-breaks.jpg)](morning-breaks.mp4)
 
-Video: [morning-breaks.mp4](morning-breaks.mp4), 10 s, portrait 402x874, 914 KB.
+Video: [morning-breaks.mp4](morning-breaks.mp4), 10 s, portrait 402x874, 1166 KB.
 
-- **What:** The scene's lens on the High Beacon's fire, the land below lit up, the banner "A wonder / Morning Breaks".
+- **What:** The hero at the High Beacon, then the scene's lens on its fire with the land below lit up; the HUD is away for the scene, so no banner shows.
 - **Where:** The High Beacon on Beacon Ridge; the Morning Breaks scene started by hand.
 - **Why:** Lighting the High Beacon breaks the morning over the whole zone (src/game/happenings.ts, startMorning()).
 
@@ -158,9 +158,9 @@ Video: [morning-breaks.mp4](morning-breaks.mp4), 10 s, portrait 402x874, 914 KB.
 
 [![Rain at the Shrine](rain-at-the-shrine.jpg)](rain-at-the-shrine.mp4)
 
-Video: [rain-at-the-shrine.mp4](rain-at-the-shrine.mp4), 10 s, portrait 402x874, 919 KB.
+Video: [rain-at-the-shrine.mp4](rain-at-the-shrine.mp4), 10 s, portrait 402x874, 1134 KB.
 
-- **What:** The scene's close lens: the hero beside the small moss spirit under the shrine's roof, the banner "Rain at the Shrine", then "Share your loaf".
+- **What:** The scene's close lens: the hero and the small moss spirit under a broad leaf in the rain (the HUD away for the scene, so no banner), then the HUD back with the "Share your loaf" prompt.
 - **Where:** The Moss Shrine in the Hollow in rain; the scene started by hand.
 - **Why:** In rain a small wet spirit waits at the shrine; shelter it (src/game/happenings.ts, startShelter()).
 
@@ -168,7 +168,7 @@ Video: [rain-at-the-shrine.mp4](rain-at-the-shrine.mp4), 10 s, portrait 402x874,
 
 [![Lighting a brazier](light-a-brazier.jpg)](light-a-brazier.mp4)
 
-Video: [light-a-brazier.mp4](light-a-brazier.mp4), 6 s, portrait 402x874, 423 KB.
+Video: [light-a-brazier.mp4](light-a-brazier.mp4), 6 s, portrait 402x874, 597 KB.
 
 - **What:** The hero at the brazier with a lit staff, "Light the brazier" and then "Gate Brazier lit. The morning spreads."; the bowl flares.
 - **Where:** The Hollow's south gate, the Gate Brazier left dark, a flame carried on the staff.
@@ -178,7 +178,7 @@ Video: [light-a-brazier.mp4](light-a-brazier.mp4), 6 s, portrait 402x874, 423 KB
 
 [![A day in ten seconds](day-in-ten-seconds.jpg)](day-in-ten-seconds.mp4)
 
-Video: [day-in-ten-seconds.mp4](day-in-ten-seconds.mp4), 10 s, portrait 402x874, 1039 KB.
+Video: [day-in-ten-seconds.mp4](day-in-ten-seconds.mp4), 10 s, portrait 402x874, 1360 KB.
 
 - **What:** The Hollow from the slope through the day, dusk and into night, the lamps coming on round the pond.
 - **Where:** The lens over the Hollow from the south-east slope; the hour wound from 05:30 to 23:30 across the clip.
@@ -188,7 +188,7 @@ Video: [day-in-ten-seconds.mp4](day-in-ten-seconds.mp4), 10 s, portrait 402x874,
 
 [![A fight, landscape](fight-landscape.jpg)](fight-landscape.mp4)
 
-Video: [fight-landscape.mp4](fight-landscape.mp4), 7 s, landscape 874x402, 1182 KB.
+Video: [fight-landscape.mp4](fight-landscape.mp4), 7 s, landscape 874x402, 1442 KB.
 
 - **What:** The hero with the billhooks against a stone warden and two bogles in the landscape layout, the skill at the end.
 - **Where:** Dewfall Meadow (60, 70); a Stone Warden and two Barrow Bogles set on the hero; touch HUD in landscape.
