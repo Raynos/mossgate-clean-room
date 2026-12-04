@@ -115,6 +115,14 @@ void main() {
   float foam = smoothstep(0.16, 0.05, edge) + smoothstep(0.34, 0.3, edge) * smoothstep(0.22, 0.26, edge) * 0.5;
   foam += smoothstep(0.62, 0.7, b.r * 0.6 + a.g * 0.5) * smoothstep(0.8, 2.4, speed);
   foam = clamp(foam, 0.0, 1.0) * (1.0 - murk * 0.6);
+#ifdef LOOK_INK
+  // the pale line where water meets bank is left off along half the shore, and the bank lays its own dark on the
+  // water there instead: a pond sits in the ground, it is not a blue plate with a white rim
+  float rimN = texture2D(uNoiseTex, mat2(0.8, -0.6, 0.6, 0.8) * vWp.xz * 0.06).r;
+  float rimOff = smoothstep(0.42, 0.56, rimN) * (1.0 - smoothstep(0.8, 2.4, speed));
+  col *= 1.0 - 0.42 * rimOff * (1.0 - smoothstep(0.05, 0.5, depth));
+  foam *= 1.0 - 0.9 * rimOff;
+#endif
   col = mix(col, vec3(0.95, 0.98, 1.0) * light, foam * 0.85);
 
   float alpha = mix(0.5, 0.94, dz);
