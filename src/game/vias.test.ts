@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MILLPOND_Y, P, ROADS, TOR_PATH } from '../world/layout';
-import { BY_ROAD, MILL_FLAG, SLUICE_NEAR, fordSide, project, surfaceVia } from './vias';
+import { MILLPOND_Y, P, QUARRY_FLOOR_Y, QUARRY_RAMP, ROADS, surfaceHeight, TOR_PATH } from '../world/layout';
+import { BY_ROAD, MILL_FLAG, PIT_FLOOR_WAY, SLUICE_NEAR, along, benchY, fordSide, project, surfaceVia } from './vias';
 
 const FORD = ROADS.find((r) => r.pts[0][0] === 81 && r.pts[0][1] === 116)!.pts;
 
@@ -42,6 +42,13 @@ describe('ways round on the land', () => {
       if (here.off < 5) expect(project(TOR_PATH.pts, v.x, v.z).s).toBeGreaterThan(Math.min(end - 0.01, here.s));
     }
     expect(surfaceVia({ x: 205, z: 207 }, beacon)).toBe(null);
+    // on the south face below the path's built-up edge: back along it to where it is at your height, not up at it
+    for (const [x, z] of [[215, 240], [222, 238]]) {
+      const y = surfaceHeight(x, z), v = surfaceVia({ x, y, z }, beacon)!, q = project(TOR_PATH.pts, v.x, v.z);
+      expect(q.off, `${x},${z}`).toBeLessThan(0.01);
+      expect(Math.abs(benchY(TOR_PATH, q.s) - y), `${x},${z}`).toBeLessThan(1.5);
+      expect(q.s).toBeLessThan(project(TOR_PATH.pts, x, z).s);
+    }
   });
 
   it('for the High Pass brazier it leads up the north road, and from under the road\'s edge back to where you can get on', () => {
@@ -66,6 +73,35 @@ describe('ways round on the land', () => {
     expect(v.z).toBeGreaterThan(-172);
     // at the top, on the road: the brazier itself
     expect(surfaceVia({ x: 14, z: -170 }, fire)).toBe(null);
+  });
+
+  it('from the quarry pit\'s floor it leads along the floor to the ramp\'s foot and up the ramp, for a goal above', () => {
+    const flint = { x: 114, y: 249.6, z: -96 }, ramp = QUARRY_RAMP.pts;
+    const top = project(ramp, ...(ramp[0] as [number, number])).s, foot = project(ramp, 207.8, -138.4).s;
+    // the floor, where a playtester was held and round it: ahead along the floor way, toward the ramp's foot
+    for (const [x, z] of [[116, -112], [134, -152], [156, -128], [176, -160], [184, -122], [196, -146]]) {
+      const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, flint)!;
+      expect(v, `${x},${z}`).not.toBe(null);
+      expect(project(PIT_FLOOR_WAY, v.x, v.z).off).toBeLessThan(0.01);
+      expect(project(PIT_FLOOR_WAY, v.x, v.z).s).toBeGreaterThan(project(PIT_FLOOR_WAY, x, z).s);
+    }
+    // at the ramp's foot: onto the ramp
+    const v0 = surfaceVia({ x: 205, y: QUARRY_FLOOR_Y + 0.5, z: -139 }, flint)!;
+    expect(project(ramp, v0.x, v0.z).off).toBeLessThan(0.01);
+    expect(project(ramp, v0.x, v0.z).s).toBeLessThan(foot);
+    // up the ramp (at its own height): up it, never back down; near the top, Flint
+    for (const t of [0.95, 0.7, 0.5, 0.3]) {
+      const s = top + (foot - top) * t;
+      const [x, z] = along(ramp, s), hy = surfaceHeight(x, z);
+      const v = surfaceVia({ x, y: hy, z }, flint)!;
+      expect(v, `${t}`).not.toBe(null);
+      expect(project(ramp, v.x, v.z).s).toBeLessThan(s);
+    }
+    const [tx, tz] = along(ramp, 5);
+    expect(surfaceVia({ x: tx, y: surfaceHeight(tx, tz), z: tz }, flint)).toBe(null);
+    // a goal on the floor (the Giant's boots) is left alone, and so is a hero on the rim
+    expect(surfaceVia({ x: 116, y: QUARRY_FLOOR_Y + 0.5, z: -112 }, { x: 150, z: -134 })).toBe(null);
+    expect(surfaceVia({ x: 100, y: 255, z: -70 }, flint)).toBe(null);
   });
 
   it('on the walk, at its near end, or across the race it points at the flag', () => {

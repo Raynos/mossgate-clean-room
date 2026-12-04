@@ -7,7 +7,7 @@
 // at the walk's near end, and once you are on the walk (or at its end) at the flag itself. Sedge Tor is climbed by
 // its path, and the arrow leads up the path (below).
 import { segDist } from '../core/math';
-import { MILLPOND_Y, P, ROADS, STREAM, surfaceHeight, TOR_PATH, type V2 } from '../world/layout';
+import { MILLPOND_Y, P, QUARRY_FLOOR_Y, QUARRY_RAMP, ROADS, STREAM, surfaceHeight, TOR_PATH, type V2 } from '../world/layout';
 import { buildGraph, type Graph } from './life/paths';
 
 type XZ = { x: number; z: number };
@@ -118,14 +118,73 @@ export function roadVia(from: XZ & { y?: number }, to: XZ): { x: number; y: numb
   return onLand(x, z);
 }
 
+// The quarry pit: a floor 60 m down inside sheer walls, and the way up on foot is the ramp road, whose foot is at the
+// floor's east corner (207, -139), round the Giant's feet from most of the floor. A playtester on the floor at
+// (116, -112) found no way up (docs/PLAYTHROUGH-R1.md, problem 37): from the floor the arrow for anything outside
+// the pit leads along the floor to the ramp's foot and up the ramp, and from its top at the goal.
+/** How far out of the pit's square a point is: under 1 inside it (the carve in layout.ts's landHeight). */
+export function pitD(x: number, z: number): number {
+  const dx = x - P.quarry_floor[0], dz = z - P.quarry_floor[1];
+  return Math.max(Math.abs(dx * 0.86 + dz * 0.5) / 50, Math.abs(-dx * 0.5 + dz * 0.86) / 40);
+}
+/** The way across the floor, south of the Giant's feet, to the ramp's foot. */
+export const PIT_FLOOR_WAY: readonly V2[] = [[118, -113], [131.8, -126.5], [142.8, -139.7], [163.7, -143.3], [185.3, -139.6], [207.8, -138.4]];
+const PIT_FLOOR_LEN = project(PIT_FLOOR_WAY, 207.8, -138.4).s;
+// (the ramp's points run from its top at the rim down to its foot)
+const RAMP = QUARRY_RAMP.pts, RAMP_LEN = project(RAMP, ...(RAMP[RAMP.length - 1] as [number, number])).s;
+/** A bench road's own height `s` metres along it (layout.ts lays it to its `ys`). */
+export function benchY(road: { pts: readonly V2[]; ys?: number[] }, s: number): number {
+  const P = road.pts, ys = road.ys!;
+  for (let i = 0; i < P.length - 1; i++) {
+    const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
+    if (s <= L || i === P.length - 2) return ys[i] + (ys[i + 1] - ys[i]) * Math.max(0, Math.min(1, s / L));
+    s -= L;
+  }
+  return ys[0];
+}
+/** How far along a bench road that climbs all the way it first reaches height `y`. */
+function benchAt(road: { pts: readonly V2[]; ys?: number[] }, y: number): number {
+  const P = road.pts, ys = road.ys!;
+  let s = 0;
+  for (let i = 0; i < P.length - 1; i++) {
+    const L = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]);
+    if (ys[i + 1] >= y) return s + L * Math.max(0, Math.min(1, (y - ys[i]) / (ys[i + 1] - ys[i] || 1)));
+    s += L;
+  }
+  return s;
+}
+/** The point to lead a hero at `from` to, out of the pit, for a goal at `to`; null where the goal itself will do. */
+export function pitVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number; z: number } | null {
+  if (from.y === undefined || pitD(to.x, to.z) < 1 || pitD(from.x, from.z) > 1.1) return null;
+  // on the ramp: up it, until near its top
+  const r = project(RAMP, from.x, from.z);
+  if (r.off < 3.5 && Math.abs(from.y - benchY(QUARRY_RAMP, r.s)) < 3) {
+    if (r.s < 10) return null;
+    const [x, z] = along(RAMP, Math.max(0, r.s - LEAD));
+    return onLand(x, z);
+  }
+  // on the floor: along the floor way, and past its end onto the ramp
+  // (the floor rises a few metres up the foot of its walls where the carve eases out: the start of problem 37 is 7 m up)
+  if (from.y > QUARRY_FLOOR_Y + 20 || pitD(from.x, from.z) > 1) return null;
+  const p = project(PIT_FLOOR_WAY, from.x, from.z), s = p.s + (p.off > 5 ? 4 : LEAD);
+  const [x, z] = s <= PIT_FLOOR_LEN ? along(PIT_FLOOR_WAY, s) : along(RAMP, RAMP_LEN - (s - PIT_FLOOR_LEN));
+  return onLand(x, z);
+}
+
 /** Where to point instead of `to` for a hero at `from`, or null to point at `to` itself. */
 export function surfaceVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number; z: number } | null {
-  const byRoad = roadVia(from, to);
+  const byRoad = roadVia(from, to) ?? pitVia(from, to);
   if (byRoad) return byRoad;
   if (Math.hypot(to.x - TOR_TOP[0], to.z - TOR_TOP[1]) < 14) {
     const top = Math.hypot(from.x - TOR_TOP[0], from.z - TOR_TOP[1]);
     if (top < 10 || top > 90) return null;
     const p = project(TOR_PATH.pts, from.x, from.z);
+    // below the path, off it: back along it to where it is at your height, as its built-up edge is a bank you cannot
+    // climb (from the south face under the east turn, (215, 240), the nearest of it is 8 m up)
+    if (from.y !== undefined && p.off > 2.5 && from.y < benchY(TOR_PATH, p.s) - 2) {
+      const [x, z] = along(TOR_PATH.pts, Math.min(p.s, benchAt(TOR_PATH, from.y + 0.5)));
+      return onLand(x, z);
+    }
     // off the path: to the nearest of it; on it: up it
     const [x, z] = along(TOR_PATH.pts, p.off > 5 ? p.s : Math.min(TOR_PATH_LEN, p.s + LEAD));
     return onLand(x, z);
