@@ -342,20 +342,34 @@ void main() {
   float ph = vParam.x;
   float n1 = texture2D(uNoiseTex, vec2(vUv.x * 0.55 + ph, y * 0.5 - uTime * 0.85 + ph * 3.0)).r;
   float n2 = texture2D(uNoiseTex, vec2(vUv.x * 1.3 - ph, y * 1.1 - uTime * 1.6)).g;
-  float x = vUv.x + (n1 - 0.5) * 0.42 * y + (n2 - 0.5) * 0.16 * y;
-  // teardrop: round at the base, drawn out to a point
+  // the whole flame bends like a leaf in a draught, one way and then the other
+  float bend = sin(uTime * 1.7 + ph * 5.0) * 0.5 + sin(uTime * 2.9 + ph) * 0.3;
+  float x = vUv.x + (n1 - 0.5) * 0.36 * y + (n2 - 0.5) * 0.14 * y - bend * 0.2 * y * y;
+  // the outer tongue: round at the base, drawn out to a bent point
   float w = 0.44 * pow(min(y * 5.0, 1.0), 0.6) * pow(1.0 - y, 0.85);
   float f = 1.0 - abs(x) / max(w, 0.001);
   f -= (n2 - 0.35) * 0.55 * y + y * 0.12;
+  // a second, shorter tongue licks up one side of it and tears away
+  float side = mix(-1.0, 1.0, step(0.5, fract(ph * 0.37)));
+  float lick = fract(uTime * 0.5 + ph);
+  float sy = y / mix(0.42, 0.68, lick);
+  float sx = vUv.x - side * (0.15 + 0.08 * lick) + (n2 - 0.5) * 0.2 * sy + bend * 0.1 * sy;
+  float sw = 0.2 * pow(min(sy * 4.0, 1.0), 0.6) * pow(max(1.0 - sy, 0.0), 0.8);
+  float f2 = (1.0 - abs(sx) / max(sw, 0.001) - (n1 - 0.3) * 0.5 * sy) * step(sy, 1.0);
+  f = max(f, f2 * 0.85 * (1.0 - lick * lick * 0.6));
   float heat = vParam.y;
   float outer = smoothstep(0.0, 0.07, f);
-  float mid = smoothstep(0.26, 0.32, f);
-  float core = smoothstep(0.52, 0.6, f - y * 0.25);
-  vec3 cOut = mix(vec3(1.0, 0.22, 0.03), vec3(0.1, 0.75, 0.6), vParam.z);
-  vec3 cMid = mix(vec3(1.0, 0.56, 0.08), vec3(0.35, 1.0, 0.8), vParam.z);
-  vec3 cCore = mix(vec3(1.0, 0.92, 0.55), vec3(0.85, 1.0, 0.95), vParam.z);
+  // a yellow tongue inside the orange one, two thirds its height; white only in the bottom third; a deep red edge
+  float mid = smoothstep(0.3, 0.38, f - y * 0.42);
+  float core = smoothstep(0.5, 0.6, f - y * 1.25);
+  float rim = 1.0 - smoothstep(0.06, 0.24, f);
+  vec3 cOut = mix(vec3(1.0, 0.3, 0.04), vec3(0.1, 0.75, 0.6), vParam.z);
+  vec3 cMid = mix(vec3(1.0, 0.62, 0.1), vec3(0.35, 1.0, 0.8), vParam.z);
+  vec3 cCore = mix(vec3(1.0, 0.93, 0.6), vec3(0.85, 1.0, 0.95), vParam.z);
+  vec3 cRim = mix(vec3(0.86, 0.12, 0.02), vec3(0.04, 0.42, 0.46), vParam.z);
   vec3 col = mix(cOut, cMid, mid);
   col = mix(col, cCore, core);
+  col = mix(col, cRim, rim * 0.7);
   float a = outer * heat;
   if (a < 0.01) discard;
   gl_FragColor = vec4(col * (1.6 + core * 1.6 + mid * 0.5) * min(heat, 1.3), a);
