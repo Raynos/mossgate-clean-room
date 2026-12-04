@@ -240,12 +240,15 @@ export class Happenings implements GameSystem {
     this.rain = damp(this.rain, this.rainOn ? 1 : 0, this.rainOn ? 0.35 : 0.5, dt);
     w.sky.overcast = this.rain;
     if (this.rain > 0.02 && !w.under) {
-      const c = g.cam.pos, fx = w.particles, n = this.rain * real * 420;
+      // (a shower, not a few drops: at 420 a second a phone's narrow frame held three or four streaks. One in three
+      // falls close to the lens and is drawn fatter, so there is rain in front of the hero as well as behind)
+      const c = g.cam.pos, fx = w.particles, n = this.rain * real * 1050;
       for (let i = Math.floor(n + Math.random()); i > 0; i--) {
-        const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * 17;
-        fx.emit({ x: c.x + Math.cos(a) * r, y: c.y + 7 + Math.random() * 5, z: c.z + Math.sin(a) * r, vx: 1.6, vy: -21, vz: 0.6, life: 0.62, size: 0.085, sizeEnd: 0.085, color: 0xdce9ff, alpha: 0.6, gravity: 0, drag: 0, shape: Shape.Drop, stretch: 9, lit: false });
+        const near = i % 3 === 0;
+        const a = Math.random() * TAU, r = near ? 1.5 + Math.random() * 5 : Math.sqrt(Math.random()) * 17, sz = near ? 0.07 : 0.085 + Math.random() * 0.05;
+        fx.emit({ x: c.x + Math.cos(a) * r, y: c.y + 7 + Math.random() * 5, z: c.z + Math.sin(a) * r, vx: 1.6, vy: -21, vz: 0.6, life: 0.62, size: sz, sizeEnd: sz, color: 0xdce9ff, alpha: near ? 0.42 : 0.62 + Math.random() * 0.14, gravity: 0, drag: 0, shape: Shape.Drop, stretch: 9, lit: false });
       }
-      for (let i = Math.floor(this.rain * real * 26 + Math.random()); i > 0; i--) {
+      for (let i = Math.floor(this.rain * real * 64 + Math.random()); i > 0; i--) {
         const a = Math.random() * TAU, r = 1.5 + Math.sqrt(Math.random()) * 11, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
         fx.emit({ x, y: w.H.h(x, z) + 0.08, z, vx: 0, vy: 0, vz: 0, life: 0.34, size: 0.05, sizeEnd: 0.55, color: 0xe6f0ff, alpha: 0.5, gravity: 0, drag: 0, shape: Shape.Ring, lit: false, flat: true });
       }
