@@ -32,7 +32,7 @@ export class Title implements GameSystem {
     // the loading screen (index.html #boot) already shows this logo over a still of this shot: no entrance, no flash
     el.className = 'title' + (document.getElementById('boot') ? ' still' : '') + (this.bake ? ' bake' : '');
     el.innerHTML = `<div class="t-logo"><small>A lamplighter’s morning</small><b>Mossgate <br>Hollow</b><i></i></div>`
-      + `<div class="t-go">${started ? 'Tap to carry on' : 'Tap to begin'}</div>`;
+      + `<div class="t-go">${this.startLine(started)}</div>`;
     g.ui.appendChild(el);
     this.el = el;
     g.hud.hidden(true);
@@ -53,6 +53,12 @@ export class Title implements GameSystem {
     };
     window.addEventListener('pointerdown', go, true);
     window.addEventListener('keydown', go, true);
+  }
+
+  /** The start line says what this screen answers to: a thumb on a phone, a click or any key at a desk. */
+  private startLine(started: boolean): string {
+    const thumb = this.g.input.touch || matchMedia('(pointer: coarse)').matches;
+    return `${thumb ? 'Tap' : 'Click or press a key'} to ${started ? 'carry on' : 'begin'}`;
   }
 
   get showing(): boolean { return this.el !== null; }
