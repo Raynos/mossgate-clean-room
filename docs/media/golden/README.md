@@ -182,7 +182,7 @@ Re-shoot: `node tools/media/shoot.mjs golden/` (see `../README.md`). Captions li
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
 - **What:** The great mill wheel behind the quay in the dark.
-- **Where:** The boom behind the hero on the Sunken Mill's quay at (182, 224).
+- **Where:** The boom behind the hero on the Sunken Mill's quay at (182, 224). In portrait the hero stands a little nearer the lens's line, so the narrow frame does not cut him.
 - **Why:** The sunken mill's wheel looms out of black water (ZONE-DESCRIPTION.md, set piece ideas).
 
 ## 17. The Cold Hearth
