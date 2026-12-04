@@ -269,6 +269,6 @@ export class CameraRig {
 }
 /** the lens as a ball: a little over the near plane's reach */
 const LENS = 0.22;
-/** cylinders thinner than this are posts, saplings and folk */
-const THIN = 0.5;
+/** cylinders thinner than this are posts, saplings, folk, and a brazier's bowl: the picture cuts a round in them over the hero (render/toon.ts) */
+const THIN = 0.72;
 const _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _m = new THREE.Matrix4();

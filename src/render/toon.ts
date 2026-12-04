@@ -99,6 +99,23 @@ void main() {
     float cd = distance(vWp, uCamPos);
     if (cd < 3.4) { float th = fract(dot(gl_FragCoord.xy, vec2(0.7548777, 0.5698403))); if (cd < 1.3 + th * 2.1) discard; }
   #endif
+  #ifndef ALIVE
+  {
+    // Whatever stands between the lens and the hero is cut away in a round the size of the hero, with a dithered
+    // rim: a brazier's bowl, a post or a cart never hides who you are playing. (The round is a cone to the lens,
+    // so it is one size on the screen; only the game's own close camera opens it.)
+    vec3 toH = uPlayer.xyz + vec3(0.0, 0.95, 0.0) - uCamPos;
+    float hl = length(toH);
+    vec3 hd = toH / max(hl, 0.001);
+    vec3 toF = vWp - uCamPos;
+    float along = dot(toF, hd);
+    if (hl < 15.0 && hl > 2.0 && along > 0.0 && along < hl - 0.9) {
+      float off = length(toF - hd * along);
+      float th = fract(dot(gl_FragCoord.xy, vec2(0.7548777, 0.5698403)));
+      if (off < (0.78 * along / hl + 0.05) * (0.78 + 0.22 * th)) discard;
+    }
+  }
+  #endif
   vec3 N = normalize(vN);
   #ifdef FLAT
     N = normalize(cross(dFdx(vWp), dFdy(vWp)));

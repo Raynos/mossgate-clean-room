@@ -321,6 +321,7 @@ uniform float uTime;
 uniform vec4 uWind;
 varying vec2 vUv;
 varying vec3 vParam;
+varying vec3 vFw;
 void main() {
   vUv = position.xy;
   vParam = aParam.xyz;
@@ -329,14 +330,17 @@ void main() {
   vec3 wp = aFlame.xyz + camR * position.x * size * 0.9 + vec3(0.0, position.y * size * 1.6, 0.0);
   // the tip leans with the wind and with movement
   wp.xz += (uWind.xy * 0.18 * uWind.z + vec2(aParam.w)) * position.y * position.y * size;
+  vFw = wp;
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }
 `;
 const fFrag = /* glsl */ `
 uniform float uTime;
 uniform sampler2D uNoiseTex;
+uniform vec4 uPlayer;
 varying vec2 vUv;
 varying vec3 vParam;
+varying vec3 vFw;
 void main() {
   float y = vUv.y;
   float ph = vParam.x;
@@ -371,6 +375,16 @@ void main() {
   col = mix(col, cCore, core);
   col = mix(col, cRim, rim * 0.7);
   float a = outer * heat;
+  // a fire that stands between the lens and the hero thins to a ghost of itself over them (the bowl under it is
+  // cut away the same way, render/toon.ts)
+  {
+    vec3 toH = uPlayer.xyz + vec3(0.0, 0.95, 0.0) - cameraPosition;
+    float hl = length(toH);
+    vec3 hd = toH / max(hl, 0.001);
+    vec3 toF = vFw - cameraPosition;
+    float along = dot(toF, hd);
+    if (hl < 15.0 && hl > 2.0 && along > 0.0 && along < hl - 0.9) a *= mix(0.2, 1.0, smoothstep(0.55, 1.2, length(toF - hd * along) / (0.78 * along / hl + 0.05)));
+  }
   if (a < 0.01) discard;
   gl_FragColor = vec4(col * (1.6 + core * 1.6 + mid * 0.5) * min(heat, 1.3), a);
 }
@@ -392,7 +406,7 @@ export class Flames {
     this.geo.setIndex([0, 1, 2, 1, 3, 2]);
     this.geo.setAttribute('aFlame', (this.aAttr = new THREE.InstancedBufferAttribute(this.a, 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute));
     this.geo.setAttribute('aParam', (this.bAttr = new THREE.InstancedBufferAttribute(this.b, 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute));
-    const m = new THREE.ShaderMaterial({ uniforms: { uTime: G.uTime, uWind: G.uWind, uNoiseTex: G.uNoiseTex }, vertexShader: fVert, fragmentShader: fFrag, transparent: true, depthWrite: false, blending: THREE.NormalBlending, side: THREE.DoubleSide });
+    const m = new THREE.ShaderMaterial({ uniforms: { uTime: G.uTime, uWind: G.uWind, uNoiseTex: G.uNoiseTex, uPlayer: G.uPlayer }, vertexShader: fVert, fragmentShader: fFrag, transparent: true, depthWrite: false, blending: THREE.NormalBlending, side: THREE.DoubleSide });
     veilBlend(m, false);
     this.mesh = new THREE.Mesh(this.geo, m);
     this.mesh.frustumCulled = false;
