@@ -134,9 +134,10 @@ export function nextDoor(from: P3, to: P3, under: (p: P3) => boolean): { x: numb
     path.unshift(d);
     k = d.a === k ? (d.b ?? SURFACE) : d.a;
   }
-  // a doorway you are standing in is behind you already: point on at the next one, or the place itself
+  // a doorway between two caves you are standing in is behind you already: point on at the next one, or the place
+  // itself (a way in from the land, or the lift up, is passed only once you are on its other side)
   let i = 0;
-  while (i < path.length && Math.hypot(path[i].at[0] - from.x, path[i].at[1] - from.z) < THROUGH && (path[i].b === null && a === SURFACE ? true : Math.abs(path[i].at[2] - from.y) < 4)) i++;
+  while (i < path.length && path[i].b !== null && Math.hypot(path[i].at[0] - from.x, path[i].at[1] - from.z) < THROUGH && Math.abs(path[i].at[2] - from.y) < 4) i++;
   if (i >= path.length) return null;
   const d = path[i];
   return { x: d.at[0], z: d.at[1], y: d.at[2], land: d.b === null && i === 0 && a === SURFACE };

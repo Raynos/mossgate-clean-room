@@ -38,6 +38,12 @@ describe('the way under the hills', () => {
     expect(door(P(116, 121, 163), P(194, 118.8, 214))).toEqual([168, 176]);
   });
 
+  it('a way in from the land is passed only once you are through it: beside the lift top it still points at the lift', () => {
+    expect(door(P(-40, 236, 6), P(-63, 150, 4))).toEqual([Math.round(-36.5), 6]);
+    // and at the bottom, on the way up, still at the lift
+    expect(door(P(-38, 150, 6), P(20, 236, 20))).toEqual([Math.round(-36.5), 6]);
+  });
+
   it('no doorway when you are already there, or nothing is under', () => {
     expect(door(P(-55, 150, 5), P(-50, 150, 10))).toBe(null);
     expect(door(P(0, 236, 0), P(50, 240, 50))).toBe(null);
