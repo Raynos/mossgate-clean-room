@@ -75,6 +75,8 @@ window.MEDIA_ADAPTER = {
 
   _view: 'p',
   _god: false,
+  /** the hero's lowest health this shot, as a share of the most (1 = never hurt, 0 = fell) */
+  minHp: 1,
   _shake: false,
   _hour: null,
   _rain: null,
@@ -87,6 +89,7 @@ window.MEDIA_ADAPTER = {
     const g = this.g;
     this._shake = !!item.shake;
     this._god = false;
+    this.minHp = 1;
     this._hour = null;
     this._rain = null;
     this._stick = null;
@@ -213,6 +216,7 @@ window.MEDIA_ADAPTER = {
     if (this._hour !== null) g.world.sky.tod = this._hour;
     if (this._rain !== null) { const h = this.hap; if (h) { h.rainOn = this._rain > 0; h.rain = this._rain; h.rainT = 0; if (!this._rain) h.rainCool = 1e9; } }
     if (this._god) { const S = g.sim, max = S.stats().maxHp; if (S.state.hp < max * 0.85) S.state.hp = max * 0.85; }
+    { const S = g.sim, max = S.stats().maxHp; if (max > 0) this.minHp = Math.min(this.minHp, S.state.hp / max); }
     if (this._stick) g.input.auto = { x: this._stick.x ?? 0, y: this._stick.y ?? 0 };
     if (window.MEDIA && window.MEDIA.hold && !window.MEDIA.hold.pos) g.cam.assist = null;
     // fire the HUD timers that are due on the fixed clock

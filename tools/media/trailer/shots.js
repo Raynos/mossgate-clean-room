@@ -22,7 +22,7 @@
   /** the hero at (x, z) facing yaw, foes [kind, ahead, side, opts] set on him, the boom held off his shoulder */
   const fight = async (M, A, x, z, yaw, foes, o = {}) => {
     late(A, { melee: o.melee ?? 'staff', ranged: o.ranged, drawn: o.drawn });
-    A.clear(); A.god(true);
+    A.clear(); A.god(!!o.god);
     A.place(x, z, yaw, o.under ? 'under' : null);
     if (o.flame) A.g.player.takeFlame();
     M.cam({ yaw: yaw + (o.off ?? 0.45), pitch: o.pitch ?? -0.18, zoom: T.pick(o.zoom ?? 1.4, (o.zoom ?? 1.4) * 1.15) });

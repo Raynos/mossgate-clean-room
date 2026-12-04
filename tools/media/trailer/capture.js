@@ -93,6 +93,7 @@
       await Promise.race([act, M.frames(1)]);
       if (s.after) await s.after(M, A, T, c);
       T.note(name + ': ' + T.sent + ' frames sent');
+      if (A.minHp !== undefined) T.note('hero health low ' + Math.round(A.minHp * 100) + '%' + (A._god ? ' (god mode on)' : ''));
     },
     /** T.done: a promise of the final status, for shoot.mjs to await */
     start(name) {

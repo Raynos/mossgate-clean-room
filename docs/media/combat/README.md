@@ -1,6 +1,6 @@
 # Combat
 
-Weapons, skills, the flame on a weapon, every enemy kind, the elites and the bosses. The hero is made unhurtable (blows land, health never drops below 85%) and the camera is held; enemies are spawned where the shot needs them, at their own level.
+Weapons, skills, the flame on a weapon, every enemy kind, the elites and the bosses. The hero is not shielded (each still is a second or two into its fight, and the shooter logs the hero's lowest health) and the camera is held; enemies are spawned where the shot needs them, at their own level.
 
 Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions live in `tools/media/shots.js`; regenerate this file with `node tools/media/readme.mjs`.
 
@@ -357,7 +357,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The Sleeper King, a crowned sheet ghost, coming down the hall at the hero over an orange sweep, his bar at the top.
+- **What:** The Sleeper King, a crowned sheet ghost, coming down the hall at the hero over an orange sweep, his bar at the top; in the landscape take his red beam has just landed (a 51 off the hero) and the screen's red hurt edge is up.
 - **Where:** The King's Hall on the Barrow Roads (-150, 118), his own hall; spawned 9 m ahead and set on the hero, a boss at its own level. The landscape take turns the other way, so the king clears the bar's title.
 - **Why:** The barrow's boss, level 18. Elites and bosses take the big bar.
 

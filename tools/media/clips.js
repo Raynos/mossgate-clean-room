@@ -27,7 +27,7 @@ const MEDIA_CLIPS = [
       for (let i = 0; i < 2; i++) { A.hold('heavy', true); await M.secs(0.6); A.hold('heavy', false); await M.secs(1.6); }
       await A.tap('attack', M, 14); await M.secs(1.5);
     },
-    what: 'Charged greatsword heavies landing on the rams (a 428 off one), their charge marks orange on the grass.' },
+    what: 'Charged greatsword heavies landing on the rams (a 436 off each of two), their charge marks orange on the grass.' },
   { id: 'clips/longbow', secs: 7, hour: 10, poster: 0.5, title: 'The longbow on a gale crow',
     where: 'Beacon Ridge (-100, -130); the longbow drawn in first person, a level 18 Gale Crow coming in.',
     why: 'Ranged weapons go first person: hold to draw, let go to loose (src/game/camera.ts, fp).',
@@ -70,7 +70,7 @@ const MEDIA_CLIPS = [
       for (let i = 0; i < 6; i++) await A.tap('attack', M, 14);
       await M.secs(1.7);
     },
-    what: 'The bark ("The thorns close round. Hold the flame.") and the wave count, the first wave of thornhounds coming over the hedge line and the hero meeting them by the heart-fire.' },
+    what: 'The bark ("The thorns close round. Hold the flame.") and the wave count, the first wave of mosslings and burrbacks coming over the hedge line and the hero meeting them by the heart-fire.' },
   { id: 'clips/glide', secs: 9, hour: 9.5, poster: 0.5, title: 'Gliding off the ridge',
     where: 'Over Beacon Ridge below the Thistledown Leap, 22 m up, gliding toward the Hollow.',
     why: 'Thistledown is how you come down off the heights (src/game/travel.ts).',
@@ -104,7 +104,7 @@ const MEDIA_CLIPS = [
       M.cam({ pos: [x + 6, A.ground(x, z) + 6, z + 4], at: [hp.x, A.ground(hp.x, hp.z) + 10, hp.z], fov: 55 }); await M.secs(0.5);
     },
     async act(M, A) { await M.secs(9); },
-    what: 'The walking hill striding across the frame, trees on its back, until it walks out of the lens to the right.' },
+    what: 'The walking hill striding past close by, a stone leg and its mossy belly filling the lens, trees on its back, then the prompt to climb on.' },
   { id: 'clips/morning-breaks', secs: 10, hour: 6.5, keep: true, poster: 0.6, title: 'Morning Breaks',
     where: 'The High Beacon on Beacon Ridge; the Morning Breaks scene started by hand.',
     why: 'Lighting the High Beacon breaks the morning over the whole zone (src/game/happenings.ts, startMorning()).',

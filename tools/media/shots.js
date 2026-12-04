@@ -49,6 +49,22 @@ const MS = {
     const k = o.k ?? 0.35, hx = o.hx ?? tx + Math.sin(b) * d * k, hz = o.hz ?? tz + Math.cos(b) * d * k;
     await MS.lens(M, A, [cx, cy, cz], [tx, ty, tz], o.noHero ? null : [hx, hz, Math.atan2(tx - hx, tz - hz)], o);
   },
+  /**
+   * A vista over a tower: the lens `d` m behind the tower (tx, tz) on the line
+   * from (fx, fz) through it, `h` m over the higher ground, turned `side`
+   * radians off the tower (so it stands to a third) and tipped down `pitch`
+   * radians (so the horizon sits high and the land fills the frame). The hero
+   * stands at the tower's foot on the lens's side.
+   */
+  async vista(M, A, tx, tz, fx, fz, d, h, pitch, side, o = {}) {
+    o = M.lens(o);
+    d = o.d ?? d; h = o.h ?? h; pitch = o.pitch ?? pitch; side = o.side ?? side;
+    const len = Math.hypot(tx - fx, tz - fz), ux = (tx - fx) / len, uz = (tz - fz) / len;
+    const cx = tx + ux * d, cz = tz + uz * d;
+    const cy = Math.max(A.ground(cx, cz), A.ground(tx, tz)) + h;
+    const yaw = Math.atan2(tx - cx, tz - cz) + side, L = 100;
+    await MS.lens(M, A, [cx, cy, cz], [cx + Math.sin(yaw) * L, cy - L * Math.tan(pitch), cz + Math.cos(yaw) * L], [tx + ux * 4, tz + uz * 4], o);
+  },
   /** the game's own boom behind the hero at (x, z), looking toward (tx, tz) */
   async boom(M, A, x, z, tx, tz, o = {}) {
     o = M.lens(o);
@@ -115,7 +131,7 @@ const MEDIA_SECTIONS = {
   zone: ['The zone, part by part', 'Every part of the map, above the hills and under them, in the morning unless the title says otherwise. The HUD is on, as a player sees it. Most stills stand in a late save (every chapter up to the Long Stair done, every fire lit, the morning broken), so the land is awake; the few that show the land asleep say so.'],
   golden: ['Golden frames', 'Fixed lenses with the HUD off: the frames every change to the look is measured against. Each names its lens, hour and save, so a re-shoot frames the same picture.'],
   hud: ['The HUD', 'The HUD in its contexts and every window, in portrait and landscape (touch) and on desktop. Files end -p, -l or -d for the layout.'],
-  combat: ['Combat', 'Weapons, skills, the flame on a weapon, every enemy kind, the elites and the bosses. The hero is made unhurtable (blows land, health never drops below 85%) and the camera is held; enemies are spawned where the shot needs them, at their own level.'],
+  combat: ['Combat', 'Weapons, skills, the flame on a weapon, every enemy kind, the elites and the bosses. The hero is not shielded (each still is a second or two into its fight, and the shooter logs the hero\'s lowest health) and the camera is held; enemies are spawned where the shot needs them, at their own level.'],
   features: ['Features', 'One showcase per system: braziers and the waking land, gliding, the boar, the courses, the happenings, Mistfall, the clock and the rain.'],
   clips: ['Clips', 'Short gameplay videos, each 10 s or less, H.264 at 30 fps with no sound, frame-stepped on a fixed clock: the game is frozen, stepped two frames, shot, and so on, so every clip is smooth.'],
 };
@@ -784,7 +800,7 @@ const MEDIA_SHOTS = [
     where: 'The King\'s Hall on the Barrow Roads (-150, 118), his own hall; spawned 9 m ahead and set on the hero, a boss at its own level. The landscape take turns the other way, so the king clears the bar\'s title.',
     why: "The barrow's boss, level 18. Elites and bosses take the big bar.",
     async setup(M, A) { await MS.duel(M, A, -150, 118, 0.7, [[{ elite: 'sleeperking' }, 9, 0]], { wait: 1.4, taps: 1, zoom: 1.7, off: -0.35, pitch: -0.3, bar: true, under: true }); },
-    what: 'The Sleeper King, a crowned sheet ghost, coming down the hall at the hero over an orange sweep, his bar at the top.' },
+    what: 'The Sleeper King, a crowned sheet ghost, coming down the hall at the hero over an orange sweep, his bar at the top; in the landscape take his red beam has just landed (a 51 off the hero) and the screen\'s red hurt edge is up.' },
   { id: 'combat/boss-oldhush', hour: 10, title: 'Old Hush, the Last Snuffer',
     where: 'Spawned 8 m ahead and set on the hero; a boss at its own level.',
     why: 'The final boss at the Cold Hearth, level 20. Elites and bosses take the big bar.',

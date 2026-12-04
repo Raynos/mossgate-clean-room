@@ -259,7 +259,9 @@ async function take(P, job, v, wk, reframe) {
     }
   }
   if (!staged && !(await stage(P, item, v, B))) { console.error('FAILED', name); failed++; return false; }
-  const [notes, frames0] = await P.eval("[MEDIA.notes.join('; '), window.__media.frame]");
+  const [notes0, frames0, hp0] = await P.eval("[MEDIA.notes.join('; '), window.__media.frame, MEDIA.A && MEDIA.A.minHp]");
+  const hpNote = (hp) => (typeof hp === 'number' && hp < 1 ? 'hero health low ' + Math.round(hp * 100) + '%' : '');
+  let notes = [notes0, hpNote(hp0)].filter(Boolean).join('; ');
   B.frames = frames0;
   if (!item.clip) {
     const t = Date.now();
@@ -281,6 +283,7 @@ async function take(P, job, v, wk, reframe) {
     await P.eval('MEDIA.step(2)');
     writeFileSync(join(tmp, String(f).padStart(4, '0') + '.jpg'), await P.shot(w, h, dpr === 1 ? 1 : 0.75, 90));
   }
+  notes = [notes0, hpNote(await P.eval('MEDIA.A && MEDIA.A.minHp'))].filter(Boolean).join('; ');
   B.record = secs(Date.now() - t);
   B.total = secs(Date.now() - t0);
   bench.push(B);

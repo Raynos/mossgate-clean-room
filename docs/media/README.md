@@ -91,8 +91,10 @@ layout. What the game had no switch for is done page-side in
 
 - The hour: the adapter holds the sky's time of day (`sky.tod`) each
   frame; weather turns the game's own rain happening on and holds it.
-- God mode: the adapter keeps the hero's health at or above 85% each
-  frame; blows still land.
+- God mode: the adapter can keep the hero's health at or above 85%
+  each frame, but no still, clip or trailer turns it on. The shooter
+  logs the hero's lowest health in every shot instead (it stayed at
+  89% or above in every fight still).
 - The save: `story()` writes a save state the game could reach (level,
   acorns, weapons, finished chapters and their flags, lit fires, found
   places) and restores the quest log through the log's own `restore`.
@@ -120,9 +122,9 @@ Every section is shot from V2:
 | zone/     | `8cf636d`                    | 2026-12-04 |
 | hud/      | `8cf636d`                    | 2026-12-04 |
 | features/ | `8cf636d`                    | 2026-12-04 |
-| combat/   | `a285157`                    | 2026-12-04 |
-| clips/    | `a285157`                    | 2026-12-04 |
-| trailer/  | `a285157`                    | 2026-12-04 |
+| combat/   | `0db0404`                    | 2026-12-04 |
+| clips/    | `0db0404`                    | 2026-12-04 |
+| trailer/  | `0db0404`                    | 2026-12-04 |
 
 golden/, zone/, hud/ and features/ were re-shot whole from `8cf636d`:
 the moss on level stone tops (8e4a15f) and the painted creature hides
@@ -131,10 +133,14 @@ build also has the ford and mill stream, the beacon towers, the crowns
 near the lens, the Thornring paving, the bog's mud banks, the Great
 Barrow's door and the quarry pit's fingerposts.
 
-The game at `a285157` is the game at `d0b0f39`: the commits after it
-change only this library. combat/, clips/ and trailer/ stay at
-`a285157` until the boss balance work lands, so their foes still wear
-the flat hides and their land has none of the work listed above.
+Twenty-seven stills in golden/, zone/, hud/ and features/ are from a
+later build, `0db0404` (the giant toadstools, efc8cb4; the Great
+Barrow's cutting, c2ebb16 and 0db0404; the boss balance, 0938fc9):
+every still under the hills (golden/ 14 to 18; zone/ under-*; hud/
+map-under, under-hills and boss-mill; features/ course-updraft,
+course-swings, course-rafts and course-toadstool) and zone/
+downs-barrow. combat/, clips/ and trailer/ were shot whole from
+`0db0404`.
 
 - **Stills** are shot three times, once per layout, each with that
   layout's own HUD: 402x874 portrait and 874x402 landscape (both
