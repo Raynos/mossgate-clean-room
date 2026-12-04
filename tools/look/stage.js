@@ -17,13 +17,13 @@
     // the Hollow yard from above the pond: seven fires lit, the west third in hill shade
     yard: [EARLY, 7.5, () => over(0, 4, 2.9, 33, 10, 1.5), [8, 16, 3.6]],
     // the meadow road from eye height: the stile's fire near, the pennants on the crest, sleeping land past it
-    meadow: [EARLY, 9.5, () => over(46, 96, 3.78, 30, 2.3, 2), [38, 108, 0.4]],
+    meadow: [EARLY, 9.5, () => over(49, 97, 4.02, 29, 2.3, 2.4), [38, 108, 0.4]],
     // Lantern Market, under the hills
     market: [LATE, 9, () => ({ yaw: Math.atan2(-14, -20), pitch: 0.05, zoom: 1.6 }), [-38, 32, Math.atan2(-14, -20), 'under']],
     // the Cold Hearth from the rest brazier: the last warm place, and the ring beyond it
     hearth: [{ chapter: 'main_last_ember', level: 20 }, 9, () => { const H = g.world.H, f = (x, z) => H.floorAt(x, z); return { pos: [122.5, f(130, 29) + 2.3, 31.5], at: [131, f(130, 29) + 1.1, 28.6] }; }, [129.2, 31.2, Math.atan2(-30, 2), 'under']],
     // the same place a chapter earlier, its brazier cold: slate and nothing warm but the hero
-    hearthcold: [LATE, 9, () => { const H = g.world.H, f = (x, z) => H.floorAt(x, z); return { pos: [122.5, f(130, 29) + 2.3, 31.5], at: [131, f(130, 29) + 1.1, 28.6] }; }, [129.2, 31.2, Math.atan2(-30, 2), 'under']],
+    hearthcold: [{ ...LATE, fires: 'surface' }, 9, () => { const H = g.world.H, f = (x, z) => H.floorAt(x, z); return { pos: [122.5, f(130, 29) + 2.3, 31.5], at: [131, f(130, 29) + 1.1, 28.6] }; }, [129.2, 31.2, Math.atan2(-30, 2), 'under']],
     // a fresh save in the yard at the game's own camera: everything asleep
     fresh: [{ chapter: 'main_first_light', level: 1 }, 7.5, () => ({ yaw: 2.6, pitch: -0.08, zoom: 1 }), [6, 14, 2.6]],
     // the game's camera in the woken yard, by the well

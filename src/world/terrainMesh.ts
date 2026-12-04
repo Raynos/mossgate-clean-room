@@ -178,6 +178,10 @@ void main() {
     vec2 qf = abs(fract(pq) - 0.5);
     float qin = smoothstep(0.5, 0.4, max(qf.x, qf.y));
     float qk = qin * mix(0.45, 1.0, 1.0 - smoothstep(9.0, 30.0, rd)) * (1.0 - smoothstep(55.0, 110.0, rd));
+    // (the crown of the road is worn nearly smooth; the patches and the darker earth keep to its two edges)
+    float edgeK = 1.0 - smoothstep(0.62, 0.9, mask.r);
+    qk *= mix(0.3, 1.0, edgeK);
+    dirt *= 1.0 - 0.12 * edgeK * smoothstep(0.4, 0.6, n2);
     float dl = dot(dirt, vec3(0.3, 0.5, 0.2));
     vec3 packed = mix(dirt, vec3(dl) * vec3(1.03, 0.98, 0.93), 0.62) * 0.88;
     vec3 dry = dirt * vec3(1.12, 1.1, 1.0);
