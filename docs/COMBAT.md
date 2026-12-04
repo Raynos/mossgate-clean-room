@@ -236,6 +236,8 @@ foes.ts puts three values on each creature's anim input every frame:
 |         | (toad hop, hound pounce), else 0            |             |
 | `spent` | 1 as a spent window opens, to 0 as it shuts | W5 recovery |
 |         | (Old Hush after his ring), else 0           |             |
+| `rise`  | 0 to 1 over the spent window's last 0.5 s   | W5 head up  |
+|         | (`RISE_SECONDS`), else 0                    |             |
 | `next`  | 1 next to strike and winding up, 0.5 while  | M7 mark     |
 |         | its blow is due, else 0                     |             |
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { UNDER_FIRE_XZ } from '../../world/under';
-import { spentOf } from './animhooks';
+import { RISE_SECONDS, riseOf, spentOf } from './animhooks';
 import { BOSSES } from './bosses';
 import { HeroBot, runFight, type BotOpts, type FightResult } from './bots';
 import { HUSH, HUSH_REST, restHeal, wakeFire } from './hush';
@@ -109,7 +109,14 @@ describe('Old Hush: the rules of the fight', () => {
         if (h.state === 'attack' && a && (a.id === 'hushwave' || a.id === 'deephush') && ringAt < 0) { ringAt = t; hitHero = false; }
         if (ringAt >= 0 && h.state === 'recover') {
           // open from the recover's first frames (the flag is read at the top of a frame) to its end
-          if (h.stateT > 0.05) { expect(h.exposed).toBe(true); expect(spentOf(h)).toBeCloseTo(1 - h.stateT / HUSH.spent, 1); }
+          if (h.stateT > 0.05) {
+            expect(h.exposed).toBe(true);
+            expect(spentOf(h)).toBeCloseTo(1 - h.stateT / HUSH.spent, 1);
+            // the head rises only in the last half second
+            const left = HUSH.spent - h.stateT;
+            if (left > RISE_SECONDS + 0.05) expect(riseOf(h)).toBe(0);
+            if (left < RISE_SECONDS - 0.05) expect(riseOf(h)).toBeCloseTo(1 - left / RISE_SECONDS, 1);
+          }
           if (h.stateT > HUSH.spent - 0.1) { seen++; if (hitHero) caught++; ringAt = -1; }
         } else if (ringAt >= 0 && h.state !== 'attack') ringAt = -1;
       });
