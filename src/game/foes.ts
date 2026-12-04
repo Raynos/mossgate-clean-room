@@ -14,6 +14,7 @@ import { CAMPS, ELITE_SPOTS } from './data/population';
 import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './data/underpop';
 import type { AttackDef, Enemy, Marker, Projectile, ProjectileKind } from './combat/types';
 import { restHeal } from './combat/hush';
+import { hitMark, hurtMark } from '../render/hitmarks';
 import { PAUSE_MS } from './combat/weight';
 import { CombatWorld } from './combat/world';
 import type { Game, GameSystem } from './game';
@@ -197,10 +198,10 @@ export class Foes implements GameSystem {
       const n = Math.max(1, Math.round(hit.amount));
       hud.number(hit.x, hit.y + 0.35, hit.z, hit.crit ? `${n}!` : String(n), hit.crit ? 'crit' : h.onFire ? 'fire' : '', hit.crit ? 1.05 : 0.8);
       const big = h.heavy || h.skill || hit.crit;
-      fx.sparks(hit.x, hit.y, hit.z, big ? 12 : 6, h.onFire ? 0xffa24a : 0xfff0c8, big ? 7 : 5, big ? 0.2 : 0.15);
-      fx.flash(hit.x, hit.y, hit.z, h.onFire ? 0xffb86a : 0xfff6dc, big ? 1.7 : 1.1, 0.1, 3);
+      // the mark is drawn from the blow's weight (render/hitmarks.ts)
+      hitMark(fx, { x: hit.x, y: hit.y, z: hit.z, dirX: h.dirX, dirZ: h.dirZ, strength: h.strength, onFire: h.onFire, ranged: h.ranged, crit: hit.crit, radius: e.radius, footY: e.y });
       if (h.onFire) for (let i = 0; i < 3; i++) fx.ember(hit.x, hit.y, hit.z, 0.4, 2);
-      if (hit.staggered) { fx.ring(e.x, e.y + 0.1, e.z, 0xfff0c8, e.radius * 4.5, 0.3, 2); g.sfx('stagger', e.x, e.y, e.z, 0.8); }
+      if (hit.staggered) g.sfx('stagger', e.x, e.y, e.z, 0.8);
       const fam = ENEMIES[e.kind].shape;
       g.sfx(hit.crit ? 'hit_crit' : fam === 'golem' || fam === 'warden' ? 'hit_stone' : fam === 'hound' || fam === 'burrback' ? 'hit_wood' : 'hit_soft', hit.x, hit.y, hit.z, big ? 1 : 0.8, 0.9 + Math.random() * 0.25);
       if (h.ranged) { hud.hitMarker(hit.killed); if (hit.crit) g.sfx('headshot', undefined, undefined, undefined, 0.7); }
@@ -217,7 +218,7 @@ export class Foes implements GameSystem {
       g.cam.shake(heavy ? 0.6 : 0.32);
       g.hitstop(h.pause / 1000);
       hud.number(p.pos.x, p.pos.y + 1.7, p.pos.z, `-${Math.max(1, Math.round(h.amount))}`, 'me', 0.9);
-      fx.sparks(h.x, h.y, h.z, 7, 0xff8a6a, 5, 0.16);
+      hurtMark(fx, h.x, h.y, h.z, h.knockX, h.knockZ, heavy);
       g.sfx(heavy ? 'slam' : 'enemy_hurt', undefined, undefined, undefined, 0.9);
     });
     ev.on('playerDodged', () => { hud.number(g.player.pos.x, g.player.pos.y + 1.9, g.player.pos.z, 'Dodged', 'heal', 0.8); g.hitstop(PAUSE_MS.dodge / 1000); });

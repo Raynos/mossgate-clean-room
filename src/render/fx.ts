@@ -5,7 +5,7 @@ import { G } from './globals';
 import { COMMON, UNIFORMS } from './glsl';
 import { veilBlend } from './look';
 
-export const enum Shape { Soft = 0, Spark = 1, Leaf = 2, Ring = 3, Star = 4, Puff = 5, Drop = 6 }
+export const enum Shape { Soft = 0, Spark = 1, Leaf = 2, Ring = 3, Star = 4, Puff = 5, Drop = 6, /** a brush stroke with a dry end and an ink edge */ Stroke = 7, /** a blot of paint or ink */ Blot = 8, /** short strokes flying out from a blow */ Burst = 9 }
 
 export interface EmitOpts {
   x: number; y: number; z: number;
@@ -46,10 +46,12 @@ varying vec4 vCol;
 varying float vShape;
 varying float vLit;
 varying vec3 vWp;
+varying float vSeed;
 void main() {
   vUv = position.xy;
   vCol = aCol;
   vShape = aMisc.y;
+  vSeed = aMisc.x;
   vLit = aMisc.w;
   vec3 camR = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
   vec3 camU = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
@@ -77,20 +79,49 @@ varying vec4 vCol;
 varying float vShape;
 varying float vLit;
 varying vec3 vWp;
+varying float vSeed;
 ${COMMON}
 void main() {
   float d = length(vUv) * 2.0;
   float a = 0.0;
+  // the drawn shapes (stroke, blot, burst) carry an ink edge: core is where the paint is
+  float core = 1.0;
   if (vShape < 0.5) a = smoothstep(1.0, 0.0, d); // soft
   else if (vShape < 1.5) a = smoothstep(1.0, 0.2, abs(vUv.x) * 2.0) * smoothstep(1.0, 0.0, abs(vUv.y) * 2.0); // spark
   else if (vShape < 2.5) a = step(abs(vUv.x) * 2.0 + abs(vUv.y) * 1.1, 0.9); // leaf: a little diamond
   else if (vShape < 3.5) a = smoothstep(0.12, 0.0, abs(d - 0.82)); // ring
   else if (vShape < 4.5) a = smoothstep(0.5, 0.0, abs(vUv.x) * abs(vUv.y) * 60.0 + d * 0.5) ; // star
   else if (vShape < 5.5) { float n = texture2D(uNoiseTex, vUv * 0.35 + vCol.rg).r; a = smoothstep(1.0, 0.15, d + (n - 0.5) * 0.6); a *= a; } // puff
-  else a = smoothstep(1.0, 0.6, abs(vUv.x) * 6.0) * smoothstep(1.0, 0.0, abs(vUv.y) * 2.0); // drop
+  else if (vShape < 6.5) a = smoothstep(1.0, 0.6, abs(vUv.x) * 6.0) * smoothstep(1.0, 0.0, abs(vUv.y) * 2.0); // drop
+  else if (vShape < 7.5) {
+    // stroke: a loaded brush dragged fast, full in its belly and breaking into dry streaks toward its head
+    float y = clamp(vUv.y + 0.5, 0.0, 1.0);
+    float w = pow(sin(y * 3.14159), 0.6);
+    float edge = abs(vUv.x) * 2.0;
+    float streak = texture2D(uNoiseTex, vec2(vUv.x * 0.9 + vSeed, y * 0.05 + vSeed * 0.37)).r;
+    float dry = smoothstep(0.4, 0.95, y) * 0.72;
+    float hairs = smoothstep(dry, dry + 0.1, streak + 0.18);
+    a = smoothstep(w, w - 0.1, edge) * hairs;
+    core = smoothstep(w - 0.2, w - 0.34, edge) * hairs;
+  } else if (vShape < 8.5) {
+    // blot: a ragged drop with lobes
+    float n = texture2D(uNoiseTex, vUv * 0.22 + vSeed).r;
+    float ang = atan(vUv.y, vUv.x);
+    float r = d + (n - 0.5) * 0.5 + 0.12 * sin(ang * 5.0 + vSeed * 9.0) + 0.07 * sin(ang * 9.0 + vSeed * 4.0);
+    a = smoothstep(0.8, 0.74, r);
+    core = smoothstep(0.64, 0.56, r);
+  } else {
+    // burst: nine short strokes of uneven length, flying outward
+    float k = (atan(vUv.y, vUv.x) / 6.2832 + vSeed) * 9.0;
+    float f = abs(fract(k) - 0.5) * (0.6 + d);
+    float len = 0.55 + 0.45 * fract(sin(floor(k) * 37.7 + vSeed * 11.0) * 43758.5);
+    float along = smoothstep(0.28, 0.4, d) * smoothstep(len, len - 0.15, d);
+    a = smoothstep(0.2, 0.13, f) * along;
+    core = smoothstep(0.1, 0.05, f) * along;
+  }
   a *= vCol.a;
   if (a < 0.004) discard;
-  vec3 col = vCol.rgb;
+  vec3 col = mix(min(vCol.rgb, vec3(0.085, 0.045, 0.062)), vCol.rgb, core);
   if (vLit > 0.5) {
     vec4 w = texture2D(uWorldTex, worldUv(vWp));
     float under = step(vWp.y, texture2D(uHeightTex, worldUv(vWp)).r - 9.0);
@@ -200,7 +231,7 @@ export class Particles {
       // quick in, slow out
       const fade = Math.min(1, t * 8) * (1 - t * t);
       const b = p.add ? this.add : this.alpha;
-      b.push(p.x, p.y, p.z, size, p.r0 + (p.r1 - p.r0) * t, p.g0 + (p.g1 - p.g0) * t, p.b0 + (p.b1 - p.b0) * t, p.alpha * fade, p.stretch > 0 ? 0 : p.rot, p.shape, p.stretch, p.lit, p.vx, p.vy, p.vz);
+      b.push(p.x, p.y, p.z, size, p.r0 + (p.r1 - p.r0) * t, p.g0 + (p.g1 - p.g0) * t, p.b0 + (p.b1 - p.b0) * t, p.alpha * fade, p.rot, p.shape, p.stretch, p.lit, p.vx, p.vy, p.vz);
     }
     this.live = live;
     this.add.end(); this.alpha.end();
@@ -235,6 +266,29 @@ export class Particles {
   flash(x: number, y: number, z: number, color = 0xfff0c8, size = 2.4, life = 0.14, glow = 4): void {
     this.emit({ x, y, z, life, size, sizeEnd: size * 0.3, color, glow, shape: Shape.Star, additive: true });
     this.emit({ x, y, z, life: life * 1.4, size: size * 0.7, sizeEnd: size * 1.3, color, glow: glow * 0.4, shape: Shape.Soft, additive: true });
+  }
+  /** One brush stroke through a point, lying along (dx, dy, dz): the mark a blow leaves. */
+  slash(x: number, y: number, z: number, dx: number, dy: number, dz: number, size = 1.4, color = 0xfff4d6, life = 0.22): void {
+    const l = Math.hypot(dx, dy, dz) || 1, s = 0.8;
+    this.emit({ x: x - (dx / l) * 0.05, y: y - (dy / l) * 0.05, z: z - (dz / l) * 0.05, vx: (dx / l) * s, vy: (dy / l) * s, vz: (dz / l) * s, life, size: size * 0.6, sizeEnd: size * 0.85, color, shape: Shape.Stroke, stretch: 8 });
+  }
+  /** Short strokes flying out from a blow, as a hand would draw an impact. */
+  burst(x: number, y: number, z: number, size = 1.6, color = 0xfff4d6, life = 0.2): void {
+    this.emit({ x, y, z, life, size: size * 0.45, sizeEnd: size * 1.15, color, shape: Shape.Burst });
+  }
+  /** Blots thrown along (dx, dz): ink when something is unmade, paint when something is struck. */
+  blots(x: number, y: number, z: number, dx: number, dz: number, n: number, color = 0x2b2118, size = 0.3, speed = 4.5): void {
+    for (let i = 0; i < n; i++) {
+      const a = Math.atan2(dz, dx) + (Math.random() - 0.5) * 1.5, s = speed * (0.35 + Math.random() * 0.8);
+      this.emit({ x, y: y + (Math.random() - 0.3) * 0.3, z, vx: Math.cos(a) * s, vy: 1.2 + Math.random() * 3.2, vz: Math.sin(a) * s, life: 0.45 + Math.random() * 0.45, size: size * (0.5 + Math.random() * 0.9), sizeEnd: size * 0.35, color, gravity: 11, drag: 1.4, shape: Shape.Blot });
+    }
+  }
+  /** Flecks off the brush. */
+  flecks(x: number, y: number, z: number, dx: number, dz: number, n: number, color = 0xfff4d6, speed = 5): void {
+    for (let i = 0; i < n; i++) {
+      const a = Math.atan2(dz, dx) + (Math.random() - 0.5) * 2.2, s = speed * (0.4 + Math.random() * 0.8);
+      this.emit({ x, y, z, vx: Math.cos(a) * s, vy: 1 + Math.random() * 3, vz: Math.sin(a) * s, life: 0.25 + Math.random() * 0.25, size: 0.2, sizeEnd: 0.06, color, gravity: 12, drag: 1.5, shape: Shape.Drop, stretch: 1.6 });
+    }
   }
   smoke(x: number, y: number, z: number, wx: number, wz: number, size = 0.9, color = 0xb9b4ac): void {
     this.emit({ x: x + (Math.random() - 0.5) * 0.2, y, z: z + (Math.random() - 0.5) * 0.2, vx: wx * 0.5 + (Math.random() - 0.5) * 0.2, vy: 0.9 + Math.random() * 0.5, vz: wz * 0.5 + (Math.random() - 0.5) * 0.2, life: 3.2 + Math.random() * 2, size: size * 0.45, sizeEnd: size * 2.4, color, alpha: 0.4, drag: 0.25, shape: Shape.Puff, lit: true, spin: (Math.random() - 0.5) * 0.6 });
