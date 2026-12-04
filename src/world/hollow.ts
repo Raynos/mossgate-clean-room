@@ -3,7 +3,7 @@ import { mulberry32 } from '../core/math';
 import { PropSet, C, barrel, basket, bench, brazier, cottage, crate, fence, hayBale, kiln, lanternPost, menhir, pedlarCart, signPost, stall, stoneWall, woodPile } from '../art/kit';
 import type { NpcId } from '../data/roster';
 import { Heights } from './heights';
-import { P, POND_Y } from './layout';
+import { P, POND_Y, ROADS } from './layout';
 
 export const YARD_R = 31.5;
 /** The yard is laid out on a 43 m plan and drawn in closer, so the Hollow feels snug. */
@@ -34,10 +34,21 @@ export function buildHollow(H: Heights): PropSet {
   const put = (x: number, z: number, ry: number, s: number, fn: () => void) => ps.at(x * K, gh(x * K, z * K), z * K, ry, s, fn);
 
   // ---- the yard wall: a ring of dry stone with four gaps where the roads leave. Each gap is centred where its road
-  // crosses the ring (the east and west roads cross a metre south of due east and west) and is 11 m wide, so a road
-  // 6.4 m wide passes through with room either side and no wall end catches you walking the road's edge.
-  const cross = Math.atan2(1.075, 31.48);
-  const gaps = [cross, Math.PI / 2, Math.PI - cross, -Math.PI / 2];
+  // crosses the ring and is 11 m wide, so a road 6.4 m wide passes through with room either side and no wall end
+  // catches you walking the road's edge.
+  const gaps: number[] = [];
+  for (const rd of ROADS) {
+    const p = rd.pts;
+    if (Math.hypot(p[0][0], p[0][1]) >= YARD_R) continue;
+    for (let i = 1; i < p.length; i++) {
+      const [ax, az] = p[i - 1], [bx, bz] = p[i];
+      if (Math.hypot(bx, bz) < YARD_R) continue;
+      let lo = 0, hi = 1;
+      for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (Math.hypot(ax + (bx - ax) * m, az + (bz - az) * m) < YARD_R) lo = m; else hi = m; }
+      gaps.push(Math.atan2(az + (bz - az) * lo, ax + (bx - ax) * lo));
+      break;
+    }
+  }
   const GAP = 0.175;
   const segs = 60;
   const wrap = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));
@@ -121,9 +132,12 @@ export function buildHollow(H: Heights): PropSet {
     cols.forEach((c, i) => ps.leaf.box(0.62, 0.8 - (i % 2) * 0.2, 0.03, [-1.7 + i * 0.85, 1.6 + (i % 2) * 0.1, 0], { color: c, sway: [0.5, 0.0], flat: true }));
   });
 
-  // ---- Osier the basket weaver
-  put(-14.5, 30.5, face(-14.5, 30.5), 1, () => {
+  // ---- Osier the basket weaver (a step west of the straight way from the shrine to the gate fire, and her counter is
+  // round to the touch, so a hero who brushes it slides on past instead of stopping dead on a corner)
+  put(-16, 31, face(-16, 31), 1, () => {
     stall(ps, 0xb08a4e, 0xf2ead8);
+    const c = ps.colliders.pop()!;
+    if (c.type === 'box') ps.colliders.push({ type: 'cyl', x: c.x, y: c.y, z: c.z, r: Math.hypot(c.hx, c.hz) * 0.92, hh: c.hy });
     for (let i = 0; i < 4; i++) basket(ps, -0.8 + i * 0.52, 0.1, 1.0, 0.8 + (i % 2) * 0.25);
     basket(ps, 1.7, 0.9, 0, 1.6); basket(ps, -1.8, 0.8, 0, 1.3); basket(ps, -1.9, 0.9, 0.42, 0.9);
     ps.wood.cone(0.5, 1.5, 7, [2.2, 0, -0.3], { color: 0xb99a66, colorTop: 0xd9c08a, flat: true }); // a sheaf of withies

@@ -112,11 +112,13 @@ export function zoneWeights(x: number, z: number, out: Record<string, number>): 
 export const ROADS: { pts: V2[]; w: number; grade?: number; profile?: false }[] = [
   { w: 3.2, pts: [[0, -9], [0, -34], [6, -84], [16, -128], [14, -176], [6, -214], [0, -244]] }, // north road, through the pass
   { w: 3.2, pts: [[0, 22], [0, 36], [10, 84], [12, 132], [4, 190], [0, 244]] }, // south road
-  { w: 3.2, pts: [[15, 5], [36, 0], [84, 8], [128, 4], [180, -8], [244, 0]] }, // east road (past the mill pond turning)
+  { w: 3.2, pts: [[15, 5], [36, 1.4], [84, 8], [128, 4], [180, -8], [244, 0]] }, // east road (past the mill pond turning; clear of the well-house wall)
   { w: 3.2, pts: [[-15, 5], [-36, 0], [-84, 22], [-128, 18], [-186, 6], [-244, 0]] }, // west road, through the thicket
   { w: 2.4, profile: false, pts: [[84, 8], [104, -62], [122, -100], [150, -134]] }, // quarry road, down the ramp
   { w: 2.2, grade: 1, pts: [[16, -128], [-28, -172], [-74, -192], [-118, -182], [-152, -180], [-184, -192], [-204, -204]] }, // ridge trail
-  { w: 2.2, pts: [[10, 84], [38, 78], [86, 118], [112, 150], [150, 152]] }, // meadow lane, down a sunken way to the ford, and the causeway
+  // meadow lane, down a sunken way to the ford, and the causeway (it bends at the foot past the Ford Brazier, which
+  // stands on the level shoulder beside it, not in it)
+  { w: 2.2, pts: [[10, 84], [38, 78], [76, 114], [86, 118], [112, 150], [150, 152]] },
   { w: 2.2, pts: [[10, 84], [-36, 100], [-70, 96], [-108, 152], [-150, 170], [-186, 188]] }, // downs track to the barrow
   { w: 2.0, pts: [[-128, 18], [-150, -8], [-170, -28]] }, // to the Great Oak
   { w: 2.0, pts: [[128, 4], [126, 14]] }, // mill lane
@@ -250,7 +252,25 @@ function rawHeight(x: number, z: number): number {
 }
 
 /** Surface height at (x,z). Slow: call through the baked Heights grid at runtime. */
+/** Level aprons for fires that stand beside a road on a slope: [x, z, radius]. Out to the radius the ground is the
+ * height at the fire; it meets the land again 2.5 m further out. */
+const APRONS: [number, number, number][] = [
+  [80, 112, 2.0], // the Ford Brazier, beside the meadow lane where it comes down to the ford
+];
+const apronY = new Map<number, number>();
 export function surfaceHeight(x: number, z: number): number {
+  let h = surfaceHeightBare(x, z);
+  for (let i = 0; i < APRONS.length; i++) {
+    const [cx, cz, r] = APRONS[i], d = Math.hypot(x - cx, z - cz);
+    if (d >= r + 2.5) continue;
+    let y = apronY.get(i);
+    if (y === undefined) { y = surfaceHeightBare(cx, cz); apronY.set(i, y); }
+    // (the road beside it keeps its own level)
+    h += (y - h) * (1 - smoothstep(r, r + 2.5, d)) * smoothstep(-0.2, 0.9, roadDist(x, z));
+  }
+  return h;
+}
+function surfaceHeightBare(x: number, z: number): number {
   let h = landHeight(x, z);
 
   // --- each road runs on its own smoothed profile, so no flat, mound or bank it passes leaves a step in it
