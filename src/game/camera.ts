@@ -32,6 +32,8 @@ export class CameraRig {
   /** how far the boom is tipped above the line of sight, so the hero stands low in the frame */
   private tilt = 0;
   private side = 0;
+  /** the crane: how far the boom is swung up over what is behind the hero, and how much of the shoulder it keeps */
+  private lift = 0; private sideK = 1;
   /** portrait, landscape or desktop: read by the talk and fight shots too */
   layout: Layout = 'portrait';
   /** 1 with room behind the hero, 0 when the lens is pressed up against the hood: the body is dithered by it */
@@ -160,7 +162,9 @@ export class CameraRig {
     this.trauma = Math.max(0, this.trauma - dt * 1.7);
     const sh = this.trauma * this.trauma;
     const n = (s: number) => Math.sin(this.t * s) * Math.sin(this.t * s * 0.73 + 1.3);
-    const pitch = this.pitch + this.kickPitch + sh * 0.045 * n(47);
+    // (the crane lift, below, looks down the more the boom is swung up over what is behind the hero)
+    const lifted = (l: number): number => (l > 0 ? Math.min(this.pitch, Math.max(-1.12, this.pitch - l * (1 - k))) : this.pitch);
+    const pitch = lifted(this.lift) + this.kickPitch + sh * 0.045 * n(47);
     const yaw = this.yaw + this.kickYaw + sh * 0.045 * n(53);
     const roll = sh * 0.04 * n(41);
 
@@ -186,29 +190,90 @@ export class CameraRig {
     // shoulder: the lens stands to the hero's right, unless a wall is there; further out in a fight, so the swing is seen past the hood
     const sideWant = lay.side * (1 + fk * 0.45) * (1 - k);
     const rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw);
-    const sideRoom = sideWant > 0.01 ? this.physics.sweep(this.pivot.x, this.pivot.y, this.pivot.z, rx, 0, rz, sideWant, LENS, THIN) : 0;
-    this.side = sideRoom < this.side ? sideRoom : damp(this.side, sideRoom, 4, dt);
-    _e.set(this.pivot.x + rx * this.side, this.pivot.y - this.landDip, this.pivot.z + rz * this.side);
+    // (both sweeps let go of what they start touching as they move off it: the boom is set right against a wall by
+    // the shoulder sweep, a step later it starts a hair inside, and a sweep that stops at once read no room at all,
+    // so on a bank or along a tower the lens slammed in to the hood and eased out again several times a second)
+    const sideRoom = sideWant > 0.01 ? this.physics.sweep(this.pivot.x, this.pivot.y, this.pivot.z, rx, 0, rz, sideWant, LENS, THIN, true) : 0;
+    this.side = sideRoom * this.sideK < this.side ? sideRoom * this.sideK : damp(this.side, sideRoom * this.sideK, 4, dt);
     // tipped up by the tilt, the lens looks along the line of sight from above it
     // (and it rises a little in a fight: a foe two strides ahead stands clear of the hood)
     this.tilt = damp(this.tilt, (tiltFor(lay.feet, (this.engine.camera.fov * Math.PI) / 180, anchor, this.dist) + fk * (portrait ? 0.06 : 0.03)) * (1 - k), 5, dt);
-    const bp = pitch - this.tilt, cb = Math.cos(bp);
-    _d.set(-Math.sin(yaw) * cb, -Math.sin(bp), -Math.cos(yaw) * cb);
-    // looking up: the camera settles low behind the heels instead of burying itself in the ground,
-    // so the hero stays small at the foot of the frame and the sky (or the cave roof) fills the rest
-    let reach = want;
-    const low = feet.y + 0.75 - _e.y;
-    if (_d.y * want < low) {
-      const flatLen = Math.hypot(_d.x, _d.z) * want;
-      const fx = flatLen > 1e-4 ? _d.x / Math.hypot(_d.x, _d.z) : -this.flat.x, fz = flatLen > 1e-4 ? _d.z / Math.hypot(_d.x, _d.z) : -this.flat.z;
-      const back = Math.max(flatLen, want * 0.72);
-      _d.set(fx * back, low, fz * back);
-      reach = _d.length();
-      _d.multiplyScalar(1 / reach);
-    }
+    // the boom from a shoulder `s` out, swung `l` further up than the one in use: sets _e and _d, gives its reach
+    const boom = (s: number, l: number): number => {
+      _e.set(this.pivot.x + rx * s, this.pivot.y - this.landDip, this.pivot.z + rz * s);
+      const bp = pitch - l - this.tilt, cb = Math.cos(bp);
+      _d.set(-Math.sin(yaw) * cb, -Math.sin(bp), -Math.cos(yaw) * cb);
+      // looking up: the camera settles low behind the heels instead of burying itself in the ground,
+      // so the hero stays small at the foot of the frame and the sky (or the cave roof) fills the rest
+      let reach = want;
+      const low = feet.y + 0.75 - _e.y;
+      if (_d.y * want < low) {
+        const flatLen = Math.hypot(_d.x, _d.z) * want;
+        const fx = flatLen > 1e-4 ? _d.x / Math.hypot(_d.x, _d.z) : -this.flat.x, fz = flatLen > 1e-4 ? _d.z / Math.hypot(_d.x, _d.z) : -this.flat.z;
+        const back = Math.max(flatLen, want * 0.72);
+        _d.set(fx * back, low, fz * back);
+        reach = _d.length();
+        _d.multiplyScalar(1 / reach);
+      }
+      return reach;
+    };
+    // the crane: a boom that would be cut short (a stair falling away under the hero puts the steps behind him in its
+    // path; a tunnel bending round puts its wall there) swings up over it, and in off the shoulder when the shoulder is
+    // what is in the way, before it is pushed in to the hood. It looks a third further than it reaches, so it starts to
+    // swing ahead of the contact, and it settles at the least swing that clears.
+    // under the hills the cave is a shell with nothing behind it, and the sides of an open cut have no skin to sweep
+    // against: there the boom also keeps inside the open cave as the grid has it, along its whole length and a lens's
+    // width either side, so the lens never ends up in a wall, over a roof, or round a bend from the hero
+    const cave = this.cave;
+    // (the hero standing in open cave by the grid, not the world's own `under`: that waits for the lens to be 9 m down,
+    // and the open cut and the first covered flights above it are shallower)
+    const caveFree = cave && cave.ceilAt(feet.x, feet.z) - cave.floorAt(feet.x, feet.z) > 1.1 && feet.y > cave.floorAt(feet.x, feet.z) - 1 && feet.y < cave.ceilAt(feet.x, feet.z)
+      ? (len: number): number => {
+        const px = -_d.z, pz = _d.x, pl = Math.hypot(px, pz) || 1, ox = (px / pl) * 0.45, oz = (pz / pl) * 0.45;
+        // the line itself: the first spot it leaves the open cave
+        let free = len;
+        for (let s = 0.45; s < len + 0.01; s += 0.3) {
+          const t = Math.min(s, len), x = _e.x + _d.x * t, y = _e.y + _d.y * t, z = _e.z + _d.z * t;
+          const f = cave.floorAt(x, z), c = cave.ceilAt(x, z);
+          if (c - f < 1.1 || y > c - 0.25 || y < f + 0.15) { free = Math.max(0.4, t - 0.3); break; }
+        }
+        // the lens at its end: a lens's width clear either side too (a hero hugging the inside of a bend has the wall
+        // at his elbow, so this is asked of the lens only, and not within arm's reach of him)
+        for (let t = free; t > 1.2; t -= 0.3) {
+          const x = _e.x + _d.x * t, y = _e.y + _d.y * t, z = _e.z + _d.z * t;
+          let ok = true;
+          for (const q of [-1, 1]) {
+            const f2 = cave.floorAt(x + ox * q, z + oz * q), c2 = cave.ceilAt(x + ox * q, z + oz * q);
+            if (c2 - f2 < 0.6 || y < f2 + 0.1 || y > c2 - 0.1) ok = false;
+          }
+          if (ok) return t;
+        }
+        return Math.min(free, 1.2);
+      }
+      : null;
+    if (k < 0.5 && this.cine < 0.01) {
+      const clear = (s: number, l: number): number => {
+        const r = boom(s, l) * 1.3, hit = this.physics.sweep(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, r, LENS, THIN, true);
+        return (caveFree ? Math.min(hit, caveFree(hit)) : hit) / r;
+      };
+      const now = lifted(this.lift);
+      let pick = -1, pickSide = 1, best = -1;
+      if (this.lift > 0.01 || this.sideK < 0.99 || clear(this.side, 0) < 0.98) {
+        for (const [sk, l] of CRANE) {
+          // (l is from the player's own pitch; boom() swings from the pitch in use, which already holds the lift)
+          const f = clear(sideRoom * sk, now - lifted(l));
+          if (f >= 0.98) { pick = l; pickSide = sk; break; }
+          if (f - l * 0.3 - (1 - sk) * 0.1 > best) { best = f - l * 0.3 - (1 - sk) * 0.1; pick = l; pickSide = sk; }
+        }
+      } else pick = 0;
+      this.lift = pick > this.lift ? damp(this.lift, pick, 12, dt) : damp(this.lift, pick, 1.6, dt);
+      this.sideK = pickSide < this.sideK ? damp(this.sideK, pickSide, 12, dt) : damp(this.sideK, pickSide, 2, dt);
+    } else { this.lift = damp(this.lift, 0, 4, dt); this.sideK = damp(this.sideK, 1, 4, dt); }
+    const reach = boom(this.side, 0);
     // a ball the size of the near plane is swept down the boom, so the lens stops short of a wall instead of looking through its skin;
     // posts, saplings and folk do not stop it: they are faded, not flinched from
-    let room = this.physics.sweep(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, reach, LENS, THIN);
+    let room = this.physics.sweep(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, reach, LENS, THIN, true);
+    if (caveFree) room = caveFree(room);
     room = Math.max(0.4, Math.min(reach, room));
     this.dist = room < this.dist ? damp(this.dist, room, 40, dt) : damp(this.dist, room, 2.4, dt);
     this.pos.copy(_e).addScaledVector(_d, this.dist);
@@ -218,14 +283,11 @@ export class CameraRig {
     const top = Math.max(0.05, Math.min(1.6, up - 0.15));
     const under = this.physics.raycast(this.pos.x, this.pos.y + top, this.pos.z, 0, -1, 0, top + 0.6) - top;
     if (under < 0.55) this.pos.y += Math.min(0.55 - under, Math.max(0, up - 0.3));
-    // under the hills the cave is a shell with nothing behind it: the camera stays inside the open cave whatever the colliders say
-    const cave = this.cave;
-    if (o.under && cave && cave.ceilAt(feet.x, feet.z) - cave.floorAt(feet.x, feet.z) > 1.1 && feet.y > cave.floorAt(feet.x, feet.z) - 1 && feet.y < cave.ceilAt(feet.x, feet.z)) {
-      for (let i = 0; i < 7 && this.dist > 0.35; i++) {
-        if (cave.ceilAt(this.pos.x, this.pos.z) - cave.floorAt(this.pos.x, this.pos.z) > 1.1) break;
-        this.dist *= 0.72;
-        this.pos.copy(_e).addScaledVector(_d, this.dist);
-      }
+    // under the hills the camera stays inside the open cave whatever the colliders say: the eased boom is cut at once
+    // where the grid closes (above, the room it eases out to was already held inside it)
+    if (caveFree && cave) {
+      const cut = caveFree(this.dist);
+      if (cut < this.dist) { this.dist = cut; this.pos.copy(_e).addScaledVector(_d, this.dist); }
       const f = cave.floorAt(this.pos.x, this.pos.z), c = cave.ceilAt(this.pos.x, this.pos.z);
       if (c - f > 0.9) this.pos.y = Math.min(Math.max(this.pos.y, f + 0.4), c - 0.45);
     }
@@ -276,4 +338,6 @@ export class CameraRig {
 const LENS = 0.22;
 /** cylinders thinner than this are posts, saplings, folk, and a brazier's bowl: the picture cuts a round in them over the hero (render/toon.ts) */
 const THIN = 0.72;
+/** the crane's tries, cheapest first: [share of the shoulder kept, swing up in radians] */
+const CRANE: readonly (readonly [number, number])[] = [[1, 0], [1, 0.15], [0, 0], [1, 0.3], [0, 0.15], [1, 0.45], [0, 0.3], [1, 0.6], [0, 0.45], [1, 0.75], [0, 0.6], [0, 0.75]];
 const _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _m = new THREE.Matrix4();

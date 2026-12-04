@@ -180,13 +180,15 @@ export class Physics {
   /**
    * How far a ball of radius `r` travels along a ray before it touches something solid, or `max`.
    * Cylinders thinner than `thin` (posts, saplings, folk) are passed through: a lens fades those, it does not flinch from them.
+   * `leaving`: a ball that starts touching something and moves away from it is not stopped by it (a camera boom set
+   * against a wall it then swings back from). Otherwise a ball that starts in contact stops at once.
    */
-  sweep(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, r: number, thin = 0): number {
+  sweep(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, r: number, thin = 0, leaving = false): number {
     if (!this.ball || this.ballR !== r) { this.ball = new RAPIER.Ball(r); this.ballR = r; }
     this.sweepFrom.x = ox; this.sweepFrom.y = oy; this.sweepFrom.z = oz;
     this.sweepDir.x = dx; this.sweepDir.y = dy; this.sweepDir.z = dz;
     this.thin = thin;
-    const hit = this.world.castShape(this.sweepFrom, IDENTITY, this.sweepDir, this.ball, 0, max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP_SENSOR, GROUP_WORLD | GROUP_PROP), undefined, undefined, thin > 0 ? this.notThin : undefined);
+    const hit = this.world.castShape(this.sweepFrom, IDENTITY, this.sweepDir, this.ball, 0, max, !leaving, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP_SENSOR, GROUP_WORLD | GROUP_PROP), undefined, undefined, thin > 0 ? this.notThin : undefined);
     return hit ? hit.time_of_impact : max;
   }
 
