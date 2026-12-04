@@ -79,6 +79,7 @@ void main() {
   float sp = step(0.93, texture2D(uNoiseTex, vWp.xz * 0.9 + rip * 0.4 + uTime * 0.02).a * (0.7 + 0.3 * a.r));
   col += uSunColor * sp * 0.25 * sh * sunVis * pl.wake * (1.0 - murk);
 
+  float inkBank = 0.0;
 #ifdef LOOK_INK
   {
     // Painted water. The wash is laid in rings that follow the depth, with pigment pooled at each ring's edge.
@@ -89,9 +90,22 @@ void main() {
     // thin along it.
     vec2 vh = V.xz / max(length(V.xz), 0.001);
     float su = dot(vWp.xz, vec2(vh.y, -vh.x)), sv = dot(vWp.xz, vh);
-    float st = texture2D(uNoiseTex, vec2(su * 0.045 + uTime * 0.004, sv * 0.42)).r;
-    float st2 = texture2D(uNoiseTex, vec2(su * 0.09 - uTime * 0.006, sv * 0.9 + 0.37)).g;
-    float stroke = smoothstep(0.6, 0.68, st * 0.6 + st2 * 0.5) * (1.0 - weed) * (1.0 - murk * 0.6);
+    // (the long strokes keep to the open middle; toward the banks they break into ripples a lily pad wide)
+    float openK = smoothstep(0.55, 1.5, depth);
+    float stL = texture2D(uNoiseTex, vec2(su * 0.045 + uTime * 0.004, sv * 0.42)).r;
+    float stS = texture2D(uNoiseTex, vec2(su * 0.19 + uTime * 0.006, sv * 0.47 + 0.61)).r;
+    float st = mix(stS, stL, openK);
+    float st2 = texture2D(uNoiseTex, vec2(su * mix(0.3, 0.09, openK) - uTime * 0.006, sv * 0.9 + 0.37)).g;
+    float stroke = smoothstep(mix(0.64, 0.6, openK), mix(0.7, 0.68, openK), st * 0.6 + st2 * 0.5) * (1.0 - weed) * (1.0 - murk * 0.6);
+    // The far bank stands in the water: where the ground rises out of it a few strides beyond, as seen from here,
+    // its dark lies on the surface in upright dabs, broken by the level strokes of sky.
+    float gF1 = vWp.y - texture2D(uGroundTex, groundUv(vWp.xz - vh * 1.6)).r;
+    float gF2 = vWp.y - texture2D(uGroundTex, groundUv(vWp.xz - vh * 3.6)).r;
+    float farBank = max(1.0 - smoothstep(-0.04, 0.34, gF1), (1.0 - smoothstep(-0.1, 0.4, gF2)) * 0.75);
+    float dab = texture2D(uNoiseTex, vec2(su * 0.55, sv * 0.07 + uTime * 0.003)).b;
+    farBank *= smoothstep(0.24, 0.46, dab + farBank * 0.25) * (1.0 - smoothstep(0.6, 2.0, speed)) * (1.0 - weed) * smoothstep(0.04, 0.2, depth);
+    inkBank = farBank * 0.78 * (1.0 - stroke * 0.7);
+    col = mix(col, mix(deep, vec3(0.03, 0.09, 0.06), 0.72) * light, inkBank);
     col = mix(col, skyRef * 1.05 + vec3(0.05), stroke * 0.5 * smoothstep(0.15, 0.6, depth));
     // the bank's own dark, dragged down into the water beside it
     float bankS = smoothstep(0.48, 0.56, st2 * 0.7 + st * 0.4) * (1.0 - smoothstep(0.08, 0.85, depth));
@@ -126,7 +140,8 @@ void main() {
   col = mix(col, vec3(0.95, 0.98, 1.0) * light, foam * 0.85);
 
   float alpha = mix(0.5, 0.94, dz);
-  alpha = max(max(alpha, foam), max(weed, fres * 0.8));
+  // (a reflection hides the bed under it)
+  alpha = max(max(alpha, foam), max(weed, max(fres * 0.8, inkBank * 1.1)));
   alpha *= smoothstep(-0.02, 0.03, depth);
   col = applyFog(col, vWp, pl);
   gl_FragColor = vec4(col, alpha);

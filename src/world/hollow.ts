@@ -1,5 +1,6 @@
 // Mossgate Hollow itself: the walled yard round the pond, and everyone's place in it.
 import { mulberry32 } from '../core/math';
+import { plate } from '../art/creatures';
 import { PropSet, C, barrel, basket, bench, brazier, cottage, crate, fence, hayBale, kiln, lanternPost, menhir, pedlarCart, signPost, stall, stoneWall, woodPile } from '../art/kit';
 import type { NpcId } from '../data/roster';
 import { reeds } from './dressing-kit';
@@ -233,8 +234,21 @@ export function buildHollow(H: Heights): PropSet {
   for (let i = 0; i < 14; i++) {
     const a = r() * 6.28, rr = 2 + r() * 6.2;
     const x = P.pond[0] + Math.cos(a) * rr, z = P.pond[1] + (Math.sin(a) * rr) / 1.15;
-    ps.leaf.cyl(0.42 + r() * 0.25, 0.42, 0.03, 7, [x, POND_Y + 0.02, z, 0, r() * 6, 0], { color: 0x4f9a48, colorTop: 0x6fbf55, flat: true });
-    if (i % 4 === 0) ps.leaf.cone(0.16, 0.2, 6, [x + 0.1, POND_Y + 0.05, z], { color: 0xfff0f6, colorTop: 0xf7a8c6 });
+    // each pad is a round with a notch cut to its middle, no two the same size or green; one in five has an edge
+    // curled up out of the water
+    const R = (0.34 + r() * 0.3) * (i % 5 === 2 ? 1.35 : 1), ry = r() * 6;
+    const pts: [number, number][] = [[0, 0]];
+    for (let k = 0; k <= 9; k++) { const t = 0.3 + (k / 9) * (6.2832 - 0.6), w = 1 + Math.sin(k * 2.4 + i) * 0.07; pts.push([Math.cos(t) * R * w, Math.sin(t) * R * w]); }
+    const green = [0x4f9a48, 0x5aa850, 0x437f46][i % 3], light = [0x6fbf55, 0x86c95e, 0x5fa650][i % 3];
+    plate(ps.leaf, pts, 0.03, [x, POND_Y + 0.02, z, 0, ry, 0], { color: green, colorTop: light });
+    if (i % 5 === 1) ps.leaf.cyl(R * 0.5, R * 0.5, 0.025, 6, [x - Math.cos(ry) * R * 0.8, POND_Y + 0.1, z + Math.sin(ry) * R * 0.8, 0, ry, 0.75, 0.5, 1, 1], { color: 0x3c7242, colorTop: green, flat: true });
+    if (i % 4 === 0) {
+      // a water lily sat on its pad: two rings of petals round a gold heart
+      const bx = x + 0.1, by = POND_Y + 0.05;
+      for (let k = 0; k < 6; k++) ps.leaf.cone(0.07, 0.24, 4, [bx, by, z, 0.95, k * 1.047, 0], { color: 0xfff0f6, colorTop: 0xf7a8c6, flat: true });
+      for (let k = 0; k < 5; k++) ps.leaf.cone(0.055, 0.2, 4, [bx, by + 0.02, z, 0.45, k * 1.257 + 0.5, 0], { color: 0xffffff, colorTop: 0xfbc4d8, flat: true });
+      ps.leaf.ico(0.05, 0, [bx, by + 0.07, z], { color: 0xf2c23a });
+    }
   }
 
   // ---- the root lift: a great old root arched over its shaft (the deck and the haul are the game's; it wakes later)

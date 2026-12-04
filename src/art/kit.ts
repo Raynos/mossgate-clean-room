@@ -247,11 +247,28 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   // the turf is laid in sods: darker and lighter patches hugging the curve, so a sunlit roof is never one flat green
   const sods = Math.round(len * 2.6);
   for (let i = 0; i < sods; i++) {
-    const x = (r() - 0.5) * len * 0.88, a = 0.3 + r() * (Math.PI - 0.6);
+    const x0 = (r() - 0.5) * len * 0.88, a0 = 0.3 + r() * (Math.PI - 0.6);
+    const dark = i % 3 !== 0;
+    // moss gathers: the dark sods draw together into mats low on the roof, two or three to a side, and the straw
+    // keeps the crown, so the roof reads as a few big shapes and not as a scatter of spots
+    const mat = Math.round(x0 / 1.9) * 1.9;
+    const x = dark ? mat + (x0 - mat) * 0.55 : x0;
+    const a = dark ? (a0 < Math.PI / 2 ? 0.26 + (a0 - 0.3) * 0.5 : Math.PI - 0.26 - (Math.PI - 0.3 - a0) * 0.5) : Math.PI / 2 + (a0 - Math.PI / 2) * 0.62;
     const rr = rise + 0.35, y = base + h - 0.05 + Math.sin(a) * rr, z = Math.cos(a) * half;
     const rx = Math.atan2(Math.cos(a) / half, Math.sin(a) / rr);
-    const dark = i % 3 !== 0;
-    L.ico(1, 1, [x, y - 0.02, z, rx, 0, 0, 0.5 + r() * 0.65, 0.06, 0.34 + r() * 0.38], { color: dark ? 0x35704e : 0xb39a52, colorTop: dark ? 0x4f9160 : 0xdcc47c, lumpy: 0.12, seed: (o.seed ?? 1) + i });
+    const k = dark ? 1.3 : 0.9;
+    L.ico(1, 1, [x, y - 0.02, z, rx, 0, 0, (0.5 + r() * 0.65) * k, 0.06, (0.34 + r() * 0.38) * k], { color: dark ? 0x35704e : 0xb39a52, colorTop: dark ? 0x4f9160 : 0xdcc47c, lumpy: 0.12, seed: (o.seed ?? 1) + i });
+  }
+  // the thatch under the turf hangs out past the eave in a ragged straw fringe, front and back
+  for (const sz of [-1, 1]) {
+    const n = Math.round(len * 3.4), ea = -0.2, rr = rise + 0.35;
+    const ey = base + h - 0.05 + Math.sin(ea) * rr, ez = Math.cos(ea) * half;
+    for (let i = 0; i < n; i++) {
+      const q = Math.sin((i + 1) * 12.9898 + (o.seed ?? 1) * 7.233 + sz * 3.1) * 43758.5453, f = q - Math.floor(q);
+      if (f < 0.16) continue;
+      const x = -len / 2 + 0.12 + ((i + f * 0.6) / n) * (len - 0.24);
+      L.cone(0.1 + f * 0.05, 0.2 + f * 0.34, 4, [x, ey + 0.08, sz * (ez - 0.03), sz * (Math.PI - 0.42 - f * 0.3), 0, (f - 0.5) * 0.3], { color: 0xdcc47c, colorTop: f > 0.6 ? 0xa88e4c : 0xc4aa5e, flat: true });
+    }
   }
   // long grass and flowers along the ridge
   for (let i = 0; i < 16; i++) {
