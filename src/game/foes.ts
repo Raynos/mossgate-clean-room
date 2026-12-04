@@ -17,6 +17,7 @@ import type { AttackDef, Enemy, Marker, Projectile, ProjectileKind } from './com
 import { restHeal, wakeFire } from './combat/hush';
 import { LESSON_SECONDS, lessonFromHit, lessonFromOpen, lessonFromWindup, type Lesson } from './combat/lessons';
 import { hitMark, hurtMark } from '../render/hitmarks';
+import { sceneGuard } from './combat/sceneguard';
 import { PAUSE_MS } from './combat/weight';
 import { CombatWorld } from './combat/world';
 import type { Game, GameSystem } from './game';
@@ -104,6 +105,8 @@ export class Foes implements GameSystem {
   private root = new THREE.Group();
   private wakeT = -1;
   private layerT = 0;
+  /** seconds the hero stays untouchable for a scene line on the screen (sceneGuard) */
+  private sceneT = 0;
   private seed = 1;
   /** the elite or boss whose bar is showing */
   bossOnBar: Enemy | null = null;
@@ -363,6 +366,9 @@ export class Foes implements GameSystem {
     const g = this.g, p = g.player, hud = g.hud, fx = g.world.particles;
     const t = p.target;
     t.level = g.sim.level();
+    // a scene line holds the screen: nothing lands on the hero under it (combat/sceneguard.ts)
+    this.sceneT = sceneGuard(this.sceneT, !!g.windows?.isOpen, real);
+    if (this.sceneT > 0) t.invulnerable = true;
     if (dt > 0) this.combat.update(dt, t);
     this.hearthT -= real;
     if (this.hearthT <= 0) { this.hearthT = 0.5; this.syncHearth(); }
