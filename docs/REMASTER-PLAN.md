@@ -161,7 +161,11 @@ the map's opening view and the night pools. Round three brought two
 character sheets (hero, thornhound) and gap notes that were built: the
 paper sky, the flame, the slate floor under the hills, plaster apart
 from boards, the pond's rim, the night's gold dashes, the mossling and
-the snuffer. Round four frames are with the buddy.
+the snuffer. Round four was built: the road in three values, the hood
+in three values, straw firelight at night, a trodden pocket in the
+grass, the meadow shot from eye height, the living clear of the mist,
+reeds in clumps, quarry benches and thicket canopies on the map.
+Round five frames are with the buddy.
 
 ## The outside playtest
 
@@ -172,7 +176,14 @@ afloat, Continue at the rest brazier, scenes that let go, course result
 cards, the Millrace medal, the first reward, the phone tracker, map
 names, the shop and tray on a phone, stray tips, and two per-frame
 allocations. Open: the Ford's obvious way out, the course start facing,
-the twice-announced title. A second blind pass is asked for.
+the twice-announced title.
+
+The second pass, on build 322d683, scored 6.75 with four rows under 6:
+the Ford (W9, P4), faces (A7) and a bowl over the hero (P3). Since then
+the Ford has a path out, courses start facing their run, a thumb on a
+story card lets the scene go, props between lens and hero are cut away,
+faces blink and differ, and dripstone is built in courses. A third pass
+is asked for.
 
 ## State
 
