@@ -6,7 +6,7 @@ import { ZONES, type ZoneId } from '../data/roster';
 import { G } from '../render/globals';
 import { waterAt } from '../render/water';
 import { Heights } from '../world/heights';
-import { ROADS, zoneAt } from '../world/layout';
+import { P, ROADS, zoneAt } from '../world/layout';
 import { MAP_N, MASK_N, type Maps } from '../world/maps';
 import { SHAFTS, type Under, type UnderZone } from '../world/under';
 
@@ -183,6 +183,9 @@ export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
   const cells: ZoneId[] = new Array(GN * GN);
   const grng = mulberry32(977);
   const STEP = STEP_PX;
+  // the places drawn as themselves further down, each with the room it needs: [x, z, radius in metres]
+  const MOUND: [number, number] = [P.barrow[0] - 6, P.barrow[1] + 5];
+  const SIGHTS: [number, number, number][] = [[P.thornring[0], P.thornring[1], 31], [P.nine_wicks[0], P.nine_wicks[1], 14], [MOUND[0], MOUND[1], 30], [P.tumbledown[0], P.tumbledown[1], 12], [P.great_oak[0], P.great_oak[1], 13]];
   const DENSITY: Partial<Record<ZoneId, number>> = { thicket: 0.85, meadow: 0.2, bog: 0.5, quarry: 0.34, ridge: 0.42, downs: 0.36 };
   ictx.lineWidth = 1.15;
   for (let gj = 0; gj < N / STEP; gj++) for (let gi = 0; gi < N / STEP; gi++) {
@@ -193,6 +196,7 @@ export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
     const k = Math.min(n - 1, Math.floor((cy / N) * n)) * n + Math.min(n - 1, Math.floor((cx / N) * n));
     const mi = (Math.floor((cy / N) * MASK_N) * MASK_N + Math.floor((cx / N) * MASK_N)) * 4;
     if (wet[k] || maps.mask[mi] > 40 || pick > (DENSITY[id] ?? 0)) continue;
+    if (SIGHTS.some(([lx, lz, lr]) => Math.hypot(x - lx, z - lz) < lr)) continue; // a drawn landmark stands here
     ictx.strokeStyle = `rgba(${INK}, 0.62)`;
     ictx.fillStyle = `rgba(${INK}, 0.62)`;
     const u = 3.4 * size;
@@ -281,6 +285,102 @@ export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
         ictx.beginPath(); ictx.arc(lx, ly, lr, out - 1.25, out + 1.25); ictx.stroke();
         if (Math.cos(out - 0.6) > 0.2) { ictx.beginPath(); ictx.arc(lx, ly, lr * 0.72, out - 0.5, out + 0.7); ictx.stroke(); }
       }
+    }
+  }
+  // ---- the old places, drawn as themselves: a map-maker walks a country and puts down what a traveller steers by
+  {
+    const K = N / 500, ink = (al: number): string => `rgba(${INK}, ${al})`;
+    const onRoad = (wx: number, wz: number): boolean => maps.mask[(Math.min(MASK_N - 1, Math.max(0, Math.floor(((wz + 250) / 500) * MASK_N))) * MASK_N + Math.min(MASK_N - 1, Math.max(0, Math.floor(((wx + 250) / 500) * MASK_N)))) * 4] > 40;
+    const lrng = mulberry32(6061);
+    /** A standing stone: a small upright block with its shade side filled. */
+    const stone = (wx: number, wz: number, h: number): void => {
+      const x = px(wx), y = px(wz), w = h * 0.5;
+      ictx.fillStyle = 'rgba(236, 228, 206, 0.95)';
+      ictx.beginPath(); ictx.moveTo(x - w, y); ictx.lineTo(x - w * 0.8, y - h); ictx.lineTo(x + w * 0.7, y - h * 1.08); ictx.lineTo(x + w, y); ictx.closePath(); ictx.fill();
+      ictx.strokeStyle = ink(0.8); ictx.lineWidth = 1.1; ictx.stroke();
+      ictx.fillStyle = ink(0.55);
+      ictx.beginPath(); ictx.moveTo(x + w * 0.15, y - h * 1.02); ictx.lineTo(x + w * 0.7, y - h * 1.08); ictx.lineTo(x + w, y); ictx.lineTo(x + w * 0.3, y); ictx.closePath(); ictx.fill();
+    };
+    // the Thornring: its three rings of stones, the far side drawn first so the near stones stand before it
+    {
+      const [cx, cz] = P.thornring, all: [number, number, number][] = [];
+      for (const [rad, cnt, h, ph] of [[11, 9, 5.2, 0], [18.5, 13, 6.0, 0.4], [26.5, 17, 6.8, 1.016]] as const) {
+        for (let i = 0; i < cnt; i++) {
+          const a = (i / cnt) * Math.PI * 2 + ph, wx = cx + Math.cos(a) * rad, wz = cz + Math.sin(a) * rad;
+          if (!onRoad(wx, wz)) all.push([wx, wz, h * (0.85 + lrng() * 0.3)]);
+        }
+        wctx.strokeStyle = 'rgba(214, 196, 150, 0.5)'; wctx.lineWidth = 3;
+        wctx.beginPath(); wctx.arc(px(cx), px(cz), rad * K, 0, Math.PI * 2); wctx.stroke();
+      }
+      all.sort((p, q) => p[1] - q[1]);
+      for (const [wx, wz, h] of all) stone(wx, wz, h);
+    }
+    // the Nine Wicks: nine little fires in a ring round their stone
+    {
+      const [cx, cz] = P.nine_wicks;
+      stone(cx, cz, 7);
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2, x = px(cx + Math.cos(a) * 9.5), y = px(cz + Math.sin(a) * 9.5);
+        ictx.strokeStyle = ink(0.8); ictx.lineWidth = 1.1;
+        ictx.beginPath(); ictx.moveTo(x, y); ictx.lineTo(x, y - 4); ictx.stroke();
+        ictx.fillStyle = 'rgba(232, 150, 60, 0.95)';
+        ictx.beginPath(); ictx.moveTo(x, y - 8.5); ictx.quadraticCurveTo(x + 2.6, y - 5, x, y - 3.6); ictx.quadraticCurveTo(x - 2.6, y - 5, x, y - 8.5); ictx.fill();
+      }
+    }
+    // the Great Barrow: a long mound drawn in hachures, two rows down its flanks, and the door in its south-east end
+    {
+      const [mx, mz] = MOUND, ax = 27 * K, ay = 19 * K, tilt = -0.5;
+      wctx.fillStyle = 'rgba(150, 168, 110, 0.55)';
+      wctx.beginPath(); wctx.ellipse(px(mx), px(mz), ax, ay, tilt, 0, Math.PI * 2); wctx.fill();
+      ictx.strokeStyle = ink(0.62); ictx.lineWidth = 1.1;
+      for (const [k, cnt, len] of [[1, 46, 7], [0.62, 26, 6]] as const) {
+        ictx.beginPath();
+        for (let i = 0; i < cnt; i++) {
+          const a = (i / cnt) * Math.PI * 2 + lrng() * 0.08, ca = Math.cos(a), sa = Math.sin(a);
+          if (lrng() < 0.14) continue; // a pen lifts
+          const ex = ca * ax * k, ey = sa * ay * k, l = len * (0.7 + lrng() * 0.6);
+          const nx = ca / ax, ny = sa / ay, nl = Math.hypot(nx, ny);
+          const rot = (vx: number, vy: number): [number, number] => [px(mx) + vx * Math.cos(tilt) - vy * Math.sin(tilt), px(mz) + vx * Math.sin(tilt) + vy * Math.cos(tilt)];
+          const [x0, y0] = rot(ex, ey), [x1, y1] = rot(ex + (nx / nl) * l, ey + (ny / nl) * l);
+          ictx.moveTo(x0, y0); ictx.lineTo(x1, y1);
+        }
+        ictx.stroke();
+      }
+      // the door: two uprights and a capstone, dark between them
+      const dx = px(-181), dy = px(173.5);
+      ictx.fillStyle = ink(0.85); ictx.fillRect(dx - 2.4, dy - 6, 4.8, 6);
+      ictx.strokeStyle = ink(0.9); ictx.lineWidth = 1.6;
+      ictx.beginPath(); ictx.moveTo(dx - 4, dy); ictx.lineTo(dx - 3.6, dy - 7.5); ictx.moveTo(dx + 4, dy); ictx.lineTo(dx + 3.6, dy - 7.5); ictx.moveTo(dx - 5.6, dy - 8.3); ictx.lineTo(dx + 5.6, dy - 8.6); ictx.stroke();
+    }
+    // the Tumbledown: what is left of its walls, and the rubble that fell from them
+    {
+      const x = px(P.tumbledown[0]), y = px(P.tumbledown[1]);
+      ictx.save(); ictx.translate(x, y); ictx.rotate(0.35);
+      ictx.strokeStyle = ink(0.8); ictx.lineWidth = 2;
+      ictx.beginPath();
+      ictx.moveTo(-9, 6); ictx.lineTo(-9, -6); ictx.lineTo(-2, -6);
+      ictx.moveTo(3, -6); ictx.lineTo(9, -6); ictx.lineTo(9, -1);
+      ictx.moveTo(9, 4); ictx.lineTo(9, 6); ictx.lineTo(2, 6);
+      ictx.moveTo(-3, 6); ictx.lineTo(-6, 6);
+      ictx.stroke();
+      ictx.fillStyle = ink(0.7);
+      for (const [rx, ry] of [[0.5, -8.5], [11.5, 1.5], [-0.5, 8.5], [12, 3.5], [-11.5, 8]]) { ictx.beginPath(); ictx.arc(rx, ry, 1.1, 0, Math.PI * 2); ictx.fill(); }
+      ictx.restore();
+    }
+    // the Great Oak: one tree a traveller can see from the Hollow, drawn three times the size of any other
+    {
+      const x = px(P.great_oak[0]), y = px(P.great_oak[1]), R = 11;
+      wctx.fillStyle = 'rgba(70, 122, 84, 0.9)';
+      ictx.strokeStyle = ink(0.8); ictx.lineWidth = 1.5;
+      ictx.beginPath(); ictx.moveTo(x - 2.2, y + 8); ictx.lineTo(x - 1.4, y); ictx.moveTo(x + 2.2, y + 8); ictx.lineTo(x + 1.4, y); ictx.moveTo(x - 5, y + 8.5); ictx.lineTo(x + 5, y + 8.5); ictx.stroke();
+      for (let l = 0; l < 7; l++) {
+        const a = (l / 7) * Math.PI * 2 + 0.3, lx = x + Math.cos(a) * R * 0.62, ly = y - R * 0.75 + Math.sin(a) * R * 0.5, lr = R * 0.52;
+        wctx.beginPath(); wctx.arc(lx, ly, lr, 0, Math.PI * 2); wctx.fill();
+        ictx.beginPath(); ictx.arc(lx, ly, lr, a - 1.2, a + 1.2); ictx.stroke();
+      }
+      wctx.beginPath(); wctx.arc(x, y - R * 0.75, R * 0.7, 0, Math.PI * 2); wctx.fill();
+      ictx.lineWidth = 1.1;
+      ictx.beginPath(); ictx.arc(x + 1.5, y - R * 0.7, R * 0.42, -0.6, 1.0); ictx.stroke();
     }
   }
   // a country's name goes where the country is widest: the cell farthest from any other country
