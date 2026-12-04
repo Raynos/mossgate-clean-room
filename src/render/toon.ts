@@ -103,7 +103,9 @@ void main() {
     vec3 mid = vWp - normalize(vN) * 1.4 - uCamPos;
     vec3 wH = uPlayer.xyz + vec3(0.0, 0.95, 0.0) - uCamPos;
     float wl = length(wH);
-    float wt = wl < 15.0 ? clamp(dot(mid, wH / max(wl, 0.001)), 0.0, max(wl - 0.8, 0.0)) : 0.0;
+    // (along the line only what hangs over head height goes, a crown: flowers, reeds and flat stones in this paint
+    // stand at the hero's feet and stay, and what is at the lens itself goes whatever its height)
+    float wt = wl < 15.0 && vWp.y > uPlayer.y + 2.2 ? clamp(dot(mid, wH / max(wl, 0.001)), 0.0, max(wl - 0.8, 0.0)) : 0.0;
     if (length(mid - wH / max(wl, 0.001) * wt) < 3.0) discard;
   #endif
   #ifndef ALIVE
