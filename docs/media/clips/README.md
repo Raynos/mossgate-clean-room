@@ -68,10 +68,10 @@ Video: [longbow.mp4](longbow.mp4), 7 s, portrait 402x874, 804 KB.
 
 [![The Bellwether charges](elite.jpg)](elite.mp4)
 
-Video: [elite.mp4](elite.mp4), 8 s, portrait 402x874, 1529 KB.
+Video: [elite.mp4](elite.mp4), 8 s, portrait 402x874, 1650 KB.
 
 - **What:** Weak: the Bellwether charges through and out of the frame and the hero chases. His charge mark on the grass, the roll, the blows and his bar at the top.
-- **Where:** Dewfall Meadow (60, 70); the Bellwether (gate elite, level 16) set on the hero 10 m out.
+- **Where:** Dewfall Meadow (60, 70) facing east; the Bellwether (gate elite, level 16) set 10 m out and 4 m to the right of the hero, in the open beside the boulder up the slope; the hero rolls left, away from the boulder.
 - **Why:** Elites telegraph their big moves on the ground and take the bar (src/game/combat/world.ts).
 
 ## Old Hush at the Cold Hearth

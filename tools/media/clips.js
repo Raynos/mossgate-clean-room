@@ -37,13 +37,13 @@ const MEDIA_CLIPS = [
       await M.secs(0.7);
     },
     what: 'Weak: the crow is in frame only in the first seconds and the rest is sky. First person over the bow, three draws loosed upward.' },
-  { id: 'clips/elite', secs: 8, hour: 10, poster: 0.4, title: 'The Bellwether charges',
-    where: 'Dewfall Meadow (60, 70); the Bellwether (gate elite, level 16) set on the hero 10 m out.',
+  { id: 'clips/elite', secs: 8, hour: 10, poster: 0.15, title: 'The Bellwether charges',
+    where: 'Dewfall Meadow (60, 70) facing east; the Bellwether (gate elite, level 16) set 10 m out and 4 m to the right of the hero, in the open beside the boulder up the slope; the hero rolls left, away from the boulder.',
     why: 'Elites telegraph their big moves on the ground and take the bar (src/game/combat/world.ts).',
-    async setup(M, A) { await MS.duel(M, A, 60, 70, Math.PI / 2, [[{ elite: 'bellwether' }, 10, 0]], { zoom: 1.7, off: 0.35, wait: 0.2, act: async () => {} }); },
+    async setup(M, A) { await MS.duel(M, A, 60, 70, Math.PI / 2, [[{ elite: 'bellwether' }, 10, -4]], { zoom: 1.7, off: 0.35, wait: 0.2, act: async () => {} }); },
     async act(M, A) {
       await M.secs(1.6);
-      A.stick({ x: 1, y: 0 }); await A.tap('dodge', M, 3); await M.frames(20); A.stick(null);
+      A.stick({ x: -1, y: 0 }); await A.tap('dodge', M, 3); await M.frames(20); A.stick(null);
       for (let i = 0; i < 4; i++) await A.tap('attack', M, 14);
       await M.secs(1); await A.tap('skill', M, 4); await M.secs(2.5);
     },

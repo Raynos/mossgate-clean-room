@@ -114,12 +114,14 @@ layout. What the game had no switch for is done page-side in
 
 ## How it was shot
 
-Every section is shot from V2, from two production builds:
+Every section is shot from V2, from two production builds, and one
+clip from a third:
 
 | Build     | Sections shot from it, whole                             |
 |-----------|----------------------------------------------------------|
 | `e4d43a7` | golden/, zone/, hud/ and features/                       |
 | `0db0404` | combat/, clips/ and trailer/                             |
+| `202703a` | clips/elite alone, re-shot off the boulder               |
 
 All were shot on 2026-12-04. `e4d43a7` has every look change of the
 day: the moss on stone tops, the painted hides, the ford, the beacon
