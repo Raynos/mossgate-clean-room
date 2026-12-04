@@ -1,7 +1,7 @@
 // The minimap's projection, with the hero's X and Z about 100 m apart
 // (CRITIC-R1 U6 and P7, fourth pass: a bogtoad 7 m away fell off the glass).
 import { describe, expect, it } from 'vitest';
-import { mmInside, mmPoint } from './minimap-proj';
+import { mmInside, mmPoint, rimMarks } from './minimap-proj';
 
 const SIZE = 192, SPAN = 150, K = SIZE / SPAN; // the phone's glass: 150 m across
 
@@ -33,5 +33,20 @@ describe('the minimap projection', () => {
   it('what is past the rim is outside', () => {
     expect(mmInside(mmPoint(207, 107 + 80, 207, 107, K, SIZE), SIZE)).toBe(false);
     expect(mmInside(mmPoint(207, 107 + 60, 207, 107, K, SIZE), SIZE)).toBe(true);
+  });
+});
+
+describe('quest marks beyond the glass', () => {
+  it('only the nearest three get a rim tick', () => {
+    const far = [0, 1, 2, 3, 4, 5].map((i) => ({ a: i, d: 300 - i * 10 }));
+    expect(rimMarks(far).sort()).toEqual([3, 4, 5]);
+  });
+  it('a stack of marks on one bearing is one tick, the nearest of them', () => {
+    const far = [{ a: 1.0, d: 200 }, { a: 1.05, d: 120 }, { a: 1.1, d: 150 }, { a: -2, d: 400 }];
+    expect(rimMarks(far)).toEqual([1, 3]);
+  });
+  it('bearings either side of the wrap count as close', () => {
+    const far = [{ a: Math.PI - 0.1, d: 100 }, { a: -Math.PI + 0.1, d: 110 }];
+    expect(rimMarks(far)).toEqual([0]);
   });
 });

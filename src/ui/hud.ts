@@ -27,7 +27,7 @@ import { ICON, type IconId } from './icons';
 import { MAP_PX, mapX, paintUnderMap, paintZoneMap } from './mapart';
 import { NoticeQueue, type NoticeKind } from './notice-logic';
 import { armsRest, inMiddle, overlaps, restCount, restShow, seatPick, type Box, type RestShow, type Seat } from './quiet';
-import { mmPoint } from './minimap-proj';
+import { mmPoint, rimMarks } from './minimap-proj';
 import { POSTS, armLevels, type Post } from '../world/posts';
 import { TIP_ORDER, tipStep, tipText, type TipId } from './tips';
 
@@ -863,11 +863,24 @@ export class Hud {
     ctx.fillRect(0, 0, s, s);
     ctx.drawImage(g.world.under ? this.mapArtUnder : this.mapArt, mapX(p.x) - src / 2, mapX(p.z) - src / 2, src, src, 0, 0, s, s);
     const r = s * 0.5, u = s / 96;
+    // quest marks beyond the glass: a small tick on the rim for the nearest few, one to a bearing (rimMarks)
+    const farQ: { a: number; d: number }[] = [];
+    for (const d of this.dots) {
+      const at = mmPoint(d.x, d.z, p.x, p.z, k, s);
+      const x0 = at.x - r, y0 = at.y - r, h = Math.hypot(x0, y0);
+      if (h > r - 7 * u && (d.kind === 'quest' || d.kind === 'turnin')) farQ.push({ a: Math.atan2(y0, x0), d: h });
+    }
+    for (const i of rimMarks(farQ)) {
+      const a = farQ[i].a, rr = r - 4.2 * u;
+      ctx.save(); ctx.translate(r + Math.cos(a) * rr, r + Math.sin(a) * rr); ctx.rotate(a);
+      ctx.beginPath(); ctx.moveTo(3.2 * u, 0); ctx.lineTo(-2.2 * u, -3 * u); ctx.lineTo(-2.2 * u, 3 * u); ctx.closePath();
+      ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = u; ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
     for (const d of this.dots) {
       const at = mmPoint(d.x, d.z, p.x, p.z, k, s);
       let x = at.x - r, y = at.y - r;
-      const far = Math.hypot(x, y) > r - 7 * u;
-      if (far) { if (d.kind !== 'quest' && d.kind !== 'turnin') continue; const m = (r - 7 * u) / Math.hypot(x, y); x *= m; y *= m; }
+      if (Math.hypot(x, y) > r - 7 * u) continue;
       x += r; y += r;
       ctx.beginPath();
       if (d.kind === 'fire') { ctx.fillStyle = '#ff9a2e'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = u; ctx.arc(x, y, 3.4 * u, 0, 7); ctx.fill(); ctx.stroke(); }
@@ -875,8 +888,25 @@ export class Hud {
       else if (d.kind === 'enemy' || d.kind === 'elite') { ctx.fillStyle = d.kind === 'elite' ? '#b0306a' : '#d8443a'; ctx.arc(x, y, (d.kind === 'elite' ? 3.6 : 2.4) * u, 0, 7); ctx.fill(); }
       else if (d.kind === 'traveller') { ctx.fillStyle = '#5fcf8f'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = u; ctx.arc(x, y, 2.6 * u, 0, 7); ctx.fill(); ctx.stroke(); }
       else if (d.kind === 'npc') { ctx.fillStyle = '#3f8ad8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = u; ctx.arc(x, y, 3 * u, 0, 7); ctx.fill(); ctx.stroke(); }
-      else if (d.kind === 'quest' || d.kind === 'turnin') { ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.2 * u; ctx.moveTo(x, y - 5.5 * u); ctx.lineTo(x + 4.4 * u, y); ctx.lineTo(x, y + 5.5 * u); ctx.lineTo(x - 4.4 * u, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      else if (d.kind === 'quest' || d.kind === 'turnin') { ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.2 * u; ctx.moveTo(x, y - 4.5 * u); ctx.lineTo(x + 3.6 * u, y); ctx.lineTo(x, y + 4.5 * u); ctx.lineTo(x - 3.6 * u, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
       else { ctx.fillStyle = '#fff3d0'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = u; ctx.rect(x - 2.4 * u, y - 2.4 * u, 4.8 * u, 4.8 * u); ctx.fill(); ctx.stroke(); }
+    }
+    // your goal, the one thing on the glass that is yours: a gold ring where it is, or a bold arrow on the rim
+    // toward it when it is beyond the glass (the map's legend calls the ring "Your goal")
+    const wp = this.waypoint;
+    if (wp) {
+      const at = mmPoint(wp.x, wp.z, p.x, p.z, k, s), gx = at.x - r, gy = at.y - r, gh = Math.hypot(gx, gy);
+      if (gh < r - 8 * u) {
+        ctx.beginPath(); ctx.arc(at.x, at.y, 5.4 * u, 0, 7); ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 3.4 * u; ctx.stroke();
+        ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2 * u; ctx.stroke();
+        ctx.beginPath(); ctx.arc(at.x, at.y, 1.5 * u, 0, 7); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.lineWidth = 0.8 * u; ctx.strokeStyle = '#2b2118'; ctx.stroke();
+      } else {
+        const a = Math.atan2(gy, gx), rr = r - 6.5 * u;
+        ctx.save(); ctx.translate(r + Math.cos(a) * rr, r + Math.sin(a) * rr); ctx.rotate(a);
+        ctx.beginPath(); ctx.moveTo(5.6 * u, 0); ctx.lineTo(-3.8 * u, -5 * u); ctx.lineTo(-1.6 * u, 0); ctx.lineTo(-3.8 * u, 5 * u); ctx.closePath();
+        ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.4 * u; ctx.lineJoin = 'round'; ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
     }
     // view cone and the player's arrow (north is up; yaw 0 looks south)
     const fo = this.mmFocus;

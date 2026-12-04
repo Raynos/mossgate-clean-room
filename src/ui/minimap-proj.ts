@@ -13,3 +13,20 @@ export function mmPoint(x: number, z: number, hx: number, hz: number, k: number,
 export function mmInside(pt: { x: number; y: number }, size: number, margin = 0): boolean {
   return Math.hypot(pt.x - size / 2, pt.y - size / 2) < size / 2 - margin;
 }
+
+/**
+ * Which of the quest marks beyond the glass get a tick on its rim. Every one of them used to be pinned there at
+ * full size, so late in the story the rim was a stack of yellow diamonds. Now only the nearest few are marked,
+ * and never two within `gap` radians of each other: the rim says "there is something that way", the map says what.
+ * `far` holds each mark's bearing from the hero (radians) and its distance; the answer is indexes into it.
+ */
+export function rimMarks(far: { a: number; d: number }[], max = 3, gap = 0.5): number[] {
+  const order = far.map((_, i) => i).sort((i, j) => far[i].d - far[j].d);
+  const kept: number[] = [];
+  for (const i of order) {
+    if (kept.length >= max) break;
+    const clear = kept.every((j) => { const da = Math.abs(far[i].a - far[j].a) % (Math.PI * 2); return Math.min(da, Math.PI * 2 - da) >= gap; });
+    if (clear) kept.push(i);
+  }
+  return kept;
+}
