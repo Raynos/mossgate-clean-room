@@ -199,6 +199,10 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
     // a lamp paints what it lights
     float lw2;
     vCol = c + mix(pg, lookPigment(al, vec3(base.x, gt.r, base.y), 1.0, lw2), clamp(lkLuma(lampL) * 1.4, 0.0, 1.0) * (1.0 - lw)) * lampL;
+    // whoever stands in the grass lays a cool wash on the blades round their feet
+    float bsh = 0.0;
+    for (int i = 0; i < 8; i++) bsh = max(bsh, uBodies[i].w * (1.0 - smoothstep(uBodies[i].z * 0.5, uBodies[i].z * 2.4, distance(base, uBodies[i].xy))));
+    vCol *= mix(vec3(1.0), vec3(0.36, 0.44, 0.6), min(bsh * 1.25, 1.0) * (1.0 - 0.35 * t));
   }
 ` : '';
 export const LOOK_FLOWER = LOOK ? /* glsl */ `

@@ -32,6 +32,8 @@ export const G = {
   uLamp: { value: new THREE.Vector4(0, 0, 0, 0) },
   uLightPos: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector4(0, -999, 0, 1)) },
   uLightCol: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Color(0, 0, 0)) },
+  /** The eight nearest bodies that stand on the ground (render/contact.ts). xy: where (x, z), z: reach, w: strength. Grass darkens under them. */
+  uBodies: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 1, 0)) },
   /** xyz: player position, w: unused */
   uPlayer: { value: new THREE.Vector4() },
   /** xy: wind direction, z: strength, w: gust phase */

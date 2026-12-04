@@ -27,6 +27,7 @@ uniform sampler2D uBiomeTex;
 uniform sampler2D uMaskTex;
 uniform vec3 uRockA; uniform vec3 uRockB; uniform vec3 uRockC; uniform vec3 uRockMoss;
 uniform vec3 uDirtA; uniform vec3 uDirtB; uniform vec3 uMud; uniform vec3 uCobble;
+uniform vec4 uBodies[8];
 varying vec3 vWp;
 varying vec3 vN;
 ${COMMON}
@@ -178,6 +179,14 @@ void main() {
 
   float sh = sunShadow(vWp, N);
   vec3 col = shade(albedo, N, vWp, pl, sh, 0.0, 0.0);
+#ifdef LOOK_INK
+  {
+    // whoever stands here lays a cool wash on the ground round their feet (the same one the grass takes)
+    float bsh = 0.0;
+    for (int i = 0; i < 8; i++) bsh = max(bsh, uBodies[i].w * (1.0 - smoothstep(uBodies[i].z * 0.5, uBodies[i].z * 2.4, distance(vWp.xz, uBodies[i].xy))));
+    col *= mix(vec3(1.0), vec3(0.42, 0.48, 0.64), min(bsh * 1.25, 1.0));
+  }
+#endif
   col = applyFog(col, vWp, pl);
   // the pen goes on last, over the mist that lies on sleeping land: an unpainted hill is still a drawn one
   col = mix(col, col * vec3(0.4, 0.36, 0.46), hInk * mix(0.5, 1.0, pl.wake));

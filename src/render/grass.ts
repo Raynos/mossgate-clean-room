@@ -43,6 +43,7 @@ uniform sampler2D uBiomeTex;
 uniform sampler2D uMaskTex;
 uniform float uPatch;
 uniform vec2 uCenter;
+uniform vec4 uBodies[8];
 attribute vec3 aOff;
 varying vec3 vCol;
 varying vec4 vFog;

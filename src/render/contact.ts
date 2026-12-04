@@ -67,8 +67,11 @@ export class Contact {
     scene.add(this.mesh);
   }
 
+  private near: number[][] = [];
   update(cam: THREE.Vector3, under: boolean): void {
     let n = 0;
+    const near = this.near;
+    near.length = 0;
     for (const b of BODIES) {
       if (n >= MAX) break;
       if (!shown(b.root)) continue;
@@ -94,8 +97,13 @@ export class Contact {
       // stronger under the hills than under open sky, fading with height and into the distance
       const k = (under ? 0.8 : 0.62) * (1 - Math.max(0, lift) / 2.5) * (1 - Math.max(0, (d - FAR * 0.7) / (FAR * 0.3)));
       this.k.setX(n, k);
+      near.push([d, x, z, r, k]);
       n++;
     }
+    // the nearest eight also darken the grass that stands round their feet: blades hide the wash on the turf
+    near.sort((a, b) => a[0] - b[0]);
+    const ub = G.uBodies.value;
+    for (let i = 0; i < 8; i++) { const b = near[i]; if (b) ub[i].set(b[1], b[2], b[3], b[4]); else ub[i].set(0, 0, 1, 0); }
     this.mesh.count = n;
     this.mesh.instanceMatrix.needsUpdate = true;
     this.k.needsUpdate = true;
