@@ -6,7 +6,7 @@ describe('hit weight: every landed blow says how hard it was', () => {
   it('light, heavy, stagger, kill on the enemy, with a pause to match', () => {
     const r = makeRig(8, 3);
     const hits = record(r.world, 'enemyHit');
-    const e = r.world.spawn({ kind: 'cobble', level: 8, x: 0, y: 0, z: 2, instant: true });
+    const e = r.world.spawn({ kind: 'gloomling', level: 8, x: 0, y: 0, z: 2, instant: true });
     r.world.strike({ weapon: 'staff', x: 0, y: 0, z: 0, yaw: 0, range: 3, arc: 2, power: 0.05, onFire: false, poise: 0 });
     expect(hits.at(-1)).toMatchObject({ strength: 'light', pause: PAUSE_MS.light });
     r.world.strike({ weapon: 'staff', x: 0, y: 0, z: 0, yaw: 0, range: 3, arc: 2, power: 0.05, heavy: true, onFire: false, poise: 0 });
@@ -16,6 +16,14 @@ describe('hit weight: every landed blow says how hard it was', () => {
     strikeAt(r, e, 1e4);
     expect(hits.at(-1)).toMatchObject({ strength: 'kill', pause: PAUSE_MS.kill.normal });
     for (const h of hits) expect(Math.hypot(h.dirX, h.dirZ)).toBeCloseTo(1, 3);
+  });
+
+  it('a light blow on a cobble’s shut shell glances off: block', () => {
+    const r = makeRig(11, 3);
+    const hits = record(r.world, 'enemyHit');
+    r.world.spawn({ kind: 'cobble', level: 11, x: 0, y: 0, z: 2, instant: true });
+    r.world.strike({ weapon: 'staff', x: 0, y: 0, z: 0, yaw: 0, range: 3, arc: 2, power: 0.05, onFire: false, poise: 0 });
+    expect(hits.at(-1)).toMatchObject({ strength: 'block', pause: PAUSE_MS.block });
   });
 
   it('a blow on a rolling burrback glances off: block', () => {

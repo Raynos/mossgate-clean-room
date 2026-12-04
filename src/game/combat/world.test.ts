@@ -139,7 +139,7 @@ describe('every kind', () => {
 });
 
 describe('fairness', () => {
-  it('attack tokens: at most 2 normal melee attackers and 1 ranged at once', () => {
+  it('attack tokens: at most 2 normal melee attackers (3 from the bog up) and 2 ranged at once', () => {
     const r = makeRig(11, 5);
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2;
@@ -164,8 +164,25 @@ describe('fairness', () => {
     });
     expect(attacks).toBeGreaterThan(0);
     expect(maxMelee).toBeGreaterThanOrEqual(1);
-    expect(maxMelee).toBeLessThanOrEqual(TUNING.maxMeleeTokens);
+    expect(maxMelee).toBeLessThanOrEqual(TUNING.maxMeleeTokens + 1);
     expect(maxRanged).toBeLessThanOrEqual(TUNING.maxRangedTokens);
+  });
+
+  it('the meadow keeps two melee attackers at once', () => {
+    const r = makeRig(2, 5);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      r.world.spawn({ kind: 'mossling', level: 2, x: Math.sin(a) * 5, y: 0, z: Math.cos(a) * 5, instant: true });
+    }
+    let maxMelee = 0;
+    run(r, 30, 1 / 60, {
+      each: () => {
+        let melee = 0;
+        for (const e of r.world.enemies) if ((e.state === 'windup' || e.state === 'attack') && !isRangedShape((e.attack as AttackSpec).shape) && (e.attack as AttackSpec).dmg > 0) melee++;
+        maxMelee = Math.max(maxMelee, melee);
+      },
+    });
+    expect(maxMelee).toBe(TUNING.maxMeleeTokens);
   });
 
   it('separation keeps a pack from stacking', () => {
@@ -225,8 +242,8 @@ describe('fairness', () => {
 
   it('torrams charge in a line; dodge sideways and they hit the wall, stunned and exposed', () => {
     const r = makeRig(14, 2);
-    r.env.walls.push({ x0: -10, z0: -6, x1: 10, z1: -4 });
-    const t = r.world.spawn({ kind: 'torram', level: 14, x: 0, y: 0, z: 14, yaw: Math.PI, instant: true });
+    r.env.walls.push({ x0: -10, z0: -4, x1: 10, z1: -2 });
+    const t = r.world.spawn({ kind: 'torram', level: 14, x: 0, y: 0, z: 10, yaw: Math.PI, instant: true });
     let sidestepped = false;
     let stunned = false;
     run(r, 30, 1 / 60, {
@@ -271,7 +288,7 @@ describe('fairness', () => {
     void s;
   });
 
-  it('a burrback is armoured while rolling and open after', () => {
+  it('a burrback is armoured while rolling and open after a miss', () => {
     const r = makeRig(2, 4);
     const b = r.world.spawn({ kind: 'burrback', level: 2, x: 0, y: 0, z: 9, yaw: Math.PI, instant: true });
     let guarded = 0, open = 0, ref = 0;
@@ -281,6 +298,8 @@ describe('fairness', () => {
           ref = strikeAt(r, b, 0.2)[0]?.amount ?? 0;
           b.hp = b.maxHp;
         }
+        // the hero rolls through it: a roll that lands leaves no opening
+        r.player.invulnerable = b.state === 'attack' && b.attack?.id === 'roll';
         if (!guarded && b.state === 'attack' && b.attack?.id === 'roll') {
           guarded = strikeAt(r, b, 2)[0]?.amount ?? 0;
           b.hp = b.maxHp;
@@ -301,16 +320,19 @@ describe('balance', () => {
   // A band-appropriate player: on-level, staff upgraded about as far as the shop allows by then.
   const tierFor = (L: number): number => Math.min(5, Math.floor(L / 3.5));
 
-  it('an on-level player kills each band’s mobs in roughly 3–6 light hits', () => {
+  it('an on-level player kills each band’s mobs in roughly 3–6 light hits (given its answer)', () => {
     const counts: Record<string, number> = {};
     for (const kind of KIND_IDS) {
       const L = bandMid(kind);
       const r = makeRig(L, 11);
       r.sim.state.weapons.staff = tierFor(L);
       const e = r.world.spawn({ kind, level: L, x: 0, y: 0, z: 30, instant: true });
+      // a hide is struck when it is open (a heavy's flag stands in for that); mist with a lit staff
+      const hide = KINDS[kind].hide !== undefined;
       let hits = 0;
       while (e.state !== 'dead' && hits < 30) {
-        strikeAt(r, e, WEAPON_DATA.staff.light[hits % WEAPON_DATA.staff.light.length].mult);
+        const power = WEAPON_DATA.staff.light[hits % WEAPON_DATA.staff.light.length].mult;
+        r.world.strike({ weapon: 'staff', x: e.x, y: e.y, z: e.z, yaw: 0, range: 0.3, arc: Math.PI * 2, reach: 3, power, heavy: hide, onFire: !!KINDS[kind].mist, maxTargets: 1, poise: 0 });
         hits++;
       }
       counts[kind] = hits;

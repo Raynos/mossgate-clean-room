@@ -142,7 +142,7 @@ export interface Enemy {
   hidden: boolean;
   /** (added) takes much less damage right now: Old Hush's hush cloak, a burrback's rolling armour. Draw a sheen. */
   shielded?: boolean;
-  /** (added) wide open right now (dizzy after a roll, stunned against a wall): takes +50%. Draw stars. */
+  /** (added) wide open right now (a big blow that missed, stunned against a wall, a guard broken by a heavy): takes double. Draw stars. */
   exposed?: boolean;
 }
 

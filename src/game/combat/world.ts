@@ -18,7 +18,7 @@ import { WEAPON_DATA } from '../../sim/data/weapons';
 import { enemyStats, levelDiffMult, rollHit } from '../../sim/rules';
 import type { Sim } from '../../sim/sim';
 import { BOSSES, type BossDef, type BossPhase } from './bosses';
-import { defaultMaxDist, isRangedShape, KINDS, kindAttacks, MIST_FIRE_MULT, SNUFF_RANGE, type AttackSpec, type KindProfile } from './kinds';
+import { defaultMaxDist, isRangedShape, KINDS, kindAttacks, MIST_COLD_MULT, MIST_FIRE_MULT, SNUFF_RANGE, type AttackSpec, type KindProfile } from './kinds';
 import { enemyHitWeight, PAUSE_MS, playerHitWeight } from './weight';
 import type {
   Camp, CombatEnv, CombatEvents, Enemy, EnemyState, EliteSpot, Hit, Marker, PlayerShot, PlayerStrike, PlayerTarget,
@@ -37,7 +37,9 @@ export const TUNING = {
   rareChance: 0.04,
   leash: 34,
   maxMeleeTokens: 2,
-  maxRangedTokens: 1,
+  maxRangedTokens: 2,
+  /** from this hero level the pack presses: one more melee attacker at a time (the meadow stays two) */
+  pressLevel: 7,
   noticeBehind: 0.55,
   noticeEvery: 0.2,
   packAlert: 14,
@@ -61,7 +63,7 @@ export const TUNING = {
   spawnDamage: 0.3,
   /** damage taken during a boss's phase beat */
   specialDamage: 0.5,
-  exposedMult: 1.5,
+  exposedMult: 2,
   strikeReach: 2.2,
   playerShotMaxAge: 6,
   cloudTick: 0.75,
@@ -229,6 +231,8 @@ class Mob implements Enemy {
   token = 0;
   serial = 0;
   resolved = false;
+  /** this attack's blow landed on the hero (a blow that lands leaves no opening) */
+  landed = false;
   dodgedSerial = -1;
   marker: MarkerImpl | null = null;
   lockX = 0; lockZ = 1;
@@ -329,6 +333,8 @@ export class CombatWorld {
   private projUid = 1;
   private gy = 0;
   private time = 0;
+  /** the player as of the last update (a riposte needs to know where to cut) */
+  private lastPlayer: PlayerTarget | null = null;
   private coneScratch: Enemy[] = [];
   private coneDist: number[] = [];
   private strikeScratch: Mob[] = [];
@@ -375,7 +381,7 @@ export class CombatWorld {
     const st = enemyStats(kind, level, tier);
     const m = new Mob(
       this.mobUid++, kind, elite, tier, level, name, scale, prof.radius * scale, prof.height * scale, prof.flying, o.group ?? (elite ? `elite:${elite}` : kind),
-      prof, boss, attacks, st.maxHp, st.damage, st.poise, st.moveSpeed, boss?.attackEvery ?? st.attackEvery,
+      prof, boss, attacks, st.maxHp, st.damage, st.poise * (boss ? 1 : prof.poise ?? 1), st.moveSpeed, boss?.attackEvery ?? st.attackEvery * (prof.pace ?? 1),
       o.leash ?? boss?.leash ?? TUNING.leash, !!o.relentless,
     );
     m.notice = boss?.notice ?? prof.notice;
@@ -581,6 +587,7 @@ export class CombatWorld {
   // ================================================================ the frame
   update(dt: number, player: PlayerTarget): void {
     if (!(dt > 0)) return;
+    this.lastPlayer = player;
     if (dt > 0.1) dt = 0.1;
     this.time += dt;
     this.compactMarkers();
@@ -893,11 +900,12 @@ export class CombatWorld {
     // flee
     if (m.state === 'flee') {
       m.fleeT -= dt;
-      m.dvx = -ux * sp * 1.05;
-      m.dvz = -uz * sp * 1.05;
+      const fl = m.prof.flee?.speed ?? 1.05;
+      m.dvx = -ux * sp * fl;
+      m.dvz = -uz * sp * fl;
       this.face(m, -dx, -dz, dt);
       if (m.fleeT <= 0 || edge > m.prof.keepAway * 2.2) {
-        m.fleeCd = TUNING.fleeCooldown;
+        m.fleeCd = m.prof.flee?.cooldown ?? TUNING.fleeCooldown;
         m.state = 'chase';
         m.stateT = 0;
       }
@@ -955,7 +963,7 @@ export class CombatWorld {
     }
     // waiting: hold a ring around the player, circling
     let ring = m.prof.prefer;
-    if (this.needsTokens(m) && ring < TUNING.waitRing + 1 && this.meleeTokens >= TUNING.maxMeleeTokens) ring = TUNING.waitRing + (m.uid % 3) * 0.6;
+    if (this.needsTokens(m) && ring < TUNING.waitRing + 1 && this.meleeTokens >= this.meleeCap()) ring = TUNING.waitRing + (m.uid % 3) * 0.6;
     this.strafe(m, ux, uz, sp, edge, ring);
     m.strafeT -= dt;
     if (m.strafeT <= 0) {
@@ -1040,13 +1048,18 @@ export class CombatWorld {
     return isRangedShape(a.shape) ? 2 : 1;
   }
 
+  /** How many may swing at the hero at once. */
+  private meleeCap(): number {
+    return (this.lastPlayer?.level ?? 1) >= TUNING.pressLevel ? TUNING.maxMeleeTokens + 1 : TUNING.maxMeleeTokens;
+  }
+
   private takeToken(m: Mob, a: AttackSpec): boolean {
     if (!this.needsTokens(m)) return true;
     const t = this.tokenType(a);
     if (t === 0 || m.token === t) return true;
     this.releaseToken(m);
     if (t === 1) {
-      if (this.meleeTokens >= TUNING.maxMeleeTokens) return false;
+      if (this.meleeTokens >= this.meleeCap()) return false;
       this.meleeTokens++;
     } else {
       if (this.rangedTokens >= TUNING.maxRangedTokens) return false;
@@ -1079,7 +1092,7 @@ export class CombatWorld {
     }
     if (this.needsTokens(m)) {
       const t = this.tokenType(a);
-      if (t === 1 && m.token !== 1 && this.meleeTokens >= TUNING.maxMeleeTokens) return 0;
+      if (t === 1 && m.token !== 1 && this.meleeTokens >= this.meleeCap()) return 0;
       if (t === 2 && m.token !== 2 && this.rangedTokens >= TUNING.maxRangedTokens) return 0;
     }
     let w = a.weight ?? 1;
@@ -1134,6 +1147,7 @@ export class CombatWorld {
     m.attack = a;
     m.attackT = 0;
     m.resolved = false;
+    m.landed = false;
     m.serial = this.serialSeq++;
     this.aimAt(m, a, p);
     if (a.hide || a.burrow) m.hidden = true;
@@ -1363,7 +1377,8 @@ export class CombatWorld {
       m.state = 'recover';
       m.stateT = 0;
       m.attackT = 0;
-      if (a.exposed) m.exposedT = a.recover;
+      // a big blow that misses leaves it open; one that lands does not
+      if (a.exposed && !m.landed) m.exposedT = a.recover;
     }
   }
 
@@ -1596,7 +1611,7 @@ export class CombatWorld {
   private hurtFromAttack(m: Mob, a: AttackSpec, p: PlayerTarget, dirX: number, dirZ: number): void {
     if (m.resolved) return;
     m.resolved = true;
-    this.hurt(m, a, m.dmgBase * a.dmg, p, dirX, dirZ, a.knock ?? TUNING.defaultKnock, m.serial, m.level);
+    if (this.hurt(m, a, m.dmgBase * a.dmg, p, dirX, dirZ, a.knock ?? TUNING.defaultKnock, m.serial, m.level)) m.landed = true;
   }
 
   /** Deals damage to the player, or records a dodge if they have i-frames. */
@@ -1910,8 +1925,10 @@ export class CombatWorld {
       onFire: p.onFire, fireBonus: st.fireBonus, attackerLevel: this.sim.level(), targetLevel: m.level,
     });
     const hv = Math.sqrt(p.vx * p.vx + p.vz * p.vz) || 1;
-    const poise = p.skill ? data.skill.stagger : data.light[0].stagger * p.power;
-    this.applyDamage(m, r.amount, r.crit, w, p.onFire, false, p.skill, poise, 1, p.vx / hv, p.vz / hv, true, p.x, p.y, p.z);
+    // a full draw (the sling's hot coal, the bow's full draw) lands like a heavy
+    const heavy = !p.skill && p.power >= data.heavy.mult * 0.98;
+    const poise = p.skill ? data.skill.stagger : heavy ? data.heavy.stagger : data.light[0].stagger * p.power;
+    this.applyDamage(m, r.amount, r.crit, w, p.onFire, heavy, p.skill, poise, heavy ? 3 : 1, p.vx / hv, p.vz / hv, true, p.x, p.y, p.z);
   }
 
   private splashEnemies(p: ProjImpl, skipUid: number): void {
@@ -1931,8 +1948,11 @@ export class CombatWorld {
     m: Mob, amount: number, crit: boolean, weapon: WeaponId, onFire: boolean, heavy: boolean, skill: boolean,
     poiseDmg: number, knock: number, dirX: number, dirZ: number, ranged: boolean, hx: number, hy: number, hz: number,
   ): Hit {
-    const through = this.guardMult(m);
-    const mult = this.damageMult(m, onFire);
+    let through = this.guardMult(m);
+    // a hard hide or a blade on guard turns light blows (and most of their weight) until the foe is open
+    const turned = m.prof.hide !== undefined && !m.boss && !heavy && !skill && !this.isOpen(m);
+    if (turned) through *= m.prof.hide as number;
+    const mult = through * this.bonusMult(m, onFire);
     let dmg = Math.max(1, Math.round(amount * mult));
     const pendingPhase = m.boss !== null && m.phase < m.boss.phases.length;
     if (pendingPhase && dmg >= m.hp) dmg = Math.max(0, m.hp - 1);
@@ -1950,15 +1970,24 @@ export class CombatWorld {
     const armoredNow = (m.state === 'windup' || m.state === 'attack') && !!atk?.armored;
     let staggered = false;
     if (!armoredNow && m.state !== 'special' && m.state !== 'spawn' && m.hp > 0) {
-      m.poise -= poiseDmg * (m.exposedT > 0 ? 2 : 1);
+      m.poise -= poiseDmg * (m.exposedT > 0 ? 2 : 1) * (turned ? (m.prof.hide as number) : 1);
       if (m.poise <= 0 && m.state !== 'stagger') {
         staggered = true;
-        this.stagger(m, TUNING.stagger[m.tier], false);
+        // a guard broken by a heavy or a skill is left wide open; a flinch from light blows is not
+        this.stagger(m, TUNING.stagger[m.tier], heavy || skill);
       }
       if (knock > 0) {
         const k = knock * TUNING.knockTier[m.tier];
         m.kx = clampN(m.kx + dirX * k, -TUNING.knockMax, TUNING.knockMax);
         m.kz = clampN(m.kz + dirZ * k, -TUNING.knockMax, TUNING.knockMax);
+      }
+    }
+    // a blade on guard cuts back at the blow it turned
+    if (turned && m.prof.riposte && m.hp > 0 && m.aggro && (m.state === 'chase' || m.state === 'strafe') && !m.plan) {
+      const i = this.attackIndex(m, m.prof.riposte);
+      if (i >= 0 && m.cd[i] <= 0) {
+        const p = this.lastPlayer;
+        if (p) this.startAttack(m, m.attacks[i], p);
       }
     }
     // a hit pulls snuffers off their fire, wakes sleepers, starts fights
@@ -2011,11 +2040,19 @@ export class CombatWorld {
     return mult;
   }
 
-  private damageMult(m: Mob, onFire: boolean): number {
-    let mult = this.guardMult(m);
+  /** What opens a foe up or bites deeper: exposed, fire (and cold on mist). */
+  private bonusMult(m: Mob, onFire: boolean): number {
+    let mult = 1;
     if (m.exposedT > 0) mult *= TUNING.exposedMult;
     if (onFire) mult *= m.fireMult;
+    // mist parts round cold iron
+    else if (m.prof.mist && !m.boss) mult *= m.prof.cold ?? MIST_COLD_MULT;
     return mult;
+  }
+
+  /** Open to a full blow: exposed (a broken guard, a dizzy spell) or still recovering from its own attack. */
+  private isOpen(m: Mob): boolean {
+    return m.exposedT > 0 || m.state === 'recover';
   }
 
   private burn(m: Mob, dt: number): void {

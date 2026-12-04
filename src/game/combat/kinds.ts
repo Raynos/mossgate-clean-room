@@ -41,7 +41,7 @@ export interface AttackSpec extends AttackDef {
   linger?: number;
   /** damage taken multiplier during the active frames (rolling armour) */
   guard?: number;
-  /** the recover leaves it open: +50% damage taken, double poise damage */
+  /** a miss leaves it open for its recover: double damage taken, double poise damage */
   exposed?: boolean;
   /** a lunge that runs into a wall stuns it this long (exposed) */
   wallStun?: number;
@@ -85,8 +85,20 @@ export interface KindProfile {
   snuffs: boolean;
   /** stands as a stone until the player comes this close (0: no) */
   dormant: number;
-  /** mist-kind: +50% from burning hits and burns */
+  /** mist-kind: +50% from burning hits and burns, and cold blows only part the mist (MIST_COLD_MULT) */
   mist: boolean;
+  /** a hard hide or a blade on guard: light blows deal this share (of damage and poise) unless it is open (exposed, or recovering); heavies and skills land in full. Not on elites, which have their own kits */
+  hide?: number;
+  /** a mist-kind's share of an unlit blow (default MIST_COLD_MULT) */
+  cold?: number;
+  /** an attack id it answers a blow its hide or blade turned with, straight away (cooldown permitting) */
+  riposte?: string;
+  /** runs from a close player at this multiple of its speed, and may run again after `cooldown` s */
+  flee?: { speed: number; cooldown: number };
+  /** multiplies the seconds between its attacks (under 1: it presses harder) */
+  pace?: number;
+  /** multiplies the kind's poise (how much stagger breaks its guard) */
+  poise?: number;
   /** first entry is the basic attack */
   attacks: AttackSpec[];
   /** the rare's extra move */
@@ -95,6 +107,8 @@ export interface KindProfile {
 
 // ---------------------------------------------------------------- tuning
 export const MIST_FIRE_MULT = 1.5;
+/** what an unlit blow does to a mist-kind */
+export const MIST_COLD_MULT = 0.7;
 export const SNUFF_RANGE = 2.2;
 
 /** Seconds of wind-up, at least (tells.ts holds every attack to these). */
@@ -139,10 +153,12 @@ export const KINDS: Record<EnemyId, KindProfile> = {
     rare: A('spin', 'nova', 'spin', 0.8, 0.3, 0.6, 1.2, { radius: 2.2, marker: true, cooldown: 7, maxDist: 1.8 }),
   }),
   gloomling: P({
-    kind: 'gloomling', radius: 0.45, height: 0.8, notice: 14, turn: 7, prefer: 3.2,
+    kind: 'gloomling', radius: 0.45, height: 0.8, notice: 14, turn: 7, prefer: 3.2, pace: 0.7,
     attacks: [
       ...mosslingKit(1.18),
       A('glowpuff', 'lob', 'puff', 0.8, 0.1, 0.6, 0.35, { projectile: 'spore', speed: 9, radius: 1.6, linger: 3, marker: true, minDist: 4, maxDist: 12, cooldown: 8 }),
+      // a pack that flashes together punishes standing among them swinging: roll out, or ring them first
+      A('flash', 'nova', 'flash', 0.9, 0.2, 1.0, 1.4, { radius: 2.4, marker: true, cooldown: 5, maxDist: 2.2, exposed: true }),
     ],
     rare: A('flash', 'nova', 'flash', 0.8, 0.2, 0.6, 1.2, { radius: 2.6, marker: true, cooldown: 7, maxDist: 2.2 }),
   }),
@@ -160,7 +176,7 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   }),
   // Goes for the nearest lit fire and snuffs it unless you pull it off.
   snuffer: P({
-    kind: 'snuffer', radius: 0.45, height: 1.4, notice: 16, turn: 5, prefer: 3.5, snuffs: true, mist: true,
+    kind: 'snuffer', radius: 0.45, height: 1.4, notice: 16, turn: 5, prefer: 3.5, snuffs: true, mist: true, cold: 0.5,
     attacks: [
       A('pinch', 'swipe', 'pinch', 0.55, 0.15, 0.55, 1.1, { range: 1.5, arc: 1.4, knock: 2 }),
       A('coldpuff', 'shot', 'puff', 0.7, 0.1, 0.6, 0.95, { projectile: 'hush', speed: 10, minDist: 4, maxDist: 13, cooldown: 4 }),
@@ -170,28 +186,30 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   }),
   // Circles, then pounces.
   thornhound: P({
-    kind: 'thornhound', radius: 0.55, height: 1.0, notice: 20, turn: 5, prefer: 5.5, circle: 1.8,
+    kind: 'thornhound', radius: 0.55, height: 1.0, notice: 20, turn: 5, prefer: 5.5, circle: 1.8, poise: 2,
     attacks: [
       A('bite', 'swipe', 'bite', 0.45, 0.15, 0.5, 0.87, { range: 1.5, arc: 1.3, knock: 2 }),
-      A('pounce', 'lunge', 'pounce', 0.8, 0.35, 0.8, 1.25, { range: 7, width: 0.7, minDist: 3.5, maxDist: 8.5, cooldown: 3, knock: 5, weight: 2 }),
+      A('pounce', 'lunge', 'pounce', 0.8, 0.35, 1.6, 1.25, { range: 7, width: 0.7, minDist: 3.5, maxDist: 8.5, cooldown: 3, knock: 5, weight: 2, exposed: true }),
     ],
     rare: A('thorns', 'volley', 'shake', 0.7, 0.1, 0.6, 0.7, { projectile: 'thorn', count: 3, spread: 0.5, speed: 16, minDist: 5, maxDist: 15, cooldown: 6 }),
   }),
   // Tongue lash (pulls), spit lobs, hop slam. Wades.
   bogtoad: P({
-    kind: 'bogtoad', radius: 0.8, height: 1.1, notice: 15, turn: 3.5, prefer: 4, swim: true,
+    kind: 'bogtoad', radius: 0.8, height: 1.1, notice: 15, turn: 3.5, prefer: 4, swim: true, hide: 0.4, poise: 1.6, pace: 0.8,
     attacks: [
       A('tongue', 'beam', 'tongue', 0.8, 0.2, 0.6, 1.0, { range: 6, width: 0.5, knock: -6, maxDist: 6 }),
       A('spit', 'lob', 'spit', 0.8, 0.1, 0.6, 1.0, { projectile: 'spit', speed: 12, radius: 1.6, marker: true, minDist: 5, maxDist: 16, cooldown: 3 }),
-      A('hop', 'slam', 'hop', 1.0, 0.45, 1.0, 1.4, { at: 'target', leap: true, radius: 2.5, marker: true, minDist: 3, maxDist: 9, cooldown: 7, knock: 5 }),
+      A('hop', 'slam', 'hop', 1.0, 0.45, 1.4, 1.4, { at: 'target', leap: true, radius: 2.5, marker: true, minDist: 3, maxDist: 9, cooldown: 5, knock: 5, exposed: true }),
     ],
     rare: A('spray', 'volley', 'spit', 0.8, 0.1, 0.7, 0.75, { projectile: 'spit', count: 3, spread: 0.6, speed: 12, gravity: 9, minDist: 4, maxDist: 12, cooldown: 6 }),
   }),
   // Floats, blinks (hidden), throws slow cold motes, keeps its distance.
   wisp: P({
-    kind: 'wisp', radius: 0.35, height: 0.7, flying: true, hover: 1.5, notice: 18, turn: 4, prefer: 9, keepAway: 5, mist: true,
+    kind: 'wisp', radius: 0.35, height: 0.7, flying: true, hover: 2.4, notice: 18, turn: 4, prefer: 9, keepAway: 5, mist: true, cold: 0.6, pace: 0.8,
     attacks: [
       A('mote', 'shot', 'cast', 0.7, 0.1, 0.6, 1.0, { projectile: 'wisp', speed: 9, minDist: 4, maxDist: 12, next: 'dip' }),
+      // from out of reach, a fan of motes: roll it, or sling a coal into the wisp first
+      A('motes', 'volley', 'cast', 0.8, 0.1, 0.7, 0.75, { projectile: 'wisp', count: 3, spread: 0.5, speed: 9, minDist: 6, maxDist: 18, cooldown: 7 }),
       // after each mote it drifts in to see what it hit, low and open: the staff's moment
       A('dip', 'lunge', 'cast', 0.2, 0.6, 1.5, 0, { range: 7, width: 0.5, dive: true, exposed: true, settle: 0.9, scripted: true }),
       blinkStep(8, 6),
@@ -200,27 +218,27 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   }),
   // Drowned toad: surfaces under you, belly flops.
   mudlurk: P({
-    kind: 'mudlurk', radius: 0.9, height: 1.1, notice: 16, turn: 3.5, prefer: 3.5, swim: true,
+    kind: 'mudlurk', radius: 0.9, height: 1.1, notice: 16, turn: 3.5, prefer: 3.5, swim: true, hide: 0.5, pace: 0.85,
     attacks: [
       A('bite', 'swipe', 'bite', 0.6, 0.15, 0.6, 0.95, { range: 1.6, arc: 1.4, knock: 3 }),
-      A('surface', 'slam', 'surface', 1.2, 0.3, 1.0, 1.4, { at: 'target', burrow: true, radius: 2.2, marker: true, minDist: 4, maxDist: 16, cooldown: 6, knock: 6, lockAt: 0.75 }),
+      A('surface', 'slam', 'surface', 1.2, 0.3, 1.3, 1.4, { at: 'target', burrow: true, radius: 2.2, marker: true, minDist: 4, maxDist: 16, cooldown: 6, knock: 6, lockAt: 0.75, exposed: true }),
       A('flop', 'slam', 'flop', 1.0, 0.4, 1.1, 1.3, { at: 'target', leap: true, radius: 2.6, marker: true, minDist: 1.5, maxDist: 6, cooldown: 5, knock: 6 }),
     ],
     rare: A('mud', 'lob', 'spit', 0.8, 0.1, 0.7, 0.9, { projectile: 'spit', speed: 12, radius: 2, marker: true, linger: 3, minDist: 5, maxDist: 15, cooldown: 7 }),
   }),
   // Slow golem: big overhead slam, boulder lob.
   cobble: P({
-    kind: 'cobble', radius: 1.0, height: 2.6, notice: 14, turn: 2.2, prefer: 3,
+    kind: 'cobble', radius: 1.0, height: 2.6, notice: 14, turn: 2.2, prefer: 3, hide: 0.35,
     attacks: [
       A('punch', 'swipe', 'punch', 0.75, 0.2, 0.8, 0.74, { range: 1.9, arc: 1.4, knock: 4 }),
-      A('overhead', 'slam', 'slam', 1.3, 0.25, 1.4, 1.5, { range: 2.4, radius: 2.8, marker: true, armored: true, cooldown: 6, maxDist: 3.6, knock: 8 }),
+      A('overhead', 'slam', 'slam', 1.3, 0.25, 1.4, 1.5, { range: 2.4, radius: 2.8, marker: true, armored: true, cooldown: 6, maxDist: 3.6, knock: 8, exposed: true }),
       A('boulder', 'lob', 'throw', 1.1, 0.2, 0.9, 1.2, { projectile: 'rock', speed: 14, radius: 2.2, marker: true, minDist: 6, maxDist: 20, cooldown: 7 }),
     ],
     rare: A('quake', 'nova', 'stomp', 1.3, 0.3, 1.2, 1.3, { radius: 4.5, marker: true, armored: true, cooldown: 9, maxDist: 4, knock: 7 }),
   }),
   // Throws from range, flees when approached, kicks when cornered.
   pelter: P({
-    kind: 'pelter', radius: 0.4, height: 1.1, notice: 20, turn: 6, prefer: 11, keepAway: 5,
+    kind: 'pelter', radius: 0.4, height: 1.1, notice: 20, turn: 6, prefer: 11, keepAway: 6, flee: { speed: 1.45, cooldown: 1.2 }, pace: 0.7,
     attacks: [
       A('pebble', 'shot', 'throw', 0.6, 0.1, 0.5, 1.1, { projectile: 'pebble', speed: 18, gravity: 6, minDist: 3, maxDist: 22 }),
       A('scatter', 'volley', 'throw2', 0.8, 0.1, 0.6, 0.7, { projectile: 'scatter', count: 4, spread: 0.5, speed: 16, gravity: 6, minDist: 4, maxDist: 14, cooldown: 5 }),
@@ -230,7 +248,7 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   }),
   // Dives from the air and sheds spore clouds.
   glowmoth: P({
-    kind: 'glowmoth', radius: 0.5, height: 0.6, flying: true, hover: 2.0, notice: 18, turn: 4, prefer: 6,
+    kind: 'glowmoth', radius: 0.5, height: 0.6, flying: true, hover: 2.6, notice: 18, turn: 4, prefer: 6,
     attacks: [
       A('dive', 'lunge', 'dive', 0.7, 0.45, 1.0, 1.0, { range: 8, width: 0.7, dive: true, minDist: 2.5, maxDist: 9, knock: 3, exposed: true, settle: 1.4 }),
       A('spores', 'lob', 'shed', 0.8, 0.1, 0.6, 0.35, { projectile: 'spore', speed: 7, radius: 2.2, marker: true, linger: 4, minDist: 2, maxDist: 10, cooldown: 6 }),
@@ -249,20 +267,23 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   }),
   // Paws the ground, then charges in a long straight line; stunned by walls.
   torram: P({
-    kind: 'torram', radius: 0.8, height: 1.5, notice: 18, turn: 2.6, prefer: 9,
+    kind: 'torram', radius: 0.8, height: 1.5, notice: 18, turn: 2.6, prefer: 9, poise: 1.4,
     attacks: [
       A('butt', 'swipe', 'butt', 0.6, 0.2, 0.7, 0.8, { range: 1.6, arc: 1.2, knock: 6 }),
-      A('charge', 'lunge', 'charge', 1.3, 1.6, 0.9, 1.5, {
-        range: 22, width: 0.9, marker: true, armored: true, wallStun: 2.5, minDist: 6, maxDist: 24, cooldown: 6, knock: 12, weight: 2,
+      // it runs on past you and skids to a stop, open, a few strides off
+      A('charge', 'lunge', 'charge', 1.3, 1.0, 1.6, 1.5, {
+        range: 13, width: 0.9, marker: true, armored: true, wallStun: 2.5, minDist: 6, maxDist: 13, cooldown: 6, knock: 12, weight: 2, exposed: true,
       }),
     ],
     rare: A('stomp', 'nova', 'stomp', 1.0, 0.25, 0.9, 1.2, { radius: 3.5, marker: true, cooldown: 8, maxDist: 3, knock: 7 }),
   }),
   // Feints, teleport-steps to your flank, then slashes.
   bogle: P({
-    kind: 'bogle', radius: 0.5, height: 1.9, notice: 17, turn: 5, prefer: 3.8,
+    kind: 'bogle', radius: 0.5, height: 1.9, notice: 17, turn: 5, prefer: 3.8, hide: 0.4, riposte: 'riposte', pace: 0.8,
     attacks: [
       A('slash', 'swipe', 'slash', 0.55, 0.15, 0.6, 0.87, { range: 1.8, arc: 1.8, knock: 3 }),
+      // the blade that turned your blow comes straight back
+      A('riposte', 'swipe', 'slash', 0.45, 0.15, 0.7, 0.87, { range: 1.9, arc: 1.8, knock: 4, scripted: true, cooldown: 2.5 }),
       A('feint', 'swipe', 'feint', 0.5, 0.05, 0, 0, { range: 1.8, arc: 1.8, blink: 2.6, next: 'slash', cooldown: 6, maxDist: 2.6 }),
       blinkStep(5, 7, 'step'),
     ],
@@ -270,18 +291,20 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   }),
   // Stands as a menhir until you come near, wakes with a ring slam.
   stonewarden: P({
-    kind: 'stonewarden', radius: 0.9, height: 3.0, notice: 14, turn: 2.2, prefer: 2.5, dormant: 6.5,
+    kind: 'stonewarden', radius: 0.9, height: 3.0, notice: 14, turn: 2.2, prefer: 2.5, dormant: 6.5, hide: 0.3, pace: 0.85,
     attacks: [
       A('bash', 'swipe', 'bash', 0.75, 0.2, 0.8, 0.77, { range: 1.8, arc: 1.2, knock: 7 }),
-      A('ringslam', 'nova', 'ringslam', 1.2, 0.3, 1.3, 1.4, { radius: 4, marker: true, armored: true, cooldown: 7, maxDist: 3.5, knock: 8 }),
+      A('ringslam', 'nova', 'ringslam', 1.2, 0.3, 1.3, 1.4, { radius: 4, marker: true, armored: true, cooldown: 7, maxDist: 3.5, knock: 8, exposed: true }),
     ],
     rare: A('runewave', 'nova', 'runewave', 1.3, 1.6, 1.0, 1.1, { radius: 10, wave: 6.5, jumpable: true, marker: true, armored: true, cooldown: 10, maxDist: 7 }),
   }),
   // Bogle kit plus a lantern beam.
   roadbogle: P({
-    kind: 'roadbogle', radius: 0.5, height: 1.9, notice: 18, turn: 5, prefer: 4.5,
+    kind: 'roadbogle', radius: 0.5, height: 1.9, notice: 18, turn: 5, prefer: 4.5, hide: 0.4, riposte: 'riposte',
     attacks: [
       A('slash', 'swipe', 'slash', 0.55, 0.15, 0.6, 0.87, { range: 1.8, arc: 1.8, knock: 3 }),
+      // the blade that turned your blow comes straight back
+      A('riposte', 'swipe', 'slash', 0.45, 0.15, 0.7, 0.87, { range: 1.9, arc: 1.8, knock: 4, scripted: true, cooldown: 2.5 }),
       A('feint', 'swipe', 'feint', 0.5, 0.05, 0, 0, { range: 1.8, arc: 1.8, blink: 2.6, next: 'slash', cooldown: 7, maxDist: 2.6 }),
       blinkStep(5, 8, 'step'),
       A('lantern', 'beam', 'lantern', 0.95, 0.35, 0.7, 1.2, { range: 12, width: 0.7, marker: true, minDist: 3, maxDist: 12, cooldown: 6, lockAt: 0.65 }),
@@ -290,9 +313,9 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   }),
   // Deep snuffers: drain, snuff, blink.
   hushling: P({
-    kind: 'hushling', radius: 0.5, height: 1.7, notice: 18, turn: 5, prefer: 4, snuffs: true, mist: true,
+    kind: 'hushling', radius: 0.5, height: 1.7, notice: 18, turn: 5, prefer: 4, snuffs: true, mist: true, cold: 0.4, pace: 0.8,
     attacks: [
-      A('grasp', 'swipe', 'grasp', 0.55, 0.15, 0.55, 0.9, { range: 1.6, arc: 1.5, drain: 0.5, knock: 2 }),
+      A('grasp', 'swipe', 'grasp', 0.55, 0.15, 0.55, 0.9, { range: 1.6, arc: 1.5, drain: 1, knock: 2 }),
       A('hushbolt', 'shot', 'cast', 0.7, 0.1, 0.6, 0.9, { projectile: 'hush', speed: 11, minDist: 4, maxDist: 15, cooldown: 3 }),
       blinkStep(6, 7),
       snuff(1.8),
