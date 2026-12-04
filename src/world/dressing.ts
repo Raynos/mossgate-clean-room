@@ -11,6 +11,7 @@ import { buildBogDressing, buildSinkhole, buildSteppingStones } from './dressing
 import { buildBarrowDoor, buildDownsDressing, buildTumbledown } from './dressing-downs';
 import { buildArchery, buildBoarRun, buildMeadowDressing, buildMill, buildQuarryRoadDressing } from './dressing-meadow';
 import { buildCrag, buildDrift, buildRidgeDressing, buildRidgeShelter } from './dressing-ridge';
+import { buildWaymarks } from './dressing-roads';
 import { buildCanopyWalk, buildGreatOak, buildThicketDressing } from './dressing-thicket';
 import { Heights } from './heights';
 
@@ -36,6 +37,8 @@ const PARTS: [string, (ps: PropSet, H: Heights) => void][] = [
   ['barrow_door', buildBarrowDoor],
   ['tumbledown', buildTumbledown],
   ['downs', buildDownsDressing],
+  // last: it stands a waymark only where the parts above left a road bare
+  ['waymarks', buildWaymarks],
 ];
 
 export function buildDressingParts(H: Heights): { ps: PropSet; parts: DressingPart[] } {
