@@ -108,6 +108,29 @@ The answer wins every fight there with under half the harm.
 - No level 1-3 quest objective, and no trial start or finish, lies inside
   any elite's aggro radius (plus 3 m).
 
+## One fight at a time (camps.ts, camps.test.ts)
+
+A level 1 playtester killed two mosslings, then a burrback camp 16 m away
+noticed them and finished them. Packs already called only their own camp;
+the burrbacks saw the hero for themselves. Now:
+
+- A hero busy with one camp is noticed by another only within 6 m, and
+  never by a foe more than two levels above them.
+- A gate elite more than one level above the hero waits until they come
+  within 6 m. By real input a fresh hero was twice taken by Burrbeard
+  (level 4) on the walk between the second and third mossling camps.
+- Starter camps (level 1 to 3) keep an edge gap of the larger notice range
+  plus 6 m. Five meadow camps moved 3 to 6 m.
+- No bog camp holds more than four toads. The two camps of five (one of
+  them killed a level 8 hero near (209, 108)) now have four.
+
+The test walks a level 1 hero up to every starter camp and drags the fight
+10 m toward its nearest neighbour: on the old meadow, with the rule off, 7
+of 15 camps woke a neighbour; now none do. By real input on a fresh save, a
+level 1 hero walked from the Hollow gate through the first three mossling
+camps (13 kills, 10 HP lost, level 2 at the third), and only those camps
+ever noticed them.
+
 ## Old Hush, a fight you choose (hush.test.ts)
 
 - The rest brazier `hush_rest` before the ring heals in full when lit or
@@ -125,9 +148,9 @@ The answer wins every fight there with under half the harm.
   He never snuffs a fire from afar.
 - No more than three of his little ones (hushlings and snuffers) are about
   at once, whatever calls them.
-- Health 2.35x, blows 0.7x (hush.ts). A level-20 bot in quest gear (staff,
-  sling, flame, 3 honey cakes, 2 tarts) with human limits wins in 3 to 5
-  minutes; one that never lights the hearth loses; a masher dies in 35 s.
+- Health 2.7x (was 2.35x), blows 0.7x (hush.ts). A level-20 bot in quest gear
+  (staff, sling, flame, 3 honey cakes, 2 tarts) with human limits wins in 3 to
+  5 minutes; one that never lights the hearth loses; a masher dies in 35 s.
 
 Why the hold: by real input the hearth went out 8 times in one fight, one
 spell went 87 s without a hit landed, and two of three fights were lost.
@@ -135,11 +158,11 @@ Twelve bot fights (seeds 1 to 12), before and after:
 
 | Twelve bot fights        | Before (part two) | After        |
 |--------------------------|-------------------|--------------|
-| Won                      | 12                | 12           |
-| Time to win              | 189 to 317 s      | 158 to 252 s |
+| Won                      | 12                | 11           |
+| Time to win              | 189 to 317 s      | 196 to 313 s |
 | Hearth put out, per bout | 0 to 11, median 4 | 0 to 2       |
 | His adds about at once   | up to 7           | up to 3      |
-| Longest spell, no answer | 5.2 s             | 4.8 s        |
+| Longest spell, no answer | 5.2 s             | 6.3 s        |
 
 With only the old rules and the instant-relight hole closed, 4 of 12 died
 and the hearth went out up to 15 times. "No answer" is the longest spell
@@ -147,6 +170,15 @@ with no foe in the open within 8 m and no blow winding up at the hero;
 hush.test.ts holds it under 15 s, and the snuffs at 3 or fewer, in every
 fight. A snuff in his ring makes him look again at once, so relighting
 within half a second still counts as a new light (window and hold).
+
+By real input (keys and mouse on the desktop view, a level 20 hero in
+story gear: staff, sling, kiln 0, 60 s a light), three fights with the
+hold and the cap at health 2.35x were all won, in 122, 123 and 154 s, with
+the hearth put out 0, 2 and 1 times. No spell went past 10.3 s without a
+hit landed, or 9.4 s without a foe in reach or a blow to answer. The hand
+reads every tell the moment it shows, so health went up to 2.7x to put a
+careful player nearer 3 minutes; a fourth fight at 2.7x was won in 149 s
+with the hearth never put out (11.3 s the longest without a hit landed).
 
 ## In the real game (desktop 1440x900, phone 402x874)
 
