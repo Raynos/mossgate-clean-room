@@ -19,7 +19,7 @@ const MEDIA_CLIPS = [
       await M.secs(2);
     },
     what: 'The hero with a lit staff in a scrum of two Goldcap Mosslings and a Silverquill: chained blows, the Burning Arc\'s ring, numbers and embers off every hit, the Silverquill rolling in at the end.' },
-  { id: 'clips/greatsword', secs: 6, hour: 10, poster: 0.5, title: 'Greatsword heavies on two rams',
+  { id: 'clips/greatsword', secs: 6, hour: 10, poster: 0.2, title: 'Greatsword heavies on two rams',
     where: 'Dewfall Meadow (60, 70); two level 18 Tor Rams; the heavy held and let go twice.',
     why: 'Heavies charge while held and land with hitstop and shake (src/game/player.ts).',
     async setup(M, A) { await MS.duel(M, A, 60, 70, Math.PI / 2, [['torram', 2.6, 0.6, { level: 18 }], ['torram', 3, -1, { level: 18 }]], { melee: 'greatsword', wait: 0.3, act: async () => {} }); },
@@ -27,7 +27,7 @@ const MEDIA_CLIPS = [
       for (let i = 0; i < 2; i++) { A.hold('heavy', true); await M.secs(0.6); A.hold('heavy', false); await M.secs(1.6); }
       await A.tap('attack', M, 14); await M.secs(1.5);
     },
-    what: 'Charged greatsword heavies landing on the rams (a 436 off each of two), their charge marks orange on the grass.' },
+    what: 'Weak: only the first heavy lands, and a butt sends the hero back down the slope. A charged greatsword heavy lands on a Tor Ram (a 436) as both rams charge, their marks orange on the grass; a butt knocks the hero back (a 63, the red hurt edge), the second heavy cuts at air, and at the end the rams charge again from the boulder.' },
   { id: 'clips/longbow', secs: 7, hour: 10, poster: 0.5, title: 'The longbow on a gale crow',
     where: 'Beacon Ridge (-100, -130); the longbow drawn in first person, a level 18 Gale Crow coming in.',
     why: 'Ranged weapons go first person: hold to draw, let go to loose (src/game/camera.ts, fp).',
@@ -70,7 +70,7 @@ const MEDIA_CLIPS = [
       for (let i = 0; i < 6; i++) await A.tap('attack', M, 14);
       await M.secs(1.7);
     },
-    what: 'The bark ("The thorns close round. Hold the flame.") and the wave count, the first wave of mosslings and burrbacks coming over the hedge line and the hero meeting them by the heart-fire.' },
+    what: 'The bark ("The thorns close round. Hold the flame!") and the wave count, the first wave of mosslings and burrbacks coming over the hedge line and the hero meeting them by the heart-fire.' },
   { id: 'clips/glide', secs: 9, hour: 9.5, poster: 0.5, title: 'Gliding off the ridge',
     where: 'Over Beacon Ridge below the Thistledown Leap, 22 m up, gliding toward the Hollow.',
     why: 'Thistledown is how you come down off the heights (src/game/travel.ts).',
@@ -95,8 +95,8 @@ const MEDIA_CLIPS = [
     async setup(M, A) { await MS.course(M, A, 'canopy', 0.1); },
     async act(M, A) { await M.secs(9); },
     what: 'The hero up the ladder onto a platform in the oaks and out along the rope walk, the clock running.' },
-  { id: 'clips/walking-hill', secs: 9, hour: 9.5, poster: 0.5, title: 'The Walking Hill',
-    where: 'The east of the zone, 45 m from the hill spirit wherever it is on its walk; the lens held on it.',
+  { id: 'clips/walking-hill', secs: 9, hour: 9.5, hillU: 185, poster: 0.5, title: 'The Walking Hill',
+    where: 'The east of the zone near (222, 68), 45 m from the hill spirit, which starts 185 m along its round, near (182, 48); the lens held on it.',
     why: 'A spirit as big as a hill strides the east of the zone (src/game/happenings.ts).',
     async setup(M, A) {
       MS.late(A); await M.secs(0.5); const hp = A.hap.hillPos; const [x, z] = [hp.x + 40, hp.z + 20];
@@ -104,7 +104,7 @@ const MEDIA_CLIPS = [
       M.cam({ pos: [x + 6, A.ground(x, z) + 6, z + 4], at: [hp.x, A.ground(hp.x, hp.z) + 10, hp.z], fov: 55 }); await M.secs(0.5);
     },
     async act(M, A) { await M.secs(9); },
-    what: 'The walking hill striding past close by, a stone leg and its mossy belly filling the lens, trees on its back, then the prompt to climb on.' },
+    what: 'The walking hill striding across the slope in front of the hero (his hood at the foot of the frame), trees on its back and its mossy stone legs stepping, a bush with hanging fronds at its feet; it walks on past and no prompt to climb on comes up in the nine seconds.' },
   { id: 'clips/morning-breaks', secs: 10, hour: 6.5, keep: true, poster: 0.6, title: 'Morning Breaks',
     where: 'The High Beacon on Beacon Ridge; the Morning Breaks scene started by hand.',
     why: 'Lighting the High Beacon breaks the morning over the whole zone (src/game/happenings.ts, startMorning()).',

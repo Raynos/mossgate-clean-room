@@ -313,6 +313,12 @@ takes under 10 s.
   from `act()` in frames, or say so in the caption.
 - **A resolution governor** that lowers quality on slow frames will
   read stepped frames as slow. Turn it off from the adapter.
+- **A browser frame-rate cap** (an init script the browser loads ahead
+  of `init.js`, marked `window.__agentFpsCap`) holds back an early
+  frame with `setTimeout`. An adapter that moves `setTimeout` onto the
+  fixed clock must let that one timer through to the wall clock, or
+  the page stops a few frames after the adapter patches it: the timer
+  waits for a frame that waits for it (`adapter.js`, `capTimer`).
 - **A hidden tab gets no animation frames.** `cdp.mjs` brings the page
   to the front and fakes focus; do not minimise the browser. So one
   browser shoots one take at a time, and `--workers` adds browsers,

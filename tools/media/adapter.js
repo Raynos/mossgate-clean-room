@@ -59,6 +59,9 @@ window.MEDIA_ADAPTER = {
   get g() { return window.__mg; },
 
   defaults: { hour: 9.5, weather: 'clear' },
+  /** where the walking hill starts its round, in metres along it (src/game/happenings.ts, HILL_PATH): the
+   * zone's east edge near (214, 10), out of the way of the lenses that look over the meadow and the quarry */
+  HILL_U: 125,
 
   // every chapter of the main quest, in order (src/sim/quests/content/main.ts)
   MAINS: ['main_first_light', 'main_meadow_wakes', 'main_wick_missing', 'main_way_down', 'main_thistle_tusk', 'main_wheel_dark',
@@ -101,6 +104,10 @@ window.MEDIA_ADAPTER = {
     if (this._camps === null) this._camps = C.camps;
     C.camps = item.natural ? this._camps : [];
     if (!item.natural) this.clear();
+    // the walking hill starts its round where the wall clock puts it (src/game/happenings.ts, hillU), so it
+    // strode into whichever lens was shot at that hour: it starts at one place, or at the item's own `hillU`
+    const hap = this.hap;
+    if (hap && 'hillU' in hap) hap.hillU = item.hillU ?? this.HILL_U;
     await M.frames(10);
     this.hideClutter();
   },
@@ -137,8 +144,11 @@ window.MEDIA_ADAPTER = {
     // the trailer's title card waits on a wall-clock timer while the game is frozen (trailer/card.js)
     window.__realSetTimeout = realST;
     let tid = 1e6;
+    // a browser frame-rate cap loaded ahead of init.js (window.__agentFpsCap) defers its next real frame with
+    // setTimeout; held on the fixed clock, that timer waits for a frame that waits for it, and the page stops
+    const capTimer = (fn) => window.__agentFpsCap && /\braf\(flush\)/.test(Function.prototype.toString.call(fn));
     window.setTimeout = (fn, ms, ...args) => {
-      if (typeof fn !== 'function') return realST(fn, ms, ...args);
+      if (typeof fn !== 'function' || capTimer(fn)) return realST(fn, ms, ...args);
       const id = ++tid;
       A._timers.push({ id, due: H.now() + (Number(ms) || 0), fn, args });
       return id;
