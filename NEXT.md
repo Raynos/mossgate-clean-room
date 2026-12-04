@@ -243,9 +243,20 @@ shuts) and the 0.6 s edge mark (bd7ab87); neither is re-checked yet.
 - **The Great Barrow's cutting** (c2ebb16). A row of great uprights
   lines each lip, every stone on its own ground and stepping up with
   the hill, and three slabs lie over the head where the cut goes
-  under. Level slabs had hung over the uphill lip like shelves. Still
-  open: brown cave floor shows at turf height outside the stones
-  (lane R has it).
+  under (990a48e adds a fourth). Level slabs had hung over the uphill
+  lip like shelves. The land is now cut by half cells, only where a
+  corner sinks, so grass runs up to the cut and no cave floor is drawn
+  at the land's own height beside it (0db0404, lane R, with a test;
+  the same at the Long Stair's mouth).
+- **Cloth** (3f12ef9). The hero's and the folk's cloth has an uneven
+  wash and the long soft streaks of a dragged brush, laid out in the
+  rest pose. It was flat colour.
+- **The map's names** (0948de8). The Barrow Downs' name stands on open
+  slope; it lay across the Great Barrow.
+- **Far trees** (44b014e). Past a hundred metres a crown is a lumpy
+  mass with two lobes; it was a 20-face ball that showed as a hexagon.
+  Frame time on the phone viewport is unchanged at 16.7 ms at all
+  eleven places; the thicket draws 2.67 M triangles.
 - **Getting around, fifth queue** (lane G, running). A walker now
   checks the arrow for all 376 quest legs. Fixed so far: the trail's
   hairpin at its foot (45be0b3), and the Hollow's yard wall and the
@@ -298,14 +309,17 @@ Open from the desktop run, with owners:
 
 | No.    | Problem                                     | Owner  |
 |--------|---------------------------------------------|--------|
-| 48     | Quarry mist snuffers cannot be reached      | Lane K |
-| 30, 35 | Glowmoths and a Stone Warden out of reach   | Lane K |
 | 31     | No way out of one low place                 | Lane G |
 
 Lane G is now checking the arrow for every quest goal, after the High
 Beacon's was found to ignore its trail.
 
-Closed since: boss health (36, 41: 7afa0fb), the ram in the Hollow
+Closed since: the quarry foes out of reach (48: db1dfed; the phone
+run's build was four minutes older than the first fix 127b04b, and a
+hushling's blink could also land on air past the crown's edge; every
+spawn at all four holds and 480 blinks are tested), glowmoths out of
+reach (30: 5584203), the Stone Warden stuck going home (35: b59b0c7),
+boss health (36, 41: 7afa0fb), the ram in the Hollow
 (52: 7540bb6), the Giant's arrow (34: b0d967a), upgrades and acorns
 (54, 55: 5472d05), Old Hush's teaching line (57: 40a1387), the north
 road arrow (46: c99e3fb), the fires out after the ending (53: 88d08da).
@@ -388,16 +402,17 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 ## Graphics still owed
 
 - Creatures: every kind has been looked at in a lineup, six were
-  repainted and every hide is painted close to. Still owed: the same
-  for the hero's and the folk's cloth.
+  repainted and every hide is painted close to, and so is the hero's
+  and the folk's cloth.
 - Folk: more builds and hair. (The smile at a hand-in is in.)
 - The map: reed inlets on the bog's edge, a break in the quarry rim,
-  crowns on the thicket's edge. A country's name can lie over a drawn
-  place (the Barrow Downs' name over the Great Barrow).
+  crowns on the thicket's edge. At one zoom the Nine Wicks' name
+  gives way to the Toadstool Dell's.
 - The ford: where the lane runs into the pool the water's edge shows as
   a short light rim, and the fall into the bog is a short steep chute.
 - The barrow door: a small dark notch on the sill where the cutting
-  begins, stepped to the grid.
+  begins, stepped to the grid. The uprights down the cutting are plain
+  in shadow.
 - Night: gold strokes under the flank lamps, a lit doorpost, gate post
   lights, an indigo road.
 - The market: the cart lantern lighting the jug and the canopy's

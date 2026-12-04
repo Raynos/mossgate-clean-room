@@ -492,7 +492,17 @@ its own, and a finished game rather than a demo. What that became:
   [before and after](look/ink/toadstools-before-after-d.jpg)). The
   Great Barrow's cutting is lined with stepped uprights and roofed at
   its head (c2ebb16;
-  [before and after](look/ink/barrow-cutting-before-after-d.jpg)).
+  [before and after](look/ink/barrow-cutting-before-after-d.jpg)),
+  and the land is cut only where it sinks, so no cave floor shows on
+  the hill beside it (0db0404, lane R;
+  [before and after](look/ink/barrow-lips-before-after-d.jpg)). Cloth
+  has a wash and brush streaks (3f12ef9;
+  [before and after](look/ink/cloth-wash-before-after-d.jpg)), far
+  crowns are lumpy masses, not hexagons (44b014e;
+  [before and after](look/ink/far-crowns-before-after-d.jpg)), and
+  the Barrow Downs' name is off the Great Barrow (0948de8;
+  [map](look/ink/map-downs-name-d.jpg)). The quarry foes that stood
+  out of reach on the phone run stand on the crown (db1dfed, lane K).
   The arrow gets through the Hollow's yard wall and down the pit by
   its ramp (b9f15c4, lane G).
 - **The windows.** The character sheet has a plate of the hero
