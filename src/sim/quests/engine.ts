@@ -299,7 +299,8 @@ export class QuestLog implements MenuSource {
     const d = this.need(id);
     const run = this.run(id);
     const ready = this.canTurnIn(id);
-    const step = d.steps[run.step];
+    const at = Math.min(run.step, d.steps.length - 1);
+    const step = d.steps[at];
     const objectives = step.objectives.map((o, i) => {
       const need = objectiveNeed(o);
       const have = this.have(id, o, i);
@@ -310,7 +311,7 @@ export class QuestLog implements MenuSource {
       id,
       name: d.name,
       kind: d.kind,
-      step: run.step,
+      step: at,
       steps: d.steps.length,
       stepText,
       objectives,
@@ -531,7 +532,8 @@ export class QuestLog implements MenuSource {
   private currentStep(id: string): StepDef | null {
     const d = this.need(id);
     const run = this.run(id);
-    return run.step < d.steps.length ? d.steps[run.step] : null;
+    // (a step index past the end reads as the last step: the quest stays readable)
+    return d.steps[Math.min(run.step, d.steps.length - 1)] ?? null;
   }
 
   private pendingTalk(id: string): NpcId | null {
@@ -630,23 +632,43 @@ export class QuestLog implements MenuSource {
     }
   }
 
-  /** Complete steps whose objectives are all done, cascading. */
+  /** Quests whose steps are being advanced right now (advance is not re-entered for them). */
+  private advancing = new Set<string>();
+
+  /**
+   * Complete steps whose objectives are all done, cascading. Taking a step's
+   * items fires itemLost, which lands back here: that inner call is dropped,
+   * as the loop below looks at the quest again after every step. (Entered
+   * twice, one step was finished twice and the index ran past the last step.)
+   */
   private advance(id: string): void {
+    if (this.advancing.has(id)) return;
+    this.advancing.add(id);
+    try {
+      this.advanceSteps(id);
+    } finally {
+      this.advancing.delete(id);
+    }
+  }
+
+  private advanceSteps(id: string): void {
     for (;;) {
       if (!this.isActive(id)) return;
       const d = this.need(id);
       const run = this.run(id);
-      if (run.step >= d.steps.length) return;
-      const step = d.steps[run.step];
+      const last = d.steps.length - 1;
+      // never past the last step, whatever got us here
+      if (run.step > last) run.step = last;
+      const finished = run.step;
+      const step = d.steps[finished];
       const done = step.objectives.every((o, i) => this.have(id, o, i) >= objectiveNeed(o));
       if (!done) return;
-      const isLast = run.step === d.steps.length - 1;
+      const isLast = finished === last;
       // The last step stays current (so collect counts stay live); announce once.
       if (isLast && run.ready) return;
       if (!isLast) this.consume(step);
-      const finished = run.step;
       if (isLast) run.ready = true;
-      else run.step += 1;
+      else run.step = finished + 1;
       this.emit('questStepDone', { quest: id, step: finished });
       this.scene(step.onDone);
       if (isLast) {

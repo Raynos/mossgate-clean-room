@@ -4,6 +4,7 @@ import { npcMenu } from './dialogue';
 import type { Dialogue } from './dialogue';
 import { QuestLog, medalFor, stepTargets } from './engine';
 import { FakeHost, resultFor } from './fake-host';
+import { QUESTS } from './content';
 import type { ObjectiveDef, QuestDef } from './types';
 
 const REWARD = { xp: 10, acorns: 5 };
@@ -434,5 +435,60 @@ describe('what the tracker follows', () => {
     const back = new QuestLog(host, defs, { dialogues: {} });
     back.restore(log.serialize());
     expect(back.tracked).toBe(null);
+  });
+});
+
+describe('a step never runs past the last one', () => {
+  // the phone run (chapter 3, A Wick Gone Missing): the fifth snuffer fell with more than three wicks in the
+  // pack; taking the three wicks fired itemLost, which ran advance again inside advance, so the middle step
+  // was finished twice and the step index went to 3 of 3, and the next quest read threw and stopped the clock
+  const wick = (): QuestDef => ({ ...QUESTS.find((d) => d.id === 'main_wick_missing')!, requires: [], minLevel: 1 });
+  const atSnuffers = (wicks: number): { host: FakeHost; log: QuestLog } => {
+    const { host, log } = setup([wick()]);
+    log.accept('main_wick_missing');
+    host.killElite('burrbeard');
+    host.light('thicket_edge');
+    for (let i = 0; i < 4; i++) host.kill('snuffer', { zone: 'thicket' });
+    host.grantItem('snuffer_wick', wicks);
+    expect(log.describe('main_wick_missing').step).toBe(1);
+    return { host, log };
+  };
+
+  it('the fifth snuffer with six wicks in the pack: the step ends once, three wicks taken', () => {
+    const { host, log } = atSnuffers(6);
+    expect(() => host.kill('snuffer', { zone: 'thicket' })).not.toThrow();
+    const q = log.describe('main_wick_missing');
+    expect(q.step).toBe(2);
+    expect(q.stepText).toBe('Light the Great Oak brazier');
+    expect(host.countItem('snuffer_wick')).toBe(3);
+    expect(host.events('questStepDone').filter((e) => (e as { step: number }).step === 1)).toHaveLength(1);
+  });
+
+  it('the wicks come in last, the kills already met: the same', () => {
+    const { host, log } = atSnuffers(0);
+    host.kill('snuffer', { zone: 'thicket' });
+    expect(() => host.grantItem('snuffer_wick', 6)).not.toThrow();
+    expect(log.describe('main_wick_missing').step).toBe(2);
+    expect(host.countItem('snuffer_wick')).toBe(3);
+  });
+
+  it('with the Great Oak already burning the quest goes straight to ready, still on its last step', () => {
+    const { host, log } = atSnuffers(6);
+    host.lit.add('thicket_oak');
+    host.kill('snuffer', { zone: 'thicket' });
+    const q = log.describe('main_wick_missing');
+    expect(q.step).toBe(2);
+    expect(q.ready).toBe(true);
+    expect(log.turnIn('main_wick_missing')).toBe(true);
+  });
+
+  it('a step index past the end, from an older build, reads as the last step and does not throw', () => {
+    const { host, log } = atSnuffers(0);
+    const raw = log.serialize() as { active: Record<string, { step: number }> };
+    raw.active.main_wick_missing.step = 3;
+    const back = new QuestLog(host, [wick()], { dialogues: {} });
+    back.restore(raw);
+    expect(() => back.describe('main_wick_missing')).not.toThrow();
+    expect(back.describe('main_wick_missing').step).toBe(2);
   });
 });

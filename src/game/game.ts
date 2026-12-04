@@ -160,8 +160,9 @@ export class Game implements PlayerHost {
     const frame = (now: number) => {
       const real = Math.min((now - this.last) / 1000, 0.1);
       this.last = now;
-      this.frame(real);
+      // the next frame is asked for first: one throw in a frame must not stop the clock
       requestAnimationFrame(frame);
+      this.frame(real);
     };
     requestAnimationFrame(frame);
   }
@@ -187,7 +188,7 @@ export class Game implements PlayerHost {
     this.engine.shadowFocus.copy(p.pos);
     this.world.update(dt, this.engine.camera, p.pos);
     this.hud.dots.length = 0;
-    for (const s of this.systems) s.update(dt, real);
+    for (const s of this.systems) this.guard(s, () => s.update(dt, real));
     this.world.endLights();
     this.sim.tick(dt);
 
@@ -198,9 +199,21 @@ export class Game implements PlayerHost {
     this.audio.setListener(this.cam.pos.x, this.cam.pos.y, this.cam.pos.z, this.cam.yaw + Math.PI);
     this.audio.update(real);
     this.zoo?.update(dt);
-    this.hud.update(real);
+    this.guard(this.hud, () => this.hud.update(real));
     this.engine.render(real);
     inp.endFrame();
+  }
+
+  private faulted = new WeakSet<object>();
+  /** Runs one system's frame; a throw is logged once for that system, and the rest of the frame goes on. */
+  private guard(who: object, fn: () => void): void {
+    try {
+      fn();
+    } catch (e) {
+      if (this.faulted.has(who)) return;
+      this.faulted.add(who);
+      console.error(`frame: ${who.constructor?.name ?? 'system'} threw, the game goes on`, e);
+    }
   }
 
   // ------------------------------------------------------------ for the UI
