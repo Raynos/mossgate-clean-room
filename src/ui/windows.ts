@@ -50,6 +50,17 @@ export class Windows {
       this.box.tapBox();
       return 'quiet';
     }, () => {});
+    // A thumb dragged over a scene the world played is a thumb steering, not a tap: it takes the stick where it
+    // went down, the scene lets go once its beat has played, and the hero walks on under the same touch.
+    let drag: { id: number; x: number; y: number } | null = null;
+    this.layer.addEventListener('pointerdown', (e) => { drag = e.pointerType === 'mouse' ? null : { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+    this.layer.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id || this.cur || !this.box.walksOut) return;
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 14) return;
+      g.input.adoptStick(drag.id, drag.x, drag.y);
+      drag = null;
+    });
+    for (const ev of ['pointerup', 'pointercancel'] as const) this.layer.addEventListener(ev, () => { drag = null; });
 
     this.host = {
       g,

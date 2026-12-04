@@ -139,6 +139,8 @@ export class Talk {
   get isOpen(): boolean { return this.mode !== 'closed'; }
   /** a scene the world played on its own, not a conversation the player opened */
   private get worldScene(): boolean { return this.inScene && !this.npc && this.mode === 'lines'; }
+  /** a scene the hero may walk out of is on the page */
+  get walksOut(): boolean { return this.worldScene; }
 
   // ------------------------------------------------------------ public
   talk(npc: NpcId): void {

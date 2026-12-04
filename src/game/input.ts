@@ -177,6 +177,17 @@ export class Input {
     });
   }
 
+  /**
+   * A touch that began on something over the game (the talk box's scrim) and turned out to be a thumb steering:
+   * it becomes the stick, centred where it went down, so the hero walks under the same touch.
+   */
+  adoptStick(id: number, x: number, y: number): void {
+    if (this.stickId >= 0) return;
+    this.touch = true;
+    this.stickId = id;
+    this.stick.on = true; this.stick.cx = this.stick.x = x; this.stick.cy = this.stick.y = y;
+  }
+
   // ------------------------------------------------------------ pointers
   private onDown(e: PointerEvent): void {
     if (e.pointerType === 'mouse') {
