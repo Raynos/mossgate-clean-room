@@ -69,6 +69,19 @@ export function endCardCloses(ageMs: number, key: string | null, repeat = false)
   return !repeat && ageMs >= END_CARD_HOLD_MS;
 }
 
+/** Read by the windows: while the card is up no window opens over it (windows.ts). */
+export const END_CARD = { up: false };
+
+/**
+ * What the game is left as when the card is put away: running, and blocked and without its HUD only if the
+ * talk box is still up under the card (a scene skipped with Esc can leave Wren greeting behind it). Not what
+ * it was when the card came up: the talk box may have closed under the card since, and putting back its
+ * block then left a hero who could not move with nothing on the screen.
+ */
+export function afterCard(windowsOpen: boolean): { paused: boolean; blocked: boolean; hidden: boolean } {
+  return { paused: false, blocked: windowsOpen, hidden: windowsOpen };
+}
+
 const esc = (t: string): string => t.replace(/[&<>"]/g, (c) => `&${({ '&': 'amp', '<': 'lt', '>': 'gt', '"': 'quot' } as Record<string, string>)[c]};`);
 
 /** Put the card up over a paused game; "Keep playing" puts everything back. */
@@ -84,7 +97,7 @@ export function showEndCard(g: Game, chestTotal: number, done?: () => void): HTM
     <ul class="ec-courses">${st.courses.map((c) => `<li><span>${esc(c.name)}</span><b class="m${MEDAL.indexOf(c.medal as never)}">${esc(c.medal)}</b><i>${esc(c.best)}</i></li>`).join('')}</ul>
     <button class="ec-keep" type="button">Keep playing</button>
   </div>`;
-  const wasBlocked = g.input.blocked;
+  END_CARD.up = true;
   g.paused = true;
   g.input.blocked = true;
   g.input.unlockPointer();
@@ -101,18 +114,21 @@ export function showEndCard(g: Game, chestTotal: number, done?: () => void): HTM
     if (closed) return;
     closed = true;
     window.removeEventListener('keydown', onKey, true);
-    g.paused = false;
-    g.input.blocked = wasBlocked;
-    g.hud.hidden(false);
+    END_CARD.up = false;
+    const to = afterCard(!!g.windows?.isOpen);
+    g.paused = to.paused;
+    g.input.blocked = to.blocked;
+    g.hud.hidden(to.hidden);
     el.classList.remove('on');
     setTimeout(() => el.remove(), 350);
     done?.();
   };
   const onKey = (e: KeyboardEvent): void => {
-    if (e.key !== 'Enter' && e.key !== 'Escape' && e.key !== ' ') return;
-    // eaten either way: nothing behind the card acts on it
-    e.preventDefault();
+    // no key reaches the game or the windows behind the card (M opened the map over it, and the map's close
+    // then put back a paused game; a number key took a talk row under it)
     e.stopPropagation();
+    if (e.key !== 'Enter' && e.key !== 'Escape' && e.key !== ' ') return;
+    e.preventDefault();
     if (endCardCloses(performance.now() - shownAt, e.key, e.repeat)) close();
   };
   keep.addEventListener('click', (e) => {

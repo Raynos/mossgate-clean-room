@@ -13,6 +13,7 @@ import type { Dialogue } from '../sim/quests';
 import { Hands } from '../game/hands';
 import { BagWin } from './win-bag';
 import { CharWin } from './win-char';
+import { END_CARD } from './endcard';
 import { Talk } from './win-dialogue';
 import { bindTaps, el, type Mode, type Win, type WinHost, type WinId } from './win-kit';
 import { MapWin } from './win-map';
@@ -187,7 +188,7 @@ export class Windows {
     const inp = this.g.input;
     if (inp.pressedRaw('menu')) {
       inp.eat('menu');
-      if (performance.now() < this.ignoreMenuUntil) { /* the same Esc that freed the mouse */ }
+      if (performance.now() < this.ignoreMenuUntil || END_CARD.up) { /* the same Esc that freed the mouse; or the zone card is up */ }
       else if (this.cur) this.back();
       else if (this.box.isOpen) this.box.escape();
       else this.open('menu');
@@ -195,7 +196,7 @@ export class Windows {
     for (const k of HOTKEYS) {
       if (!inp.pressedRaw(k)) continue;
       inp.eat(k);
-      if (!this.box.isOpen) this.open(k);
+      if (!this.box.isOpen && !END_CARD.up) this.open(k);
     }
     this.box.update(real);
     this.cur?.update(real);
@@ -220,6 +221,9 @@ export class Windows {
   }
 
   private show(w: Win): void {
+    // nothing opens over the zone-complete card: putting the card away first left a window whose close put back
+    // the card's pause, and the game stayed paused with no HUD
+    if (END_CARD.up) { w.destroy(); return; }
     this.from = null;
     const old = this.cur;
     this.cur = w;

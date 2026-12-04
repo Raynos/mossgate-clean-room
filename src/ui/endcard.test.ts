@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIRES } from '../data/roster';
 import { newSave } from '../sim/state';
-import { END_CARD_HOLD_MS, endCardCloses, endCardStats, playedFor } from './endcard';
+import { END_CARD, END_CARD_HOLD_MS, afterCard, endCardCloses, endCardStats, playedFor } from './endcard';
 import { afterScene } from './win-dialogue';
 
 describe('the zone-complete card', () => {
@@ -66,5 +66,19 @@ describe('putting the zone-complete card away (problem 59)', () => {
     expect(afterScene({ ends: false, queued: true, npc: true, busy: true })).toBe('next');
     expect(afterScene({ ends: false, queued: true, npc: false, busy: true })).toBe('close');
     expect(afterScene({ ends: false, queued: false, npc: false, busy: false })).toBe('close');
+  });
+});
+
+describe('what the zone-complete card leaves behind', () => {
+  it('a game that runs and a hero who can move, whatever was blocked when the card came up', () => {
+    // the card came up over Wren's talk (input blocked); the talk closed under it. Putting back the old block
+    // left the hero frozen with no window on the screen
+    expect(afterCard(false)).toEqual({ paused: false, blocked: false, hidden: false });
+    // the talk box still up under the card keeps the input and the HUD it owns
+    expect(afterCard(true)).toEqual({ paused: false, blocked: true, hidden: true });
+  });
+
+  it('is down until shown, so the windows open as ever', () => {
+    expect(END_CARD.up).toBe(false);
   });
 });
