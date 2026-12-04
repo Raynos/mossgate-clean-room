@@ -2,6 +2,7 @@
 // (mapart.ts), with each country's name and levels written on it, a small drawing for every place found,
 // and pins for you, fires, gates, folk, courses and the tracked goal. Drag to pan, pinch or wheel to zoom.
 import { COURSES, NPCS, POIS, ZONES, type CourseId, type NpcId, type PoiId } from '../data/roster';
+import { WAYMARKS } from '../game/vias';
 import { P, zoneAt } from '../world/layout';
 import { WICON } from './icons';
 import { ZONE_LABELS } from './mapart';
@@ -242,6 +243,14 @@ export class MapWin extends Win {
       const p = at(id);
       if (!p) continue;
       this.flag(ctx, this.sx(p.x), this.sy(p.z), u, MEDAL[st.courses[id]?.medal ?? 0]);
+    }
+    // where a way round starts (the sluice walk's near end, for the Millrace flag): a short plank with two posts
+    if (!under) for (const m of WAYMARKS) {
+      const x = this.sx(m.dot.x), y = this.sy(m.dot.z);
+      ctx.beginPath(); ctx.rect(x - 6 * u, y - 2 * u, 12 * u, 4 * u);
+      ctx.fillStyle = '#e8d6a8'; ctx.fill(); ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.4 * u; ctx.stroke();
+      ctx.beginPath(); for (const s of [-4, 4]) { ctx.moveTo(x + s * u, y - 5 * u); ctx.lineTo(x + s * u, y - 2 * u); } ctx.stroke();
+      if (labels) this.label(ctx, m.name, x, y + 11 * u, u);
     }
     // folk and their marks
     for (const id of Object.keys(NPCS) as NpcId[]) {

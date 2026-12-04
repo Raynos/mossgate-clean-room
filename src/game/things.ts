@@ -23,7 +23,7 @@ import type { Game, GameSystem } from './game';
 import type { Interact, InteractHandle, InteractPrompt } from './interact';
 import { Debounce, QuestStore } from './persist';
 import { nextDoor } from './underway';
-import { surfaceVia } from './vias';
+import { WAYMARKS, surfaceVia } from './vias';
 
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
 const _q = new THREE.Quaternion(), _qy = new THREE.Quaternion();
@@ -307,6 +307,8 @@ export class Things implements GameSystem {
       const dyMax = s.f.under || below ? 14 : 60;
       if (dx * dx + dz * dz < 120 * 120 && Math.abs(s.f.pos.y - pl.y) < dyMax && s.f.under === below) g.hud.dots.push(s.dot);
     }
+    // the ways round on the land (the sluice walk's near end), marked on the minimap
+    if (!below) for (const m of WAYMARKS) if (Math.hypot(m.dot.x - pl.x, m.dot.z - pl.z) < 120) g.hud.dots.push(m.dot);
     // a flame climbing a beacon tower
     for (let i = this.climbs.length - 1; i >= 0; i--) {
       const c = this.climbs[i];

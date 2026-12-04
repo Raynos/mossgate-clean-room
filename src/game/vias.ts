@@ -26,6 +26,11 @@ export function fordSide(x: number, z: number): number {
   return side;
 }
 
+/** Marks on the minimap and the big map where a way round starts: the end of the sluice walk you can get onto. */
+export const WAYMARKS: readonly { name: string; dot: { x: number; z: number; kind: 'poi' } }[] = [
+  { name: 'Sluice walk', dot: { x: SLUICE_NEAR[0], z: SLUICE_NEAR[1], kind: 'poi' } },
+];
+
 /** The plank walk's top (dressing-meadow.ts lays it 1.15 m over the mill pond). */
 const SLUICE_TOP = MILLPOND_Y + 1.15;
 
