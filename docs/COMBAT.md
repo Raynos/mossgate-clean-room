@@ -700,6 +700,48 @@ The Snuffer Raid (happenings.ts) is a hold: its foes have a pen and
 fight on at the Gate Brazier. When it starts (the first time the hero
 comes within 26 m of the lit Gate Brazier) is happenings.ts, not this.
 
+## Old Hush keeps to the hearth's light (world.ts `lightPen`)
+
+PLAYTHROUGH-R1 problem 57: his blink and his hush-lunge carried the
+fight north out of the Cold Hearth's 30 m ring, and the first by-hand
+fight died there, him cloaked at 30%. His blinks were kept 20 m from
+where he rose, 13 m north of the hearth, so they could land 33 m from
+it; a lunge ran on past the hero.
+
+Now while a lit fire bares a cloaked boss he keeps to its light: his
+walk and his lunges stop 2 m inside his cloak's radius round that fire
+(`lightEdge`, 28 m for Old Hush), and his blinks land 3 m further in
+again (`lightBlink`), never on top of the hero. With the hearth out he
+roams as before. The hero can still walk out of the light; Hush follows
+to its edge and no further.
+
+In the bot sim with the hero at the ring's north edge (four places,
+four seeds, 240 s each, kept lit), Hush stood out of the ring 13 to 25%
+of the time and as far as 33 m before; now never, 28 m at most.
+hush.test.ts holds it for every blink and lunge. Twelve bot fights in
+quest gear: 12 of 12 won, 160 to 307 s (160 to 233 before); the
+quest-gear person bot's eight are the same fights as before to the
+second.
+
+The keepers on the phone (402x874 touch, Borrow 5): Old Hush woken by
+real taps, the hearth lit beside him, three times: the first keeper
+took the hearth as its fire 3.58, 3.67 and 3.92 s after the light, as
+on desktop.
+
+By real input, desktop, the fight driver, eight fights on the build
+with the light kept, against the eight of Borrow 5 just before:
+
+| Build                    | Won    | Time to win  | Losses at          |
+|--------------------------|--------|--------------|--------------------|
+| Before (Borrow 5)        | 4 of 8 | 109 to 130 s | 49 to 96 s         |
+| Light kept               | 3 of 8 | 109 to 154 s | 54 to 90 s         |
+
+So he is no easier. Every loss is the driver worn
+down by his ring and grasp (none of the eight ate); none came from a
+fight that had drifted.
+Sampled every 2 s over the eight, he stood at most 27.4 m from the
+hearth while it burned (286 samples), never past its 28 m edge.
+
 ## Hit weight (weight.ts, weight.test.ts)
 
 Every landed blow carries a strength and a suggested hit-pause in ms.

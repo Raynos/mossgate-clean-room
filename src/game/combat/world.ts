@@ -97,6 +97,10 @@ export const TUNING = {
   waitRing: 3.6,
   planTimeout: 4,
   snuffSeek: 24,
+  /** a cloaked boss bared by a fire keeps this far inside its light (its cloak's radius round the fire): his walk and his lunges */
+  lightEdge: 2,
+  /** and his blinks land this much further in again */
+  lightBlink: 3,
   /** a snuffer at a fire that still holds waits this far off it, metres edge to fire (seekFire) */
   keeperWait: 3.5,
   pulledTime: 8,
@@ -301,8 +305,10 @@ class Mob implements Enemy {
   returnStuck = 0;
   /** seconds this recover lasts (recoverOf, fixed when the recover begins) */
   recoverFor = 0;
-  /** the ring it may not leave (a hold's spawns), or null */
+  /** the ring it may not leave (a hold's spawns; a bared cloaked boss's light), or null */
   pen: Pen | null = null;
+  /** a cloaked boss's light, kept to while a fire bares it (lightPen) */
+  light: Pen | null = null;
   wanderX = 0; wanderZ = 0; wanderT = 0; wanderR = 4;
   haste = 1;
   ringsLeft = 0;
@@ -736,6 +742,7 @@ export class CombatWorld {
     if (m.burning > 0) this.burn(m, dt);
     if ((m.state as EnemyState) === 'dead') return; // burnt to death
     if (m.boss?.cloak || (m.prof.snuffs && !m.boss)) this.scanFires(m, dt);
+    if (m.boss?.cloak) m.pen = this.lightPen(m, m.boss.cloak.radius);
 
     const dx = p.x - m.x, dz = p.z - m.z;
     const dist = Math.sqrt(dx * dx + dz * dz);
@@ -1677,6 +1684,18 @@ export class CombatWorld {
   }
 
   // ---------------------------------------------------------------- moves
+  /**
+   * While a fire bares a cloaked boss he keeps to its light: the fight stays
+   * where the hero can hurt him (PLAYTHROUGH-R1 problem 57: his blinks and
+   * lunges carried Old Hush north out of the Cold Hearth's ring).
+   */
+  private lightPen(m: Mob, radius: number): Pen | null {
+    if (m.cloakOn || !m.fireId) return null;
+    const l = (m.light ??= { x: 0, z: 0, r: 0 });
+    l.x = m.fireX; l.z = m.fireZ; l.r = radius - TUNING.lightEdge;
+    return l;
+  }
+
   private blink(m: Mob, dist: number, p: PlayerTarget): void {
     const base = Math.atan2(m.x - p.x, m.z - p.z);
     const arena = m.boss?.arena ?? 0;
@@ -1691,6 +1710,16 @@ export class CombatWorld {
         if (hd > arena) {
           tx = m.homeX + (hx / hd) * arena;
           tz = m.homeZ + (hz / hd) * arena;
+        }
+      }
+      const pen = m.pen, keep = pen ? pen.r - TUNING.lightBlink : 0;
+      if (pen && keep > 0) {
+        const lx = tx - pen.x, lz = tz - pen.z, ld = Math.sqrt(lx * lx + lz * lz);
+        if (ld > keep) {
+          tx = pen.x + (lx / ld) * keep;
+          tz = pen.z + (lz / ld) * keep;
+          // pulled in on top of the hero: another bearing
+          if (Math.hypot(tx - p.x, tz - p.z) < 4) continue;
         }
       }
       const g = this.env.ground(tx, p.y + 3, tz);
@@ -1748,7 +1777,8 @@ export class CombatWorld {
     for (let i = 0; i < count; i++) {
       const ang = this.env.rng() * TAU;
       const r = m.radius + 2 + this.env.rng() * 2.5;
-      const add = this.spawn({ kind, level: lvl, x: m.x + Math.sin(ang) * r, y: m.y, z: m.z + Math.cos(ang) * r, group: m.group, relentless: true, ...(m.pen ? { pen: m.pen } : {}) }) as Mob;
+      const pen = m.boss ? null : m.pen;
+      const add = this.spawn({ kind, level: lvl, x: m.x + Math.sin(ang) * r, y: m.y, z: m.z + Math.cos(ang) * r, group: m.group, relentless: true, ...(pen ? { pen } : {}) }) as Mob;
       add.summoned = true;
       add.homeX = m.homeX; add.homeY = m.homeY; add.homeZ = m.homeZ;
       // a keeper picks its fire the moment it is up, not on its next look round

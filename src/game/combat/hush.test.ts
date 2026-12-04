@@ -236,6 +236,26 @@ describe('Old Hush: the rules of the fight', () => {
     expect(h.state).not.toBe('dead');
   });
 
+  it('while the hearth burns he keeps to its light: his walk, his blinks and his lunges stay in the ring', () => {
+    // PLAYTHROUGH-R1 problem 57: with the hero at the ring's north edge his blinks and lunges carried the fight out of it
+    const R = BOSSES.oldhush.cloak!.radius;
+    for (const [seed, x, z] of [[1, 0, 26], [2, 10, 24], [3, -15, 20], [4, 0, 33]]) {
+      const { r, h } = lair(seed, true);
+      r.player.x = x; r.player.z = z;
+      const blinks = record(r.world, 'windup');
+      let far = 0, hit = false;
+      run(r, 150, 1 / 60, {
+        each: (t) => {
+          r.env.fires[0].lit = true; // the hero keeps it lit
+          if (!hit && t > 2) { h.hp = Math.round(h.maxHp * 0.45); strikeAt(r, h, 1); hit = true; } // into his blinking phase
+          if (!h.hidden) far = Math.max(far, Math.hypot(h.x, h.z));
+        },
+      });
+      expect(blinks.filter((b) => b.enemy === h && b.attack.id === 'vanish').length, `seed ${seed}`).toBeGreaterThan(5);
+      expect(far, `seed ${seed}: hero at (${x}, ${z})`).toBeLessThanOrEqual(R);
+    }
+  });
+
   it('says when he is cloaked (`cloaked`), and a guard is not a cloak', () => {
     const { r, h } = lair(6);
     r.player.x = 0; r.player.z = 6;
