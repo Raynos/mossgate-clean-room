@@ -631,6 +631,64 @@ export class Under {
       W.cone(0.24, 0.2, 6, [x0 - 0.9, 3.34, zc + 1.9], { color: C.iron });
       W.box(0.06, 0.9, 0.06, [x0 + 3.2, 3.6, zc], { color: C.iron });
       ps.leaf.cyl(0.17, 0.19, 0.38, 6, [x0 + 3.2, 2.78, zc], { color: 0xffc66e, glow: 1.3 });
+      // the far gable's inner face, which is what stands over the stair's mouth and fills the view on the first steps
+      // down: the lamplighters' flame cut in the stone inside a ring of lamps, a tie beam, two lanterns on brackets, a
+      // swag of pilgrims' flags between them, and a shelf of candles left by those who went down
+      {
+        const fx = x1 - 0.31, G = ps.leaf, pale = { color: 0x8f8e88, colorTop: 0xc9c6ba, lumpy: 0.03 };
+        W.box(0.3, 0.32, hw * 2 - 0.5, [fx - 0.2, wall - 0.3, zc], beam);
+        for (const s of [-1, 1]) W.box(0.26, 0.9, 0.26, [fx - 0.16, wall - 0.86, zc + s * (hw - 0.75)], beam);
+        // the niche and the flame in it
+        S.box(0.1, 2.5, 1.9, [fx, 0.75, zc], { color: 0x3b3d42, colorTop: 0x55575c, lumpy: 0.02, seed: 71 });
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 8) * Math.PI;
+          S.box(0.2, 0.34, 0.3, [fx - 0.04, 3.2 + Math.sin(a) * 1.02, zc + Math.cos(a) * 1.02, -(a - Math.PI / 2), 0, 0], { ...pale, seed: 72 + i });
+        }
+        for (const s of [-1, 1]) S.box(0.2, 2.5, 0.3, [fx - 0.04, 0.75, zc + s * 1.02], { ...pale, seed: 82 + s });
+        S.ico(0.62, 1, [fx - 0.03, 1.75, zc, 0, 0, 0, 0.16, 1.0, 0.85], pale);
+        S.cone(0.5, 1.25, 6, [fx - 0.03, 2.05, zc + 0.06, 0.1, 0, 0, 0.16, 1, 0.8], pale);
+        G.ico(0.34, 1, [fx - 0.1, 1.72, zc, 0, 0, 0, 0.14, 1.0, 0.8], { color: 0xffc66e, glow: 1.25 });
+        G.cone(0.24, 0.72, 5, [fx - 0.1, 1.98, zc + 0.04, 0.1, 0, 0, 0.14, 1, 0.8], { color: 0xffe2a0, glow: 1.4 });
+        // the ring of lamps round it: twelve studs, the three by the top lit
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2, lit = i === 0 || i === 1 || i === 11;
+          const at: [number, number, number, number, number, number] = [fx - 0.05, 2.25 + Math.cos(a) * 1.75, zc + Math.sin(a) * 1.75, a, 0, 0];
+          if (at[1] < 0.75) continue;
+          if (lit) G.box(0.1, 0.2, 0.2, at, { color: 0xffd27a, glow: 1.2 }); else S.box(0.1, 0.2, 0.2, at, pale);
+        }
+        // the words under it
+        S.box(0.08, 0.5, 1.5, [fx - 0.02, 0.2, zc], pale);
+        for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) {
+          const k = ((i * 5 + r * 3) % 4) / 4;
+          S.box(0.03, 0.05, 0.1 + k * 0.08, [fx - 0.07, 0.56 - r * 0.17, zc - 0.57 + i * 0.19], { color: 0x35363a });
+        }
+        // lanterns on brackets either side, and the flags hung between them
+        const FLAGS = [0xc9493a, 0xe9dfc2, 0x3f6fae, 0xe2b23c, 0x4d8a4a];
+        for (const s of [-1, 1]) {
+          W.box(0.62, 0.07, 0.07, [fx - 0.3, 3.5, zc + s * 2.55], { color: C.iron });
+          W.box(0.05, 0.3, 0.05, [fx - 0.56, 3.34, zc + s * 2.55], { color: C.iron });
+          G.cyl(0.14, 0.16, 0.32, 6, [fx - 0.56, 2.88, zc + s * 2.55], { color: 0xffc66e, glow: 1.3 });
+          W.cone(0.22, 0.18, 6, [fx - 0.56, 3.2, zc + s * 2.55], { color: C.iron });
+        }
+        const n = 13;
+        for (let i = 0; i <= n; i++) {
+          const u = i / n, z = zc + (u - 0.5) * 5.1, yy = 3.5 - Math.sin(u * Math.PI) * 0.75;
+          if (i < n) {
+            const u2 = (i + 1) / n, y2 = 3.5 - Math.sin(u2 * Math.PI) * 0.75;
+            W.limb(fx - 0.5, yy, z, fx - 0.5, y2, zc + (u2 - 0.5) * 5.1, 0.02, 0.02, 4, { color: C.rope });
+          }
+          if (i > 0 && i < n) G.cone(0.14, 0.34, 3, [fx - 0.5, yy - 0.37, z, Math.PI, 0.5, 0, 0.3, 1, 1], { color: FLAGS[i % 5], sway: [0.25, 0.9] });
+        }
+        // the shelf and what was left on it
+        S.box(0.5, 0.14, 4.6, [fx - 0.26, -0.12, zc], pale);
+        for (const s of [-1, 1]) S.box(0.4, 0.3, 0.24, [fx - 0.2, -0.42, zc + s * 1.9], pale);
+        for (let i = 0; i < 10; i++) {
+          const k = ((i * 7 + 3) % 5) / 5, z = zc - 2.0 + i * 0.44 + (k - 0.5) * 0.14;
+          if (Math.abs(z - zc) < 0.12) continue;
+          W.cyl(0.05, 0.06, 0.14 + k * 0.26, 6, [fx - 0.26 - (k - 0.5) * 0.16, 0.02, z], { color: 0xe9dfc2, colorTop: 0xfaf3dc });
+          G.ico(0.055, 0, [fx - 0.26 - (k - 0.5) * 0.16, 0.23 + k * 0.26, z, 0, 0, 0, 0.8, 1.5, 0.8], { color: 0xffe2a0, glow: 1.4 });
+        }
+      }
       // the doors stand open: two plank leaves with iron straps, folded back against the wall
       for (const s of [-1, 1]) {
         W.box(0.12, 2.5, 1.25, [x0 - 0.62, 1.2, zc + s * 2.15, 0, s * 0.3, 0], { color: C.plank, colorTop: C.plankLight, lumpy: 0.02, seed: s + 60 });
