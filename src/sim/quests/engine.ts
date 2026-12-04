@@ -163,10 +163,14 @@ export function stepTargets(step: StepDef, done: (o: ObjectiveDef, i: number) =>
         if (o.course) out.push(o.course);
         else needWhere = true;
         break;
-      case 'collect':
-        // what you gather comes off the foes the step sends you after
-        if (!step.objectives.some((k) => k.type === 'kill')) needWhere = true;
+      case 'collect': {
+        // what you gather comes off the foes the step sends you after: their camp, even once the count is
+        // met (four warts can take more than eight toads)
+        const kills = step.objectives.filter((k): k is Extract<ObjectiveDef, { type: 'kill' }> => k.type === 'kill' && !k.elite && !!(k.enemy || k.zone));
+        if (!kills.length) needWhere = true;
+        for (const k of kills) out.push(`kill:${k.enemy ?? ''}@${k.zone ?? ''}${k.rare ? '*' : ''}`);
         break;
+      }
       default:
         needWhere = true;
     }
@@ -403,7 +407,9 @@ export class QuestLog implements MenuSource {
     for (const s of d.startItems ?? []) this.host.grantItem(s.item, s.count);
     this.emit('questAccepted', { quest: id });
     if (d.kind !== 'happening') this.toast(`Quest accepted: ${d.name}`, 'quest');
-    if (!this.state.tracked || d.kind === 'main') this.state.tracked = id;
+    // what you just asked someone for is what you want to follow, over a happening the world took up for you
+    const was = this.state.tracked ? this.defs.get(this.state.tracked) : undefined;
+    if (!was || d.kind === 'main' || (was.kind === 'happening' && d.kind !== 'happening')) this.state.tracked = id;
     this.startStep(id);
     this.advance(id);
     return true;

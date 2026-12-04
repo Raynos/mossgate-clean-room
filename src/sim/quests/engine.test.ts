@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BEACONS } from '../../data/roster';
 import { npcMenu } from './dialogue';
 import type { Dialogue } from './dialogue';
-import { QuestLog, medalFor } from './engine';
+import { QuestLog, medalFor, stepTargets } from './engine';
 import { FakeHost, resultFor } from './fake-host';
 import type { ObjectiveDef, QuestDef } from './types';
 
@@ -381,5 +381,31 @@ describe('save and Mistfall', () => {
     expect(log.canTurnIn('mist')).toBe(true);
     const state = log.serialize();
     expect(state.snuffed).toEqual([]);
+  });
+});
+
+describe('a gather step’s waypoint', () => {
+  it('keeps pointing at the foes the drops come from once the kill count is met', () => {
+    const step = { text: 'toads', objectives: [{ type: 'kill', enemy: 'bogtoad', count: 8, zone: 'bog' }, { type: 'collect', item: 'toad_wart', count: 4 }] as ObjectiveDef[] };
+    expect(stepTargets(step, (o) => o.type === 'kill')).toEqual(['kill:bogtoad@bog']);
+    expect(stepTargets(step)).toEqual(['kill:bogtoad@bog']);
+    // nothing to fight for it: the step's own place
+    expect(stepTargets({ text: 'pick', where: 'mill_pond', objectives: [{ type: 'collect', item: 'toad_wart', count: 4 }] })).toEqual(['mill_pond']);
+  });
+});
+
+describe('what the tracker follows', () => {
+  it('a quest you take follows over a happening the world took up for you, not over another quest', () => {
+    const { log } = setup([
+      one('hap', [{ type: 'flag', flag: 'rode_stampede' }], { kind: 'happening', giver: 'bryony' }),
+      one('toads', [{ type: 'kill', enemy: 'bogtoad', count: 8 }]),
+      one('cakes', [{ type: 'kill', enemy: 'mossling', count: 2 }]),
+    ]);
+    log.accept('hap');
+    expect(log.tracked).toBe('hap');
+    log.accept('toads');
+    expect(log.tracked).toBe('toads');
+    log.accept('cakes');
+    expect(log.tracked).toBe('toads');
   });
 });
