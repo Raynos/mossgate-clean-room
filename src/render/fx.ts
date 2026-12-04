@@ -267,14 +267,16 @@ export class Particles {
       this.emit({ x, y, z, vx: Math.cos(a) * s, vy: 1.5 + Math.random() * 2.5, vz: Math.sin(a) * s, life: 0.9 + Math.random() * 0.9, size: 0.14 + Math.random() * 0.1, color, colorEnd: 0xb7d95a, gravity: 3.5, drag: 1.6, shape: Shape.Leaf, lit: true, spin: (Math.random() - 0.5) * 12 });
     }
   }
-  ring(x: number, y: number, z: number, color = 0xffe2a0, size = 3, life = 0.4, glow = 2): void {
-    this.emit({ x, y, z, life, size: size * 0.2, sizeEnd: size, color, glow, shape: Shape.Ring, additive: true });
+  /** A ring of light running out from a point; `flat` lays it on the ground instead of facing it to the lens. */
+  ring(x: number, y: number, z: number, color = 0xffe2a0, size = 3, life = 0.4, glow = 2, flat = false): void {
+    this.emit({ x, y, z, life, size: size * 0.2, sizeEnd: size, color, glow, shape: Shape.Ring, additive: true, flat });
     // light alone is lost on pale ground (lit slate, a paper yard): an ink line runs round the outside of the ring
-    this.emit({ x, y, z, life, size: size * 0.2 * 1.17, sizeEnd: size * 1.17, color: 0x1c1426, glow: 1, shape: Shape.Ring, additive: false });
+    this.emit({ x, y, z, life, size: size * 0.2 * 1.17, sizeEnd: size * 1.17, color: 0x1c1426, glow: 1, shape: Shape.Ring, additive: false, flat });
   }
   flash(x: number, y: number, z: number, color = 0xfff0c8, size = 2.4, life = 0.14, glow = 4): void {
     this.emit({ x, y, z, life, size, sizeEnd: size * 0.3, color, glow, shape: Shape.Star, additive: true });
-    this.emit({ x, y, z, life: life * 1.4, size: size * 0.7, sizeEnd: size * 1.3, color, glow: glow * 0.4, shape: Shape.Soft, additive: true });
+    // (the soft light behind the star is small and thin: at the star's own size it was a pale disc over whoever stood by)
+    this.emit({ x, y, z, life: life * 1.4, size: size * 0.5, sizeEnd: size * 0.9, color, glow: glow * 0.28, shape: Shape.Soft, additive: true });
   }
   /** One brush stroke through a point, lying along (dx, dy, dz): the mark a blow leaves. */
   slash(x: number, y: number, z: number, dx: number, dy: number, dz: number, size = 1.4, color = 0xfff4d6, life = 0.22): void {

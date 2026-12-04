@@ -78,8 +78,11 @@ export class FireSystem {
     }
     if (!quiet) {
       const p = this.particles, s = f.flame.size;
-      p.flash(f.pos.x, f.pos.y + 0.4 * s, f.pos.z, 0xffe2a0, 3.2 * s, 0.22, 5);
-      p.ring(f.pos.x, f.pos.y + 0.2, f.pos.z, 0xffc66e, 7 * s, 0.6, 2.5);
+      // The flare sits at the flame's own heart and is no bigger than a brazier's however great the fire, and its ring
+      // of light runs out flat from the bowl. Sized to the flame and faced to the lens the two were a pale disc metres
+      // across: at the Cold Hearth on a phone it lay over the hero and the near edge of Old Hush's warning ring.
+      p.flash(f.pos.x, f.pos.y + 0.5 * s, f.pos.z, 0xffe2a0, 3.2 * Math.min(s, 1.4), 0.22, 4.5);
+      p.ring(f.pos.x, f.pos.y + 0.12, f.pos.z, 0xffc66e, 7 * s, 0.6, 2, true);
       p.sparks(f.pos.x, f.pos.y + 0.3, f.pos.z, Math.round(26 * Math.min(3, s)), 0xffd27a, 5 + s * 2, 0.2);
       this.bus.emit('fireLit', { id, first: !relight });
     }
