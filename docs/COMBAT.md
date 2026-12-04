@@ -685,6 +685,28 @@ it the hero died in wave 2 at 17 and in wave 3 at 20: the waves took
 pelters 100), and with rolls on the driver rolled off the crown's edge
 (it has no lip, problem 36). The hold's weight at 17 is a watch item.
 
+The phone play-through's quarry hold (docs/PLAYTHROUGH-PHONE-R1.md: eight
+of 16 foes moved by hand from y 284.5 onto the crown) ran on 42114a5,
+four minutes before this fix (127b04b); y 284.5 is the old placement's
+own mark. One way into the air was left after it: a blink (the
+hushlings', 6 m from the hero) asked the ground once at 3 m over the
+hero, and off the crown the ground answers that very height, so the
+check "within 3 m of the hero" passed and the hushling stood 3 m over
+the drop (of 480 blinks round a hero at the crown's edge, ones at y 283).
+A blink now asks twice and takes only a floor that answers the same;
+a hold's foe also needs a walk on the floor from the hero to the spot
+(`floorWalk`, the same walk a spawn needs from the hold's centre).
+holds.test.ts adds both: every spawn of every hold, six seeds, has a
+floor within 0.3 m under it and a walk to it from the hero's place,
+and every blink lands on the crown.
+
+By real input on HEAD with this (desktop, level 18, health kept up by
+script): all 16 quarry foes came up at y 280 (one at 280.4, on the
+stair head's kerb), the floor under every walking foe was sampled
+every 0.2 s (4,066 samples) and the hold ended, "The beacon is yours".
+The ridge's two positions the phone run gave stand on the land there
+(407.72 and 401.21 under 407.75 and 401.15), not in the air.
+
 ## No foe enters the Hollow (world.ts, safe.test.ts)
 
 PLAYTHROUGH-R1 problem 52: a Tor Ram followed the hero into the Hollow,

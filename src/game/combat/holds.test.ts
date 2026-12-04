@@ -11,7 +11,7 @@ import { BEACONS, type FireId } from '../../data/roster';
 import { buildGiant, GIANT } from '../../world/giant';
 import { FIRE_XZ } from '../../world/fires';
 import { Heights } from '../../world/heights';
-import { Encounter, MISTFALL_BEACON_WAVES, PEN_MARGIN } from './encounters';
+import { Encounter, holdFloor, MISTFALL_BEACON_WAVES, PEN_MARGIN } from './encounters';
 import { FakeEnv, makePlayer, strikeAt, type Rig } from './testing';
 import { CombatWorld } from './world';
 import { Sim } from '../../sim/sim';
@@ -125,4 +125,63 @@ describe('every snuffer of every beacon hold stands where the hero can reach it'
       }
     });
   }
+});
+
+describe('every spawn point of every hold has a floor and a way to it from where the hero stands', () => {
+  // the hero lights each beacon standing at the hold's centre (the beacon's
+  // foot, the middle of the Giant's crown): a foe is in reach when a walk on
+  // the hold's floor goes from there to it, every step one a body can climb
+  for (const id of BEACONS) {
+    it(`${id}: walkable ground within 0.3 m under every spawn, joined to the hero's place`, () => {
+      const at = holdAt(id), bad: string[] = [];
+      let n = 0;
+      for (const seed of [1, 2, 3, 4, 5, 6]) {
+        const r = rig(seed, at);
+        const enc = new Encounter(r.world, { waves: MISTFALL_BEACON_WAVES[id as 'beacon_bog'], x: at.x, y: at.y, z: at.z, radius: RADIUS, group: `mist:${id}` });
+        enc.start();
+        for (let w = 0; w < MISTFALL_BEACON_WAVES[id as 'beacon_bog'].length && enc.state === 'running'; w++) {
+          for (let t = 0; t < 12 && r.world.groupAlive(enc.group) === 0; t += 1 / 30) { enc.update(1 / 30, r.player); r.world.update(1 / 30, r.player); }
+          for (const e of r.world.enemies) {
+            if (e.state !== 'spawn' || e.group !== enc.group) continue;
+            n++;
+            const tag = `${e.kind} seed ${seed} at (${e.x.toFixed(1)}, ${e.y.toFixed(1)}, ${e.z.toFixed(1)})`;
+            const feet = e.flying ? null : e.y;
+            const floor = floorNear(e.x, feet ?? holdFloor(r.env, at.x, at.y, at.z, e.x, e.z) ?? e.y, e.z);
+            if (floor === null) bad.push(`${tag}: no floor within 0.3 m`);
+            const walk = holdFloor(r.env, at.x, at.y, at.z, e.x, e.z);
+            if (walk === null || (feet !== null && Math.abs(walk - feet) > 0.3)) bad.push(`${tag}: no walk to it from the hero's place`);
+          }
+          for (const e of r.world.enemies) if (e.group === enc.group && e.state !== 'dead') strikeAt(r, e, 1e5);
+          r.world.update(1 / 30, r.player);
+        }
+      }
+      expect(n).toBeGreaterThan(20);
+      expect(bad.slice(0, 6), id).toEqual([]);
+    });
+  }
+});
+
+describe('a hold foe that steps through the air lands on the hold floor', () => {
+  // a hushling's blink picks a spot 6 m from the hero; at the crown's edge
+  // that spot can be over the drop, where the ground the fight is given
+  // answers the height it was asked from: the blink took that for a floor
+  // and left the hushling 3 m over the air, out of every reach
+  it('the quarry hold: a hushling blinking round a hero at the crown edge always lands on the crown', () => {
+    const at = holdAt('beacon_quarry'), bad: string[] = [];
+    let blinks = 0;
+    for (let b = 0; b < 12; b++) {
+      const a = (b / 12) * Math.PI * 2, r = rig(b + 1, at);
+      r.player.x = at.x + Math.sin(a) * 9.5; r.player.z = at.z + Math.cos(a) * 9.5; r.player.y = at.y;
+      const h = r.world.spawn({ kind: 'hushling', level: 18, x: at.x + Math.sin(a) * 6, y: at.y, z: at.z + Math.cos(a) * 6, group: 'mist:beacon_quarry', relentless: true, instant: true, pen: { x: at.x, z: at.z, r: RADIUS + PEN_MARGIN } });
+      for (let i = 0; i < 40; i++) {
+        (r.world as unknown as { blink(m: Enemy, d: number, p: unknown): void }).blink(h, 6, r.player);
+        blinks++;
+        const tag = `bearing ${b} try ${i} at (${h.x.toFixed(1)}, ${h.y.toFixed(1)}, ${h.z.toFixed(1)})`;
+        if (floorNear(h.x, h.y, h.z) === null || Math.abs(h.y - at.y) > REACH) bad.push(`${tag}: off the crown's floor`);
+        else if (holdFloor(r.env, r.player.x, r.player.y, r.player.z, h.x, h.z) === null) bad.push(`${tag}: no walk to it from the hero`);
+      }
+    }
+    expect(blinks).toBe(480);
+    expect(bad.slice(0, 6)).toEqual([]);
+  });
 });

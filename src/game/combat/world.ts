@@ -374,6 +374,29 @@ export function overlapsFrom(x: number, z: number, a: { x: number; z: number; ra
   return across < a.radius + b.radius + near;
 }
 
+/**
+ * Where a body would stand at (x,z) if it walked there from (cx,cy,cz), or
+ * null if it cannot: every half-metre step no steeper than a foe can climb,
+ * never off an edge, and the floor under each step a real one (asked from
+ * two heights it gives the same answer; off the Giant's colliders the ground
+ * the fight is given hands back the height it was asked from).
+ */
+export function floorWalk(env: CombatEnv, cx: number, cy: number, cz: number, x: number, z: number): number | null {
+  const real = (px: number, py: number, pz: number): number | null => {
+    const a = env.ground(px, py + 1.5, pz), b = env.ground(px, py + 2.5, pz);
+    return Number.isFinite(a) && Math.abs(a - b) < 0.05 ? a : null;
+  };
+  let y = real(cx, cy, cz) ?? cy;
+  const dx = x - cx, dz = z - cz, d = Math.sqrt(dx * dx + dz * dz);
+  const n = Math.max(1, Math.ceil(d / 0.5)), step = d / n;
+  for (let i = 1; i <= n; i++) {
+    const g = real(cx + (dx * i) / n, y, cz + (dz * i) / n);
+    if (g === null || Math.abs(g - y) > 0.03 + step * TUNING.maxSlopeTan) return null;
+    y = g;
+  }
+  return y;
+}
+
 export class CombatWorld {
   readonly events = new Bus<CombatEvents>();
   readonly enemies: Enemy[] = [];
@@ -1731,8 +1754,16 @@ export class CombatWorld {
           if (Math.hypot(tx - p.x, tz - p.z) < 4) continue;
         }
       }
-      const g = this.env.ground(tx, p.y + 3, tz);
+      let g = this.env.ground(tx, p.y + 3, tz);
       if (!Number.isFinite(g) || Math.abs(g - p.y) > 3) continue;
+      // no floor there: off the Giant's colliders the ground answers the height it was asked from, so ask it twice
+      if (Math.abs(this.env.ground(tx, p.y + 2, tz) - g) > 0.05) continue;
+      if (pen) {
+        // a hold's foe comes out of the air where the hero could walk to it, on the hold's floor (problem 48)
+        const walk = floorWalk(this.env, p.x, p.y, p.z, tx, tz);
+        if (walk === null) continue;
+        g = walk;
+      }
       const w = this.env.water(tx, tz);
       if (!m.flying && !m.prof.swim && w - g > TUNING.maxWade) continue;
       m.x = tx; m.z = tz;

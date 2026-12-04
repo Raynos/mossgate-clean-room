@@ -3,7 +3,7 @@
 // point, waits for the group to be cleared, then runs the next.
 import { Bus } from '../../core/events';
 import { THORNRING, type EliteId, type EnemyId, type FireId } from '../../data/roster';
-import { TUNING, type CombatWorld } from './world';
+import { floorWalk, type CombatWorld } from './world';
 import type { CombatEnv, PlayerTarget, Wave } from './types';
 
 export interface EncounterEvents {
@@ -26,31 +26,13 @@ export interface EncounterOpts {
 
 /** How far past the spawn ring a hold's foes may go (its pen). */
 export const PEN_MARGIN = 1;
-/** Steps the walk from a hold's centre out to a spawn point takes. */
-const HOLD_STEP = 0.5;
-
 /**
  * Where a foe would stand at (x,z) if it walked there from the hold's centre
- * on the hold's own floor, or null if it cannot: every step no steeper than a
- * foe can climb, never off an edge, and the floor under each step a real one
- * (asked from two heights it gives the same answer, where a platform's
- * fallback hands back the height it was asked from). The Giant's Head beacon
- * sits on his crown, a deck in the air: a point off it is no ground at all.
+ * on the hold's own floor, or null if it cannot (floorWalk). The Giant's Head
+ * beacon sits on his crown, a deck in the air: a point off it is no ground.
  */
 export function holdFloor(env: CombatEnv, cx: number, cy: number, cz: number, x: number, z: number): number | null {
-  const real = (px: number, py: number, pz: number): number | null => {
-    const a = env.ground(px, py + 1.5, pz), b = env.ground(px, py + 2.5, pz);
-    return Number.isFinite(a) && Math.abs(a - b) < 0.05 ? a : null;
-  };
-  let y = real(cx, cy, cz) ?? cy;
-  const dx = x - cx, dz = z - cz, d = Math.sqrt(dx * dx + dz * dz);
-  const n = Math.max(1, Math.ceil(d / HOLD_STEP)), step = d / n;
-  for (let i = 1; i <= n; i++) {
-    const g = real(cx + (dx * i) / n, y, cz + (dz * i) / n);
-    if (g === null || Math.abs(g - y) > 0.03 + step * TUNING.maxSlopeTan) return null;
-    y = g;
-  }
-  return y;
+  return floorWalk(env, cx, cy, cz, x, z);
 }
 
 export type EncounterState = 'ready' | 'running' | 'done' | 'failed';
