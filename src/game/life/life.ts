@@ -14,6 +14,7 @@ import { ChatPanel } from '../../ui/chat';
 import type { MapDot, TagOpts } from '../../ui/hud';
 import { zoneAt } from '../../world/layout';
 import { KINDS } from '../combat/kinds';
+import { walled } from '../walled';
 import { CHESTS, COLLECTIBLE_SPOTS, ELITE_SPOTS, FIELD_NPCS } from '../data/population';
 import type { Game, GameSystem } from '../game';
 import { HOLLOW_NPCS } from '../../world/hollow';
@@ -342,11 +343,13 @@ export class Life implements GameSystem {
     // the plate: name and trade, or what they just said
     const d = Math.hypot(tr.x - pl.x, tr.z - pl.z);
     b.sayT = Math.max(0, b.sayT - step);
-    if (d < (b.sayT > 0 ? SAY_R : PLATE_R)) {
+    // (a traveller's name is not read through a house either, nor what they have just said: that is in the chat)
+    const ty = y + (tr.mode === 'sit' ? 1.5 : 1.95) * b.size;
+    if (d < (b.sayT > 0 ? SAY_R : PLATE_R) && (d < 3 || !walled(b, g.physics, g.engine.camera.position, tr.x, ty - 0.35, tr.z, g.time))) {
       b.tag.cls = b.sayT > 0 ? 'advsay' : 'adv';
       b.tag.name = esc(`${tr.def.name}  ${tr.level}`);
       b.tag.sub = b.sayT > 0 ? esc(`“${b.say}”`) : esc(tr.def.trade);
-      g.hud.tag(tr.x, y + (tr.mode === 'sit' ? 1.5 : 1.95) * b.size, tr.z, b.tag);
+      g.hud.tag(tr.x, ty, tr.z, b.tag);
     }
   }
 

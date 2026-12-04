@@ -7,6 +7,7 @@ import { Geo } from '../art/geo';
 import { B, buildHuman, NPC_LOOKS, newAnim, poseHuman, type HumanAnim } from '../art/human';
 import type { Rig } from '../art/rig';
 import { angleDelta, clamp, damp, dampAngle, mulberry32 } from '../core/math';
+import { walled } from './walled';
 import { COURSES, FIRES, NPCS, type CourseId, type EliteId, type FireId, type NpcId, type PoiId } from '../data/roster';
 import { castShadow } from '../render/engine';
 import { outlineMaterial, toon } from '../render/toon';
@@ -405,7 +406,10 @@ export class Folk implements GameSystem {
       r.root.rotation.y = p.yaw;
 
       // ---- names over heads
-      if (d < PLATE) hud.tag(p.x, p.y + p.plate, p.z, p.tag);
+      // A name is not read through a house: with a wall between the lens and their head only the quest mark shows
+      // (that one is for finding them). Not asked of whoever is being spoken to, or anyone within arm's reach.
+      const hid = d < PLATE && d > 3 && !talking && walled(p, g.physics, cam, p.x, p.y + p.plate - 0.35, p.z, g.time);
+      if (d < PLATE && !hid) hud.tag(p.x, p.y + p.plate, p.z, p.tag);
       else if (d < MARK && p.marker !== 'none') hud.tag(p.x, p.y + p.plate, p.z, p.markOnly);
     }
   }
