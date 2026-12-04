@@ -86,6 +86,20 @@ describe('ways round on the land', () => {
     expect(surfaceVia({ x: 14, z: -170 }, fire)).toBe(null);
   });
 
+  it('down the ridge trail onto the north road it swings for the road early, so a rider turns inside the hairpin', () => {
+    const fire = { x: 17, z: -181 }, north = BY_ROAD[0].road, foot = project(north, 16, -128).s;
+    // 20 and 10 m up the trail from its foot: already at the north road past the turn, not at the foot
+    for (const d of [20, 10]) {
+      const x = 16 - d * Math.SQRT1_2, z = -128 - d * Math.SQRT1_2;
+      const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, fire)!, q = project(north, v.x, v.z);
+      expect(q.off, `${d}`).toBeLessThan(0.5);
+      expect(q.s, `${d}`).toBeGreaterThan(foot + 3);
+    }
+    // up the north road from the Hollow past the trail's foot: the plain lead
+    const v = surfaceVia({ x: 13, y: surfaceHeight(13, -115), z: -115 }, fire)!;
+    expect(Math.hypot(v.x - 13, v.z + 115)).toBeLessThan(12);
+  });
+
   it('for the High Beacon it leads along the ridge trail, from the Hollow end of it to the beacon', () => {
     const fire = { x: -210, z: -197 }, ridge = BY_ROAD[1].road;
     // on the trail: along it, ahead of you; and from the north road below its foot, up onto it

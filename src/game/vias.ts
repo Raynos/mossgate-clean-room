@@ -89,6 +89,23 @@ export const BY_ROAD: readonly { name: string; at: [number, number]; r: number; 
   // face, 4 m down, so the arrow keeps to the trail to its end on the beacon's flat)
   { name: 'the High Beacon', at: [-206, -201], r: 16, gate: [-184, -192], road: RIDGE_TRAIL, last: 3 },
 ];
+// Hairpins where the arrow swings for the new leg early, `lead` metres out, so a rider turns inside the bench. Down
+// the ridge trail onto the north road at (16, -128) the way turns back on itself by 137 degrees: with the plain lead a
+// boar ran wide off the outside, 4.6 m down the slope east of the junction, on every ride; from 26 m out it cuts
+// across the gentle slope inside the turn and never drops under the road. (On foot it is the same, a little wider.)
+export const EASED_BENDS: readonly { at: [number, number]; lead: number }[] = [{ at: [16, -128], lead: 26 }];
+/** The lead along a road route from `s`: LEAD, or longer with an eased hairpin ahead within its own lead. */
+function leadOn(pts: readonly V2[], s: number): number {
+  for (const b of EASED_BENDS) {
+    const q = project(pts, b.at[0], b.at[1]);
+    if (q.off > 1.5 || q.s <= s || q.s - s >= b.lead) continue;
+    // (only where this route turns back there: up the north road past the trail's foot is a plain bend)
+    const a0 = along(pts, q.s - 4), a1 = along(pts, q.s), a2 = along(pts, q.s + 4);
+    const ux = a1[0] - a0[0], uz = a1[1] - a0[1], vx = a2[0] - a1[0], vz = a2[1] - a1[1];
+    if (ux * vx + uz * vz < 0) return b.lead;
+  }
+  return LEAD;
+}
 let GRAPH: Graph | null = null;
 const routes = new Map<string, { pts: [number, number][]; len: number; gate: number }>();
 /** The roads' way from the node nearest `from` to the node nearest the goal, as a polyline. */
@@ -120,7 +137,7 @@ export function roadVia(from: XZ & { y?: number }, to: XZ): { x: number; y: numb
   // far from any road, or the last stretch: the goal
   if (p.off > 60 || r.len - p.s < (goal.last ?? 12)) return null;
   // on the road: along it; off it: onto it, short of the gate
-  const s = p.off <= 4 ? Math.min(r.len, p.s + LEAD) : Math.min(r.gate, p.s + 2);
+  const s = p.off <= 4 ? Math.min(r.len, p.s + leadOn(r.pts, p.s)) : Math.min(r.gate, p.s + 2);
   const [x, z] = along(r.pts, s);
   return onLand(x, z);
 }
