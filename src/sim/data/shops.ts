@@ -33,8 +33,9 @@ export const UPGRADE_TIERS: readonly UpgradeTier[] = [
   { acorns: 80, items: { moss_tuft: 3, acorn_cap: 2 }, minLevel: 2 },
   { acorns: 240, items: { bramble_tooth: 3, cold_wax: 2 }, minLevel: 5 },
   { acorns: 600, items: { wisp_glass: 3, river_pearl: 1 }, minLevel: 9 },
-  { acorns: 1200, items: { crow_feather: 3, wool_tuft: 2 }, minLevel: 13 },
-  { acorns: 2200, items: { bronze_bit: 3, rune_chip: 2 }, minLevel: 17 },
+  { acorns: 1500, items: { crow_feather: 3, wool_tuft: 2 }, minLevel: 13 },
+  // the last tier is the late game's big purchase: something worth saving the downs' acorns for
+  { acorns: 3200, items: { bronze_bit: 3, rune_chip: 2 }, minLevel: 17 },
 ];
 
 /** Cost of raising `weapon` to `tier` (1..5). Never below the weapon's own unlock level. */
@@ -53,7 +54,7 @@ export const KILN_TIERS: readonly (Cost & { minLevel: number })[] = [
   { acorns: 550, items: { toad_wart: 3, reed_bundle: 2 }, minLevel: 8 },
   { acorns: 1100, items: { flint_chip: 4, quarry_dust: 2 }, minLevel: 11 },
   { acorns: 1900, items: { moth_dust: 3, ram_horn: 3 }, minLevel: 14 },
-  { acorns: 3000, items: { grave_ribbon: 4, rune_chip: 3 }, minLevel: 17 },
+  { acorns: 3600, items: { grave_ribbon: 4, rune_chip: 3 }, minLevel: 17 },
 ];
 
 // ---------------------------------------------------------------- packs (Osier)
@@ -62,7 +63,7 @@ export const PACK_TIERS: readonly { slots: number; name: string; acorns: number;
   { slots: 16, name: 'Rush Basket', acorns: 120, minLevel: 3 },
   { slots: 20, name: 'Willow Creel', acorns: 450, minLevel: 7 },
   { slots: 26, name: 'Wicker Pannier', acorns: 1100, minLevel: 11 },
-  { slots: 32, name: 'Osier’s Own Basket', acorns: 2200, minLevel: 15 },
+  { slots: 32, name: 'Osier’s Own Basket', acorns: 2800, minLevel: 16 },
 ];
 
 // ---------------------------------------------------------------- goods
@@ -85,6 +86,8 @@ export const GOODS: Record<Exclude<ShopNpc, 'maeve' | 'osier' | 'tuft'>, readonl
     { id: 'nettle_soup', acorns: 22, minLevel: 4 },
     { id: 'elderflower_cordial', acorns: 18 },
     { id: 'blackberry_tart', acorns: 40, minLevel: 8 },
+    // the late hills' acorns have somewhere to go: a stew worth buying before every hard fight
+    { id: 'oakheart_stew', acorns: 140, minLevel: 15 },
   ],
   glim: [
     { id: 'lamp_oil', acorns: 14 },

@@ -12,6 +12,10 @@ interface Run {
   /** Minutes spent on each level, index = level. */
   perLevel: number[];
   kills: number;
+  /** Acorns in hand as each level is reached, index = level. */
+  heldAt: number[];
+  /** Oakheart Stews bought (the late repeatable sink). */
+  stews: number;
   weaponBoughtAt: Partial<Record<WeaponId, number>>;
   kilnAt: number[];
   packAt: number[];
@@ -32,7 +36,7 @@ interface Run {
 function playthrough(seed: number): Run {
   const rng = mulberry32(seed);
   const sim = new Sim({ rng: mulberry32(seed + 1) });
-  const run: Run = { minutes: 0, perLevel: [], kills: 0, weaponBoughtAt: {}, kilnAt: [], packAt: [], upgradesAt: [], killAcorns: 0, questAcorns: 0, sellAcorns: 0, bountyAcorns: 0, log: [] };
+  const run: Run = { minutes: 0, perLevel: [], kills: 0, heldAt: [], stews: 0, weaponBoughtAt: {}, kilnAt: [], packAt: [], upgradesAt: [], killAcorns: 0, questAcorns: 0, sellAcorns: 0, bountyAcorns: 0, log: [] };
   let questXpOwed = 0;
   let questAcornsOwed = 0;
   const elitesDone = new Set<EliteId>();
@@ -74,11 +78,16 @@ function playthrough(seed: number): Run {
     if (packNext && spendable(packNext.acorns + (kilnNext?.acorns ?? 0) * 0.5) && sim.buyPack().ok) run.packAt.push(L);
     const up = sim.nextUpgradeCost(sim.state.equipped.melee);
     if (up && spendable(up.acorns + (kilnNext?.acorns ?? 0)) && sim.upgradeWeapon(sim.state.equipped.melee).ok) run.upgradesAt.push(L);
+    // From the downs on, keep a few stews for the hard fights (bought with what is left over),
+    // and drink one every other trip to town: the late country is all hard fights.
+    if (L >= 15 && (visits++ & 1) && sim.countItem('oakheart_stew') > 0) sim.useItem('oakheart_stew');
+    if (L >= 15) for (let i = sim.countItem('oakheart_stew'); i < 3 && spendable(140 + (kilnNext?.acorns ?? 0)); i++) if (sim.buy('dunmow', 'oakheart_stew').ok) run.stews++;
     // Use the best melee weapon owned.
     const best = (Object.keys(sim.state.weapons) as WeaponId[]).filter((w) => WEAPONS[w].kind === 'melee').sort((a, b) => WEAPONS[b].unlock - WEAPONS[a].unlock)[0];
     if (best && best !== sim.state.equipped.melee) sim.equip(best);
   };
 
+  let visits = 0;
   let lastLevel = 1;
   let sinceQuest = 0;
   let killsAtLevelStart = 0;
@@ -90,6 +99,7 @@ function playthrough(seed: number): Run {
       if (e.level === L && !elitesDone.has(id) && e.role !== 'final' && e.role !== 'endgame') {
         elitesDone.add(id);
         const before = sim.state.acorns;
+        if (sim.countItem('oakheart_stew') > 0) sim.useItem('oakheart_stew');
         sim.bus.emit('enemyKilled', { kind: e.kind, level: e.level, tier: e.role === 'boss' ? 'boss' : 'elite', elite: id, zone: e.zone, weapon: 'staff', onFire: false });
         run.killAcorns += sim.state.acorns - before;
         run.kills += e.role === 'boss' ? 8 : 4; // an elite takes a while
@@ -136,6 +146,7 @@ function playthrough(seed: number): Run {
     if (sim.level() !== lastLevel) {
       run.log.push(`L${lastLevel}→${sim.level()} at ${(run.kills / KILLS_PER_MINUTE).toFixed(0)} min, acorns ${sim.state.acorns}, kiln ${sim.state.kilnTier}, pack ${sim.state.packTier}, ${sim.state.equipped.melee}+${sim.state.weapons[sim.state.equipped.melee]}`);
       run.perLevel[lastLevel] = (run.kills - killsAtLevelStart) / KILLS_PER_MINUTE;
+      run.heldAt[sim.level()] = sim.state.acorns;
       killsAtLevelStart = run.kills;
       lastLevel = sim.level();
     }
@@ -181,6 +192,17 @@ describe('economy', () => {
     }
   });
 
+  it('late acorns still have somewhere to go: the last tiers land late and the purse stays in hundreds, not thousands', () => {
+    for (const r of runs) {
+      expect(r.kilnAt[r.kilnAt.length - 1]).toBeGreaterThanOrEqual(16);
+      expect(r.packAt[r.packAt.length - 1]).toBeGreaterThanOrEqual(16);
+      expect(r.stews).toBeGreaterThan(5);
+      // averaged over the last levels, a hero is never sitting on a fortune with nothing to buy
+      const late = r.heldAt.slice(16, 20);
+      expect(late.reduce((a, b) => a + b, 0) / late.length).toBeLessThan(2500);
+    }
+  });
+
   it('quests supply roughly 40% of acorns', () => {
     for (const r of runs) {
       const share = r.questAcorns / (r.killAcorns + r.questAcorns + r.sellAcorns + r.bountyAcorns);
@@ -194,6 +216,7 @@ describe('economy', () => {
     // ECON_LOG=1 pnpm vitest run src/sim/economy.test.ts --silent=false
     if ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.ECON_LOG) {
       console.log(r.log.join('\n'));
+      console.log({ heldAt: r.heldAt.join(' '), stews: r.stews });
       console.log({ minutes: r.minutes, weapons: r.weaponBoughtAt, kiln: r.kilnAt, pack: r.packAt, upgrades: r.upgradesAt, kill: r.killAcorns, quest: r.questAcorns, sell: r.sellAcorns, bounty: r.bountyAcorns });
     }
     expect(r.log.length).toBe(MAX_LEVEL - 1);

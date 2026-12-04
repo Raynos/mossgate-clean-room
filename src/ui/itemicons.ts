@@ -108,6 +108,7 @@ const MAP: Record<string, [GlyphId, string, string]> = {
   mushroom_pasty: ['pasty', '#e0a85a', '#a8642a'],
   blackberry_tart: ['tart', '#d9a35a', '#6a2f6a'],
   nettle_soup: ['bowl', '#b97a4a', '#7dbb4e'],
+  oakheart_stew: ['bowl', '#8a5a34', '#c9782e'],
   starmoss_poultice: ['leaf', '#5fa05a', '#ffe08a'],
   elderflower_cordial: ['flask', '#e9f0d8', '#c9e07a'],
   ember_tea: ['cup', '#e8dcc0', '#f08a2e'],

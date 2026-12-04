@@ -77,6 +77,7 @@ const CONSUMABLES = {
   starmoss_poultice: consumable('Starmoss Poultice', 'rare', 35, { heal: 1, regen: { fraction: 0.3, seconds: 15 } }, 'A root-folk remedy that fixes nearly anything, including Tuesdays.'),
   elderflower_cordial: consumable('Elderflower Cordial', 'common', 5, { buff: { stat: 'moveSpeed', amount: 0.15, seconds: 120 } }, 'Fizzy enough to put a skip in your step for two minutes.'),
   ember_tea: consumable('Ember Tea', 'rare', 15, { buff: { stat: 'fireBonus', amount: 0.25, seconds: 90 } }, 'Brewed over a kiln. Your flame burns a quarter hotter for a while.'),
+  oakheart_stew: consumable('Oakheart Stew', 'rare', 30, { buff: { stat: 'power', amount: 0.15, seconds: 180 } }, 'A whole afternoon in Dunmow’s biggest pot. Every blow lands harder for three minutes.'),
   lamp_oil: consumable('Lamp Oil', 'common', 5, { relight: true }, 'A flask of good oil. Re-lights your flame anywhere, no brazier needed.'),
   thistle_seed: consumable('Thistle Seed', 'uncommon', 4, { glide: 1 }, 'A spare thistledown head, folded small. Pop it for one more glide.'),
   boar_treat: consumable('Boar Treat', 'common', 2, { boarTreat: true }, 'Acorn and turnip, pressed into a biscuit. Boars will follow you anywhere.'),
