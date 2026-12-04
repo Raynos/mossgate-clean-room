@@ -25,6 +25,7 @@ import { Debounce, QuestStore } from './persist';
 import { nextDoor } from './underway';
 import { pickTarget } from './waypick';
 import { WAYMARKS, surfaceVia } from './vias';
+import { giantLead } from './giantway';
 
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
 const _q = new THREE.Quaternion(), _qy = new THREE.Quaternion();
@@ -570,7 +571,7 @@ export class Things implements GameSystem {
     if (q.tracked !== this.lastTracked) { this.lastTracked = q.tracked; this.store.poke(); }
     // the Mistfall's last step has no place of its own: point at the nearest beacon still to be held
     const where = q.currentWaypoint() ?? (q.tracked === 'main_mistfall' ? pickTarget<string>(g.trials.unheldBeacons(), (t) => g.locate(t), g.player.pos, 0, () => false) : null);
-    const at = where ? this.wayTo(g.locate(where)) : null;
+    const at = where ? this.onGiant(where) ?? this.wayTo(g.locate(where)) : null;
     if (!q.tracked) {
       // nothing in hand: point at whoever has the next chapter, or a side quest while your level catches up
       const up = q.nextUp(), who = up ? (up.low ? up.side?.giver : up.def.giver) : undefined, to = who ? this.wayTo(g.locate(who)) : null;
@@ -585,6 +586,19 @@ export class Things implements GameSystem {
     w.x = at.x; w.y = at.y; w.z = at.z;
     w.label = shorten(q.describe(q.tracked).stepText);
     g.hud.waypoint = w;
+  }
+
+  /**
+   * Up on the Unfinished Giant the arrow leads along the climb, landing by landing (giantway.ts). The climb's own
+   * step names the boots as its place, but its goal is the crown: once you are on him it leads up, not back down.
+   */
+  private onGiant(where: string): { x: number; y: number; z: number } | null {
+    const g = this.g, q = g.quests, id = q.tracked;
+    if (!id) return null;
+    const step = q.def(id)?.steps[q.describe(id).step];
+    const climb = !!step?.objectives.some((o) => o.type === 'dungeon' && o.dungeon === 'giant');
+    const to = climb ? { x: GIANT.crown[0], y: GIANT.crown[1], z: GIANT.crown[2] } : g.locate(where);
+    return to ? giantLead(GIANT.route, g.player.pos, to) : null;
   }
 
   /** Under the hills (or out of them) the arrow points at the next doorway on the way, not through the rock. */
