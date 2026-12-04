@@ -42,7 +42,10 @@ on a real phone.
 | B4  | Countries and roads            | done    | 5301512, bd4dfa8   |
 | B5  | Old Hush                       | partial | db9f30a            |
 
-Twelve done, four partial, none skipped.
+Twelve done, four partial, none skipped. The states are the buddy's
+from its last look. All four partials have been built on since by
+lanes G and K (their own measures are under each item below) and wait
+for the buddy to look again.
 
 ## Fix first
 
@@ -59,8 +62,13 @@ the wrong level band, and with no quest in hand it leads to the next
 chapter. On the phone the buddy lit pond, shrine and gate on foot. On
 desktop the straight bearing from the shrine to the gate bowl walked it
 into Osier and stopped 16 m short. The marker points; it does not yet
-route round folk. Lane G has it.
-Commits c4c169d, 5dc800a.
+route round folk.
+
+Built since: Osier gathers her reeds east of the line from the shrine
+to the gate, so that walk is clear (44e6a63), and on the Ford path the
+arrow for the Millrace flag leads along the path and round the bend
+(12c82c6). Not looked at again by the buddy yet.
+Commits c4c169d, 5dc800a, 44e6a63, 12c82c6.
 Shots: [desktop](media/v2/round1/fix02-gate-d.jpg),
 [phone](media/v2/round1/fix02-gate-p.jpg).
 
@@ -79,8 +87,18 @@ down (261 snags before, 19 on roads now). What is short: the buddy
 sampled six stretches of road and two drops, so the steepest local
 pitch, the quarry pit's floor and the other drops are not certified by
 an outside hand. The desktop play-through then found two low places
-with no way out (problems 31 and 37). Lanes G and Q have them.
-Commits e5e2eee, 1f1913b, a2a3bc8, a6270ba, 4ef8949.
+with no way out (problems 31 and 37).
+
+Built since: an audit gives every road's steepest pitch at its centre
+and both edges and fails any the hero cannot walk (3201135), a path
+climbs Sedge Tor and the arrow leads up it (0c01447), and the warm
+wind carries the hero up out of the Glowworm Caves (7400b32). The
+phone run found the worst drop of all: a level 1 hero could walk down
+the open Long Stair from the well-house and die. The door is barred
+until that chapter is in hand (9377fd8, 19c3eab;
+[frame](look/ink/stair-barred-d.jpg)). Not looked at again by the
+buddy yet.
+Commits e5e2eee, 1f1913b, a2a3bc8, a6270ba, 4ef8949, 3201135, 0c01447.
 Shots: [desktop](media/v2/round1/fix04-long-stair-2-d.jpg),
 [phone](media/v2/round1/fix04-long-stair-2-p.jpg).
 
@@ -146,8 +164,13 @@ Three measures are short of the item's own numbers:
 - The lens should pull in at walls. The wall the buddy tried did not
   reliably shorten the boom.
 
-Lane G has the first and third, lane K the second.
-Commits 4635439, 244a6aa, 0dc9023, a3730d1, 1975111, 68a30b7.
+Built since: the edge mark's fault was its timing, not its drawing.
+Every blow from off the screen is now marked at least 0.65 s ahead
+(bd7ab87, with a test). Lane K's own count by real input in packs of
+three: no blow with under 0.6 s of warning in 9 on desktop and 14 on
+the phone (before, 7 of 12 and 15 of 19). The first and third measures
+are lane G's and still open.
+Commits 4635439, 244a6aa, 0dc9023, a3730d1, 1975111, 68a30b7, bd7ab87.
 Shots: [talk, desktop](media/v2/round1/borrow1-talk-d.jpg),
 [talk, phone](media/v2/round1/borrow1-talk-p.jpg),
 [fight, desktop](media/v2/round1/borrow1-foe-frame-d.jpg),
@@ -203,8 +226,16 @@ shows a lane with safe ground either side. Lighting the hearth opens
 him for 3.00 s. What is short: the snuffers first go for the hearth
 31 s after it is lit, 28 s after the opening has closed, so "then
 snuffers go for the hearth" does not follow the opening as the item
-asks. Lane K has it.
-Commits db9f30a, 1e4357d, 2bac3cd, ca5d1a3.
+asks.
+
+Built since: the keepers set out as the 3 s window shuts and the first
+reaches the hearth 0.55 to 0.93 s after it, on both layouts (9f3dda2;
+before, 30.9 to 36.2 s). While the hearth burns Old Hush keeps to its
+light: at most 27.4 m from it, inside its 28 m edge (b2e4f01; before he
+was out of the ring up to a quarter of the time). These are lane K's
+measures; the buddy has not looked again. Lane K's driver, which never
+eats, wins 3 or 4 of 8.
+Commits db9f30a, 1e4357d, 2bac3cd, ca5d1a3, 9f3dda2, b2e4f01.
 Shots: [desktop](media/v2/round1/borrow5-open-hearth-d.jpg),
 [phone](media/v2/round1/borrow5-open-hearth-p.jpg).
 
@@ -224,8 +255,13 @@ four chapters can be won as they are tuned.
 
 **Phone: not finished.** The buddy is playing a fresh save by touch at
 402 by 874: `docs/PLAYTHROUGH-PHONE-R1.md`. It has finished chapters 1
-to 3 of 13. In chapter 3 it found a freeze (a quest step index ran
-past its end and stopped the frame loop), fixed in 5763475.
+to 6 of 13. Chapter 6 alone cost nine deaths, and Grindle fell on the
+third try with an axe upgraded once. In chapter
+3 it found a freeze (a quest step index ran past its end and stopped
+the frame loop), fixed in 5763475. In chapter 2 it walked down the
+open Long Stair at level 1 and died; the door is barred now. In
+chapter 5 the yard wall stood between it and Marigold; there is a
+stile now (a811c60).
 
 ## Scores
 
@@ -246,8 +282,81 @@ under 6; the fourth pass meets it:
 graphics 7.67, zone 7.92, MMO 7.67, animation 7.50, UI 7.82, polish
 7.43.
 
-Nothing built after 0ae5576 has been scored. The lead's own score on
-the 56 rows is not written yet.
+Nothing built after 0ae5576 has been scored by the critic.
+
+### The lead's own count
+
+Scored by the lead on build f91cd65, from the stills shot again from
+V2, the two play-throughs, the item check and the frames looked at
+through the night. It is lower than the critic's: **7.14 overall, and
+polish at 6.71 is under the bar of 7.** The lead knows what is still
+open and gave no row an 8 it could not point at.
+
+| Group     | Rows                          | Mean |
+|-----------|-------------------------------|------|
+| Graphics  | G1 8, G2 7, G3 7, G4 7, G5 8, G6 7 | 7.33 |
+| Zone      | W1 7, W2 8, W3 7, W4 7, W5 7, W6 7 |      |
+|           | W7 8, W8 7, W9 7, W10 6, W11 7, W12 8 | 7.17 |
+| MMO       | M1 7, M2 7, M3 8, M4 7, M5 7, M6 7 |      |
+|           | M7 6, M8 8, M9 6, M10 8, M11 7, M12 7 | 7.08 |
+| Animation | A1 8, A2 7, A3 7, A4 8, A5 7, A6 7 |      |
+|           | A7 6, A8 7                    | 7.13 |
+| UI        | U1 8, U2 7, U3 8, U4 7, U5 8, U6 7 |      |
+|           | U7 8, U8 7, U9 7, U10 7, U11 7 | 7.36 |
+| Polish    | P1 7, P2 7, P3 7, P4 6, P5 7, P6 6 |      |
+|           | P7 7                          | 6.71 |
+
+The six rows at 6, and what would lift each:
+
+| Row | Why it is a 6                              | What lifts it        |
+|-----|--------------------------------------------|----------------------|
+| W10 | A phone run still finds walls and pits     | Buddy's re-check     |
+| M7  | Chapters 9 to 12 never won by hand         | Lane K's balance     |
+| M9  | Hero 28% of a phone by Wren; walls         | Lane G's camera      |
+| A7  | Folk's faces do not change with the talk   | A smile at a hand-in |
+| P4  | Ridge road slide, two low places           | Lane G, then a check |
+| P6  | Never timed on a real phone                | A real phone         |
+
+The rows at 8 are the ones with something to point at: the look
+itself (G1), each country's own ground and air (G5), fourteen
+countries over and under the hills (W2), six kinds of ride and race
+(W7, M8), lighting a fire wakes the land into paint (W12), a safe hub
+(M3), the hero and the repainted creatures (A1, A4), the title, a HUD
+that rests and a map with an index (U1, U3, U5, U7).
+
+The two counts differ by half a point because the critic gave 8 to
+many rows the lead holds at 7 until someone other than their builder
+has looked at them again.
+
+### Frame rate, as far as it can be measured here
+
+No real phone. On this Mac, in a headless browser at 402 by 874, the
+game's own camera turned through a full circle for nine seconds at
+each of eleven places (build 12c82c6):
+
+| Place       | Mean ms | Frames over 33 ms | Triangles | Draws |
+|-------------|---------|-------------------|-----------|-------|
+| Yard        | 16.8    | 1 of 537          | 2.61 M    | 469   |
+| Meadow      | 16.7    | 0 of 540          | 2.18 M    | 430   |
+| Thicket     | 16.7    | 1 of 538          | 2.67 M    | 454   |
+| Bog         | 16.7    | 0 of 540          | 2.01 M    | 391   |
+| Quarry rim  | 16.8    | 1 of 535          | 1.71 M    | 266   |
+| Ridge leap  | 16.8    | 1 of 536          | 1.53 M    | 226   |
+| Downs       | 16.8    | 1 of 537          | 2.11 M    | 377   |
+| Market      | 17.0    | 2 of 530          | 0.51 M    | 214   |
+| Glowworms   | 16.8    | 1 of 537          | 0.39 M    | 121   |
+| Sunken Mill | 16.9    | 1 of 533          | 0.16 M    | 78    |
+| Cold Hearth | 16.7    | 0 of 540          | 0.31 M    | 133   |
+
+It holds the display's 60 a second everywhere here, which says little
+about a phone. What the count does say: the open hills cost two
+million triangles a frame, half of them grass, and the quality tiers
+barely change that (2.4 M at medium in the yard). So the frame-time
+governor has a second step now: when lowering resolution is not
+enough it thins the grass evenly to half and then lowers resolution
+again, and it comes back up the same way (f91cd65;
+[full and half grass](look/ink/grass-full-and-half-p.jpg)). Whether a
+phone needs that step is not known.
 
 ## Beyond the list
 
@@ -265,14 +374,23 @@ its own, and a finished game rather than a demo. What that became:
   (89bbaf0).
 - **Hands.** Talk frees the mouse, a click in a talk never swings, and
   every action a speaker offers has a key (71c970e).
+- **Found while shooting the stills again.** The Sunken Mill's great
+  wheel had not been drawn at all: it was culled for good by a sphere
+  measured before it had a place (f00e398;
+  [the wheel](look/ink/mill-wheel-drawn-d.jpg)). The pen line was
+  drawn through water, so a wader was a glass figure; water veils it
+  now (3fc3ce4). Six kinds of creature were near white in daylight and
+  were repainted (82e75b4, f09ac09).
 
 ## Owed
 
-1. The four partials: F2, F4, B1, B5.
+1. The buddy's second look at the four partials (F2, F4, B1, B5), and
+   lane G's two open camera measures in B1.
 2. The phone run on to the ending card.
-3. The lead's own score on the 56 rows.
-4. `docs/media/` shot again from V2. The library there is still the
-   first build's; only `docs/media/v2/` is new.
+3. The six rows the lead holds at 6, above.
+4. `docs/media/` shot again from V2: stills are being shot now (lane
+   Q); the fights, clips and trailers follow once the balance work
+   lands.
 5. A fifth pass by the outside critic.
 6. A real phone: frame times over ten minutes and the ring warning on
    its speaker.
