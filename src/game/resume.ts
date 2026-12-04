@@ -13,7 +13,7 @@ interface WakeFire { id: string; lit: boolean; under: boolean; pos: { x: number;
 
 /**
  * The fire to wake by for a hero who left off at (x, y, z): the nearest lit one on the same layer
- * (within 220 m), then through the same safe-rest rule as waking after a fall (combat/hush.ts
+ * (within 220 m; under the hills, failing that, the nearest lit fire of any level), then through the same safe-rest rule as waking after a fall (combat/hush.ts
  * wakeFire), so leaving off by the lit Cold Hearth wakes you by the rest brazier outside Old Hush's
  * ring, not inside it.
  */
@@ -24,6 +24,16 @@ export function wakeFireFor<F extends WakeFire>(fires: Iterable<F>, x: number, y
     if (!f.lit || f.under !== under) continue;
     const d = Math.hypot(f.pos.x - x, (f.pos.y - y) * 2, f.pos.z - z); // a fire on another level counts as further
     if (d < bd) { bd = d; best = f; }
+  }
+  // under the hills with no lit fire of your own level near: the fire over your head (the Sinkhole's brazier above
+  // the Sunken Mill), not the Hollow at the far end of the map
+  if (!best && under) {
+    let bx = Infinity;
+    for (const f of all) {
+      if (!f.lit) continue;
+      const d = Math.hypot(f.pos.x - x, f.pos.z - z);
+      if (d < bx) { bx = d; best = f; }
+    }
   }
   if (!best) return null;
   const safe = wakeFire(best.id, (id) => all.some((f) => f.id === id && f.lit));
@@ -131,7 +141,8 @@ export class Resume implements GameSystem {
     const p = this.g.player;
     // a ride on the boar holds the hero (an override) the whole way: it is still where you are
     const riding = !!this.g.travel?.riding;
-    if (!p.alive || !p.grounded || (p.override && !riding)) return;
+    // (and swimming counts as being somewhere: the Drowned Places are mostly water, the Sunken Mill all of it)
+    if (!p.alive || !(p.grounded || p.swimming) || (p.override && !riding)) return;
     try { localStorage.setItem(KEY, JSON.stringify([+p.pos.x.toFixed(1), +p.pos.y.toFixed(1), +p.pos.z.toFixed(1)])); } catch { /* private mode */ }
   }
 }

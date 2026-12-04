@@ -27,4 +27,14 @@ describe('waking on Continue', () => {
     expect(wakeFireFor(fires, 150, 0, -40, true)?.id).toBe('deep_stair1');
     expect(wakeFireFor(fires, 150, 0, -40, false)).toBeNull();
   });
+
+  it('deep under the bog with no cave fire lit near, it is the brazier over your head, not the Hollow', () => {
+    const fires = [
+      { id: 'bog_mill', lit: true, under: false, pos: { x: 141, y: 214, z: 181 } },
+      { id: 'market_hearth', lit: true, under: true, pos: { x: -52, y: 150, z: 18 } },
+      { id: 'hollow_pond', lit: true, under: false, pos: { x: 7, y: 236, z: -5 } },
+    ];
+    // left off in the Sunken Mill
+    expect(wakeFireFor(fires, 194, 119, 214, true)?.id).toBe('bog_mill');
+  });
 });
