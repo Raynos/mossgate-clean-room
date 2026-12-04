@@ -187,6 +187,10 @@ export class MapWin extends Win {
     this.boxes.length = 0;
     // the countries' names take their room first, and are written last, over everything
     this.seats.length = 0;
+    // nothing is written under the window's own furniture: the zoom buttons, the place card and the compass
+    this.claim(W - 66 * this.u, 0, W, 172 * this.u);
+    this.claim(0, H - 78 * this.u, 190 * this.u, H);
+    this.claim(W - 62 * this.u, H - 72 * this.u, W, H);
     if (!under) for (const zl of ZONE_LABELS) this.seat(ctx, zl.id, this.sx(zl.x), this.sy(zl.z), this.u, x0, y0, side);
 
     const u = this.u;
@@ -343,6 +347,9 @@ export class MapWin extends Win {
   private label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, u: number): void {
     ctx.font = `italic 700 ${Math.round(11.5 * u)}px Alegreya, Georgia, serif`;
     const w = ctx.measureText(text).width / 2 + 3 * u;
+    // a place whose mark is off the window is not named; one at its edge is named wholly inside it
+    if (x < -4 * u || x > this.W + 4 * u) return;
+    x = clamp(x, w + 2 * u, this.W - w - 2 * u);
     if (!this.claim(x - w, y - 2 * u, x + w, y + 13 * u)) return;
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.lineWidth = 3 * u; ctx.strokeStyle = 'rgba(247,237,211,0.92)'; ctx.lineJoin = 'round';
@@ -363,9 +370,16 @@ export class MapWin extends Win {
     this.countryFont(ctx, size);
     const w = ctx.measureText(ZONES[id].name).width / 2;
     ctx.restore();
-    x = clamp(x, x0 + w + 12 * u, x0 + side - w - 12 * u);
-    y = clamp(y, y0 + size + 10 * u, y0 + side - size * 1.5 - 10 * u);
+    // a name stays inside what can be seen of the sheet: a country half off the window is named at the window's edge,
+    // and one that is well off it is not named at all
+    const far = Math.max(this.W, this.H) * 0.12;
+    if (x < -far || x > this.W + far || y < -far || y > this.H + far) return;
+    const l = Math.max(x0, 0), r = Math.min(x0 + side, this.W), t = Math.max(y0, 0), b = Math.min(y0 + side, this.H);
+    if (r - l < w * 2 + 24 * u) return;
+    x = clamp(x, l + w + 12 * u, r - w - 12 * u);
+    y = clamp(y, t + size + 10 * u, b - size * 1.5 - 10 * u);
     for (const dy of [0, size * 1.9, -size * 1.9, size * 3.6, -size * 3.6]) {
+      if (y + dy - size * 0.7 < t || y + dy + size * 1.3 > b) continue;
       if (!this.claim(x - w, y + dy - size * 0.7, x + w, y + dy + size * 1.3)) continue;
       this.seats.push({ id, x, y: y + dy, size });
       return;

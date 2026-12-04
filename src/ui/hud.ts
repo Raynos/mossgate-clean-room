@@ -684,6 +684,12 @@ export class Hud {
     return { mode: this.mode, w: this.w, h: this.h, ok: ov.length === 0 && (!touch || buttons <= 7), overlaps: ov, middle, buttons, rest, boxes };
   }
 
+  /** what each objective of the tracked quest stood at, and the one that moved last (shown on the one-line tracker for a few seconds) */
+  private objHave: number[] = [];
+  private objQuest = '';
+  private objHot = -1;
+  private objHotT = 0;
+
   private drawTracker(form: 'line' | 'card'): void {
     const q = this.g.quests;
     const id = q.tracked;
@@ -693,7 +699,12 @@ export class Hud {
       const head = `<h4><small>${a.kind === 'main' ? 'The Last Ember' : a.kind === 'happening' ? 'Happening' : 'Quest'}</small>${a.name}</h4>`;
       const objs = a.ready ? [`<p><b>Return for your reward</b></p>`] : a.objectives.map((o) => `<p class="${o.done ? 'done' : ''}">${o.text}${o.need > 1 ? ` <b>${o.have}/${o.need}</b>` : ''}</p>`);
       card = head + objs.join('');
-      const next = a.ready ? null : a.objectives.find((o) => !o.done);
+      // the short line follows the count that just moved: a kill shows the kill count, though a fire is listed first
+      const now = performance.now();
+      if (this.objQuest !== id) { this.objQuest = id; this.objHave = a.objectives.map((o) => o.have); this.objHot = -1; }
+      a.objectives.forEach((o, i) => { if (o.have !== this.objHave[i]) { if (o.have > (this.objHave[i] ?? 0)) { this.objHot = i; this.objHotT = now + 6000; } this.objHave[i] = o.have; } });
+      const hot = this.objHot >= 0 && now < this.objHotT ? a.objectives[this.objHot] : undefined;
+      const next = a.ready ? null : hot ?? a.objectives.find((o) => !o.done);
       line = a.ready ? `<p><b>Return for your reward</b></p>` : next ? `<p>${next.text}${next.need > 1 ? ` <b>${next.have}/${next.need}</b>` : ''}</p>` : objs[0] ?? '';
     } else {
       // nothing in hand: say where the story goes next, and what stands between you and it
