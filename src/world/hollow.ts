@@ -287,7 +287,8 @@ export function buildHollow(H: Heights): PropSet {
   // (Granny's fence stops short of the west road's edge)
   const fenceRuns = ([[-23.4, 11.4, -23.0, 17.4], [21.5, -38.0, 25.6, -31.2]] as [number, number, number, number][]).map((f) => f.map((v) => v * K));
   for (const f of fenceRuns) fence(ps, f[0], f[1], f[2], f[3], gh);
-  put(-8.6, 37.5, 0.4, 1, () => { crate(ps, 0, 0); crate(ps, 0.9, 0.2, 0, 0.55, 0.5); barrel(ps, -0.9, 0.3); });
+  // (the crates by the gate fire stand 4 m west of the straight way from the shrine fire to it, not across it)
+  put(-12.6, 38.6, 0.4, 1, () => { crate(ps, 0, 0); crate(ps, 0.9, 0.2, 0, 0.55, 0.5); barrel(ps, -0.9, 0.3); });
   put(21.5, -13.2, 0.2, 1, () => { hayBale(ps, 0, 0, 0, 0.2); hayBale(ps, 1.3, 0.4, 0, 1.1); });
   put(37.6, 10.2, -0.4, 1, () => { hayBale(ps, 0, 0, 0, 0.6); crate(ps, 1.2, -0.6, 0, 0.6, 0.2); });
 
