@@ -52,35 +52,52 @@ export class TalkCam implements GameSystem {
     const g = this.g, p = g.player;
     this.on = true;
     this.t = 0;
-    // off the speaker's toes: the hero walks back to arm's length, facing them
+    // Where the hero stands to talk: back to arm's length if they are on the speaker's toes, and round to a clear
+    // side if something waist-high (a brazier, a stall, a crate) stands between the two and would fill the shot.
     const dx = p.pos.x - at.x, dz = p.pos.z - at.z, d = Math.hypot(dx, dz) || 1;
-    if (d < ARM && !p.override && p.grounded) {
-      const fx = p.pos.x, fz = p.pos.z;
-      const tx = at.x + (dx / d) * ARM, tz = at.z + (dz / d) * ARM;
-      // only if the ground there is the ground here: never back off a ledge or into a wall
-      const clear = g.physics.sweep(fx, p.pos.y + 0.9, fz, dx / d, 0, dz / d, ARM - d, 0.3) >= ARM - d - 0.01;
-      const gy = g.physics.raycast(tx, p.pos.y + 1.2, tz, 0, -1, 0, 2.4);
-      if (clear && gy < 2.2 && Math.abs(1.2 - gy) < 0.5) {
-        const ty = p.pos.y + 1.2 - gy;
-        let k = 0;
-        p.override = (dt) => {
-          k = Math.min(1, k + dt / 0.35);
-          const e = k * k * (3 - 2 * k);
-          const x = fx + (tx - fx) * e, z = fz + (tz - fz) * e, y = p.pos.y + (ty - p.pos.y) * e;
-          p.vel.set(0, 0, 0); p.pos.set(x, y, z);
-          p.yaw = dampAngle(p.yaw, Math.atan2(at.x - x, at.z - z), 12, dt);
-          g.physics.teleportPlayer(x, y, z); g.physics.step(dt);
-          p.grounded = true;
-          if (k >= 1) p.override = null;
-        };
+    let hx = p.pos.x, hz = p.pos.z;
+    if (!p.override && p.grounded) {
+      const fx = p.pos.x, fz = p.pos.z, y0 = p.pos.y;
+      const between = (x: number, z: number): boolean => {
+        const ex = at.x - x, ez = at.z - z, l = Math.hypot(ex, ez);
+        return l > 0.9 && g.physics.sweep(x, y0 + 0.6, z, ex / l, 0, ez / l, l - 0.6, 0.2, 0.5) < l - 0.65;
+      };
+      const close = d < ARM;
+      if (close || (d < 6 && between(fx, fz))) {
+        const R = close ? ARM : Math.min(d, 2.4), a0 = Math.atan2(dx, dz);
+        for (const off of close ? [0, 0.7, -0.7] : [0.7, -0.7, 1.4, -1.4, 2.1, -2.1]) {
+          const tx = at.x + Math.sin(a0 + off) * R, tz = at.z + Math.cos(a0 + off) * R;
+          const mx = tx - fx, mz = tz - fz, ml = Math.hypot(mx, mz) || 1;
+          // only a straight walk with nothing in the way, onto ground that is the ground here: never off a ledge or into a wall
+          const clear = g.physics.sweep(fx, y0 + 0.9, fz, mx / ml, 0, mz / ml, ml, 0.3) >= ml - 0.01;
+          const gy = g.physics.raycast(tx, y0 + 1.2, tz, 0, -1, 0, 2.4);
+          if (!clear || gy >= 2.2 || Math.abs(1.2 - gy) >= 0.5 || (!close && between(tx, tz))) continue;
+          const ty = y0 + 1.2 - gy, T = 0.35 + ml * 0.14;
+          let k = 0;
+          p.override = (dt) => {
+            k = Math.min(1, k + dt / T);
+            const e = k * k * (3 - 2 * k);
+            const x = fx + (tx - fx) * e, z = fz + (tz - fz) * e, y = y0 + (ty - y0) * e;
+            p.vel.set(0, 0, 0); p.pos.set(x, y, z);
+            p.yaw = dampAngle(p.yaw, Math.atan2(at.x - x, at.z - z), 12, dt);
+            g.physics.teleportPlayer(x, y, z); g.physics.step(dt);
+            p.grounded = true;
+            if (k >= 1) p.override = null;
+          };
+          hx = tx; hz = tz;
+          break;
+        }
       }
     }
     // the side with more room behind it gets the lens
     const head = this.headOf(at);
     let best = -1;
     for (const s of [1, -1]) {
-      const shot = talkShot({ sx: at.x, sy: head, sz: at.z, hx: p.pos.x, hz: p.pos.z, side: s, layout: g.cam.layout, aspect: g.engine.width / g.engine.height, dist: 1 });
-      const room = g.physics.sweep(at.x, head, at.z, shot.dx, shot.dy, shot.dz, shot.reach, 0.22, 0.5);
+      const shot = talkShot({ sx: at.x, sy: head, sz: at.z, hx, hz, side: s, layout: g.cam.layout, aspect: g.engine.width / g.engine.height, dist: 1 });
+      let room = g.physics.sweep(at.x, head, at.z, shot.dx, shot.dy, shot.dz, shot.reach, 0.22, 0.5);
+      // a side whose lower frame is full of something (a brazier bowl, a cart) loses to one that shows the speaker whole
+      const cx = at.x + shot.dx * shot.reach - at.x, cy = head + shot.dy * shot.reach - 0.45 - (at.y + 0.8), cz = at.z + shot.dz * shot.reach - at.z, cl = Math.hypot(cx, cy, cz) || 1;
+      if (g.physics.sweep(at.x, at.y + 0.8, at.z, cx / cl, cy / cl, cz / cl, cl, 0.25, 0.5) < cl - 0.05) room -= 1.5;
       if (room > best + 0.4) { best = room; this.side = s; this.dist = Math.max(1.3, Math.min(shot.reach, room - 0.05)); }
     }
     this.aim(at, 0);
