@@ -41,6 +41,10 @@ export const TUNING = {
   paceSpread: 0.08,
   /** metres beyond its preferred distance at which a foe stops walking at its own pace and fights */
   paceNear: 3,
+  /** nextStriker: foes within this many metres (edge to edge) of the hero are in the fight */
+  strikerRange: 14,
+  /** nextStriker: seconds sooner another foe must be before the mark moves off the one it is on */
+  strikerHold: 0.35,
   /** share of a shut hide's light-blow damage a fast blade keeps on top of the hide (it glances) */
   fastGlance: 0.4,
   /** an awake camp's respawns stay at least this far away */
@@ -846,6 +850,45 @@ export class CombatWorld {
   }
 
   // ---------------------------------------------------------------- fires
+  /**
+   * The foe that strikes the hero next, when two or more are at them (CRITIC-R1 M7: in a pile of bodies, which
+   * one to watch). A foe winding up comes first, the one whose blow lands soonest; else the one whose next blow
+   * is due soonest, near enough to make it. `inS` is the seconds until the blow lands (winding) or until the
+   * windup is due (not yet). A pick holds until another is clearly sooner, so the mark does not flicker. Null
+   * with fewer than two foes on the hero.
+   */
+  nextStriker(): { enemy: Enemy; winding: boolean; inS: number } | null {
+    const p = this.lastPlayer;
+    if (!p || !p.alive) { this.striker = null; return null; }
+    let best: Mob | null = null, bestS = Infinity, bestWind = false, n = 0, keepS = Infinity, keepWind = false;
+    for (const m of this.mobs) {
+      if (!m.aggro || m.hidden || m.state === 'dead' || m.state === 'return' || m.state === 'spawn' || m.state === 'flee') continue;
+      if (Math.abs(m.y - p.y) > 6) continue;
+      const dx = m.x - p.x, dz = m.z - p.z, edge = Math.sqrt(dx * dx + dz * dz) - m.radius - p.radius;
+      if (edge > TUNING.strikerRange) continue;
+      n++;
+      const a = m.attack;
+      const winding = m.state === 'windup' && !!a && a.shape !== 'snuff';
+      let s: number;
+      if (winding) s = (1 - m.attackT) * a!.windup;
+      else if (m.state === 'attack' || m.state === 'recover' || m.state === 'stagger') continue;
+      else if (m.plan || edge <= m.prof.prefer + 2) s = m.plan ? 0 : Math.max(0, m.nextAttack);
+      else continue;
+      // a windup always outranks a blow not yet begun
+      const rank = winding ? s : 100 + s;
+      if (rank < bestS) { best = m; bestS = rank; bestWind = winding; }
+      if (m === this.striker) { keepS = rank; keepWind = winding; }
+    }
+    if (n < 2 || !best) { this.striker = null; return null; }
+    // keep the last pick unless the best is a new windup or clearly sooner
+    if (this.striker && keepS < Infinity && best !== this.striker && !(bestWind && !keepWind) && keepS - bestS < TUNING.strikerHold) {
+      best = this.striker; bestS = keepS; bestWind = keepWind;
+    }
+    this.striker = best;
+    return { enemy: best, winding: bestWind, inS: bestWind ? bestS : bestS - 100 };
+  }
+  private striker: Mob | null = null;
+
   /** When a foe (not a boss) last began a windup at the hero, and which (see tooSoon). */
   private lastWindupT = -9;
   private lastWindupBy: Mob | null = null;

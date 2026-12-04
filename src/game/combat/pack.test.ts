@@ -40,6 +40,37 @@ describe('a pack is a crowd, not one body', () => {
     });
   }
 
+  it('marks the next foe to strike: the one winding up whose blow lands first, steady, and only in a crowd', () => {
+    for (const kind of ['hushling', 'mossling', 'bogtoad'] as const) {
+      const r = pack(kind, kind === 'hushling' ? 18 : kind === 'mossling' ? 2 : 8, 4, 1);
+      let t = 0, frames = 0, marked = 0, moves = 0, last = -1;
+      run(r, 20, 1 / 60, {
+        each: () => {
+          t += 1 / 60;
+          r.sim.healPlayer(1e6);
+          const n = r.world.nextStriker();
+          const winding = r.world.enemies.filter((e) => e.state === 'windup' && e.attack && e.attack.shape !== 'snuff' && !e.hidden);
+          if (winding.length) {
+            frames++;
+            // a foe winding up is always the one marked
+            expect(n?.winding).toBe(true);
+            const soonest = Math.min(...winding.map((e) => (1 - e.attackT) * e.attack!.windup));
+            expect(n!.inS).toBeLessThan(soonest + 0.35 + 1e-6);
+            expect(n!.inS).toBeLessThanOrEqual(n!.enemy.attack!.windup + 1e-6);
+          }
+          if (n) { marked++; if (n.enemy.uid !== last) moves++; last = n.enemy.uid; }
+        },
+      });
+      expect(frames).toBeGreaterThan(30);
+      expect(marked).toBeGreaterThan(frames);
+      // it moves with the fight, not every frame
+      expect(moves / 20).toBeLessThan(3);
+    }
+    // one foe alone needs no mark
+    const r = pack('mossling', 2, 1, 1);
+    run(r, 5, 1 / 60, { each: () => { r.sim.healPlayer(1e6); expect(r.world.nextStriker()).toBeNull(); } });
+  });
+
   it('each foe walks in at its own pace', () => {
     const r = pack('hushling', 18, 6, 4);
     const paces = r.world.enemies.map((e) => (e as unknown as { pace: number }).pace);

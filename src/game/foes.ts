@@ -421,6 +421,13 @@ export class Foes implements GameSystem {
       }
       if (dist < 80 && !a.dormant) hud.dots.push({ x: e.x, z: e.z, kind: big ? 'elite' : 'enemy' });
     }
+    // whoever strikes next, when two or more are on the hero: a mark over its head (CRITIC-R1 M7), red while it
+    // winds up, amber while its blow is due. Drawn after the names so it stands on top of its own.
+    const next = this.combat.nextStriker();
+    if (next) {
+      const e = next.enemy, v = this.views.get(e.uid);
+      if (v && v.c.group.visible) hud.tag(e.x, e.y + v.lift + e.height * (v.c.family.floats ? 1.12 : 1) + 0.3, e.z, { name: next.winding ? '!' : '\u25BC', con: next.winding ? 'red' : 'orange' });
+    }
     this.bossOnBar = boss;
     g.cam.assist = boss && bossD < 18 && g.input.touch ? boss : null;
     hud.boss(boss ? { name: boss.name, sub: boss.elite ? ELITES[boss.elite].title : '', frac: boss.hp / boss.maxHp } : null);

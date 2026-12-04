@@ -201,6 +201,23 @@ answer bot takes 0.90 of the masher's time with this rule, as before it
 gave 0.96. The roadbogle at 17 with a greatsword costs the answer bot 39%
 of its health over 30 seeds (34% before), with no death.
 
+### Who strikes next (M7)
+
+With two or more foes on the hero (within 14 m), one is marked over its
+head on both layouts: a red `!` while it winds up, an amber mark while its
+blow is due. `CombatWorld.nextStriker()` picks it:
+
+- a foe winding up comes first, the one whose blow lands soonest;
+- else the foe whose next blow is due soonest, with a plan or within 2 m
+  of its preferred distance;
+- the mark stays put unless a new windup starts or another foe is 0.35 s
+  sooner (`strikerHold`), so it moves a few times a fight, not every frame.
+
+For a drawn mark: `nextStriker()` returns `{ enemy, winding, inS }` every
+frame (null with fewer than two foes); `inS` is seconds until the blow
+lands while winding, or until the windup is due. The plain tag is drawn in
+foes.ts after the name tags.
+
 By real input (keys and mouse on the desktop view, a level 20 hero in
 story gear: staff, sling, kiln 0, 60 s a light), three fights with the
 hold and the cap at health 2.35x were all won, in 122, 123 and 154 s, with
