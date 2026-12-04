@@ -39,12 +39,14 @@ export class PropSet {
   readonly wood = new Geo();
   readonly leaf = new Geo();
   readonly glowG = new Geo();
+  /** Painted as leaf is, but casts no shadow: for what hangs in the air (a ring over a tarn would lay a dark ring on it). */
+  readonly air = new Geo();
   readonly colliders: Collider[] = [];
   readonly spots = new Map<string, Spot>();
   private m = new THREE.Matrix4();
   private yaw = 0;
   private stack: { m: THREE.Matrix4; yaw: number }[] = [];
-  private geos = [this.stone, this.wood, this.leaf, this.glowG];
+  private geos = [this.stone, this.wood, this.leaf, this.glowG, this.air];
 
   /** Run `fn` with everything placed at (x,y,z), turned by ry, scaled by s. */
   at(x: number, y: number, z: number, ry: number, s: number, fn: () => void): void {
@@ -99,6 +101,7 @@ export class PropSet {
     add(this.wood, m.wood, true);
     add(this.leaf, m.leaf, true);
     add(this.glowG, m.glow, false);
+    add(this.air, m.leaf, false);
     return g;
   }
 }

@@ -78,6 +78,13 @@ void main() {
   float la = smoothstep(0.035, 0.012, abs(fract(ja) - 0.5)) * step(0.45, fract(sin((floor(ja) + sb * 17.0) * 12.9898) * 43758.5453)) * smoothstep(0.35, 0.7, abs(hn.x - hn.y) * 0.707);
   float lb = smoothstep(0.035, 0.012, abs(fract(jb) - 0.5)) * step(0.45, fract(sin((floor(jb) + sb * 23.0) * 78.233) * 43758.5453)) * smoothstep(0.35, 0.7, abs(hn.x + hn.y) * 0.707);
   rock *= 1.0 - 0.2 * max(la, lb) * near * smoothstep(0.3, 0.5, 1.0 - N.y);
+  // right against a face: a few wandering cracks, where two low waves of noise cross level, pigment pooled in
+  // patches a pace across, and grit; from the road none of it is drawn
+  float hard = 1.0 - smoothstep(9.0, 30.0, distance(vWp, uCamPos));
+  float k1 = texture2D(uNoiseTex, rp * 0.11 + 0.17).r, k2 = texture2D(uNoiseTex, rp * 0.047 + 0.31).b;
+  float crackle = smoothstep(0.016, 0.004, abs(k1 - 0.5)) * smoothstep(0.4, 0.58, k2);
+  rock *= 1.0 - 0.55 * crackle * hard;
+  rock *= 1.0 + ((smoothstep(0.36, 0.64, k2) - 0.5) * 0.2 + (texture2D(uNoiseTex, rp * 0.9).a - 0.5) * 0.16) * hard;
   // where turf gives way to rock the ragged edge is cut on the leaned map too, so it breaks in clumps instead of running down the face in streaks
   float r3 = texture2D(uNoiseTex, rp * 0.063).g;
   float steep = smoothstep(0.1, 0.26, slope);
