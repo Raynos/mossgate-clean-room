@@ -38,6 +38,8 @@ export interface PlayerTarget {
   /** Off the ground (gliding, jumping). */
   airborne: boolean;
   level: number;
+  /** Is this point on the screen? (set by the game; absent in tests: everything is seen) */
+  seen?: (x: number, y: number, z: number) => boolean;
 }
 
 export type EnemyState =

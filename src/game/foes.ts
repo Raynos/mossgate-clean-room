@@ -17,6 +17,7 @@ import type { AttackDef, Enemy, Marker, Projectile, ProjectileKind } from './com
 import { restHeal, wakeFire } from './combat/hush';
 import { LESSON_SECONDS, lessonFromHit, lessonFromOpen, lessonFromWindup, type Lesson } from './combat/lessons';
 import { hitMark, hurtMark } from '../render/hitmarks';
+import { inView } from './combat/blowclock';
 import { sceneGuard } from './combat/sceneguard';
 import { PAUSE_MS } from './combat/weight';
 import { CombatWorld } from './combat/world';
@@ -25,6 +26,7 @@ import { clearYaw, layerFireFor, spotBy } from './resume';
 
 const _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion();
 const UP = new THREE.Vector3(0, 1, 0), FWD = new THREE.Vector3(0, 0, 1);
+const _seen = new THREE.Vector3();
 
 interface View { c: Creature; e: Enemy; popped: boolean; wasHidden: boolean; lastHp: number; emberT: number; starT: number; seen: number; lift: number }
 interface Shot { mesh: THREE.Mesh; p: Projectile | null; uid: number; look: ShotLook; trailT: number }
@@ -369,6 +371,8 @@ export class Foes implements GameSystem {
     // a scene line holds the screen: nothing lands on the hero under it (combat/sceneguard.ts)
     this.sceneT = sceneGuard(this.sceneT, !!g.windows?.isOpen, real);
     if (this.sceneT > 0) t.invulnerable = true;
+    // what the lens sees: a quick blow from off the screen waits for its edge mark (combat/blowclock.ts)
+    t.seen ??= (x, y, z) => { _seen.set(x, y, z).project(g.engine.camera); return inView(_seen.x, _seen.y, _seen.z > 1); };
     if (dt > 0) this.combat.update(dt, t);
     this.hearthT -= real;
     if (this.hearthT <= 0) { this.hearthT = 0.5; this.syncHearth(); }

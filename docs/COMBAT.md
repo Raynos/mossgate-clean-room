@@ -562,6 +562,41 @@ then also ran out the clock 2 to 5 times in 8.
   camps should cost about two to four. Not as designed before; as
   designed now.
 
+## An edge mark before every blow from off the screen (blowclock.ts)
+
+ROUND-1-CHECK Borrow 1 asked for an edge mark at least 0.6 s before every
+blow from a foe off the screen. The marks showed only while a foe wound
+up, from a lead of 0.6 s, and went at the end of the wind-up: a lunge's
+run, a shot's flight and a quick wind-up (a mossling's 0.45 s) landed
+with no mark up, and some never had one.
+
+- The time a blow has left (`blowLeft`) now runs to where it lands: the
+  wind-up, a leap's flight, a lunge's run to the hero, a shot's flight
+  from where it is thrown. A shot already in the air is marked from where
+  it is (`shotLeft`). fightcam.ts draws from these; `WARN` is
+  `EDGE_LEAD`, 0.65 s.
+- A blow with a wind-up under 0.65 s from a foe off the screen waits out
+  the rest of the lead before its wind-up runs (world.ts `startAttack`):
+  it stands in the wind-up's first pose with the mark already up. On the
+  screen nothing changes.
+- blowclock.test.ts: a pack of three of every kind 6 m behind the hero,
+  the lens never seeing them, two seeds of 40 s: every blow that lands
+  has a mark up at least 0.6 s before it.
+
+By real input, a pack of three behind the hero at level 8, 30 s a run.
+"Warned" is how long before the blow the hero had, without a gap, a mark
+at the edge or the foe on the screen; blows from foes off the screen as
+their wind-up began:
+
+| Build, layout          | Thornhounds         | Mosslings           |
+|------------------------|---------------------|---------------------|
+| Before, desktop        | 4 of 7 under 0.6 s  | 3 of 5 under 0.6 s  |
+| Before, phone          | 6 of 8 under 0.6 s  | 9 of 11 under 0.6 s |
+| Now, desktop           | 0 of 4 (0.66-0.68)  | 0 of 5 (0.66-0.70)  |
+| Now, phone             | 0 of 8 (0.66-1.40)  | 0 of 6 (0.66-1.13)  |
+
+The fault was the timing, not the drawing.
+
 ## Hit weight (weight.ts, weight.test.ts)
 
 Every landed blow carries a strength and a suggested hit-pause in ms.

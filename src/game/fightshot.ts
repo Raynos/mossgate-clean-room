@@ -1,4 +1,5 @@
 // The maths of the fight shot and of the warnings at the screen's edge, pure.
+import { EDGE_LEAD } from './combat/blowclock';
 
 /** How much a foe pulls the shot toward itself: near ones, big ones and ones about to strike count for more. */
 export function weigh(dist: number, big: boolean, striking: boolean): number {
@@ -32,8 +33,8 @@ export interface ThreatIn {
   ndcX: number; ndcY: number; behind: boolean;
 }
 
-/** How long before a blow the warning shows. */
-export const WARN = 0.6;
+/** How long before a blow the warning shows (ROUND-1-CHECK Borrow 1: at least 0.6 s). */
+export const WARN = EDGE_LEAD;
 
 /**
  * A warning for a blow that will land from outside the view: the angle round the screen

@@ -21,6 +21,7 @@ import { BOSSES, type BossDef, type BossPhase } from './bosses';
 import { defaultMaxDist, isRangedShape, KINDS, kindAttacks, MIST_COLD_MULT, MIST_FIRE_MULT, SNUFF_RANGE, type AttackSpec, type KindProfile } from './kinds';
 import { noticeRange } from './camps';
 import { restHeal } from './hush';
+import { EDGE_LEAD } from './blowclock';
 import { enemyHitWeight, PAUSE_MS, playerHitWeight } from './weight';
 import type {
   Camp, CombatEnv, CombatEvents, Enemy, EnemyState, EliteSpot, Hit, Marker, PlayerShot, PlayerStrike, PlayerTarget,
@@ -1381,6 +1382,9 @@ export class CombatWorld {
     m.stateT = 0;
     m.attack = a;
     m.attackT = 0;
+    // a quick blow from off the screen waits out the rest of the edge mark's lead before its wind-up runs
+    // (ROUND-1-CHECK Borrow 1): it stands at the wind-up's first pose, the mark already up
+    if (a.dmg > 0 && a.windup < EDGE_LEAD && p.seen && !p.seen(m.x, m.y + m.height * 0.6, m.z)) m.stateT = a.windup - EDGE_LEAD;
     if (!m.boss && a.shape !== 'snuff') { this.lastWindupT = this.time; this.lastWindupBy = m; m.opened = true; }
     m.resolved = false;
     m.landed = false;

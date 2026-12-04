@@ -5,6 +5,7 @@
 // the screen's edge that warn of a blow coming from outside the view.
 import * as THREE from 'three';
 import { ThreatMarks } from '../ui/threat';
+import { blowLeft, blowReach, shotLeft } from './combat/blowclock';
 import { fightNeed, threatFor, weigh } from './fightshot';
 import type { Game, GameSystem } from './game';
 
@@ -36,12 +37,22 @@ export class FightCam implements GameSystem {
       const w = weigh(d, big, e.state === 'windup' || e.state === 'attack');
       sx += e.x * w; sz += e.z * w; ws += w; n++;
       need = Math.max(need, fightNeed(d, e.height, e.radius));
-      // a blow on its way from somewhere the lens is not looking
-      if (quiet || e.state !== 'windup' || !e.attack) continue;
-      const left = (1 - e.attackT) * e.attack.windup;
+      // a blow on its way from somewhere the lens is not looking: until it lands, a lunge's run and a shot's
+      // flight included (combat/blowclock.ts, ROUND-1-CHECK Borrow 1)
+      if (quiet || !e.attack) continue;
+      const left = blowLeft(e, d);
+      if (left === null) continue;
       _v.set(e.x, e.y + e.height * 0.6, e.z).project(g.engine.camera);
-      const t = threatFor({ left, dist: d, reach: (e.attack.range ?? e.attack.radius ?? 2) + e.radius, ndcX: _v.x, ndcY: _v.y, behind: _v.z > 1 });
+      const t = threatFor({ left, dist: d, reach: blowReach(e.attack, e.radius), ndcX: _v.x, ndcY: _v.y, behind: _v.z > 1 });
       if (t) this.marks.show(t.angle, t.urgency, big);
+    }
+    // and a shot already thrown from off the screen, from where it is now
+    if (!quiet) for (const s of g.foes.combat.projectiles) {
+      const left = shotLeft(s, p.x, p.z);
+      if (left === null) continue;
+      _v.set(s.x, s.y, s.z).project(g.engine.camera);
+      const t = threatFor({ left, dist: 0, reach: 1, ndcX: _v.x, ndcY: _v.y, behind: _v.z > 1 });
+      if (t) this.marks.show(t.angle, t.urgency, false);
     }
     this.marks.end();
     // into a fight quickly, out of it slowly: the shot does not snap back the moment the last one falls
