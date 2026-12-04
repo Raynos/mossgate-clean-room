@@ -27,7 +27,9 @@ describe('ways round on the land', () => {
 
   it('from the Ford, the climb and the west bank the arrow for the Millrace flag points at the plank walk first', () => {
     // (off the Ford path below its bend; on it, see the next)
-    for (const [x, z] of [[70, 110], [118, 73], [110, 56], [116, 62]]) expect(surfaceVia({ x, z }, flag)).toEqual(near);
+    // ((70, 110), on the meadow lane up the ford's west bank, is led up the lane first: the straight line from it climbs
+    // the hill north of the ford; see the ford's bowl, below)
+    for (const [x, z] of [[118, 73], [110, 56], [116, 62]]) expect(surfaceVia({ x, z }, flag)).toEqual(near);
   });
 
   it('on the Ford path below its bend it leads along the path, round the bend by the fingerpost, not up the bank inside it', () => {
@@ -137,6 +139,20 @@ describe('ways round on the land', () => {
         if (Math.hypot(gx - x, gz - z) < 30 && (Math.hypot(gx, gz) - YARD_R) * (Math.hypot(x, z) - YARD_R) > 0 && crossed) break;
       }
       expect(crossed, `${x0},${z0} to ${gx},${gz}`).toBeGreaterThan(0);
+      // (and on through: at the stile it once sent him out and in by turns for good)
+      expect(Math.hypot(gx - x, gz - z), `${x0},${z0} to ${gx},${gz}: stuck at ${x.toFixed(1)},${z.toFixed(1)}`).toBeLessThan(30);
+    }
+    // in the yard it keeps to the road that leaves by the gap: east of Wren a fenced garden (x 16 to 30, z -12 to -1.5)
+    // held a hero led straight from her at the east gap for the Meadow Green, in the game at (15.5, -3.2)
+    for (const [x0, z0, gx, gz] of [[9.2, -7, 66, -22], [9.2, -7, 100, 20], [70, -20, 9.2, -7]]) {
+      let x = x0, z = z0;
+      for (let k = 0; k < 200 && Math.hypot(gx - x, gz - z) > 2; k++) {
+        const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, { x: gx, z: gz }) ?? { x: gx, z: gz };
+        const d = Math.hypot(v.x - x, v.z - z);
+        x += ((v.x - x) / d) * Math.min(0.8, d); z += ((v.z - z) / d) * Math.min(0.8, d);
+        expect(x > 15.5 && x < 30.5 && z > -12.5 && z < -1, `${x0},${z0} to ${gx},${gz}: in the garden at ${x.toFixed(1)},${z.toFixed(1)}`).toBe(false);
+        if (Math.hypot(x, z) > YARD_R + 6 && Math.hypot(gx, gz) > YARD_R) break;
+      }
     }
     // inside to inside, and outside to outside: left alone
     expect(yardVia({ x: 9.2, z: -7 }, { x: -19.6, z: 7.8 })).toBe(null);
@@ -231,7 +247,27 @@ describe('ways round on the land', () => {
     for (const [x, z] of [[112, 53.5], [121, 53.2], [130, 53.4], [130, 62], [138, 66], [134, 70]]) expect(surfaceVia({ x, z }, flag)).toBe(null);
   });
 
+  it('out of the ford\'s bowl it leads up a road, never at the hill\'s face', () => {
+    // a thumb on the arrow that cannot climb past what a body climbs (56 degrees, physics.ts): from the Ford Brazier and
+    // from its apron, where the game set a hero down, to the Hollow, the green, the High Pass, the Great Oak, the barrow
+    // road and the Millrace flag. Straight at the Hollow he stood at (78.3, 109.6) under the hill north of the ford.
+    const legs: [number, number, number, number][] = [[70, 110, 134, 56]];
+    for (const [x0, z0] of [[80, 112], [78.3, 109.6], [82, 117]])
+      for (const [gx, gz] of [[9.2, -7], [-18, -14], [66, -22], [0, -150], [-170, -28], [10, 84], [150, 152], [134, 56]]) legs.push([x0, z0, gx, gz]);
+    for (const [x0, z0, gx, gz] of legs) {
+      let x = x0, z = z0, held = 0;
+      for (let k = 0; k < 900 && Math.hypot(gx - x, gz - z) > 3 && held < 20; k++) {
+        const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, { x: gx, z: gz }) ?? { x: gx, z: gz };
+        const d = Math.hypot(v.x - x, v.z - z), st = Math.min(0.8, d), nx = x + ((v.x - x) / d) * st, nz = z + ((v.z - z) / d) * st;
+        if (surfaceHeight(nx, nz) - surfaceHeight(x, z) > Math.tan((56 * Math.PI) / 180) * st) { held++; continue; }
+        x = nx; z = nz;
+      }
+      expect(Math.hypot(gx - x, gz - z), `${x0},${z0} to ${gx},${gz}: held at ${x.toFixed(1)},${z.toFixed(1)}`).toBeLessThanOrEqual(3);
+    }
+  });
   it('other goals are left alone', () => {
-    expect(surfaceVia({ x: 80, z: 112 }, { x: 0, z: 0 })).toBe(null);
+    expect(surfaceVia({ x: 60, z: 140 }, { x: 100, z: 160 })).toBe(null);
+    // (and up out of the ford where the line can be climbed: east across it, onto the causeway)
+    expect(surfaceVia({ x: 80, z: 112 }, { x: 106, z: 149 })).toBe(null);
   });
 });

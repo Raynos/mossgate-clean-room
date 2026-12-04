@@ -270,6 +270,72 @@ export function upVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number
   return onLand(w.foot[0], w.foot[1]);
 }
 
+// The ford lies in a bowl: north of it a hill rises 40 m, its face 60 to 70 degrees, past what a body climbs (56,
+// physics.ts). From the Ford Brazier the straight line to the Hollow runs up that face, and a hero by thumb stood at
+// (78.3, 109.6) for the whole walk to Wren. Out of the bowl the arrow goes by the road that makes the shortest walk to
+// where the straight line can be climbed: the meadow lane up its sunken way west, the causeway east, or the Ford path.
+const FORD_AT: V2 = [81, 116];
+// (on a road: within its sunken way, 2.2 m wide; a body 1.4 m off the lane's line, at (75.8, 111.9), stood on its
+// side bank for good, where the land's mesh climbs at 60 degrees, while up the line itself he walked in 6 s)
+const ON_WAY = 1;
+const FORD_OUTS: readonly (readonly V2[])[] = (() => {
+  const lane = ROADS.find((r) => r.pts.some((p) => p[0] === 76 && p[1] === 114))!.pts, i = lane.findIndex((p) => p[0] === 81 && p[1] === 116);
+  return [lane.slice(0, i + 1).reverse(), lane.slice(i), FORD_PATH];
+})();
+/** Whether the straight line from (x, z) toward `to` climbs anywhere in its first 40 m steeper than 45 degrees (the land's
+ * collision mesh is coarser than surfaceHeight, and runs steeper by patches) */
+function steepOn(x: number, z: number, to: XZ): boolean {
+  const D = Math.hypot(to.x - x, to.z - z), ux = (to.x - x) / D, uz = (to.z - z) / D;
+  let h = surfaceHeight(x, z);
+  for (let d = 1.5; d <= Math.min(40, D); d += 1.5) {
+    const n = surfaceHeight(x + ux * d, z + uz * d);
+    if (n - h > 1.5) return true;
+    h = n;
+  }
+  return false;
+}
+const FORD_OUT_LEN = FORD_OUTS.map((r) => project(r, ...r[r.length - 1]).s);
+/** steepOn from each 2 m along each way out, for the goals asked of late (the arrow asks four times a second) */
+const fordSteep = new Map<string, Int8Array[]>();
+function steepAlong(i: number, k: number, to: XZ): boolean {
+  const key = `${Math.round(to.x)},${Math.round(to.z)}`;
+  let m = fordSteep.get(key);
+  if (!m) {
+    if (fordSteep.size > 32) fordSteep.clear();
+    m = FORD_OUTS.map((_, j) => new Int8Array(Math.ceil(FORD_OUT_LEN[j] / 2) + 1).fill(-1));
+    fordSteep.set(key, m);
+  }
+  if (m[i][k] < 0) { const [x, z] = along(FORD_OUTS[i], k * 2); m[i][k] = steepOn(x, z, to) ? 1 : 0; }
+  return m[i][k] === 1;
+}
+/** The way out of the ford's bowl for a goal up its steep sides, for a hero in it or on a road out of it; else null. */
+export function fordOutVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number; z: number } | null {
+  if (Math.hypot(from.x - FORD_AT[0], from.z - FORD_AT[1]) > 60 || Math.hypot(to.x - from.x, to.z - from.z) < 3 || !steepOn(from.x, from.z, to)) return null;
+  // where you get onto each way out: where you are on it; off it in the bowl, at the water's edge (the Ford Brazier's
+  // apron stands a bank's height above the lane where it starts to climb); off it out of the bowl, not at all
+  const inBowl = Math.hypot(from.x - FORD_AT[0], from.z - FORD_AT[1]) < 9;
+  let best: { cost: number; road: readonly V2[]; s: number; exit: number } | null = null;
+  for (let i = 0; i < FORD_OUTS.length; i++) {
+    const road = FORD_OUTS[i], p = project(road, from.x, from.z), on = p.off <= ON_WAY;
+    if (!inBowl && p.off > 4) continue;
+    const s = on || !inBowl ? p.s : Math.min(p.s, 2), len = FORD_OUT_LEN[i];
+    // the first point on along it from which the straight line can be climbed
+    let k = Math.ceil(s / 2);
+    while (k * 2 < len && steepAlong(i, k, to)) k++;
+    const exit = Math.max(s, k * 2);
+    if (exit >= len) continue;
+    const [sx, sz] = along(road, s), [ex, ez] = along(road, exit);
+    const cost = Math.hypot(sx - from.x, sz - from.z) + exit - s + Math.hypot(to.x - ex, to.z - ez);
+    if (!best || cost < best.cost) best = { cost, road, s, exit };
+  }
+  if (!best) return null;
+  // off the road: onto it; on it: along it, to 2 m past where the line can be climbed (and back to its line, short,
+  // once you drift half a metre off it)
+  const p = project(best.road, from.x, from.z);
+  const [x, z] = along(best.road, p.off > ON_WAY ? (inBowl ? best.s : p.s + 1) : Math.min(best.exit + 2, p.s + (p.off > 0.5 ? 2.5 : LEAD)));
+  return onLand(x, z);
+}
+
 // The Hollow's yard wall (hollow.ts): a ring of dry stone 1.25 m high at YARD_R, open where each road leaves (a gap
 // 2 x 0.175 rad wide, posts just outside it) and at one stile south-east. A straight arrow from inside the yard to
 // anywhere out in the zone, or back in, held the hero against the wall: from Wren to the meadow ford he stood at
@@ -278,8 +344,8 @@ export function upVia(from: XZ & { y?: number }, to: XZ): { x: number; y: number
 // shortest way, first to a point on your side of it, then through it.
 /** the gaps' bearings round the yard, as hollow.ts lays them out (atan2(z, x)), and how far either side of each a
  * body passes clear (posts 0.02 rad out from a gap's edge, 0.6 m round; the stile's slabs 1.6 m either side) */
-const YARD_WAYS: readonly { a: number; half: number }[] = (() => {
-  const out: { a: number; half: number }[] = [];
+const YARD_WAYS: readonly { a: number; half: number; inner: readonly V2[] }[] = (() => {
+  const out: { a: number; half: number; inner: V2[] }[] = [];
   for (const rd of ROADS) {
     const p = rd.pts;
     if (Math.hypot(p[0][0], p[0][1]) >= YARD_R) continue;
@@ -288,11 +354,13 @@ const YARD_WAYS: readonly { a: number; half: number }[] = (() => {
       if (Math.hypot(bx, bz) < YARD_R) continue;
       let lo = 0, hi = 1;
       for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (Math.hypot(ax + (bx - ax) * m, az + (bz - az) * m) < YARD_R) lo = m; else hi = m; }
-      out.push({ a: Math.atan2(az + (bz - az) * lo, ax + (bx - ax) * lo), half: 0.195 * YARD_R - 1.4 });
+      const cx = ax + (bx - ax) * lo, cz = az + (bz - az) * lo;
+      out.push({ a: Math.atan2(cz, cx), half: 0.195 * YARD_R - 1.4, inner: [...p.slice(0, i).map((q) => [q[0], q[1]] as V2), [cx, cz]] });
       break;
     }
   }
-  out.push({ a: Math.atan2(26.8, 17.4), half: 0.7 });
+  const st = Math.atan2(26.8, 17.4);
+  out.push({ a: st, half: 0.7, inner: [[Math.cos(st) * (YARD_R - 5), Math.sin(st) * (YARD_R - 5)], [Math.cos(st) * YARD_R, Math.sin(st) * YARD_R]] });
   return out;
 })();
 const wrapA = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));
@@ -307,24 +375,52 @@ function ringCross(ax: number, az: number, bx: number, bz: number): number | nul
   return null;
 }
 const throughWay = (a: number | null) => a !== null && YARD_WAYS.some((w) => Math.abs(wrapA(a - w.a)) * YARD_R < w.half);
+/** Just in through a gap, for somewhere deeper in the yard: on in along the road to its start by the pond first. */
+function inYard(from: XZ, aim: XZ): { x: number; y: number; z: number } | null {
+  if (Math.hypot(from.x, from.z) < YARD_R - 12 || Math.hypot(aim.x - from.x, aim.z - from.z) < 12) return null;
+  for (const w of YARD_WAYS) {
+    const p = project(w.inner, from.x, from.z);
+    if (p.off > 3 || p.s < 5) continue;
+    // (unless the aim lies on along the road itself)
+    const q = project(w.inner, aim.x, aim.z);
+    if (q.off < 3 && q.s > p.s - 2) return null;
+    const [x, z] = along(w.inner, p.s - 5);
+    return onLand(x, z);
+  }
+  return null;
+}
 /** The point to lead a hero at `from` to for `aim` on the other side of the Hollow's yard wall; null where none is needed. */
 export function yardVia(from: XZ, aim: XZ): { x: number; y: number; z: number } | null {
   const s0 = yardSide(from.x, from.z), s1 = yardSide(aim.x, aim.z);
+  if (s0 === -1 && s1 === -1) return inYard(from, aim);
   if (s1 === 0 || s0 === s1 || Math.hypot(from.x, from.z) > YARD_R + 40) return null;
   // (in the stones' own band: the side you are heading from is the far side from the aim)
   const side = s0 === 0 ? -s1 : s0;
   const cross = ringCross(from.x, from.z, aim.x, aim.z);
-  if (throughWay(cross)) return null;
+  if (side > 0 && throughWay(cross)) return null;
   // the way through that makes the shortest walk
   let best = YARD_WAYS[0], bd = Infinity;
   for (const w of YARD_WAYS) {
     const gx = Math.cos(w.a) * YARD_R, gz = Math.sin(w.a) * YARD_R, d = Math.hypot(gx - from.x, gz - from.z) + Math.hypot(aim.x - gx, aim.z - gz);
     if (d < bd) { bd = d; best = w; }
   }
-  // through it to a point 4 m beyond, once that line goes through it; till then to a point 4 m short of it
-  const far = YARD_R - side * 4, near = YARD_R + side * 4;
-  const fx = Math.cos(best.a) * far, fz = Math.sin(best.a) * far;
-  if (throughWay(ringCross(from.x, from.z, fx, fz))) return onLand(fx, fz);
+  // from inside: along the road that leaves by it (the yard's cottages, fences and pond stand between the roads), onto
+  // it first if you are off it, and on out 4 m past the wall
+  if (side < 0) {
+    const L: V2[] = [...best.inner, [Math.cos(best.a) * (YARD_R + 4), Math.sin(best.a) * (YARD_R + 4)]];
+    const p = project(L, from.x, from.z), len = project(L, ...L[L.length - 1]).s;
+    const [x, z] = along(L, Math.min(len, p.s + (p.off > 3 ? 2 : 5)));
+    return onLand(x, z);
+  }
+  // from outside: through it to a point 4 m beyond, once that line goes through it; till then to a point 4 m short of it
+  // (the far point 4 m in along the road that comes in by it, as the garden fence east of Wren stands close by the east
+  // gap's bearing)
+  const near = YARD_R + side * 4, inLen = project(best.inner, ...best.inner[best.inner.length - 1]).s;
+  const [fx, fz] = along(best.inner, Math.max(0, inLen - 4));
+  // (and once you stand in the gap itself, among the stones, on through: there the line to the far point may not cross
+  // the ring at all, and the hero was sent back out and in by turns at the stile, (17.6, 26), for good)
+  const inGap = s0 === 0 && Math.abs(wrapA(Math.atan2(from.z, from.x) - best.a)) * YARD_R < best.half;
+  if (inGap || throughWay(ringCross(from.x, from.z, fx, fz))) return onLand(fx, fz);
   return onLand(Math.cos(best.a) * near, Math.sin(best.a) * near);
 }
 
@@ -333,8 +429,10 @@ export function surfaceVia(from: XZ & { y?: number }, to: XZ & { y?: number }): 
   // under the hills these are not your ways: the caves lead room by tunnel (underway.ts). A hero in the Glowworm passage
   // under the quarry pit was led toward the pit's floor way 90 m overhead, over a 2.5 m lip in the cave floor.
   if (from.y !== undefined && from.y < surfaceHeight(from.x, from.z) - 9) return null;
-  const v = landVia(from, to);
-  // and whatever it points at, across the Hollow's yard wall only by a gap in it
+  const v0 = landVia(from, to);
+  // whatever it points at, out of the ford's bowl by a road
+  const v = fordOutVia(from, v0 ?? to) ?? v0;
+  // and across the Hollow's yard wall only by a gap in it
   return yardVia(from, v ?? to) ?? v;
 }
 
