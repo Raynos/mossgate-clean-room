@@ -177,7 +177,12 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
   }
   float lampK = clamp(lkLuma(lamps) * 1.4, 0.0, 1.0) * (1.0 - w);
   float lw;
-  vec3 col = mix(over, under, pl.under) + mix(a, lookPigment(albedo, wp, 1.0, lw), lampK) * lamps;
+  vec3 lampA = mix(a, lookPigment(albedo, wp, 1.0, lw), lampK);
+#ifndef ALIVE
+  // by firelight at night turf is straw, not lime (the grass blades do the same)
+  lampA = mix(lampA, vec3(lkLuma(lampA)) * vec3(1.55, 1.16, 0.52), 0.55 * uLamp.y * (1.0 - pl.under));
+#endif
+  vec3 col = mix(over, under, pl.under) + lampA * lamps;
   float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   float rimLit = smoothstep(-0.2, 0.5, dot(N, uSunDir)) * shadowed * (1.0 - pl.under);
   col += (uSunColor * rimLit * mix(0.5, 1.0, w) + pl.caveLight * pl.under * 0.5 + uSkyColor * 0.35 * (1.0 - pl.under)) * fres * rim * 0.5;
@@ -251,7 +256,18 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
     }
     // a lamp paints what it lights
     float lw2;
-    vCol = c + mix(pg, lookPigment(al, vec3(base.x, gt.r, base.y), 1.0, lw2), clamp(lkLuma(lampL) * 1.4, 0.0, 1.0) * (1.0 - lw)) * lampL;
+    vec3 lampA = mix(pg, lookPigment(al, vec3(base.x, gt.r, base.y), 1.0, lw2), clamp(lkLuma(lampL) * 1.4, 0.0, 1.0) * (1.0 - lw));
+    // At night the turf takes the page's blue wash like the ground under it, and firelight on grass is straw on
+    // the tips with slate left at the roots: green times orange is lime, which no fire ever made. The pool also
+    // ends, with cool ground past its edge, where on the path it only fades.
+    float ngt = uLamp.y;
+    float ly = lkLuma(lampL);
+    float cy = lkLuma(c);
+    c = mix(c, (vec3(cy) * vec3(0.46, 0.66, 1.42) + c * 0.35) * 2.1 + vec3(0.008, 0.014, 0.036), ngt * 0.72 * (1.0 - 0.6 * clamp(ly * 2.2, 0.0, 1.0)));
+    lampA = mix(lampA, vec3(lkLuma(lampA)) * vec3(1.62, 1.2, 0.5), 0.72 * ngt);
+    lampL = mix(lampL, vec3(ly) * vec3(1.5, 1.02, 0.42), 0.35 * ngt);
+    lampL *= mix(1.0, smoothstep(0.05, 0.3, ly) * mix(0.3, 1.15, smoothstep(0.1, 0.8, t)), ngt);
+    vCol = c + lampA * lampL;
     // whoever stands in the grass lays a cool wash on the blades round their feet
     float bsh = 0.0;
     for (int i = 0; i < 8; i++) bsh = max(bsh, uBodies[i].w * (1.0 - smoothstep(uBodies[i].z * 0.5, uBodies[i].z * 2.4, distance(base, uBodies[i].xy))));
