@@ -281,6 +281,32 @@ Snuffer Hunt." The board's card reads "Catch three in the act ... 0/3".
   247 s. The losses are not from the window; the bots win 12 of 12.
 - M10: measured above. Real handset speakers not tried.
 
+### Old Hush by hand, eight fresh runs on HEAD (1e4357d)
+
+The lead asked why the driver won 2 of 6. Eight fresh real-input runs
+(desktop, level 20, story gear: staff, sling, kiln 0, 60 s a light), each
+hit on the hero logged with its source, its attack and where the hero
+stood (a ring, a lunge lane, an add's crossfire):
+
+| Run | Result | Time  | Snuffs | Top hit | Ate | Note                     |
+|-----|--------|-------|--------|---------|-----|--------------------------|
+| 1   | won    | 190 s | 1      | 17%     | 3   | 13 add bolts             |
+| 2   | won    | 149 s | 1      | 17%     | 5   | his bolts 7 times        |
+| 3   | won    | 117 s | 0      | 9%      | 1   |                          |
+| 4   | won    | 127 s | 3      | 17%     | 3   | 14 add bolts             |
+| 5   | won    | 146 s | 1      | 17%     | 1   |                          |
+| 6   | won    | 106 s | 0      | 13%     | 2   |                          |
+| 7   | lost   | 228 s | 3      | 17%     | 4   | him at 6%: rings, lunge  |
+| 8   | lost   | 97 s  | 0      | 17%     | 0   | him at 29%; never ate    |
+
+Six of eight won (75%), in 106 to 190 s (median 137 s); no hit took more
+than 17% of full health (the hush-lunge on its lane). Run 7 fell to three
+deep-hush rings and two lunges in the last 30 s with him at 6%; run 8 to
+a ring at 97 s with food left in the pack, uneaten. Nothing points at one
+attack or at tonight's changes, so the 2 of 6 before was the driver's
+noise and nothing was retuned. The most harm came from the hushlings'
+bolts (a third of all hits) rather than from him.
+
 By real input (keys and mouse on the desktop view, a level 20 hero in
 story gear: staff, sling, kiln 0, 60 s a light), three fights with the
 hold and the cap at health 2.35x were all won, in 122, 123 and 154 s, with
