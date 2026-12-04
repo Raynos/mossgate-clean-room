@@ -185,7 +185,10 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
     float crack = (1.0 - smoothstep(0.0, 0.05, abs(fract(cf * 5.0) - 0.5))) * step(0.5, mod(floor(tb), 2.0));
     under *= 1.0 - 0.34 * crack * slabs * smoothstep(0.55, 0.9, N.y);
     float lipL = smoothstep(0.0, 0.05, fract(tb)) * (1.0 - smoothstep(0.05, 0.16, fract(tb)));
-    under *= 1.0 + 0.55 * lipL * glow * glow * smoothstep(0.55, 0.9, N.y);
+    // (the lit lip is a broken line a third fainter than it was: laid whole, the pale seams ran from wall to wall
+    // across a lit floor and drew the eye more than the ring coming at your boots)
+    float lipGap = smoothstep(0.36, 0.5, texture2D(uNoiseTex, tq * 0.093 + step_ * 2.1).a);
+    under *= 1.0 + 0.37 * lipL * lipGap * glow * glow * smoothstep(0.55, 0.9, N.y);
 #endif
   }
   float lampK = clamp(lkLuma(lamps) * 1.4, 0.0, 1.0) * (1.0 - w);
