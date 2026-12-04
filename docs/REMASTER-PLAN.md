@@ -157,7 +157,22 @@ Twelve targets exist: the yard awake, asleep and at night, the hero
 with the HUD on desktop and phone, foes, the meadow, the Cold Hearth,
 the map, and three free pieces (title picture, Old Hush, the waking).
 Round two gap notes are worked through for grass, sky, the hero's back,
-the map's opening view and the night pools.
+the map's opening view and the night pools. Round three brought two
+character sheets (hero, thornhound) and gap notes that were built: the
+paper sky, the flame, the slate floor under the hills, plaster apart
+from boards, the pond's rim, the night's gold dashes, the mossling and
+the snuffer. Round four frames are with the buddy.
+
+## The outside playtest
+
+The buddy also played the game blind and scored the 56 rows: 6.19
+overall, fourteen rows under 6, nineteen defects (`docs/CRITIC-R1.md`).
+Sixteen defects are fixed: the boss camera, the Long Stair view, toads
+afloat, Continue at the rest brazier, scenes that let go, course result
+cards, the Millrace medal, the first reward, the phone tracker, map
+names, the shop and tray on a phone, stray tips, and two per-frame
+allocations. Open: the Ford's obvious way out, the course start facing,
+the twice-announced title. A second blind pass is asked for.
 
 ## State
 
@@ -185,6 +200,7 @@ Phase 4 so far: ink is the default picture, asleep land is paper,
 lamp pools are baked, the sky is a wash, bodies shade the grass, wood
 has boards and grain, roofs and leaf are laid in dabs, the road, the
 pond and the wildflowers are painted, and the dark under the hills is
-a slate wash. Owed in it: reeds and wet stones at the pond, coursed
-stone, the creatures' own texture, each country's trees, the title
-picture built from its target.
+a slate wash laid in slabs. Reeds stand at the pond, built stone is
+coursed, and three creatures are rebuilt. Owed in it: the other
+creatures, folk variety, each country's trees, the title picture built
+from its target. `NEXT.md` has the full list.

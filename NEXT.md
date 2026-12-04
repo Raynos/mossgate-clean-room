@@ -1,62 +1,71 @@
 # What is next
 
-Written 2026-11-30 at the end of the first build. `README.md` is the brief;
-this file is where the work stands against it and what to do next.
+Written 2026-12-03, during the V2 remaster night. `README.md` is the brief,
+`docs/REMASTER-PLAN.md` is the plan and its decisions, and this file is where
+the work stands and what is owed.
 
 ## Where it stands
 
-- The main quest is walkable on foot from level 1 to the ending at level 20:
-  `tools/play.sh --walk` passed all 129 legs across 13 chapters, none blocked.
-- Tests: 407 passed, 1 skipped. Typecheck clean. Everything is on `main`.
-- All three HUDs render: phone portrait, phone landscape, desktop.
+- The look is ink and wash, in the game by default: sleeping land is pencil
+  on warm paper, woken land is painted, the living are always in colour.
+- An outside blind playtest (the Codex buddy) scored the game 6.19 out of 10
+  on the 56 rows of REVIEW-R1, with fourteen rows under 6. Its report and
+  nineteen defects are in `docs/CRITIC-R1.md`.
+- The bar is 7.5 overall with no row under 6. It is not met yet.
+- Sixteen of the nineteen defects are fixed and pushed. A second blind pass
+  has been asked for and is not in yet.
+- Everything is on `main` and pushed.
 
-## Not yet verified (do these first)
+## Owed, in order
 
-1. **Play it on a real iPhone.** Every look so far was a 402x874 headless
-   browser on the Mac. Unchecked on the device: touch feel, thumb aiming in
-   first person, the third/first-person switch, safe areas and frame rate in
-   iOS Safari, both orientations.
-   Run `pnpm dev`, open `http://<mac-ip>:5173` in Safari.
-2. **Fight the bosses for real.** The walker's hero is invulnerable and hits
-   foes from where he stands, so it proves the route and objectives, not the
-   difficulty. Play each boss at its intended level: Grindle (Sunken Mill),
-   Rubblejack and the Foreman (Giant), the Sleeper King (Great Barrow), Old
-   Hush (the final boss, Cold Hearth), and the Thorn Queen (Thornring, after
-   its three rings).
-3. **Judge the look by eye, start to finish.** "AAA the whole way" is so far
-   one agent's judgement from screenshots.
+1. **The second blind pass.** The buddy re-tests every defect and re-scores
+   the 56 rows on HEAD. It goes at the end of `docs/CRITIC-R1.md` under
+   "Second pass". Act on every row still under 6.
+2. **The three open defects.** D02: the straight line out of the Ford toward
+   the mill is still a steep bank (lane G). D10: the boar and the barrel
+   should face the course when a run starts (lane K). D19: one title is
+   announced twice (lane K).
+3. **The lead's own blind score** on the 56 rows, written to
+   `docs/ROUND-1.md`, after the second pass.
+4. **A fresh run by real input**, level 1 to the ending, with Old Hush fought
+   by hand. Lane P is playing the story through; its notes come first.
+5. **Round four of the target loop.** Nine frames are with the buddy in its
+   scratch folder; its gap notes steer the next graphics work.
+6. **Play it on a real iPhone.** Every phone look so far was a 402x874
+   headless browser on the Mac.
 
-## Known rough edges
+## Graphics still owed
 
-- **Level gates.** A hero who kills only what quests ask for arrives one level
-  short at five chapter gates (3, 6, 8, 12, 20). The brief says levels come
-  from fighting and the quest log shows the level needed, so this was left.
-  If it feels like a wall on the phone, raise chapter XP in
-  `src/sim/quests/content/xp.ts`.
-- **Long Stair.** Its top pitch is 51 degrees. The walker took about 9 s
-  there before the hill-speed fix; not re-timed since.
-- **Great Barrow cutting.** Nothing marks its sides as unclimbable; you leave
-  by the open head.
-- **Quarry.** Jumping off the spur is the quickest way to the pit floor
-  because there is no fall damage. The rope lift and bucket also work.
-- **Quarry spur.** The road's ground smoothing (`roadHeight` in
-  `src/world/layout.ts`) raises a 90 m rock spur inside the pit. The Quarry
-  Run course is built on it, so it was kept.
-- **Hill speed** was raised late (32 degrees: 0.6 to 3.9 m/s). The boar shares
-  the code but was not measured, and timed courses were not re-balanced.
+- The other fifteen kinds of creature, to the standard of the thornhound,
+  the mossling and the snuffer. Fur and bark texture on hides.
+- Folk and adventurers: more variety in hair, face and build. Faces hold one
+  expression in talk, and the hero's hood is rigid.
+- The pedlar's cart: a sagging canopy, three different wares, a real wheel.
+- The title and loading pictures, built from the key-art target.
+- The meadow proof camera: lower, on the trail, with the next stretch and a
+  pennant in frame. Flower patches that read from far off.
+- The map: quarry benches, one ridge crest with hatching, canopy clusters in
+  the Thicket, clustered markers round the hero at the overview zoom.
+- A prop that stands between lens and hero (the Stile brazier's bowl) should
+  fade, not hide the hero.
+- A low-tier and phone performance check of the heavier trees, flowers and
+  shaders. Then delete `?look=old`.
 
-## Polish candidates, not started
+## Known rough edges, carried from the first build
 
-- Stair flights of the Long Stair and the barrow road: dress the steps.
-- Chests and collectibles: one pass over every hint against its real spot.
-- Raft sway against the millstones in the Sunken Mill.
-- Glow signs on the Thornring stones could wake when its fire is lit.
+- **Level gates.** A hero who kills only what quests ask for arrives one
+  level short at five chapter gates (3, 6, 8, 12, 20).
+- **Great Barrow cutting.** Nothing marks its sides as unclimbable.
+- **Quarry.** Jumping off the spur is the quickest way to the pit floor.
+- **Hill speed** was raised late; timed courses were re-balanced only for
+  the Millrace.
 
 ## How to check work
 
-- One look: `tools/look.sh <out.png> [js] [wait-ms] [w] [h] [query]`
+- One staged frame: `tools/look/shot.sh <camera> <d|p|l> <out.jpg>`, against
+  a view made by `tools/look/view.sh`. Cameras are in `tools/look/stage.js`.
+- One free look: `tools/look.sh <out.png> [js] [wait-ms] [w] [h] [query]`
   against `pnpm dev --port 5183`. `window.__mg` is the game.
 - Whole route: `tools/play.sh --walk [--from <quest id>] [--no-build]`.
-  It serves a preview on port 5184 and leaves it running; stop it after.
-  A full run takes longer than ten minutes.
 - `npx tsc --noEmit` and `npx vitest run` before every commit.
+- Every change is looked at on desktop 1440x900 and phone portrait 402x874.
