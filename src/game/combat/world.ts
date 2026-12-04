@@ -96,6 +96,8 @@ export const TUNING = {
   waitRing: 3.6,
   planTimeout: 4,
   snuffSeek: 24,
+  /** a snuffer at a fire that still holds waits this far off it, metres edge to fire (seekFire) */
+  keeperWait: 3.5,
   pulledTime: 8,
   fireScanEvery: 1,
   lobGravity: 14,
@@ -1010,7 +1012,8 @@ export class CombatWorld {
             hold = Math.max(hold, c.hold + (c.holdGrow ?? 0) * (this.fireSnuffs.get(lit.id) ?? 0));
             this.fireHold.set(lit.id, hold);
           }
-          if (!on && c.keepers) m.keeperT = Math.max(c.window ?? 0, hold) + c.keepers.delay;
+          // the keepers set out as the window shuts (Borrow 5): they walk at the fire and wait by it while it holds
+          if (!on && c.keepers) m.keeperT = (c.window ?? 0) + c.keepers.delay;
           if (on) m.keeperT = -1;
         }
       }
@@ -1019,7 +1022,8 @@ export class CombatWorld {
     // snuffers: nearest lit fire within reach
     if (m.state === 'windup' || m.state === 'attack' || m.state === 'recover' || m.state === 'return') return;
     // a rest fire (the Last Rest Brazier) is never theirs to put out
-    const fires = this.env.litFiresNear(m.x, m.y, m.z, TUNING.snuffSeek).filter((f) => restHeal(f.id) === 0 && !this.fireHold.has(f.id));
+    // a fire that holds is still theirs to walk at: they wait by it (seekFire) until it gives
+    const fires = this.env.litFiresNear(m.x, m.y, m.z, TUNING.snuffSeek).filter((f) => restHeal(f.id) === 0);
     m.fireCount = fires.length;
     m.fireId = null;
     let best = Infinity;
@@ -1046,6 +1050,12 @@ export class CombatWorld {
   private seekFire(m: Mob, dt: number, p: PlayerTarget): void {
     const dx = m.fireX - m.x, dz = m.fireZ - m.z;
     const d = Math.sqrt(dx * dx + dz * dz);
+    // a fresh light holds: it stands guard by the fire, facing it, until the hold gives
+    if (m.fireId && this.fireHold.has(m.fireId) && d <= TUNING.keeperWait + m.radius) {
+      if (m.state !== 'strafe') { m.state = 'strafe'; m.stateT = 0; }
+      this.face(m, dx, dz, dt);
+      return;
+    }
     if (d <= SNUFF_RANGE + m.radius) {
       const i = this.snuffIndex(m);
       if (i >= 0) {
@@ -1693,7 +1703,8 @@ export class CombatWorld {
       if (dx * dx + dz * dz > lim * lim) return;
       // a boss that has not yet looked since the fire was lit looks now, so a fresh light holds from the first frame
       this.recloak(m.fireX, m.fireZ);
-      if (this.fireHold.has(id)) { m.fireId = null; m.fireScanT = 0; return; }
+      // held, or already out (two keepers' snuffs landing on one frame count once)
+      if (this.fireHold.has(id) || !this.hasFire(this.env.litFiresNear(m.fireX, m.fireY, m.fireZ, 2), id)) { m.fireId = null; m.fireScanT = 0; return; }
     }
     this.fireSnuffs.set(id, (this.fireSnuffs.get(id) ?? 0) + 1);
     this.env.snuffFire(id);
@@ -1730,6 +1741,8 @@ export class CombatWorld {
       const add = this.spawn({ kind, level: lvl, x: m.x + Math.sin(ang) * r, y: m.y, z: m.z + Math.cos(ang) * r, group: m.group, relentless: true, ...(m.pen ? { pen: m.pen } : {}) }) as Mob;
       add.summoned = true;
       add.homeX = m.homeX; add.homeY = m.homeY; add.homeZ = m.homeZ;
+      // a keeper picks its fire the moment it is up, not on its next look round
+      if (add.prof.snuffs) add.fireScanT = 0;
     }
   }
 

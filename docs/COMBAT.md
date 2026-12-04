@@ -182,6 +182,37 @@ snuffer about to put a fire out makes him look first too, so a fire lit a
 frame before a second keeper's blow lands already holds (the hold test
 once saw two snuffs 0.1 s apart).
 
+### The keepers set out as the window shuts (ROUND-1-CHECK Borrow 5)
+
+The item check timed the first snuffer to go for the hearth at 31.43 s
+after it was lit on desktop and 30.96 s on the phone: the keepers waited
+out the 30 s hold, so a lit hearth bought half a minute with nothing
+coming for it. Now they are called as the 3 s window shuts (`keeperT`:
+the window and 0.5 s) and walk at the hearth at once, a fire that still
+holds included. While it holds they stand guard 3.5 m off it, facing it
+(`keeperWait`), and put it out when it gives unless the hero pulls them
+off. A keeper picks its fire the moment it is up, and two keepers'
+snuffs on one frame count once. hush.test.ts holds it: a keeper is on
+its way within 3 s of the window, both stand by the fire, and the fire
+is still lit a second before the hold gives.
+
+By real input, desktop 1440x900, the fight driver (staff, sling, the
+flame, the hearth relit from the rest brazier), eight fights a build:
+
+| Build                    | Won    | Time to win  | First keeper at it |
+|--------------------------|--------|--------------|--------------------|
+| Before (5763475)         | 1 of 8 | 117 s        | 30.9 to 36.2 s     |
+| Now                      | 4 of 8 | 109 to 130 s | 3.55 to 3.93 s     |
+
+"First keeper at it" is from the light to the first snuffer to take the
+hearth as its fire: now 0.55 to 0.93 s after the window shuts. The last
+measure (six of eight, 106 to 190 s) was on an older build; the losses
+on both builds here are early (49 to 96 s) and in 8 of 11 the driver ate
+nothing, so they are not the keepers. Twelve bot fights: 12 of 12 won,
+160 to 233 s, against 171 to 232 s before. The phone driver walks with
+keys, which the touch layout does not take, so the phone fights were not
+run; the phone's keeper timing is with problem 57 below.
+
 ## A pack is a crowd (world.ts, pack.test.ts)
 
 The third blind pass saw stair hushlings advance in step and wind up as

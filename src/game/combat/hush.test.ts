@@ -131,7 +131,7 @@ describe('Old Hush: the rules of the fight', () => {
     expect(BOSSES.oldhush.phases.some((p) => p.snuffAll)).toBe(false);
   });
 
-  it('lighting the hearth opens a 3 s window of double damage, holds 30 s, then snuffers come for it', () => {
+  it('lighting the hearth opens a 3 s window of double damage, then snuffers come for it, and it holds 30 s', () => {
     const { r, h } = lair(3);
     r.player.x = 0; r.player.z = -3;
     run(r, 3);
@@ -147,14 +147,25 @@ describe('Old Hush: the rules of the fight', () => {
     while (open.crit) open = strikeAt(r, h, 0.2)[0];
     // uncloaked (x3.3) and exposed (x2)
     expect(open.amount / cloaked.amount).toBeGreaterThan(5);
-    run(r, HUSH.window);
+    run(r, HUSH.window - 0.6);
     // the window is shut (he may be spent after a ring, which is its own opening)
     expect(h.exposed && !(h.state === 'recover' && (h.attack as { spent?: boolean } | null)?.spent)).toBe(false);
-    run(r, HUSH.hold - HUSH.window - 1);
-    expect(r.world.enemies.some((e) => e.kind === 'snuffer' && e.state !== 'dead')).toBe(false);
-    run(r, 2);
+    // within 3 s of the window shutting the keepers are up and walking at the hearth (ROUND-1-CHECK Borrow 5)
+    let committed = -1;
+    run(r, 3, 1 / 60, {
+      each: (t) => {
+        if (r.world.enemies.some((e) => e.kind === 'snuffer' && e.state !== 'dead' && (e as unknown as { fireId: string | null }).fireId === 'cold_hearth')) committed = t;
+        return committed >= 0;
+      },
+    });
+    expect(committed, 'a keeper set out for the hearth').toBeGreaterThanOrEqual(0);
     const keepers = r.world.enemies.filter((e) => e.kind === 'snuffer' && e.state !== 'dead');
     expect(keepers.length).toBe(2);
+    // they wait by it while it holds: it is still lit a second before the hold gives
+    const fire = r.env.fires[0];
+    run(r, HUSH.hold - HUSH.window - 3 - 1);
+    expect(fire.lit).toBe(true);
+    for (const k of keepers) expect(Math.hypot(k.x - fire.x, k.z - fire.z), 'standing by the hearth').toBeLessThan(6);
     // left alone, they put it out once it no longer holds, and the cloak comes back
     r.player.x = 60; r.player.z = -60;
     const snuffed = record(r.world, 'fireSnuffedBy');
