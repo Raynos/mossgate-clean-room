@@ -54,6 +54,18 @@ describe('Interact picking', () => {
     expect(ix2.pick(0, 0, 0, 0)?.id).toBe('live');
   });
 
+  it('scores a thing that moves (a parked boar) by where it stands, so folk nearer you win E (PLAYTHROUGH-R1, 23)', () => {
+    const ix = new Interact(host());
+    ix.add(thing('fennick', 0, 1.4, { priority: 1 }));
+    const boar = ix.add(thing('boar:mine', 0, 0, { radius: 2.6, priority: 1 }));
+    boar.move(-1.2, 0, 2.2);
+    expect(ix.pick(0, 0, 0, 0)?.id).toBe('fennick');
+    boar.move(0.2, 0, 0.7);
+    expect(ix.pick(0, 0, 0, 0)?.id).toBe('boar:mine');
+    boar.move(40, 0, 40);
+    expect(ix.pick(0, 0, 0, 0)?.id).toBe('fennick');
+  });
+
   it('ignores things far above or below', () => {
     const ix = new Interact(host());
     ix.add({ ...thing('roof', 0, 1), y: 6 });

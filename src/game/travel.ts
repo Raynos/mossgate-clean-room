@@ -14,6 +14,7 @@ import { Shape } from '../render/fx';
 import { zoneAt } from '../world/layout';
 import { POI_AT } from './data/population';
 import type { Game, GameSystem } from './game';
+import type { InteractHandle } from './interact';
 
 const GRAV_UP = 24, GRAV_DOWN = 31;
 const TROT = 12.5, CHARGE = 16.5, BOAR_JUMP = 10.8;
@@ -48,6 +49,7 @@ export class Travel implements GameSystem {
   private boar: Boar | null = null;        // the one you ride
   private wild: Boar | null = null;        // the one you win over
   private sty: Boar | null = null;         // yours, at home in the Hollow
+  private boarSpot: InteractHandle | null = null;
   private boarAt = new THREE.Vector3(); private boarYaw = 0; private boarOut = 0; private boarIn = -1;
   private rideV = 0; private rideLean = 0; private ramT = 0; private stepPh = 0; private mountT = 9; private boost = 0;
   private hooves: LoopHandle;
@@ -267,12 +269,14 @@ export class Travel implements GameSystem {
         g.hud.number(this.wildAt.x, this.wildAt.y + 1.7, this.wildAt.z, '!', 'crit', 0.9);
       },
     });
-    g.interact.add({
-      id: 'boar:mine', x: 0, y: 0, z: 0, radius: 400, priority: 1, reachY: 400,
+    // (anchored where he stands and moved with him, so he is scored by distance like folk: anchored at the world's
+    // middle with a 400 m reach he outscored anyone, and E by Fennick with the boar parked beside him hopped on,
+    // docs/PLAYTHROUGH-R1.md, 23)
+    this.boarSpot = g.interact.add({
+      id: 'boar:mine', x: 0, y: 0, z: 0, radius: 2.6, priority: 1, reachY: 2,
       prompt: () => {
-        if (this.riding || this.gliding || !this.boar || this.boarIn >= 0 || this.loaner) return null;
-        const p = g.player.pos;
-        return Math.hypot(p.x - this.boarAt.x, p.z - this.boarAt.z) < 2.6 && Math.abs(p.y - this.boarAt.y) < 2 ? { label: 'Hop on', icon: 'boar' } : null;
+        if (this.riding || this.gliding || !this.boar || !this.boar.group.visible || this.boarIn >= 0 || this.loaner) return null;
+        return { label: 'Hop on', icon: 'boar' };
       },
       act: () => this.mount(),
     });
@@ -571,5 +575,6 @@ export class Travel implements GameSystem {
     if (!p.alive) { if (this.gliding) this.endGlide('dead'); if (this.riding) this.dismount(); }
     this.updateGlide(dt, real);
     if (dt > 0) { this.updateWild(dt); this.updateBoar(dt); }
+    this.boarSpot?.move(this.boarAt.x, this.boarAt.y, this.boarAt.z);
   }
 }
