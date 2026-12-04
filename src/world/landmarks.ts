@@ -45,6 +45,10 @@ export function buildLandmarks(H: Heights): PropSet {
   put(P.gate_east[0], P.gate_east[1], Math.PI / 2, 1, () => oldGate(ps, 3));
   put(P.gate_west[0], P.gate_west[1], -Math.PI / 2, 1, () => oldGate(ps, 4));
 
+  // a tall standing stone on the crest where the Ford path tops out of the gorge, beside the path: from the ford
+  // below it marks the way up toward the mill
+  put(119, 69.4, 0.4, 1, () => menhir(ps, 3.4, 917, 0.05));
+
   // fires out in the hills (the Hollow builds its own three)
   for (const key in FIRE_XZ) {
     const id = key as FireId;

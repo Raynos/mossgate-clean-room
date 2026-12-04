@@ -108,8 +108,9 @@ export function zoneWeights(x: number, z: number, out: Record<string, number>): 
 // Polylines; terrain is smoothed along them and they are painted as dirt.
 // `grade`: the steepest the road may pitch, as rise over run (ROAD_GRADE if not given).
 // `profile: false`: the road keeps the plain smoothed land and is not put on its own profile (the quarry road's
-// spur, which the Quarry Run is built on).
-export const ROADS: { pts: V2[]; w: number; grade?: number; profile?: false }[] = [
+// spur, which the Quarry Run is built on). `ford: false`: a road near the stream that does not cross it, so the
+// stream keeps its own banks beside it (no wide, low ford banks cut round it).
+export const ROADS: { pts: V2[]; w: number; grade?: number; profile?: false; ford?: false }[] = [
   { w: 3.2, pts: [[0, -9], [0, -34], [6, -84], [16, -128], [14, -176], [6, -214], [0, -244]] }, // north road, through the pass
   { w: 3.2, pts: [[0, 22], [0, 36], [10, 84], [12, 132], [4, 190], [0, 244]] }, // south road
   { w: 3.2, pts: [[15, 5], [36, 1.4], [84, 8], [128, 4], [180, -8], [244, 0]] }, // east road (past the mill pond turning; clear of the well-house wall)
@@ -119,18 +120,23 @@ export const ROADS: { pts: V2[]; w: number; grade?: number; profile?: false }[] 
   // meadow lane, down a sunken way to the ford, and the causeway (it bends at the foot past the Ford Brazier, which
   // stands on the level shoulder beside it, not in it)
   // (and on the causeway it passes south of the Causeway Brazier)
-  { w: 2.2, pts: [[10, 84], [38, 78], [76, 114], [86, 118], [106, 149], [112, 150], [150, 152]] },
+  { w: 2.2, pts: [[10, 84], [38, 78], [76, 114], [81, 116], [86, 118], [106, 149], [112, 150], [150, 152]] },
   { w: 2.2, pts: [[10, 84], [-36, 100], [-70, 96], [-108, 152], [-150, 170], [-186, 188]] }, // downs track to the barrow
   { w: 2.0, pts: [[-128, 18], [-158, -12], [-170, -28]] }, // to the Great Oak (by the Thicket Oak brazier, not through it)
   { w: 2.0, pts: [[128, 4], [126, 14]] }, // mill lane
+  // the Ford path: from the ford straight up out of the gorge the way the mill lies, and along the top of the race
+  // to the sluice walk, which crosses to the Millrace flag
+  // (the Ford Brazier stands on its apron just west of it)
+  { w: 1.6, grade: 0.7, ford: false, pts: [[81, 116], [90.8, 103.6], [115.5, 69.5], [114, 64], [110, 56]] },
 ];
 
 // The mill stream: mill pond → weir → ford → bog. Height falls along it.
 export const STREAM: V2[] = [[120, 52], [126, 74], [124, 96], [108, 108], [86, 118], [96, 136], [118, 144], [138, 140]];
 
-export function roadDist(x: number, z: number): number {
+export function roadDist(x: number, z: number, fords = false): number {
   let best = 1e9;
   for (const r of ROADS) {
+    if (fords && r.ford === false) continue;
     for (let i = 0; i < r.pts.length - 1; i++) {
       const [d] = segDist(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1]);
       const dd = d - r.w;
@@ -269,8 +275,27 @@ export function surfaceHeight(x: number, z: number): number {
     // (the road beside it keeps its own level)
     h += (y - h) * (1 - smoothstep(r, r + 2.5, d)) * smoothstep(-0.2, 0.9, roadDist(x, z));
   }
+  for (let i = 0; i < RAMPS.length; i++) {
+    const [ax, az, bx, bz, hw] = RAMPS[i];
+    const [d, t] = segDist(x, z, ax, az, bx, bz);
+    if (d >= hw + 3) continue;
+    let ends = rampY.get(i);
+    if (ends === undefined) { ends = [surfaceHeightBare(ax, az), surfaceHeightBare(bx, bz)]; rampY.set(i, ends); }
+    // (it gives way over its last 3 m to whatever it climbs up to, a path that climbs on past its end among them)
+    const len = Math.hypot(bx - ax, bz - az), fade = 1 - smoothstep(len - 3, len, t * len);
+    // (and its side cut stops at a road's edge: the road keeps its own level)
+    const y = ends[0] + (ends[1] - ends[0]) * t, k = (1 - smoothstep(hw, hw + 3, d)) * fade * smoothstep(-0.4, 1.2, roadDist(x, z));
+    // (it cuts the bank down to the ramp out to 3 m beside it, and builds the ramp itself up where the bank dips)
+    if (h > y) h += (y - h) * k; else h += (y - h) * (1 - smoothstep(hw - 0.4, hw + 0.4, d)) * fade;
+  }
   return h;
 }
+/** Ramps cut into a steep bank, as [x0, z0, x1, z1, half width]: straight from the ground at one end to the ground at
+ * the other, so a bank too steep to climb has a way up. */
+const RAMPS: [number, number, number, number, number][] = [
+  [99.6, 111.0, 85.7, 110.1, 2.4], // up the stream's south bank from under the Millrace's lowest bridge to the Ford path
+];
+const rampY = new Map<number, [number, number]>();
 function surfaceHeightBare(x: number, z: number): number {
   let h = landHeight(x, z);
 
@@ -279,7 +304,10 @@ function surfaceHeightBare(x: number, z: number): number {
 
   // --- the mill stream cuts a channel that only ever runs downhill
   // (where the meadow lane meets or runs beside it, it is a ford: wading deep, with long low banks down and up again)
-  h = streamCut(h, x, z, 1 - smoothstep(0, 6, roadDist(x, z)));
+  h = streamCut(h, x, z, 1 - smoothstep(0, 6, roadDist(x, z, true)));
+
+  // --- a path beside the stream that does not ford it is laid on its profile over the stream's banks, last
+  h = roadProfileEase(h, x, z, true);
 
   // --- the Hollow pond
   {
@@ -337,6 +365,21 @@ export function roadProfiles(): RoadProfile[] {
   for (const r of ROADS) ends.push(r.pts[0], r.pts[r.pts.length - 1]);
   // where one road leaves another: there the branch sets off gently, or the two would meet across a bank
   const forks = ends.filter((e) => ROADS.some((r) => !r.pts.includes(e) && r.pts.some((p, i) => i > 0 && segDist(e[0], e[1], r.pts[i - 1][0], r.pts[i - 1][1], p[0], p[1])[0] < 1.5)));
+  const done: RoadProfile[] = [];
+  /** the height of an earlier road's profile where it passes (x, z), if it does */
+  const onEarlier = (x: number, z: number): number | undefined => {
+    for (let k = 0; k < done.length; k++) {
+      const q = ROADS[k], p = done[k];
+      if (q.profile === false) continue;
+      for (let i = 0; i < q.pts.length - 1; i++) {
+        const [d, t] = segDist(x, z, q.pts[i][0], q.pts[i][1], q.pts[i + 1][0], q.pts[i + 1][1]);
+        if (d > 1.5) continue;
+        const s = p.cum[i] + (p.cum[i + 1] - p.cum[i]) * t, f = (s / p.cum[p.cum.length - 1]) * (p.ys.length - 1), j = Math.min(p.ys.length - 2, Math.floor(f));
+        return p.ys[j] + (p.ys[j + 1] - p.ys[j]) * (f - j);
+      }
+    }
+    return undefined;
+  };
   profiles = ROADS.map((r) => {
     const cum = [0];
     for (let i = 1; i < r.pts.length; i++) cum.push(cum[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]));
@@ -350,12 +393,22 @@ export function roadProfiles(): RoadProfile[] {
       const x = r.pts[seg][0] + (r.pts[seg + 1][0] - r.pts[seg][0]) * t, z = r.pts[seg][1] + (r.pts[seg + 1][1] - r.pts[seg][1]) * t;
       // the land under it, with the stream's ford banks already cut: beside the stream the road keeps to them
       land[i] = landHeight(x, z);
-      ys[i] = base[i] = streamCut(land[i], x, z, 1);
+      // (a road that does not ford keeps the ford's banks only where it leaves the ford's road)
+      const off = r.ford === false ? Math.min(Math.hypot(x - r.pts[0][0], z - r.pts[0][1]), Math.hypot(x - r.pts[r.pts.length - 1][0], z - r.pts[r.pts.length - 1][1])) : 0;
+      ys[i] = base[i] = streamCut(land[i], x, z, 1 - smoothstep(0, 6, off));
       sds[i] = streamDist(x, z)[0];
       // (only the branch sets off gently: the road it leaves keeps its own line)
       const fork = Math.min(1e9, ...forks.filter((e) => e === r.pts[0] || e === r.pts[r.pts.length - 1]).map((e) => Math.hypot(x - e[0], z - e[1])));
       lim[i] = (len / (n - 1)) * (fork < FORK_RUN ? FORK_GRADE : r.grade ?? ROAD_GRADE);
       if (i === 0 || i === n - 1 || FLAT_KEEP.some(([cx, cz, rr]) => Math.hypot(x - cx, z - cz) < rr) || ends.some((e) => Math.hypot(x - e[0], z - e[1]) < 1.2)) pin[i] = 1;
+    }
+    // a path that leaves a road in a cutting sets off from that road's own level, not the land's above it
+    // (and as the ford's wide banks lie on that road, not under its profile)
+    if (r.ford === false) for (const [i, e] of [[0, r.pts[0]], [n - 1, r.pts[r.pts.length - 1]]] as [number, V2][]) {
+      const y = onEarlier(e[0], e[1]);
+      if (y === undefined) continue;
+      ys[i] = base[i] = streamCut(y, e[0], e[1], 1);
+      pin[i === 0 ? 1 : n - 2] = 0;
     }
     // where it crosses the mill stream the road goes down to the water and the cut bed holds it there: a ford
     for (let i = 1; i < n - 1; i++) {
@@ -382,7 +435,9 @@ export function roadProfiles(): RoadProfile[] {
     const near = new Float32Array(n);
     for (let i = 0; i < n; i++) { let m = 0; for (let j = Math.max(0, i - 12); j <= Math.min(n - 1, i + 12); j++) m = Math.max(m, lay[j] * (1 - Math.abs(j - i) / 13)); near[i] = m; }
     for (let i = 0; i < n; i++) lay[i] = smoothstep(0, 1, near[i]);
-    return { cum, ys, dev, lift, lay, forkEnds: forks.filter((e) => e === r.pts[0] || e === r.pts[r.pts.length - 1]) };
+    const prof = { cum, ys, dev, lift, lay, forkEnds: forks.filter((e) => e === r.pts[0] || e === r.pts[r.pts.length - 1]) };
+    done.push(prof);
+    return prof;
   });
   return profiles;
 }
@@ -394,13 +449,16 @@ const ROAD_GRADE = 0.75;
 /** Within this many metres of a fork, both roads keep to this pitch (about 19 degrees). */
 const FORK_RUN = 14, FORK_GRADE = 0.35;
 
-function roadProfileEase(h: number, x: number, z: number): number {
+function roadProfileEase(h: number, x: number, z: number, late = false): number {
   // every road near enough has its say, weighted by how far onto it the point is: no seam where two meet
   let sw = 0, sy = 0, wmax = 0;
   const ps = roadProfiles();
+  // (a path laid last leaves the road it sets off from as it is)
+  const keep = late ? smoothstep(-0.6, 1.0, roadDist(x, z, true)) : 1;
+  if (keep <= 0) return h;
   for (let k = 0; k < ROADS.length; k++) {
     const r = ROADS[k];
-    if (r.profile === false) continue;
+    if (r.profile === false || (r.ford === false) !== late) continue;
     const p = ps[k];
     let best = 1e9;
     for (let i = 0; i < r.pts.length - 1; i++) best = Math.min(best, segDist(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1])[0] - r.w);
@@ -422,7 +480,9 @@ function roadProfileEase(h: number, x: number, z: number): number {
     // cutting has steep sides: it is a sunken way, and the land a dozen metres off is left as it was)
     const bank = Math.min(12, Math.max(6.3, dev * 1.8));
     if (best >= 1.2 + bank) continue;
-    let w = 1 - smoothstep(1.2, 1.2 + bank, best);
+    let w = (1 - smoothstep(1.2, 1.2 + bank, best)) * keep;
+    // (and comes in over its first 8 m, so the ground round the fork is that road's)
+    if (late) for (const e of p.forkEnds) w *= smoothstep(1, 8, Math.hypot(x - e[0], z - e[1]));
     // past a fork end (out beyond where the branch leaves its road) the branch fades out over 3 m
     for (const e of p.forkEnds) {
       const first = e === r.pts[0], o = first ? r.pts[1] : r.pts[r.pts.length - 2];
@@ -434,7 +494,10 @@ function roadProfileEase(h: number, x: number, z: number): number {
     // where the profile is the land's own, the road is left as it lay; where it was cut or banked, it is laid level
     // across at the profile's height (the road and a 1 m shoulder; the bank beyond keeps the land's own fall)
     const lay = lerp1(p.lay) * (1 - smoothstep(1.0, 3.0, best));
-    sy += (lift + (y - h - lift) * lay) * w; sw += w; wmax = Math.max(wmax, w);
+    // (laid last, over the stream's banks: its bank only cuts the land above down to it, it never fills what lies
+    // below, the stream's channel and the ford, up to it; only the path and its shoulder are built up)
+    const late1 = y - h > 0 ? (y - h) * (1 - smoothstep(0.5, 2.5, best)) : y - h;
+    sy += (late ? late1 : lift + (y - h - lift) * lay) * w; sw += w; wmax = Math.max(wmax, w);
   }
   if (sw <= 0) return h;
   return h + (sy / sw) * wmax;
