@@ -20,7 +20,7 @@ import { hitMark, hurtMark } from '../render/hitmarks';
 import { PAUSE_MS } from './combat/weight';
 import { CombatWorld } from './combat/world';
 import type { Game, GameSystem } from './game';
-import { clearYaw, spotBy } from './resume';
+import { clearYaw, layerFireFor, spotBy } from './resume';
 
 const _v = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _q = new THREE.Quaternion();
 const UP = new THREE.Vector3(0, 1, 0), FWD = new THREE.Vector3(0, 0, 1);
@@ -547,9 +547,10 @@ export class Foes implements GameSystem {
   // ------------------------------------------------------------ falling and waking
   /**
    * The respawn fire is the last one lit; but once the player crosses to the
-   * other layer (down a shaft, up the lift), the nearest lit fire on the layer
-   * they are on takes over, so a fall under the hills wakes them under the
-   * hills and not on the land above (and back). Checked twice a second while
+   * other layer (down a shaft, up the lift), or is far under the hills from
+   * it, the fire Continue would pick takes over (resume.ts layerFireFor), so a
+   * fall under the hills wakes them by the nearest fire there or the one over
+   * their head, not a cave fire 300 m back. Checked twice a second while
    * alive, so the death toast names the right fire too.
    */
   private keepRespawnOnLayer(real: number): void {
@@ -561,15 +562,8 @@ export class Foes implements GameSystem {
     const at = sim.respawnFire(), wake = wakeFire(at, (id) => g.world.fires.isLit(id as FireId));
     if (wake !== at) sim.setRespawnFire(wake as FireId);
     const under = g.world.caves.isUnder(p.x, p.y + 0.5, p.z);
-    const cur = g.world.fires.fires.get(sim.respawnFire());
-    if (cur && cur.under === under) return;
-    let best: FireId | null = null, bd = Infinity;
-    for (const f of g.world.fires.all()) {
-      if (!f.lit || f.under !== under) continue;
-      const d = Math.hypot(f.pos.x - p.x, (f.pos.y - p.y) * 2, f.pos.z - p.z); // a fire on another level of the same caves counts as further
-      if (d < bd) { bd = d; best = f.id as FireId; }
-    }
-    if (best) sim.setRespawnFire(best);
+    const pick = layerFireFor(g.world.fires.all(), sim.respawnFire(), p.x, p.y, p.z, under);
+    if (pick && pick.id !== sim.respawnFire()) sim.setRespawnFire(pick.id as FireId);
   }
 
   private wake(real: number): void {

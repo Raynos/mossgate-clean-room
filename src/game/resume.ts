@@ -41,6 +41,29 @@ export function wakeFireFor<F extends WakeFire>(fires: Iterable<F>, x: number, y
 }
 
 /**
+ * The fire to wake by after a fall, kept twice a second while alive (foes.ts keepRespawnOnLayer): the last
+ * one lit, unless you are now on the other layer from it or, under the hills, more than 220 m from it. Then
+ * it is wakeFireFor's pick, as on Continue, so a fall in the Drowned Places wakes you by the bog's fire above
+ * and not at the Market Hearth 300 m back (PLAYTHROUGH-R1 problem 17); failing that, the nearest lit fire
+ * on your layer at any distance.
+ */
+export function layerFireFor<F extends WakeFire>(fires: Iterable<F>, curId: string, x: number, y: number, z: number, under: boolean): F | null {
+  const all = [...fires];
+  const cur = all.find((f) => f.id === curId) ?? null;
+  const far = !!cur && under && Math.hypot(cur.pos.x - x, (cur.pos.y - y) * 2, cur.pos.z - z) > 220;
+  if (cur && cur.under === under && !far) return cur;
+  const near = wakeFireFor(all, x, y, z, under);
+  if (near) return near;
+  let best: F | null = null, bd = Infinity;
+  for (const f of all) {
+    if (!f.lit || f.under !== under) continue;
+    const d = Math.hypot(f.pos.x - x, (f.pos.y - y) * 2, f.pos.z - z);
+    if (d < bd) { bd = d; best = f; }
+  }
+  return best ?? cur;
+}
+
+/**
  * A safe place to stand beside a fire: ground at the fire's own foot (not the bottom of the cliff it
  * stands on, nor the rock behind it), clear overhead and in plain sight of the flame. Looks first toward
  * `toward`, then round the fire and a little further out.
