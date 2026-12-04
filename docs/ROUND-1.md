@@ -255,8 +255,11 @@ four chapters can be won as they are tuned.
 
 **Phone: not finished.** The buddy is playing a fresh save by touch at
 402 by 874: `docs/PLAYTHROUGH-PHONE-R1.md`. It has finished chapters 1
-to 6 of 13. Chapter 6 alone cost nine deaths, and Grindle fell on the
-third try with an axe upgraded once. In chapter
+to 9 of 13. Chapter 6 alone cost nine deaths, and Grindle fell on the
+third try with an axe upgraded once. Glowworm Sky and the Giant cost
+none; the Great Barrow took 39 minutes and five deaths, and the
+Foreman and the Sleeper King both fell by touch, which answers the
+desktop run's caveat for chapter 9. In chapter
 3 it found a freeze (a quest step index ran past its end and stopped
 the frame loop), fixed in 5763475. In chapter 2 it walked down the
 open Long Stair at level 1 and died; the door is barred now. In
@@ -399,6 +402,33 @@ its own, and a finished game rather than a demo. What that became:
   hoops lay no dark ring on the tarn (b936c5b), and a shadow's edge on
   a steep bank is a soft wash where it was a flight of steps (b77efb3;
   [before and after](look/ink/grazing-shadow-before-after-d.jpg)).
+  Standing in a flame no longer ghosts it across the lens (2c18010;
+  [before and after](look/ink/lens-in-flame-before-after-d.jpg)). The
+  quarry pit's floor is pale stone dust where it was meadow green
+  (8cf78f2; [before and after](look/ink/pit-floor-before-after-d.jpg)).
+  Duckweed is rafts of small leaves (b9c39e6;
+  [before and after](look/ink/duckweed-before-after-d.jpg)) and the
+  bog's shallows carry no hard foam sheet (9c67f73;
+  [before and after](look/ink/bog-shallows-before-after-d.jpg)). Rain
+  at the Moss Shrine is thick enough to see on a phone, under a slate
+  sky (5f7426c, bda8b9b; [the shower](look/ink/rain-shower-p.jpg)). A
+  tree crown the lens sits under fades clump by clump (36335ba;
+  [before and after](look/ink/canopy-fade-before-after-p.jpg)).
+- **The quarry pit has a way out you can read.** An arrow leads along
+  the floor and up the ramp (0fe0498, lane G), and two fingerposts with
+  the meadow's green on their tails stand at the bucket's foot and the
+  ramp's foot (34f0f16; [the posts](look/ink/pit-posts-d.jpg)). Still
+  open: the Giant's two lower stone flights are drawn solid and collide
+  only at the treads, so the last leg walks through masonry (lane G is
+  on it).
+- **A review of the night's logic** (lane R) found five real faults
+  and fixed each with a test: the ending card could leave the game
+  paused or the hero frozen (3c9327f), the HUD could stay hidden after
+  a talk (34117f5), a world happening took the tracker from a waiting
+  chapter (e342cb6), a hero pinned in the Morning Breaks shot could be
+  killed (547269e), and quest gifts past a full pack were dropped on
+  reload (1fd0a7c). A save from before the night loads and plays on
+  (bb7cee5).
 - **The windows.** The character sheet has a plate of the hero
   (d0b0f39; [desktop](look/ink/char-plate-d.jpg),
   [phone](look/ink/char-plate-p.jpg)), the minimap's far quest marks
@@ -411,9 +441,11 @@ its own, and a finished game rather than a demo. What that became:
    Lane G's camera measures for B1 are in (5850fcd).
 2. The phone run on to the ending card.
 3. The four rows the lead holds at 6, above.
-4. `docs/media/` shot again from V2: stills are being shot now (lane
-   Q); the fights, clips and trailers follow once the balance work
-   lands.
+4. `docs/media/` is shot again from V2 (lane Q): golden 54, zone 150,
+   HUD 78, features 69, fights 102, 17 clips and four trailers. The
+   look commits after build a285157 are not in the stills, so one last
+   pass of golden, zone and features from the final build is owed, and
+   the fights again if lane K's balance changes how they read.
 5. A fifth pass by the outside critic.
 6. A real phone: frame times over ten minutes and the ring warning on
    its speaker.

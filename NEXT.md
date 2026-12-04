@@ -147,9 +147,40 @@ shuts) and the 0.6 s edge mark (bd7ab87); neither is re-checked yet.
   cast no dark ring on the tarn (b936c5b). A shadow's edge on a steep
   bank is a soft wash, where it was a flight of steps (b77efb3). The
   Sunken Mill's wheel is drawn (f00e398).
-- **Stills shot again from V2** (420c12d, a285157, lane Q). Zone, HUD and
-  features are being shot once more from the latest build, then the
-  fights, clips and trailers.
+- **More from the orbit pass.** A flame no longer ghosts across the
+  lens when you stand in it (2c18010). The quarry pit's floor is pale
+  stone dust, where it was meadow green (8cf78f2). Duckweed is rafts of
+  small leaves, not a flat green sheet (b9c39e6), and the bog's
+  shallows carry no hard foam sheet (9c67f73). Rain at the Moss Shrine
+  falls two and a half times as thick with drops near the lens
+  (5f7426c) under a slate sky (bda8b9b). A tree crown the lens sits
+  under fades clump by clump, where it hung as a dark veil over half a
+  phone (36335ba).
+- **Getting around, third queue** (lane G). An arrow out of the quarry
+  pit and up Sedge Tor from the south (0fe0498), a way round to the
+  Meadow Green brazier from below (a8aae43), E by Fennick talks to
+  Fennick with the boar parked beside him (a14dd36), and a dodge roll
+  in a boss fight stops short of a drop over 2.5 m (78494f0). Two
+  fingerposts in the pit show the way out (34f0f16) and the stable's
+  hay stack leaves no pocket to fall into (e68a07b).
+- **A review of the night's logic** (lane R). Five real faults found
+  and fixed, each with a test: the ending card could leave the game
+  paused or the hero frozen (3c9327f); the HUD could stay hidden after
+  a talk (34117f5); rain or a raid took the quest tracker from a
+  waiting chapter (e342cb6); a hero pinned in the Morning Breaks shot
+  could be killed there (547269e); quest gifts past a full pack were
+  dropped on reload (1fd0a7c). A save from before the V2 night loads
+  and plays on (bb7cee5).
+- **Stills shot again from V2** (lane Q). Golden 54 (420c12d); zone
+  150, HUD 78 and features 69 from a285157 (7c6e007); fights 102
+  (f9176df); 17 clips (c06d389); four trailers (513a660). The look
+  commits after a285157 (bark, cliffs, shadows, the pit floor,
+  duckweed, rain, the canopy fade) are not in the stills: one more
+  pass of golden, zone and features from the final build is owed.
+  Known in the set: the course-crag feature still has the hero under a
+  platform, the trailer's Bellwether passes behind a boulder, and
+  `tools/media/check.mjs` fails 127 off-size files under
+  `docs/media/v2/`.
 - **A freeze in chapter 3 on a phone** (5763475, lane P). A quest step
   index ran past its end and stopped the frame loop. Fixed with three
   tests; the frame loop now survives a throw.
@@ -168,10 +199,12 @@ the route and the last fight, not the difficulty of those four
 chapters.
 
 The phone run by touch is the buddy's, in progress in
-`docs/PLAYTHROUGH-PHONE-R1.md`: chapters 1 to 5 done, four deaths, six
-problems. The worst: a level 1 hero can walk down the open Long Stair
-from the well-house and die there (lane G is barring the door until the
-stair is due).
+`docs/PLAYTHROUGH-PHONE-R1.md`: chapters 1 to 9 done, on to the ending.
+Glowworm Sky took 11.4 minutes with no deaths, the Giant 21.9 with
+none, the Great Barrow 39.1 with five. The Foreman and the Sleeper
+King were beaten by touch; the winning King fight drew 18 Road Bogles
+in 416 seconds, which lane K is weighing. The Long Stair's door is
+barred until the stair is due, after a level 1 hero died down it.
 
 Open from the desktop run, with owners:
 
@@ -179,8 +212,16 @@ Open from the desktop run, with owners:
 |--------|---------------------------------------------|--------|
 | 48     | Quarry mist snuffers cannot be reached      | Lane K |
 | 30, 35 | Glowmoths and a Stone Warden out of reach   | Lane K |
-| 37     | The pit: a way out exists, arrow to come    | Lane G |
+| 37     | The pit: the arrow crosses drawn stone      | Lane G |
+| 32     | A 2.5 m lip in the Glowworm passage         | Lane G |
 | 31     | No way out of one low place                 | Lane G |
+
+On 37: the arrow and two fingerposts lead out of the pit (0fe0498,
+34f0f16) and four starts on the floor reach Flint in 26 to 39 seconds.
+But the Giant's two lower stone stair flights are drawn solid to the
+floor and only collide at the treads, so the last leg walks through
+masonry. Lane G is making the stone solid and leading round the
+tower's north end.
 
 Closed since: boss health (36, 41: 7afa0fb), the ram in the Hollow
 (52: 7540bb6), the Giant's arrow (34: b0d967a), upgrades and acorns
@@ -250,8 +291,8 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
    above (lanes K, G and Q are on them).
 3. **`docs/ROUND-1.md`**: each item done, partial or skipped with its
    commit and shot (written, kept current), the lead's own blind score
-   on the 56 rows, and `docs/media/` re-shot (lane Q: stills under way,
-   then combat, clips and trailers once the open partials land).
+   on the 56 rows, and `docs/media/` re-shot (done by lane Q; one last
+   pass of golden, zone and features from the final build is owed).
 4. **A fifth blind pass** by the outside critic once 1 and 2 are in.
 5. **Play it on a real iPhone** (P6, M10). Every phone look so far was a
    402x874 headless browser on the Mac.
@@ -281,6 +322,11 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
   flames are.
 - A hard-edged dark shape on the bog water in an early-chapter view,
   likely the wake mask's edge.
+- The quarry pit's floor asleep is blank paper: it wants pencil setts or
+  chisel marks.
+- A clump of leaves in the fade's half metre band still shows as a soft
+  ghost for a moment (36335ba); a per-clump fade would want a clump
+  centre on every leaf vertex.
 - A low-tier and phone performance check of the heavier trees, flowers and
   shaders. Then delete `?look=old`.
 
