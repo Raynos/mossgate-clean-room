@@ -52,14 +52,19 @@ clips with their posters and 4 trailers, about 97 MB.
 
 ## What is not here yet
 
+- V2 combat, clips and trailers: combat/, clips/ and trailer/ are
+  still the V1 shoot (`6614527` and `cd66428`). They wait on combat
+  and camera work that is still landing, and they show the old look,
+  the old HUD and the old creature colours until they are shot again.
 - Cinder Maeve's kiln as a place: every lens on the kiln yard sat
   inside its props (a hay bale or a wall filled the frame), so zone/
   has her shop window in hud/ instead.
 - The Great Oak on its own: its crown hides among the thicket's crowns
   from every lens tried; zone/ has the thicket from above.
-- A Snuffer Raid: standing by the Gate Brazier on a late save never
-  started one in the time given (the raid waits on its quest being
-  offered), so features/ has no raid.
+- A Snuffer Raid: no still stages one, so features/ has no raid. (In
+  V2 the raid on the Hollow's Gate and Pond braziers can come at any
+  level until it is won once; a shot would have to start it and wait
+  for the snuffers.)
 - The Stampede and the spirits that drift beside a long glide: both
   need a long run of play to set up (a tamed boar and a herd; a long
   glide), and neither was staged.
@@ -98,13 +103,32 @@ layout. What the game had no switch for is done page-side in
   clock it is kept still; the HUD's toast and loot timers
   (`setTimeout`) are moved onto the fixed clock; camera shake is off
   for stills.
+- The resting HUD: staging a save moves health, acorns, the quest and
+  the zone all at once, and each would hold its bar or card up for
+  seconds. The adapter sets those clocks long past and runs the fades
+  to their end, so a still shows the HUD as it rests after a quiet
+  while (a fight still brings the plate up). It also counts every
+  first-time tip as already shown, clears the notice lane, and hides
+  the desktop key strip and the "Click to return" hint (a driven
+  browser always refuses the pointer lock, so that hint would
+  otherwise stand in every desktop fight).
 
 ## How it was shot
 
-The stills were shot from the production build of commit `6614527`,
-served locally, on 2026-12-01; the clips and trailers from commit
-`cd66428` on 2026-11-30. The game's code is the same at both: the
-commits between them change only this library and its tools.
+The library is part V2, part V1:
+
+| Section   | Shot from (production build) | Date       |
+|-----------|------------------------------|------------|
+| golden/   | `622683a`                    | 2026-12-04 |
+| zone/     | `622683a`                    | 2026-12-04 |
+| hud/      | `622683a`                    | 2026-12-04 |
+| features/ | `622683a`                    | 2026-12-04 |
+| combat/   | `6614527` (V1)               | 2026-12-01 |
+| clips/    | `cd66428` (V1)               | 2026-11-30 |
+| trailer/  | `cd66428` (V1)               | 2026-11-30 |
+
+combat/, clips/ and trailer/ have not been re-shot from V2 yet, so they
+show the old look and the old HUD (see "What is not here yet").
 
 - **Stills** are shot three times, once per layout, each with that
   layout's own HUD: 402x874 portrait and 874x402 landscape (both

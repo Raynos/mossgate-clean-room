@@ -126,6 +126,9 @@ window.MEDIA_ADAPTER = {
     g.engine.setFov = (f) => setFov(A._fov ?? f);
     // the resting HUD: every first-time tip (src/ui/tips.ts) counts as already shown, so none lands on a frame
     g.hud.tipsDone = { has: () => true, add() {}, size: Infinity, [Symbol.iterator]: function* () {} };
+    // the desktop's "Click to return" (src/game/hands.ts) shows when the browser refuses the pointer lock, as a
+    // driven browser always does; a player in a fight has the mouse captured, so it is never in a staged frame
+    const css = document.createElement('style'); css.textContent = '.hk-hint { display: none !important; }'; document.head.appendChild(css);
     // the HUD's own timers (toasts, loot lines, window fades) on the fixed clock
     const realST = window.setTimeout.bind(window), realCT = window.clearTimeout.bind(window);
     let tid = 1e6;

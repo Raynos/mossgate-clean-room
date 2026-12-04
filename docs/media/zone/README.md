@@ -163,7 +163,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The meadow from the slope above it, washed out under cold pink-grey mist, its trees fading into it; level 1, and the tracker says 'Take the first flame'.
+- **What:** The meadow from the slope above it, washed out under cold pink-grey mist, its trees fading into it; a new save, and the tracker says 'Take the first flame'.
 - **Where:** Dewfall Meadow, outside the Hollow's south gate, on a new save with no fires lit.
 - **Why:** Mist lies on the land until a fire wakes it (src/world/maps.ts, the wake map); this is how the zone looks at the start.
 
@@ -323,7 +323,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The small round tarn on a ledge of the ridge, a big pine beside it, the Tarn Brazier and a drift hoop over the slope.
+- **What:** The small round tarn on a ledge of the ridge with the Tarn Brazier on its east bank and the hero on the bank beside it, at midday, so the Drift's hoops overhead (out of frame) lay their shadows short of the cliff; one ring shadow still crosses its top.
 - **Where:** Beacon Ridge, the tarn at (-118, -150), high on the ridge.
 - **Why:** A still pool high on the ridge, with the Tarn Brazier (src/world/dressing-ridge.ts).
 
@@ -503,7 +503,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The mill's huge wooden wheel and its stone wall behind the hero, on the wet stone quay.
+- **What:** The mill's great wooden wheel turning in the dark water by its stone wall, its stone pier in front and millstone stepping stones on the left.
 - **Where:** The Drowned Places, the Sunken Mill at (194, 214); the wheel at (206, 212).
 - **Why:** A mill sunk under the bog, its wheel still turning in the dark water (ZONE-DESCRIPTION.md, "Fights and happenings").
 

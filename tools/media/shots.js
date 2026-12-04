@@ -107,6 +107,12 @@ const MS = {
     if (o.stick !== false) A.stick({ x: 0, y: 1 });
     if (o.jumpEvery) { const n = Math.round(secs / o.jumpEvery); for (let i = 0; i < n; i++) { await A.tap('jump', M, 4); await M.secs(o.jumpEvery); } }
     else await M.secs(secs);
+    // a held lens o.back metres behind the hero, where the course's scaffolds would pull the boom in on him
+    if (o.back) {
+      const p = A.g.player.pos, y = A.g.player.yaw ?? A.g.cam.yaw;
+      M.cam({ pos: [p.x - Math.sin(y) * o.back, p.y + o.back * 0.5, p.z - Math.cos(y) * o.back], at: [p.x, p.y + 1, p.z] });
+      await M.secs(0.3);
+    }
     return c;
   },
 };
@@ -155,7 +161,7 @@ const MEDIA_SHOTS = [
   { id: 'zone/hollow-stable', hour: 8.4, title: 'Bryony\'s boar stable',
     where: 'Mossgate Hollow, the stable at (20, 11), east of the pond.',
     why: 'The loaner boar for the Boar Run and a sty for the boar you win over (ZONE-DESCRIPTION.md, "In the Hollow").',
-    async setup(M, A) { MS.late(A); const c = A.at('stable'); await MS.lens(M, A, [c.x - 9, c.y + 3.5, c.z + 6], [c.x + 2, c.y + 1, c.z], [c.x - 4, c.z + 3]); },
+    async setup(M, A) { MS.late(A); const c = A.at('stable'); await MS.lens(M, A, [c.x - 14, c.y + 5, c.z + 9], [c.x + 2, c.y + 1, c.z], [c.x - 5, c.z + 4]); },
     what: 'Bryony\'s stable under its rounded turf roof, Bryony and Fennick with quest marks over them, the hero walking up.' },
   { id: 'zone/hollow-gate', hour: 8.6, title: 'The south gate and the bounty board',
     where: 'Mossgate Hollow, the south gate at (0, 31) and the board at (5, 33).',
@@ -178,7 +184,7 @@ const MEDIA_SHOTS = [
     where: 'Dewfall Meadow, outside the Hollow\'s south gate, on a new save with no fires lit.',
     why: 'Mist lies on the land until a fire wakes it (src/world/maps.ts, the wake map); this is how the zone looks at the start.',
     async setup(M, A) { A.story({ chapter: 'main_first_light', level: 1 }); await MS.over(M, A, 30, 80, 3.6, 70, 14); },
-    what: 'The meadow from the slope above it, washed out under cold pink-grey mist, its trees fading into it; level 1, and the tracker says \'Take the first flame\'.' },
+    what: 'The meadow from the slope above it, washed out under cold pink-grey mist, its trees fading into it; a new save, and the tracker says \'Take the first flame\'.' },
   { id: 'zone/meadow-awake', hour: 7.5, title: 'Dewfall Meadow awake (L1-3)',
     where: 'Dewfall Meadow, the same lens with the meadow\'s braziers lit.',
     why: 'Every fire you light pushes the mist back and the land wakes (ZONE-DESCRIPTION.md, "Light wakes the land").',
@@ -192,7 +198,7 @@ const MEDIA_SHOTS = [
   { id: 'zone/meadow-millpond', hour: 8.5, title: 'The mill pond and the mill',
     where: 'Dewfall Meadow, the mill pond at (138, 50), east of the Hollow.',
     why: 'The Millrace barrel ride starts on this pond (src/data/roster.ts, COURSES).',
-    async setup(M, A) { MS.late(A); await MS.over(M, A, 132, 46, 3.6, 46, 13); },
+    async setup(M, A) { MS.late(A); await MS.over(M, A, 132, 46, 3.6, 50, 24); },
     what: 'The round blue mill pond, the windmill on its far bank, a beacon tower on the hill beyond.' },
   { id: 'zone/meadow-ford', hour: 9, lens: { l: { h: 34 }, d: { h: 34 } }, title: 'The weir and the ford',
     where: 'Dewfall Meadow, the ford at (88, 121), south-east of the Hollow. The landscape and desktop takes look from higher up, or the wide frame is all cliff.',
@@ -237,12 +243,12 @@ const MEDIA_SHOTS = [
   { id: 'zone/quarry-wide', hour: 9, title: 'Giant\'s Quarry (L10-12)',
     where: 'Giant\'s Quarry, the pit north-east of the Hollow, round (160, -140).',
     why: 'The fourth band: a deep pit with rope lifts down its face (ZONE-DESCRIPTION.md, "The Quarry Run").',
-    async setup(M, A) { MS.late(A); await MS.over(M, A, 160, -150, 5.5, 80, 30); },
+    async setup(M, A) { MS.late(A); await MS.over(M, A, 160, -150, 5.5, 80, 30, { noHero: true, zoneAt: [116, -166] }); },
     what: 'Looking down the quarry face: terraced rock, the rope lift\'s long ladder down it, the stream and pit far below.' },
   { id: 'zone/quarry-giant', hour: 9.5, title: 'The Unfinished Giant',
     where: 'Giant\'s Quarry, the stone giant carved into the north-east cliff at (186, -170).',
     why: 'A mini dungeon fought through from his boots to the crown of his head (ZONE-DESCRIPTION.md, "Fights and happenings"; src/world/giant.ts).',
-    async setup(M, A) { MS.late(A); await MS.lens(M, A, [168, 300, -60], [186, 235, -168], null, { fov: 50, zoneAt: [160, -128] }); },
+    async setup(M, A) { MS.late(A); await MS.lens(M, A, [168, 300, -60], [186, 235, -168], null, { fov: 50, zoneAt: [116, -166] }); },
     what: 'The giant\'s head above the pit with the Giant\'s Head Beacon burning on it, scaffolds, ladders and gangways down his body.' },
   { id: 'zone/quarry-giant-face', hour: 9.5, title: 'The Giant\'s face, from the quarry road',
     where: 'Giant\'s Quarry, from above the quarry road at (120, -90), looking at the giant\'s head.',
@@ -254,11 +260,11 @@ const MEDIA_SHOTS = [
     why: 'A climbing crag of root holds and ledges with a lookout bench at the top (src/data/roster.ts, COURSES).',
     async setup(M, A) { MS.late(A); await MS.over(M, A, -66, -108, 0.9, 55, 8, { up: 10 }); },
     what: 'Weak: the morning haze flattens it. The crag\'s stepped rock and grass ledges with a few pines, a hoop of the drift course above.' },
-  { id: 'zone/ridge-tarn', hour: 9, title: 'The Tarn',
+  { id: 'zone/ridge-tarn', hour: 12.5, title: 'The Tarn',
     where: 'Beacon Ridge, the tarn at (-118, -150), high on the ridge.',
     why: 'A still pool high on the ridge, with the Tarn Brazier (src/world/dressing-ridge.ts).',
-    async setup(M, A) { MS.late(A); await MS.over(M, A, -110, -150, 1.6, 55, 12); },
-    what: 'The small round tarn on a ledge of the ridge, a big pine beside it, the Tarn Brazier and a drift hoop over the slope.' },
+    async setup(M, A) { MS.late(A); await MS.over(M, A, -108, -148, -0.2, 45, 14, { hx: -100, hz: -138 }); },
+    what: 'The small round tarn on a ledge of the ridge with the Tarn Brazier on its east bank and the hero on the bank beside it, at midday, so the Drift\'s hoops overhead (out of frame) lay their shadows short of the cliff; one ring shadow still crosses its top.' },
   { id: 'zone/ridge-high-beacon', hour: 9.5, title: 'The High Beacon',
     where: 'Beacon Ridge, the High Beacon at (-204, -204), the zone\'s highest point, near the cube\'s top.',
     why: 'Lighting it breaks the morning over the whole zone (ZONE-DESCRIPTION.md, "Morning breaks"; src/game/happenings.ts).',
@@ -353,8 +359,8 @@ const MEDIA_SHOTS = [
   { id: 'zone/under-mill', hour: 9, title: 'The Sunken Mill and its wheel',
     where: 'The Drowned Places, the Sunken Mill at (194, 214); the wheel at (206, 212).',
     why: 'A mill sunk under the bog, its wheel still turning in the dark water (ZONE-DESCRIPTION.md, "Fights and happenings").',
-    async setup(M, A) { MS.late(A); await MS.boom(M, A, 182, 224, 206, 212, { under: true, zoom: 1.7, pitch: 0.12 }); },
-    what: 'The mill\'s huge wooden wheel and its stone wall behind the hero, on the wet stone quay.' },
+    async setup(M, A) { MS.late(A); await MS.lens(M, A, [182, 128, 226], [206.5, 123.6, 212], [188.5, 225], { under: true }); },
+    what: 'The mill\'s great wooden wheel turning in the dark water by its stone wall, its stone pier in front and millstone stepping stones on the left.' },
   { id: 'zone/under-barrowroads', hour: 9, title: 'The Barrow Roads (L15-18)',
     where: 'The Barrow Roads under the downs, the crossroads at (-198, 108).',
     why: 'The old roads down under the hills, lit brazier by brazier (src/data/roster.ts, the barrow fires).',
@@ -425,7 +431,7 @@ const MEDIA_SHOTS = [
   { id: 'golden/09-giant', hour: 9.5, hud: false, title: '09. The Unfinished Giant',
     where: 'Lens at (168, 300, -60) on the giant\'s head at (186, 235, -168).',
     why: 'The quarry\'s mini dungeon (src/world/giant.ts).',
-    async setup(M, A) { MS.late(A); await MS.lens(M, A, [168, 300, -60], [186, 235, -168], null, { fov: 50, zoneAt: [160, -128] }); },
+    async setup(M, A) { MS.late(A); await MS.lens(M, A, [168, 300, -60], [186, 235, -168], null, { fov: 50, zoneAt: [116, -166] }); },
     what: 'The stone giant\'s head with its beacon, gangways down his body into the pit.' },
   { id: 'golden/10-high-beacon', hour: 9.5, hud: false, title: '10. The High Beacon',
     where: 'Lens 70 m from the High Beacon (-204, -204), the zone\'s top.',
@@ -460,7 +466,7 @@ const MEDIA_SHOTS = [
   { id: 'golden/16-mill-wheel', hour: 9, hud: false, title: '16. The wheel in the dark',
     where: 'The boom behind the hero on the Sunken Mill\'s quay at (182, 224).',
     why: 'The sunken mill\'s wheel looms out of black water (ZONE-DESCRIPTION.md, set piece ideas).',
-    async setup(M, A) { MS.late(A); await MS.boom(M, A, 182, 224, 206, 212, { under: true, zoom: 1.7, pitch: 0.12 }); },
+    async setup(M, A) { MS.late(A); await MS.lens(M, A, [182, 128, 226], [206.5, 123.6, 212], [188.5, 225], { under: true }); },
     what: 'The great mill wheel behind the quay in the dark.' },
   { id: 'golden/17-cold-hearth', hour: 9, hud: false, title: '17. The Cold Hearth',
     where: 'The boom behind the hero at (84, 16), at the bottom of the zone.',
@@ -476,29 +482,31 @@ const MEDIA_SHOTS = [
   // ================================================================ hud
   { id: 'hud/exploring', hour: 9.5, title: 'Walking into the Hollow',
     where: 'The south road into Mossgate Hollow at (0, 50), walking north; late save, level 19.',
-    why: 'The resting HUD: health, acorns, menu row, minimap, the tracked quest and the waypoint (src/ui/hud.ts).',
+    why: 'The resting HUD: the menu glyph, the minimap, one objective line and the waypoint, with the thumb buttons on a touch screen; health, experience and acorns come up only in a fight or when they change (src/ui/quiet.ts).',
     async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 50, Math.PI, { zoom: 1.3, pitch: -0.1 }); A.stick({ x: 0, y: 1 }); await M.secs(1.2); A.stick(null); A.hideClutter(); },
     what: 'The hero walking up the road into the Hollow, the HUD at rest round the edges.' },
   { id: 'hud/fight', hour: 9.5, title: 'In a fight',
-    where: 'Dewfall Meadow at (60, 70), two level 18 Tor Rams spawned 3-4 m ahead; three staff blows.',
+    where: 'Dewfall Meadow at (60, 70) facing east, two level 18 Tor Rams spawned 3-4 m ahead; three staff blows.',
     why: 'Enemy names, levels and health over their heads, coloured by level (src/game/foes.ts, the tag pass).',
     async setup(M, A) {
-      MS.late(A); await MS.stand(M, A, 60, 70, 0, { zoom: 1.6, pitch: -0.22, secs: 0.2 });
-      for (const [k, sd] of [[3.2, 0.9], [3.8, -1.1]]) { const [x, z] = MS.ahead(60, 70, 0, k, sd); A.spawn('torram', x, z, { level: 18, relentless: true, yaw: Math.PI }); }
+      // facing east up the open slope: north of (60, 70) a tree crown fills the frame
+      MS.late(A); await MS.stand(M, A, 60, 70, Math.PI / 2, { zoom: 1.6, pitch: -0.22, secs: 0.2 });
+      for (const [k, sd] of [[3.2, 0.9], [3.8, -1.1]]) { const [x, z] = MS.ahead(60, 70, Math.PI / 2, k, sd); A.spawn('torram', x, z, { level: 18, relentless: true, yaw: -Math.PI / 2 }); }
       await M.secs(0.8);
       for (let i = 0; i < 3; i++) await A.tap('attack', M, 9);
       await M.frames(4);
     },
     what: 'Two Tor Rams closing on the hero with name plates and health over their heads, an orange charge mark on the grass under him.' },
   { id: 'hud/elite-bar', hour: 9.5, title: 'An elite on the big bar',
-    where: 'Dewfall Meadow at (60, 70), the Bellwether (level 16 gate elite) spawned 9 m ahead.',
+    where: 'Dewfall Meadow at (60, 70) facing east, the Bellwether (level 16 gate elite) spawned 10 m ahead.',
     why: 'An elite in a fight takes the bar at the top with its name and title (src/ui/hud.ts, boss()).',
     async setup(M, A) {
-      MS.late(A); await MS.stand(M, A, 60, 70, 0, { zoom: 1.7, pitch: -0.2, secs: 0.2 });
-      const [x, z] = MS.ahead(60, 70, 0, 10); A.spawn({ elite: 'bellwether' }, x, z, { relentless: true, yaw: Math.PI });
+      // facing east up the open slope: north of (60, 70) a tree stands between the hero and the ram
+      MS.late(A); await MS.stand(M, A, 60, 70, Math.PI / 2, { zoom: 1.7, pitch: -0.2, secs: 0.2 });
+      const [x, z] = MS.ahead(60, 70, Math.PI / 2, 10); A.spawn({ elite: 'bellwether' }, x, z, { relentless: true, yaw: -Math.PI / 2 });
       await M.secs(1.6); await A.tap('attack', M, 10); await M.frames(6);
     },
-    what: 'The Bellwether coming in over an orange charge mark, his line on screen, the purple bar at the top with "Ram of the High Pass".' },
+    what: 'The Bellwether coming at the hero up the open slope, the purple bar at the top with "Ram of the High Pass" over his name, the hero\'s plate and (on desktop) the row of keys up for the fight.' },
   { id: 'hud/aiming', hour: 9.5, title: 'Aiming the longbow',
     where: 'Dewfall Meadow at (60, 70), the longbow drawn, a Gale Crow 14 m ahead; the draw held 0.7 s.',
     why: 'Ranged weapons go first person with a crosshair (src/game/camera.ts, fp).',
@@ -560,7 +568,7 @@ const MEDIA_SHOTS = [
     where: 'The map window, standing in the Hollow; late save.',
     why: 'The painted zone map with fires, folk and courses (src/ui/win-map.ts).',
     async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); await MS.win(M, A, 'map'); },
-    what: 'The painted map of the hills with fires, folk, places and courses marked, the legend along the bottom.' },
+    what: 'The painted map of the hills with fires, folk, places and courses marked, the index of the countries with their levels and fires down the side, and the legend along the bottom.' },
   { id: 'hud/map-under', hour: 9.5, title: 'The map under the hills',
     where: 'The map window, standing in the Lantern Market; late save.',
     why: 'Under the hills the map turns to the caves (src/ui/win-map.ts, the under tab).',
@@ -570,7 +578,7 @@ const MEDIA_SHOTS = [
     where: 'The character window, You tab; late save, level 19.',
     why: 'Level, stats and titles (src/ui/win-char.ts).',
     async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); await MS.win(M, A, 'char'); },
-    what: 'Level 19 with its xp bar, fires lit 55 of 55, the morning at 100%, and the stats list.' },
+    what: 'Level 19 with its xp bar, fires lit 56 of 56, the morning at 100%, and the stats list.' },
   { id: 'hud/character-weapons', hour: 9.5, title: 'The weapons tab',
     where: 'The character window, Weapons tab; late save.',
     why: 'Seven weapons, melee and ranged (src/data/roster.ts, WEAPONS).',
@@ -600,7 +608,7 @@ const MEDIA_SHOTS = [
     where: 'The Hollow road, the level-up banner fired for level 20.',
     why: 'The level-up banner and stinger (src/ui/hud.ts, the levelUp handler).',
     async setup(M, A) { MS.late(A); await MS.stand(M, A, 0, 40, Math.PI, { secs: 0.4 }); A.g.bus.emit('levelUp', { level: 20 }); await M.secs(1.0); },
-    what: 'The gold "Level up / Level 20" banner over the road into the Hollow (the Dewfall Meadow place tag sits just above it).' },
+    what: 'The gold "Level up / Level 20" headline in the notice lane over the road into the Hollow, the plate up with the new level.' },
   { id: 'hud/title', titleScreen: true, env: false, title: 'The title screen',
     where: 'A new visit, before the tap.',
     why: 'The game\'s front door (src/game/title.ts).',
@@ -610,17 +618,17 @@ const MEDIA_SHOTS = [
     where: 'The Lantern Market under the Hollow.',
     why: 'Under the hills the minimap draws the caves (src/ui/hud.ts, drawMinimap()).',
     async setup(M, A) { MS.late(A); await MS.stand(M, A, -38, 32, -2.5, { under: true, zoom: 1.5, pitch: 0.02, secs: 1.2 }); },
-    what: 'The hero among the market\'s lanterns and caps, the cave minimap and the Lantern Market zone line at the top.' },
+    what: 'The hero among the market\'s lanterns and caps under the cave minimap; on desktop the Lantern Market\'s name stands under the minimap, on a phone it has faded as the HUD rests.' },
   { id: 'hud/new-save', hour: 6.3, title: 'A new save',
     where: 'A new save by the Gate Brazier at level 1, before the first flame.',
     why: 'The first step: take the flame (src/data/quests, main_first_light).',
     async setup(M, A) { A.story({ chapter: 'main_first_light', level: 1 }); const c = A.at('hollow_gate') || { x: 6, z: 42 }; await MS.stand(M, A, c.x, c.z - 2.5, Math.PI * 0, { secs: 1.2 }); },
-    what: 'Level 1 with 100 health and 49 acorns, the tracker on "Take the first flame", the hero by the Hollow\'s gate.' },
+    what: 'A new save at rest by the Hollow\'s gate: the land asleep under its pale mist, the tracker on "Take the first flame"; level, health and acorns stay hidden until they change.' },
   { id: 'hud/boss-mill', hour: 9.5, title: 'Grindle wakes',
     where: 'The Sunken Mill\'s quay; the Grindle lair wakes when the hero walks in.',
     why: 'Dungeon bosses wake with a line and take the bar (src/game/trials.ts, lairs).',
     async setup(M, A) { MS.late(A); await MS.stand(M, A, 185, 226, Math.atan2(21, -14), { under: true, zoom: 1.7, pitch: -0.05, secs: 3 }); },
-    what: 'Grindle on the quay before his wheel, his line ("Who lit a lamp in MY mill?") and his bar at the top.' },
+    what: 'Grindle awake on the quay with his torch, his bar at the top under "King of the Sunken Mill", the hero\'s plate up for the fight; the portrait take has the mill wheel behind him.' },
   // ================================================================ combat
   { id: 'combat/staff-combo', hour: 10, title: "The staff's three-blow chain",
     where: 'Dewfall Meadow (60, 70); two level 18 Mosslings 2.5 m ahead; the attack tapped three times.',
@@ -842,7 +850,7 @@ const MEDIA_SHOTS = [
     where: "The course 'swings' started from its line, the count waited out, then run 3 s with the stick held forward. The landscape and desktop takes look down more, so the hero clears the HUD.",
     why: 'Swing root to root across the glowworm chasm. (src/game/courses.ts)',
     async setup(M, A) { await MS.course(M, A, 'swings', 3); },
-    what: 'The hero on a glowing cap at the edge of the chasm, the clock at the top.' },
+    what: 'The chasm from above, its glowing violet, blue and teal caps below the hero, the clock and the gate count at the top.' },
   { id: 'features/course-rafts', hour: 9.5, title: 'The Drowned Steps',
     where: "The course 'rafts' started from its line, the count waited out, then run 3 s with the stick held forward.",
     why: 'A reed-raft race through the drowned halls. (src/game/courses.ts)',
@@ -861,8 +869,8 @@ const MEDIA_SHOTS = [
   { id: 'features/course-crag', hour: 9.5, title: "Hob's Crag",
     where: "The course 'crag' started from its line, the count waited out, then run 3 s with the stick held forward.",
     why: 'Climb root holds and ledges to the lookout. (src/game/courses.ts)',
-    async setup(M, A) { await MS.course(M, A, 'crag', 3, { jumpEvery: 0.7 }); },
-    what: 'The hero on a ledge of the crag with a "Climb the rope" prompt, the clock at the top.' },
+    async setup(M, A) { await MS.course(M, A, 'crag', 3, { jumpEvery: 0.7, back: 9 }); },
+    what: 'A ledge of the crag: a plank platform on the slope with its rope post and pennant, the "Climb the rope" prompt and the clock at the top. Weak: the hero is out of sight under the platform; a lens close behind him is pulled in on him by the platform, so this one is held 9 m back.' },
   { id: 'features/thornring', hour: 9.5, keep: true, title: 'The Thornring wakes',
     where: 'The Thornring (-108, 150) on the Barrow Downs, the first ring started; 4 s in.',
     why: 'A wave arena: three rings of five waves round a heart-fire (src/game/trials.ts).',
@@ -872,12 +880,12 @@ const MEDIA_SHOTS = [
     where: 'The High Beacon on Beacon Ridge, the Morning Breaks scene started by hand; 4 s in.',
     why: 'Lighting the High Beacon breaks the morning over the whole zone (src/game/happenings.ts, startMorning()).',
     async setup(M, A) { MS.late(A); const f = A.at('beacon_ridge'); A.place(f.x + 2, f.z + 3, 0); await M.secs(0.5); A.hap.startMorning(); await M.secs(4); },
-    what: 'The scene\'s lens on the High Beacon\'s burning bowl, the banner "A wonder / Morning Breaks" over it.' },
+    what: 'The scene\'s lens on the High Beacon\'s burning bowl over the waking land; the HUD is away for the scene, so no banner is in the frame.' },
   { id: 'features/rain-at-the-shrine', hour: 9.5, keep: true, weather: 'rain', title: 'Rain at the Shrine',
     where: 'The Moss Shrine in the Hollow, rain on, the Rain at the Shrine scene started; 3.5 s in.',
     why: 'In rain a small wet spirit waits at the shrine; shelter it (src/game/happenings.ts, startShelter()).',
     async setup(M, A) { MS.late(A); const c = A.at('tuft'); A.place(c.x + 3, c.z + 3, -2.3); A.weather('rain'); await M.secs(1.5); A.hap.startShelter(); await M.secs(3.5); },
-    what: 'The scene\'s close lens on the hero with the small moss spirit at his feet under the shrine\'s roof, the banner "Rain at the Shrine".' },
+    what: 'The scene\'s close lens on the hero under a broad leaf in the rain, the small moss spirit at his feet, the shrine behind; the HUD is away for the scene, so no banner is in the frame.' },
   { id: 'features/wet-spirit', hour: 9.5, weather: 'rain', title: 'A small wet spirit',
     where: 'The Moss Shrine in the Hollow in rain, 4 m from the spirit.',
     why: 'The spirit only comes out in rain (src/game/happenings.ts).',
