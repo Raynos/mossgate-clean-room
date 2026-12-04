@@ -124,6 +124,8 @@ window.MEDIA_ADAPTER = {
     // a field of view held on the boom: the rig's own base fov is replaced, the engine still widens it in portrait
     const setFov = g.engine.setFov.bind(g.engine);
     g.engine.setFov = (f) => setFov(A._fov ?? f);
+    // the resting HUD: every first-time tip (src/ui/tips.ts) counts as already shown, so none lands on a frame
+    g.hud.tipsDone = { has: () => true, add() {}, size: Infinity, [Symbol.iterator]: function* () {} };
     // the HUD's own timers (toasts, loot lines, window fades) on the fixed clock
     const realST = window.setTimeout.bind(window), realCT = window.clearTimeout.bind(window);
     let tid = 1e6;
@@ -279,7 +281,12 @@ window.MEDIA_ADAPTER = {
 
   hideClutter() {
     const h = this.g.hud;
+    // the one notice lane (src/ui/notice-logic.ts): what is up and what waits
+    h.lane.clear();
     h.toasts.innerHTML = ''; h.lootEl.innerHTML = '';
+    // the desktop key strip that shows for a while each time the weapon goes away (src/game/hands.ts)
+    const hands = this.g.windows.hands;
+    if (hands) { hands.chipT = 0; hands.chip.classList.remove('on'); }
     h.banners.length = 0; h.bannerT = 0; h.bannerEl.classList.remove('show');
     h.subEl.classList.remove('show'); h.subT = 0;
     for (const d of h.dmgs) { d.on = false; d.e.style.display = 'none'; }
@@ -364,8 +371,28 @@ window.MEDIA_ADAPTER = {
     return level;
   },
 
+  /**
+   * The HUD as it rests after a quiet while (src/ui/quiet.ts): staging a save moves health, acorns, the
+   * quest and the zone all at once, and each would hold its bar or card up for seconds. Their clocks are
+   * set long past, a frame lets the HUD take it, and the fades are run to their end. A fight still
+   * brings the plate up; an item with `keep` or `awake` is left as its setup made it.
+   */
+  async rest(M) {
+    const h = this.g.hud;
+    // the tracker redraws every 0.35 s and opens its card when the staged quest first shows: let it see the quest now
+    h.trkT = 0;
+    await M.frames(1);
+    h.sinceHp = h.sinceXp = h.sinceAcorns = h.sinceQuest = h.sinceZone = 1e9;
+    h.trkT = 0;
+    await M.frames(2);
+    for (const a of document.getAnimations?.() ?? []) {
+      if (typeof CSSTransition !== 'undefined' && a instanceof CSSTransition && a.playState === 'running') { try { a.finish(); } catch (e) { /* gone */ } }
+    }
+  },
+
   async afterSetup(item, view, M) {
     if (!item.keep) this.hideClutter();
+    if (!item.keep && !item.awake) await this.rest(M);
     if (item.hud === false) this.trailer.hud(false);
   },
 
