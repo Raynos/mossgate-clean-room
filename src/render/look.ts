@@ -127,6 +127,21 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
   vec3 shadeA = mix(a, vec3(lkLuma(a)) * vec3(0.94, 0.9, 1.16), 0.3);
   vec3 under = mix(shadeA * (uCaveAmb * 1.5 + pl.caveLight * 0.27), a * (uCaveAmb * 0.9 + pl.caveLight * 1.12), k);
   under *= 1.0 - 0.18 * k * (1.0 - k) * 4.0;
+  {
+    // Under the hills the dark is a wash as well, not black: slate indigo laid in terraces, one over another, with
+    // the pigment pooled along each terrace's edge. Stone the roof's glow or a lamp reaches keeps its own colour.
+    float tn = texture2D(uNoiseTex, wp.xz * 0.011 + wp.y * 0.017).r * 0.62 + texture2D(uNoiseTex, wp.xz * 0.029 + 0.4).g * 0.38;
+    float tb = tn * 6.0, step_ = floor(tb) / 6.0, pooled = smoothstep(0.86, 1.0, fract(tb));
+    float glow = clamp(lkLuma(pl.caveLight) * 2.2, 0.0, 1.0);
+    vec3 slate = vec3(lkLuma(under)) * vec3(0.9, 0.93, 1.3) * 3.0 + vec3(0.022, 0.025, 0.048);
+    float wash = 0.7 * (1.0 - glow);
+#ifdef ALIVE
+    wash = 0.0;
+    under *= 1.5;
+#endif
+    under = mix(under, slate, wash);
+    under *= mix(1.0, (0.6 + step_ * 1.05) * (1.0 - 0.2 * pooled), min(1.0, wash * 1.6));
+  }
   // a lamp or a carried flame paints what it lights, awake or not
   vec3 lamps = pointLights(wp, N) + lookPools(wp, N, pl.ground, w) * (1.0 - pl.under);
   float lampK = clamp(lkLuma(lamps) * 1.4, 0.0, 1.0) * (1.0 - w);
@@ -155,7 +170,7 @@ vec3 lookFog(vec3 col, vec3 wp, Place pl) {
   sunWide *= sunWide;
   vec3 fc = lookHazeCol(mix(uFogColor, uFogSun, min(1.0, sunAmt * (0.35 + 0.65 * pl.wake) + sunWide * asleep * 0.75)), asleep);
   float uf = 1.0 - exp(-dist * 0.0085);
-  vec3 ufc = uCaveFog + pl.caveLight * 0.16;
+  vec3 ufc = uCaveFog + vec3(0.016, 0.02, 0.05) + pl.caveLight * 0.16;
   float wd = distance(wp.xz, uWave.xy);
   float wf = smoothstep(uWave.z - 46.0, uWave.z, wd) * (1.0 - smoothstep(uWave.z, uWave.z + 7.0, wd)) * uWave.w * (1.0 - pl.under);
   col += (uFogSun * 0.5 + col * 0.6) * wf;
