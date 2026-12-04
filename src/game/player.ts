@@ -56,6 +56,8 @@ export class Player {
   readonly vel = new THREE.Vector3();
   yaw = 0;
   grounded = true;
+  /** how far the hero is drawn above the ramp, onto a stair tread (eased, so each step is a step and not a pop) */
+  private treadUp = 0;
   state: State = 'normal';
   readonly rig: Rig;
   readonly anim: HumanAnim = newAnim();
@@ -444,6 +446,10 @@ export class Player {
     const rate = poseHuman(rig, a);
     rig.apply(dt, rate);
     rig.root.position.copy(this.pos);
+    // on a stair under the hills the hero is drawn on the tread, a step at a time, while the body walks the ramp
+    const tl = this.grounded ? g.world.caves.treadLift(this.pos.x, this.pos.y, this.pos.z) : 0;
+    this.treadUp += (tl - this.treadUp) * Math.min(1, dt * 16);
+    rig.root.position.y += this.treadUp;
     rig.root.rotation.y = this.yaw;
     // swimming: a stroke lifts the shoulders, and every stroke leaves its ring on the water
     if (this.swimming) {

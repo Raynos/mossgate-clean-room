@@ -16,6 +16,7 @@ import { G } from '../render/globals';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
 import { toon } from '../render/toon';
 import { CELL, GRID_N, type Heights } from './heights';
+import { stairTreads, TreadIndex } from './treads';
 import { HALF, roadDist } from './layout';
 
 export type UnderZone = Extract<ZoneId, 'roothalls' | 'market' | 'drowned' | 'glowworm' | 'barrowroads' | 'deep' | 'coldhearth'>;
@@ -202,6 +203,14 @@ export class Under {
   /** True when a body at this height is in the caves (not on the land above). */
   isUnder(x: number, y: number, z: number): boolean {
     return y < this.H.h(x, z) - 3 && this.H.caveOpen(x, z) && y < this.H.ceilAt(x, z) + 1.5;
+  }
+
+  private treadIx: TreadIndex | null = null;
+  private treadIndex(): TreadIndex { return (this.treadIx ??= new TreadIndex(stairTreads((x, z) => this.H.floorAt(x, z), TUNNELS))); }
+  /** How far a body standing at (x,y,z) is drawn above the ramp it walks: onto the stair tread under it. 0 off the stairs. */
+  treadLift(x: number, y: number, z: number): number {
+    const f = this.H.floorAt(x, z);
+    return Math.abs(y - f) < 0.8 ? this.treadIndex().lift(x, z, f) : 0;
   }
 
   /** Level of the still water under the hills at (x,z), or -Infinity where the cave is dry. */
@@ -556,20 +565,9 @@ export class Under {
       });
     }
     // worn steps down every stair: the floor under them is the ramp you actually walk on
-    for (const T of TUNNELS) {
-      if (!T.stairs) continue;
-      for (let q = 0; q < T.pts.length - 1; q++) {
-        const a = T.pts[q], b = T.pts[q + 1];
-        const run = Math.hypot(b[0] - a[0], b[1] - a[1]), drop = a[2] - b[2];
-        if (Math.abs(drop) / run < 0.2) continue;
-        const n = Math.max(1, Math.round(Math.abs(drop) / 0.42)), yaw = Math.atan2(b[0] - a[0], b[1] - a[1]), tread = run / n;
-        for (let i = 0; i < n; i++) {
-          const u = (i + 0.5) / n, x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u;
-          const y = H.floorAt(x, z);
-          const wide = T.w * 1.5 * (0.94 + ((i * 7) % 5) * 0.03);
-          ps.stone.box(wide, 0.5, tread * 1.12, [x, y - 0.14, z, 0, yaw, 0], { color: i % 3 ? 0x6e6a78 : 0x625e6c, colorTop: i % 2 ? 0x9a96a6 : 0x8c8898, lumpy: 0.025, seed: i });
-        }
-      }
+    for (const t of this.treadIndex().treads) {
+      const i = t.i;
+      ps.stone.box(t.wide, 0.5, t.long, [t.x, t.top - 0.25, t.z, 0, t.yaw, 0], { color: i % 3 ? 0x6e6a78 : 0x625e6c, colorTop: i % 2 ? 0x9a96a6 : 0x8c8898, lumpy: 0.025, seed: i });
     }
     return ps;
   }
