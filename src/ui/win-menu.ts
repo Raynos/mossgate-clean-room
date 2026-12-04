@@ -16,11 +16,20 @@ const QUALITIES: [QualityName, string][] = [['low', 'Low'], ['med', 'Medium'], [
 export function controlsFor(mode: Mode): [string, string][] {
   if (mode === 'desktop') {
     return [
-      ['W A S D', 'Walk about'], ['Mouse', 'Look (click the world to take the mouse)'], ['Ctrl', 'Sprint'],
-      ['Left click', 'Light attack, again for the chain'], ['Right click', 'Heavy attack (hold to charge)'], ['Q', 'Weapon skill'],
+      ['W A S D', 'Walk about'], ['Mouse', 'Look about, with your weapon out'], ['Ctrl', 'Sprint'],
+      ['Left click', 'Light attack, again for the chain; hold for a heavy'],
+      ['Left click', 'On a prompt with no foe near: talk, light, open'],
+      ['Right click', 'Aim your ranged weapon (a heavy attack if you have none)'], ['Q', 'Weapon skill'],
       ['R', 'Draw or put away your ranged weapon'], ['Space', 'Jump'], ['Shift', 'Dodge roll'], ['F', 'Ride your boar'],
       ['E', 'Talk, light, open, pick up'], ['1  2', 'Quick items'], ['Wheel', 'Camera closer or further'],
-      ['B', 'Pack'], ['J', 'Quests'], ['M', 'Map'], ['C', 'Character'], ['Esc', 'This menu, or close a window'],
+      ['X', 'Put your weapon away, or draw it. Away, the mouse is free'],
+      ['Right drag', 'Look about, with your weapon away'],
+      ['Click', 'With your weapon away: walk to a person or thing and use it'],
+      ['Hold Alt', 'A free mouse for the buttons on screen'],
+      ['1 to 9', 'Pick a line when talking'], ['E  Space  Enter', 'Go on, or take the lit line'],
+      ['Up  Down', 'Move through lines, shelves and notices'], ['Tab', 'Buy or sell, at a shop'],
+      ['B', 'Pack'], ['J', 'Quests'], ['M', 'Map'], ['C', 'Character'],
+      ['Esc', 'This menu, back a step, or leave a talk'],
     ];
   }
   const left = mode === 'portrait' ? 'lower half, left side' : 'left side';
