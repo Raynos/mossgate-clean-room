@@ -12,6 +12,7 @@ import type { LoopHandle } from '../audio/audio';
 import { castShadow } from '../render/engine';
 import { Shape } from '../render/fx';
 import { zoneAt } from '../world/layout';
+import { POI_AT } from './data/population';
 import type { Game, GameSystem } from './game';
 
 const GRAV_UP = 24, GRAV_DOWN = 31;
@@ -84,8 +85,9 @@ export class Travel implements GameSystem {
     found.sort((a, b) => b.p - a.p);
     const keep: { x: number; z: number }[] = [{ x: -148, z: -177 }, { x: -66, z: -110 }];
     const far = (c: { x: number; z: number }, d: number) => keep.every((k) => Math.hypot(k.x - c.x, k.z - c.z) > d);
-    // one within a short walk of the Hollow, for the first lesson
-    const near = found.find((c) => Math.hypot(c.x, c.z) < 135 && Math.hypot(c.x, c.z) > 45);
+    // one within a short walk of the Hollow, for the first lesson: on Thistle Hill, where Thistledown and Tusk points
+    const hill = POI_AT.thistle_hill;
+    const near = hill ? { x: hill[0], z: hill[1] } : found.find((c) => Math.hypot(c.x, c.z) < 135 && Math.hypot(c.x, c.z) > 45);
     if (near) keep.push(near);
     for (const c of found) { if (keep.length >= 20) break; if (c.p > 4 && far(c, 62)) keep.push(c); }
     for (const c of keep) this.addPatch(c.x, H.h(c.x, c.z), c.z);

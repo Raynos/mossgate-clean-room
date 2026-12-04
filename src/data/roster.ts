@@ -243,7 +243,7 @@ export const POIS = {
   hollow_yard: { name: 'The Yard', zone: 'hollow' }, inn: { name: 'The Kettle and Wick', zone: 'hollow' }, shrine: { name: 'The Moss Shrine', zone: 'hollow' },
   bounty_board: { name: 'Bounty Board', zone: 'hollow' }, stable: { name: 'Bryony’s Stable', zone: 'hollow' }, rootlift_top: { name: 'Root Lift', zone: 'hollow' },
   gate_north: { name: 'North Gate', zone: 'ridge' }, gate_south: { name: 'South Gate', zone: 'meadow' }, gate_east: { name: 'East Gate', zone: 'quarry' }, gate_west: { name: 'West Gate', zone: 'thicket' },
-  archery_green: { name: 'The Archery Green', zone: 'meadow' }, mill_pond: { name: 'The Mill Pond', zone: 'meadow' }, boar_paddock: { name: 'The Boar Run', zone: 'meadow' }, ford: { name: 'The Ford', zone: 'meadow' },
+  archery_green: { name: 'The Archery Green', zone: 'meadow' }, mill_pond: { name: 'The Mill Pond', zone: 'meadow' }, boar_paddock: { name: 'The Boar Run', zone: 'meadow' }, ford: { name: 'The Ford', zone: 'meadow' }, thistle_hill: { name: 'Thistle Hill', zone: 'meadow' },
   great_oak: { name: 'The Great Oak', zone: 'thicket' }, canopy_walk: { name: 'The Canopy Walk', zone: 'thicket' }, toadstool_dell: { name: 'Toadstool Dell', zone: 'thicket' },
   stepping_stones: { name: 'The Stepping Stones', zone: 'bog' }, sinkhole: { name: 'The Sinkhole', zone: 'bog' }, sedge_tor: { name: 'Sedge Tor', zone: 'bog' },
   quarry_floor: { name: 'The Quarry Floor', zone: 'quarry' }, giant_boots: { name: 'The Giant’s Boots', zone: 'quarry' }, giant_crown: { name: 'The Giant’s Crown', zone: 'quarry' },

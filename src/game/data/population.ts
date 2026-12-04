@@ -248,6 +248,8 @@ export const POI_AT: Partial<Record<PoiId, [x: number, z: number, radius: number
   mill_pond: [138, 50, 14],
   boar_paddock: [10, 150, 16],
   ford: [88, 121, 10],
+  // the thistledown on the rise above the Stile (travel.ts plants it at 80, 80): Thistledown and Tusk's first glide
+  thistle_hill: [80, 80, 9],
   // thicket
   great_oak: [-170, -28, 14],
   canopy_walk: [-146, 32, 12],

@@ -15,6 +15,7 @@ import type { MapDot, TagOpts } from '../ui/hud';
 import { HOLLOW_NPCS } from '../world/hollow';
 import { UNDER_POI } from '../world/under';
 import { UNDER_NPCS } from '../world/undergrowth';
+import { campSpec, pickCamp } from './campnear';
 import type { Camp } from './combat/types';
 import { CAMPS, COURSES_AT, ELITE_SPOTS, FIELD_NPCS, POI_AT } from './data/population';
 import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './data/underpop';
@@ -188,14 +189,16 @@ export class Folk implements GameSystem {
   locate(id: string): { x: number; y: number; z: number } | null {
     const p = this.people.get(id as NpcId);
     if (p) return { x: p.x, y: p.y, z: p.z };
-    const poi = POI_AT[id as PoiId];
-    if (poi) return { x: poi[0], y: this.g.world.H.h(poi[0], poi[1]), z: poi[1] };
-    const deep = UNDER_POI[id as PoiId];
-    if (deep) return { x: deep[0], y: id === 'long_stair' ? this.g.world.H.h(deep[0], deep[1]) : this.g.world.H.floorAt(deep[0], deep[1]), z: deep[1] };
+    // a fire first: a few fires share their id with the place round them (the Fallen-star Lantern stands
+    // 17 m from where the roots drop you), and a step that asks for the fire wants the fire itself
     if (id in FIRES) {
       const f = this.g.world.fires.fires.get(id as FireId);
       if (f) return { x: f.pos.x, y: f.pos.y, z: f.pos.z };
     }
+    const poi = POI_AT[id as PoiId];
+    if (poi) return { x: poi[0], y: this.g.world.H.h(poi[0], poi[1]), z: poi[1] };
+    const deep = UNDER_POI[id as PoiId];
+    if (deep) return { x: deep[0], y: id === 'long_stair' ? this.g.world.H.h(deep[0], deep[1]) : this.g.world.H.floorAt(deep[0], deep[1]), z: deep[1] };
     if (id.startsWith('elite:')) return this.eliteAt(id.slice(6) as EliteId);
     if (id.startsWith('kill:')) return this.campNear(id.slice(5));
     const c = COURSES_AT[id as CourseId];
@@ -216,21 +219,17 @@ export class Folk implements GameSystem {
 
   /** The nearest camp for a kill objective: `kind@zone`, either may be empty, `*` for the rare's hideout. */
   private campNear(spec: string): { x: number; y: number; z: number } | null {
-    const rare = spec.endsWith('*');
-    const [kind, zone] = (rare ? spec.slice(0, -1) : spec).split('@');
-    const H = this.g.world.H, p = this.g.player.pos;
-    let best: { x: number; y: number; z: number } | null = null, bd = Infinity;
-    const look = (list: readonly Camp[], under: boolean): void => {
-      for (const c of list) {
-        if ((kind && c.kind !== kind) || (zone && c.zone !== zone) || (rare && !c.id.includes('_rare_'))) continue;
-        const y = under ? H.floorAt(c.x, c.z) : H.h(c.x, c.z);
-        const d = Math.hypot(c.x - p.x, c.z - p.z) + Math.abs(y - p.y) * 3;
-        if (d < bd) { bd = d; best = { x: c.x, y, z: c.z }; }
-      }
+    const g = this.g, H = g.world.H, p = g.player.pos, foes = g.foes?.combat.enemies ?? [];
+    const yOf = (c: Camp, under: boolean): number => (under ? H.floorAt(c.x, c.z) : H.h(c.x, c.z));
+    // a camp near enough to be awake (combat/world.ts wakes them within 95 m) with nobody standing in it was just emptied
+    const live = (c: Camp, under: boolean): number | null => {
+      if (Math.hypot(c.x - p.x, yOf(c, under) - p.y, c.z - p.z) > 80) return null;
+      let n = 0;
+      for (const e of foes) if (e.group === c.id && e.state !== 'dead') n++;
+      return n;
     };
-    look(CAMPS, false);
-    look(UNDER_CAMPS, true);
-    return best;
+    const pick = pickCamp([{ camps: CAMPS, under: false }, { camps: UNDER_CAMPS, under: true }], campSpec(spec), p, g.sim.level(), yOf, live);
+    return pick ? { x: pick.camp.x, y: pick.y, z: pick.camp.z } : null;
   }
 
   // ------------------------------------------------------------ services

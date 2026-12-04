@@ -5,12 +5,20 @@ import type { GreetingSet } from '../dialogue';
 
 export const GREETINGS: Record<NpcId, GreetingSet> = {
   wren: {
+    // before the first flame you have nothing to keep out of the wind
     lines: [
       'Morning. Well. First light. Same thing, round here, for about a hundred years.',
-      'Got your flame? Keep it out of the wind and away from Fennick’s eyebrows.',
-      'A lamplighter’s job is never done. Mostly because the sun never comes up.',
+      'You’ll be the one who answered my note. Good. Come here, I’ve something for you.',
     ],
     after: [
+      {
+        flag: 'got_first_flame',
+        lines: [
+          'Morning. Well. First light. Same thing, round here, for about a hundred years.',
+          'Got your flame? Keep it out of the wind and away from Fennick’s eyebrows.',
+          'A lamplighter’s job is never done. Mostly because the sun never comes up.',
+        ],
+      },
       { flag: 'morning_broke', lines: ['The sun! On my face! I keep standing in it like a cat.', 'I’ve nothing to light. I don’t know what to do with my hands.'] },
       { flag: 'mistfall_begun', lines: ['Cold again. I don’t like it. The kettle doesn’t like it.', 'Four beacons. You can do it. You’ve done it before.'] },
       { flag: 'mistfall_ended', lines: ['Morning’s back. I’m not taking it for granted ever again.', 'Something under us is cross. We’ll deal with it. Tea first.'] },

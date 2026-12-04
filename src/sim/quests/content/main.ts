@@ -37,7 +37,7 @@ export const MAIN: QuestEntry[] = [
       progress: ['Pond, gate and shrine. Three braziers. You can count to three, I’ve seen you do it.'],
       turnin: [
         'Look at that. Smoke in the chimneys, steam off the pond. The Hollow looks almost awake.',
-        'Here. My old staff. Spin it near a flame and it’ll carry the fire for you. Mind the thatch.',
+        'That staff on your back is my old one. Keep it. Spin it near a flame and it’ll carry the fire for you. Mind the thatch.',
         'Every fire you light stays lit and pushes the mist back a little. That’s the whole job. It’s a big job.',
       ],
       scenes: {
@@ -246,6 +246,8 @@ export const MAIN: QuestEntry[] = [
     steps: [
       {
         text: 'Grab a thistledown head on a hilltop and glide',
+        // the nearest hilltop thistledown a level 6 hero can reach, on the meadow above the Stile
+        where: 'thistle_hill',
         objectives: [{ type: 'flag', flag: 'first_glide', text: 'Take your first glide' }],
         onDone: '.glide',
       },
