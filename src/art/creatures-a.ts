@@ -188,6 +188,18 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       rig.r(CHEST, Math.sin(t * 1.9) * 0.04 + 0.1 * sp); rig.r(HEAD, Math.sin(t * 1.3) * 0.08 - 0.15 * sp, Math.sin(t * 0.7) * 0.25 * (1 - sp));
       rig.r(AL, 0.3 * sp + Math.sin(t * 2) * 0.06, 0, 0.12); rig.r(AR, 0.3 * sp - Math.sin(t * 2) * 0.06, 0, -0.12);
       rig.r(FL, -0.25 + Math.sin(t * 2.4) * 0.08); rig.r(FR, -0.25 - Math.sin(t * 2.4) * 0.08);
+      // Spent (Old Hush after his ring): bowed right over with the bell hanging off his brow and both arms trailing
+      // to the floor, heaving for breath. He comes upright as the window shuts: that is the moment to step in.
+      const spent = a.spent ?? 0;
+      if (spent > 0) {
+        const k = ease(clamp01(spent * 2.4)), heave = Math.sin(t * 3.4) * 0.06 * k;
+        rig.p(BODY, 0, -0.16 * k, 0.05 * k); rig.r(BODY, 0.42 * k + heave);
+        rig.r(CHEST, 0.6 * k + heave); rig.r(HEAD, 0.55 * k, Math.sin(t * 1.1) * 0.12 * k);
+        rig.r(AL, -0.95 * k, 0, 0.3 * k); rig.r(AR, -0.95 * k, 0, -0.3 * k); rig.r(FL, 0.2 * k + heave); rig.r(FR, 0.2 * k - heave);
+        rig.r(HEM, -0.3 * k);
+        a.squash *= 1 - 0.1 * k;
+        return;
+      }
       if (!a.stage) return;
       const m = Math.max(w, s);
       switch (a.anim) {
@@ -339,6 +351,14 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       gait(rig, LEGS, a.phase, 0.5 * sp, 0.6);
       rig.r(HEAD, -0.03 - Math.sin(t * 0.9) * 0.02);
       a.squash *= 1 + (hop - 0.5) * 0.14 * sp;
+      // The one about to leap says so: its throat blows up like a bladder, shivering as it fills, and it sinks back
+      // on its haunches behind it with its chin up. In a pool full of toads this is the one to watch.
+      const lg = ease(clamp01(a.lunge ?? 0));
+      if (lg > 0) {
+        rig.p(THROAT, 0, -0.11 * lg + Math.sin(t * 34) * 0.014 * lg, 0.32 * lg);
+        rig.r(HEAD, -0.34 * lg); rig.r(BODY, -0.18 * lg); rig.p(BODY, 0, -0.05 * lg, -0.06 * lg);
+        rig.r(BL, -0.4 * lg); rig.r(BR, -0.4 * lg); rig.r(FL, 0.25 * lg); rig.r(FR, 0.25 * lg);
+      }
       if (!a.stage) return;
       switch (a.anim) {
         case 'hop': case 'flop': case 'surface': {

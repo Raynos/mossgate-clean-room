@@ -36,6 +36,9 @@ export interface CreatureAnim {
   aggro: boolean;
   /** out: vertical squash/stretch for the whole body (1 = none) */
   squash: number;
+  /** rule-side values a pose is drawn against (game/combat/animhooks.ts): 0..1 through the windup of a leap; 1 as a
+   *  spent window opens, falling to 0 as it shuts; 1 while this one is next to strike and winding up, 0.5 while due */
+  lunge?: number; spent?: number; next?: number;
 }
 
 export interface Family {
@@ -149,7 +152,8 @@ export class Creature {
     // flinch away from a hit
     const f = Math.max(0, 1 - a.hit / 0.24);
     if (f > 0) { rig.r(0, a.hitF * 0.45 * f, 0, -a.hitS * 0.45 * f); rig.p(0, a.hitS * 0.06 * f, 0, a.hitF * 0.1 * f); a.squash *= 1 - 0.2 * f * f; }
-    if (a.state === 'stagger') { rig.r(0, -0.28, 0, Math.sin(a.time * 15) * 0.14); a.squash *= 0.93; }
+    if ((a.spent ?? 0) > 0) { /* a spent creature has its own pose (the family draws it), not the borrowed slump */ }
+    else if (a.state === 'stagger') { rig.r(0, -0.28, 0, Math.sin(a.time * 15) * 0.14); a.squash *= 0.93; }
     else if (a.exposed) rig.r(0, Math.sin(a.time * 5.5) * 0.16, 0, Math.cos(a.time * 5.5) * 0.16);
     else if (a.state === 'alert') { const u = Math.sin(clamp01(a.stateT / 0.42) * Math.PI); rig.p(0, 0, 0.16 * u, 0); a.squash *= 1 + 0.14 * u; }
     if (a.dead >= 0) { const d = clamp01(a.dead / 0.3); rig.r(0, -0.9 * ease(d)); a.squash *= 1 + 0.3 * Math.sin(d * Math.PI) - 0.35 * d; }
