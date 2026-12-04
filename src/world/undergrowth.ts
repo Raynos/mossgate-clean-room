@@ -66,15 +66,67 @@ function shrooms(ps: PropSet, r: Rng, n: number, s: number, hue: keyof typeof HU
   }
 }
 
+const lerpHex = (a: number, b: number, t: number): number => {
+  const f = (sh: number) => Math.round(((a >> sh) & 255) * (1 - t) + ((b >> sh) & 255) * t);
+  return (f(16) << 16) | (f(8) << 8) | f(0);
+};
+
+/**
+ * Dripstone, built as drip builds it: not a cone but a stack of courses, each narrower than the one under it and
+ * a little off its centre, ending in a point, or sheared off flat where one fell. One joint carries a pale seam of
+ * mineral. `dir` 1 stands on the floor from y0, -1 hangs from the roof.
+ */
+function dripstone(ps: PropSet, q: Rng, h: number, w: number, col: number, top: number, dir: 1 | -1, y0: number, lx: number, ry: number, lz: number, seed: number): void {
+  const S = ps.stone;
+  const sheared = q() < 0.3, n = 3 + Math.floor(q() * 2);
+  const seamAt = 1 + Math.floor(q() * (n - 1));
+  let y = y0, rad = w, ox = 0, oz = 0;
+  const full = h * (sheared ? 0.62 : 1);
+  for (let i = 0; i < n; i++) {
+    const t = i / n, sh = (full / n) * (1.2 - t * 0.4);
+    const r1 = rad * (0.6 + q() * 0.14);
+    const c = lerpHex(col, top, t), c1 = lerpHex(col, top, Math.min(1, t + 1 / n));
+    const last = i === n - 1;
+    if (i === seamAt) S.cyl(rad * 1.03, rad * 1.07, sh * 0.16, 6, [ox, y + dir * sh * 0.05, oz, lx, ry + i * 0.9, lz], { color: lerpHex(top, 0xd8e2ee, 0.6), flat: true });
+    if (last && !sheared) {
+      S.cone(rad, sh * 1.5, 6, [ox, y, oz, (dir < 0 ? Math.PI : 0) + lx + (q() - 0.5) * 0.24, ry + i * 0.9, lz], { color: dir < 0 ? c1 : c, colorTop: dir < 0 ? c : c1, lumpy: rad * 0.12, flat: true, seed: seed + i });
+    } else {
+      S.cyl(dir < 0 ? rad : r1, dir < 0 ? r1 : rad, sh, 6, [ox, y + dir * sh * 0.5, oz, lx, ry + i * 0.9, lz], { color: dir < 0 ? c1 : c, colorTop: dir < 0 ? c : c1, lumpy: rad * 0.15, flat: true, seed: seed + i });
+      // where it sheared, the break is a slanted pale face with a chip standing proud at one edge
+      if (last) {
+        S.cyl(r1 * 0.98, r1 * 0.98, sh * 0.12, 6, [ox, y + dir * sh, oz, lx + 0.32 * dir, ry, lz + 0.2], { color: lerpHex(top, 0xe4e8f0, 0.45), flat: true });
+        S.cone(r1 * 0.34, sh * 0.5, 4, [ox + r1 * 0.5, y + dir * sh * 0.95, oz, (dir < 0 ? Math.PI : 0) + 0.2, ry, 0], { color: c1, flat: true });
+      }
+    }
+    y += dir * sh * 0.92; rad = r1;
+    ox += (q() - 0.5) * rad * 0.34; oz += (q() - 0.5) * rad * 0.34;
+  }
+  if (dir > 0) {
+    // rock shoulders at its foot: what broke off it, and what the floor heaved up round it
+    const k = 2 + Math.floor(q() * 3);
+    for (let i = 0; i < k; i++) {
+      const a = q() * TAU, d = w * (0.85 + q() * 0.5), rr = w * (0.28 + q() * 0.3);
+      S.ico(rr, 0, [Math.cos(a) * d, y0 + rr * 0.3, Math.sin(a) * d, q() * 3, q() * 3, 0, 1.2, 0.62, 1], { color: lerpHex(col, 0x20242e, 0.2), colorTop: lerpHex(col, top, 0.5), lumpy: rr * 0.2, flat: true, seed: seed + 9 + i });
+    }
+  }
+}
+
 function stalagmite(ps: PropSet, r: Rng, h: number, w: number, col: number, top: number): void {
-  ps.stone.cone(w, h, 6, [0, -0.3, 0, (r() - 0.5) * 0.16, r() * 6, (r() - 0.5) * 0.16], { color: col, colorTop: top, lumpy: w * 0.16, flat: true, seed: Math.floor(r() * 99) });
-  if (r() < 0.5) ps.stone.cone(w * 0.55, h * 0.55, 5, [w * 0.9, -0.3, w * 0.3 * (r() - 0.5), 0, r() * 6, 0], { color: col, colorTop: top, lumpy: w * 0.1, flat: true });
+  // (the same draws from the room's own dice as the plain cone took, so nothing else in the cave moves)
+  const lx = (r() - 0.5) * 0.16, ry = r() * 6, lz = (r() - 0.5) * 0.16, seed = Math.floor(r() * 99);
+  const twin = r() < 0.5, tz = twin ? w * 0.3 * (r() - 0.5) : 0, tr = twin ? r() * 6 : 0;
+  const q = mulberry32(seed * 131 + Math.floor(h * 97) + 7);
+  dripstone(ps, q, h, w, col, top, 1, -0.3, lx, ry, lz, seed);
+  if (twin) ps.at(w * 0.95, 0, tz, tr, 1, () => dripstone(ps, q, h * 0.5, w * 0.5, col, top, 1, -0.3, 0, 0, (q() - 0.5) * 0.3, seed + 31));
   if (w > 0.5) ps.cyl(0, h * 0.25, 0, w * 0.6, h * 0.3);
 }
 
 function stalactite(ps: PropSet, r: Rng, h: number, w: number, col: number, tip: number): void {
-  ps.stone.cone(w, h, 6, [0, 0.4, 0, Math.PI + (r() - 0.5) * 0.12, r() * 6, 0], { color: tip, colorTop: col, lumpy: w * 0.14, flat: true, seed: Math.floor(r() * 99) });
-  if (r() < 0.6) ps.stone.cone(w * 0.5, h * 0.5, 5, [w, 0.4, w * 0.4, Math.PI, r() * 6, 0], { color: tip, colorTop: col, flat: true });
+  const lx = (r() - 0.5) * 0.12, ry = r() * 6, seed = Math.floor(r() * 99);
+  const twin = r() < 0.6, tr = twin ? r() * 6 : 0;
+  const q = mulberry32(seed * 173 + Math.floor(h * 89) + 3);
+  dripstone(ps, q, h, w, col, tip, -1, 0.4, lx, ry, 0, seed);
+  if (twin) ps.at(w, 0, w * 0.4, tr, 1, () => dripstone(ps, q, h * 0.5, w * 0.5, col, tip, -1, 0.4, 0, 0, 0, seed + 31));
 }
 
 function crystals(ps: PropSet, r: Rng, s: number, col: number, top: number, lit: number): void {
