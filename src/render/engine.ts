@@ -1,6 +1,7 @@
 // Renderer, sun shadow pass and the post chain (HDR scene → bloom → grade).
 import * as THREE from 'three';
 import { G } from './globals';
+import { LOOK, LOOK_DEPTH, LOOK_PRE, lookFinalFrag, lookPreFrag } from './look';
 
 export const SHADOW_LAYER = 1;
 
@@ -139,6 +140,11 @@ export class Engine {
   private down: Pass;
   private up: Pass;
   private final: Pass;
+  /** Style spike (look.ts): the paper look's extra pass and its target; null with no look. */
+  private lookPre: Pass | null = null;
+  private rtLook: THREE.WebGLRenderTarget | null = null;
+  private lookView = new THREE.Vector4();
+  private lookNearFar = new THREE.Vector2();
   private black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
 
   readonly shadowCam = new THREE.OrthographicCamera(-70, 70, 70, -70, 1, 700);
@@ -175,7 +181,10 @@ export class Engine {
 
     this.down = new Pass(downFrag, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uThreshold: { value: 0 } });
     this.up = new Pass(upFrag, { tSrc: { value: null }, tAdd: { value: null }, uTexel: { value: new THREE.Vector2() }, uSpread: { value: 1 } });
-    this.final = new Pass(finalFrag, {
+    const lookU = { tDepth: { value: null }, uNoiseTex: G.uNoiseTex, uView: { value: this.lookView }, uNearFar: { value: this.lookNearFar } };
+    if (LOOK_PRE) this.lookPre = new Pass(lookPreFrag, { tScene: { value: null }, ...lookU });
+    this.final = new Pass(LOOK ? lookFinalFrag : finalFrag, {
+      ...(LOOK ? lookU : {}),
       tScene: { value: null }, tBloom: { value: null }, tGlare: { value: null }, uAdapt: { value: 1 }, uBloom: { value: 0.5 }, uExposure: { value: 1 }, uSaturation: { value: 1 }, uContrast: { value: 0 },
       uTintShadow: { value: this.post.tintShadow }, uTintHigh: { value: this.post.tintHigh }, uVignette: { value: 0.3 }, uTime: G.uTime,
       uFlash: { value: this.post.flash }, uFade: { value: 0 }, uAspect: { value: new THREE.Vector2(1, 1) },
@@ -227,6 +236,16 @@ export class Engine {
     const type = this.halfFloat();
     this.rtScene?.dispose();
     this.rtScene = new THREE.WebGLRenderTarget(pw, ph, { type, samples: this.quality.msaa, depthBuffer: true, colorSpace: THREE.NoColorSpace });
+    if (LOOK_DEPTH) {
+      // the look's post chain reads the scene's depth (resolved from the MSAA buffer by three)
+      const dt = new THREE.DepthTexture(pw, ph, THREE.UnsignedIntType);
+      dt.minFilter = dt.magFilter = THREE.NearestFilter;
+      this.rtScene.depthTexture = dt;
+    }
+    if (LOOK_PRE) {
+      this.rtLook?.dispose();
+      this.rtLook = new THREE.WebGLRenderTarget(pw, ph, { type, depthBuffer: false, colorSpace: THREE.NoColorSpace });
+    }
     for (const t of this.rtBloom) t.dispose();
     for (const t of this.rtBloomUp) t.dispose();
     this.rtBloom = []; this.rtBloomUp = [];
@@ -329,6 +348,18 @@ export class Engine {
 
     const u = this.final.mat.uniforms;
     u.tScene.value = this.rtScene.texture;
+    if (LOOK) {
+      this.lookView.set(1 / this.rtScene.width, 1 / this.rtScene.height, (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2)) / this.rtScene.height, this.pixelScale);
+      this.lookNearFar.set(this.camera.near, this.camera.far);
+      u.tDepth.value = this.rtScene.depthTexture;
+      if (this.lookPre && this.rtLook) {
+        const p = this.lookPre.mat.uniforms;
+        p.tScene.value = this.rtScene.texture;
+        p.tDepth.value = this.rtScene.depthTexture;
+        this.lookPre.render(r, this.rtLook);
+        u.tScene.value = this.rtLook.texture;
+      }
+    }
     u.tBloom.value = acc;
     u.tGlare.value = this.rtBloom[n - 1].texture;
     u.uAdapt.value = this.post.adapt;

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { G } from './globals';
 import { COMMON, FOG, LIGHTING, UNIFORMS, VERT_BODY, VERT_COMMON } from './glsl';
+import { LOOK } from './look';
 
 export interface ToonOpts {
   color?: THREE.ColorRepresentation;
@@ -216,7 +217,7 @@ void main() {
   vec3 col = vCol * uTint;
   float f = 1.0 - exp(-distance(vWp, uCamPos) * uFog.x * 0.6);
   col = mix(col, uFogColor * luma(col), f * (1.0 - pl.under));
-  gl_FragColor = vec4(col, uOpacity);
+  gl_FragColor = vec4(col, uOpacity);${LOOK ? '\n#ifdef VEIL\n  gl_FragColor.a = 0.0;\n#endif' : ''}
 }
 `;
 /** Self-lit colour (HDR: values above 1 bloom). */
@@ -224,6 +225,8 @@ export function glow(color: THREE.ColorRepresentation, strength = 2, o: { additi
   const c = new THREE.Color(color).multiplyScalar(strength);
   return new THREE.ShaderMaterial({
     uniforms: { ...G, uTint: { value: c }, uOpacity: { value: o.opacity ?? 1 }, uWindAmt: { value: 0 } },
+    // under a look, an opaque glow writes the veil so the post chain draws no line on it
+    defines: LOOK && !o.additive && (o.opacity ?? 1) >= 1 ? { VEIL: '' } : {},
     vertexShader: vert,
     fragmentShader: glowFrag,
     vertexColors: o.vertexColors ?? false,

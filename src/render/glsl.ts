@@ -2,7 +2,9 @@
 // so the whole picture holds together: toon bands, coloured shadow, mist that
 // lies in the low ground and rolls back from lit fires.
 
-export const UNIFORMS = /* glsl */ `
+import { LOOK_DEFINES, LOOK_FOG, LOOK_FOG_CALL, LOOK_LIGHT, LOOK_SHADE_CALL, LOOK_SURFACE } from './look';
+
+export const UNIFORMS = /* glsl */ `${LOOK_DEFINES}
 uniform float uTime;
 uniform vec3 uSunDir;
 uniform vec3 uSunColor;
@@ -92,8 +94,8 @@ vec3 dewy(vec3 albedo, float wake) {
   return mix(asleep, albedo, wake);
 }
 
-// Toon lighting. \`spec\` adds a soft sheen (wet stone, water, bronze). \`rim\` is 0..1.
-vec3 shade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim, float emissive) {
+${LOOK_SURFACE}${LOOK_LIGHT}// Toon lighting. \`spec\` adds a soft sheen (wet stone, water, bronze). \`rim\` is 0..1.
+vec3 shade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim, float emissive) {${LOOK_SHADE_CALL}
   vec3 V = normalize(uCamPos - wp);
   float ndl = dot(N, uSunDir);
   // two soft bands, a painter's light: a core shadow edge and a lighter half-tone
@@ -117,9 +119,9 @@ vec3 shade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim, fl
 }
 `;
 
-export const FOG = /* glsl */ `
+export const FOG = /* glsl */ `${LOOK_FOG}
 // Distance haze + ground mist. Mist is thick where the land is low and still asleep.
-vec3 applyFog(vec3 col, vec3 wp, Place pl) {
+vec3 applyFog(vec3 col, vec3 wp, Place pl) {${LOOK_FOG_CALL}
   vec3 toP = wp - uCamPos;
   float dist = length(toP);
   vec3 dir = toP / max(dist, 0.001);

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mulberry32 } from '../core/math';
 import { G } from './globals';
 import { UNIFORMS } from './glsl';
+import { LOOK_FLOWER, LOOK_GRASS_BLADE, LOOK_GRASS_FOG, LOOK_SURFACE, LOOK_VEIL_ALPHA } from './look';
 import { GRID_N, Heights } from '../world/heights';
 import { HALF } from '../world/layout';
 import type { Maps } from '../world/maps';
@@ -45,7 +46,7 @@ uniform vec2 uCenter;
 attribute vec3 aOff;
 varying vec3 vCol;
 varying vec4 vFog;
-
+${LOOK_SURFACE}
 vec2 groundUv(vec2 xz) { return (xz + 250.0) / 500.0 * (${(GRID_N - 1).toFixed(1)} / ${GRID_N.toFixed(1)}) + 0.5 / ${GRID_N.toFixed(1)}; }
 
 float shadowAt(vec3 wp) {
@@ -57,7 +58,7 @@ float shadowAt(vec3 wp) {
   return mix(mix(1.0, s, uShadow.y), 1.0, fade);
 }
 
-vec4 fogAt(vec3 wp, float wake, float hollow, float ground) {
+vec4 fogAt(vec3 wp, float wake, float hollow, float ground) {${LOOK_GRASS_FOG}
   vec3 toP = wp - uCamPos;
   float dist = length(toP);
   float sunAmt = pow(max(dot(toP / max(dist, 0.001), uSunDir), 0.0), 6.0);
@@ -153,7 +154,7 @@ void main() {
   vCol = albedo * (light + uSunColor * back * 0.45);
   // the hottest blades bleach toward straw instead of climbing into neon
   float hot = smoothstep(0.62, 1.25, max(vCol.r, vCol.g));
-  vCol = mix(vCol, vec3(dot(vCol, vec3(0.3, 0.6, 0.1))) * vec3(1.02, 1.0, 0.86), hot * 0.42);
+  vCol = mix(vCol, vec3(dot(vCol, vec3(0.3, 0.6, 0.1))) * vec3(1.02, 1.0, 0.86), hot * 0.42);${LOOK_GRASS_BLADE}
   vFog = fogAt(wp, wake, ht.b, ht.r);
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }
@@ -219,7 +220,7 @@ void main() {
   albedo = mix(albedo, dewy(albedo, wake) * 0.85, 1.0 - open);
   float sh = shadowAt(vec3(base.x, gt.r + 0.3, base.y));
   vec3 light = lightAt(wp, normalize(gn + vec3(0.0, 1.0, 0.0)), wake, sh);
-  vCol = albedo * light * (1.0 + aPart.y * 0.15);
+  vCol = albedo * light * (1.0 + aPart.y * 0.15);${LOOK_FLOWER}
   vFog = fogAt(wp, wake, ht.b, ht.r);
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }
@@ -228,7 +229,7 @@ void main() {
 const frag = /* glsl */ `
 varying vec3 vCol;
 varying vec4 vFog;
-void main() { gl_FragColor = vec4(mix(vCol, vFog.rgb, vFog.a), 1.0); }
+void main() { gl_FragColor = vec4(mix(vCol, vFog.rgb, vFog.a), ${LOOK_VEIL_ALPHA}); }
 `;
 
 export class Grass {

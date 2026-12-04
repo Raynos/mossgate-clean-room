@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { G } from './globals';
 import { COMMON, UNIFORMS } from './glsl';
+import { veilBlend } from './look';
 
 export const enum Shape { Soft = 0, Spark = 1, Leaf = 2, Ring = 3, Star = 4, Puff = 5, Drop = 6 }
 
@@ -121,6 +122,7 @@ class Batch {
       uniforms: { ...G }, vertexShader: pVert, fragmentShader: pFrag, transparent: true, depthWrite: false,
       blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
     });
+    veilBlend(m, additive);
     this.mesh = new THREE.Mesh(g, m);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = additive ? 21 : 20;
@@ -308,6 +310,7 @@ export class Flames {
     this.geo.setAttribute('aFlame', (this.aAttr = new THREE.InstancedBufferAttribute(this.a, 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute));
     this.geo.setAttribute('aParam', (this.bAttr = new THREE.InstancedBufferAttribute(this.b, 4).setUsage(THREE.DynamicDrawUsage) as THREE.InstancedBufferAttribute));
     const m = new THREE.ShaderMaterial({ uniforms: { uTime: G.uTime, uWind: G.uWind, uNoiseTex: G.uNoiseTex }, vertexShader: fVert, fragmentShader: fFrag, transparent: true, depthWrite: false, blending: THREE.NormalBlending, side: THREE.DoubleSide });
+    veilBlend(m, false);
     this.mesh = new THREE.Mesh(this.geo, m);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 19;

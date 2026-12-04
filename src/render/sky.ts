@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { clamp, lerp, sat, smoothstep } from '../core/math';
 import { G } from './globals';
+import { LOOK, LOOK_DEFINES, LOOK_SKY_LOBES } from './look';
 
 const skyVert = /* glsl */ `
 varying vec3 vDir;
@@ -11,7 +12,7 @@ void main() {
   gl_Position = p.xyww;
 }
 `;
-const skyFrag = /* glsl */ `
+const skyFrag = /* glsl */ `${LOOK_DEFINES}
 uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uHorizonSun; uniform vec3 uSunDisk; uniform vec3 uTrueSun;
 uniform vec3 uCloudLit; uniform vec3 uCloudShade; uniform vec3 uFogColor; uniform vec3 uFogSun; uniform vec3 uMoonDir;
 uniform float uTime; uniform float uCover; uniform float uStars; uniform float uVeil; uniform float uCave;
@@ -41,8 +42,8 @@ void main() {
   // sun: a soft storybook disc with a wide glow
   float disc = smoothstep(0.99905, 0.99935, sd);
   col += uSunDisk * (disc * 6.0 + pow(sat(sd), 900.0) * 1.5 + pow(sat(sd), 48.0) * 0.32 + pow(sat(sd), 7.0) * 0.12);
-  // clouds: two drifting layers, lit on the side that faces the sun
-  if (h > -0.02) {
+  // clouds: two drifting layers, lit on the side that faces the sun${LOOK === 'paint' ? LOOK_SKY_LOBES : ''}
+  if (h > ${LOOK === 'paint' ? '9.0' : '-0.02'}) {
     vec2 p = d.xz / (h + 0.16);
     vec2 w = vec2(uTime * 0.0035, uTime * 0.0012);
     float a = texture2D(uNoiseTex, p * 0.21 + w).r;

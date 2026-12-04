@@ -95,7 +95,28 @@ set first and colour graded once at the end (law 3).
 One per area, before it is built: the bible entry, the API, the values
 started from. No receipt, no build.
 
-(none yet)
+### Lane S: the style spike (`?look=ink|paint|paper`)
+
+> Written by: Claude (Fable 5.2, lane S)
+
+Read: the ten laws, §1.8, §2.4, §2.5, §3.2, §3.4, §10 whole, §11. A
+spike, not the look: `src/render/look.ts` holds all of it, behind one
+URL dial (§10.9), and the default picture compiles from the same
+shader text as before. Results: `docs/look/spike/README.md`.
+
+| Built                | Bible entry and API            | Started from       |
+|----------------------|--------------------------------|--------------------|
+| Stay on WebGL        | §1.8; the room's own `Pass`    | no composer        |
+| Ink line             | §2.4 (depth, the veil trap)    | 1.5 px, 30 to 52   |
+|                      | a `DepthTexture` on the scene  | degrees of crease  |
+| No line on glow      | §2.4 trap: coverage in alpha   | alpha 0 from glow  |
+| Line drawn in tones  | §10.1: edges after the curve   | after the grade    |
+| Two tones, sky shade | §2.5: one sky term, one bounce | shade x1.55 sky    |
+| One atmosphere       | §3.2: one fog call, grass too  | haze from 22 m     |
+| Lobed cloud (paint)  | §3.4: lobes on a level base    | 26 and 15 a turn   |
+| Bloom untouched      | §10.5: only emitters glow      | 0.92, 0.55 as now  |
+| Paper tooth          | §10.6: in the last pass        | 5% of value        |
+| Low tier shot        | law 10                         | one frame a look   |
 
 ## Rounds
 
