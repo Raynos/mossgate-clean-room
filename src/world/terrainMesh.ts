@@ -6,7 +6,7 @@ import { castShadow } from '../render/engine';
 import { G } from '../render/globals';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
 import { CELL, GRID_N, Heights } from './heights';
-import { HALF } from './layout';
+import { HALF, P, QUARRY_FLOOR_Y } from './layout';
 import type { Maps } from './maps';
 
 const vert = /* glsl */ `
@@ -267,6 +267,23 @@ void main() {
         h = max(h, line * seg * face * keep * step(0.5 - slope * 0.7, rnd2));
       }
       hInk = max(hInk, h * hk * 0.8);
+    }
+  }
+  {
+    // the quarry pit's floor is cut stone: the saw lines of the beds the blocks came off, in courses square to the
+    // stair tower, their cross cuts staggered and the pen lifting along them. Without them the floor asleep was
+    // blank paper (the pit is found the way maps.ts finds it for its dust)
+    float pitK = (1.0 - smoothstep(0.5, 1.5, vWp.y - ${QUARRY_FLOOR_Y.toFixed(1)})) * step(distance(vWp.xz, vec2(${P.quarry_floor[0].toFixed(1)}, ${P.quarry_floor[1].toFixed(1)})), 80.0);
+    pitK *= 1.0 - smoothstep(40.0, 85.0, distance(vWp, uCamPos));
+    if (pitK > 0.01) {
+      vec2 q = mat2(0.878, -0.479, 0.479, 0.878) * vWp.xz;
+      float rowf = q.y / 2.6 + (n2 - 0.5) * 0.06, row = floor(rowf + 0.5);
+      float colf = q.x / 4.2 + fract(sin(row * 12.9898) * 43758.5453) + (n3 - 0.5) * 0.03;
+      float lr = 1.0 - smoothstep(0.008, 0.008 + fwidth(rowf) * 1.5, abs(fract(rowf + 0.5) - 0.5));
+      float lc = 1.0 - smoothstep(0.005, 0.005 + fwidth(colf) * 1.5, abs(fract(colf + 0.5) - 0.5));
+      float lift = smoothstep(0.4, 0.5, texture2D(uNoiseTex, q * 0.045).r);
+      float keep = step(0.38, fract(sin((floor(colf + 0.5) + row * 31.0) * 78.233) * 43758.5453));
+      hInk = max(hInk, max(lr * lift, lc * keep * 0.8) * pitK * mix(1.0, 0.45, pl.wake));
     }
   }
 #endif
