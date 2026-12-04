@@ -49,12 +49,13 @@ export const CAMPS: Camp[] = [
   camp('thicket_rare_snuffer_1', 'thicket', 'snuffer', -210, -70, 5, 1, 6, 270), // Brass Snuffer, at the end of the far bramble path
   camp('thicket_rare_thornhound_1', 'thicket', 'thornhound', -104, 112, 5, 1, 6, 270), // Rosethorn, in the roses by the Toadstool Dell
   // ---- Sedgemere Bog (7–9): bogtoads at the water's edge, wisps over the hummocks
-  camp('bog_bogtoad_1', 'bog', 'bogtoad', 147, 99, 7, 5, 7, 60),
+  // four toads a camp, not five: five at the hero's own level killed a level 8 playtester (camps.test.ts)
+  camp('bog_bogtoad_1', 'bog', 'bogtoad', 147, 99, 7, 4, 7, 60),
   camp('bog_bogtoad_2', 'bog', 'bogtoad', 114, 171, 7, 4, 7, 45),
   camp('bog_wisp_1', 'bog', 'wisp', 213, 48, 6, 3, 7, 45),
   camp('bog_wisp_5', 'bog', 'wisp', 166, 61, 6, 3, 7, 45), // the first lights you see from the meadow lane
   camp('bog_bogtoad_3', 'bog', 'bogtoad', 102, 201, 7, 4, 8, 60),
-  camp('bog_bogtoad_4', 'bog', 'bogtoad', 216, 108, 7, 5, 8, 75),
+  camp('bog_bogtoad_4', 'bog', 'bogtoad', 216, 108, 7, 4, 8, 75),
   camp('bog_wisp_2', 'bog', 'wisp', 198, 168, 6, 3, 8, 60),
   camp('bog_wisp_3', 'bog', 'wisp', 162, 216, 6, 4, 9, 75),
   camp('bog_wisp_4', 'bog', 'wisp', 219, 216, 6, 3, 9, 75),

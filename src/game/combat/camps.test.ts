@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CAMPS, ELITE_SPOTS } from '../data/population';
 import { BUSY_NOTICE, ELITE_LEVELS, JOIN_LEVELS, noticeRange, STARTER_LEVEL, starterGap } from './camps';
 import { KINDS } from './kinds';
+import { HeroBot, runFight } from './bots';
 import { makeRig, run } from './testing';
 
 const starters = CAMPS.filter((c) => c.level <= STARTER_LEVEL);
@@ -67,6 +68,27 @@ describe('one fight at a time in the first hour', () => {
       r.player.x = a.x + ux * (a.radius + 10); r.player.z = a.z + uz * (a.radius + 10);
       run(r, 40);
       expect([...new Set(others)]).toEqual([]);
+    });
+  }
+
+  // M2/M7: a level 8 hero died to the natural toad camp near (209, 108), the
+  // only bog camp of five at its level. Toads still punish mashing (band 7-9
+  // in skills.test.ts and weapons.test.ts); what is held here is that no bog
+  // camp outnumbers the rest, and one who answers never dies to it.
+  for (const c of CAMPS.filter((k) => k.kind === 'bogtoad' && k.count > 1)) {
+    it(`${c.id} (level ${c.level}, ${c.count} toads) never kills a hero of its level who answers`, () => {
+      expect(c.count).toBeLessThanOrEqual(4);
+      for (let seed = 1; seed <= 6; seed++) {
+        const r = makeRig(c.level, seed);
+        r.world.setCamps([c], []);
+        r.player.x = c.x - 45; r.player.z = c.z;
+        run(r, 2);
+        r.player.x = c.x - c.radius - 4;
+        const bot = new HeroBot(r, { policy: 'answer', group: c.id, seed, food: [] });
+        const f = runFight(r, bot, () => r.world.groupAlive(c.id) === 0 && r.world.enemies.some((e) => e.group === c.id), 180);
+        expect(f.died, `seed ${seed}`).toBe(false);
+        expect(f.won, `seed ${seed}`).toBe(true);
+      }
     });
   }
 });
