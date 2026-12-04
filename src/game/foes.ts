@@ -512,7 +512,10 @@ export class Foes implements GameSystem {
         for (let i = 0; i < pos.count; i++) {
           const lx = ap.getX(i) * R, lz = ap.getY(i) * R;
           const wx = m.x + lx * cy + lz * sy, wz = m.z - lx * sy + lz * cy;
-          pos.setXYZ(i, wx, Math.max(this.groundAt(wx, m.y + 2, wz), this.combat.env.water(wx, wz)) + 0.07, wz);
+          // (a mark lies on the floor it was cast on: where a far corner of it falls in rock or past a cave's wall the
+          // ground found there is the land above, and the mark stood up as an orange blade through the whole view)
+          const gy = Math.max(this.groundAt(wx, m.y + 2, wz), this.combat.env.water(wx, wz));
+          pos.setXYZ(i, wx, Math.min(m.y + 2.5, Math.max(m.y - 6, gy)) + 0.07, wz);
         }
         pos.needsUpdate = true;
       }
