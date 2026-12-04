@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { clamp, damp, easeInOutCubic, lerp } from '../core/math';
 import type { Engine } from '../render/engine';
+import { bodyShown, layoutOf, tiltFor, TRAVEL, type Layout } from './framing';
 import type { Physics } from './physics';
 
 const _f = new THREE.Vector3(), _p = new THREE.Vector3(), _e = new THREE.Vector3(), _d = new THREE.Vector3();
@@ -27,6 +28,13 @@ export class CameraRig {
   readonly eye = new THREE.Vector3();
   private pivot = new THREE.Vector3();
   private dist = 5;
+  /** how far the boom is tipped above the line of sight, so the hero stands low in the frame */
+  private tilt = 0;
+  private side = 0;
+  /** portrait, landscape or desktop: read by the talk and fight shots too */
+  layout: Layout = 'portrait';
+  /** 1 with room behind the hero, 0 when the lens is pressed up against the hood: the body is dithered by it */
+  bodyShown = 1;
   /** the boom has been pushed in so close that the hero would fill the frame (with a little hysteresis) */
   squeezed = false;
   private trauma = 0;
@@ -112,18 +120,28 @@ export class CameraRig {
     this.flat.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
 
     // ---- third-person boom
-    const headY = o.height * (o.mounted ? 1.25 : 0.93) + (portrait ? 0.42 : 0.2);
-    _p.set(feet.x, feet.y + headY, feet.z);
+    const lay = TRAVEL[(this.layout = layoutOf(this.engine.width, this.engine.height))];
+    // the boom turns about the chest, so the feet can be set low in the frame and the view ahead stays open over the hood
+    const anchor = o.height * (o.mounted ? 1.2 : 0.84);
+    _p.set(feet.x, feet.y + anchor, feet.z);
     if (this.first) { this.pivot.copy(_p); this.first = false; }
     // the pivot trails the body a touch: it gives runs and landings their weight
     this.pivot.x = damp(this.pivot.x, _p.x, 22, dt); this.pivot.z = damp(this.pivot.z, _p.z, 22, dt);
     this.pivot.y = damp(this.pivot.y, _p.y, o.grounded ? 12 : 20, dt);
     if (this.pivot.distanceToSquared(_p) > 36) this.pivot.copy(_p);
-    const want = (portrait ? 4.5 : 4.2) * this.zoom * (o.mounted ? 1.14 : 1) * (o.under ? 0.86 : 1) * (1 + Math.max(0, -pitch) * 0.2);
-    // shoulder offset: a little to the right in landscape, centred in portrait
-    const side = portrait ? 0 : -0.42;
-    _e.set(this.pivot.x + Math.cos(this.yaw) * side, this.pivot.y - this.landDip, this.pivot.z - Math.sin(this.yaw) * side);
-    _d.copy(_f).multiplyScalar(-1);
+    // speed draws the lens back a little: a sprint, a gallop and a glide all want more road in view
+    const fast = clamp((o.speed - 6.5) / 9, 0, 1);
+    const want = lay.depth * this.zoom * (o.mounted ? 1.14 : 1) * (o.under ? 0.86 : 1) * (1 + Math.max(0, -pitch) * 0.2) * (1 + fast * 0.12);
+    // shoulder: the lens stands to the hero's right, unless a wall is there
+    const sideWant = lay.side * (1 - k);
+    const rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw);
+    const sideRoom = sideWant > 0.01 ? this.physics.sweep(this.pivot.x, this.pivot.y, this.pivot.z, rx, 0, rz, sideWant, LENS, THIN) : 0;
+    this.side = sideRoom < this.side ? sideRoom : damp(this.side, sideRoom, 4, dt);
+    _e.set(this.pivot.x + rx * this.side, this.pivot.y - this.landDip, this.pivot.z + rz * this.side);
+    // tipped up by the tilt, the lens looks along the line of sight from above it
+    this.tilt = damp(this.tilt, tiltFor(lay.feet, (this.engine.camera.fov * Math.PI) / 180, anchor, this.dist) * (1 - k), 5, dt);
+    const bp = pitch - this.tilt, cb = Math.cos(bp);
+    _d.set(-Math.sin(yaw) * cb, -Math.sin(bp), -Math.cos(yaw) * cb);
     // looking up: the camera settles low behind the heels instead of burying itself in the ground,
     // so the hero stays small at the foot of the frame and the sky (or the cave roof) fills the rest
     let reach = want;
@@ -136,9 +154,11 @@ export class CameraRig {
       reach = _d.length();
       _d.multiplyScalar(1 / reach);
     }
-    let room = this.physics.raycast(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, reach + 0.3) - 0.3;
-    room = Math.max(0.5, Math.min(reach, room));
-    this.dist = room < this.dist ? damp(this.dist, room, 40, dt) : damp(this.dist, room, 3.2, dt);
+    // a ball the size of the near plane is swept down the boom, so the lens stops short of a wall instead of looking through its skin;
+    // posts, saplings and folk do not stop it: they are faded, not flinched from
+    let room = this.physics.sweep(_e.x, _e.y, _e.z, _d.x, _d.y, _d.z, reach, LENS, THIN);
+    room = Math.max(0.4, Math.min(reach, room));
+    this.dist = room < this.dist ? damp(this.dist, room, 40, dt) : damp(this.dist, room, 2.4, dt);
     this.pos.copy(_e).addScaledVector(_d, this.dist);
     // never skim so close to the ground that the near plane cuts it open
     // (and never lift through a low roof to do it: under the hills the probe starts below the ceiling and the lift stops short of it)
@@ -165,6 +185,7 @@ export class CameraRig {
     }
 
     this.squeezed = this.dist < (this.squeezed ? 1.05 : 0.8);
+    this.bodyShown = bodyShown(this.dist);
 
     // ---- first-person eye
     this.bob += dt * Math.min(9, o.speed * 1.9) * (o.grounded ? 1 : 0);
@@ -199,4 +220,8 @@ export class CameraRig {
     this.engine.setFov(fov);
   }
 }
+/** the lens as a ball: a little over the near plane's reach */
+const LENS = 0.22;
+/** cylinders thinner than this are posts, saplings and folk */
+const THIN = 0.5;
 const _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _m = new THREE.Matrix4();

@@ -13,6 +13,7 @@ export const GROUP_PLAYER = 0x0002;
 export const GROUP_PROP = 0x0004; // dynamic toys: barrels, hay wheels, logs
 export const GROUP_SENSOR = 0x0008;
 const groups = (member: number, filter: number) => (member << 16) | filter;
+const IDENTITY = { x: 0, y: 0, z: 0, w: 1 };
 
 export class Physics {
   world!: RAPIER.World;
@@ -143,6 +144,25 @@ export class Physics {
     this.ray.dir.x = dx; this.ray.dir.y = dy; this.ray.dir.z = dz;
     const hit = this.world.castRay(this.ray, max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(includePlayer ? 0xffff : GROUP_SENSOR, GROUP_WORLD | GROUP_PROP));
     return hit ? hit.timeOfImpact : max;
+  }
+
+  private ball: RAPIER.Ball | null = null;
+  private ballR = 0;
+  private sweepFrom = { x: 0, y: 0, z: 0 };
+  private sweepDir = { x: 0, y: 0, z: 0 };
+  private thin = 0;
+  private notThin = (c: RAPIER.Collider): boolean => !(c.shapeType() === RAPIER.ShapeType.Cylinder && c.radius() < this.thin);
+  /**
+   * How far a ball of radius `r` travels along a ray before it touches something solid, or `max`.
+   * Cylinders thinner than `thin` (posts, saplings, folk) are passed through: a lens fades those, it does not flinch from them.
+   */
+  sweep(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number, r: number, thin = 0): number {
+    if (!this.ball || this.ballR !== r) { this.ball = new RAPIER.Ball(r); this.ballR = r; }
+    this.sweepFrom.x = ox; this.sweepFrom.y = oy; this.sweepFrom.z = oz;
+    this.sweepDir.x = dx; this.sweepDir.y = dy; this.sweepDir.z = dz;
+    this.thin = thin;
+    const hit = this.world.castShape(this.sweepFrom, IDENTITY, this.sweepDir, this.ball, 0, max, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP_SENSOR, GROUP_WORLD | GROUP_PROP), undefined, undefined, thin > 0 ? this.notThin : undefined);
+    return hit ? hit.time_of_impact : max;
   }
 
   step(dt: number): void {
