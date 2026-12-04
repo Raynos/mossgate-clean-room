@@ -12,6 +12,7 @@ import { SWING_SECONDS, WEAPON_DATA, type MoveDef } from '../sim/data/weapons';
 import type { Sim } from '../sim/sim';
 import type { CameraRig } from './camera';
 import { strikePoise } from './combat/poise';
+import { CONTACT_HOLD, swingClock } from './combat/weight';
 import type { Hit, PlayerShot, PlayerStrike, PlayerTarget, ProjectileKind } from './combat/types';
 import type { Input } from './input';
 import type { Physics } from './physics';
@@ -89,6 +90,8 @@ export class Player {
 
   private atk: Attack | null = null;
   private combo = 0; private comboT = 9;
+  /** seconds of play the swing still stands in its contact pose after a blow landed (CONTACT_HOLD) */
+  private contactT = 0;
   private buffer = 0; private bufferHeavy = false;
   private rollT = 0; private rollDir = new THREE.Vector3(); private rollCd = 0;
   private hurtT = 0; private safeT = 0;
@@ -535,6 +538,7 @@ export class Player {
   private begin(kind: Attack['kind'], clip: string, move: MoveDef, dur: number, o: Partial<Attack> = {}): void {
     const d = WEAPON_DATA[this.melee];
     this.atk = { kind, clip, move, t: 0, dur, at: [STRIKE], done: 0, hold: false, charge: 0, range: d.range, arc: (d.arcDeg * Math.PI) / 180, lunge: 2.4, ring: false, ...o };
+    this.contactT = 0;
     this.state = 'attack';
     this.anim.action = clip; this.anim.actionT = 0;
     this.face(this.atk.range);
@@ -580,11 +584,15 @@ export class Player {
       if (a.charge >= 1 && Math.random() < dt * 20) g.world.particles.sparks(this.ember.x, this.ember.y, this.ember.z, 1, this.onFire ? 0xff9a3a : 0xfff0c8, 1.5, 0.1);
       this.face(a.range);
       if (a.charge > 1.6 * 0 + 1 && a.t >= a.dur * 0.27 && this.pressT === 0 && !g.input.is('heavy')) a.hold = false;
-    } else a.t += dt;
+    } else {
+      // a blow that landed holds its contact pose a beat after the hit-pause (combat/weight.ts)
+      const c = swingClock(a.t, this.contactT, dt);
+      a.t = c.t; this.contactT = c.hold;
+    }
     const u = a.t / a.dur;
     this.anim.actionT = u;
     // step into the swing
-    if (!a.hold && u < STRIKE + 0.06 && u > 0.12 && a.lunge > 0) {
+    if (!a.hold && this.contactT <= 0 && u < STRIKE + 0.06 && u > 0.12 && a.lunge > 0) {
       const push = (a.lunge / (a.dur * (STRIKE - 0.06))) * (a.kind === 'skill' && a.lunge > 8 ? 1 : 0.55);
       const t = g.softTarget(this.pos.x, this.pos.y, this.pos.z, this.yaw, a.range + 2.2);
       const gap = t ? Math.hypot(t.x - this.pos.x, t.z - this.pos.z) - a.range * 0.55 : 9;
@@ -609,6 +617,7 @@ export class Player {
     const fx = this.pos.x + Math.sin(this.yaw) * a.range * 0.7, fz = this.pos.z + Math.cos(this.yaw) * a.range * 0.7;
     if (hits.length) {
       g.onHits(hits, heavy, this.onFire); // the pause comes with each enemyHit (combat/weight.ts)
+      this.contactT = CONTACT_HOLD;
       g.cam.shake(heavy ? 0.42 : 0.16);
       this.rig.root.position.addScaledVector(_v.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), -0.04);
     } else if (heavy && !a.ring) {

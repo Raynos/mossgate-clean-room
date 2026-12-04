@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeRig, record, run, strikeAt } from './testing';
-import { PAUSE_MS } from './weight';
+import { CONTACT_HOLD, PAUSE_MS, swingClock } from './weight';
 
 describe('hit weight: every landed blow says how hard it was', () => {
   it('light, heavy, stagger, kill on the enemy, with a pause to match', () => {
@@ -50,5 +50,27 @@ describe('hit weight: every landed blow says how hard it was', () => {
     expect(hurts.length).toBeGreaterThan(0);
     for (const h of hurts) expect(h.strength === 'heavy' ? h.pause === PAUSE_MS.hurtHeavy : h.pause === PAUSE_MS.hurt).toBe(true);
     expect(hurts.some((h) => h.strength === 'light')).toBe(true);
+  });
+});
+
+describe('the hero holds the contact pose on a blow that lands', () => {
+  it('two frames at 60 fps, after the hit-pause, then the swing runs on as before', () => {
+    expect(CONTACT_HOLD).toBeCloseTo(2 / 60, 6);
+    // the hit-pause plays at 4% speed (game.ts), so the hold is spent after it
+    let c = { t: 0.2, hold: CONTACT_HOLD };
+    for (let i = 0; i < 3; i++) c = swingClock(c.t, c.hold, (1 / 60) * 0.04);
+    expect(c.t).toBe(0.2);
+    expect(c.hold).toBeGreaterThan(CONTACT_HOLD * 0.9);
+    let frames = 0;
+    while (c.hold > 1e-9) { c = swingClock(c.t, c.hold, 1 / 60); frames++; }
+    expect(frames).toBe(2);
+    // all the time that passed, less the hold
+    const passed = 3 * (1 / 60) * 0.04 + 2 / 60;
+    expect(c.t).toBeCloseTo(0.2 + passed - CONTACT_HOLD, 9);
+    const t0 = c.t;
+    c = swingClock(c.t, c.hold, 1 / 60);
+    expect(c.t).toBeCloseTo(t0 + 1 / 60, 9);
+    // a miss: no hold at all
+    expect(swingClock(0.2, 0, 1 / 60).t).toBeCloseTo(0.2 + 1 / 60, 9);
   });
 });

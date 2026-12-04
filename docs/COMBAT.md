@@ -271,3 +271,11 @@ Every landed blow carries a strength and a suggested hit-pause in ms.
 Burn ticks come through enemyHit as light with pause 0 (or kill). Other
 events the game can draw from: windup, struck, playerDodged, enemyDied,
 markerShown, phase, bark.
+
+The hero's contact pose (A3): when a melee blow lands on anything, the
+swing clock in player.ts stands still for `CONTACT_HOLD` (2 frames at
+60 fps) after the hit-pause ends, so the staff stays on the foe a beat
+before it follows through; the swing's step forward waits too. A swing
+that hits nothing holds nothing. The hit-pause plays at 4% speed, so the
+hold is spent after it (`swingClock`, weight.test.ts). The bots keep
+their own swing timing, so the balance tests do not see the hold.

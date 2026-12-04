@@ -54,3 +54,16 @@ export function playerHitWeight(amount: number, maxHp: number, marked: boolean):
   const heavy = amount > maxHp * HEAVY_HURT || marked;
   return heavy ? { strength: 'heavy', pause: PAUSE_MS.hurtHeavy } : { strength: 'light', pause: PAUSE_MS.hurt };
 }
+
+/**
+ * The hero's swing holds its contact pose this many seconds of play after a blow that lands, on top of the
+ * hit-pause (CRITIC-R1 A3: two more frames at 60 fps). A miss holds nothing.
+ */
+export const CONTACT_HOLD = 2 / 60;
+
+/** One step of the hero's swing clock: while `hold` lasts the swing stands still, then runs on with what is left of dt. */
+export function swingClock(t: number, hold: number, dt: number): { t: number; hold: number } {
+  if (hold <= 0) return { t: t + dt, hold: 0 };
+  if (dt <= hold) return { t, hold: hold - dt };
+  return { t: t + dt - hold, hold: 0 };
+}
