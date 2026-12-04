@@ -210,8 +210,11 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
     bones: [bone('hips', -1, 0, 0.6, -0.3), bone('chest', 0, 0, 0.62, 0.22), bone('head', 1, 0, 0.78, 0.52), bone('jaw', 2, 0, 0.72, 0.62), bone('tail', 0, 0, 0.68, -0.52), bone('fl', 1, 0.2, 0.5, 0.3), bone('fr', 1, -0.2, 0.5, 0.3), bone('bl', 0, 0.2, 0.5, -0.36), bone('br', 0, -0.2, 0.5, -0.36)],
     build(g: Geo, v: Variant): void {
       const queen = v.elite === 'thornqueen', mother = v.elite === 'brindle', rose = v.rare || queen || mother;
-      const bark = queen ? 0x624658 : mother ? 0x7a6244 : 0x745a40, belly = queen ? 0x93697e : 0x9c8259, leaf = queen ? 0x5a7a4a : 0x6f9a48, eye = queen ? 0xff7ab8 : 0xff6a5a;
-      g.ico(0.31, 2, [0, 0.64, 0.24, 0, 0, 0, 0.95, 1, 1.25], { color: bark, colorTop: shadeHex(bark, 0.8), lumpy: 0.03, bone: CHEST });
+      const bark = queen ? 0x624658 : mother ? 0x7a6244 : 0x80502e, belly = queen ? 0x93697e : mother ? 0x9c8259 : 0xa97a4c, leaf = queen ? 0x5a7a4a : 0x6f9a48, eye = queen ? 0xff7ab8 : 0xff6a5a;
+      // a barrel of a chest, deep through the brisket, and a ruff of shaggy fur where the neck leaves it
+      g.ico(0.35, 2, [0, 0.64, 0.24, 0, 0, 0, 0.98, 1.06, 1.22], { color: shadeHex(bark, 0.82), colorTop: shadeHex(bark, 1.12), lumpy: 0.035, bone: CHEST });
+      g.ico(0.34, 1, [0, 0.74, 0.43, 0.25, 0, 0, 1, 1.04, 0.4], { color: shadeHex(bark, 0.7), colorTop: shadeHex(bark, 1.2), lumpy: 0.075, seed: 5, bone: CHEST });
+      for (let i = 0; i < 4; i++) g.cone(0.07, 0.2, 4, [(i - 1.5) * 0.11, 0.36, 0.26 - Math.abs(i - 1.5) * 0.05, Math.PI - 0.25, 0, (i - 1.5) * 0.12, 1, 1, 0.5], { color: belly, colorTop: shadeHex(belly, 0.8), bone: CHEST });
       g.ico(0.24, 1, [0, 0.61, -0.3, 0, 0, 0, 0.95, 0.95, 1.2], { color: bark, lumpy: 0.02, bone: HIPS });
       g.limb(0, 0.6, -0.3, 0, 0.6, 0.2, 0.21, 0.26, 7, { color: belly, bone: HIPS, bone2: CHEST });
       g.limb(0, 0.7, 0.4, 0, 0.82, 0.58, 0.16, 0.14, 6, { color: bark, bone: CHEST });
@@ -222,12 +225,14 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       g.box(0.13, 0.045, 0.3, [0, 0.72, 0.82], { color: belly, bone: JAW });
       for (const s of [1, -1]) { g.cone(0.018, 0.05, 4, [0.045 * s, 0.74, 0.93], { color: 0xfff6dc, bone: JAW }); g.cone(0.018, 0.05, 4, [0.05 * s, 0.775, 0.95, Math.PI, 0, 0], { color: 0xfff6dc, bone: HEAD }); }
       eyes(g, 0.1, 0.89, 0.72, 0.034, HEAD, eye, 1.8);
+      // a heavy brow, drawn down toward the nose
+      for (const s of [1, -1]) g.box(0.1, 0.02, 0.05, [0.1 * s, 0.935, 0.705, 0.25, 0, -0.5 * s], { color: shadeHex(bark, 0.55), bone: HEAD });
       for (const s of [1, -1]) g.cone(0.07, 0.24, 4, [0.11 * s, 0.94, 0.55, -0.5, 0, -0.35 * s, 1, 1, 0.45], { color: leaf, colorTop: shadeHex(leaf, 1.25), bone: HEAD });
       // thorn mane down the spine, leaves at the shoulders
-      for (let i = 0; i < 7; i++) { const z = 0.5 - i * 0.16; const b = i < 4 ? CHEST : HIPS; g.cone(0.05, 0.2 - Math.abs(i - 2) * 0.02, 4, [0, 0.9 - Math.abs(i - 1.5) * 0.022 - (i > 3 ? 0.06 : 0), z, -0.45, 0, 0], { color: 0x3a2a22, colorTop: 0xb0503a, bone: b }); }
+      for (let i = 0; i < 7; i++) { const z = 0.5 - i * 0.16; const b = i < 4 ? CHEST : HIPS; const th = 0.36 - Math.abs(i - 1.5) * 0.045; g.cone(0.075, th, 5, [0, 0.95 - Math.abs(i - 1.5) * 0.022 - (i > 3 ? 0.08 : 0), z, -0.6, 0, 0], { color: 0x3a2a22, colorTop: 0x8a5a3c, bone: b }); g.ico(0.06, 0, [0.03 * (i % 2 ? 1 : -1), 0.92 - (i > 3 ? 0.08 : 0), z - 0.03, 0, i, 0, 1.2, 0.5, 1.2], { color: 0x6f9a48, colorTop: 0x9cc060, bone: b }); }
       for (const s of [1, -1]) for (let i = 0; i < 3; i++) g.cone(0.07, 0.2, 4, [0.24 * s, 0.76 - i * 0.05, 0.3 - i * 0.14, -0.9, 0, -1.0 * s, 1, 1, 0.4], { color: leaf, colorTop: shadeHex(leaf, 1.2), bone: CHEST });
-      g.limb(0, 0.68, -0.5, 0, 0.84, -0.78, 0.05, 0.035, 5, { color: bark, bone: TAIL });
-      g.limb(0, 0.84, -0.78, 0, 0.92, -1.0, 0.035, 0.015, 5, { color: bark, bone: TAIL });
+      g.limb(0, 0.68, -0.5, 0, 0.84, -0.78, 0.085, 0.07, 6, { color: shadeHex(bark, 0.85), colorTop: bark, bone: TAIL });
+      g.limb(0, 0.84, -0.78, 0, 0.92, -1.0, 0.07, 0.02, 6, { color: bark, colorTop: shadeHex(bark, 1.15), bone: TAIL });
       g.cone(0.06, 0.16, 4, [0, 0.92, -1.0, -1.2, 0, 0, 1, 1, 0.4], { color: leaf, bone: TAIL });
       if (rose) {
         const petal = queen ? 0xff6aa8 : 0xe85a6a;
@@ -236,9 +241,13 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
         if (queen) for (let i = 0; i < 6; i++) { const th = (i / 6) * TAU; g.cone(0.022, 0.13, 4, [Math.sin(th) * 0.13, 0.98, 0.6 + Math.cos(th) * 0.11, 0.3 * Math.cos(th), 0, -0.3 * Math.sin(th)], { color: 0xd9b24a, bone: HEAD }); }
       }
       for (const [i, sx, z] of [[FL, 1, 0.3], [FR, -1, 0.3], [BL, 1, -0.36], [BR, -1, -0.36]] as const) {
-        g.limb(0.2 * sx, 0.52, z, 0.2 * sx, 0.24, z + (z < 0 ? -0.06 : 0.02), 0.085, 0.055, 5, { color: bark, bone: i });
-        g.limb(0.2 * sx, 0.24, z + (z < 0 ? -0.06 : 0.02), 0.2 * sx, 0.04, z + 0.02, 0.055, 0.045, 5, { color: shadeHex(bark, 0.8), bone: i });
-        g.ico(0.07, 0, [0.2 * sx, 0.04, z + 0.06, 0, 0, 0, 1, 0.6, 1.3], { color: 0x2e221a, bone: i });
+        // thick through the shoulder and the haunch, a hock that bends, and a broad paw with three pale claws
+        const front = z > 0, kz = z + (front ? 0.03 : -0.1);
+        g.ico(front ? 0.15 : 0.17, 1, [0.2 * sx, 0.55, z + (front ? 0 : 0.04), 0, 0, 0, 0.8, 1.15, 1.05], { color: shadeHex(bark, 0.9), colorTop: bark, bone: i });
+        g.limb(0.2 * sx, 0.52, z, 0.21 * sx, 0.25, kz, 0.115, 0.075, 6, { color: bark, bone: i });
+        g.limb(0.21 * sx, 0.25, kz, 0.21 * sx, 0.05, z + 0.03, 0.075, 0.07, 6, { color: shadeHex(bark, 0.82), bone: i });
+        g.sphere(0.1, [0.21 * sx, 0.05, z + 0.09, 0, 0, 0, 1.05, 0.6, 1.4], { color: shadeHex(bark, 0.7), colorTop: shadeHex(bark, 0.95), bone: i }, 7, 5);
+        for (let c = -1; c <= 1; c++) g.cone(0.022, 0.07, 4, [0.21 * sx + c * 0.055, 0.03, z + 0.215 - Math.abs(c) * 0.02, 1.75, 0, 0], { color: 0xf4ead0, bone: i });
       }
     },
     pose(rig: Rig, a: CreatureAnim, w: number, s: number): void {
