@@ -408,4 +408,31 @@ describe('what the tracker follows', () => {
     log.accept('cakes');
     expect(log.tracked).toBe('toads');
   });
+
+  it('with a chapter handed in and the next one open to you, the tracker names its giver, not an old errand', () => {
+    const defs = [
+      one('ch1', [{ type: 'kill', enemy: 'mossling', count: 1 }], { kind: 'main' }),
+      one('ch2', [{ type: 'kill', enemy: 'mossling', count: 1 }], { kind: 'main', requires: ['ch1'], minLevel: 3 }),
+      one('errand', [{ type: 'kill', enemy: 'bogtoad', count: 9 }]),
+    ] as QuestDef[];
+    const play = (level: number): { host: FakeHost; log: QuestLog } => {
+      const { host, log } = setup(defs);
+      host.setLevel(level);
+      log.accept('errand');
+      log.accept('ch1');
+      host.kill('mossling');
+      log.turnIn('ch1');
+      return { host, log };
+    };
+    // the next chapter wants a level you lack: the errand is the thing to do meanwhile
+    expect(play(1).log.tracked).toBe('errand');
+    // it is open: nothing tracked, so the card and the arrow say who has it
+    const { host, log } = play(3);
+    expect(log.tracked).toBe(null);
+    expect(log.nextUp()?.def.id).toBe('ch2');
+    // and so after a reload
+    const back = new QuestLog(host, defs, { dialogues: {} });
+    back.restore(log.serialize());
+    expect(back.tracked).toBe(null);
+  });
 });

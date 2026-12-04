@@ -520,7 +520,12 @@ export class QuestLog implements MenuSource {
 
   private pickTracked(): string | null {
     const ids = this.activeIds().filter((id) => this.need(id).kind !== 'happening');
-    return ids.find((id) => this.need(id).kind === 'main') ?? ids[0] ?? null;
+    const main = ids.find((id) => this.need(id).kind === 'main');
+    if (main) return main;
+    // the next chapter waits on you: track nothing, so the tracker and the arrow name its giver, not an old errand
+    const up = this.nextUp();
+    if (up && !up.low) return null;
+    return ids[0] ?? null;
   }
 
   private currentStep(id: string): StepDef | null {
