@@ -196,7 +196,10 @@ export class Foes implements GameSystem {
       learn(lessonFromWindup(e.kind, a.id));
       const v = this.views.get(e.uid);
       v?.c.rig.hitFlash(1, 0.55, 0.3, a.marker ? 0.55 : 0.32, 3);
-      if (a.windup > 0.85) g.sfx(VOICE[ENEMIES[e.kind].shape] ?? 'enemy_alert', e.x, e.y, e.z, 0.5, 0.7);
+      // a big ring has its own cue, a pulsing tone apart from the score and the noise of fire (CRITIC-R1 M10),
+      // and the score steps back 12 dB for the windup
+      if (a.shape === 'nova' && (a.radius ?? 0) > 0 && (a as { wave?: number }).wave) { g.sfx('ring_warn', e.x, e.y, e.z, 1, 1); g.audio.duckMusic(0.25, a.windup + 0.2); }
+      else if (a.windup > 0.85) g.sfx(VOICE[ENEMIES[e.kind].shape] ?? 'enemy_alert', e.x, e.y, e.z, 0.5, 0.7);
     });
     ev.on('struck', ({ enemy: e, attack: a }) => this.struck(e, a));
     ev.on('enemyHit', (h) => {

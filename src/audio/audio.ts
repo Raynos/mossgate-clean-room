@@ -488,6 +488,16 @@ export class AudioEngine {
     g.setTargetAtTime(1, now + dur * 0.85, 0.9);
   }
 
+  /** Lower the music to `level` for `seconds`, then bring it back: a warning that must be heard over the score. */
+  duckMusic(level: number, seconds: number): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running' || !this.duck) return;
+    const now = ctx.currentTime, g = this.duck.gain;
+    g.cancelScheduledValues(now);
+    g.setTargetAtTime(clamp(level, 0, 1), now, 0.06);
+    g.setTargetAtTime(1, now + Math.max(0, seconds), 0.4);
+  }
+
   // ---------------------------------------------------------------- frame
   update(dt: number): void {
     const ctx = this.ctx;

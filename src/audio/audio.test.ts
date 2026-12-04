@@ -17,7 +17,7 @@ const SPEC_SFX = [
   'countdown_go', 'lever', 'barrel_bump', 'stone_sink', 'root_part', 'glowworm_swirl',
   'mossling_chirp', 'mossling_pop', 'enemy_alert', 'enemy_hurt', 'enemy_die', 'snuffer_hiss', 'toad_croak', 'wisp_zap',
   'golem_stomp', 'crow_caw', 'ram_bleat', 'ghost_ooo', 'boar_snort', 'boar_squeal', 'boar_charge', 'spirit_coo', 'giant_step',
-  'boss_roar',
+  'boss_roar', 'ring_warn',
   'ui_tap', 'ui_open', 'ui_close', 'ui_buy', 'ui_error', 'ui_equip', 'dialog_blip', 'toast',
 ];
 const SPEC_LOOPS = ['fire', 'wind_glide', 'boar_gallop', 'river', 'waterwheel', 'rain_leaf', 'updraft', 'raft'];
@@ -204,6 +204,19 @@ describe('stingers', () => {
       assertClean(fake, from, id);
     });
   }
+});
+
+describe('a warning heard over the music', () => {
+  it('duckMusic lowers the score for the warning, then brings it back', () => {
+    const { fake, audio } = setup();
+    audio.update(0.016);
+    audio.duckMusic(0.35, 1.6);
+    const duck = (audio as unknown as { duck: FakeGain }).duck;
+    const ev = duck.gain.events.filter((e) => e.kind === 'target');
+    expect(ev.map((e) => e.value)).toEqual([0.35, 1]);
+    expect(ev[1].time - ev[0].time).toBeCloseTo(1.6, 6);
+    expect(fake.nodes.length).toBeGreaterThan(0);
+  });
 });
 
 const SCENES: Record<string, Partial<SceneState>> = {

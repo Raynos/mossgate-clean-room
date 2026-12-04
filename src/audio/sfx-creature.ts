@@ -146,6 +146,14 @@ export const creatures = {
     hiss(v, { kind: 'pink', f: 900, q: 0.8, at: v.t + 0.12, a: 0.1, d: 0.9, peak: 0.12 });
     v.wet('low');
   },
+  // a big ring is coming (Old Hush's hush): a pulsing tone that climbs from 880 to 1320 Hz over the windup.
+  // Tonal and pulsed where the score is low and a fire's crackle is noise near 2.6 kHz, and where a phone
+  // speaker is loudest; the score ducks under it (CRITIC-R1 M10, measured in docs/COMBAT.md)
+  ring_warn: (v) => {
+    const { gain } = tone(v, { type: 'triangle', f: 880, f1: 1320, glide: 1.3, a: 0.25, hold: 0.95, d: 0.25, peak: 0.9 });
+    trem(v, gain, 'square', 8, 0.7);
+    tone(v, { f: 1760, f1: 2640, glide: 1.3, a: 0.25, hold: 0.95, d: 0.25, peak: 0.15 });
+  },
   boss_roar: (v) => {
     growl(v, jit(92, 0.05), 68, 0.25, 1.7, 0.5);
     hiss(v, { kind: 'pink', f: 500, q: 1.2, a: 0.25, d: 1.5, peak: 0.25 });

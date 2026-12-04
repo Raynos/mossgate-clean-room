@@ -270,6 +270,41 @@ with the hearth never put out (11.3 s the longest without a hit landed).
 The spent window cut the bots' wins from 196 to 313 s to 135 to 231 s at
 2.7x (12 seeds); at 2.9x they win in 171 to 232 s, all 12.
 
+## The ring warning over the fire and the score (M10)
+
+The blind pass could not tell whether Old Hush's ring warning can be
+picked out on handset speakers. His ring windup played `snuffer_hiss`:
+noise near 3.4 kHz, in the band of a fire's crackle. No fire loop plays
+at the hearth (the `fire` loop exists but nothing starts it); in the fight
+the cue competes with the score (music bus) and the cave drone (ambience).
+
+Now a ring windup (hushwave, deephush) plays `ring_warn`: a triangle tone
+pulsing at 8 Hz that climbs from 880 to 1320 Hz over 1.3 s, with a quiet
+octave above. The score ducks to 0.25 (12 dB down) for the windup and
+0.2 s more (`AudioEngine.duckMusic`).
+
+Measured in the real game (desktop, 48 kHz): analysers on the effects
+bus, the ambience bus and the music after its duck, by Old Hush at the
+Cold Hearth, boss music playing, 1.4 s windows (0.8 s for the hiss), dBFS.
+Above 400 Hz is roughly what a handset speaker plays.
+
+| Window           | Bus      | RMS   | Centroid | 0.7-1.5 kHz | Above 400 |
+|------------------|----------|-------|----------|-------------|-----------|
+| Fight, no cue    | music    | -21.0 | 282 Hz   | -37.5       | -37.0     |
+|                  | ambience | -31.5 | 96 Hz    | -79.3       | -67.1     |
+| Old hiss, 15 m   | effects  | -58.8 | 3606 Hz  | -84.8       | -67.7     |
+|                  | music    | -21.3 | 468 Hz   | -47.7       | -36.0     |
+| ring_warn, 15 m  | effects  | -30.8 | 1230 Hz  | -39.5       | -39.0     |
+| (music ducked)   | music    | -30.8 | 491 Hz   | -57.9       | -45.4     |
+|                  | ambience | -31.1 | 90 Hz    | -79.4       | -67.0     |
+
+So above 400 Hz the old hiss sat 31 dB under the score; `ring_warn` sits
+6 to 8 dB over the score and ambience together, and 8 to 18 dB over them
+in its own band (two runs). Its centroid, 1.2 kHz, is apart from the
+score (0.3 to 0.5 kHz), the drone (0.1 kHz) and the old hiss (3.6 kHz).
+In a natural 45 s fight all four hushwave windups played it and ducked
+the score. Not verified: real handset speakers.
+
 ## In the real game (desktop 1440x900, phone 402x874)
 
 Fought by real keys, mouse and touch; scenes set by script. Held up:
