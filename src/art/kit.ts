@@ -228,6 +228,19 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     W.box(0.14, h * 0.75, 0.1, [w * 0.28, base + h * 0.6, d / 2 + 0.02, 0, 0, 0.5], { color: C.timber });
     W.box(0.14, h * 0.75, 0.1, [-w * 0.34, base + h * 0.6, d / 2 + 0.02, 0, 0, -0.5], { color: C.timber });
   }
+  // the end walls are framed like the front: corner posts, a rail at shoulder height and a pair of braces under it,
+  // with a small shuttered loft hatch in the gable, so a cottage seen end-on is not a blank slab of plaster
+  if (!o.open) for (const sx of [-1, 1]) {
+    const ex = sx * (w / 2 + 0.03);
+    for (const sz of [-1, 1]) {
+      W.box(0.1, h, 0.16, [ex, base + h / 2, sz * (d / 2 - 0.1)], { color: C.timber });
+      W.box(0.09, h * 0.62, 0.11, [ex, base + h * 0.3, sz * d * 0.24, sz * 0.62, 0, 0], { color: C.timber });
+    }
+    W.box(0.1, 0.13, d - 0.1, [ex, base + h * 0.6, 0], { color: C.timber });
+    W.box(0.1, 0.13, d - 0.1, [ex, base + 0.08, 0], { color: C.timber });
+    W.box(0.06, 0.5, 0.46, [ex + sx * 0.02, base + h + rise * 0.2, 0], { color: o.shutter ?? C.clothGreen, flat: true });
+    W.box(0.08, 0.07, 0.6, [ex + sx * 0.03, base + h + rise * 0.2 - 0.29, 0], { color: C.timber });
+  }
   // gable ends
   const gz = d / 2 + 0.1;
   for (const sx of [-1, 1]) {

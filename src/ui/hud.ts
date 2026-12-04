@@ -419,7 +419,7 @@ export class Hud {
     t.e.style.display = 'block';
     t.e.style.transform = `translate(${_v.x.toFixed(1)}px,${_v.y.toFixed(1)}px)`;
     const dim = !!this.promptSub && !!o.name && o.hp === undefined && o.name !== this.promptSub;
-    if (dim !== !!t.dim) { t.dim = dim; t.e.style.opacity = dim ? '0.6' : ''; }
+    if (dim !== !!t.dim) { t.dim = dim; t.e.style.opacity = dim ? '0.45' : ''; }
     t.used = true;
   }
 
