@@ -19,6 +19,7 @@ import { enemyStats, levelDiffMult, rollHit } from '../../sim/rules';
 import type { Sim } from '../../sim/sim';
 import { BOSSES, type BossDef, type BossPhase } from './bosses';
 import { defaultMaxDist, isRangedShape, KINDS, kindAttacks, MIST_COLD_MULT, MIST_FIRE_MULT, SNUFF_RANGE, type AttackSpec, type KindProfile } from './kinds';
+import { noticeRange } from './camps';
 import { restHeal } from './hush';
 import { enemyHitWeight, PAUSE_MS, playerHitWeight } from './weight';
 import type {
@@ -768,7 +769,9 @@ export class CombatWorld {
       return;
     }
     if (this.busyWithFire(m)) return;
-    let range = m.notice;
+    // one fight at a time: a hero busy with another camp is noticed only up close (camps.ts)
+    let range = noticeRange(m.notice, this.fightingElsewhere(m, p), m.level, p.level);
+    if (range <= 0) return;
     const fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
     const dx = p.x - m.x, dz = p.z - m.z;
     if (dist > 0.01 && (dx * fx + dz * fz) / dist < -0.2) range *= TUNING.noticeBehind;
@@ -776,6 +779,17 @@ export class CombatWorld {
     if (dist > range || Math.abs(dy) > range * 0.6) return;
     if (this.env.blocked(m.x, m.y + m.height * 0.8, m.z, p.x, p.y + p.height * 0.6, p.z)) return;
     this.alert(m, p, true);
+  }
+
+  /** The hero is in a fight with foes of another camp (or loose foes) near them. */
+  private fightingElsewhere(m: Mob, p: PlayerTarget): boolean {
+    for (const o of this.mobs) {
+      if (o === m || !o.aggro || o.state === 'dead' || o.state === 'return') continue;
+      if (m.group !== null && o.group === m.group) continue;
+      const dx = o.x - p.x, dz = o.z - p.z;
+      if (dx * dx + dz * dz < 30 * 30) return true;
+    }
+    return false;
   }
 
   private alert(m: Mob, p: PlayerTarget, pack: boolean): void {

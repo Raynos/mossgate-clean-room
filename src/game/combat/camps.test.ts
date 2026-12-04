@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { CAMPS } from '../data/population';
+import { BUSY_NOTICE, JOIN_LEVELS, noticeRange, STARTER_LEVEL, starterGap } from './camps';
+import { KINDS } from './kinds';
+import { makeRig, run } from './testing';
+
+const starters = CAMPS.filter((c) => c.level <= STARTER_LEVEL);
+const notice = (c: (typeof CAMPS)[number]) => ({ radius: c.radius, notice: KINDS[c.kind].notice });
+
+describe('one fight at a time in the first hour', () => {
+  it('every starter camp keeps its gap from every other', () => {
+    expect(starters.length).toBeGreaterThan(8);
+    const bad: string[] = [];
+    for (let i = 0; i < starters.length; i++) for (let j = i + 1; j < starters.length; j++) {
+      const a = starters[i], b = starters[j], d = Math.hypot(a.x - b.x, a.z - b.z), need = starterGap(notice(a), notice(b));
+      if (d < need) bad.push(`${a.id} and ${b.id}: ${d.toFixed(1)} m, need ${need.toFixed(1)}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('a hero busy with one camp is noticed by another only up close, and never by a foe far above them', () => {
+    expect(noticeRange(14, false, 2, 1)).toBe(14);
+    expect(noticeRange(14, true, 2, 1)).toBe(BUSY_NOTICE);
+    expect(noticeRange(14, true, 1 + JOIN_LEVELS + 1, 1)).toBe(0);
+  });
+
+  // A level 1 hero fights each starter camp from its edge nearest the next camp
+  // (the worst side), drawn 10 m out past its edge, with every camp of the meadow awake round them.
+  for (const a of starters) {
+    it(`fighting ${a.id} wakes no other camp`, () => {
+      const r = makeRig(1, 3);
+      r.world.setCamps(starters, []);
+      let near = starters[0], nd = Infinity;
+      for (const b of starters) if (b !== a) { const d = Math.hypot(a.x - b.x, a.z - b.z); if (d < nd) { nd = d; near = b; } }
+      const ux = (near.x - a.x) / nd, uz = (near.z - a.z) / nd;
+      const others: string[] = [];
+      r.world.events.on('noticed', ({ enemy: e }) => { if (e.group !== a.id) others.push(e.group); });
+      let fought = false;
+      r.world.events.on('noticed', ({ enemy: e }) => { if (e.group === a.id) fought = true; });
+      // the meadow wakes round a hero coming from afar, then they walk up to the camp's edge
+      r.player.x = a.x - ux * 45; r.player.z = a.z - uz * 45;
+      run(r, 2);
+      for (let k = 0; k <= 20 && !fought; k++) {
+        const d = 45 - k * ((45 + a.radius) / 20);
+        r.player.x = a.x - ux * d; r.player.z = a.z - uz * d;
+        run(r, 0.5, 1 / 60, { each: () => fought });
+      }
+      expect(fought).toBe(true);
+      // then the fight drifts: the hero is drawn 10 m out past the edge, and fights there for 40 s
+      r.player.x = a.x + ux * (a.radius + 10); r.player.z = a.z + uz * (a.radius + 10);
+      run(r, 40);
+      expect([...new Set(others)]).toEqual([]);
+    });
+  }
+});

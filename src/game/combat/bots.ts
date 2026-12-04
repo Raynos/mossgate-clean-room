@@ -53,6 +53,8 @@ export interface BotOpts {
   flameSeconds?: number;
   /** a fire the answer bot keeps lit (Old Hush's hearth): it lights it when it is out and stops what comes for it */
   hearth?: string;
+  /** only fight this group (one camp), the way a player picks a fight */
+  group?: string;
   /** food in the pack, as shares of max health; eaten below 45% health when nothing is about to land */
   food?: number[];
 }
@@ -468,7 +470,7 @@ export class HeroBot {
 
   // ---------------------------------------------------------------- policies
   private alive(): Enemy[] {
-    return this.r.world.enemies.filter((e) => e.state !== 'dead' && !e.hidden && e.state !== 'return');
+    return this.r.world.enemies.filter((e) => e.state !== 'dead' && !e.hidden && e.state !== 'return' && (!this.o.group || e.group === this.o.group));
   }
 
   private distTo(e: Enemy): number {

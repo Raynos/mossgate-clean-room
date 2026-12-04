@@ -22,18 +22,19 @@ const camp = (id: string, zone: ZoneId, kind: Camp['kind'], x: number, z: number
 
 export const CAMPS: Camp[] = [
   // ---- Dewfall Meadow (1–3): mossling packs in the long grass, burrbacks rolling down the lanes
+  // starter camps keep a clear gap, so a first fight never wakes a second camp (combat/camps.ts)
   camp('meadow_mossling_1', 'meadow', 'mossling', 60, 48, 9, 4, 1, 45),
   camp('meadow_mossling_2', 'meadow', 'mossling', -33, 75, 9, 4, 1, 45),
   camp('meadow_mossling_3', 'meadow', 'mossling', -81, -24, 9, 5, 1, 60),
-  camp('meadow_burrback_1', 'meadow', 'burrback', -12, -90, 8, 3, 1, 45),
+  camp('meadow_burrback_1', 'meadow', 'burrback', -16, -86, 8, 3, 1, 45),
   camp('meadow_burrback_2', 'meadow', 'burrback', 18, -99, 8, 4, 2, 60),
   camp('meadow_burrback_3', 'meadow', 'burrback', 60, -84, 8, 4, 2, 60),
-  camp('meadow_burrback_4', 'meadow', 'burrback', 75, 78, 8, 4, 2, 60),
+  camp('meadow_burrback_4', 'meadow', 'burrback', 77, 82, 8, 4, 2, 60),
   camp('meadow_mossling_4', 'meadow', 'mossling', 120, -24, 9, 5, 3, 90),
-  camp('meadow_burrback_5', 'meadow', 'burrback', 42, 129, 8, 3, 3, 75),
+  camp('meadow_burrback_5', 'meadow', 'burrback', 39, 128, 8, 3, 3, 75),
   camp('meadow_mossling_5', 'meadow', 'mossling', 168, 18, 9, 6, 3, 90),
-  camp('meadow_rare_mossling_1', 'meadow', 'mossling', 40, -120, 5, 1, 3, 240), // Goldcap, in the longest grass under the High Pass
-  camp('meadow_rare_mossling_2', 'meadow', 'mossling', 150, -18, 5, 1, 3, 240), // Goldcap, by the old hedge at the quarry fence
+  camp('meadow_rare_mossling_1', 'meadow', 'mossling', 42, -124, 5, 1, 3, 240), // Goldcap, in the longest grass under the High Pass
+  camp('meadow_rare_mossling_2', 'meadow', 'mossling', 154, -15, 5, 1, 3, 240), // Goldcap, by the old hedge at the quarry fence
   camp('meadow_rare_burrback_1', 'meadow', 'burrback', 71, 137, 5, 1, 3, 240), // Silverquill, on the bank below the ford
   // ---- The Oldoak Thicket (4–6): snuffers near the braziers, thornhounds in the brambles
   camp('thicket_snuffer_1', 'thicket', 'snuffer', -93, 51, 9, 4, 4, 45),
