@@ -637,6 +637,40 @@ whatever his health. That is his level (18, the Barrow's 17) against a
 chapter that opens at 14, not his pool; it is for the lead (his level,
 or his blows). Grindle at level 9 is the same at one level under.
 
+## A beacon hold's foes stand on its floor (encounters.ts)
+
+PLAYTHROUGH-R1 problem 48: the Giant's Head beacon's mist snuffers
+floated at y 284 over his crown (its floor 280) and one fell to the pit
+floor (192); none could be hit, so the hold never ended. The hold is on
+the crown, a deck in the air, and its spawn ring (15 m) runs past the
+deck's edge: there the ground the fight is given (giantclimb.ts) finds
+nothing within 7 m and answers the height it was asked from, so a foe
+put there hung in the air where it was put.
+
+- A hold's foe now comes up only where it could walk from the hold's
+  centre on the hold's own floor (`holdFloor`): every half-metre step no
+  steeper than a foe can climb, and the floor under each a real one
+  (asked from two heights it answers the same). If its place on the ring
+  is not, the nearest bearing either side that is, then closer in.
+- It keeps to the ring (its `pen`, the ring and 1 m): no step out past
+  it, no drop off a ledge, and a flyer is set back on its edge. A
+  snuffer a hold's foe calls keeps the same pen.
+- holds.test.ts walks all four beacons' waves on the real ground (the
+  land, and the Giant's colliders under the crown), three seeds each:
+  every foe comes up on the hold's floor inside the ring, and keeps to
+  it while it fights. On the old placement the quarry's first wave came
+  up at y 284.5 with no floor under it.
+
+By real input, desktop, level 17 (billhooks, the chapter's level), the
+Mistfall staged and the hero put on the crown: all three waves came up
+on the crown's floor (y 280) and stayed on it, every foe in reach, none
+floating and none fallen. With health kept above 85% by script (as the
+play-through's god mode) the hold ended: "The beacon is yours". Without
+it the hero died in wave 2 at 17 and in wave 3 at 20: the waves took
+1,138 health at 17 (snuffers 698, hushlings 234, the cobble 106, the
+pelters 100), and with rolls on the driver rolled off the crown's edge
+(it has no lip, problem 36). The hold's weight at 17 is a watch item.
+
 ## Hit weight (weight.ts, weight.test.ts)
 
 Every landed blow carries a strength and a suggested hit-pause in ms.
