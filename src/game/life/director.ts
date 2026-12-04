@@ -75,7 +75,9 @@ export interface World {
 }
 
 const PRIORITY: Partial<Record<Topic, number>> = { fire: 9, beacon: 9, grats: 8, rare: 7, lfg: 6, mist: 6, rain: 5, dry: 4, ding: 5, zone: 4, tip: 3, won: 2, fled: 2, night: 3, morning: 3, leave: 1, back: 1, folk: 1 };
-const fill = (t: string, v: Record<string, string> = {}): string => t.replace(/\{(\w+)\}/g, (m, k: string) => v[k] ?? m);
+/** Fill a template; a sentence that now starts with a small letter ("? a short walk") gets its capital. */
+const fill = (t: string, v: Record<string, string> = {}): string =>
+  t.replace(/\{(\w+)\}/g, (m, k: string) => v[k] ?? m).replace(/(^|[.?!] )([a-z])/g, (_m, a: string, c: string) => a + c.toUpperCase());
 const near = (s: Speaker, x: number, z: number): number => Math.hypot(s.x - x, s.z - z);
 
 export class Director {

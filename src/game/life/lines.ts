@@ -259,7 +259,7 @@ export const ANSWERS: Record<QuickId, string[]> = {
   wave: ['*waves back*', 'Hullo there!', 'Oh, hello! Nice lantern.', 'A wave! Haven’t had one of those since Tuesday.', '*tips a hat*', 'Hail, lamplighter!', '*waves with both arms, a bit too much*', 'Well met!'],
   thanks: ['Any time.', 'Don’t mention it. Really, don’t; I’ll get a reputation.', 'Thank the fires, not me.', 'You’d do the same. You have done the same, I think.', 'No trouble at all.', 'Pass it on, lamplighter.', 'For you? Always.'],
   where: [
-    '{place}? Head {dir}, about {dist}. Can’t miss it.',
+    '{place}? Head {dir}, {dist} or so. Can’t miss it.',
     'That’s {dir} of here, {dist} or so. If you reach water, you’ve gone too far. Unless it’s meant to be water.',
     '{dir}, {dist}. Follow the road where you can.',
     'Ooh. {dir}, I think. Maybe {dist}. Ask a mossling if you get lost; it won’t answer, but it passes the time.',

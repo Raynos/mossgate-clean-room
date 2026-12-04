@@ -120,8 +120,10 @@ describe('quick replies', () => {
     d.ask('where', 0, w, { name: 'the Millpond Brazier', x: 120, z: 5 });
     let text = '';
     for (let t = 0; t < 4; t += 0.1) for (const l of d.tick(t, w)) if (l.topic === 'reply') text = l.text;
-    expect(text).toMatch(/east/);
-    expect(text).toMatch(/60 paces|a short walk/);
+    expect(text).toMatch(/east/i);
+    expect(text).toMatch(/60 paces|a short walk/i);
+    // a sentence never starts small
+    expect(text).not.toMatch(/(^|[.?!] )[a-z]/);
   });
 
   it('never the same answer twice until every answer has been heard', () => {

@@ -7,7 +7,7 @@ import { B, buildHuman, buildWeapon, MOVES, newAnim, poseHuman, type HumanAnim, 
 import { Creature } from '../../art/bestiary';
 import type { Rig } from '../../art/rig';
 import { dampAngle } from '../../core/math';
-import { BEACONS, ELITES, ENEMIES, FIRES, ZONES, type EliteId, type FireId, type NpcId, type ZoneId } from '../../data/roster';
+import { BEACONS, ELITES, ENEMIES, FIRES, POIS, ZONES, type EliteId, type FireId, type NpcId, type PoiId, type ZoneId } from '../../data/roster';
 import { NPCS } from '../../data/roster';
 import { waterAt } from '../../render/water';
 import { ChatPanel } from '../../ui/chat';
@@ -204,7 +204,7 @@ export class Life implements GameSystem {
   /** A quick reply: the hero's line at once, the answer a moment later. */
   private ask(id: QuickId): void {
     const g = this.g, wp = g.hud.waypoint;
-    let place: { name: string; x: number; z: number } | undefined = wp ? { name: wp.label, x: wp.x, z: wp.z } : undefined;
+    let place: { name: string; x: number; z: number } | undefined = wp ? { name: this.goalName(wp.x, wp.z), x: wp.x, z: wp.z } : undefined;
     if (!place) {
       // nothing tracked: ask after the nearest fire still asleep
       let bd = Infinity;
@@ -216,6 +216,21 @@ export class Life implements GameSystem {
     }
     const mine = this.director.ask(id, this.now, this.world(), place);
     this.panel.add(mine);
+  }
+
+  /** What the hero's goal is called (a person, a fire, a place), as someone on the road would say it. */
+  private goalName(x: number, z: number): string {
+    const q = this.g.quests;
+    let id: string | null = q.currentWaypoint();
+    if (!q.tracked) { const up = q.nextUp(); id = up ? (up.low ? up.side?.giver ?? null : up.def.giver) : null; }
+    if (id) {
+      if (id in NPCS) return NPCS[id as NpcId].name;
+      if (id in FIRES) return theName(FIRES[id as FireId].name);
+      if (id in POIS) return theName(POIS[id as PoiId].name);
+      if (id.startsWith('elite:') && id.slice(6) in ELITES) return ELITES[id.slice(6) as EliteId].name;
+      if (id.startsWith('kill:')) { const kind = id.slice(5).split('@')[0].replace('*', ''); if (kind in ENEMIES) return `the ${ENEMIES[kind as keyof typeof ENEMIES].name} camp`; }
+    }
+    return this.placeName(x, z);
   }
 
   /** A line said by someone with a body near the hero shows over their head a while. */
