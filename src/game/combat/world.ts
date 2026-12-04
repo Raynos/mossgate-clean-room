@@ -285,6 +285,7 @@ class Mob implements Enemy {
   fireCount = 0;
   pulledT = 0;
   cloakOn = false;
+  get cloaked(): boolean { return this.cloakOn; }
   /** seconds until a cloaked boss sends its keepers for the fire that was lit (-1: none due) */
   keeperT = -1;
   burnDps = 0;

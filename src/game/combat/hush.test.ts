@@ -235,6 +235,22 @@ describe('Old Hush: the rules of the fight', () => {
     expect(r.env.fires[0].lit).toBe(true);
     expect(h.state).not.toBe('dead');
   });
+
+  it('says when he is cloaked (`cloaked`), and a guard is not a cloak', () => {
+    const { r, h } = lair(6);
+    r.player.x = 0; r.player.z = 6;
+    run(r, 3);
+    expect(h.cloaked).toBe(true);
+    r.env.fires[0].lit = true;
+    run(r, 1);
+    expect(h.cloaked).toBe(false);
+    r.env.fires[0].lit = false;
+    run(r, 1);
+    expect(h.cloaked).toBe(true);
+    // a burrback's rolling armour shields it, but it wears no cloak
+    const b = r.world.spawn({ kind: 'burrback', level: 20, x: 4, y: 0, z: 4, instant: true });
+    expect(b.cloaked ?? false).toBe(false);
+  });
 });
 
 describe('Old Hush: a level-20 hero in quest gear', () => {

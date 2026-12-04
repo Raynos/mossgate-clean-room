@@ -39,8 +39,7 @@ export class HushLesson implements GameSystem {
     const ev = g.foes.combat.events;
     const say = (): void => { g.bus.emit('toast', { text: HUSH_LINE, kind: 'warn' }); };
     ev.on('spawned', ({ enemy }) => { if (enemy.elite === 'oldhush' && this.rule.start(this.t)) say(); });
-    // (shielded is how combat marks his cloak; it has no separate "cloaked" flag on the enemy)
-    ev.on('enemyHit', ({ hit }) => { if (hit.enemy.elite === 'oldhush' && this.rule.hit(this.t, !!hit.enemy.shielded)) say(); });
+    ev.on('enemyHit', ({ hit }) => { if (hit.enemy.elite === 'oldhush' && this.rule.hit(this.t, !!hit.enemy.cloaked)) say(); });
     ev.on('enemyDied', ({ enemy }) => { if (enemy.elite === 'oldhush') this.rule.end(); });
     ev.on('removed', ({ enemy }) => { if (enemy.elite === 'oldhush') this.rule.end(); });
   }

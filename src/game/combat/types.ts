@@ -144,6 +144,8 @@ export interface Enemy {
   hidden: boolean;
   /** (added) takes much less damage right now: Old Hush's hush cloak, a burrback's rolling armour. Draw a sheen. */
   shielded?: boolean;
+  /** (added) in a boss's hush cloak right now: no fire burns near his home, so blows do his cloak's share (Old Hush, 30%) */
+  cloaked?: boolean;
   /** (added) wide open right now (a big blow that missed, stunned against a wall, a guard broken by a heavy): takes double. Draw stars. */
   exposed?: boolean;
 }
