@@ -370,6 +370,7 @@ export class Folk implements GameSystem {
       const a = p.anim;
       a.time += step;
       a.mode = mode;
+      a.speaking = talking;
       a.speed = rd?.speed ?? 0;
       if (walking) a.phase += (a.speed / 0.6) * step;
       // a small thing done at a stop: a taper lit at the shrine now and then

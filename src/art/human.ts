@@ -557,6 +557,8 @@ export interface HumanAnim {
   action: string; actionT: number;
   /** held poses */
   mode: 'none' | 'glide' | 'ride' | 'aim' | 'sit' | 'talk' | 'hammer' | 'sweep' | 'carry';
+  /** saying something just now, whatever the body is doing (a seated speaker's mouth works too) */
+  speaking?: boolean;
   /** weapon in hand changes how the arms rest */
   armed: 'none' | 'one' | 'two' | 'dual';
   /** side lean while turning, -1..1 */
@@ -700,8 +702,14 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
   // the face is alive: a blink every few seconds, and in talk the mouth works in bursts and the brows lift with it
   const bl = (t * 0.27 + a.seed * 0.37) % 1;
   rig.p(B.Lids, 0, 0, bl < 0.04 ? 0.08 : 0);
-  if (a.mode === 'talk') {
+  if (a.mode === 'talk' || a.speaking) {
     const burst = Math.sin(t * 1.7 + a.seed * 3);
+    // (someone speaking from a seat nods along and lifts a hand off their knee with each run of words)
+    if (a.mode === 'sit') {
+      const lift = Math.max(0, burst);
+      rig.r(B.Head, Math.sin(t * 2.3 + a.seed) * 0.05 + lift * 0.04, 0, 0);
+      rig.r(B.ArmR, -0.22 * lift, 0, 0); rig.r(B.ForeR, -0.55 * lift, 0, 0.12 * lift);
+    }
     const syl = burst > -0.3 ? Math.max(0, Math.sin(t * 13 + a.seed) * 0.6 + Math.sin(t * 7.3) * 0.4) : 0;
     rig.r(B.Mouth, -1.2 * syl, 0, 0);
     rig.p(B.Brow, 0, 0.016 * Math.max(0, burst), 0);
