@@ -1,9 +1,10 @@
-// The big map: the painted zone, veiled where the land still sleeps, with
-// pins for you, fires, gates, places, folk, courses and the tracked goal.
-// Drag to pan, pinch or wheel to zoom.
+// The big map: a page of the book. The zone is an ink drawing that takes paint where the land has woken
+// (mapart.ts), with each country's name and levels written on it, a small drawing for every place found,
+// and pins for you, fires, gates, folk, courses and the tracked goal. Drag to pan, pinch or wheel to zoom.
 import { COURSES, NPCS, POIS, ZONES, type CourseId, type NpcId, type PoiId } from '../data/roster';
 import { P, zoneAt } from '../world/layout';
 import { WICON } from './icons';
+import { ZONE_LABELS } from './mapart';
 import { clamp, empty, esc, header, tabs, Win, type TapKind, type WinHost } from './win-kit';
 
 type Tab = 'over' | 'under';
@@ -18,7 +19,7 @@ const LEGEND: [string, string][] = [
   [mini('<circle cx="10" cy="10" r="5.5" fill="#ff9a2e" stroke="#2b2118" stroke-width="1.6"/>'), 'Lit fire'],
   [mini('<circle cx="10" cy="10" r="5" fill="none" stroke="#4a3a2a" stroke-width="2"/>'), 'Cold fire'],
   [mini('<circle cx="10" cy="10" r="5" fill="#3f8ad8" stroke="#fff" stroke-width="1.6"/>'), 'Folk'],
-  [mini('<path d="M10 3 15 10 10 17 5 10z" fill="#fff3d0" stroke="#2b2118" stroke-width="1.5"/>'), 'Place'],
+  [mini('<path d="M4 17V9l6-6 6 6v8z" fill="#f6ecd0" stroke="#2b2118" stroke-width="1.5" stroke-linejoin="round"/>'), 'Place'],
   [mini('<path d="M6 17V3h9l-2 3.500 2 3.500H6" fill="#ffd23f" stroke="#2b2118" stroke-width="1.5" stroke-linejoin="round"/>'), 'Course'],
   [mini('<circle cx="10" cy="10" r="6.500" fill="none" stroke="#ffd23f" stroke-width="2.600"/><circle cx="10" cy="10" r="2" fill="#ffd23f"/>'), 'Your goal'],
 ];
@@ -30,7 +31,9 @@ export class MapWin extends Win {
   private cv: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private zoneEl: HTMLElement | null = null;
-  private veil: HTMLCanvasElement | null = null;
+  /** label boxes already on the page this frame: a later label that would cross one is left out */
+  private boxes: number[] = [];
+  private seats: { id: keyof typeof ZONES; x: number; y: number; size: number }[] = [];
   private zoom = 2.2;
   private cx = 0;
   private cz = 0;
@@ -78,7 +81,6 @@ export class MapWin extends Win {
     this.zoneSig = '';
     this.ctx = this.cv?.getContext('2d') ?? null;
     if (!this.cv) return;
-    if (!this.veil && this.tab === 'over') this.veil = this.buildVeil();
     const cv = this.cv;
     const pos = (e: PointerEvent | WheelEvent): Pt => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     cv.addEventListener('pointerdown', (e) => {
@@ -150,27 +152,6 @@ export class MapWin extends Win {
     this.cz = pc.wz - (my - this.H / 2) / s;
   }
 
-  /** Soft blue-grey mist where the land has not woken, sampled on a coarse grid. */
-  private buildVeil(): HTMLCanvasElement {
-    const N = 64;
-    const c = document.createElement('canvas');
-    c.width = c.height = N;
-    const x2 = c.getContext('2d')!;
-    const img = x2.createImageData(N, N);
-    const map = this.g.world.map;
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const x = -HALF + ((i + 0.5) / N) * HALF * 2, z = -HALF + ((j + 0.5) / N) * HALF * 2;
-      let a = clamp((0.6 - map.wakeAt(x, z)) / 0.6, 0, 1);
-      a = a * a * (3 - 2 * a);
-      const n = Math.sin(i * 1.7 + j * 0.6) * Math.sin(j * 1.3 - i * 0.4);
-      const o = (j * N + i) * 4;
-      img.data[o] = 150; img.data[o + 1] = 162; img.data[o + 2] = 178;
-      img.data[o + 3] = Math.round(a * (0.62 + n * 0.08) * 255);
-    }
-    x2.putImageData(img, 0, 0);
-    return c;
-  }
-
   // ------------------------------------------------------------ frame
   override update(real: number): void {
     this.t += real;
@@ -190,17 +171,22 @@ export class MapWin extends Win {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const under = this.tab === 'under';
     const g = this.g, s = this.scale();
-    ctx.fillStyle = under ? '#2a2630' : '#c9b98a';
+    ctx.fillStyle = under ? '#2a2630' : '#d9c9a0';
     ctx.fillRect(0, 0, W, H);
     const art = under ? this.underArt() : g.hud.mapArt;
     const x0 = this.sx(-HALF), y0 = this.sy(-HALF), side = HALF * 2 * s;
     ctx.imageSmoothingEnabled = true;
     if (art) ctx.drawImage(art, x0, y0, side, side);
-    if (!under && this.veil) ctx.drawImage(this.veil, x0, y0, side, side);
-    // a soft ink edge round the parchment
-    ctx.strokeStyle = 'rgba(43,33,24,0.55)';
-    ctx.lineWidth = 2;
+    // the page's border: a heavy rule and a fine one inside it
+    ctx.strokeStyle = under ? 'rgba(232,226,208,0.5)' : 'rgba(58,40,28,0.8)';
+    ctx.lineWidth = 3;
     ctx.strokeRect(x0, y0, side, side);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0 + 6, y0 + 6, side - 12, side - 12);
+    this.boxes.length = 0;
+    // the countries' names take their room first, and are written last, over everything
+    this.seats.length = 0;
+    if (!under) for (const zl of ZONE_LABELS) this.seat(ctx, zl.id, this.sx(zl.x), this.sy(zl.z), this.u, x0, y0, side);
 
     const u = this.u;
     const layer = under ? 'under' : 'over';
@@ -228,14 +214,14 @@ export class MapWin extends Win {
       }
     }
     // discovered places
-    const labels = this.zoom >= 2.6;
+    const labels = this.zoom >= 2;
     for (const id of st.pois) {
       if (id.startsWith('gate_') || ZONES[POIS[id].zone].layer !== layer) continue;
       const p = at(id);
       if (!p) continue;
       const x = this.sx(p.x), y = this.sy(p.z);
-      this.diamond(ctx, x, y, 4.6 * u, '#fff3d0');
-      if (labels) this.label(ctx, POIS[id as PoiId].name, x, y + 12 * u, u);
+      this.place(ctx, id, x, y, u);
+      if (labels) this.label(ctx, POIS[id as PoiId].name, x, y + 13 * u, u);
     }
     // courses with the medal won
     for (const id of Object.keys(COURSES) as CourseId[]) {
@@ -250,11 +236,13 @@ export class MapWin extends Win {
       const p = at(id);
       if (!p) continue;
       const x = this.sx(p.x), y = this.sy(p.z);
+      const mk = log.markerFor(id);
+      // with the whole zone in view, only folk who have something for you are marked
+      if (this.zoom < 1.7 && mk === 'none') continue;
       ctx.beginPath(); ctx.arc(x, y, 4.4 * u, 0, Math.PI * 2);
       ctx.fillStyle = '#3f8ad8'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6 * u; ctx.stroke();
-      const mk = log.markerFor(id);
       if (mk !== 'none') this.mark(ctx, x, y - 11 * u, u, mk === 'yellow' || mk === 'grey' ? '!' : '?', mk === 'yellow' || mk === 'turnin' ? '#ffd23f' : '#d9d2c0');
-      if (labels) this.label(ctx, NPCS[id].name, x, y + 12 * u, u);
+      if (this.zoom >= 3.2) this.label(ctx, NPCS[id].name, x, y + 12 * u, u);
     }
     // the tracked quest's goal, pulsing
     const wp = log.currentWaypoint();
@@ -267,6 +255,8 @@ export class MapWin extends Win {
       ctx.beginPath(); ctx.arc(x, y, 9 * u, 0, Math.PI * 2);
       ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.2 * u; ctx.stroke();
     }
+    // each country's name, written across it, with the levels it asks for
+    for (const seat of this.seats) this.country(ctx, seat.id, seat.x, seat.y, seat.size, st.zones.includes(seat.id));
     // you
     if (g.world.under === under) {
       const p = g.player.pos;
@@ -278,6 +268,7 @@ export class MapWin extends Win {
       ctx.fill(); ctx.stroke();
       ctx.restore();
     }
+    if (!under) this.rose(ctx, W - 34 * u, H - 40 * u, u);
     this.drawZone();
   }
 
@@ -340,12 +331,119 @@ export class MapWin extends Win {
     ctx.fillStyle = fill; ctx.fillText(ch, x, y);
   }
 
+  /** True if a box is free of every label drawn so far this frame; it is then taken. */
+  private claim(x0: number, y0: number, x1: number, y1: number): boolean {
+    const b = this.boxes;
+    for (let i = 0; i < b.length; i += 4) if (x0 < b[i + 2] && x1 > b[i] && y0 < b[i + 3] && y1 > b[i + 1]) return false;
+    b.push(x0, y0, x1, y1);
+    return true;
+  }
+
   private label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, u: number): void {
     ctx.font = `italic 700 ${Math.round(11.5 * u)}px Alegreya, Georgia, serif`;
+    const w = ctx.measureText(text).width / 2 + 3 * u;
+    if (!this.claim(x - w, y - 2 * u, x + w, y + 13 * u)) return;
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     ctx.lineWidth = 3 * u; ctx.strokeStyle = 'rgba(247,237,211,0.92)'; ctx.lineJoin = 'round';
     ctx.strokeText(text, x, y);
     ctx.fillStyle = '#2b2118'; ctx.fillText(text, x, y);
+  }
+
+  private countryFont(ctx: CanvasRenderingContext2D, size: number): void {
+    ctx.font = `italic 800 ${Math.round(size)}px Alegreya, Georgia, serif`;
+    const sp = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+    if ('letterSpacing' in sp) sp.letterSpacing = `${(size * 0.12).toFixed(1)}px`;
+  }
+
+  /** Finds room on the page for a country's name: kept inside the border, and never across another name. */
+  private seat(ctx: CanvasRenderingContext2D, id: keyof typeof ZONES, x: number, y: number, u: number, x0: number, y0: number, side: number): void {
+    const size = clamp(9 + this.zoom * 3.4, 13, 26) * u;
+    ctx.save();
+    this.countryFont(ctx, size);
+    const w = ctx.measureText(ZONES[id].name).width / 2;
+    ctx.restore();
+    x = clamp(x, x0 + w + 12 * u, x0 + side - w - 12 * u);
+    y = clamp(y, y0 + size + 10 * u, y0 + side - size * 1.5 - 10 * u);
+    for (const dy of [0, size * 1.9, -size * 1.9, size * 3.6, -size * 3.6]) {
+      if (!this.claim(x - w, y + dy - size * 0.7, x + w, y + dy + size * 1.3)) continue;
+      this.seats.push({ id, x, y: y + dy, size });
+      return;
+    }
+  }
+
+  /** A country's name in the map-maker's hand, spaced wide, with its levels under it. Paler until you have been there. */
+  private country(ctx: CanvasRenderingContext2D, id: keyof typeof ZONES, x: number, y: number, size: number, seen: boolean): void {
+    const zd = ZONES[id];
+    const sp = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.globalAlpha = seen ? 0.94 : 0.6;
+    this.countryFont(ctx, size);
+    ctx.lineWidth = size * 0.34; ctx.strokeStyle = 'rgba(244,234,208,0.92)';
+    ctx.strokeText(zd.name, x, y);
+    ctx.fillStyle = '#3a281c'; ctx.fillText(zd.name, x, y);
+    const band = 'band' in zd && zd.band ? `LEVELS ${zd.band[0]}\u2013${zd.band[1]}` : 'A SAFE PLACE';
+    ctx.font = `800 ${Math.round(size * 0.5)}px Nunito, system-ui, sans-serif`;
+    if ('letterSpacing' in sp) sp.letterSpacing = `${(size * 0.11).toFixed(1)}px`;
+    ctx.lineWidth = size * 0.22;
+    ctx.strokeText(band, x, y + size * 0.88);
+    ctx.fillStyle = '#7a4a22'; ctx.fillText(band, x, y + size * 0.88);
+    if ('letterSpacing' in sp) sp.letterSpacing = '0px';
+    ctx.restore();
+  }
+
+  /** A small drawing for a place you have found: what it is, at a glance. */
+  private place(ctx: CanvasRenderingContext2D, id: string, x: number, y: number, u: number): void {
+    const r = 7 * u;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.lineWidth = 1.5 * u; ctx.strokeStyle = '#2b2118'; ctx.fillStyle = '#f6ecd0';
+    const draw = (): void => { ctx.fill(); ctx.stroke(); };
+    ctx.beginPath();
+    if (/beacon|crag|tor|tower|tumbledown/.test(id)) {
+      // a tower
+      ctx.moveTo(-r * 0.45, r * 0.9); ctx.lineTo(-r * 0.36, -r * 0.7); ctx.lineTo(-r * 0.6, -r * 0.7); ctx.lineTo(-r * 0.6, -r * 1.15); ctx.lineTo(r * 0.6, -r * 1.15); ctx.lineTo(r * 0.6, -r * 0.7); ctx.lineTo(r * 0.36, -r * 0.7); ctx.lineTo(r * 0.45, r * 0.9); ctx.closePath();
+      draw();
+    } else if (/oak|canopy|dell|paddock|green/.test(id)) {
+      // a great tree
+      ctx.rect(-r * 0.14, 0, r * 0.28, r * 0.9); draw();
+      ctx.beginPath(); ctx.arc(0, -r * 0.35, r * 0.8, 0, Math.PI * 2); ctx.fillStyle = '#a9c98c'; draw();
+    } else if (/mill|pond|stones|sinkhole|steps|drowned/.test(id)) {
+      // water: a ringed pool
+      ctx.ellipse(0, 0, r, r * 0.66, 0, 0, Math.PI * 2); ctx.fillStyle = '#a8cfe4'; draw();
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 0.45, r * 0.26, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (/giant|quarry/.test(id)) {
+      // a cut block, stood on end
+      ctx.moveTo(-r * 0.7, r * 0.8); ctx.lineTo(-r * 0.55, -r * 0.9); ctx.lineTo(r * 0.5, -r * 1.0); ctx.lineTo(r * 0.75, r * 0.8); ctx.closePath(); ctx.fillStyle = '#e6dcc0'; draw();
+      ctx.beginPath(); ctx.moveTo(r * 0.5, -r * 1.0); ctx.lineTo(r * 0.2, r * 0.8); ctx.stroke();
+    } else if (/ring|wicks|barrow|hall|crossroads|hearth/.test(id)) {
+      // a ring of stones
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; ctx.moveTo(Math.cos(a) * r * 0.8 + r * 0.22, Math.sin(a) * r * 0.6); ctx.arc(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.6, r * 0.22, 0, Math.PI * 2); }
+      draw();
+    } else {
+      // a house
+      ctx.moveTo(-r * 0.75, r * 0.8); ctx.lineTo(-r * 0.75, -r * 0.1); ctx.lineTo(0, -r * 0.95); ctx.lineTo(r * 0.75, -r * 0.1); ctx.lineTo(r * 0.75, r * 0.8); ctx.closePath();
+      draw();
+      ctx.beginPath(); ctx.moveTo(-r * 0.95, 0); ctx.lineTo(0, -r * 1.05); ctx.lineTo(r * 0.95, 0); ctx.stroke();
+    }
+    ctx.restore();
+    this.claim(x - r, y - r, x + r, y + r);
+  }
+
+  /** North, in the corner of the page. */
+  private rose(ctx: CanvasRenderingContext2D, x: number, y: number, u: number): void {
+    const r = 15 * u;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.lineJoin = 'round'; ctx.lineWidth = 1.4 * u; ctx.strokeStyle = '#2b2118';
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(246,236,208,0.85)'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -r * 0.86); ctx.lineTo(r * 0.3, 0); ctx.lineTo(0, r * 0.86); ctx.lineTo(-r * 0.3, 0); ctx.closePath(); ctx.fillStyle = '#f6ecd0'; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -r * 0.86); ctx.lineTo(r * 0.3, 0); ctx.lineTo(-r * 0.3, 0); ctx.closePath(); ctx.fillStyle = '#b0402c'; ctx.fill(); ctx.stroke();
+    ctx.font = `800 ${Math.round(11 * u)}px Alegreya, Georgia, serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#2b2118';
+    ctx.fillText('N', 0, -r - 3 * u);
+    ctx.restore();
   }
 
   // ------------------------------------------------------------ taps

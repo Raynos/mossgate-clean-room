@@ -1,50 +1,298 @@
-// Paints the zone as a storybook map: washes of colour on parchment, soft hill
-// shading, inked contours, pale roads and blue water. Used by the minimap and
-// the big map.
+// The zone drawn as a page of the same book as the world: an ink drawing on parchment (contours, hachures,
+// shores, roads, a glyph for every kind of country) that takes watercolour wherever the land has woken.
+// Used by the minimap and the big map; the picture repaints itself as fires are lit.
+import { mulberry32 } from '../core/math';
+import { ZONES, type ZoneId } from '../data/roster';
+import { G } from '../render/globals';
 import { waterAt } from '../render/water';
 import { Heights } from '../world/heights';
+import { ROADS, zoneAt } from '../world/layout';
 import { MAP_N, MASK_N, type Maps } from '../world/maps';
 import { SHAFTS, type Under, type UnderZone } from '../world/under';
 
-export const MAP_PX = 512;
+/** The art is this many pixels square; hud and the map window read from it by `mapX`. */
+export const MAP_PX = 1024;
+/** Heights and washes are worked out on this grid and drawn up. */
+const GRID = 512;
 
-export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
-  const n = MAP_PX;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = n;
-  const ctx = cv.getContext('2d')!;
-  const img = ctx.createImageData(n, n);
-  const d = img.data;
-  const hs = new Float32Array(n * n);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) hs[j * n + i] = H.h(((i + 0.5) / n) * 500 - 250, ((j + 0.5) / n) * 500 - 250);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const k = j * n + i, o = k * 4;
-    const x = ((i + 0.5) / n) * 500 - 250, z = ((j + 0.5) / n) * 500 - 250;
-    const h = hs[k];
-    const hl = hs[j * n + Math.max(0, i - 1)], hu = hs[Math.max(0, j - 1) * n + i];
-    // light from the north-west, as on old maps
-    const shade = Math.max(0.62, Math.min(1.25, 1 + ((h - hl) + (h - hu)) * 0.16));
-    const bi = (Math.min(MAP_N - 1, Math.floor((j / n) * MAP_N)) * MAP_N + Math.min(MAP_N - 1, Math.floor((i / n) * MAP_N))) * 4;
-    let r = 239 * 0.42 + maps.biome[bi] * 0.58, g = 226 * 0.42 + maps.biome[bi + 1] * 0.58, b = 191 * 0.5 + maps.biome[bi + 2] * 0.5;
-    // height tint: pale on the tops
-    const top = Math.max(0, Math.min(1, (h - 300) / 150));
-    r += (236 - r) * top * 0.6; g += (228 - g) * top * 0.6; b += (206 - b) * top * 0.6;
-    r *= shade; g *= shade; b *= shade;
-    // contour ink every 14 m
-    if (Math.floor(h / 14) !== Math.floor(hl / 14) || Math.floor(h / 14) !== Math.floor(hu / 14)) { r *= 0.86; g *= 0.84; b *= 0.8; }
-    const mi = (Math.floor((j / n) * MASK_N) * MASK_N + Math.floor((i / n) * MASK_N)) * 4;
-    const road = maps.mask[mi] / 255;
-    if (road > 0.25) { const w = Math.min(1, (road - 0.25) * 2.2); r += (226 - r) * w; g += (200 - g) * w; b += (150 - b) * w; }
-    const wy = waterAt(H, x, z);
-    if (wy > h + 0.05) { const w = Math.min(1, (wy - h) * 1.6 + 0.35); r += (120 - r) * w; g += (176 - g) * w; b += (204 - b) * w; }
-    d[o] = Math.min(255, r); d[o + 1] = Math.min(255, g); d[o + 2] = Math.min(255, b); d[o + 3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-  return cv;
-}
+const PARCH: [number, number, number] = [238, 227, 198];
+/** The glyph grid, in art pixels. */
+const STEP_PX = 23;
+const INK = '58, 40, 28';
+
+/** Where each surface country's name sits on the map (world x, z), found from the land itself. */
+export const ZONE_LABELS: { id: ZoneId; x: number; z: number }[] = [];
 
 /** World (x,z) → map pixel. */
 export const mapX = (x: number): number => ((x + 250) / 500) * MAP_PX;
+
+export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
+  const N = MAP_PX, n = GRID;
+  const mk = (size: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    return [c, c.getContext('2d')!];
+  };
+  const at = (i: number, size: number): number => ((i + 0.5) / size) * 500 - 250;
+
+  // ---- the land: heights and water on the grid
+  const hs = new Float32Array(n * n), wet = new Uint8Array(n * n), dep = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = at(i, n), z = at(j, n), k = j * n + i;
+    const h = (hs[k] = H.h(x, z));
+    const wy = waterAt(H, x, z);
+    dep[k] = Math.max(-1, Math.min(1.5, wy - h - 0.05));
+    if (wy > h + 0.05) wet[k] = Math.min(255, Math.round((wy - h) * 90 + 60));
+  }
+  const hAt = (fi: number, fj: number): number => {
+    const i0 = Math.max(0, Math.min(n - 2, Math.floor(fi))), j0 = Math.max(0, Math.min(n - 2, Math.floor(fj)));
+    const tx = Math.max(0, Math.min(1, fi - i0)), ty = Math.max(0, Math.min(1, fj - j0)), k = j0 * n + i0;
+    return (hs[k] * (1 - tx) + hs[k + 1] * tx) * (1 - ty) + (hs[k + n] * (1 - tx) + hs[k + n + 1] * tx) * ty;
+  };
+  // the shore is drawn from a softened field, so its line runs smooth at any zoom
+  for (let pass = 0; pass < 2; pass++) {
+    const src = dep.slice();
+    for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
+      const k = j * n + i;
+      dep[k] = (src[k] * 4 + (src[k - 1] + src[k + 1] + src[k - n] + src[k + n]) * 2 + src[k - n - 1] + src[k - n + 1] + src[k + n - 1] + src[k + n + 1]) / 16;
+    }
+  }
+  const dAt = (fi: number, fj: number): number => {
+    const i0 = Math.max(0, Math.min(n - 2, Math.floor(fi))), j0 = Math.max(0, Math.min(n - 2, Math.floor(fj)));
+    const tx = Math.max(0, Math.min(1, fi - i0)), ty = Math.max(0, Math.min(1, fj - j0)), k = j0 * n + i0;
+    return (dep[k] * (1 - tx) + dep[k + 1] * tx) * (1 - ty) + (dep[k + n] * (1 - tx) + dep[k + n + 1] * tx) * ty;
+  };
+  // a small table of noise for the paper's mottle and the pigment's grain
+  const rnd = mulberry32(4117);
+  const T = 64, tab = new Float32Array(T * T);
+  for (let i = 0; i < T * T; i++) tab[i] = rnd();
+  const noise = (x: number, y: number): number => {
+    const i = Math.floor(x), j = Math.floor(y), tx = x - i, ty = y - j;
+    const a = tab[((j & 63) << 6) | (i & 63)], b = tab[((j & 63) << 6) | ((i + 1) & 63)];
+    const c = tab[(((j + 1) & 63) << 6) | (i & 63)], d = tab[(((j + 1) & 63) << 6) | ((i + 1) & 63)];
+    const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+    return (a * (1 - sx) + b * sx) * (1 - sy) + (c * (1 - sx) + d * sx) * sy;
+  };
+
+  // ---- the watercolour: washes that multiply over the drawing
+  const [paintSmall, pctx] = mk(n);
+  {
+    const img = pctx.createImageData(n, n), d = img.data;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const k = j * n + i, o = k * 4, h = hs[k];
+      const hl = hs[j * n + Math.max(0, i - 1)], hu = hs[Math.max(0, j - 1) * n + i];
+      const bi = (Math.min(MAP_N - 1, Math.floor((j / n) * MAP_N)) * MAP_N + Math.min(MAP_N - 1, Math.floor((i / n) * MAP_N))) * 4;
+      // the country's own green, thinned with water
+      let r = maps.biome[bi] * 0.8 + PARCH[0] * 0.2, g = maps.biome[bi + 1] * 0.8 + PARCH[1] * 0.2, b = maps.biome[bi + 2] * 0.8 + PARCH[2] * 0.2;
+      // pale on the tops
+      const top = Math.max(0, Math.min(1, (h - 300) / 150));
+      r += (244 - r) * top * 0.55; g += (238 - g) * top * 0.55; b += (218 - b) * top * 0.55;
+      // light from the north-west, as on old maps: the far side of every hill takes a violet wash
+      const s = Math.max(-1, Math.min(1, ((h - hl) + (h - hu)) * 0.42));
+      if (s < 0) { r *= 1 + s * 0.3; g *= 1 + s * 0.27; b *= 1 + s * 0.1; }
+      else { r += (255 - r) * s * 0.22; g += (250 - g) * s * 0.22; b += (225 - b) * s * 0.22; }
+      if (wet[k]) {
+        const w = Math.min(1, wet[k] / 200);
+        r += (132 - r) * w; g += (184 - g) * w; b += (212 - b) * w;
+        // the wash pools darker at the shore
+        const shore = !wet[k - 1] || !wet[k + 1] || !wet[Math.max(0, k - n)] || !wet[Math.min(n * n - 1, k + n)];
+        if (shore) { r *= 0.8; g *= 0.86; b *= 0.92; }
+      }
+      // granulation
+      const gr = 0.955 + noise(i * 0.37, j * 0.37) * 0.06 + noise(i * 0.045, j * 0.045) * 0.05;
+      // stored as what it does to the parchment under it
+      d[o] = Math.min(255, (r * gr * 255) / PARCH[0]); d[o + 1] = Math.min(255, (g * gr * 255) / PARCH[1]); d[o + 2] = Math.min(255, (b * gr * 255) / PARCH[2]); d[o + 3] = 255;
+    }
+    pctx.putImageData(img, 0, 0);
+  }
+  const [paint, wctx] = mk(N);
+  wctx.imageSmoothingEnabled = true;
+  wctx.drawImage(paintSmall, 0, 0, N, N);
+
+  // ---- the drawing: parchment, contours, hachures, shores
+  const [ink, ictx] = mk(N);
+  {
+    const img = ictx.createImageData(N, N), d = img.data;
+    const f = n / N;
+    let prev = new Float32Array(N), row = new Float32Array(N);
+    let dprev = new Float32Array(N), drow = new Float32Array(N);
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) { row[i] = hAt(i * f, j * f); drow[i] = dAt(i * f, j * f); }
+      for (let i = 0; i < N; i++) {
+        const o = (j * N + i) * 4, h = row[i], hl = row[Math.max(0, i - 1)], hu = j ? prev[i] : h;
+        // the sheet: mottled, and a little foxed toward its edges
+        const edge = Math.max(Math.abs(i / N - 0.5), Math.abs(j / N - 0.5)) * 2;
+        const m = 0.955 + noise(i * 0.021, j * 0.021) * 0.06 + noise(i * 0.19, j * 0.19) * 0.03 - Math.max(0, edge - 0.82) * 0.5;
+        let a = 0;
+        const under = drow[i] > 0;
+        // the shore: one firm line where water meets land
+        const shore = under !== (drow[Math.max(0, i - 2)] > 0) || under !== ((j ? dprev[i] : drow[i]) > 0);
+        if (under) {
+          // water: short level strokes
+          if (j % 9 === 0 && noise(i * 0.09, j * 0.31) > 0.52) a = 0.26;
+        } else {
+          const c = Math.floor(h / 14), cl = Math.floor(hl / 14), cu = Math.floor(hu / 14);
+          // a contour every 14 m, a heavier one every fifth
+          if (c !== cl || c !== cu) a = c % 5 === 0 || (c !== cl ? cl : cu) % 5 === 0 ? 0.5 : 0.24;
+          // hachures on the steep
+          const steep = Math.hypot(h - hl, h - hu) * (N / 500);
+          if (steep > 0.55 && (i + j * 2) % 7 < 2) a = Math.max(a, Math.min(0.4, (steep - 0.55) * 0.5));
+        }
+        if (shore) a = 0.72;
+        d[o] = PARCH[0] * m * (1 - a) + 58 * a; d[o + 1] = PARCH[1] * m * (1 - a) + 40 * a; d[o + 2] = PARCH[2] * m * (1 - a) + 28 * a; d[o + 3] = 255;
+      }
+      const t = prev; prev = row; row = t;
+      const dt = dprev; dprev = drow; drow = dt;
+    }
+    ictx.putImageData(img, 0, 0);
+  }
+
+  // ---- roads: a tan wash in the paint, a dashed line in the drawing
+  const px = (v: number): number => mapX(v);
+  const road = (ctx: CanvasRenderingContext2D, pts: readonly (readonly [number, number])[]): void => {
+    ctx.beginPath();
+    ctx.moveTo(px(pts[0][0]), px(pts[0][1]));
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2, mz = (pts[i][1] + pts[i + 1][1]) / 2;
+      ctx.quadraticCurveTo(px(pts[i][0]), px(pts[i][1]), px(mx), px(mz));
+    }
+    ctx.lineTo(px(pts[pts.length - 1][0]), px(pts[pts.length - 1][1]));
+    ctx.stroke();
+  };
+  wctx.lineCap = wctx.lineJoin = ictx.lineCap = ictx.lineJoin = 'round';
+  for (const r of ROADS) {
+    wctx.strokeStyle = 'rgb(246, 226, 188)'; wctx.lineWidth = Math.max(4, r.w * 2.1 * (N / 500)); road(wctx, r.pts);
+    ictx.strokeStyle = `rgba(${INK}, 0.6)`; ictx.lineWidth = 1.5; ictx.setLineDash([7, 5]); road(ictx, r.pts);
+  }
+  ictx.setLineDash([]);
+
+  // ---- a glyph for every kind of country, and where each country's name goes
+  const GN = Math.ceil(N / STEP_PX);
+  const cells: ZoneId[] = new Array(GN * GN);
+  const grng = mulberry32(977);
+  const STEP = STEP_PX;
+  const DENSITY: Partial<Record<ZoneId, number>> = { thicket: 0.85, meadow: 0.2, bog: 0.5, quarry: 0.34, ridge: 0.42, downs: 0.36 };
+  ictx.lineWidth = 1.15;
+  for (let gj = 0; gj < N / STEP; gj++) for (let gi = 0; gi < N / STEP; gi++) {
+    const cx = (gi + 0.2 + grng() * 0.6) * STEP, cy = (gj + 0.2 + grng() * 0.6) * STEP, pick = grng(), size = 0.8 + grng() * 0.5;
+    const x = (cx / N) * 500 - 250, z = (cy / N) * 500 - 250;
+    const id = zoneAt(x, z);
+    if (gi < GN && gj < GN) cells[gj * GN + gi] = id;
+    const k = Math.min(n - 1, Math.floor((cy / N) * n)) * n + Math.min(n - 1, Math.floor((cx / N) * n));
+    const mi = (Math.floor((cy / N) * MASK_N) * MASK_N + Math.floor((cx / N) * MASK_N)) * 4;
+    if (wet[k] || maps.mask[mi] > 40 || pick > (DENSITY[id] ?? 0)) continue;
+    ictx.strokeStyle = `rgba(${INK}, 0.62)`;
+    ictx.fillStyle = `rgba(${INK}, 0.62)`;
+    const u = 3.4 * size;
+    ictx.beginPath();
+    if (id === 'thicket') {
+      // a round-headed tree, with its shade side drawn twice
+      ictx.arc(cx, cy - u * 1.2, u, 0, Math.PI * 2);
+      ictx.moveTo(cx, cy - u * 0.2); ictx.lineTo(cx, cy + u * 0.9);
+      ictx.moveTo(cx + u * 0.55, cy - u * 1.75); ictx.arc(cx, cy - u * 1.2, u * 0.62, -0.9, 1.1);
+      ictx.stroke();
+      wctx.fillStyle = 'rgba(96, 150, 104, 0.85)';
+      wctx.beginPath(); wctx.arc(cx, cy - u * 1.2, u, 0, Math.PI * 2); wctx.fill();
+    } else if (id === 'meadow') {
+      // a tuft of grass
+      ictx.moveTo(cx - u * 0.7, cy - u * 0.8); ictx.lineTo(cx - u * 0.2, cy);
+      ictx.moveTo(cx, cy - u * 1.1); ictx.lineTo(cx, cy);
+      ictx.moveTo(cx + u * 0.7, cy - u * 0.8); ictx.lineTo(cx + u * 0.2, cy);
+      ictx.stroke();
+    } else if (id === 'bog') {
+      // reeds over a line of water
+      ictx.moveTo(cx - u * 1.2, cy); ictx.lineTo(cx + u * 1.2, cy);
+      ictx.moveTo(cx - u * 0.4, cy); ictx.lineTo(cx - u * 0.6, cy - u * 1.3);
+      ictx.moveTo(cx + u * 0.3, cy); ictx.lineTo(cx + u * 0.4, cy - u * 1.5);
+      ictx.stroke();
+    } else if (id === 'quarry') {
+      // a cut block
+      ictx.moveTo(cx - u, cy); ictx.lineTo(cx - u * 0.8, cy - u * 1.1); ictx.lineTo(cx + u * 0.7, cy - u * 1.2); ictx.lineTo(cx + u, cy); ictx.closePath();
+      ictx.moveTo(cx + u * 0.7, cy - u * 1.2); ictx.lineTo(cx + u * 0.35, cy);
+      ictx.stroke();
+    } else if (id === 'ridge') {
+      // a crag, hatched on its east side
+      ictx.moveTo(cx - u * 1.2, cy); ictx.lineTo(cx, cy - u * 1.7); ictx.lineTo(cx + u * 1.2, cy);
+      ictx.moveTo(cx + u * 0.2, cy - u * 1.0); ictx.lineTo(cx + u * 0.5, cy - u * 0.2);
+      ictx.moveTo(cx + u * 0.55, cy - u * 0.6); ictx.lineTo(cx + u * 0.8, cy - u * 0.1);
+      ictx.stroke();
+    } else if (id === 'downs') {
+      // a barrow mound with its door
+      ictx.arc(cx, cy, u * 1.15, Math.PI, 0);
+      ictx.stroke();
+      ictx.fillRect(cx - u * 0.18, cy - u * 0.5, u * 0.36, u * 0.5);
+    }
+  }
+  // a country's name goes where the country is widest: the cell farthest from any other country
+  ZONE_LABELS.length = 0;
+  const best: Partial<Record<ZoneId, [number, number, number]>> = {};
+  for (let gj = 0; gj < GN; gj++) for (let gi = 0; gi < GN; gi++) {
+    const id = cells[gj * GN + gi];
+    if (!id) continue;
+    let room = Math.min(gi + 1.5, gj + 1.5, GN - gi + 0.5, GN - gj + 0.5);
+    for (let r = 1; r < 14 && r < room; r++) {
+      let hit = false;
+      for (let t = -r; t <= r && !hit; t++) {
+        for (const [di, dj] of [[t, -r], [t, r], [-r, t], [r, t]] as const) {
+          const q = cells[(gj + dj) * GN + gi + di];
+          if (gi + di >= 0 && gi + di < GN && gj + dj >= 0 && gj + dj < GN && q && q !== id) { hit = true; break; }
+        }
+      }
+      if (hit) { room = Math.min(room, r); break; }
+    }
+    // names are wide and short: a little room east and west is worth more than north and south, so prefer the middle rows
+    const b = best[id];
+    if (!b || room > b[2]) best[id] = [((gi + 0.5) * STEP / N) * 500 - 250, ((gj + 0.5) * STEP / N) * 500 - 250, room];
+  }
+  for (const id of Object.keys(best) as ZoneId[]) {
+    if (ZONES[id].layer !== 'over') continue;
+    // the Hollow is small and full of pins: its name stands just north of it
+    if (id === 'hollow') ZONE_LABELS.push({ id, x: 0, z: -52 });
+    else ZONE_LABELS.push({ id, x: best[id]![0], z: best[id]![1] });
+  }
+
+  // ---- the page itself: the drawing, with paint laid over it wherever the land is awake
+  const [page, ctx] = mk(N);
+  const [tmp, tctx] = mk(N);
+  const [mask, mctx] = mk(MAP_N);
+  const mimg = mctx.createImageData(MAP_N, MAP_N);
+  let seen = -1;
+  const compose = (): void => {
+    const tex = G.uWorldTex.value;
+    const data = (tex?.image as { data?: Uint8Array } | undefined)?.data;
+    const md = mimg.data;
+    for (let j = 0; j < MAP_N; j++) for (let i = 0; i < MAP_N; i++) {
+      const o = (j * MAP_N + i) * 4;
+      const h = hs[Math.min(n - 1, j * 2) * n + Math.min(n - 1, i * 2)];
+      // as the world's shader has it: the fires' light, and the hilltops that stand clear of the mist
+      const wake = Math.max(data ? data[o + 3] / 255 : 0, Math.max(0, Math.min(1, (h - 262) / 76)) * 0.9);
+      // a ragged front, like a wash stopping on dry paper
+      const front = wake + (noise(i * 0.33, j * 0.33) * 0.65 + noise(i * 1.3, j * 1.3) * 0.35 - 0.5) * 0.34;
+      const a = Math.max(0, Math.min(1, (front - 0.4) / 0.12));
+      md[o] = md[o + 1] = md[o + 2] = 255;
+      md[o + 3] = Math.round(a * a * (3 - 2 * a) * 255);
+    }
+    mctx.putImageData(mimg, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(ink, 0, 0);
+    tctx.globalCompositeOperation = 'source-over';
+    tctx.clearRect(0, 0, N, N);
+    tctx.drawImage(paint, 0, 0);
+    tctx.globalCompositeOperation = 'destination-in';
+    tctx.imageSmoothingEnabled = true;
+    tctx.drawImage(mask, 0, 0, N, N);
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.drawImage(tmp, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+  };
+  compose();
+  // the page repaints as fires are lit (the world's wake map counts its own redraws)
+  setInterval(() => {
+    const v = G.uWorldTex.value?.version ?? 0;
+    if (v !== seen) { seen = v; compose(); }
+  }, 500);
+  return page;
+}
 
 const UNDER_INK: Record<UnderZone, [number, number, number]> = {
   roothalls: [126, 150, 104], market: [214, 164, 96], drowned: [92, 150, 148], glowworm: [108, 138, 214],
@@ -53,11 +301,11 @@ const UNDER_INK: Record<UnderZone, [number, number, number]> = {
 
 /** The land under the hills as the root-folk chart it: chalk on slate, each country in its own colour. */
 export function paintUnderMap(H: Heights, U: Under): HTMLCanvasElement {
-  const n = MAP_PX;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = n;
-  const ctx = cv.getContext('2d')!;
-  const img = ctx.createImageData(n, n);
+  const n = GRID;
+  const small = document.createElement('canvas');
+  small.width = small.height = n;
+  const sctx = small.getContext('2d')!;
+  const img = sctx.createImageData(n, n);
   const d = img.data;
   const open = new Uint8Array(n * n), fl = new Float32Array(n * n);
   const at = (i: number): number => ((i + 0.5) / n) * 500 - 250;
@@ -90,12 +338,17 @@ export function paintUnderMap(H: Heights, U: Under): HTMLCanvasElement {
     }
     d[o] = Math.min(255, r); d[o + 1] = Math.min(255, g); d[o + 2] = Math.min(255, b); d[o + 3] = 255;
   }
-  ctx.putImageData(img, 0, 0);
+  sctx.putImageData(img, 0, 0);
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = MAP_PX;
+  const ctx = cv.getContext('2d')!;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(small, 0, 0, MAP_PX, MAP_PX);
   // the ways up: a ring of light where a shaft opens to the sky
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 3;
   for (const s of SHAFTS) {
     ctx.strokeStyle = 'rgba(255, 217, 120, 0.95)';
-    ctx.beginPath(); ctx.arc(mapX(s.x), mapX(s.z), Math.max(3.2, (s.r / 500) * n + 1.6), 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mapX(s.x), mapX(s.z), Math.max(6, (s.r / 500) * MAP_PX + 3), 0, Math.PI * 2); ctx.stroke();
   }
   return cv;
 }
