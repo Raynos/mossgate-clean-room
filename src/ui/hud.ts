@@ -27,6 +27,7 @@ import { ICON, type IconId } from './icons';
 import { MAP_PX, mapX, paintUnderMap, paintZoneMap } from './mapart';
 import { NoticeQueue, type NoticeKind } from './notice-logic';
 import { inMiddle, overlaps, restCount, restShow, seatPick, type Box, type RestShow, type Seat } from './quiet';
+import { mmPoint } from './minimap-proj';
 import { TIP_ORDER, tipStep, tipText, type TipId } from './tips';
 
 export type HudMode = 'portrait' | 'landscape' | 'desktop';
@@ -774,10 +775,10 @@ export class Hud {
     ctx.fillStyle = g.world.under ? '#2a2630' : '#b9a97c';
     ctx.fillRect(0, 0, s, s);
     ctx.drawImage(g.world.under ? this.mapArtUnder : this.mapArt, mapX(p.x) - src / 2, mapX(p.z) - src / 2, src, src, 0, 0, s, s);
-    const px = (x: number) => (x - p.x) * k + s / 2;
     const r = s * 0.5, u = s / 96;
     for (const d of this.dots) {
-      let x = px(d.x) - r, y = px(d.z) - r;
+      const at = mmPoint(d.x, d.z, p.x, p.z, k, s);
+      let x = at.x - r, y = at.y - r;
       const far = Math.hypot(x, y) > r - 7 * u;
       if (far) { if (d.kind !== 'quest' && d.kind !== 'turnin') continue; const m = (r - 7 * u) / Math.hypot(x, y); x *= m; y *= m; }
       x += r; y += r;
@@ -793,7 +794,7 @@ export class Hud {
     // view cone and the player's arrow (north is up; yaw 0 looks south)
     const fo = this.mmFocus;
     if (fo) {
-      const x = px(fo.x), y = px(fo.z);
+      const { x, y } = mmPoint(fo.x, fo.z, p.x, p.z, k, s);
       if (Math.hypot(x - r, y - r) < r - 9 * u) {
         const lv = String(fo.level), dl = fo.level - g.sim.level();
         ctx.beginPath(); ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 1.5 * u; ctx.arc(x, y, 5 * u, 0, 7); ctx.stroke();
