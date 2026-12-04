@@ -515,7 +515,7 @@ export class Hud {
       this.armT = this.fighting || near || this.bossOn || this.courseOn || p.drawn === 'ranged' || acting ? ARM_SECS : Math.max(0, this.armT - real);
       const calm = armsRest({ armed: this.armT });
       if (calm !== c.calm) { c.calm = calm; this.layer.classList.toggle('calm', calm); }
-      this.b.use1.classList.toggle('need', hp < c.max - 0.5 && (this.quick[0]?.n ?? 0) > 0);
+      this.b.use1.classList.toggle('need', hp < c.max * 0.6 && (this.quick[0]?.n ?? 0) > 0);
     }
     // a boss's bar or a course clock takes the tracker's place on a phone held upright
     this.trk.classList.toggle('away', this.mode === 'portrait' && (this.bossOn || this.courseOn));
