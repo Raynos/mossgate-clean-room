@@ -11,7 +11,7 @@ const MEDIA_CLIPS = [
   { id: 'clips/staff-fight', secs: 7, hour: 10, poster: 0.45, title: 'A staff fight in the meadow',
     where: 'Dewfall Meadow (60, 70); two Goldcap Mosslings and a Silverquill (the rares, level 20, so they last the clip) set on the hero.',
     why: 'The core loop: light chains, the skill, hitstop on the big blows (src/game/player.ts).',
-    async setup(M, A) { await MS.duel(M, A, 60, 70, 0, [['mossling', 3, 1, { level: 20, rare: true }], ['mossling', 3.5, -1, { level: 20, rare: true }], ['burrback', 5, 0, { level: 20, rare: true }]], { flame: true, wait: 0.3, act: async () => {} }); },
+    async setup(M, A) { await MS.duel(M, A, 60, 70, Math.PI / 2, [['mossling', 3, 1, { level: 20, rare: true }], ['mossling', 3.5, -1, { level: 20, rare: true }], ['burrback', 5, 0, { level: 20, rare: true }]], { flame: true, wait: 0.3, act: async () => {} }); },
     async act(M, A) {
       for (let i = 0; i < 3; i++) await A.tap('attack', M, 14);
       await M.secs(0.6); await A.tap('skill', M, 4); await M.secs(1.4);
@@ -22,7 +22,7 @@ const MEDIA_CLIPS = [
   { id: 'clips/greatsword', secs: 6, hour: 10, poster: 0.5, title: 'Greatsword heavies on two rams',
     where: 'Dewfall Meadow (60, 70); two level 18 Tor Rams; the heavy held and let go twice.',
     why: 'Heavies charge while held and land with hitstop and shake (src/game/player.ts).',
-    async setup(M, A) { await MS.duel(M, A, 60, 70, 0, [['torram', 2.6, 0.6, { level: 18 }], ['torram', 3, -1, { level: 18 }]], { melee: 'greatsword', wait: 0.3, act: async () => {} }); },
+    async setup(M, A) { await MS.duel(M, A, 60, 70, Math.PI / 2, [['torram', 2.6, 0.6, { level: 18 }], ['torram', 3, -1, { level: 18 }]], { melee: 'greatsword', wait: 0.3, act: async () => {} }); },
     async act(M, A) {
       for (let i = 0; i < 2; i++) { A.hold('heavy', true); await M.secs(0.6); A.hold('heavy', false); await M.secs(1.6); }
       await A.tap('attack', M, 14); await M.secs(1.5);
@@ -40,7 +40,7 @@ const MEDIA_CLIPS = [
   { id: 'clips/elite', secs: 8, hour: 10, poster: 0.4, title: 'The Bellwether charges',
     where: 'Dewfall Meadow (60, 70); the Bellwether (gate elite, level 16) set on the hero 10 m out.',
     why: 'Elites telegraph their big moves on the ground and take the bar (src/game/combat/world.ts).',
-    async setup(M, A) { await MS.duel(M, A, 60, 70, 0, [[{ elite: 'bellwether' }, 10, 0]], { zoom: 1.7, off: 0.35, wait: 0.2, act: async () => {} }); },
+    async setup(M, A) { await MS.duel(M, A, 60, 70, Math.PI / 2, [[{ elite: 'bellwether' }, 10, 0]], { zoom: 1.7, off: 0.35, wait: 0.2, act: async () => {} }); },
     async act(M, A) {
       await M.secs(1.6);
       A.stick({ x: 1, y: 0 }); await A.tap('dodge', M, 3); await M.frames(20); A.stick(null);
@@ -133,7 +133,7 @@ const MEDIA_CLIPS = [
   { id: 'clips/fight-landscape', views: ['l'], secs: 7, hour: 10, poster: 0.5, title: 'A fight, landscape',
     where: 'Dewfall Meadow (60, 70); a Stone Warden and two Barrow Bogles set on the hero; touch HUD in landscape.',
     why: 'The landscape layout in a fight (src/ui/hud.ts).',
-    async setup(M, A) { await MS.duel(M, A, 60, 70, 0, [['stonewarden', 4.5, 0], ['bogle', 3.5, 1.8], ['bogle', 4, -1.8]], { melee: 'billhooks', wait: 0.3, act: async () => {} }); },
+    async setup(M, A) { await MS.duel(M, A, 60, 70, Math.PI / 2, [['stonewarden', 4.5, 0], ['bogle', 3.5, 1.8], ['bogle', 4, -1.8]], { melee: 'billhooks', wait: 0.3, act: async () => {} }); },
     async act(M, A) { for (let i = 0; i < 8; i++) await A.tap('attack', M, 12); await A.tap('skill', M, 4); await M.secs(2.5); },
     what: 'The hero with the billhooks against a stone warden and two bogles in the landscape layout, the skill at the end.' },
 ];

@@ -120,12 +120,16 @@ The library is part V2, part V1:
 | Section   | Shot from (production build) | Date       |
 |-----------|------------------------------|------------|
 | golden/   | `622683a`                    | 2026-12-04 |
-| zone/     | `622683a`                    | 2026-12-04 |
-| hud/      | `622683a`                    | 2026-12-04 |
-| features/ | `622683a`                    | 2026-12-04 |
+| zone/     | `a285157`                    | 2026-12-04 |
+| hud/      | `a285157`                    | 2026-12-04 |
+| features/ | `a285157`                    | 2026-12-04 |
 | combat/   | `6614527` (V1)               | 2026-12-01 |
 | clips/    | `cd66428` (V1)               | 2026-11-30 |
 | trailer/  | `cd66428` (V1)               | 2026-11-30 |
+
+The game at `a285157` is the game at `d0b0f39`: the commits after it
+change only this library. golden/ has the HUD off, so the HUD and
+name-tag changes after `622683a` do not reach it.
 
 combat/, clips/ and trailer/ have not been re-shot from V2 yet, so they
 show the old look and the old HUD (see "What is not here yet").
