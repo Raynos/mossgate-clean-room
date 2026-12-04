@@ -111,7 +111,8 @@ void main() {
   float dist = distance(base, uCenter);
   float fade = 1.0 - smoothstep(uPatch * 0.36, uPatch * 0.49, dist);
   // blades right under the camera shrink away so they never fill the screen
-  float nearCam = smoothstep(0.5, 3.2, distance(vec3(base.x, gt.r, base.y), uCamPos));
+  float camD = distance(vec3(base.x, gt.r, base.y), uCamPos);
+  float nearCam = smoothstep(0.5, 3.2, camD);
   float hgt = mix(0.2, 0.5, seed) * (0.75 + biome.a * 0.4) * fade * keep * nearCam;
   float clump = 0.5, plume = 0.0;
 #ifdef LOOK_INK
@@ -133,7 +134,8 @@ void main() {
   vec3 p = position;
   p.xz = vec2(ca * p.x - sa * p.z, sa * p.x + ca * p.z);
   p.y *= hgt;
-  p.xz *= (0.42 + 0.5 * hgt) * step(0.004, hgt);
+  // close to the lens a blade is drawn fine: at arm's length a wide one is a green triangle as broad as a boot
+  p.xz *= (0.42 + 0.5 * hgt) * step(0.004, hgt) * mix(0.5, 1.0, smoothstep(2.5, 11.0, camD));
   p.xz += wdir * bend * t * t * hgt * 0.9;
   // the grass parts round your feet
   vec2 away = base - uPlayer.xz;
