@@ -191,6 +191,10 @@ void main() {
     // is still a drawing and not a flat tint.
     float hd = distance(vWp, uCamPos);
     float hs = smoothstep(0.17, 0.33, slope) * (1.0 - road);
+    // A pen does not rule a hillside in even rows. The strokes gather into patches (always on the steep, here and
+    // there on the gentle), and they are a shade mark: on the face the sun is on they thin to a few.
+    float gatherN = texture2D(uNoiseTex, mat2(0.8, -0.6, 0.6, 0.8) * vWp.xz * vec2(0.013, 0.031)).r;
+    hs *= smoothstep(0.28, 0.5, gatherN + (slope - 0.3) * 1.1) * (1.0 - 0.5 * smoothstep(0.25, 0.65, dot(N, uSunDir)));
     vec2 an = abs(hn);
     for (int j = 0; j < 2; j++) {
       float S = j == 0 ? 1.0 : 0.25;
