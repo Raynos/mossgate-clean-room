@@ -3,7 +3,7 @@
 import RAPIER from '@dimforge/rapier3d-compat';
 import type { Collider as PropCollider } from '../art/kit';
 import type { TrunkCollider } from '../world/flora';
-import { CELL, GRID_N, Heights } from '../world/heights';
+import { CELL, GRID_N, HOLE_A, HOLE_B, Heights } from '../world/heights';
 import { HALF } from '../world/layout';
 
 export { RAPIER };
@@ -42,9 +42,11 @@ export class Physics {
     }
     const idx: number[] = [];
     for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
-      if (H.hole[j * (n - 1) + i]) continue;
+      const cut = H.hole[j * (n - 1) + i];
       const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
-      idx.push(a, c, b, b, c, d);
+      // (a hole is cut a half-cell at a time, as the land is drawn)
+      if (!(cut & HOLE_A)) idx.push(a, c, b);
+      if (!(cut & HOLE_B)) idx.push(b, c, d);
     }
     const desc = RAPIER.ColliderDesc.trimesh(verts, new Uint32Array(idx)).setCollisionGroups(groups(GROUP_WORLD, 0xffff)).setFriction(0.9);
     this.world.createCollider(desc);

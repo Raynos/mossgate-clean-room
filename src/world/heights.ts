@@ -4,13 +4,15 @@ import { HALF, surfaceHeight, clearLayoutCaches } from './layout';
 
 export const GRID_N = 321; // samples per side
 export const CELL = (HALF * 2) / (GRID_N - 1); // 1.5625 m
+/** The two halves of a cell in `hole`, as the land is drawn: A over corners (i,j), (i+1,j), (i,j+1); B the other. */
+export const HOLE_A = 1, HOLE_B = 2;
 
 export class Heights {
   readonly n = GRID_N;
   readonly cell = CELL;
   /** Surface height per sample. */
   readonly surf = new Float32Array(GRID_N * GRID_N);
-  /** 1 where the surface is cut away (a shaft or a way down). Per cell. */
+  /** Where the surface is cut away (a shaft or a way down), per cell: HOLE_A and HOLE_B for each half, 0 for none. */
   readonly hole = new Uint8Array((GRID_N - 1) * (GRID_N - 1));
   /** Under-hill floor and ceiling per sample; ceil <= floor means solid rock. */
   readonly floor = new Float32Array(GRID_N * GRID_N);
@@ -56,9 +58,12 @@ export class Heights {
 
   isHole(x: number, z: number): boolean {
     const n = this.n - 1;
-    const i = clamp(Math.floor((x + HALF) / CELL), 0, n - 1);
-    const j = clamp(Math.floor((z + HALF) / CELL), 0, n - 1);
-    return this.hole[j * n + i] === 1;
+    const fx = (x + HALF) / CELL, fz = (z + HALF) / CELL;
+    const i = clamp(Math.floor(fx), 0, n - 1);
+    const j = clamp(Math.floor(fz), 0, n - 1);
+    const cut = this.hole[j * n + i];
+    // (the half of the cell this point lies in, split on the same diagonal as the land)
+    return cut !== 0 && (cut & (fx - i + (fz - j) <= 1 ? HOLE_A : HOLE_B)) !== 0;
   }
 
   /** Unit normal of the surface. */

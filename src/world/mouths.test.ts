@@ -28,20 +28,63 @@ function walk(pts: [number, number][]): { worst: number; at: string; end: [numbe
 }
 
 describe('the mouths under the hills', () => {
+  // each cell of the land is drawn as two triangles, (i,j) (i+1,j) (i,j+1) and (i+1,j) (i,j+1) (i+1,j+1)
+  const n = H.n, m = n - 1;
+  const halves = (i: number, j: number): [number, number, number][] => [[j * n + i, j * n + i + 1, (j + 1) * n + i], [j * n + i + 1, (j + 1) * n + i, (j + 1) * n + i + 1]];
+  const cutAt = (i: number, j: number, half: number) => H.isHole(-HALF + (i + (half ? 2 : 1) / 3) * CELL, -HALF + (j + (half ? 2 : 1) / 3) * CELL);
+
   it('cut no hole in the land where the floor under it is the turf', () => {
-    const n = H.n, m = n - 1, bad: string[] = [];
+    // (the cave's bare floor was drawn there at the land's own height: before the barrow door, and in ragged teeth
+    // down both lips of its cutting, where a cell was cut whole for one sunken corner)
+    const bad: string[] = [];
     for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
-      if (H.hole[j * m + i] !== 1) continue;
-      const ks = [j * n + i, j * n + i + 1, (j + 1) * n + i, (j + 1) * n + i + 1];
-      if (ks.every((k) => Math.abs(H.surf[k] - H.floor[k]) <= 0.05)) bad.push(`${(-HALF + i * CELL).toFixed(1)}, ${(-HALF + j * CELL).toFixed(1)}`);
+      if (!H.hole[j * m + i]) continue;
+      halves(i, j).forEach((ks, half) => {
+        if (cutAt(i, j, half) && ks.every((k) => Math.abs(H.surf[k] - H.floor[k]) <= 0.05)) bad.push(`${(-HALF + i * CELL).toFixed(1)}, ${(-HALF + j * CELL).toFixed(1)} ${half ? 'B' : 'A'}`);
+      });
     }
     expect(bad).toEqual([]);
   });
 
-  it('walk from the hillside through the barrow door to the first landing with no step, lip or gap', () => {
+  it("meet the land with no crack where a mouth's cut half-cell borders the land", () => {
+    // every edge between a cut triangle and one of land: the floor there is the turf, so neither foot nor eye finds a
+    // gap; or, at the head of the cut where it goes under, the cave's roof is under the turf and a wall stands between
+    const bad: string[] = [];
+    const tri = new Map<string, boolean[]>();
+    for (const [x0, x1, z0, z1] of [[-205, -165, 155, 200], [0, 45, -25, 15]]) {
+      const i0 = Math.floor((x0 + HALF) / CELL), i1 = Math.floor((x1 + HALF) / CELL), j0 = Math.floor((z0 + HALF) / CELL), j1 = Math.floor((z1 + HALF) / CELL);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        halves(i, j).forEach((ks, half) => {
+          const cut = cutAt(i, j, half);
+          for (const [a, b] of [[ks[0], ks[1]], [ks[1], ks[2]], [ks[0], ks[2]]]) {
+            const key = `${Math.min(a, b)}:${Math.max(a, b)}`;
+            tri.set(key, [...(tri.get(key) ?? []), cut]);
+          }
+        });
+      }
+    }
+    for (const [key, sides] of tri) {
+      if (sides.length !== 2 || sides[0] === sides[1]) continue;
+      for (const k of key.split(':').map(Number)) {
+        if (Math.abs(H.floor[k] - H.surf[k]) > 0.01 && !(H.ceil[k] < H.surf[k] - 0.05)) bad.push(`${(-HALF + (k % n) * CELL).toFixed(1)}, ${(-HALF + Math.floor(k / n) * CELL).toFixed(1)}: floor ${H.floor[k].toFixed(2)} turf ${H.surf[k].toFixed(2)}`);
+      }
+    }
+    expect([...new Set(bad)]).toEqual([]);
+  });
+
+  it("walk down both lips of the barrow's cutting on the turf, with no step or gap", () => {
+    // along the cutting (BARROW_TRENCH: from (-182, 174) north-west), a stride and two outside its stones
+    const ux = -Math.SQRT1_2, uz = Math.SQRT1_2, vx = Math.SQRT1_2, vz = Math.SQRT1_2;
+    for (const t of [-4.5, -3.5, 3.5, 4.5]) {
+      const w = walk([[-182 + ux * -3 + vx * t, 174 + uz * -3 + vz * t], [-182 + ux * 11 + vx * t, 174 + uz * 11 + vz * t]]);
+      expect(w.worst, `t ${t}: at ${w.at}`).toBeLessThan(0.4);
+    }
+  });
+
+  it('walk from the hillside through the barrow door to its first landing (barrow_step1) with no step, lip or gap', () => {
     // down the trench (south-east to north-west), on its line and a stride to either side
     for (const off of [-0.7, 0, 0.7]) {
-      const w = walk([[-176 + off, 170 + off], [-182 + off, 174 + off], [-190 + off, 182 + off]]);
+      const w = walk([[-176 + off, 170 + off], [-182 + off, 174 + off], [-190.6 + off, 181 + off]]);
       expect(w.worst, `${off}: at ${w.at}`).toBeLessThan(0.4);
       // and the hero is on the land at the start and under the hills at the landing
       expect(U.isUnder(-176 + off, H.h(-176 + off, 170 + off) + 0.1, 170 + off)).toBe(false);

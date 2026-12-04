@@ -5,7 +5,7 @@ import { fbm, ridged, smoothstep } from '../core/math';
 import { castShadow } from '../render/engine';
 import { G } from '../render/globals';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
-import { CELL, GRID_N, Heights } from './heights';
+import { CELL, GRID_N, HOLE_A, HOLE_B, Heights } from './heights';
 import { BOG_WATER_Y, HALF, P, QUARRY_FLOOR_Y } from './layout';
 import type { Maps } from './maps';
 
@@ -375,9 +375,11 @@ export function buildTerrain(H: Heights, maps: Maps): THREE.Group {
     const idx: number[] = [];
     for (let j = 0; j < CH; j++) for (let i = 0; i < CH; i++) {
       const gi = ci * CH + i, gj = cj * CH + j;
-      if (H.hole[gj * (n - 1) + gi]) continue;
+      const cut = H.hole[gj * (n - 1) + gi];
       const a = j * vs + i, b = a + 1, c = a + vs, d = c + 1;
-      idx.push(a, c, b, b, c, d);
+      // (a hole is cut a half-cell at a time: HOLE_A is the first triangle, HOLE_B the second)
+      if (!(cut & HOLE_A)) idx.push(a, c, b);
+      if (!(cut & HOLE_B)) idx.push(b, c, d);
     }
     if (!idx.length) continue;
     const geo = new THREE.BufferGeometry();

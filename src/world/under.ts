@@ -15,7 +15,7 @@ import { castShadow } from '../render/engine';
 import { G } from '../render/globals';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
 import { toon } from '../render/toon';
-import { CELL, GRID_N, type Heights } from './heights';
+import { CELL, GRID_N, HOLE_A, HOLE_B, type Heights } from './heights';
 import { stairTreads, TreadIndex } from './treads';
 import { HALF, roadDist } from './layout';
 
@@ -318,13 +318,17 @@ export class Under {
         if (!sky[q] && H.ceil[q] - H.floor[q] <= 0.6 && H.floor[q] < H.surf[q]) { H.floor[q] = H.surf[q]; H.ceil[q] = H.surf[q]; }
       }
     }
-    // holes in the land above: shafts, and wherever a mouth breaks the surface
+    // holes in the land above: shafts, and wherever a mouth breaks the surface. A mouth cuts the land a triangle at a
+    // time (HOLE_A, HOLE_B: the two halves of a cell as the land is drawn), only those with a corner open to the sky;
+    // cut a cell at a time, a half whose three corners were all the turf was drawn as the cave's bare floor at the
+    // land's own height, ragged brown teeth down both lips of the Great Barrow's cutting
     const m = n - 1;
     for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
       const k = j * n + i;
-      if (sky[k] || sky[k + 1] || sky[k + n] || sky[k + n + 1]) { H.hole[j * m + i] = 1; continue; }
+      const cut = (sky[k] || sky[k + 1] || sky[k + n] ? HOLE_A : 0) | (sky[k + 1] || sky[k + n] || sky[k + n + 1] ? HOLE_B : 0);
+      if (cut) { H.hole[j * m + i] = cut; continue; }
       const cx = -HALF + (i + 0.5) * CELL, cz = -HALF + (j + 0.5) * CELL;
-      for (const s of SHAFTS) if (Math.hypot(cx - s.x, cz - s.z) < s.r) H.hole[j * m + i] = 1;
+      for (const s of SHAFTS) if (Math.hypot(cx - s.x, cz - s.z) < s.r) H.hole[j * m + i] = HOLE_A | HOLE_B;
     }
     // where a mouth is open to the sky there is no roof
     for (let k = 0; k < n * n; k++) if (sky[k]) H.ceil[k] = Math.max(H.ceil[k], H.surf[k] + 0.5);
@@ -372,11 +376,16 @@ export class Under {
           return v;
         };
         for (let j = cj; j < Math.min(m, cj + CH); j++) for (let i = ci; i < Math.min(m, ci + CH); i++) {
-          const k = j * n + i, hole = H.hole[j * m + i] === 1;
+          const k = j * n + i, cut = H.hole[j * m + i], hole = cut !== 0;
           if (!(open(k) || open(k + 1) || open(k + n) || open(k + n + 1))) continue;
           if (roof && hole) continue;
           const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
-          if (roof) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
+          // (in a cell the land is cut from, only the floor of the half that is cut: the other half is the land)
+          if (roof) idx.push(a, b, c, b, d, c);
+          else {
+            if (!hole || cut & HOLE_A) idx.push(a, c, b);
+            if (!hole || cut & HOLE_B) idx.push(b, c, d);
+          }
         }
         if (!idx.length) continue;
         const geo = new THREE.BufferGeometry();
@@ -394,7 +403,8 @@ export class Under {
     // walls round every hole in the land above: from the surface down to the cave roof
     {
       const pos: number[] = [], colr: number[] = [], idx: number[] = [];
-      const hole = (i: number, j: number) => i >= 0 && j >= 0 && i < m && j < m && H.hole[j * m + i] === 1;
+      // (a half of a cell, HOLE_A or HOLE_B, cut away or not)
+      const cut = (i: number, j: number, half: number) => i >= 0 && j >= 0 && i < m && j < m && (H.hole[j * m + i] & half) !== 0;
       const quad = (i0: number, j0: number, i1: number, j1: number): void => {
         const k0 = j0 * n + i0, k1 = j1 * n + i1;
         const x0 = -HALF + i0 * CELL, z0 = -HALF + j0 * CELL, x1 = -HALF + i1 * CELL, z1 = -HALF + j1 * CELL;
@@ -415,12 +425,16 @@ export class Under {
         }
       };
       for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) {
-        if (!hole(i, j)) continue;
-        // each wall faces into the hole
-        if (!hole(i, j - 1)) quad(i, j, i + 1, j);
-        if (!hole(i, j + 1)) quad(i + 1, j + 1, i, j + 1);
-        if (!hole(i - 1, j)) quad(i, j + 1, i, j);
-        if (!hole(i + 1, j)) quad(i + 1, j, i + 1, j + 1);
+        if (!H.hole[j * m + i]) continue;
+        // each wall faces into the hole: the top and left edges are half A's, the bottom and right half B's, and where
+        // only one half is cut the wall runs down the diagonal between them
+        const a = cut(i, j, HOLE_A), b = cut(i, j, HOLE_B);
+        if (a && !cut(i, j - 1, HOLE_B)) quad(i, j, i + 1, j);
+        if (b && !cut(i, j + 1, HOLE_A)) quad(i + 1, j + 1, i, j + 1);
+        if (a && !cut(i - 1, j, HOLE_B)) quad(i, j + 1, i, j);
+        if (b && !cut(i + 1, j, HOLE_A)) quad(i + 1, j, i + 1, j + 1);
+        if (a && !b) quad(i + 1, j, i, j + 1);
+        if (b && !a) quad(i, j + 1, i + 1, j);
       }
       if (idx.length) {
         const geo = new THREE.BufferGeometry();
