@@ -97,7 +97,13 @@ export class Folk implements GameSystem {
     ];
     const H = g.world.H;
     // whoever a quest is handed in to is glad of it for a few seconds
-    g.bus.on('questCompleted', () => { if (this.talking) this.talking.gladT = 6; });
+    // (the one being spoken to: a talk opened by a press, or by the dialogue window itself in a chain of scenes)
+    let spoken: NpcId | null = null;
+    g.bus.on('npcTalked', (e) => { spoken = e.npc; });
+    g.bus.on('questCompleted', () => {
+      const p = this.talking ?? (spoken && g.windows?.isOpen ? this.people.get(spoken) : undefined);
+      if (p) p.gladT = 6;
+    });
     const colliders: { type: 'cyl'; x: number; y: number; z: number; r: number; hh: number }[] = [];
     all.forEach(([id, [x, z, facing]], i) => {
       const look = NPC_LOOKS[id];
