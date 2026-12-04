@@ -220,6 +220,12 @@ export class Sky {
       l(sky, grey * 0.5); l(sun, grey * 0.6);
       (u.uSunDisk.value as THREE.Color).multiplyScalar(1 - grey * 0.85);
     }
+    if (this.overcast > 0) {
+      // rain cloud is slate under a pale top and closes over most of the blue: a shower should be seen in the sky
+      // before it is seen in the air
+      const o = this.overcast;
+      cl.multiplyScalar(1 - o * 0.2); cs.multiplyScalar(1 - o * 0.36); zen.multiplyScalar(1 - o * 0.24); hor.multiplyScalar(1 - o * 0.1);
+    }
     if (this.mistfall > 0) {
       // Mistfall: the sky itself goes to mist
       const m = this.mistfall;
@@ -250,7 +256,7 @@ export class Sky {
     const swap = Math.abs(day - 0.5) * 2;
     sun.multiplyScalar(0.25 + 0.75 * swap);
 
-    u.uCover.value = clamp(this.cover + this.overcast * 0.55 + this.mistfall * 0.6, 0, 0.98);
+    u.uCover.value = clamp(this.cover + this.overcast * 0.72 + this.mistfall * 0.6, 0, 0.98);
     u.uStars.value = lerp(a.stars, b.stars, t) * (1 - grey);
     u.uVeil.value = Math.max(this.veil, this.mistfall * 0.9);
     u.uCave.value = this.cave;
