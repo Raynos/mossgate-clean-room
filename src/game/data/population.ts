@@ -111,15 +111,16 @@ export const ELITE_SPOTS: EliteSpot[] = [
   // band gates
   { elite: 'burrbeard', x: -66, z: 14, respawn: 600 }, // meadow→thicket: on the west road, the last of the meadow before the Thicket Edge
   { elite: 'brindle', x: -62, z: 97, respawn: 600 }, // thicket→bog: on the downs track where it leaves the thicket for the meadow lane, the ford and the bog
-  { elite: 'gulper', x: 96, z: 131, respawn: 600 }, // bog→quarry: squatting in the ford where the meadow lane enters the bog
+  // bog→quarry: squatting where the meadow lane fords the bog's open water, well past the meadow's ford and its brazier
+  { elite: 'gulper', x: 150, z: 152, respawn: 600 },
   { elite: 'rubblejack', x: 167, z: -131, respawn: 600 }, // quarry→ridge: on the Giant's Boots (where the main quest sends you), the way up to the Crown
   { elite: 'bellwether', x: 14, z: -163, respawn: 600 }, // ridge→downs: holding the north road below the High Pass
   // roaming, at memorable places
   { elite: 'snipwick', x: -180, z: -38, respawn: 600 }, // in the Great Oak's clearing
-  { elite: 'jennygreen', x: 160, z: 160, respawn: 600 }, // out among the open pools of the bog
+  { elite: 'jennygreen', x: 187, z: 115, respawn: 600 }, // out among the open pools of the north bog, away from the lane
   { elite: 'crackshot', x: 96, z: -176, respawn: 600 }, // on the quarry's west rim, in pebble range of the road
   { elite: 'stormcaller', x: -96, z: -132, respawn: 600 }, // on the shoulder above Hob's Crag
-  { elite: 'longman', x: -196, z: 200, respawn: 600 }, // striding over the Great Barrow below Barrow Hill
+  { elite: 'longman', x: -140, z: 220, respawn: 600 }, // striding the open downs east of the Great Barrow, clear of its door and the hill
   // scripted: dungeon doors and the arena
   { elite: 'grindle', x: 154, z: 190, respawn: 0, scripted: true }, // the Sinkhole, door to the Sunken Mill
   { elite: 'foreman', x: 172, z: -152, respawn: 0, scripted: true }, // the Giant's Boots, door into the Unfinished Giant

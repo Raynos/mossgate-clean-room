@@ -14,6 +14,7 @@ import { UNDER_FIRE_XZ, UNDER_POI } from '../../world/under';
 import { UNDER_NPCS } from '../../world/undergrowth';
 import { CAMPS, COURSES_AT, ELITE_SPOTS, FIELD_NPCS, POI_AT } from './population';
 import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './underpop';
+import { BOSSES } from '../combat/bosses';
 
 /** A resolved target: the zone it is really in and the level of whatever guards it. */
 interface Spot { zone: ZoneId; level?: number }
@@ -135,5 +136,38 @@ describe('quest waypoints', () => {
     expect(log.currentWaypoint()).toBe('hollow_yard');
     host.light('hollow_pond'); host.light('hollow_gate');
     expect(log.currentWaypoint()).toBe('wren');
+  });
+});
+
+/** Where on the land a target stands (surface only: elites keep above ground). */
+function placesOf(t: Waypoint): [number, number][] {
+  if (t.startsWith('elite:')) return [];
+  if (t.startsWith('kill:')) {
+    const spec = t.slice(5), rare = spec.endsWith('*');
+    const [kind, zone] = (rare ? spec.slice(0, -1) : spec).split('@');
+    return CAMPS.filter((c) => (!kind || c.kind === kind) && (!zone || c.zone === zone) && (!rare || c.id.includes('_rare_'))).map((c) => [c.x, c.z]);
+  }
+  const at = FIRE_XZ[t as FireId] ?? HOLLOW_NPCS[t as NpcId] ?? FIELD_NPCS[t as NpcId] ?? POI_AT[t as PoiId] ?? COURSES_AT[t as CourseId]?.start;
+  return at ? [[at[0], at[1]]] : [];
+}
+
+describe('elites and the quests below them', () => {
+  /** An elite this many levels above a quest is a wall, not a fight: keep it off the quest's ground. */
+  const OUTCLASSED = 3;
+  it('no quest sends you inside the reach of an elite far above its level', () => {
+    const bad: string[] = [];
+    for (const q of QUESTS) for (const s of q.steps) {
+      for (const t of new Set<Waypoint>([...stepTargets(s), ...(s.where ? [s.where] : [])])) {
+        const places = placesOf(t);
+        for (const e of ELITE_SPOTS) {
+          if (e.scripted || ELITES[e.elite].level <= q.minLevel + OUTCLASSED) continue;
+          const b = BOSSES[e.elite], r = Math.max(b.notice, b.leash);
+          // a camp target is fine while one camp of it is clear; anything else must be clear itself
+          const near = places.filter(([x, z]) => Math.hypot(x - e.x, z - e.z) <= r);
+          if (places.length && (t.startsWith('kill:') ? near.length === places.length : near.length)) bad.push(`${q.id} (L${q.minLevel}) ${t}: ${e.elite} L${ELITES[e.elite].level} at ${Math.round(Math.hypot(near[0][0] - e.x, near[0][1] - e.z))} m`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
   });
 });
