@@ -5,7 +5,10 @@
 //  - a hero already fighting another camp is noticed only up close
 //    (BUSY_NOTICE), and never by a foe more than JOIN_LEVELS above them;
 //  - starter camps (level 1 to STARTER_LEVEL) keep a clear gap, edge to
-//    edge, of the larger notice range plus GAP_SPARE (population.ts).
+//    edge, of the larger notice range plus GAP_SPARE (population.ts);
+//  - an elite more than JOIN_LEVELS above the hero waits to be walked into
+//    (BUSY_NOTICE): a level 1 hero on the west road was taken by Burrbeard,
+//    level 4, on the walk between the first mossling camps.
 
 /** Camps at or below this level are the first hour's. */
 export const STARTER_LEVEL = 3;
@@ -23,11 +26,12 @@ export function starterGap(a: { radius: number; notice: number }, b: { radius: n
 
 /**
  * How far a foe not yet in the fight notices the hero: its own range, cut to
- * BUSY_NOTICE while the hero fights another camp, and 0 then for a foe too
- * far above them.
+ * BUSY_NOTICE while the hero fights another camp (0 then for a foe too far
+ * above them), and cut to BUSY_NOTICE for an elite too far above them.
  */
-export function noticeRange(range: number, busyElsewhere: boolean, foeLevel: number, heroLevel: number): number {
-  if (!busyElsewhere) return range;
-  if (foeLevel > heroLevel + JOIN_LEVELS) return 0;
+export function noticeRange(range: number, busyElsewhere: boolean, foeLevel: number, heroLevel: number, elite = false): number {
+  const above = foeLevel > heroLevel + JOIN_LEVELS;
+  if (!busyElsewhere) return elite && above ? Math.min(range, BUSY_NOTICE) : range;
+  if (above) return 0;
   return Math.min(range, BUSY_NOTICE);
 }

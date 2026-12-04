@@ -770,7 +770,7 @@ export class CombatWorld {
     }
     if (this.busyWithFire(m)) return;
     // one fight at a time: a hero busy with another camp is noticed only up close (camps.ts)
-    let range = noticeRange(m.notice, this.fightingElsewhere(m, p), m.level, p.level);
+    let range = noticeRange(m.notice, this.fightingElsewhere(m, p), m.level, p.level, m.tier === 'elite');
     if (range <= 0) return;
     const fx = Math.sin(m.yaw), fz = Math.cos(m.yaw);
     const dx = p.x - m.x, dz = p.z - m.z;
