@@ -64,11 +64,15 @@ six:
 | Fix 02   | Desktop bearing stopped at Osier      | Open, lane G        |
 | Fix 04   | Pitch and drops not all certified     | Open, lane G        |
 | Borrow 1 | Hero 28% tall, mark 0.55 s, walls     | Open, lanes G and K |
-| Borrow 3 | 13 desktop buttons, toasts cut short  | Built, 56de8de      |
-| Borrow 4 | Ridge like meadow, forks, bare roads  | Built, see below    |
-| Borrow 5 | Snuffers reach the hearth 28 s late   | Open, lane K        |
+| Borrow 3 | 13 desktop buttons, toasts cut short  | Done, 9b4932a       |
+| Borrow 4 | Ridge like meadow, forks, bare roads  | Done, 42114a5       |
+| Borrow 5 | Snuffers reach the hearth 28 s late   | Built, 9f3dda2      |
 
-Borrow 3 and Borrow 4 are built and waiting on the buddy's re-check.
+The buddy checked Borrow 3 and Borrow 4 again by real input and marked
+both done: all 12 posts, the longest bare stretch of road 51.2 m, and a
+scratched hero's plate gone 4.6 s after a fight. Twelve of sixteen are
+done. Lane K has built Borrow 5 (the keepers set out as the 3 s window
+shuts) and the 0.6 s edge mark (bd7ab87); neither is re-checked yet.
 
 ## Built since the item check
 
@@ -92,6 +96,25 @@ Borrow 3 and Borrow 4 are built and waiting on the buddy's re-check.
 - **The ending** (8e2fdff, 42114a5, lane Q). The zone-complete card
   stays up until its own press a second after it shows, and the night
   turns to morning as Wren starts her hand-in.
+- **A map with an index** (6ad4c93). Each country is listed beside the
+  map with its colour, its levels and how many of its fires are lit; the
+  one you are in is marked, and a press takes the map there. A phone
+  lays the index under the map.
+- **The way up from the Glowworm Caves** (7400b32 lane Q, 83bdbdc). The
+  warm wind in the Updraft Hall carries the hero up to the quarry; its
+  vent, its mouth in the pit floor and its landing by Flint are dressed.
+- **The Hollow is safe** (7540bb6, lane K). No foe sets foot in it. A
+  stile through the yard wall by Marigold's cart saves 20 m of wall
+  (a811c60).
+- **Boss health from one table** (7afa0fb, lane K): how long each should
+  last against the hero of his chapter.
+- **The Giant's arrow, upgrade nudges, Old Hush's teaching line**
+  (b0d967a, 5472d05, 40a1387, lane Q).
+- **Look.** Six kinds of creature repainted darker, they were near white
+  in daylight (82e75b4, f09ac09). The well-house gable over the Long
+  Stair is dressed (c225879). Cave floors are broad patches of light,
+  not pale seams (e013d2e). Water veils the ink under it, the Drift's
+  hoops hold their cream from far off (3fc3ce4).
 - **A freeze in chapter 3 on a phone** (5763475, lane P). A quest step
   index ran past its end and stopped the frame loop. Fixed with three
   tests; the frame loop now survives a throw.
@@ -110,22 +133,26 @@ the route and the last fight, not the difficulty of those four
 chapters.
 
 The phone run by touch is the buddy's, in progress in
-`docs/PLAYTHROUGH-PHONE-R1.md`: chapters 1 to 3 done, two deaths.
+`docs/PLAYTHROUGH-PHONE-R1.md`: chapters 1 to 5 done, four deaths, six
+problems. The worst: a level 1 hero can walk down the open Long Stair
+from the well-house and die there (lane G is barring the door until the
+stair is due).
 
 Open from the desktop run, with owners:
 
 | No.    | Problem                                     | Owner  |
 |--------|---------------------------------------------|--------|
 | 48     | Quarry mist snuffers cannot be reached      | Lane K |
-| 36, 41 | Boss health pools too long or too short     | Lane K |
-| 57     | Old Hush leads the hero out of the light    | K, Q   |
-| 52     | A ram walks into the Hollow                 | Lane K |
 | 30, 35 | Glowmoths and a Stone Warden out of reach   | Lane K |
-| 37, 31 | No way out of two low places                | G, Q   |
+| 37, 31 | No way out of two low places                | Lane G |
 | 45, 46 | Ridge road slide; north road arrow          | Lane G |
-| 34     | No arrow to the next landing in the Giant   | Lane Q |
-| 54, 55 | Upgrades and acorns never asked for         | Lane Q |
-| 53     | The Hollow's fires out after the ending     | Lane Q |
+| 53     | The Hollow's fires out after the ending     | Open   |
+
+Closed since: boss health (36, 41: 7afa0fb), the ram in the Hollow
+(52: 7540bb6), the Giant's arrow (34: b0d967a), upgrades and acorns
+(54, 55: 5472d05), Old Hush's teaching line (57: 40a1387). Problem 53
+has its cause found (the Snuffer Raid starts within 26 m of the lit
+Gate Brazier and puts two fires out) and no fix yet.
 
 ## Built since the fourth pass
 
@@ -183,13 +210,13 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 
 ## Owed, in order
 
-1. **The buddy's re-check of Borrow 3 and Borrow 4**, and its phone run
-   on to the ending card.
+1. **The buddy's phone run** on to the ending card.
 2. **The open partials and play-through problems** in the two tables
    above (lanes K, G and Q are on them).
 3. **`docs/ROUND-1.md`**: each item done, partial or skipped with its
-   commit and shot, the lead's own blind score on the 56 rows, and
-   `docs/media/` re-shot.
+   commit and shot (written, kept current), the lead's own blind score
+   on the 56 rows, and `docs/media/` re-shot (lane Q: stills under way,
+   then combat, clips and trailers once the open partials land).
 4. **A fifth blind pass** by the outside critic once 1 and 2 are in.
 5. **Play it on a real iPhone** (P6, M10). Every phone look so far was a
    402x874 headless browser on the Mac.
@@ -200,8 +227,8 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 
 ## Graphics still owed
 
-- The other fifteen kinds of creature, to the standard of the thornhound,
-  the mossling and the snuffer. Fur and bark texture on hides.
+- Creatures: every kind has been looked at in a lineup and six were
+  repainted. Still owed: fur and bark texture on hides.
 - Folk: an expression that changes with what is said (a smile at a
   hand-in), and more builds and hair.
 - The map: mound contours and standing stones on the Barrow Downs, reed
