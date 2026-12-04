@@ -5,7 +5,8 @@
 // kind's basic attack and is tuned so kind.dmg × dmg ≈ 1: an unblocked player
 // survives ~12 of them. Heavier moves sit at 1.3–1.6×.
 //
-// Windups: basic attacks 0.45–0.8 s, heavies 0.9–1.4 s with a ground marker.
+// Windups: basic attacks 0.45–0.8 s; heavies and anything that covers ground
+// 0.8 s or more (tells.ts holds every attack to its floor).
 import { ENEMIES, type EnemyId } from '../../data/roster';
 import type { AttackDef } from './types';
 
@@ -96,6 +97,18 @@ export interface KindProfile {
 export const MIST_FIRE_MULT = 1.5;
 export const SNUFF_RANGE = 2.2;
 
+/** Seconds of wind-up, at least (tells.ts holds every attack to these). */
+export const TELL = {
+  /** any blow from a normal or rare foe */
+  normal: 0.45,
+  /** any blow from an elite or a boss: bigger bodies, bigger hits */
+  big: 0.6,
+  /** heavy blows and anything that covers ground (slams, rings, lobs, beams, marked moves) */
+  heavy: 0.8,
+  /** a boss's big blow (a heavy one, or an armoured area) */
+  bossBig: 1.4,
+} as const;
+
 type Extra = Partial<AttackSpec>;
 const A = (
   id: string, shape: AttackSpec['shape'], anim: string,
@@ -123,13 +136,13 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   mossling: P({
     kind: 'mossling', radius: 0.45, height: 0.8, notice: 15, turn: 7, prefer: 3.2,
     attacks: mosslingKit(1.25),
-    rare: A('spin', 'nova', 'spin', 0.7, 0.3, 0.6, 1.2, { radius: 2.2, marker: true, cooldown: 7, maxDist: 1.8 }),
+    rare: A('spin', 'nova', 'spin', 0.8, 0.3, 0.6, 1.2, { radius: 2.2, marker: true, cooldown: 7, maxDist: 1.8 }),
   }),
   gloomling: P({
     kind: 'gloomling', radius: 0.45, height: 0.8, notice: 14, turn: 7, prefer: 3.2,
     attacks: [
       ...mosslingKit(1.18),
-      A('glowpuff', 'lob', 'puff', 0.7, 0.1, 0.6, 0.35, { projectile: 'spore', speed: 9, radius: 1.6, linger: 3, marker: true, minDist: 4, maxDist: 12, cooldown: 8 }),
+      A('glowpuff', 'lob', 'puff', 0.8, 0.1, 0.6, 0.35, { projectile: 'spore', speed: 9, radius: 1.6, linger: 3, marker: true, minDist: 4, maxDist: 12, cooldown: 8 }),
     ],
     rare: A('flash', 'nova', 'flash', 0.8, 0.2, 0.6, 1.2, { radius: 2.6, marker: true, cooldown: 7, maxDist: 2.2 }),
   }),
@@ -160,7 +173,7 @@ export const KINDS: Record<EnemyId, KindProfile> = {
     kind: 'thornhound', radius: 0.55, height: 1.0, notice: 20, turn: 5, prefer: 5.5, circle: 1.8,
     attacks: [
       A('bite', 'swipe', 'bite', 0.45, 0.15, 0.5, 0.87, { range: 1.5, arc: 1.3, knock: 2 }),
-      A('pounce', 'lunge', 'pounce', 0.7, 0.35, 0.8, 1.25, { range: 7, width: 0.7, minDist: 3.5, maxDist: 8.5, cooldown: 3, knock: 5, weight: 2 }),
+      A('pounce', 'lunge', 'pounce', 0.8, 0.35, 0.8, 1.25, { range: 7, width: 0.7, minDist: 3.5, maxDist: 8.5, cooldown: 3, knock: 5, weight: 2 }),
     ],
     rare: A('thorns', 'volley', 'shake', 0.7, 0.1, 0.6, 0.7, { projectile: 'thorn', count: 3, spread: 0.5, speed: 16, minDist: 5, maxDist: 15, cooldown: 6 }),
   }),
@@ -168,8 +181,8 @@ export const KINDS: Record<EnemyId, KindProfile> = {
   bogtoad: P({
     kind: 'bogtoad', radius: 0.8, height: 1.1, notice: 15, turn: 3.5, prefer: 4, swim: true,
     attacks: [
-      A('tongue', 'beam', 'tongue', 0.6, 0.2, 0.6, 1.0, { range: 6, width: 0.5, knock: -6, maxDist: 6 }),
-      A('spit', 'lob', 'spit', 0.75, 0.1, 0.6, 1.0, { projectile: 'spit', speed: 12, radius: 1.6, marker: true, minDist: 5, maxDist: 16, cooldown: 3 }),
+      A('tongue', 'beam', 'tongue', 0.8, 0.2, 0.6, 1.0, { range: 6, width: 0.5, knock: -6, maxDist: 6 }),
+      A('spit', 'lob', 'spit', 0.8, 0.1, 0.6, 1.0, { projectile: 'spit', speed: 12, radius: 1.6, marker: true, minDist: 5, maxDist: 16, cooldown: 3 }),
       A('hop', 'slam', 'hop', 1.0, 0.45, 1.0, 1.4, { at: 'target', leap: true, radius: 2.5, marker: true, minDist: 3, maxDist: 9, cooldown: 7, knock: 5 }),
     ],
     rare: A('spray', 'volley', 'spit', 0.8, 0.1, 0.7, 0.75, { projectile: 'spit', count: 3, spread: 0.6, speed: 12, gravity: 9, minDist: 4, maxDist: 12, cooldown: 6 }),
@@ -220,7 +233,7 @@ export const KINDS: Record<EnemyId, KindProfile> = {
     kind: 'glowmoth', radius: 0.5, height: 0.6, flying: true, hover: 2.0, notice: 18, turn: 4, prefer: 6,
     attacks: [
       A('dive', 'lunge', 'dive', 0.7, 0.45, 1.0, 1.0, { range: 8, width: 0.7, dive: true, minDist: 2.5, maxDist: 9, knock: 3, exposed: true, settle: 1.4 }),
-      A('spores', 'lob', 'shed', 0.7, 0.1, 0.6, 0.35, { projectile: 'spore', speed: 7, radius: 2.2, marker: true, linger: 4, minDist: 2, maxDist: 10, cooldown: 6 }),
+      A('spores', 'lob', 'shed', 0.8, 0.1, 0.6, 0.35, { projectile: 'spore', speed: 7, radius: 2.2, marker: true, linger: 4, minDist: 2, maxDist: 10, cooldown: 6 }),
     ],
     rare: A('moonring', 'nova', 'flare', 1.0, 0.2, 0.8, 1.0, { radius: 3.5, marker: true, cooldown: 8, maxDist: 3 }),
   }),

@@ -1,9 +1,10 @@
 // The sixteen named elites and bosses: signature moves, phases and barks.
-// Pure data; CombatWorld runs it. Telegraphs are generous (bosses 1.0–1.6 s,
-// everything that covers ground has a marker) so the fights stay fair on a phone.
+// Pure data; CombatWorld runs it. Telegraphs are generous (every attack meets
+// its floor in tells.ts; everything that covers ground has a marker) so the
+// fights stay fair on a phone.
 import type { EnemyTier } from '../../core/events';
 import { ELITES, type EliteId, type EnemyId } from '../../data/roster';
-import { KINDS, type AttackSpec } from './kinds';
+import { KINDS, TELL, type AttackSpec } from './kinds';
 
 export interface BossPhase {
   /** enters this phase when hp/maxHp falls to this */
@@ -46,10 +47,10 @@ const A = (
   windup: number, active: number, recover: number, dmg: number, extra: Extra = {},
 ): AttackSpec => ({ id, shape, anim, windup, active, recover, dmg, ...extra });
 
-/** The base kind's basic attack, scaled for a bigger body. */
+/** The base kind's basic attack, scaled for a bigger body: a bigger body winds up for at least TELL.big. */
 const basic = (kind: EnemyId, reach = 1): AttackSpec => {
   const a = KINDS[kind].attacks[0];
-  return { ...a, range: a.range !== undefined ? a.range * reach : a.range };
+  return { ...a, windup: Math.max(a.windup, TELL.big), range: a.range !== undefined ? a.range * reach : a.range };
 };
 
 const enrage = (bark: string, haste = 1.15, extra: Partial<BossPhase> = {}): BossPhase => ({ at: 0.5, bark, haste, ...extra });
@@ -72,8 +73,8 @@ export const BOSSES: Record<EliteId, BossDef> = {
     attacks: [
       basic('thornhound', 1.3),
       A('pounce1', 'lunge', 'pounce', 0.9, 0.35, 0.15, 1.2, { range: 7, width: 0.9, marker: true, minDist: 3, maxDist: 9, cooldown: 7, next: 'pounce2', weight: 2 }),
-      A('pounce2', 'lunge', 'pounce', 0.7, 0.35, 0.15, 1.2, { range: 6, width: 0.9, marker: true, scripted: true, next: 'pounce3' }),
-      A('pounce3', 'lunge', 'pounce', 0.7, 0.35, 1.2, 1.3, { range: 6, width: 0.9, marker: true, scripted: true, exposed: true }),
+      A('pounce2', 'lunge', 'pounce', 0.8, 0.35, 0.15, 1.2, { range: 6, width: 0.9, marker: true, scripted: true, next: 'pounce3' }),
+      A('pounce3', 'lunge', 'pounce', 0.8, 0.35, 1.2, 1.3, { range: 6, width: 0.9, marker: true, scripted: true, exposed: true }),
       A('brambles', 'volley', 'shake', 0.9, 0.1, 0.7, 0.8, { projectile: 'thorn', count: 7, spread: 1.4, speed: 15, minDist: 4, maxDist: 16, cooldown: 6 }),
       A('howl', 'summon', 'howl', 1.0, 0.2, 0.8, 0, { summons: 'thornhound', summonCount: 2, summonMax: 2, cooldown: 25, phase: 1 }),
     ],
@@ -189,8 +190,8 @@ export const BOSSES: Record<EliteId, BossDef> = {
     attacks: [
       basic('mudlurk', 1.4),
       A('surface', 'slam', 'surface', 1.4, 0.3, 1.1, 1.4, { at: 'target', burrow: true, radius: 3.2, marker: true, minDist: 4, maxDist: 22, cooldown: 7, knock: 8, lockAt: 0.75 }),
-      A('flop', 'slam', 'flop', 1.2, 0.5, 1.2, 1.5, { at: 'target', leap: true, radius: 3.6, marker: true, minDist: 2, maxDist: 10, cooldown: 6, knock: 8 }),
-      A('wheelspin', 'nova', 'spin', 1.3, 1.4, 1.0, 1.0, { radius: 12, wave: 7, jumpable: true, marker: true, armored: true, cooldown: 10, maxDist: 8, phase: 1 }),
+      A('flop', 'slam', 'flop', 1.4, 0.5, 1.2, 1.5, { at: 'target', leap: true, radius: 3.6, marker: true, minDist: 2, maxDist: 10, cooldown: 6, knock: 8 }),
+      A('wheelspin', 'nova', 'spin', 1.4, 1.4, 1.0, 1.0, { radius: 12, wave: 7, jumpable: true, marker: true, armored: true, cooldown: 10, maxDist: 8, phase: 1 }),
       A('millmud', 'lob', 'spit', 1.0, 0.1, 0.8, 0.45, { projectile: 'spit', speed: 12, radius: 2.4, marker: true, linger: 4, count: 4, spread: 5, minDist: 0, maxDist: 20, cooldown: 8, phase: 2 }),
     ],
     phases: [
@@ -204,7 +205,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
     attacks: [
       basic('cobble', 1.4),
       A('overhead', 'slam', 'slam', 1.4, 0.25, 1.4, 1.5, { range: 3.4, radius: 3.8, marker: true, armored: true, cooldown: 5, maxDist: 5, knock: 9 }),
-      A('boulders', 'lob', 'throw', 1.2, 0.2, 1.0, 1.1, { projectile: 'rock', speed: 15, radius: 2.4, marker: true, count: 3, spread: 4, minDist: 4, maxDist: 24, cooldown: 7 }),
+      A('boulders', 'lob', 'throw', 1.2, 0.2, 1.0, 0.9, { projectile: 'rock', speed: 15, radius: 2.4, marker: true, count: 3, spread: 4, minDist: 4, maxDist: 24, cooldown: 7 }),
       A('quake', 'nova', 'stomp', 1.4, 1.5, 1.0, 1.1, { radius: 13, wave: 7, jumpable: true, marker: true, armored: true, cooldown: 9, maxDist: 9, phase: 1 }),
       A('crew', 'summon', 'whistle', 1.2, 0.2, 0.8, 0, { summons: 'pelter', summonCount: 2, summonMax: 2, cooldown: 25, phase: 1 }),
     ],
@@ -218,9 +219,9 @@ export const BOSSES: Record<EliteId, BossDef> = {
     id: 'sleeperking', tier: 'boss', scale: 2.0, notice: 30, leash: 60, arena: 18,
     attacks: [
       basic('bogle', 1.4),
-      A('gravecleave', 'slam', 'cleave', 1.2, 0.25, 1.1, 1.5, { range: 2.8, radius: 3.2, marker: true, cooldown: 5, maxDist: 4, knock: 8 }),
+      A('gravecleave', 'slam', 'cleave', 1.4, 0.25, 1.1, 1.5, { range: 2.8, radius: 3.2, marker: true, cooldown: 5, maxDist: 4, knock: 8 }),
       A('kingstep', 'nova', 'step', 0.5, 0.05, 0, 0, { radius: 0, blink: 4, hide: true, cooldown: 7, maxDist: 14, next: 'gravecleave' }),
-      A('lantern', 'beam', 'lantern', 1.1, 0.4, 0.8, 1.3, { range: 16, width: 0.9, marker: true, minDist: 3, maxDist: 16, cooldown: 6, lockAt: 0.6 }),
+      A('lantern', 'beam', 'lantern', 1.1, 0.4, 0.8, 1.1, { range: 16, width: 0.9, marker: true, minDist: 3, maxDist: 16, cooldown: 6, lockAt: 0.6 }),
       A('barrowwave', 'nova', 'runewave', 1.4, 1.4, 1.0, 1.1, { radius: 12, wave: 7, jumpable: true, rings: 1, ringGap: 1.1, marker: true, cooldown: 10, maxDist: 9, phase: 2 }),
       A('rise', 'summon', 'raise', 1.2, 0.2, 0.8, 0, { summons: 'roadbogle', summonCount: 2, summonMax: 2, cooldown: 28, phase: 1 }),
     ],
@@ -241,7 +242,7 @@ export const BOSSES: Record<EliteId, BossDef> = {
       { ...A('snuffbrazier', 'snuff', 'inhale', 1.8, 0.2, 1.0, 0, { marker: true, radius: 1.6, cooldown: 16, weight: 3 }), snuffRange: 40 },
       A('hushwave', 'nova', 'hush', 1.4, 1.6, 1.0, 1.0, { radius: 18, wave: 7, jumpable: true, marker: true, armored: true, cooldown: 8, maxDist: 14 }),
       A('vanish', 'nova', 'vanish', 1.4, 0.05, 0, 0, { radius: 0, blink: 9, hide: true, cooldown: 12, maxDist: 20, next: 'hushlunge', phase: 1 }),
-      A('hushlunge', 'lunge', 'lunge', 1.0, 0.5, 1.2, 1.3, { range: 11, width: 1.2, marker: true, scripted: true, exposed: true, knock: 8 }),
+      A('hushlunge', 'lunge', 'lunge', 1.4, 0.5, 1.2, 1.3, { range: 11, width: 1.2, marker: true, scripted: true, exposed: true, knock: 8 }),
       A('hushbolts', 'volley', 'cast', 1.1, 0.1, 0.8, 0.8, { projectile: 'hush', count: 5, spread: 1.2, speed: 10, minDist: 4, maxDist: 24, cooldown: 6, phase: 1 }),
       A('callhushlings', 'summon', 'call', 1.4, 0.2, 1.0, 0, { summons: 'hushling', summonCount: 2, summonLevel: 18, summonMax: 3, cooldown: 26, phase: 1 }),
       A('deephush', 'nova', 'hush', 1.5, 1.6, 1.0, 1.0, { radius: 18, wave: 7, jumpable: true, rings: 2, ringGap: 1.2, marker: true, armored: true, cooldown: 11, maxDist: 14, phase: 2, weight: 1.5 }),
@@ -261,8 +262,8 @@ export const BOSSES: Record<EliteId, BossDef> = {
     id: 'thornqueen', tier: 'boss', scale: 2.1, notice: 40, leash: 80, arena: 20,
     attacks: [
       basic('thornhound', 1.5),
-      A('royalpounce', 'lunge', 'pounce', 1.0, 0.4, 0.2, 1.3, { range: 9, width: 1.1, marker: true, minDist: 3, maxDist: 11, cooldown: 6, next: 'royalpounce2', weight: 1.5 }),
-      A('royalpounce2', 'lunge', 'pounce', 0.8, 0.4, 1.2, 1.3, { range: 8, width: 1.1, marker: true, scripted: true, exposed: true }),
+      A('royalpounce', 'lunge', 'pounce', 1.0, 0.4, 0.2, 1.1, { range: 9, width: 1.1, marker: true, minDist: 3, maxDist: 11, cooldown: 6, next: 'royalpounce2', weight: 1.5 }),
+      A('royalpounce2', 'lunge', 'pounce', 0.8, 0.4, 1.2, 1.1, { range: 8, width: 1.1, marker: true, scripted: true, exposed: true }),
       A('thornburst', 'volley', 'shake', 1.1, 0.1, 0.8, 0.8, { projectile: 'thorn', count: 14, spread: Math.PI * 2, speed: 13, minDist: 0, maxDist: 14, cooldown: 7 }),
       A('briarring', 'nova', 'briar', 1.4, 1.5, 1.0, 1.1, { radius: 16, wave: 7.5, jumpable: true, marker: true, armored: true, cooldown: 9, maxDist: 12, phase: 1 }),
       A('rosestorm', 'lob', 'shake', 1.2, 0.1, 0.8, 0.5, { projectile: 'thorn', speed: 12, radius: 2.4, marker: true, linger: 4, count: 5, spread: 6, minDist: 0, maxDist: 22, cooldown: 9, phase: 2 }),
