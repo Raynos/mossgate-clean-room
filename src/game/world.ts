@@ -16,6 +16,7 @@ import { SHAFTS, Under, WELL } from '../world/under';
 
 /** Where a tunnel breaks the surface (the Hollow's well-house, the barrow door): the caves show from here. */
 const MOUTH_XZ: [number, number][] = [[WELL[0], WELL[1]], [-186, 178]];
+const _throats = MOUTH_XZ.map(() => new THREE.Vector3());
 import { buildDressing } from '../world/dressing';
 import { buildGiant, GIANT, GIANT_FIRES } from '../world/giant';
 import { buildStampedeWall } from '../world/stampede';
@@ -159,19 +160,28 @@ export class World {
     const surf = this.H.h(c.x, c.z);
     let hole = false;
     for (const s of SHAFTS) if ((c.x - s.x) ** 2 + (c.z - s.z) ** 2 < 70 * 70) hole = true;
-    for (const m of MOUTH_XZ) if ((c.x - m[0]) ** 2 + (c.z - m[1]) ** 2 < 50 * 50) hole = true;
-    const see = this.under || c.y < surf - 2 || hole;
+    // (and a mouth's own throat draws from as far off as the cut in the hill can be made out: with the caves away
+    // the land's hole there showed the sky through the hill, a pale doorway on the Great Barrow from the Thornring)
+    const throats: THREE.Vector3[] = [];
+    MOUTH_XZ.forEach((m, i) => {
+      const d2 = (c.x - m[0]) ** 2 + (c.z - m[1]) ** 2;
+      if (d2 < 50 * 50) hole = true;
+      else if (d2 < 340 * 340) throats.push(_throats[i].set(m[0], this.H.h(m[0], m[1]), m[1]));
+    });
+    const near = this.under || c.y < surf - 2 || hole;
+    const see = near || throats.length > 0;
+    const atThroat = (sp: THREE.Sphere): boolean => { for (const q of throats) if (sp.distanceToPoint(q) < 22) return true; return false; };
     this.caveGroup.visible = see;
     if (see) {
-      const far = this.under ? 300 : 130;
+      const far = this.under ? 300 : near ? 130 : 0;
       for (const o of this.caveGroup.children) {
         const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
         if (!g) continue;
         if (!g.boundingSphere) g.computeBoundingSphere();
-        o.visible = g.boundingSphere!.distanceToPoint(c) < far;
+        o.visible = g.boundingSphere!.distanceToPoint(c) < far || atThroat(g.boundingSphere!);
       }
     }
-    const reach = this.under ? 240 : 105;
+    const reach = this.under ? 240 : near ? 105 : 0;
     for (const o of this.underGroups) {
       o.visible = see;
       if (!see) continue;
@@ -188,8 +198,8 @@ export class World {
           sp = g?.boundingSphere ? g.boundingSphere.clone().applyMatrix4(t.matrixWorld) : new THREE.Box3().setFromObject(t).getBoundingSphere(new THREE.Sphere());
           this.underSpheres.set(t, sp);
         }
-        if (t !== o) t.visible = sp.distanceToPoint(c) < reach;
-        else o.visible = sp.distanceToPoint(c) < reach + 60;
+        if (t !== o) t.visible = sp.distanceToPoint(c) < reach || atThroat(sp);
+        else o.visible = sp.distanceToPoint(c) < reach + 60 || atThroat(sp);
       }
     }
     // deep under the hills nothing of the daylight world can be seen: do not draw it
