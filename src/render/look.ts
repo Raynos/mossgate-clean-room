@@ -177,7 +177,16 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
 #ifndef ALIVE
     slabs = max(slabs, 0.5 + 0.32 * glow);
 #endif
-    under *= mix(1.0, (0.5 + step_ * 1.3) * (1.0 - 0.26 * pooled), slabs);
+    under *= mix(1.0, (0.56 + step_ * 1.16) * (1.0 - 0.26 * pooled), slabs);
+#ifndef ALIVE
+    // every second slab is broken across by a fracture that stops at the slab's own edges, so the floor is not a
+    // set of long parallel bands; and where a flame is near, a slab's raised edge catches a line of light
+    float cf = texture2D(uNoiseTex, mat2(0.47, 0.88, -0.88, 0.47) * tq * vec2(0.085, 0.021) + step_ * 3.7).b;
+    float crack = (1.0 - smoothstep(0.0, 0.05, abs(fract(cf * 5.0) - 0.5))) * step(0.5, mod(floor(tb), 2.0));
+    under *= 1.0 - 0.34 * crack * slabs * smoothstep(0.55, 0.9, N.y);
+    float lipL = smoothstep(0.0, 0.05, fract(tb)) * (1.0 - smoothstep(0.05, 0.16, fract(tb)));
+    under *= 1.0 + 0.55 * lipL * glow * glow * smoothstep(0.55, 0.9, N.y);
+#endif
   }
   float lampK = clamp(lkLuma(lamps) * 1.4, 0.0, 1.0) * (1.0 - w);
   float lw;

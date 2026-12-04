@@ -61,8 +61,13 @@ function shrooms(ps: PropSet, r: Rng, n: number, s: number, hue: keyof typeof HU
   for (let i = 0; i < n; i++) {
     const a = r() * TAU, d = r() * s * 1.6, h = s * (0.35 + r() * 0.9), cr = h * (0.3 + r() * 0.2);
     const x = Math.cos(a) * d, z = Math.sin(a) * d;
-    ps.wood.limb(x, -0.1, z, x + (r() - 0.5) * h * 0.3, h, z + (r() - 0.5) * h * 0.3, h * 0.07, h * 0.05, 4, { color: 0xd8cca8, colorTop: 0xfff4dc });
-    ps.leaf.cone(cr, cr * 0.75, 6, [x, h * 0.92, z], { color: c0, colorTop: c1, glow: lit * (0.7 + r() * 0.6) });
+    const tx = x + (r() - 0.5) * h * 0.3, tz = z + (r() - 0.5) * h * 0.3, g = lit * (0.7 + r() * 0.6);
+    ps.wood.limb(x, -0.1, z, tx, h, tz, h * 0.07, h * 0.05, 4, { color: 0xb8ac8c, colorTop: 0xe8dcc0 });
+    // a domed cap that sits on its stalk: dark gills underneath, the colour on top, and the light kept to a thin
+    // lip round the rim, so a huddle of them reads as mushrooms and not as lit triangles
+    ps.leaf.cyl(cr * 0.92, cr * 0.22, cr * 0.2, 7, [tx, h * 0.9, tz], { color: lerpHex(c0, 0x0e1420, 0.72), colorTop: lerpHex(c0, 0x0e1420, 0.5), flat: true });
+    ps.leaf.lathe([[cr * 0.97, 0], [cr, cr * 0.07], [cr * 0.84, cr * 0.36], [cr * 0.5, cr * 0.6], [0, cr * 0.7]], 7, [tx, h * 0.99, tz], { color: lerpHex(c0, 0x0e1420, 0.25), colorTop: c1, glow: g * 0.42 });
+    ps.leaf.cyl(cr * 1.03, cr * 1.03, cr * 0.07, 7, [tx, h * 1.0, tz], { color: lerpHex(c1, 0xffffff, 0.45), glow: g * 1.5, flat: true }, true);
   }
 }
 
@@ -98,8 +103,15 @@ function dripstone(ps: PropSet, q: Rng, h: number, w: number, col: number, top: 
         S.cone(r1 * 0.34, sh * 0.5, 4, [ox + r1 * 0.5, y + dir * sh * 0.95, oz, (dir < 0 ? Math.PI : 0) + 0.2, ry, 0], { color: c1, flat: true });
       }
     }
+    // a streak of mineral runs aslant across the joint over the seam, tying the two courses into one stone
+    if (i === seamAt && !last) {
+      const b = q() * TAU, yj = y + dir * sh * 0.92;
+      S.limb(ox + Math.cos(b) * rad * 0.98, yj - dir * sh * 0.5, oz + Math.sin(b) * rad * 0.98, ox + Math.cos(b + 0.8) * r1 * 0.96, yj + dir * sh * 0.42, oz + Math.sin(b + 0.8) * r1 * 0.96, rad * 0.075, rad * 0.04, 4, { color: lerpHex(top, 0xd8e2ee, 0.7), flat: true });
+    }
     y += dir * sh * 0.92; rad = r1;
-    ox += (q() - 0.5) * rad * 0.34; oz += (q() - 0.5) * rad * 0.34;
+    // (courses sit off one another's centres by up to a third of their width, never in a plumb stack)
+    const off = i === seamAt - 1 || i === seamAt ? 0.7 : 0.38;
+    ox += (q() - 0.5) * rad * off; oz += (q() - 0.5) * rad * off;
   }
   if (dir > 0) {
     // rock shoulders at its foot: what broke off it, and what the floor heaved up round it
