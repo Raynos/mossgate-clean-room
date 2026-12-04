@@ -87,7 +87,7 @@ export class Geo {
     _g.transformDirection(mat);
     if (o.plain) _g.set(0, 0, 0);
     // a square-cut block (24 corners) is built work; anything else in stone is a boulder
-    const built = !o.plain && (o.built || geo.attributes.position.count === 24 || geo.attributes.position.count === 36) ? (o.megalith ? 0.6 : 1) : 0;
+    const built = o.megalith ? 0.6 : !o.plain && (o.built || geo.attributes.position.count === 24 || geo.attributes.position.count === 36) ? 1 : 0;
     const base = this.pos.length / 3;
     _c.setHex(o.color ?? 0xffffff, THREE.SRGBColorSpace);
     if (o.colorTop !== undefined) _c2.setHex(o.colorTop, THREE.SRGBColorSpace);

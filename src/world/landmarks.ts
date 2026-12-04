@@ -10,7 +10,7 @@ import { P, roadDist } from './layout';
 /** A stone of the Thornring: a tall tapered slab with flat faces in and out (+z looks at the fire), cut with its ring's sign, capped with moss and bound at the foot with dead briar. */
 function ringStone(ps: PropSet, h: number, seed: number, k: number, sign: number): void {
   const r = mulberry32(seed * 7 + 3), w = h * (0.19 + r() * 0.04), S = ps.stone, W = ps.wood;
-  S.cyl(w * 0.7, w, h, 6, [0, -0.3, 0, 0, Math.PI / 2, 0, 0.62, 1, 1], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.03, flat: true, seed, speckle: 0.05 });
+  S.cyl(w * 0.7, w, h, 6, [0, -0.3, 0, 0, Math.PI / 2, 0, 0.62, 1, 1], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.03, flat: true, seed, speckle: 0.05, megalith: true });
   ps.cyl(0, h / 2, 0, w * 0.8, h / 2);
   const rad = (y: number) => w * (1 - 0.3 * ((y + 0.3) / h)), face = (y: number) => rad(y) * 0.537;
   // the sign: three rings one inside another, and under them a tally for the first, second or third ring

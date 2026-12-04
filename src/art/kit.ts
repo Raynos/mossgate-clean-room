@@ -392,7 +392,7 @@ export function stoneWall(ps: PropSet, ax: number, az: number, bx: number, bz: n
 export function menhir(ps: PropSet, h: number, seed: number, lean = 0.1): void {
   const r = mulberry32(seed);
   const w = h * (0.26 + r() * 0.1);
-  ps.stone.cyl(w * 0.62, w, h, 6, [0, -0.3, 0, (r() - 0.5) * lean * 2, r() * 6, (r() - 0.5) * lean * 2, 1, 1, 0.62], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: h * 0.035, flat: true, seed, speckle: 0.05 });
+  ps.stone.cyl(w * 0.62, w, h, 6, [0, -0.3, 0, (r() - 0.5) * lean * 2, r() * 6, (r() - 0.5) * lean * 2, 1, 1, 0.62], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: h * 0.035, flat: true, seed, speckle: 0.05, megalith: true });
   ps.cyl(0, h / 2, 0, w * 0.8, h / 2);
 }
 

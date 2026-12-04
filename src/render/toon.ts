@@ -21,7 +21,8 @@ export interface ToonOpts {
   noShadow?: boolean;
   /** Soft colour variation painted over the surface from the shared noise texture. */
   mottle?: number;
-  /** A creature's hide, drawn in its rest pose: 1 fur, 2 stone, 3 dappled skin, 4 an uneven wash only. Ink look only. */
+  /** A creature's hide, drawn in its rest pose: 1 fur, 2 stone, 3 dappled skin, 4 an uneven wash only, 5 cloth
+   * (the wash and a dragged brush). Ink look only. */
   hide?: 1 | 2 | 3 | 4 | 5;
   /** Wood: boards and grain drawn along each part's long axis. Needs an `aGrain` attribute (art/geo.ts). Ink look only. */
   grain?: boolean;
@@ -306,6 +307,30 @@ void main() {
     float grainy = texture2D(uNoiseTex, cp * 0.9).a;
     albedo *= 1.0 + (grainy - 0.5) * 0.22 * cfine;
     albedo *= 1.0 - 0.55 * crack;
+  }
+  #endif
+  #ifdef COURSE
+  {
+    // A great stone that has stood since before the roads carries lichen in pale and ochre rounds, and on its
+    // upright faces the dark runs the rain leaves down from its head. (Megaliths only: they carry a short grain.
+    // A wall's blocks are laid in courses and a boulder is bare.)
+    float mgg = dot(vGrain, vGrain);
+    if (mgg > 0.2 && mgg < 0.45) {
+      vec3 lq = vWp + N * 0.35;
+      vec3 la = abs(N);
+      vec2 lp = la.y > max(la.x, la.z) ? lq.xz : (la.x > la.z ? lq.zy : lq.xy);
+      float lk = 1.0 - smoothstep(34.0, 80.0, distance(vWp, uCamPos));
+      // (crusts with a ragged edge, a hand or two across and gathered in a few places: ruled rounds on a grid
+      // read as a spotted cloth)
+      float lb = texture2D(uNoiseTex, lp * 0.29 + 0.13).r, lfine = texture2D(uNoiseTex, lp * 1.9).g;
+      float lgather = smoothstep(0.4, 0.62, texture2D(uNoiseTex, lp * 0.07 + 0.57).b);
+      float lichen = smoothstep(0.6, 0.625, lb + (lfine - 0.5) * 0.16) * lgather;
+      vec3 lcol = mix(vec3(0.7, 0.74, 0.6), vec3(0.8, 0.66, 0.32), smoothstep(0.52, 0.56, texture2D(uNoiseTex, lp * 0.11 + 0.71).g));
+      albedo = mix(albedo, lcol * (0.84 + 0.3 * lfine), lichen * 0.42 * lk);
+      float upright = 1.0 - smoothstep(0.3, 0.6, la.y);
+      float run = texture2D(uNoiseTex, vec2(dot(lq.xz, vec2(0.8, 0.6)) * 0.5, lq.y * 0.03) + 0.17).r;
+      albedo *= 1.0 - 0.24 * smoothstep(0.55, 0.68, run) * upright * lk;
+    }
   }
   #endif
   #ifdef MOSS
