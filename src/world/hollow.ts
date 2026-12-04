@@ -33,20 +33,31 @@ export function buildHollow(H: Heights): PropSet {
   const face = (x: number, z: number, tx = P.pond[0], tz = P.pond[1]) => Math.atan2(tx - x * K, tz - z * K);
   const put = (x: number, z: number, ry: number, s: number, fn: () => void) => ps.at(x * K, gh(x * K, z * K), z * K, ry, s, fn);
 
-  // ---- the yard wall: a ring of dry stone with four gaps where the roads leave
-  const gaps = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+  // ---- the yard wall: a ring of dry stone with four gaps where the roads leave. Each gap is centred where its road
+  // crosses the ring (the east and west roads cross a metre south of due east and west) and is 11 m wide, so a road
+  // 6.4 m wide passes through with room either side and no wall end catches you walking the road's edge.
+  const cross = Math.atan2(1.075, 31.48);
+  const gaps = [cross, Math.PI / 2, Math.PI - cross, -Math.PI / 2];
+  const GAP = 0.175;
   const segs = 60;
+  const wrap = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));
   for (let i = 0; i < segs; i++) {
-    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2, am = (a0 + a1) / 2;
+    let a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
     let open = false;
-    for (const g of gaps) { let d = Math.abs(am - g) % (Math.PI * 2); if (d > Math.PI) d = Math.PI * 2 - d; if (d < 0.14) open = true; }
-    if (open) continue;
+    for (const g of gaps) {
+      const d0 = wrap(a0 - g), d1 = wrap(a1 - g);
+      if (Math.abs(d0) < GAP && Math.abs(d1) < GAP) open = true;
+      // a run that ends inside the gap is cut back to the gap's edge (by the gatepost), not left standing in the way
+      else if (Math.abs(d1) < GAP) a1 -= d1 + GAP;
+      else if (Math.abs(d0) < GAP) a0 += GAP - d0;
+    }
+    if (open || a1 - a0 < 0.02) continue;
     const wob = (k: number) => YARD_R + Math.sin(k * 3.0) * 0.8 + Math.sin(k * 7.0 + 1) * 0.4;
     stoneWall(ps, Math.cos(a0) * wob(a0), Math.sin(a0) * wob(a0), Math.cos(a1) * wob(a1), Math.sin(a1) * wob(a1), gh, r, 1.25);
   }
   // gateposts with lanterns at each gap
   for (const g of gaps) for (const s of [-1, 1]) {
-    const a = g + s * 0.155;
+    const a = g + s * (GAP + 0.02);
     const x = Math.cos(a) * YARD_R, z = Math.sin(a) * YARD_R;
     ps.at(x, gh(x, z), z, 0, 1, () => {
       ps.stone.box(1.0, 2.5, 1.0, [0, 1.1, 0, 0, a, 0], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.09, seed: Math.round(a * 10) });
@@ -95,9 +106,10 @@ export function buildHollow(H: Heights): PropSet {
   put(-27.4, -22.6, 0, 1, () => brazier(ps, 'hollow_shrine'));
 
   // ---- Granny Teasel's, with the washing out
-  put(-31, 13, face(-31, 13), 1.15, () => {
+  // (set back a little from the west road, which its front wall used to stand in)
+  put(-31, 15.6, face(-31, 15.6), 1.15, () => {
     cottage(ps, { w: 6.2, d: 4.8, seed: 21, name: 'teasel', shutter: C.clothBlue, doorColor: 0x3f6f8a });
-    ps.at(2.6, 0, 3.4, -0.3, 1, () => bench(ps));
+    ps.at(-2.6, 0, 3.4, 0.3, 1, () => bench(ps)); // (on the yard side of the door, out of the west road)
   });
   put(-25.6, 18.6, face(-25.6, 18.6) + 0.5, 1, () => {
     // washing line
@@ -246,11 +258,12 @@ export function buildHollow(H: Heights): PropSet {
   // ---- lantern posts along the ways, and small clutter
   const lamps: [number, number][] = [[4, -24], [-4, 30], [26, 3], [-22, -2], [20, -16], [-9, -14], [22, 26], [-20, 24]];
   lamps.forEach(([x, z], i) => put(x, z, face(x, z) + 1.57, 1, () => lanternPost(ps, 2.7, 100 + i)));
-  const fenceRuns = ([[-23.5, 8.6, -23.0, 17.4], [21.5, -38.0, 25.6, -31.2]] as [number, number, number, number][]).map((f) => f.map((v) => v * K));
+  // (Granny's fence stops short of the west road's edge)
+  const fenceRuns = ([[-23.4, 11.4, -23.0, 17.4], [21.5, -38.0, 25.6, -31.2]] as [number, number, number, number][]).map((f) => f.map((v) => v * K));
   for (const f of fenceRuns) fence(ps, f[0], f[1], f[2], f[3], gh);
   put(-8.6, 37.5, 0.4, 1, () => { crate(ps, 0, 0); crate(ps, 0.9, 0.2, 0, 0.55, 0.5); barrel(ps, -0.9, 0.3); });
   put(21.5, -13.2, 0.2, 1, () => { hayBale(ps, 0, 0, 0, 0.2); hayBale(ps, 1.3, 0.4, 0, 1.1); });
-  put(38.2, 6.2, -0.4, 1, () => { hayBale(ps, 0, 0, 0, 0.6); crate(ps, 1.2, -0.6, 0, 0.6, 0.2); });
+  put(37.6, 10.2, -0.4, 1, () => { hayBale(ps, 0, 0, 0, 0.6); crate(ps, 1.2, -0.6, 0, 0.6, 0.2); });
 
   return ps;
 }

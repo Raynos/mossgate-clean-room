@@ -106,14 +106,17 @@ export function zoneWeights(x: number, z: number, out: Record<string, number>): 
 
 // ------------------------------------------------------------------ roads
 // Polylines; terrain is smoothed along them and they are painted as dirt.
-export const ROADS: { pts: V2[]; w: number }[] = [
+// `grade`: the steepest the road may pitch, as rise over run (ROAD_GRADE if not given).
+// `profile: false`: the road keeps the plain smoothed land and is not put on its own profile (the quarry road's
+// spur, which the Quarry Run is built on).
+export const ROADS: { pts: V2[]; w: number; grade?: number; profile?: false }[] = [
   { w: 3.2, pts: [[0, -9], [0, -34], [6, -84], [16, -128], [14, -176], [6, -214], [0, -244]] }, // north road, through the pass
   { w: 3.2, pts: [[0, 22], [0, 36], [10, 84], [12, 132], [4, 190], [0, 244]] }, // south road
   { w: 3.2, pts: [[15, 5], [36, 0], [84, 8], [128, 4], [180, -8], [244, 0]] }, // east road (past the mill pond turning)
   { w: 3.2, pts: [[-15, 5], [-36, 0], [-84, 22], [-128, 18], [-186, 6], [-244, 0]] }, // west road, through the thicket
-  { w: 2.4, pts: [[84, 8], [104, -62], [122, -100], [150, -134]] }, // quarry road, down the ramp
-  { w: 2.2, pts: [[16, -128], [-28, -172], [-74, -192], [-118, -182], [-152, -180], [-184, -192], [-204, -204]] }, // ridge trail
-  { w: 2.2, pts: [[10, 84], [38, 78], [86, 118], [112, 150], [150, 152]] }, // meadow lane to the ford and the causeway
+  { w: 2.4, profile: false, pts: [[84, 8], [104, -62], [122, -100], [150, -134]] }, // quarry road, down the ramp
+  { w: 2.2, grade: 1, pts: [[16, -128], [-28, -172], [-74, -192], [-118, -182], [-152, -180], [-184, -192], [-204, -204]] }, // ridge trail
+  { w: 2.2, pts: [[10, 84], [38, 78], [86, 118], [112, 150], [150, 152]] }, // meadow lane, down a sunken way to the ford, and the causeway
   { w: 2.2, pts: [[10, 84], [-36, 100], [-70, 96], [-108, 152], [-150, 170], [-186, 188]] }, // downs track to the barrow
   { w: 2.0, pts: [[-128, 18], [-150, -8], [-170, -28]] }, // to the Great Oak
   { w: 2.0, pts: [[128, 4], [126, 14]] }, // mill lane
@@ -248,6 +251,170 @@ function rawHeight(x: number, z: number): number {
 
 /** Surface height at (x,z). Slow: call through the baked Heights grid at runtime. */
 export function surfaceHeight(x: number, z: number): number {
+  let h = landHeight(x, z);
+
+  // --- each road runs on its own smoothed profile, so no flat, mound or bank it passes leaves a step in it
+  h = roadProfileEase(h, x, z);
+
+  // --- the mill stream cuts a channel that only ever runs downhill
+  // (where the meadow lane meets or runs beside it, it is a ford: wading deep, with long low banks down and up again)
+  h = streamCut(h, x, z, 1 - smoothstep(0, 6, roadDist(x, z)));
+
+  // --- the Hollow pond
+  {
+    const d = Math.hypot(x - P.pond[0], (z - P.pond[1]) * 1.15);
+    h -= (1 - smoothstep(3.5, 10.5, d)) * 2.4;
+  }
+  return h;
+}
+
+/** The mill stream's channel cut into `h`; `ford` 0..1 makes it shallow with long low banks. */
+function streamCut(h: number, x: number, z: number, ford: number): number {
+  const [sd, st] = streamDist(x, z);
+  const reach = 10 + 12 * ford;
+  if (sd >= reach) return h;
+  const bed = streamBed(st);
+  const w = 1 - smoothstep(2.2, reach, sd);
+  h = h + (Math.min(h, bed + 0.5 + sd * 0.3) - h) * w;
+  if (sd < 3.6) h = Math.min(h, bed - 1.0 * (1 - smoothstep(1.5, 3.6, sd)));
+  return h;
+}
+
+/** Flats a road may pass through, as [x, z, inner radius]: inside one the road keeps the flat's own level. */
+const FLAT_KEEP: [number, number, number][] = [
+  [0, 0, 38], [P.thornring[0], P.thornring[1], 30], [P.nine_wicks[0], P.nine_wicks[1], 13], [P.archery[0], P.archery[1] + 16, 16],
+  [P.boar_paddock[0], P.boar_paddock[1], 26], [P.high_beacon[0], P.high_beacon[1], 9], [P.drift_start[0], P.drift_start[1], 7],
+  [P.quarry_top[0], P.quarry_top[1], 8], [P.sedge_tor[0], P.sedge_tor[1], 8], [P.barrow_hill[0], P.barrow_hill[1], 9],
+  [P.great_oak[0], P.great_oak[1], 16], [P.hobs_crag[0] - 3, P.hobs_crag[1] - 8, 5],
+  ...[P.gate_north, P.gate_south, P.gate_east, P.gate_west].map((g) => [g[0], g[1], 12] as [number, number, number]),
+];
+
+// A road's profile: the land under its centre line every metre, held where it crosses a flat, meets another road,
+// fords the stream or ends, and cut or banked only where it would pitch steeper than its grade, so no flat, ford or
+// fork leaves a wall in it.
+interface RoadProfile {
+  cum: number[]; ys: Float32Array;
+  /** how deep the road is cut (or banked) below (above) the land under it */
+  dev: Float32Array;
+  /** what the profile adds to the land under the centre line (0 wherever the land was already fit to walk) */
+  lift: Float32Array;
+  /** 0..1: how far the road is laid level across at the profile (1 in a cutting or on a bank, 0 where left be) */
+  lay: Float32Array;
+  /** the road's ends that lie on another road (a fork): past them this road has no say, the other road does */
+  forkEnds: V2[];
+}
+let profiles: RoadProfile[] | null = null;
+export function roadProfiles(): RoadProfile[] {
+  if (profiles) return profiles;
+  const ends: V2[] = [];
+  for (const r of ROADS) ends.push(r.pts[0], r.pts[r.pts.length - 1]);
+  // where one road leaves another: there the branch sets off gently, or the two would meet across a bank
+  const forks = ends.filter((e) => ROADS.some((r) => !r.pts.includes(e) && r.pts.some((p, i) => i > 0 && segDist(e[0], e[1], r.pts[i - 1][0], r.pts[i - 1][1], p[0], p[1])[0] < 1.5)));
+  profiles = ROADS.map((r) => {
+    const cum = [0];
+    for (let i = 1; i < r.pts.length; i++) cum.push(cum[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]));
+    const len = cum[cum.length - 1], n = Math.ceil(len) + 1;
+    const ys = new Float32Array(n), base = new Float32Array(n), land = new Float32Array(n), pin = new Uint8Array(n), lim = new Float32Array(n), sds = new Float32Array(n);
+    let seg = 0;
+    for (let i = 0; i < n; i++) {
+      const s = (len * i) / (n - 1);
+      while (seg < r.pts.length - 2 && cum[seg + 1] < s) seg++;
+      const t = (s - cum[seg]) / Math.max(1e-6, cum[seg + 1] - cum[seg]);
+      const x = r.pts[seg][0] + (r.pts[seg + 1][0] - r.pts[seg][0]) * t, z = r.pts[seg][1] + (r.pts[seg + 1][1] - r.pts[seg][1]) * t;
+      // the land under it, with the stream's ford banks already cut: beside the stream the road keeps to them
+      land[i] = landHeight(x, z);
+      ys[i] = base[i] = streamCut(land[i], x, z, 1);
+      sds[i] = streamDist(x, z)[0];
+      // (only the branch sets off gently: the road it leaves keeps its own line)
+      const fork = Math.min(1e9, ...forks.filter((e) => e === r.pts[0] || e === r.pts[r.pts.length - 1]).map((e) => Math.hypot(x - e[0], z - e[1])));
+      lim[i] = (len / (n - 1)) * (fork < FORK_RUN ? FORK_GRADE : r.grade ?? ROAD_GRADE);
+      if (i === 0 || i === n - 1 || FLAT_KEEP.some(([cx, cz, rr]) => Math.hypot(x - cx, z - cz) < rr) || ends.some((e) => Math.hypot(x - e[0], z - e[1]) < 1.2)) pin[i] = 1;
+    }
+    // where it crosses the mill stream the road goes down to the water and the cut bed holds it there: a ford
+    for (let i = 1; i < n - 1; i++) {
+      if (sds[i] > 1.5 || sds[i] > sds[i - 1] || sds[i] > sds[i + 1]) continue;
+      for (let j = Math.max(0, i - 6); j <= Math.min(n - 1, i + 6); j++) if (sds[j] < 4) pin[j] = 1;
+    }
+    const tmp = new Float32Array(n);
+    const smooth = (iters: number) => {
+      for (let it = 0; it < iters; it++) {
+        for (let i = 1; i < n - 1; i++) tmp[i] = pin[i] ? ys[i] : 0.25 * ys[i - 1] + 0.5 * ys[i] + 0.25 * ys[i + 1];
+        for (let i = 1; i < n - 1; i++) ys[i] = tmp[i];
+      }
+    };
+    // no pitch past ROAD_GRADE: where the land runs steeper into a held point (a gate under the rim hills, a ford),
+    // cut or build the road down or up to it over a longer run, then round the knees off. Elsewhere it is left be.
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 1; i < n; i++) if (!pin[i]) ys[i] = Math.min(Math.max(ys[i], ys[i - 1] - lim[i]), ys[i - 1] + lim[i]);
+      for (let i = n - 2; i >= 0; i--) if (!pin[i]) ys[i] = Math.min(Math.max(ys[i], ys[i + 1] - lim[i]), ys[i + 1] + lim[i]);
+    }
+    smooth(16);
+    const dev = new Float32Array(n), lift = new Float32Array(n), lay = new Float32Array(n);
+    for (let i = 0; i < n; i++) { dev[i] = Math.abs(ys[i] - base[i]); lift[i] = ys[i] - land[i]; lay[i] = smoothstep(0.05, 0.5, dev[i]); }
+    // where it is cut or banked the road is laid level across; it comes to that over 12 m either side, not all at once
+    const near = new Float32Array(n);
+    for (let i = 0; i < n; i++) { let m = 0; for (let j = Math.max(0, i - 12); j <= Math.min(n - 1, i + 12); j++) m = Math.max(m, lay[j] * (1 - Math.abs(j - i) / 13)); near[i] = m; }
+    for (let i = 0; i < n; i++) lay[i] = smoothstep(0, 1, near[i]);
+    return { cum, ys, dev, lift, lay, forkEnds: forks.filter((e) => e === r.pts[0] || e === r.pts[r.pts.length - 1]) };
+  });
+  return profiles;
+}
+/**
+ * The steepest a road's profile may climb, as rise over run (37 degrees, well under the hero's 56). The ridge trail
+ * climbs 158 m in 190 m from the north road to the Thistledown Leap, so it is allowed 45 degrees (`grade: 1`).
+ */
+const ROAD_GRADE = 0.75;
+/** Within this many metres of a fork, both roads keep to this pitch (about 19 degrees). */
+const FORK_RUN = 14, FORK_GRADE = 0.35;
+
+function roadProfileEase(h: number, x: number, z: number): number {
+  // every road near enough has its say, weighted by how far onto it the point is: no seam where two meet
+  let sw = 0, sy = 0, wmax = 0;
+  const ps = roadProfiles();
+  for (let k = 0; k < ROADS.length; k++) {
+    const r = ROADS[k];
+    if (r.profile === false) continue;
+    const p = ps[k];
+    let best = 1e9;
+    for (let i = 0; i < r.pts.length - 1; i++) best = Math.min(best, segDist(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1])[0] - r.w);
+    // a shoulder a little past the painted edge stays at the road's level, so a bank never starts under your feet
+    if (best >= 40) continue;
+    // how far along: from every leg near the nearest, softly, so the inside of a bend does not jump a step
+    let ss = 0, sws = 0;
+    for (let i = 0; i < r.pts.length - 1; i++) {
+      const [d, t] = segDist(x, z, r.pts[i][0], r.pts[i][1], r.pts[i + 1][0], r.pts[i + 1][1]);
+      const q = Math.exp(-(d - r.w - best) * 2.5);
+      if (q < 1e-4) continue;
+      ss += (p.cum[i] + (p.cum[i + 1] - p.cum[i]) * t) * q; sws += q;
+    }
+    const s = ss / sws;
+    const len = p.cum[p.cum.length - 1], f = (s / len) * (p.ys.length - 1), j = Math.min(p.ys.length - 2, Math.floor(f));
+    const lerp1 = (a: Float32Array) => a[j] + (a[j + 1] - a[j]) * (f - j);
+    const lift = lerp1(p.lift), dev = lerp1(p.dev), y = lerp1(p.ys);
+    // the bank out to the land: 6 m, or up to 12 m where the road runs in a deep cutting or up on a bank (a deep
+    // cutting has steep sides: it is a sunken way, and the land a dozen metres off is left as it was)
+    const bank = Math.min(12, Math.max(6.3, dev * 1.8));
+    if (best >= 1.2 + bank) continue;
+    let w = 1 - smoothstep(1.2, 1.2 + bank, best);
+    // past a fork end (out beyond where the branch leaves its road) the branch fades out over 3 m
+    for (const e of p.forkEnds) {
+      const first = e === r.pts[0], o = first ? r.pts[1] : r.pts[r.pts.length - 2];
+      const ux = o[0] - e[0], uz = o[1] - e[1], ul = Math.hypot(ux, uz);
+      const past = -((x - e[0]) * ux + (z - e[1]) * uz) / ul;
+      if (past > 0) w *= 1 - smoothstep(0, 3, past);
+    }
+    if (w <= 0) continue;
+    // where the profile is the land's own, the road is left as it lay; where it was cut or banked, it is laid level
+    // across at the profile's height (the road and a 1 m shoulder; the bank beyond keeps the land's own fall)
+    const lay = lerp1(p.lay) * (1 - smoothstep(1.0, 3.0, best));
+    sy += (lift + (y - h - lift) * lay) * w; sw += w; wmax = Math.max(wmax, w);
+  }
+  if (sw <= 0) return h;
+  return h + (sy / sw) * wmax;
+}
+
+/** The land with the quarry, the old road ease, the flats and the barrow mound: everything but the water. */
+function landHeight(x: number, z: number): number {
   let h = rawHeight(x, z);
 
   // --- the quarry pit: a flat floor with sheer walls, open to the south-west by the ramp road
@@ -290,21 +457,6 @@ export function surfaceHeight(x: number, z: number): number {
 
   // the great barrow: a long mound
   h += bump(x, z, P.barrow[0] - 6, P.barrow[1] + 5, 30) * 13;
-
-  // --- the mill stream cuts a channel that only ever runs downhill
-  const [sd, st] = streamDist(x, z);
-  if (sd < 10) {
-    const bed = streamBed(st);
-    const w = 1 - smoothstep(2.2, 10, sd);
-    h = h + (Math.min(h, bed + 0.5 + sd * 0.3) - h) * w;
-    if (sd < 3.6) h = Math.min(h, bed - 1.0 * (1 - smoothstep(1.5, 3.6, sd)));
-  }
-
-  // --- the Hollow pond
-  {
-    const d = Math.hypot(x - P.pond[0], (z - P.pond[1]) * 1.15);
-    h -= (1 - smoothstep(3.5, 10.5, d)) * 2.4;
-  }
   return h;
 }
 
@@ -337,16 +489,21 @@ export function streamBed(t: number): number {
 // Road heights: a coarse, cached, heavily smoothed copy of the raw land.
 function roadHeight(x: number, z: number): number {
   let s = 0, n = 0;
-  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { s += rawHeightCached(x + i * 5, z + j * 5); n++; }
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { s += rawHeightSmooth(x + i * 5, z + j * 5); n++; }
   return s / n;
 }
 const rawCache = new Map<number, number>();
-function rawHeightCached(x: number, z: number): number {
-  const gx = Math.round(x / 2.5), gz = Math.round(z / 2.5);
+function rawHeightCached(gx: number, gz: number): number {
   const key = (gx + 400) * 1000 + (gz + 400);
   let v = rawCache.get(key);
   if (v === undefined) { v = rawHeight(gx * 2.5, gz * 2.5); rawCache.set(key, v); }
   return v;
+}
+/** The cached raw land read between its 2.5 m samples, not rounded to them: rounding made every road a flight of 2.5 m treads. */
+function rawHeightSmooth(x: number, z: number): number {
+  const fx = x / 2.5, fz = z / 2.5, gx = Math.floor(fx), gz = Math.floor(fz), u = fx - gx, v = fz - gz;
+  const a = rawHeightCached(gx, gz), b = rawHeightCached(gx + 1, gz), c = rawHeightCached(gx, gz + 1), d = rawHeightCached(gx + 1, gz + 1);
+  return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
 }
 export function clearLayoutCaches(): void { rawCache.clear(); }
 

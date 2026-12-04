@@ -13,7 +13,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:-}"
-LIST="$(SNAGS=1 npx vitest run src/game/snags.test.ts --silent=false 2>&1 | grep '^SNAG| ' | cut -c7-)"
+# (the run fails when a count rises above its ceiling: the list is still wanted then)
+LIST="$( (SNAGS=1 npx vitest run src/game/snags.test.ts --silent=false 2>&1 || true) | grep '^SNAG| ' | cut -c7-)"
 [ -n "$LIST" ] || { echo "the audit printed nothing: run npx vitest run src/game/snags.test.ts" >&2; exit 1; }
 if [ -n "$OUT" ]; then
   mkdir -p "$(dirname "$OUT")"

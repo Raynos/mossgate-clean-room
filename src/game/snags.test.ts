@@ -41,7 +41,7 @@ const AROUND: Record<string, string> = {};
 void AROUND;
 
 /** The counts this audit may not go back above. */
-const CEILING = { roads: 99, places: 109, props: 53 };
+const CEILING = { roads: 30, places: 103, props: 46 };
 
 let w: SnagWorld;
 const roadSnags: Snag[] = [];

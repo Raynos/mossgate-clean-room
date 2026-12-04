@@ -170,7 +170,7 @@ export function standAt(w: SnagWorld, x: number, z: number, above = 2.4): number
  * Walk `line` with the game's movement and say where it fights back.
  * `skip`: after a snag, put the walker this far on along the line and carry on (0: give up at the first).
  */
-export function walkLine(w: SnagWorld, name: string, line: Line, o: { skip?: number; startY?: number; maxSeconds?: number; record?: boolean; arrive?: number } = {}): Walk {
+export function walkLine(w: SnagWorld, name: string, line: Line, o: { skip?: number; startY?: number; maxSeconds?: number; record?: boolean; arrive?: number; judge?: boolean } = {}): Walk {
   const { H, ph } = w;
   const skip = o.skip ?? 3;
   const snags: Snag[] = [];
@@ -243,7 +243,7 @@ export function walkLine(w: SnagWorld, name: string, line: Line, o: { skip?: num
     if (o.record && Math.round(t / DT) % 15 === 0) path.push([pos.x, pos.y, pos.z]);
     hist.push({ x: pos.x, z: pos.z, s: line.project(pos.x, pos.z, s), ax, az, rx: r.x, rz: r.z, ok: grounded || afloat });
     if (hist.length > WIN) hist.shift();
-    if (hist.length < WIN) continue;
+    if (hist.length < WIN || o.judge === false) continue;
 
     // ---- is the world fighting us?
     const a = hist[0], b = hist[WIN - 1];
