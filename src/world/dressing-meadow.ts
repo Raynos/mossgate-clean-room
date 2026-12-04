@@ -106,9 +106,12 @@ export function buildMill(ps: PropSet, H: Heights): void {
   // the wheelhouse, a turf-roofed lean-to on the race side of the tower, and the wheel
   const wa = streamAt(12.6);
   const sx = wa.dz, sz = -wa.dx; // east of the race
-  const whx = wa.x + sx * 5.6, whz = wa.z + sz * 5.6;
-  ps.at(whx, seat(g, whx, whz, 2.2), whz, Math.atan2(sx, sz) + Math.PI / 2, 0.85, () => {
-    cottage(ps, { w: 4.2, d: 3.6, h: 2.4, rise: 1.6, seed: 33, chimney: true, windows: 1, name: 'millhouse', shutter: C.clothBlue, doorX: 0.6 });
+  // (narrow, 2 m across the race, and 4.85 m off it, so a shoulder of bank over 1.5 m wide runs between it and
+  // the tower: a hero who walks at the Millrace flag and meets the tower's round wall turns along it and down to
+  // the flag and the sluice's east end; 3.6 m across it touched the tower and closed that side)
+  const whx = wa.x + sx * 4.85, whz = wa.z + sz * 4.85;
+  ps.at(whx, seat(g, whx, whz, 1.6), whz, Math.atan2(sx, sz) + Math.PI / 2, 0.85, () => {
+    cottage(ps, { w: 2.4, d: 3.6, h: 2.4, rise: 1.6, seed: 33, chimney: true, windows: 1, name: 'millhouse', shutter: C.clothBlue, doorX: 0.2 });
   });
   {
     // the wheel: two rims, spokes and paddles, standing in the race's east edge (static)
@@ -132,8 +135,10 @@ export function buildMill(ps: PropSet, H: Heights): void {
       W.limb(0, 0, 0.8, 0, 0, 2.2, 0.16, 0.16, 6, { color: C.timber });
       // water spilling off the paddles (self-lit faintly, it catches the light)
       for (let i = 0; i < 3; i++) ps.glowG.box(0.5, 1.2 + i * 0.3, 0.04, [-Rw - 0.2 + i * 0.1, -0.8 - i * 0.2, -0.3 + i * 0.3, 0, 0.3, 0.15], { color: 0x6aa6c8, colorTop: 0xcfe8f2 });
+      // solid as the wheel stands, a disc along the race with its paddles (a post 1 m round at the hub left a pocket
+      // between its rim and the wheelhouse that a hero walking at the flag from the Ford wedged in, waist deep)
+      ps.box(0, 0, 0, Rw + 0.15, Rw + 0.15, 0.5);
     });
-    ps.cyl(cx, wy, cz, 1.0, Rw * 0.8);
   }
 
   // ---- the sluice: a timber gate across the outflow with a plank walk on top
