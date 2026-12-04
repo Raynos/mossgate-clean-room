@@ -140,9 +140,10 @@ function dripstone(ps: PropSet, q: Rng, h: number, w: number, col: number, top: 
     const last = i === n - 1;
     if (i === seamAt) S.cyl(rad * 1.03, rad * 1.07, sh * 0.16, 6, [ox, y + dir * sh * 0.05, oz, lx, ry + i * 0.9, lz], { color: lerpHex(top, 0xd8e2ee, 0.6), flat: true });
     if (last && !sheared) {
-      S.cone(rad, sh * 1.5, 6, [ox, y, oz, (dir < 0 ? Math.PI : 0) + lx + (q() - 0.5) * 0.24, ry + i * 0.9, lz], { color: dir < 0 ? c1 : c, colorTop: dir < 0 ? c : c1, lumpy: rad * 0.12, flat: true, seed: seed + i });
+      // (each course is round and run like wax, nine sides and no ruled facets: six flat ones stood as a stack of dark prisms)
+      S.cone(rad, sh * 1.5, 9, [ox, y, oz, (dir < 0 ? Math.PI : 0) + lx + (q() - 0.5) * 0.24, ry + i * 0.9, lz], { color: dir < 0 ? c1 : c, colorTop: dir < 0 ? c : c1, lumpy: rad * 0.12, seed: seed + i });
     } else {
-      S.cyl(dir < 0 ? rad : r1, dir < 0 ? r1 : rad, sh, 6, [ox, y + dir * sh * 0.5, oz, lx, ry + i * 0.9, lz], { color: dir < 0 ? c1 : c, colorTop: dir < 0 ? c : c1, lumpy: rad * 0.15, flat: true, seed: seed + i });
+      S.cyl(dir < 0 ? rad : r1, dir < 0 ? r1 : rad, sh, 9, [ox, y + dir * sh * 0.5, oz, lx, ry + i * 0.9, lz], { color: dir < 0 ? c1 : c, colorTop: dir < 0 ? c : c1, lumpy: rad * 0.15, seed: seed + i });
       // where it sheared, the break is a slanted pale face with a chip standing proud at one edge
       if (last) {
         S.cyl(r1 * 0.98, r1 * 0.98, sh * 0.12, 6, [ox, y + dir * sh, oz, lx + 0.32 * dir, ry, lz + 0.2], { color: lerpHex(top, 0xe4e8f0, 0.45), flat: true });
@@ -200,18 +201,52 @@ function crystals(ps: PropSet, r: Rng, s: number, col: number, top: number, lit:
 
 /** A root from the roof: `drop` metres long. Reaches the floor when `pillar`. */
 function root(ps: PropSet, r: Rng, drop: number, thick: number, pillar: boolean): void {
-  let x = 0, y = 0.6, z = 0, rad = thick;
+  // (the same draws from the room's dice as the old jointed root took, so nothing else in the cave moves)
   const n = Math.max(3, Math.round(drop / 3.2));
   const a0 = r() * TAU;
-  for (let i = 0; i < n; i++) {
-    const t = (i + 1) / n, a = a0 + i * 1.9;
-    const nx = Math.cos(a) * thick * 1.3 * (pillar ? 1 : t), nz = Math.sin(a) * thick * 1.3 * (pillar ? 1 : t), ny = 0.6 - drop * t;
-    const nr = pillar ? thick * (0.62 + 0.5 * Math.abs(t - 0.5)) : thick * (1 - t * 0.86);
-    ps.wood.limb(x, y, z, nx, ny, nz, rad, nr, 6, { color: 0x4a3626, colorTop: 0x6e5236, lumpy: rad * 0.12, seed: i });
-    if (!pillar && i > 0 && r() < 0.55) ps.wood.limb(x, y, z, x + (r() - 0.5) * 2.4, y - 1.2 - r() * 2.4, z + (r() - 0.5) * 2.4, rad * 0.35, 0.03, 4, { color: 0x5a4430 });
-    x = nx; y = ny; z = nz; rad = nr;
+  const twigs: [number, number, number, number][] = [];
+  for (let i = 0; i < n; i++) if (!pillar && i > 0 && r() < 0.55) twigs.push([i / n, r(), r(), r()]);
+  const q = mulberry32(Math.floor(a0 * 9973) + 11), seed = Math.floor(a0 * 577);
+  const bark = { color: 0x74604a, colorTop: 0xa48a66 };
+  const W = ps.wood;
+  if (pillar) {
+    // A root that reached the floor and thickened into a post: one bowed skin, waisted in the middle and swelling
+    // where it enters the rock at either end, with buttress roots curving out into the floor and smaller ones
+    // gripping the roof. (It was a stack of straight six-sided bars with four straight struts for a foot.)
+    const bow = thick * (0.5 + q()), y1 = 0.6 - drop;
+    const at = (t: number): [number, number, number] => [Math.cos(a0) * bow * Math.sin(t * Math.PI), 0.6 - drop * t, Math.sin(a0) * bow * Math.sin(t * Math.PI)];
+    const prof: [number, number][] = [[0, 1.5], [0.06, 1.15], [0.2, 0.84], [0.5, 0.68], [0.8, 0.82], [0.93, 1.12], [1, 1.5]];
+    W.sweep(prof.map(([t, k]) => [...at(t), thick * k] as [number, number, number, number]), 8, { ...bark, lumpy: thick * 0.1, seed });
+    for (let i = 0; i < 5; i++) {
+      const a = a0 + i * 1.26 + q() * 0.5, R = thick * (2.3 + q() * 1.7), up = 1.3 + q() * 0.9, c = Math.cos(a), sn = Math.sin(a);
+      W.sweep([[c * thick * 0.4, y1 + up, sn * thick * 0.4, thick * 0.44], [c * R * 0.42, y1 + up * 0.52, sn * R * 0.42, thick * 0.38], [c * R * 0.78, y1 + 0.2, sn * R * 0.78, thick * 0.27], [c * R, y1 - 0.3, sn * R, thick * 0.12]], 6, { ...bark, lumpy: thick * 0.05, seed: seed + 1 + i });
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = a0 + 0.7 + i * 2.1 + q() * 0.6, R = thick * (1.8 + q() * 1.2), c = Math.cos(a), sn = Math.sin(a);
+      W.sweep([[c * thick * 0.4, -0.7 - q() * 0.5, sn * thick * 0.4, thick * 0.38], [c * R * 0.5, -0.1, sn * R * 0.5, thick * 0.3], [c * R, 0.7, sn * R, thick * 0.14]], 6, { ...bark, lumpy: thick * 0.05, seed: seed + 7 + i });
+    }
+    return;
   }
-  if (pillar) for (let i = 0; i < 4; i++) { const a = a0 + i * 1.6; ps.wood.limb(x, y + 1.6, z, x + Math.cos(a) * thick * 3, y - 0.4, z + Math.sin(a) * thick * 3, thick * 0.5, thick * 0.2, 5, { color: 0x4a3626, colorTop: 0x6e5236 }); }
+  // A hanging root: one tapering skin that wanders as it comes down, never two alike in length (the old ones all
+  // stopped at the same height, a ruled line of bar ends over the floor), with side roots curling off it and a
+  // few hairs at its tip.
+  const len = drop * (0.6 + 0.4 * q());
+  const w1 = thick * (1.0 + q() * 1.4), w2 = thick * (0.5 + q()), p1 = q() * TAU, p2 = q() * TAU, f1 = 1.1 + q() * 1.2, f2 = 2.6 + q() * 2;
+  const at = (t: number): [number, number, number] => {
+    const k = t * (0.3 + 0.7 * t), u = Math.sin(t * f1 * Math.PI + p1) * w1 * k, v = Math.sin(t * f2 * Math.PI + p2) * w2 * k;
+    return [Math.cos(a0) * u - Math.sin(a0) * v, 0.6 - len * t, Math.sin(a0) * u + Math.cos(a0) * v];
+  };
+  const rad = (t: number): number => Math.max(0.035, thick * (1 - 0.9 * Math.pow(t, 0.8)));
+  const m = Math.max(6, Math.round(len / 1.1));
+  const path: [number, number, number, number][] = [];
+  for (let j = 0; j <= m; j++) { const t = j / m; path.push([...at(t), rad(t)]); }
+  W.sweep(path, 7, { ...bark, lumpy: thick * 0.1, seed });
+  for (const [t, d1, d2, d3] of twigs) {
+    const [x, y, z] = at(t), a = d1 * TAU, l = 1.1 + d2 * 2.4, r0 = rad(t) * 0.42, c = Math.cos(a), sn = Math.sin(a);
+    W.sweep([[x, y, z, r0], [x + c * l * 0.45, y - l * 0.2, z + sn * l * 0.45, r0 * 0.75], [x + c * l * 0.8, y - l * 0.62, z + sn * l * 0.8, r0 * 0.45], [x + c * l * (0.86 + d3 * 0.2), y - l * 1.1, z + sn * l * (0.86 + d3 * 0.2), 0.02]], 5, { color: 0x86705a, colorTop: 0xae9470 });
+  }
+  const [tx, ty, tz] = at(1);
+  for (let i = 0; i < 3; i++) { const a = a0 + i * 2.1, l = 0.5 + q() * 0.7; W.sweep([[tx, ty + 0.15, tz, 0.03], [tx + Math.cos(a) * l * 0.3, ty - l * 0.5, tz + Math.sin(a) * l * 0.3, 0.02], [tx + Math.cos(a) * l * 0.34, ty - l, tz + Math.sin(a) * l * 0.34, 0.01]], 4, { color: 0x9a846a }); }
 }
 
 /** A root-folk house: a fat toadstool with a round door and warm windows. Door faces +z. */
