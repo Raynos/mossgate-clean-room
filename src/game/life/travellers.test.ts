@@ -51,8 +51,9 @@ describe('the other adventurers', () => {
 
   it('from a fresh session, a hero walking the main road meets two or more within five minutes', () => {
     const report: string[] = [];
-    for (const leaveAt of [0, 30, 60, 120, 180, 240]) {
-      const sim = new Travellers(map);
+    // (the game seeds the road with a random number: try several)
+    for (const [leaveAt, seed] of [[0, 1], [30, 2], [60, 3], [120, 4], [180, 5], [240, 6], [0, 20261203], [90, 777], [200, 31337]]) {
+      const sim = new Travellers(map, seed);
       const hero = walker(leaveAt);
       const met = new Set<string>();
       let firstTwo = Infinity;
@@ -146,7 +147,7 @@ describe('the other adventurers', () => {
   it('by rule, nothing of theirs can kill the hero’s foes or light the hero’s fires', () => {
     // the simulation and its bodies never reach the combat world, the bus's kill and fire events, or a fire's light()
     const sources = import.meta.glob<string>(['./*.ts', '!./*.test.ts', '../../ui/chat.ts'], { query: '?raw', import: 'default', eager: true });
-    expect(Object.keys(sources).length).toBeGreaterThanOrEqual(3);
+    expect(Object.keys(sources).length).toBeGreaterThanOrEqual(8);
     for (const [f, src] of Object.entries(sources)) expect(src, f).not.toMatch(/emit\('enemyKilled'|emit\('fireLit'|fires\.light\(|kindleNear\(|combat\.(damage|hit|kill|update)|strikeFn|onHitsFn/);
   });
 });
