@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { UNDER_FIRE_XZ } from '../../world/under';
 import { BOSSES } from './bosses';
 import { HeroBot, runFight, type BotOpts, type FightResult } from './bots';
 import { HUSH, HUSH_REST, restHeal } from './hush';
@@ -30,11 +31,25 @@ function fight(opts: BotOpts, seed: number, maxT = 600): FightResult {
 describe('Old Hush: the rules of the fight', () => {
   it('the rest brazier before the ring heals in full, stands clear of his wake ring and his cloak', () => {
     expect(restHeal(HUSH_REST.fire)).toBe(1);
+    // the rule and the prop agree on where it stands
+    expect(UNDER_FIRE_XZ[HUSH_REST.fire]?.slice(0, 2)).toEqual([HUSH_REST.x, HUSH_REST.z]);
     expect(restHeal('cold_hearth')).toBe(0);
     const fromHearth = Math.hypot(HUSH_REST.x - 100, HUSH_REST.z - 32);
     expect(fromHearth).toBeGreaterThan(27); // the lair wakes at 27 m
     expect(fromHearth).toBeLessThan(42); // on the Cold Hearth's floor
     expect(Math.hypot(HUSH_REST.x - 100, HUSH_REST.z - 45)).toBeGreaterThan(BOSSES.oldhush.cloak!.radius);
+  });
+
+  it('no snuffer ever puts out the rest brazier', () => {
+    const r = makeRig(19, 5);
+    r.env.fires.push({ id: 'hush_rest', x: 6, y: 0, z: 0, lit: true });
+    r.player.x = -80;
+    r.world.spawn({ kind: 'snuffer', level: 19, x: 0, y: 0, z: 0, instant: true });
+    r.world.spawn({ kind: 'hushling', level: 19, x: 2, y: 0, z: 2, instant: true });
+    const snuffed = record(r.world, 'fireSnuffedBy');
+    run(r, 20);
+    expect(snuffed).toHaveLength(0);
+    expect(r.env.fires[0].lit).toBe(true);
   });
 
   it('his big blow winds up for 1.4 s along a marked lane you can step out of', () => {

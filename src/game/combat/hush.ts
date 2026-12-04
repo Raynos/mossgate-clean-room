@@ -23,12 +23,12 @@ export const HUSH = {
 } as const;
 
 /**
- * The rest brazier before Old Hush's ring. It needs a prop: a fire with this
- * id, standing on the Cold Hearth's floor on the way in from the Long Stair,
+ * The rest brazier before Old Hush's ring (the prop is fire `hush_rest`, the
+ * Last Rest Brazier, on the Cold Hearth's floor between two standing stones):
  * outside the lair's 27 m wake ring round the hearth (100, 32) and more than
  * 30 m from where he rises (100, 45), so it never uncloaks him.
  */
-export const HUSH_REST = { fire: 'hush_rest', x: 134, z: 40, heal: 1 } as const;
+export const HUSH_REST = { fire: 'hush_rest', x: 130, z: 29, heal: 1 } as const;
 
 /** Fires that heal the hero in full when lit or when their flame is taken. */
 export const REST_FIRES: Readonly<Record<string, number>> = { [HUSH_REST.fire]: HUSH_REST.heal };

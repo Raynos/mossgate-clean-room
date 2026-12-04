@@ -19,6 +19,7 @@ import { enemyStats, levelDiffMult, rollHit } from '../../sim/rules';
 import type { Sim } from '../../sim/sim';
 import { BOSSES, type BossDef, type BossPhase } from './bosses';
 import { defaultMaxDist, isRangedShape, KINDS, kindAttacks, MIST_COLD_MULT, MIST_FIRE_MULT, SNUFF_RANGE, type AttackSpec, type KindProfile } from './kinds';
+import { restHeal } from './hush';
 import { enemyHitWeight, PAUSE_MS, playerHitWeight } from './weight';
 import type {
   Camp, CombatEnv, CombatEvents, Enemy, EnemyState, EliteSpot, Hit, Marker, PlayerShot, PlayerStrike, PlayerTarget,
@@ -834,7 +835,8 @@ export class CombatWorld {
     }
     // snuffers: nearest lit fire within reach
     if (m.state === 'windup' || m.state === 'attack' || m.state === 'recover' || m.state === 'return') return;
-    const fires = this.env.litFiresNear(m.x, m.y, m.z, TUNING.snuffSeek);
+    // a rest fire (the Last Rest Brazier) is never theirs to put out
+    const fires = this.env.litFiresNear(m.x, m.y, m.z, TUNING.snuffSeek).filter((f) => restHeal(f.id) === 0);
     m.fireCount = fires.length;
     m.fireId = null;
     let best = Infinity;
