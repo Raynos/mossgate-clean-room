@@ -204,11 +204,11 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     S.ico(0.22 + r() * 0.16, 0, [along, 0.12, side * (d / 2 + 0.28), r(), r(), r(), 1, 0.7, 1], { color: C.stone, flat: true, lumpy: 0.05, seed: i });
   }
   // walls
-  if (!o.open) W.box(w, h, d, [0, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, speckle: 0.03 });
+  if (!o.open) W.box(w, h, d, [0, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, plain: true, speckle: 0.03 });
   else {
-    W.box(w, h, 0.25, [0, base + h / 2, -d / 2 + 0.12], { color: C.plasterShade, colorTop: wall });
-    W.box(0.25, h, d, [-w / 2 + 0.12, base + h / 2, 0], { color: C.plasterShade, colorTop: wall });
-    W.box(0.25, h, d, [w / 2 - 0.12, base + h / 2, 0], { color: C.plasterShade, colorTop: wall });
+    W.box(w, h, 0.25, [0, base + h / 2, -d / 2 + 0.12], { color: C.plasterShade, colorTop: wall, plain: true });
+    W.box(0.25, h, d, [-w / 2 + 0.12, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, plain: true });
+    W.box(0.25, h, d, [w / 2 - 0.12, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, plain: true });
   }
   // timber frame
   const post = (x: number, z: number) => W.box(0.24, h + 0.1, 0.24, [x, base + h / 2, z], { color: C.timber });
@@ -225,7 +225,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   // gable ends
   const gz = d / 2 + 0.1;
   for (const sx of [-1, 1]) {
-    W.add(gableFan(gz, rise * 0.92), { color: wall, colorTop: C.plasterWarm }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (w / 2 - 0.02), base + h, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
+    W.add(gableFan(gz, rise * 0.92), { color: wall, colorTop: C.plasterWarm, plain: true }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (w / 2 - 0.02), base + h, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
     W.box(0.1, rise * 0.85, 0.16, [sx * (w / 2 + 0.03), base + h + rise * 0.42, 0], { color: C.timber });
     W.box(0.1, 0.14, gz * 1.5, [sx * (w / 2 + 0.03), base + h + rise * 0.4, 0], { color: C.timber });
   }
@@ -236,7 +236,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 9, 0.25, true), { color: C.timber, colorTop: C.plank }, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
   for (const sx of [-1, 1]) {
     W.add(gableFan(half, rise + 0.35), { color: 0x5b4028, colorTop: 0x7c5a3a }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (len / 2), base + h - 0.05, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
-    W.add(gableFan(half - 0.3, rise + 0.02), { color: wall, colorTop: C.plasterWarm }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (len / 2 + 0.02), base + h - 0.02, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
+    W.add(gableFan(half - 0.3, rise + 0.02), { color: wall, colorTop: C.plasterWarm, plain: true }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (len / 2 + 0.02), base + h - 0.02, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
   }
   // the turf is laid in sods: darker and lighter patches hugging the curve, so a sunlit roof is never one flat green
   const sods = Math.round(len * 2.6);

@@ -128,10 +128,17 @@ void main() {
     albedo *= 1.0 + (smoothstep(0.42, 0.5, sb) * 0.6 + smoothstep(0.62, 0.66, sb) * 0.4 - 0.5) * uStrata * steep;
   #endif
   #ifdef GRAIN
-  {
+  if (dot(vGrain, vGrain) < 0.25) {
+    // plaster (a part with no grain): limewash laid on with a wide brush, patchy, a little stained toward the foot of the wall
+    float pfine = 1.0 - smoothstep(30.0, 80.0, distance(vWp, uCamPos));
+    vec2 pq = vec2(dot(vWp.xz, vec2(0.8, 0.6)), vWp.y);
+    float pw = texture2D(uNoiseTex, mat2(0.8, -0.6, 0.6, 0.8) * pq * vec2(0.11, 0.2)).r;
+    float pw2 = texture2D(uNoiseTex, mat2(0.47, 0.88, -0.88, 0.47) * pq * 0.43 + 0.37).g;
+    albedo *= 1.0 + ((smoothstep(0.38, 0.62, pw) - 0.5) * 0.16 + (pw2 - 0.5) * 0.1) * mix(0.4, 1.0, pfine);
+  } else {
     // Wood is drawn as boards: a pen line between one board and the next, each board its own tone, and long dry
     // streaks of the brush down its length. The grain runs the long way of the part it is on.
-    vec3 gd = dot(vGrain, vGrain) > 0.25 ? normalize(vGrain) : vec3(0.0, 1.0, 0.0);
+    vec3 gd = normalize(vGrain);
     vec3 sd = cross(gd, N);
     sd = dot(sd, sd) > 0.01 ? normalize(sd) : normalize(cross(gd, vec3(0.31, 0.2, 0.93)));
     float along = dot(vWp, gd), across = dot(vWp, sd) / 0.23;
@@ -175,16 +182,20 @@ void main() {
     // one course to the next. Each block takes its own tone, and the pen goes round it.
     vec3 cs = cross(N, vec3(0.0, 1.0, 0.0));
     cs = normalize(cs);
-    float cu = dot(vWp, cs), cv = vWp.y / 0.34;
+    float cu = dot(vWp, cs);
+    // the beds wander a finger up and down along the wall, and the pen lifts here and there: laid by hand, not ruled
+    float wob = texture2D(uNoiseTex, vec2(cu * 0.045, vWp.y * 0.02 + 0.3)).r - 0.5;
+    float cv = (vWp.y + wob * 0.14) / 0.34;
+    float lift = smoothstep(0.3, 0.52, texture2D(uNoiseTex, vec2(cu * 0.21 + 0.7, vWp.y * 0.33)).g);
     float row = floor(cv), rf = fract(cv);
     float rh = fract(sin(row * 91.7) * 43758.5453);
-    float bu = cu / mix(0.62, 0.86, rh) + rh * 5.0;
+    float bu = cu / mix(0.5, 1.15, rh) + rh * 5.0;
     float bi = floor(bu), bf = fract(bu);
     float bh = fract(sin((bi + row * 37.0) * 12.9898) * 43758.5453);
     float cfine = 1.0 - smoothstep(24.0, 64.0, distance(vWp, uCamPos));
     float joint = max(smoothstep(0.1, 0.03, min(rf, 1.0 - rf)), smoothstep(0.06, 0.02, min(bf, 1.0 - bf))) * cfine;
     albedo *= mix(1.0, 0.86 + bh * 0.3, cfine);
-    albedo *= 1.0 - 0.42 * joint;
+    albedo *= 1.0 - 0.34 * joint * mix(0.35, 1.0, lift);
   }
   #endif
   #ifdef CRACKS

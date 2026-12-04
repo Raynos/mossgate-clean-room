@@ -10,6 +10,8 @@ export interface PartOpts {
   colorTop?: number;
   /** Faceted shading for this part. */
   flat?: boolean;
+  /** A plastered or painted face: no boards and no courses are drawn on it. */
+  plain?: boolean;
   /** Wind sway weight at the bottom and top of the part. */
   sway?: [number, number];
   /** Bone index for rigid skinning. */
@@ -79,8 +81,9 @@ export class Geo {
     const ex = geo.boundingBox!.max.x - geo.boundingBox!.min.x, ez = geo.boundingBox!.max.z - geo.boundingBox!.min.z;
     if (ex > dy * 1.25 && ex >= ez) _g.set(1, 0, 0); else if (ez > dy * 1.25 && ez > ex) _g.set(0, 0, 1); else _g.set(0, 1, 0);
     _g.transformDirection(mat);
+    if (o.plain) _g.set(0, 0, 0);
     // a square-cut block (24 corners) is built work; anything else in stone is a boulder
-    const built = geo.attributes.position.count === 24 || geo.attributes.position.count === 36 ? 1 : 0;
+    const built = !o.plain && (geo.attributes.position.count === 24 || geo.attributes.position.count === 36) ? 1 : 0;
     const base = this.pos.length / 3;
     _c.setHex(o.color ?? 0xffffff, THREE.SRGBColorSpace);
     if (o.colorTop !== undefined) _c2.setHex(o.colorTop, THREE.SRGBColorSpace);
