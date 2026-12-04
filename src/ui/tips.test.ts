@@ -39,6 +39,13 @@ describe('hints once', () => {
     // the course over, the boar's turn comes
     expect(tipStep(new Set<TipId>([...done, 'bow']), { ...f0, canMount: true }).due).toBe('mount');
   });
+  it('in the Nine Wicks says which button spins the Burning Arc, and how to take up the staff', () => {
+    const done = new Set<TipId>(['move', 'look', 'talk', 'fire', 'dodge', 'bow', 'mount', 'glide']);
+    expect(tipStep(done, { ...f0, arc: true }).due).toBe('arc');
+    expect(tipStep(done, { ...f0, arc: false }).due).toBe(null);
+    expect(tipText('arc', { touch: false, ranged: null }).text).toMatch(/<b>Q<\/b>.*<b>C<\/b>/);
+    expect(tipText('arc', { touch: true, ranged: null }).text).not.toMatch(/<b>/);
+  });
   it('teaches each answer a foe asks for, once, even mid-fight', () => {
     const done = new Set<TipId>(['move', 'look', 'dodge']);
     for (const id of ['hide', 'mist', 'riposte', 'open'] as const) {

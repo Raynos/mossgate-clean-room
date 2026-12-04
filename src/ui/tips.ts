@@ -2,7 +2,7 @@
 // then retires for the save (hud.ts keeps a `tip:<id>` flag in the save). A tip the player has
 // already acted on retires without ever showing.
 
-export type TipId = 'move' | 'look' | 'talk' | 'fire' | 'dodge' | 'bow' | 'mount' | 'glide' | 'hide' | 'mist' | 'riposte' | 'open';
+export type TipId = 'move' | 'look' | 'talk' | 'fire' | 'dodge' | 'bow' | 'mount' | 'glide' | 'hide' | 'mist' | 'riposte' | 'open' | 'arc';
 
 export interface TipFacts {
   touch: boolean;
@@ -30,11 +30,13 @@ export interface TipFacts {
   course?: boolean;
   /** the answer the fight asks for right now (Foes.lesson, src/game/combat/lessons.ts) */
   answer?: 'hide' | 'mist' | 'riposte' | 'open' | null;
+  /** standing in the Nine Wicks with the Great Barrow's one sweep still to do */
+  arc?: boolean;
 }
 
 export interface Tip { title: string; text: string }
 
-export const TIP_ORDER: TipId[] = ['move', 'look', 'talk', 'fire', 'dodge', 'bow', 'mount', 'glide', 'hide', 'mist', 'riposte', 'open'];
+export const TIP_ORDER: TipId[] = ['move', 'look', 'talk', 'fire', 'dodge', 'bow', 'mount', 'glide', 'hide', 'mist', 'riposte', 'open', 'arc'];
 
 /** Tips that may speak on a course: drawing the bow (the archery green lends one) and drifting. */
 export const COURSE_TIPS: ReadonlySet<TipId> = new Set<TipId>(['bow', 'glide']);
@@ -57,6 +59,7 @@ export function tipText(id: TipId, f: Pick<TipFacts, 'touch' | 'ranged'>): Tip {
     case 'mist': return { title: 'Mist', text: 'Mist shrugs off a cold staff. Take a flame from a lit brazier and it burns.' };
     case 'riposte': return { title: 'Riposte', text: t ? 'Its blade turns a light blow and cuts back. Roll, then break its guard with a held heavy.' : 'Its blade turns a light blow and cuts back. <b>Shift</b> out, then break its guard with a held heavy.' };
     case 'open': return { title: 'Open', text: 'It missed and is open: every blow lands double. Hit it now.' };
+    case 'arc': return { title: 'Burning Arc', text: t ? 'The staff’s skill button spins its Burning Arc, lighting every brazier it sweeps. Holding another weapon? Take up the staff under Character, Weapons.' : 'The staff’s skill, <b>Q</b>, spins its Burning Arc, lighting every brazier it sweeps. Holding another weapon? Take up the staff under <b>C</b>, Weapons.' };
   }
 }
 
@@ -73,6 +76,7 @@ export function tipDue(id: TipId, f: TipFacts): boolean {
     case 'mount': return f.canMount && !f.fight;
     case 'glide': return f.seed;
     case 'hide': case 'mist': case 'riposte': case 'open': return f.answer === id;
+    case 'arc': return !!f.arc;
   }
 }
 

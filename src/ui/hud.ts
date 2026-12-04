@@ -651,10 +651,16 @@ export class Hud {
       touch: this.mode !== 'desktop', since: this.tipSince, walked: this.walked, looked: this.looked, prompt: this.promptLabel,
       flame: p.flame > 0, fight: this.fighting && foesNear, dodged: this.dodged, ranged: p.ranged ?? null, drawn: p.drawn === 'ranged',
       canMount: this.canMount, riding: !!tr?.riding, seed: !!tr?.holding, gliding: !!tr?.gliding, answer: g.foes.lesson,
-      course: !!g.courses?.active,
+      course: !!g.courses?.active, arc: this.atNineWicks(),
     });
     for (const id of retire) this.retireTip(id);
     if (due) this.tipNow(due);
+  }
+
+  /** In the Nine Wicks' ring with the Great Barrow's sweep still to do (the tip that says how). */
+  private atNineWicks(): boolean {
+    const g = this.g, f = g.world.fires.fires.get('downs_ninewicks'), p = g.player.pos;
+    return !!f && !f.lit && g.quests.isActive('main_great_barrow') && Math.hypot(f.pos.x - p.x, f.pos.z - p.z) < 14;
   }
 
   // ------------------------------------------------------------ the check
