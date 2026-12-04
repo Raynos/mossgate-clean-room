@@ -16,6 +16,8 @@ export interface CombatEnv {
   zone(x: number, y: number, z: number): ZoneId;
   /** True when the two points are on different layers (one under the hills, one on the land above), so nothing should chase across. */
   apart?(ax: number, ay: number, az: number, bx: number, by: number, bz: number): boolean;
+  /** The safe place (the Hollow): no foe walks into it, and none fights a hero who stands in it. */
+  safe?(x: number, y: number, z: number): boolean;
   /** Lit fires near a point (snuffers go for them). */
   litFiresNear(x: number, y: number, z: number, radius: number): { id: FireId; x: number; y: number; z: number }[];
   /** An enemy puts a fire out. */

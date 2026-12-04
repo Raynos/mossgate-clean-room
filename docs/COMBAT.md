@@ -671,6 +671,35 @@ it the hero died in wave 2 at 17 and in wave 3 at 20: the waves took
 pelters 100), and with rolls on the driver rolled off the crown's edge
 (it has no lip, problem 36). The hold's weight at 17 is a watch item.
 
+## No foe enters the Hollow (world.ts, safe.test.ts)
+
+PLAYTHROUGH-R1 problem 52: a Tor Ram followed the hero into the Hollow,
+the safe place, to (7.4, -7.9). The game now tells the fight where the
+safe place is (`safe`: the Hollow's 38 m round, on the land, foes.ts):
+
+- No foe sets foot in it: whatever would move one in (a step, a shove,
+  a leap, a dive, a lunge) it stops at the edge.
+- With the hero in it the leash breaks: a foe fighting him walks home,
+  and none takes him up from outside.
+- A hold's own foes (the snuffer raid on the Gate Brazier, which is in
+  the Hollow) still fight in it.
+
+safe.test.ts: for six kinds (Tor Ram, thornhound, bog toad, glowmoth,
+mossling, pelter), three seeds, a pack chasing the hero as he walks in
+never stands in the round and is back home after; four thornhounds at
+the edge land nothing on a hero just inside it; a raid's snuffer still
+hits him there.
+
+By real input, three level 12 Tor Rams homed 12 m outside the Hollow's
+edge (so their 34 m leash reaches well into it) chase the hero, who walks
+in with W on desktop and the stick on the phone (three runs): the rams
+came to 38.0 m from its middle and no nearer, landed nothing once he was
+in, and were back by their home within 15 s.
+
+The Snuffer Raid (happenings.ts) is a hold: its foes have a pen and
+fight on at the Gate Brazier. When it starts (the first time the hero
+comes within 26 m of the lit Gate Brazier) is happenings.ts, not this.
+
 ## Hit weight (weight.ts, weight.test.ts)
 
 Every landed blow carries a strength and a suggested hit-pause in ms.

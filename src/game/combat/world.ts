@@ -389,6 +389,8 @@ export class CombatWorld {
   private time = 0;
   /** the player as of the last update (a riposte needs to know where to cut) */
   private lastPlayer: PlayerTarget | null = null;
+  /** the hero stands in the safe place (the Hollow) this frame: no foe fights him there */
+  private heroSafe = false;
   private coneScratch: Enemy[] = [];
   private coneDist: number[] = [];
   private strikeScratch: Mob[] = [];
@@ -669,6 +671,7 @@ export class CombatWorld {
   update(dt: number, player: PlayerTarget): void {
     if (!(dt > 0)) return;
     this.lastPlayer = player;
+    this.heroSafe = !!this.env.safe?.(player.x, player.y, player.z);
     if (dt > 0.1) dt = 0.1;
     this.time += dt;
     for (const [id, t] of this.fireHold) if (t - dt <= 0) this.fireHold.delete(id); else this.fireHold.set(id, t - dt);
@@ -843,6 +846,7 @@ export class CombatWorld {
     if (m.thinkT < TUNING.noticeEvery) return;
     m.thinkT = 0;
     if (!p.alive) return;
+    if (this.heroSafe && !m.pen) return;
     if (m.relentless) {
       if (!this.busyWithFire(m)) this.alert(m, p, true);
       return;
@@ -1084,7 +1088,8 @@ export class CombatWorld {
 
   // ---------------------------------------------------------------- combat movement
   private combat(m: Mob, dt: number, p: PlayerTarget, dx: number, dz: number, dist: number, edge: number): void {
-    if (!p.alive) {
+    // the hero has gone into the safe place (the Hollow): the leash breaks at its edge (a hold's own foes fight on)
+    if (!p.alive || (this.heroSafe && !m.pen)) {
       if (m.relentless) {
         m.aggro = false;
         this.dropPlan(m);
@@ -2492,6 +2497,12 @@ export class CombatWorld {
         const target = base + (a ? a.settle ?? (this.driftsIn(m, a) ? Math.min(m.prof.hover, TUNING.flyerSettle) : m.prof.hover) : m.prof.hover);
         m.y += (target - m.y) * (1 - Math.exp(-3 * dt));
       }
+    }
+    // no foe sets foot in the safe place: whatever moved it there this frame (a step, a shove, a leap, a dive) it stops at the edge
+    if (!m.pen && this.env.safe?.(m.x, m.y, m.z) && !this.env.safe(m.prevX, m.prevY, m.prevZ)) {
+      m.x = m.prevX; m.z = m.prevZ;
+      m.y = m.flying ? m.prevY : this.groundAt(m.x, m.prevY, m.z, m.prevY);
+      m.kx = 0; m.kz = 0;
     }
     const decay = Math.exp(-TUNING.knockDecay * dt);
     m.kx *= decay;

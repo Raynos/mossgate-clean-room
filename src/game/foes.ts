@@ -130,6 +130,8 @@ export class Foes implements GameSystem {
         blocked: (ax, ay, az, bx, by, bz) => { const dx = bx - ax, dy = by - ay, dz = bz - az, d = Math.hypot(dx, dy, dz); return d > 0.01 && g.physics.raycast(ax, ay, az, dx / d, dy / d, dz / d, d) < d - 0.05; },
         zone: (x, y, z) => (w.caves.isUnder(x, y + 0.5, z) ? w.caves.zoneAt(x, z) ?? g.zone : zoneAt(x, z)),
         apart: (ax, ay, az, bx, by, bz) => w.caves.isUnder(ax, ay + 0.5, az) !== w.caves.isUnder(bx, by + 0.5, bz),
+        // the Hollow, on the land (its round is the first thing zoneAt asks, so the far land costs one sum)
+        safe: (x, y, z) => x * x + z * z < 40 * 40 && zoneAt(x, z) === 'hollow' && !w.caves.isUnder(x, y + 0.5, z),
         litFiresNear: (x, y, z, r) => { const out: { id: FireId; x: number; y: number; z: number }[] = []; for (const f of w.fires.all()) if (f.lit && Math.abs(f.pos.y - y) < 14 && Math.hypot(f.pos.x - x, f.pos.z - z) < r) out.push({ id: f.id as FireId, x: f.pos.x, y: f.pos.y, z: f.pos.z }); return out; },
         snuffFire: (id) => w.fires.snuff(id),
         rng: Math.random,
