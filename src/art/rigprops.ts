@@ -192,3 +192,66 @@ export function gateRingGeometry(): THREE.BufferGeometry { return new THREE.Toru
 export function gateBeamGeometry(): THREE.BufferGeometry { const g = new THREE.CylinderGeometry(1, 1, 1, 12, 1, true); g.translate(0, 0.5, 0); return g; }
 /** A little diamond to hang over a target that still scores. */
 export function markerGeometry(): THREE.BufferGeometry { return new THREE.OctahedronGeometry(0.22, 0); }
+
+/**
+ * The bar across the Long Stair's door: two posts, two sagging ropes with cloth tags, a painted board and Wren's
+ * lantern on the taller post. Origin on the ground at the door's middle, the ropes along x, its face to +z.
+ */
+export function buildStairRope(): THREE.Group {
+  const g = new Geo();
+  const HEMP = 0xb99a66, HEMP_DARK = 0x8a6f44, PAPER = 0xe9dfc2, INK = 0x3a2a22;
+  const X = 1.42;
+  // the posts, the left one taller to carry the lantern; both a little off plumb
+  g.limb(-X, -0.15, 0, -X - 0.03, 1.42, 0.02, 0.085, 0.07, 6, { color: C.timber, colorTop: C.timberLight });
+  g.limb(X, -0.15, 0, X + 0.04, 1.18, -0.02, 0.085, 0.07, 6, { color: C.timber, colorTop: C.timberLight });
+  g.cyl(0.1, 0.1, 0.05, 6, [X + 0.04, 1.2, -0.02], { color: C.timber });
+  // stones heeled in at each foot
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+    const a = i * 2.1 + s;
+    g.ico(0.11 + (i % 2) * 0.03, 0, [s * X + Math.cos(a) * 0.16, 0.03, Math.sin(a) * 0.16, a, a * 2, 0, 1, 0.6, 1], { color: 0x8d8a80, colorTop: 0xb5b2a4 });
+  }
+  // two ropes, each a sagging line with its hitch round either post
+  const rope = (y: number, sag: number, r: number): ((t: number) => [number, number]) => {
+    const at = (t: number): [number, number] => [-X + 2 * X * t, y - sag * 4 * t * (1 - t)];
+    const n = 10;
+    for (let i = 0; i < n; i++) {
+      const [ax, ay] = at(i / n), [bx, by] = at((i + 1) / n);
+      g.limb(ax, ay, 0.07, bx, by, 0.07, r, r, 5, { color: i % 2 ? HEMP : HEMP_DARK, colorTop: HEMP });
+    }
+    for (const s of [-1, 1]) g.cyl(0.1, 0.1, 0.09, 7, [s * X, y, 0.01], { color: HEMP_DARK, colorTop: HEMP });
+    return at;
+  };
+  const top = rope(1.06, 0.2, 0.034);
+  rope(0.56, 0.13, 0.03);
+  // cloth tags knotted along the top rope, the way the pilgrims' flags hang inside
+  const TAGS = [C.cloth, PAPER, C.clothBlue, C.clothGold, PAPER, C.cloth];
+  TAGS.forEach((col, i) => {
+    const t = [0.1, 0.22, 0.34, 0.66, 0.78, 0.9][i]!;
+    const [x, y] = top(t), len = 0.2 + (i % 3) * 0.05;
+    g.box(0.13, len, 0.012, [x, y - len / 2 - 0.02, 0.075, 0, 0, (i % 2 ? 1 : -1) * 0.08], { color: col, flat: true });
+    g.cone(0.065, 0.09, 3, [x, y - len - 0.06, 0.075, Math.PI, 0, 0, 1, 1, 0.1], { color: col, flat: true });
+  });
+  // the board, hung from the top rope on two cords: a red band, and three steps going down drawn in ink
+  const [, my] = top(0.5);
+  for (const s of [-1, 1]) g.limb(s * 0.24, my, 0.07, s * 0.24, my - 0.1, 0.09, 0.008, 0.008, 3, { color: HEMP_DARK });
+  const by = my - 0.33;
+  g.box(0.7, 0.46, 0.04, [0, by, 0.09, 0, 0, -0.03], { color: PAPER, colorTop: 0xf6efd8 });
+  g.box(0.74, 0.05, 0.05, [0, by + 0.235, 0.09, 0, 0, -0.03], { color: C.timber });
+  g.box(0.74, 0.05, 0.05, [0, by - 0.235, 0.09, 0, 0, -0.03], { color: C.timber });
+  g.box(0.62, 0.07, 0.012, [0, by + 0.15, 0.113, 0, 0, -0.03], { color: C.cloth, flat: true });
+  for (let i = 0; i < 4; i++) {
+    g.box(0.11, 0.022, 0.012, [-0.2 + i * 0.11, by + 0.05 - i * 0.065, 0.113], { color: INK, flat: true });
+    g.box(0.022, 0.065, 0.012, [-0.145 + i * 0.11, by + 0.028 - i * 0.065, 0.113], { color: INK, flat: true });
+  }
+  // a small flame over the steps' foot: the fire that is down there
+  g.cone(0.045, 0.12, 5, [0.25, by - 0.1, 0.115, 0, 0, 0, 1, 1, 0.2], { color: 0xffb648, glow: 1.1 });
+  // Wren's lantern on the tall post: an iron foot and cap, four bars, warm glass
+  const lx = -X - 0.03, ly = 1.44, lz = 0.02;
+  g.cyl(0.1, 0.12, 0.04, 6, [lx, ly, lz], { color: C.iron });
+  g.box(0.13, 0.2, 0.13, [lx, ly + 0.12, lz, 0, 0.78, 0], { color: 0xffd28a, glow: 1.5 });
+  for (let i = 0; i < 4; i++) { const a = i * 1.5708; g.box(0.018, 0.22, 0.018, [lx + Math.cos(a) * 0.092, ly + 0.12, lz + Math.sin(a) * 0.092], { color: C.iron }); }
+  g.cone(0.14, 0.11, 4, [lx, ly + 0.285, lz, 0, 0.78, 0], { color: C.iron });
+  g.limb(lx - 0.05, ly + 0.33, lz, lx, ly + 0.41, lz, 0.008, 0.008, 3, { color: C.iron });
+  g.limb(lx + 0.05, ly + 0.33, lz, lx, ly + 0.41, lz, 0.008, 0.008, 3, { color: C.iron });
+  return inked(g.build());
+}
