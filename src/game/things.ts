@@ -23,6 +23,7 @@ import type { Game, GameSystem } from './game';
 import type { Interact, InteractHandle, InteractPrompt } from './interact';
 import { Debounce, QuestStore } from './persist';
 import { nextDoor } from './underway';
+import { surfaceVia } from './vias';
 
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
 const _q = new THREE.Quaternion(), _qy = new THREE.Quaternion();
@@ -595,7 +596,11 @@ export class Things implements GameSystem {
     if (!at) return null;
     const g = this.g, caves = g.world.caves;
     const d = nextDoor(g.player.pos, at, (p) => caves.isUnder(p.x, p.y + 0.5, p.z));
-    if (!d) return at;
+    if (!d) {
+      // on the land, a goal behind something you cannot pass points first at where the way round starts (vias.ts)
+      const v = surfaceVia(g.player.pos, at);
+      return v ?? at;
+    }
     return { x: d.x, y: d.land ? g.world.H.h(d.x, d.z) : d.y, z: d.z };
   }
 

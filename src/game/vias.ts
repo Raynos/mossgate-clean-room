@@ -1,0 +1,40 @@
+// Ways round on the land: a goal the straight line to which runs into something you cannot pass points first at
+// the place where the way round starts. (Under the hills the doorways do this: underway.ts.)
+//
+// The Millrace flag (134, 56) stands east of the race, below the mill. From the Ford, and from anywhere on the
+// Ford path's side of the stream, the line to it runs up the bank into the mill's round wall; the way that works
+// is the Ford path to its bend and down to the sluice, and over the plank walk. So on that side the arrow points
+// at the walk's near end, and once you are on the walk (or at its end) at the flag itself.
+import { segDist } from '../core/math';
+import { MILLPOND_Y, STREAM } from '../world/layout';
+
+type XZ = { x: number; z: number };
+
+/** The Millrace flag, and the near (west) end of the sluice's plank walk with the walk's line. */
+export const MILL_FLAG: [number, number] = [134, 56];
+export const SLUICE_NEAR: [number, number] = [112.6, 53.2];
+const SLUICE_FAR_X = 130.5;
+
+/** Which side of the stream (from the mill pond down to the ford) a point is on: > 0 the Ford path's side. */
+export function fordSide(x: number, z: number): number {
+  let best = 1e9, side = 0;
+  for (let i = 0; i < 4; i++) {
+    const [ax, az] = STREAM[i], [bx, bz] = STREAM[i + 1];
+    const [d] = segDist(x, z, ax, az, bx, bz);
+    if (d < best) { best = d; side = (bx - ax) * (z - az) - (bz - az) * (x - ax); }
+  }
+  return side;
+}
+
+/** The plank walk's top (dressing-meadow.ts lays it 1.15 m over the mill pond). */
+const SLUICE_TOP = MILLPOND_Y + 1.15;
+
+/** Where to point instead of `to` for a hero at `from`, or null to point at `to` itself. */
+export function surfaceVia(from: XZ, to: XZ): { x: number; y: number; z: number } | null {
+  if (Math.hypot(to.x - MILL_FLAG[0], to.z - MILL_FLAG[1]) > 4) return null;
+  // on the walk, or at its near end: on to the flag
+  if (Math.abs(from.z - SLUICE_NEAR[1]) < 1.6 && from.x > SLUICE_NEAR[0] - 2.5 && from.x < SLUICE_FAR_X + 1) return null;
+  // the Ford path's side of the race, from the mill pond down to the ford bowl
+  if (from.z < 50 || from.z > 125 || from.x < 66 || fordSide(from.x, from.z) <= 0) return null;
+  return { x: SLUICE_NEAR[0], y: SLUICE_TOP, z: SLUICE_NEAR[1] };
+}
