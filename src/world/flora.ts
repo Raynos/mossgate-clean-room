@@ -56,14 +56,22 @@ function canopy(g: Geo, r: Rng, blobs: [number, number, number, number][], botto
       continue;
     }
     g.ico(rad * 0.84, 1, [x, y, z, 0, r() * 6.28, 0, 1, squash, 1], { color: deep, colorTop: bottom, lumpy: rad * 0.1, sway: [0.25, 0.7], speckle: 0.07, seed: Math.floor(r() * 9999) });
-    const n = Math.round(5 + rad * 1.7);
-    for (let i = 0; i < n; i++) {
-      // from just under the widest part to the top, on a golden-angle spiral, so no two crowns match
-      const u = (i + 0.5) / n, el = -0.3 + u * 1.75, az = i * 2.39996 + r() * 0.7;
-      const cr = rad * (0.4 + r() * 0.16), out = rad * (0.72 + r() * 0.1);
+    // two to four big masses that run into one another, low and wide: the crown's shape
+    const big = 3 + Math.round(r() * 1.2), turn = r() * 6.28;
+    for (let i = 0; i < big; i++) {
+      const az = turn + (i / big) * 6.28 + r() * 0.8, el = 0.02 + r() * 0.5;
+      const cr = rad * (0.58 + r() * 0.2), out = rad * (0.5 + r() * 0.12);
+      const px = x + Math.cos(el) * Math.cos(az) * out, py = y + Math.sin(el) * out * squash, pz = z + Math.cos(el) * Math.sin(az) * out;
+      g.ico(cr, 1, [px, py, pz, r() * 0.4, r() * 6.28, r() * 0.4, 1, 0.74, 1], { color: tone(deep, bottom, 0.75), colorTop: tone(top, sunny, 0.3), lumpy: cr * 0.12, sway: [0.25, 0.7], speckle: 0.07, seed: Math.floor(r() * 9999) });
+    }
+    // and a few small pale ones broken off toward the sky: the sunlit leaf
+    const small = Math.round(3 + rad);
+    for (let i = 0; i < small; i++) {
+      const az = i * 2.39996 + r() * 0.9, el = 0.7 + r() * 0.7;
+      const cr = rad * (0.24 + r() * 0.12), out = rad * (0.88 + r() * 0.08);
       const px = x + Math.cos(el) * Math.cos(az) * out, py = y + Math.sin(el) * out * squash, pz = z + Math.cos(el) * Math.sin(az) * out;
       // (80 faces each: a 20-face lobe has folds sharp enough for the pen to draw every facet)
-      g.ico(cr, 1, [px, py, pz, r() * 0.5, r() * 6.28, r() * 0.5, 1, 0.8, 1], { color: tone(deep, bottom, 0.5 + u * 0.5), colorTop: tone(top, sunny, 0.25 + u * 0.75), lumpy: cr * 0.1, sway: [0.25, 0.7], speckle: 0.07, seed: Math.floor(r() * 9999) });
+      g.ico(cr, 1, [px, py, pz, r() * 0.5, r() * 6.28, r() * 0.5, 1, 0.8, 1], { color: tone(bottom, top, 0.6), colorTop: tone(top, sunny, 0.9), lumpy: cr * 0.1, sway: [0.25, 0.7], speckle: 0.07, seed: Math.floor(r() * 9999) });
     }
   }
 }
