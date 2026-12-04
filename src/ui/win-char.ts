@@ -61,13 +61,16 @@ export class CharWin extends Win {
       ? `<div class="kv"><span>Your boar</span><b>${esc(s.boar.name ?? 'Not named yet')}</b></div>` +
         `<div class="wx-name"><input type="text" maxlength="24" placeholder="Give your boar a name" value="${esc(s.boar.name ?? '')}" aria-label="Boar name"><div class="btn plain wx-sm" data-t="boarname">Name</div></div>`
       : `<div class="kv"><span>Your boar</span><b class="muted">Not tamed yet</b></div>`;
+    // the plate stands in the left page's free half; on a phone held upright there is none, so it closes the list below
+    const plate = (c: string): string => `<div class="wx-plate${c}" role="img" aria-label="The lamplighter’s apprentice on the sleeping yard, the only colour in it"></div>`;
     const left = `<div class="wx-hero"><div class="lvl">${s.level}</div><div class="t"><h3><small>Lamplighter’s apprentice</small>${s.activeTitle ? `“${esc(s.activeTitle)}”` : 'Level ' + s.level}</h3>${meter(max ? 1 : sim.xpFraction(), 'wx-xp')}<small class="muted">${xpLine}</small></div></div>` +
       `<h5 class="wx-gap">Titles</h5>${titles}` +
       `<h5 class="wx-gap">The morning</h5>` +
       `<div class="kv"><span>Fires lit</span><b>${lit} of ${fireIds.length}</b></div>${meter(lit / fireIds.length)}` +
       `<div class="kv"><span>The morning</span><b>${pct(morning)}</b></div>${meter(morning, 'wx-amber')}` +
       `<h5 class="wx-gap">Out and about</h5>${boar}` +
-      `<div class="kv"><span>Time in the hills</span><b>${playTime(s.playTime)}</b></div>`;
+      `<div class="kv"><span>Time in the hills</span><b>${playTime(s.playTime)}</b></div>` +
+      plate('');
     const kv = (k: string, v: string): string => `<div class="kv"><span>${k}</span><b>${v}</b></div>`;
     const more = (f: number): string => (Math.abs(f) < 0.005 ? 'as usual' : bonus(f));
     const right = `<h5>How you fare</h5>` +
@@ -76,8 +79,8 @@ export class CharWin extends Win {
       kv('A flame adds', `${pct(st.fireBonus)} damage`) + kv('A flame lasts', `${Math.round(st.flameSeconds)} seconds`) +
       kv('Kiln heat', `${s.kilnTier} of 5`) +
       kv('Speed', pct(st.moveSpeedMult)) + kv('Glides', pct(st.glideMult)) +
-      kv('Acorns from foes', more(st.acornMult - 1)) + kv('Experience from foes', more(st.xpMult - 1)) + kv('Food heals', more(st.healMult - 1));
-    return `<div class="body split"><div class="scroll">${left}</div><div class="side"><div class="scroll">${right}</div></div></div>`;
+      kv('Acorns from foes', more(st.acornMult - 1)) + kv('Experience from foes', more(st.xpMult - 1)) + kv('Food heals', more(st.healMult - 1)) + plate(' foot');
+    return `<div class="body split"><div class="scroll wx-sheet">${left}</div><div class="side"><div class="scroll">${right}</div></div></div>`;
   }
 
   // ------------------------------------------------------------ weapons

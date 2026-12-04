@@ -490,6 +490,15 @@ div.wx-gap { height: 0.8rem; }
 .wx-hero .t { flex: 1; min-width: 0; }
 .wx-hero h3 { margin-bottom: 0.5rem; }
 .wx-hero small { display: block; font: 700 1.2rem var(--body); }
+/* the sheet's plate: the hero in colour on the sleeping yard's pencil. Its edges are baked out to white, so multiplied
+   onto the paper it has no frame. It takes what is left of the page under the lists and never less than a hand's height. */
+.wx-sheet { display: flex; flex-direction: column; }
+.wx-sheet > * { flex: none; }
+.wx-sheet > .wx-plate { flex: 1 0 17rem; margin-top: 1rem; }
+.wx-plate { background: url('/plate-hero.jpg') center / contain no-repeat; mix-blend-mode: multiply; }
+.wx-plate.foot, .portrait .wx-plate { display: none; }
+.portrait .wx-sheet { display: block; }
+.portrait .wx-plate.foot { display: block; aspect-ratio: 3 / 2; margin-top: 1.4rem; }
 .wx-name { display: flex; gap: 0.8rem; align-items: center; margin: 0.6rem 0; }
 .wx-name input { flex: 1; min-width: 0; height: 4.4rem; padding: 0 1.2rem; border-radius: 1.2rem; border: 0.22rem solid var(--ink2); background: var(--cream); font: 700 max(16px, 1.6rem) var(--body); color: var(--ink); pointer-events: auto; user-select: text; -webkit-user-select: text; outline: none; }
 .wx-name input:focus { border-color: var(--ember); }
