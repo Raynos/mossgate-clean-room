@@ -22,6 +22,7 @@ import { UNDER_CHESTS, UNDER_COLLECTIBLE_SPOTS } from './data/underpop';
 import type { Game, GameSystem } from './game';
 import type { Interact, InteractHandle, InteractPrompt } from './interact';
 import { Debounce, QuestStore } from './persist';
+import { nextDoor } from './underway';
 
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
 const _q = new THREE.Quaternion(), _qy = new THREE.Quaternion();
@@ -572,10 +573,10 @@ export class Things implements GameSystem {
     this.trackT = 0.25;
     if (q.tracked !== this.lastTracked) { this.lastTracked = q.tracked; this.store.poke(); }
     const where = q.currentWaypoint();
-    const at = where ? g.locate(where) : null;
+    const at = where ? this.wayTo(g.locate(where)) : null;
     if (!q.tracked) {
       // nothing in hand: point at whoever has the next chapter, or a side quest while your level catches up
-      const up = q.nextUp(), who = up ? (up.low ? up.side?.giver : up.def.giver) : undefined, to = who ? g.locate(who) : null;
+      const up = q.nextUp(), who = up ? (up.low ? up.side?.giver : up.def.giver) : undefined, to = who ? this.wayTo(g.locate(who)) : null;
       if (!up || !who || !to) { g.hud.waypoint = null; return; }
       const w = g.hud.waypoint ?? { x: 0, y: 0, z: 0, label: '' };
       w.x = to.x; w.y = to.y; w.z = to.z; w.label = shorten(up.low ? up.side!.name : up.def.name);
@@ -587,6 +588,15 @@ export class Things implements GameSystem {
     w.x = at.x; w.y = at.y; w.z = at.z;
     w.label = shorten(q.describe(q.tracked).stepText);
     g.hud.waypoint = w;
+  }
+
+  /** Under the hills (or out of them) the arrow points at the next doorway on the way, not through the rock. */
+  private wayTo(at: { x: number; y: number; z: number } | null): { x: number; y: number; z: number } | null {
+    if (!at) return null;
+    const g = this.g, caves = g.world.caves;
+    const d = nextDoor(g.player.pos, at, (p) => caves.isUnder(p.x, p.y + 0.5, p.z));
+    if (!d) return at;
+    return { x: d.x, y: d.land ? g.world.H.h(d.x, d.z) : d.y, z: d.z };
   }
 
   // ================================================================ quick slots

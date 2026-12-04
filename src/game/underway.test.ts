@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { WELL } from '../world/under';
+import { nextDoor, placeAt, type P3 } from './underway';
+
+const under = (p: P3): boolean => placeAt(p) !== null;
+const P = (x: number, y: number, z: number): P3 => ({ x, y, z });
+const door = (a: P3, b: P3): [number, number] | null => { const d = nextDoor(a, b, under); return d ? [Math.round(d.x), Math.round(d.z)] : null; };
+
+describe('the way under the hills', () => {
+  it('knows the rooms and tunnels', () => {
+    expect(placeAt(P(194, 119, 214))).toBe('sunken_mill');
+    expect(placeAt(P(-50, 150, 10))).toBe('market');
+    expect(placeAt(P(130, 212, 140))).toBe(null);
+  });
+
+  it('sends you from the bog to the Sinkhole for the Sunken Mill, not up the Tor over it', () => {
+    const d = nextDoor(P(130, 212, 140), P(194, 118.8, 214), under)!;
+    expect([Math.round(d.x), Math.round(d.z)]).toEqual([146, 186]);
+    expect(d.land).toBe(true);
+  });
+
+  it('from the Way Down to the Lantern Market: along the tunnels, not through the rock', () => {
+    expect(door(P(-165, 151, -25), P(-50, 150, 10))).toEqual([-178, -4]);
+    expect(door(P(-128, 146, 52), P(-50, 150, 10))).toEqual([-106, 48]);
+  });
+
+  it('up out of the market by the root lift, and out of the Drowned Places the long way (the Sinkhole is a drop)', () => {
+    expect(door(P(-50, 150, 10), P(0, 236, 0))).toEqual([Math.round(-36.5), 6]);
+    expect(door(P(146, 119, 186), P(0, 236, 0))).toEqual([118, 164]);
+  });
+
+  it('down the Long Stair from the well-house to the Cold Hearth', () => {
+    expect(door(P(10, 236, 10), P(100, 76, 32))).toEqual([Math.round(WELL[0]), Math.round(WELL[1])]);
+  });
+
+  it('a doorway you stand in is behind you: the arrow points on', () => {
+    // at the end of the long passage from the market, the next door is the way on to the Flooded Hall
+    expect(door(P(116, 121, 163), P(194, 118.8, 214))).toEqual([168, 176]);
+  });
+
+  it('no doorway when you are already there, or nothing is under', () => {
+    expect(door(P(-55, 150, 5), P(-50, 150, 10))).toBe(null);
+    expect(door(P(0, 236, 0), P(50, 240, 50))).toBe(null);
+  });
+});
