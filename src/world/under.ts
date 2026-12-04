@@ -268,12 +268,17 @@ export class Under {
         }
         let f = pit ? pit.floor : fsum / wsum;
         const edge = (1 - best) * (1 - best) * (1 - best);
-        f += (pit ? 0 : edge * (mouth && H.surf[k] - f < 9 ? Math.max(0, H.surf[k] - f) : WALL)) + (fbm(x * 0.12, z * 0.12, 3, 7) * rough + (stairs ? 0 : ridged(x * 0.05, z * 0.05, 2, 9) * rough * 0.5 - rough * 0.25)) * Math.min(1, best * 3);
+        // how deep a mouth stays open to the sky. The Long Stair's is roofed from 6.5 m down (3 m of head room under
+        // a roof 3.5 m below the turf), so its open cut ends inside the yard wall; open to 9 m it ran on 3 m past the
+        // wall, a sheer unrailed drop of 9 m beside the east road that a walk round the wall fell into
+        // (and never past the wall line, 30.5 m from the yard's middle, where a corner of its bank broke through)
+        const OPEN = zone === DEEP ? (Math.hypot(x, z) < 30.5 ? 6.5 : 0) : 9;
+        f += (pit ? 0 : edge * (mouth && H.surf[k] - f < OPEN ? Math.max(0, H.surf[k] - f) : WALL)) + (fbm(x * 0.12, z * 0.12, 3, 7) * rough + (stairs ? 0 : ridged(x * 0.05, z * 0.05, 2, 9) * rough * 0.5 - rough * 0.25)) * Math.min(1, best * 3);
         for (const q of PLATFORMS) if (Math.abs(x - q.x) < q.hx && Math.abs(z - q.z) < q.hz) f = Math.max(f, q.y);
         let c = Math.max(top, f) - ridged(x * 0.085, z * 0.085, 3, 21) * Math.min(6, (top - f) * 0.16) * (stairs ? 0.3 : 1);
         // (the Long Stair's open cut stops at the east road's edge: the road runs on whole beside it)
-        if (mouth && H.surf[k] - f < 9 && zone === DEEP && roadDist(x, z) < 1.2) { H.floor[k] = H.surf[k]; H.ceil[k] = H.surf[k]; continue; }
-        if (mouth && H.surf[k] - f < 9) { sky[k] = 1; f = Math.min(f, H.surf[k]); }
+        if (mouth && H.surf[k] - f < OPEN && zone === DEEP && roadDist(x, z) < 1.2) { H.floor[k] = H.surf[k]; H.ceil[k] = H.surf[k]; continue; }
+        if (mouth && H.surf[k] - f < OPEN) { sky[k] = 1; f = Math.min(f, H.surf[k]); }
         else c = Math.min(c, H.surf[k] - 3.5);
         if (c - f < 1.2 && !sky[k]) { const m = (c + f) / 2; H.floor[k] = m; H.ceil[k] = m; continue; }
         H.floor[k] = f; H.ceil[k] = c;
