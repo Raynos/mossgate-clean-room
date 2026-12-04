@@ -137,6 +137,26 @@ void main() {
   float cob = smoothstep(0.55, 0.62, texture2D(uNoiseTex, vWp.xz * 0.23).b);
   dirt = mix(dirt, uCobble * (0.85 + 0.3 * n3), cob * 0.3 * mask.r);
   float road = smoothstep(0.35, 0.6, mask.r + (n3 - 0.5) * 0.25);
+#ifdef LOOK_INK
+  {
+    // The road in the book: warm trodden earth, a pair of wheel ruts worn darker with a paler crown between, a
+    // ragged edge where the turf creeps in, and pebbles close to.
+    float rd = distance(vWp, uCamPos);
+    float edgeN = texture2D(uNoiseTex, vWp.xz * 0.41).a;
+    road = smoothstep(0.35, 0.6, mask.r + (n3 - 0.5) * 0.25 + (edgeN - 0.5) * 0.16);
+    dirt = mix(dirt, dirt * vec3(1.3, 1.0, 0.68), 0.75);
+    float rut = smoothstep(0.085, 0.02, abs(mask.r + (n2 - 0.5) * 0.1 - 0.76)) * (1.0 - smoothstep(60.0, 140.0, rd));
+    dirt *= 1.0 - 0.26 * rut * (0.55 + 0.45 * n3);
+    dirt *= 1.0 + 0.09 * smoothstep(0.87, 0.98, mask.r);
+    vec2 pc = vWp.xz * 2.1;
+    vec2 pcell = floor(pc), pf = fract(pc);
+    float ph = fract(sin(dot(pcell, vec2(127.1, 311.7))) * 43758.5453);
+    vec2 pd = pf - (vec2(fract(ph * 7.3), fract(ph * 13.7)) * 0.6 + 0.2);
+    float psz = 0.05 + 0.1 * fract(ph * 29.0);
+    float peb = smoothstep(psz, psz * 0.55, length(pd * vec2(1.0, 1.5))) * step(0.45, ph) * (1.0 - smoothstep(16.0, 42.0, rd));
+    dirt = mix(dirt, dirt * mix(vec3(1.38, 1.34, 1.26), vec3(0.6, 0.58, 0.62), step(0.84, ph)), peb);
+  }
+#endif
 
   vec3 albedo = mix(grass, dirt, road * 0.94);
   albedo = mix(albedo, uMud * (0.8 + n2 * 0.5), smoothstep(0.25, 0.8, mask.g) * 0.85);
