@@ -142,8 +142,11 @@ class Ways {
       if (y > prev + 0.02 && y - H.h(x, z) < 0.05 && H.slope(x, z) > STEEP) return false;
       prev = y;
     }
-    const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-    return room(this.w, mx, stand(this.w, mx, mz), mz);
+    for (const u of [0.25, 0.5, 0.75]) {
+      const mx = ax + (bx - ax) * u, mz = az + (bz - az) * u;
+      if (!room(this.w, mx, stand(this.w, mx, mz), mz)) return false;
+    }
+    return true;
   }
   /** The way from (x,z) to a road (or along another search's steps), as points, or null. */
   way(x: number, z: number, dist = this.dist, next = this.next): V2[] | null {
@@ -208,17 +211,22 @@ describe('every drop has a way out', () => {
         const out = new Line(first).len, all = out + new Line(rest).len;
         longest = Math.max(longest, all); longestOut = Math.max(longestOut, out);
         if (out > (b.within ?? OUT_WITHIN)) stuck.push(`${at}: the nearest way up is ${out.toFixed(0)} m off`);
-        // walked in two goes, up out of it and then on to the road, so a way that doubles back is not misread
-        for (const leg of [first, rest.slice(1)]) {
-          if (leg.length < 2) continue;
-          const l = new Line(leg);
-          if (l.len < 1.5) continue;
-          const r = walkLine(w, b.name, l, { skip: 0, judge: false, arrive: 1.5, maxSeconds: l.len / 2 + 10, record: true });
-          if (r.arrived) continue;
-          const [px, py, pz] = r.path[r.path.length - 1] ?? [x, 0, z];
-          const [cx, cz] = l.at(l.project(px, pz, 0, 1e9) + 2), d = Math.hypot(cx - px, cz - pz) || 1;
-          stuck.push(`${at}: the walker did not get ${leg === first ? 'out' : 'on to the road'} along its ${l.len.toFixed(0)} m way (held at ${px.toFixed(1)},${pz.toFixed(1)} y ${py.toFixed(1)}: ${cause(w, px, py, pz, (cx - px) / d, (cz - pz) / d)})`);
-          break;
+        // walked in two goes, up out of it and then on to the road, so a way that doubles back is not misread; a walker
+        // held on the way (by a post it ran straight at, cutting a corner) looks again from where it stands, twice
+        legs: for (const [k, start] of [[0, first], [1, rest.slice(1)]] as [number, V2[]][]) {
+          let leg = start, y: number | undefined;
+          for (let tries = 0; tries < 3; tries++) {
+            if (leg.length < 2 || new Line(leg).len < 1.5) continue legs;
+            const l = new Line(leg);
+            const r = walkLine(w, b.name, l, { skip: 0, judge: false, arrive: 1.5, maxSeconds: l.len / 2 + 10, record: true, startY: y });
+            if (r.arrived) continue legs;
+            const [px, py, pz] = r.path[r.path.length - 1] ?? [x, 0, z];
+            const again = k === 0 ? ways.way(px, pz, outDist, outNext) : ways.way(px, pz);
+            if (tries < 2 && again) { leg = again; y = py + 0.05; continue; }
+            const [cx, cz] = l.at(l.project(px, pz, 0, 1e9) + 2), d = Math.hypot(cx - px, cz - pz) || 1;
+            stuck.push(`${at}: the walker did not get ${k === 0 ? 'out' : 'on to the road'} along its ${l.len.toFixed(0)} m way (held at ${px.toFixed(1)},${pz.toFixed(1)} y ${py.toFixed(1)}: ${cause(w, px, py, pz, (cx - px) / d, (cz - pz) / d)})`);
+            break legs;
+          }
         }
       }
       if (SHOW) console.info(`WAYOUT| ${b.name}: ${pts.length} points, ${stuck.length} stuck, out within ${longestOut.toFixed(0)} m, longest way to a road ${longest.toFixed(0)} m\n${stuck.map((s) => `WAYOUT|   ${s}`).join('\n')}`);

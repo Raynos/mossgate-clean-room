@@ -5,7 +5,7 @@ import { C, PropSet, beaconTower, brazier, menhir, oldGate } from '../art/kit';
 import { FIRES, type FireId } from '../data/roster';
 import { FIRE_XZ } from './fires';
 import { Heights } from './heights';
-import { P } from './layout';
+import { P, roadDist } from './layout';
 
 /** A stone of the Thornring: a tall tapered slab with flat faces in and out (+z looks at the fire), cut with its ring's sign, capped with moss and bound at the foot with dead briar. */
 function ringStone(ps: PropSet, h: number, seed: number, k: number, sign: number): void {
@@ -101,7 +101,10 @@ export function buildLandmarks(H: Heights): PropSet {
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + ph, tall = k === 2 && i === 10; // the tallest stands due north, where the song-stone leans
         const h = tall ? h0 * 1.3 : h0 * (0.85 + r() * 0.3);
-        put(cx + Math.cos(a) * rad, cz + Math.sin(a) * rad, Math.atan2(-Math.cos(a), -Math.sin(a)) + (tall ? 0 : (r() - 0.5) * 0.24), 1, () => ringStone(ps, h, k * 40 + i, k, SIGN[k]));
+        const sx = cx + Math.cos(a) * rad, sz = cz + Math.sin(a) * rad, ry = Math.atan2(-Math.cos(a), -Math.sin(a)) + (tall ? 0 : (r() - 0.5) * 0.24);
+        // where the downs track runs through the rings, its stones have fallen and been carted off
+        if (roadDist(sx, sz) < 1.4) continue;
+        put(sx, sz, ry, 1, () => ringStone(ps, h, k * 40 + i, k, SIGN[k]));
       }
       // a kerb of small set stones joins each ring up between its standing stones
       const m = Math.round((Math.PI * 2 * rad) / 1.5), gap = (Math.PI * 2) / n;

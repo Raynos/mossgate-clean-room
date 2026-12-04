@@ -118,9 +118,10 @@ export const ROADS: { pts: V2[]; w: number; grade?: number; profile?: false }[] 
   { w: 2.2, grade: 1, pts: [[16, -128], [-28, -172], [-74, -192], [-118, -182], [-152, -180], [-184, -192], [-204, -204]] }, // ridge trail
   // meadow lane, down a sunken way to the ford, and the causeway (it bends at the foot past the Ford Brazier, which
   // stands on the level shoulder beside it, not in it)
-  { w: 2.2, pts: [[10, 84], [38, 78], [76, 114], [86, 118], [112, 150], [150, 152]] },
+  // (and on the causeway it passes south of the Causeway Brazier)
+  { w: 2.2, pts: [[10, 84], [38, 78], [76, 114], [86, 118], [106, 149], [112, 150], [150, 152]] },
   { w: 2.2, pts: [[10, 84], [-36, 100], [-70, 96], [-108, 152], [-150, 170], [-186, 188]] }, // downs track to the barrow
-  { w: 2.0, pts: [[-128, 18], [-150, -8], [-170, -28]] }, // to the Great Oak
+  { w: 2.0, pts: [[-128, 18], [-158, -12], [-170, -28]] }, // to the Great Oak (by the Thicket Oak brazier, not through it)
   { w: 2.0, pts: [[128, 4], [126, 14]] }, // mill lane
 ];
 

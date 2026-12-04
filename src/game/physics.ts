@@ -119,11 +119,28 @@ export class Physics {
   movePlayer(dx: number, dy: number, dz: number, snap: boolean): { x: number; y: number; z: number; grounded: boolean } {
     const c = this.controller;
     if (snap) c.enableSnapToGround(0.45); else c.disableSnapToGround();
-    c.computeColliderMovement(this.playerCollider, { x: dx, y: dy, z: dz }, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP_PLAYER, GROUP_WORLD | GROUP_PROP));
-    const m = c.computedMovement();
+    const filter = groups(GROUP_PLAYER, GROUP_WORLD | GROUP_PROP);
+    c.computeColliderMovement(this.playerCollider, { x: dx, y: dy, z: dz }, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, filter);
+    let m = c.computedMovement(), mx = m.x, my = m.y, mz = m.z, grounded = c.computedGrounded();
+    // Pressed into a round post, or a post and the ground at once, the controller can give back nothing at all though
+    // there is room to one side. Then try the move turned 35 and then 65 degrees either way (as long as the turn still
+    // gets on in the asked direction): the hero slides round it instead of stopping dead. A flat wall met square on
+    // gives no progress either way and stays a stop.
+    const ask = Math.hypot(dx, dz);
+    if (ask > 1e-4 && Math.hypot(mx, mz) < ask * 0.2) {
+      let best = (mx * dx + mz * dz) / ask;
+      for (const a of [0.61, -0.61, 1.13, -1.13]) {
+        const co = Math.cos(a), s = Math.sin(a), rx = dx * co - dz * s, rz = dx * s + dz * co;
+        c.computeColliderMovement(this.playerCollider, { x: rx, y: dy, z: rz }, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, filter);
+        m = c.computedMovement();
+        const got = (m.x * dx + m.z * dz) / ask;
+        if (got > best + ask * 0.05 && got > ask * 0.15) { best = got; mx = m.x; my = m.y; mz = m.z; grounded = c.computedGrounded(); }
+        if (best > ask * 0.5) break;
+      }
+    }
     const t = this.playerBody.translation();
-    this.playerBody.setNextKinematicTranslation({ x: t.x + m.x, y: t.y + m.y, z: t.z + m.z });
-    return { x: m.x, y: m.y, z: m.z, grounded: c.computedGrounded() };
+    this.playerBody.setNextKinematicTranslation({ x: t.x + mx, y: t.y + my, z: t.z + mz });
+    return { x: mx, y: my, z: mz, grounded };
   }
 
   teleportPlayer(x: number, y: number, z: number): void {
