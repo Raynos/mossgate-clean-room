@@ -383,7 +383,13 @@ void main() {
     vec3 hd = toH / max(hl, 0.001);
     vec3 toF = vFw - cameraPosition;
     float along = dot(toF, hd);
-    if (hl < 15.0 && hl > 2.0 && along > 0.0 && along < hl - 0.9) a *= mix(0.2, 1.0, smoothstep(0.55, 1.2, length(toF - hd * along) / (0.78 * along / hl + 0.05)));
+    if (hl < 15.0 && hl > 2.0 && along > 0.0 && along < hl - 0.45) {
+      // (hood to boots, as the cut is; and nearly gone right over the figure, so it never bleaches the staff)
+      vec3 atH = cameraPosition + toF * (hl / max(along, 0.001));
+      float hy = clamp(atH.y - uPlayer.y, 0.3, 1.5);
+      float off = length(atH - vec3(uPlayer.x, uPlayer.y + hy, uPlayer.z));
+      a *= mix(0.06, 1.0, smoothstep(0.5, 1.15, off / mix(0.4, 0.74, smoothstep(0.3, 0.8, hy))));
+    }
   }
   if (a < 0.01) discard;
   gl_FragColor = vec4(col * (1.6 + core * 1.6 + mid * 0.5) * min(heat, 1.3), a);

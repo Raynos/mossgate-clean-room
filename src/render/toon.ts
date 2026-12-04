@@ -101,18 +101,21 @@ void main() {
   #endif
   #ifndef ALIVE
   {
-    // Whatever stands between the lens and the hero is cut away in a round the size of the hero, with a dithered
-    // rim: a brazier's bowl, a post or a cart never hides who you are playing. (The round is a cone to the lens,
-    // so it is one size on the screen; only the game's own close camera opens it.)
+    // Whatever stands between the lens and the hero is cut away in the hero's own shape, hood to boots, with a
+    // dithered rim: a brazier's bowl, a post or a cart never hides who you are playing. (The shape is measured
+    // where the hero stands, along each line of sight, so it is one size on the screen; it narrows to the boots
+    // so the ground they stand on is never cut.)
     vec3 toH = uPlayer.xyz + vec3(0.0, 0.95, 0.0) - uCamPos;
     float hl = length(toH);
     vec3 hd = toH / max(hl, 0.001);
     vec3 toF = vWp - uCamPos;
     float along = dot(toF, hd);
-    if (hl < 15.0 && hl > 2.0 && along > 0.0 && along < hl - 0.9) {
-      float off = length(toF - hd * along);
+    if (hl < 15.0 && hl > 2.0 && along > 0.0 && along < hl - 0.45) {
+      vec3 atH = uCamPos + toF * (hl / max(along, 0.001));
+      float hy = clamp(atH.y - uPlayer.y, 0.3, 1.5);
+      float off = length(atH - vec3(uPlayer.x, uPlayer.y + hy, uPlayer.z));
       float th = fract(dot(gl_FragCoord.xy, vec2(0.7548777, 0.5698403)));
-      if (off < (0.78 * along / hl + 0.05) * (0.78 + 0.22 * th)) discard;
+      if (off < mix(0.42, 0.74, smoothstep(0.3, 0.8, hy)) * (0.78 + 0.22 * th)) discard;
     }
   }
   #endif
