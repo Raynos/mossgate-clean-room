@@ -8,6 +8,7 @@
 // its path, and the arrow leads up the path (below).
 import { segDist } from '../core/math';
 import { MILLPOND_Y, P, QUARRY_FLOOR_Y, QUARRY_RAMP, ROADS, STREAM, surfaceHeight, TOR_PATH, type V2 } from '../world/layout';
+import { worldToGiant } from '../world/giant';
 import { buildGraph, type Graph } from './life/paths';
 
 type XZ = { x: number; z: number };
@@ -127,9 +128,21 @@ export function pitD(x: number, z: number): number {
   const dx = x - P.quarry_floor[0], dz = z - P.quarry_floor[1];
   return Math.max(Math.abs(dx * 0.86 + dz * 0.5) / 50, Math.abs(-dx * 0.5 + dz * 0.86) / 40);
 }
-/** The way across the floor, south of the Giant's feet, to the ramp's foot. */
-export const PIT_FLOOR_WAY: readonly V2[] = [[118, -113], [131.8, -126.5], [142.8, -139.7], [163.7, -143.3], [185.3, -139.6], [207.8, -138.4]];
+/**
+ * The way across the floor to the ramp's foot: down the west side, past the toes of the Giant's boots and on east,
+ * then round the stair tower's north end, under its plank deck, and south down the strip between its east face
+ * and the ramp's fence to the foot. (The tower's stone flights are solid, giantKit.ts flight: the way used to run
+ * straight through them, lead's queue 4.) In the Giant's frame: (-21.3, 74.2), (-19.5, 56), (-17, 38), (-11, 29.5),
+ * (-7, 21), (23, 21), (30, 20.5), (36, 20.5), (41.1, 20), (41.1, 13), (41, 9.3), the foot (43.8, 7.3).
+ */
+export const PIT_FLOOR_WAY: readonly V2[] = [
+  [118, -113], [128.6, -127.9], [139.8, -142.2], [149.2, -146.6], [156.9, -151.9], [182.9, -136.9], [189.2, -133.8],
+  [194.4, -130.8], [199.1, -128.7], [202.6, -134.8], [204.4, -138], [207.8, -138.4],
+];
 const PIT_FLOOR_LEN = project(PIT_FLOOR_WAY, 207.8, -138.4).s;
+// the floor way's point at the tower's north-west corner, how far along the way it is, and in the Giant's frame the
+// tower's west face and the north end of its stone flights (the plank deck over that end is 17 m up and walked under)
+const PIT_TOWER_NW = 6, PIT_NW_S = project(PIT_FLOOR_WAY, ...PIT_FLOOR_WAY[PIT_TOWER_NW]).s, TOWER_X = 31.2, TOWER_N = 19.5;
 // (the ramp's points run from its top at the rim down to its foot)
 const RAMP = QUARRY_RAMP.pts, RAMP_LEN = project(RAMP, ...(RAMP[RAMP.length - 1] as [number, number])).s;
 /** A bench road's own height `s` metres along it (layout.ts lays it to its `ys`). */
@@ -166,7 +179,11 @@ export function pitVia(from: XZ & { y?: number }, to: XZ): { x: number; y: numbe
   // on the floor: along the floor way, and past its end onto the ramp
   // (the floor rises a few metres up the foot of its walls where the carve eases out: the start of problem 37 is 7 m up)
   if (from.y > QUARRY_FLOOR_Y + 20 || pitD(from.x, from.z) > 1) return null;
-  const p = project(PIT_FLOOR_WAY, from.x, from.z), s = p.s + (p.off > 5 ? 4 : LEAD);
+  // (beside the stair tower's west face only the way up to its north-west corner is near you, not the strip behind it,
+  // and the arrow goes no further than that corner, so it never points through the tower)
+  const [lx, , lz] = worldToGiant(from.x, 0, from.z), west = lx < TOWER_X && lz < TOWER_N;
+  const p = project(west ? PIT_FLOOR_WAY.slice(0, PIT_TOWER_NW + 1) : PIT_FLOOR_WAY, from.x, from.z);
+  const s = west ? Math.min(PIT_NW_S, p.s + (p.off > 5 ? 4 : LEAD)) : p.s + (p.off > 5 ? 4 : LEAD);
   const [x, z] = s <= PIT_FLOOR_LEN ? along(PIT_FLOOR_WAY, s) : along(RAMP, RAMP_LEN - (s - PIT_FLOOR_LEN));
   return onLand(x, z);
 }

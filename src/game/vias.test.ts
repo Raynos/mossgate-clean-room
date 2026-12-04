@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { MILLPOND_Y, P, QUARRY_FLOOR_Y, QUARRY_RAMP, ROADS, surfaceHeight, TOR_PATH } from '../world/layout';
+import { worldToGiant } from '../world/giant';
 import { BY_ROAD, MILL_FLAG, PIT_FLOOR_WAY, SLUICE_NEAR, UP_WAYS, along, benchY, fordSide, project, surfaceVia } from './vias';
+
+// the quarry pit's stair tower in the Giant's frame: west face to the east edge of its deck and kerb, and to the north
+// end of its two stone flights, which are solid to the floor (the plank deck past that end is 17 m up and walked under)
+const crossesTower = (a: readonly number[], b: readonly number[], pad = 0) => {
+  for (let i = 0; i <= 200; i++) {
+    const t = i / 200, [lx, , lz] = worldToGiant(a[0] + (b[0] - a[0]) * t, 0, a[1] + (b[1] - a[1]) * t);
+    if (lx > 31.2 - pad && lx < 40.5 + pad && lz > 3.2 - pad && lz < 18.6 + pad) return true;
+  }
+  return false;
+};
 
 const FORD = ROADS.find((r) => r.pts[0][0] === 81 && r.pts[0][1] === 116)!.pts;
 
@@ -79,12 +90,18 @@ describe('ways round on the land', () => {
     const flint = { x: 114, y: 249.6, z: -96 }, ramp = QUARRY_RAMP.pts;
     const top = project(ramp, ...(ramp[0] as [number, number])).s, foot = project(ramp, 207.8, -138.4).s;
     // the floor, where a playtester was held and round it: ahead along the floor way, toward the ramp's foot
-    for (const [x, z] of [[116, -112], [134, -152], [156, -128], [176, -160], [184, -122], [196, -146]]) {
+    for (const [x, z] of [[116, -112], [134, -152], [156, -128], [176, -160], [184, -122], [196, -146], [193, -141.5], [201, -132.2]]) {
       const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, flint)!;
       expect(v, `${x},${z}`).not.toBe(null);
       expect(project(PIT_FLOOR_WAY, v.x, v.z).off).toBeLessThan(0.01);
-      expect(project(PIT_FLOOR_WAY, v.x, v.z).s).toBeGreaterThan(project(PIT_FLOOR_WAY, x, z).s);
+      // and never through the stair tower: the straight line from you to it keeps out of the tower's footprint
+      expect(crossesTower([x, z], [v.x, v.z]), `${x},${z}`).toBe(false);
     }
+    // the way itself keeps half a metre clear of the tower all round (the strip east of it, to the fence, is under 2 m wide)
+    for (let i = 0; i < PIT_FLOOR_WAY.length - 1; i++) expect(crossesTower(PIT_FLOOR_WAY[i], PIT_FLOOR_WAY[i + 1], 0.5), `leg ${i}`).toBe(false);
+    // west of the tower it leads round its north end, not at the strip behind it
+    const w = surfaceVia({ x: 196, y: surfaceHeight(196, -146), z: -146 }, flint)!;
+    expect(worldToGiant(w.x, 0, w.z)[0]).toBeLessThan(31.2);
     // at the ramp's foot: onto the ramp
     const v0 = surfaceVia({ x: 205, y: QUARRY_FLOOR_Y + 0.5, z: -139 }, flint)!;
     expect(project(ramp, v0.x, v0.z).off).toBeLessThan(0.01);
