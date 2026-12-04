@@ -172,6 +172,7 @@ void main() {
 const flowerVert = /* glsl */ `
 ${shared}
 attribute vec3 aPart; // x: 0 stem .. 1 head, y: petal colour amount (0 = stem/centre, 1 = petal), z: centre amount
+attribute vec2 aKind; // x: which flower this vertex belongs to (0 daisy, 1 umbel, 2 spike), y: the height its head closes round
 uniform vec3 uPalette[12];
 void main() {
   vec2 base = mod(aOff.xy - uCenter, uPatch) - uPatch * 0.5 + uCenter;
@@ -192,17 +193,19 @@ void main() {
   keep *= step(seed2, (mask.b * 0.8 + smoothstep(0.5, 0.75, drift) * 0.9) * biome.a);
   float dist = distance(base, uCenter);
   float fade = 1.0 - smoothstep(uPatch * 0.34, uPatch * 0.47, dist);
-  float size = mix(0.7, 1.25, seed) * fade * keep;
+  float size = mix(0.8, 1.3, seed) * fade * keep;
   // closed and nodding while the land sleeps; open when the morning reaches them
   float open = smoothstep(0.25, 0.75, wake + (seed2 - 0.5) * 0.3);
 
   float t = aPart.x;
   float ang = seed * 6.2831;
   float ca = cos(ang), sa = sin(ang);
-  vec3 p = position;
+  // three flowers share the mesh; each plant keeps one and folds the others away
+  float kindSel = floor(fract(seed * 7.13 + drift * 2.0) * 3.0);
+  vec3 p = position * (1.0 - step(0.5, abs(aKind.x - kindSel)));
   // the head shrinks to a bud
   float headScale = mix(0.42, 1.0, open);
-  vec3 headC = vec3(0.0, 0.42, 0.0);
+  vec3 headC = vec3(0.0, aKind.y, 0.0);
   p = mix(p, headC + (p - headC) * headScale, step(0.5, t));
   p.xz = vec2(ca * p.x - sa * p.z, sa * p.x + ca * p.z);
   p *= size;
@@ -217,7 +220,7 @@ void main() {
   vec3 wp = vec3(base.x, gt.r - 0.02, base.y) + p;
 
   // which flower: palette by biome zone-ish hash
-  float zoneSel = floor(fract(seed * 7.13 + drift * 2.0) * 3.0);
+  float zoneSel = kindSel;
   // pick a row of the palette from the ground's own colour: thicket (3), thin country (2), downs (1), meadow (0)
   float yel = biome.r / max(biome.g, 0.01);
   float row = biome.g < 0.33 ? 3.0 : (biome.a < 0.85 ? 2.0 : (yel > 0.6 ? 1.0 : 0.0));
@@ -339,30 +342,73 @@ function tuftGeometry(): THREE.BufferGeometry {
 }
 
 function flowerGeometry(): THREE.BufferGeometry {
-  const pos: number[] = [], part: number[] = [], idx: number[] = [];
-  // stem: a thin crossed pair
-  const sw = 0.012, sh = 0.42;
-  for (const [dx, dz] of [[1, 0], [0, 1]] as const) {
-    const b = pos.length / 3;
-    pos.push(-sw * dx, 0, -sw * dz, sw * dx, 0, sw * dz, -sw * dx, sh, -sw * dz, sw * dx, sh, sw * dz);
-    part.push(0, 0, 0, 0, 0, 0, 0.5, 0, 0, 0.5, 0, 0);
-    idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+  const pos: number[] = [], part: number[] = [], kind: number[] = [], idx: number[] = [];
+  const v = (x: number, y: number, z: number, t: number, petal: number, centre: number, k: number, hy: number): number => {
+    pos.push(x, y, z); part.push(t, petal, centre); kind.push(k, hy);
+    return pos.length / 3 - 1;
+  };
+  // a thin crossed pair
+  const stem = (k: number, sh: number): void => {
+    const sw = 0.014;
+    for (const [dx, dz] of [[1, 0], [0, 1]] as const) {
+      const b = v(-sw * dx, 0, -sw * dz, 0, 0, 0, k, sh);
+      v(sw * dx, 0, sw * dz, 0, 0, 0, k, sh); v(-sw * dx, sh, -sw * dz, 0.5, 0, 0, k, sh); v(sw * dx, sh, sw * dz, 0.5, 0, 0, k, sh);
+      idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+    }
+  };
+  // 0, the daisy: a six-petal fan tilted a little toward the sky, with a raised centre
+  {
+    const sh = 0.42, petals = 6, r = 0.1;
+    stem(0, sh);
+    const c = v(0, sh + 0.014, 0, 1, 0.2, 1, 0, sh);
+    for (let i = 0; i < petals; i++) {
+      const a0 = (i / petals) * Math.PI * 2, a1 = ((i + 0.72) / petals) * Math.PI * 2, am = (a0 + a1) / 2;
+      const b = v(Math.cos(a0) * r * 0.55, sh + 0.004, Math.sin(a0) * r * 0.55, 1, 1, 0, 0, sh);
+      v(Math.cos(am) * r, sh + 0.026, Math.sin(am) * r, 1, 1, 0, 0, sh);
+      v(Math.cos(a1) * r * 0.55, sh + 0.004, Math.sin(a1) * r * 0.55, 1, 1, 0, 0, sh);
+      idx.push(c, b, b + 1, c, b + 1, b + 2);
+    }
   }
-  // head: a six-petal fan tilted a little toward the sky, plus a raised centre
-  const petals = 6, r = 0.085;
-  const c = pos.length / 3;
-  pos.push(0, sh + 0.012, 0); part.push(1, 0.2, 1);
-  for (let i = 0; i < petals; i++) {
-    const a0 = (i / petals) * Math.PI * 2, a1 = ((i + 0.72) / petals) * Math.PI * 2, am = (a0 + a1) / 2;
-    const b = pos.length / 3;
-    pos.push(Math.cos(a0) * r * 0.55, sh + 0.004, Math.sin(a0) * r * 0.55); part.push(1, 1, 0);
-    pos.push(Math.cos(am) * r, sh + 0.022, Math.sin(am) * r); part.push(1, 1, 0);
-    pos.push(Math.cos(a1) * r * 0.55, sh + 0.004, Math.sin(a1) * r * 0.55); part.push(1, 1, 0);
-    idx.push(c, b, b + 1, c, b + 1, b + 2);
+  // 1, the umbel: a tall stalk that breaks into a low dome of small flat heads
+  {
+    const sh = 0.6;
+    stem(1, sh);
+    const heads: [number, number, number, number][] = [[0, 0.05, 0, 0.058]];
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.4; heads.push([Math.cos(a) * 0.09, 0.008, Math.sin(a) * 0.09, 0.044]); }
+    for (const [hx, hyo, hz, r] of heads) {
+      // a spoke up to the head, then the head itself
+      const s0 = v(0, sh - 0.07, 0, 0.5, 0, 0, 1, sh);
+      v(hx - 0.008, sh + hyo, hz, 1, 0, 0, 1, sh); v(hx + 0.008, sh + hyo, hz, 1, 0, 0, 1, sh);
+      idx.push(s0, s0 + 1, s0 + 2);
+      const c = v(hx, sh + hyo + 0.034, hz, 1, 1, 0.1, 1, sh);
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7) * Math.PI * 2 + hx * 40;
+        // the rim hangs lower on the side away from the stalk, so the heads make one dome
+        const ox = hx + Math.cos(a) * r, oz = hz + Math.sin(a) * r;
+        v(ox, sh + hyo - Math.hypot(ox, oz) * 0.22, oz, 1, 0.72, 0, 1, sh);
+      }
+      for (let k = 0; k < 7; k++) idx.push(c, c + 1 + k, c + 1 + ((k + 1) % 7));
+    }
+  }
+  // 2, the spike: florets stacked up a spire, big at the foot and small at the tip
+  {
+    const sh = 0.36, top = 0.86, levels = 7;
+    stem(2, sh + 0.3);
+    for (let i = 0; i < levels; i++) {
+      const u = i / (levels - 1), y = sh + (top - sh) * u, w = 0.062 * (1 - u * 0.72), h = 0.085 * (1 - u * 0.4);
+      const a = i * 2.4;
+      for (const off of [0, Math.PI / 2]) {
+        const cx = Math.cos(a + off), cz = Math.sin(a + off);
+        const b = v(-cx * w, y, -cz * w, 1, 1, 0, 2, sh + 0.25);
+        v(0, y - h * 0.5, 0, 1, 0.7, 0, 2, sh + 0.25); v(cx * w, y, cz * w, 1, 1, 0, 2, sh + 0.25); v(0, y + h * 0.6, 0, 1, 1, 0.1 + u * 0.25, 2, sh + 0.25);
+        idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+      }
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 3));
+  g.setAttribute('aKind', new THREE.Float32BufferAttribute(kind, 2));
   g.setIndex(idx);
   return g;
 }
