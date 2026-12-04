@@ -16,6 +16,7 @@ import { Encounter, MISTFALL_BEACON_WAVES, THORNRING_WAVES } from './combat/enco
 import type { Enemy } from './combat/types';
 import type { Game, GameSystem } from './game';
 import { showEndCard } from '../ui/endcard';
+import { MORNING_SECS, morningTod } from './morning';
 import { CHESTS } from './data/population';
 import { UNDER_CHESTS } from './data/underpop';
 
@@ -71,6 +72,10 @@ export class Trials implements GameSystem {
   // the Cold Hearth catching: the end of the long dark
   private finaleT = -1;
   private dawned = false;
+  // the epilogue's morning: the day clock walks to the morning the game opens on (real seconds, so it goes on under the card)
+  private mornT = -1;
+  private mornFrom = 0;
+  private mornWalked = false;
 
   constructor(private g: Game) {
     this.load();
@@ -98,11 +103,16 @@ export class Trials implements GameSystem {
     // then the zone-complete card, once the last word is said
     g.bus.on('questCompleted', (e) => {
       if (e.quest !== 'main_last_ember') return;
+      this.morning();
       const card = (): void => { showEndCard(g, CHESTS.length + UNDER_CHESTS.length); };
       const d = g.quests.dialogue(EPILOGUE_DIALOGUE);
       // the talk box closes with the epilogue's last line: Wren's greeting does not type behind the card
       if (d && g.windows) g.windows.scene(d, card, true);
       else card();
+    });
+    // home to Wren: her hand-in says "Outside, the Hollow is gold and green ... Morning, at last", so the hour turns as she starts
+    g.bus.on('questStepDone', (e) => {
+      if (e.quest === 'main_last_ember' && e.step === (g.quests.def('main_last_ember')?.steps.length ?? 0) - 1) this.morning();
     });
     g.bus.on('fireLit', (e) => {
       if (e.id === 'thornring') this.startRing();
@@ -400,7 +410,23 @@ export class Trials implements GameSystem {
     if (t > 12) this.finaleT = -1;
   }
 
-  update(dt: number): void {
+  /** Walk the day clock to the morning (once per ending): it is morning by the time the card comes up. */
+  private morning(): void {
+    if (this.mornT >= 0 || this.mornWalked) return;
+    this.mornWalked = true;
+    this.mornFrom = this.g.world.sky.tod;
+    this.mornT = 0;
+  }
+
+  private updateMorning(real: number): void {
+    if (this.mornT < 0) return;
+    this.mornT += real;
+    this.g.world.sky.tod = morningTod(this.mornFrom, this.mornT);
+    if (this.mornT >= MORNING_SECS) this.mornT = -1;
+  }
+
+  update(dt: number, real = dt): void {
+    this.updateMorning(real);
     this.updateFinale(dt);
     this.updateLairs();
     this.updateMistfall(dt);
