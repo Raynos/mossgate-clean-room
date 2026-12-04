@@ -25,7 +25,8 @@ export function buildBarrowDoor(ps: PropSet, H: Heights): void {
   const base = Math.min(g(...at(-0.8, -2.6)), g(...at(-0.8, 2.6))) - 0.6;
   const capY = Math.max(g(...at(-0.8, -2.6)), g(...at(-0.8, 2.6))) + 4.5;
   ps.at(dxc, base, dzc, ry, 1, () => {
-    const stoneCol = { color: 0x6e6f68, colorTop: 0xa09b8a, lumpy: 0.12, flat: true, speckle: 0.06 };
+    // (each is one great stone: no courses)
+    const stoneCol = { color: 0x6e6f68, colorTop: 0xa09b8a, lumpy: 0.12, flat: true, speckle: 0.06, megalith: true };
     // two huge uprights; inner faces 2 m from the middle (a clear 4 m opening)
     for (const s of [-1, 1]) {
       const h = capY - base + 0.2;
@@ -39,7 +40,7 @@ export function buildBarrowDoor(ps: PropSet, H: Heights): void {
         }
       }
       // lintel shoulders
-      S.box(1.5, 0.4, 1.3, [s * 2.65, capY - base - 0.1, 0], { color: 0x6e6f68, colorTop: 0x8f8d80, lumpy: 0.06, flat: true });
+      S.box(1.5, 0.4, 1.3, [s * 2.65, capY - base - 0.1, 0], { color: 0x6e6f68, colorTop: 0x8f8d80, lumpy: 0.06, flat: true, megalith: true });
     }
     // the capstone, spanning the trench's mouth
     S.box(7.6, 1.2, 1.7, [0, capY - base + 0.55, -0.05, 0.04, 0, 0.02], { ...stoneCol, seed: 2310 });
@@ -54,7 +55,7 @@ export function buildBarrowDoor(ps: PropSet, H: Heights): void {
   });
   // corbel slabs oversail both lips of the cutting from the firm ground outside it, hiding the ragged edge of
   // the dig, and three more roof its head where it goes under; a kerb stone stands on every other one
-  const slab = { color: 0x6e6f68, colorTop: 0xa09b8a, lumpy: 0.06, flat: true, speckle: 0.06 };
+  const slab = { color: 0x6e6f68, colorTop: 0xa09b8a, lumpy: 0.06, flat: true, speckle: 0.06, megalith: true };
   let flags = 0;
   /** A slab centred at (s, t), level across the cutting, lying to the hill along it at the height of the ground at (s, tRef). */
   const lay = (s: number, t: number, w: number, d: number, tRef: number): number => {
@@ -69,7 +70,7 @@ export function buildBarrowDoor(ps: PropSet, H: Heights): void {
       const w = 2.9 + r() * 0.3, y = lay(s, side * (5.2 - w / 2), w, 1.66, side * 5.0);
       if (i % 2) continue;
       const [kx, kz] = at(s, side * 3.0), h = 0.8 + r() * 0.5;
-      S.box(0.72, h, 1.2, [kx, y + h / 2 - 0.05, kz, (r() - 0.5) * 0.06, ry + (r() - 0.5) * 0.1, (r() - 0.5) * 0.06], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.08, flat: true, seed: 2360 + i * 2 + side, speckle: 0.06 });
+      S.box(0.72, h, 1.2, [kx, y + h / 2 - 0.05, kz, (r() - 0.5) * 0.06, ry + (r() - 0.5) * 0.1, (r() - 0.5) * 0.06], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.08, flat: true, seed: 2360 + i * 2 + side, speckle: 0.06, megalith: true });
       ps.box(kx, y + h / 2, kz, 0.36, h / 2, 0.6, ry);
       if (i % 4 === 0) {
         for (let k = 0; k < 14; k++) { const a = k * 0.6, rr = 0.04 + k * 0.014; Gl.box(0.06, 0.06, 0.02, [kx + Math.cos(a) * rr * 0.7, y + h - 0.03, kz + Math.sin(a) * rr * 0.7, 0, a, 0], { color: 0x3f8a86 }); }

@@ -221,7 +221,7 @@ void main() {
   }
   #endif
   #ifdef COURSE
-  if (dot(vGrain, vGrain) > 0.25 && abs(N.y) < 0.75) {
+  if (dot(vGrain, vGrain) > 0.45 && abs(N.y) < 0.75) { // (a megalith's grain is 0.6 long: dressed, but not coursed)
     // Built stone is laid in courses: a bed joint every third of a metre, and upright joints that break bond from
     // one course to the next. Each block takes its own tone, and the pen goes round it.
     vec3 cs = cross(N, vec3(0.0, 1.0, 0.0));
@@ -263,7 +263,7 @@ void main() {
     float mpatch = texture2D(uNoiseTex, vWp.xz * 0.061 + 0.37).r * 0.65 + mn * 0.35;
     float level = smoothstep(0.93, 0.99, N.y);
     #ifdef COURSE
-      level = max(level, step(0.25, dot(vGrain, vGrain))); // a dressed block's top is one flat face even when it lies to a hill
+      level = max(level, step(0.2, dot(vGrain, vGrain))); // a dressed block's top is one flat face even when it lies to a hill
     #endif
     mossy *= mix(1.0, smoothstep(0.44, 0.56, mpatch), level);
     albedo = mix(albedo, uMossCol * (0.8 + mn * 0.45), mossy);
