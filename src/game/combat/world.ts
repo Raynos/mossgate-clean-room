@@ -102,6 +102,8 @@ export const TUNING = {
   hopHeight: 2.5,
   wanderSpeed: 0.35,
   returnSpeed: 1.25,
+  /** seconds a foe going home may get no nearer before it gives up the way and stays (returnHome) */
+  returnStuck: 2.5,
   fleeTime: 1.2,
   fleeCooldown: 2.5,
   defaultKnock: 2,
@@ -288,6 +290,9 @@ class Mob implements Enemy {
   lastOnFire = false;
   campSlot: CampSlot | null = null;
   exposedT = 0;
+  /** nearest it has been to home on this way back, and seconds since it got nearer (returnHome) */
+  returnBest = Infinity;
+  returnStuck = 0;
   /** seconds this recover lasts (recoverOf, fixed when the recover begins) */
   recoverFor = 0;
   wanderX = 0; wanderZ = 0; wanderT = 0; wanderR = 4;
@@ -723,7 +728,7 @@ export class CombatWorld {
         this.combat(m, dt, p, dx, dz, dist, edge);
         return;
       case 'return':
-        this.returnHome(m, dt);
+        this.returnHome(m, dt, p);
         return;
       case 'windup':
         this.windup(m, dt, p, dx, dz);
@@ -1165,14 +1170,29 @@ export class CombatWorld {
     m.aggro = false;
     m.burning = 0;
     this.setState(m, 'return');
+    m.returnBest = Infinity;
+    m.returnStuck = 0;
     // a cloaked boss going home starts the next fight fresh: its fires hold as at first
     if (m.boss?.cloak) { this.fireSnuffs.clear(); this.fireHold.clear(); }
   }
 
-  private returnHome(m: Mob, dt: number): void {
+  private returnHome(m: Mob, dt: number, p: PlayerTarget): void {
     const dx = m.homeX - m.x, dz = m.homeZ - m.z;
     const d = Math.sqrt(dx * dx + dz * dz);
-    if (d < 0.8 || m.stateT > 15) {
+    if (d < 0.8) {
+      this.goHomeNow(m);
+      return;
+    }
+    // no nearer home for a while (a wall, a drop, or the world setting it back on its landing):
+    // it gives up the way home, makes where it stands its home and, with the hero still about, fights
+    if (d < m.returnBest - 0.25) { m.returnBest = d; m.returnStuck = 0; }
+    else if ((m.returnStuck += dt) > TUNING.returnStuck) {
+      m.homeX = m.x; m.homeY = m.y; m.homeZ = m.z;
+      const near = Math.hypot(p.x - m.x, p.z - m.z) < m.notice && !this.env.apart?.(m.x, m.y, m.z, p.x, p.y, p.z);
+      if (p.alive && near) { m.aggro = false; this.alert(m, p, false); } else this.goHomeNow(m);
+      return;
+    }
+    if (m.stateT > 15) {
       this.goHomeNow(m);
       return;
     }

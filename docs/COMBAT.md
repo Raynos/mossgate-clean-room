@@ -453,6 +453,23 @@ On the phone (402x874, touch buttons), two runs after: the camp cleared
 in 22 s with 10 blows landed, and a death in 22 s with one moth down (the
 driver stood in the spore clouds). Every window came in reach, 33 of 33.
 
+## A foe going home (world.ts, giantclimb.ts)
+
+PLAYTHROUGH-R1 problem 35: the Open Palm's Stone Warden stood in "return"
+at (151.3, 238.5, -157.1), whole and unhittable, so the palm never
+cleared. Its plinth is on the sleeve steps, 20 m off the landing; the
+landing sets anyone who strays more than 12 m from its middle back on it,
+so each step home put it back on the palm. Reproduced on the old build at
+(151.7, 238.5, -156.7).
+
+- The giant's landings now set each foe back toward its own post: a
+  warden whose plinth is off the landing keeps 18 m of its plinth.
+- A foe going home that gets no nearer for 2.5 s (`returnStuck`: a wall,
+  a drop, the world setting it back) gives up the way, makes where it
+  stands its home, and fights the hero if he is about; otherwise it rests
+  there whole. world.test.ts holds both: one walks home and is whole, one
+  set back each step is fighting and hittable within 4 s.
+
 ## Hit weight (weight.ts, weight.test.ts)
 
 Every landed blow carries a strength and a suggested hit-pause in ms.

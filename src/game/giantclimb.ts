@@ -27,6 +27,8 @@ interface Beat {
   group: string;
   wardens: { x: number; y: number; z: number; yaw: number }[];
   mobs: Enemy[];
+  /** where each stands guard: a warden's plinth (some sit on the way up, off the landing), else the landing */
+  posts: Map<Enemy, { x: number; y: number; z: number; r: number }>;
   inside: boolean;
 }
 
@@ -39,7 +41,7 @@ export class GiantClimb implements GameSystem {
   constructor(private g: Game) {
     this.load();
     // each warden belongs to the landing it stands nearest
-    this.beats = GIANT.arenas.map((arena) => ({ arena, group: `giant:${arena.id}`, wardens: [], mobs: [], inside: false }));
+    this.beats = GIANT.arenas.map((arena) => ({ arena, group: `giant:${arena.id}`, wardens: [], mobs: [], posts: new Map(), inside: false }));
     for (const w of GIANT.wardenSpots) {
       let best = this.beats[0], bd = 1e9;
       for (const b of this.beats) { const d = Math.hypot(w.x - b.arena.x, (w.y - b.arena.y) * 2, w.z - b.arena.z); if (d < bd) { bd = d; best = b; } }
@@ -89,16 +91,25 @@ export class GiantClimb implements GameSystem {
   /** Whoever is left goes back to their plinths, whole again. */
   private reset(): void {
     const c = this.g.foes.combat;
-    for (const b of this.beats) if (b.mobs.length) { c.despawnGroup(b.group); b.mobs = []; }
+    for (const b of this.beats) if (b.mobs.length) { c.despawnGroup(b.group); b.mobs = []; b.posts.clear(); }
   }
 
   private wake(b: Beat): void {
     const g = this.g, c = g.foes.combat, a = b.arena;
     const lvl = Math.min(14, 12 + this.beats.indexOf(b) * 0.5) | 0;
-    for (const w of b.wardens) b.mobs.push(c.spawn({ kind: 'stonewarden', level: lvl + 1, x: w.x, y: w.y, z: w.z, yaw: w.yaw, group: b.group, leash: 13, instant: true }));
+    const landing = { x: a.x, y: a.y + 0.2, z: a.z, r: a.r };
+    for (const w of b.wardens) {
+      const m = c.spawn({ kind: 'stonewarden', level: lvl + 1, x: w.x, y: w.y, z: w.z, yaw: w.yaw, group: b.group, leash: 13, instant: true });
+      b.mobs.push(m);
+      // a plinth on the landing keeps the landing; one off it (on the sleeve steps) keeps its own ground
+      const off = Math.hypot(w.x - a.x, w.z - a.z) > a.r;
+      b.posts.set(m, off ? { x: w.x, y: w.y, z: w.z, r: 13 } : landing);
+    }
     COMPANY[a.id].forEach((kind, i, all) => {
       const ang = (i / all.length) * Math.PI * 2 + a.x, r = a.r * 0.5;
-      b.mobs.push(c.spawn({ kind, level: lvl, x: a.x + Math.cos(ang) * r, y: a.y + 0.2, z: a.z + Math.sin(ang) * r, group: b.group, leash: 13 }));
+      const m = c.spawn({ kind, level: lvl, x: a.x + Math.cos(ang) * r, y: a.y + 0.2, z: a.z + Math.sin(ang) * r, group: b.group, leash: 13 });
+      b.mobs.push(m);
+      b.posts.set(m, landing);
     });
   }
 
@@ -113,11 +124,14 @@ export class GiantClimb implements GameSystem {
       const done = this.saved.cleared.includes(a.id);
       // the guard stands ready while you are anywhere on the climb below or beside it
       if (!done && !b.mobs.length && g.player.alive && d < 60 && Math.abs(dy) < 70) this.wake(b);
-      // an enemy pushed off its landing is set back on it rather than lost down the pit
+      // an enemy pushed off its post is set back on it rather than lost down the pit; never toward the
+      // landing's middle for a warden whose plinth is elsewhere, or it is pulled off its way home for good
+      // (PLAYTHROUGH-R1 problem 35: the palm's sleeve-step warden stood in "return" on the palm)
       for (const m of b.mobs) {
         if (m.state === 'dead') continue;
-        const md = Math.hypot(m.x - a.x, m.z - a.z);
-        if (md > a.r + 5 || m.y < a.y - 4) { const k = Math.min(1, (a.r - 1) / Math.max(md, 0.01)); m.x = a.x + (m.x - a.x) * k; m.z = a.z + (m.z - a.z) * k; m.y = a.y + 0.2; }
+        const q = b.posts.get(m) ?? { x: a.x, y: a.y + 0.2, z: a.z, r: a.r };
+        const md = Math.hypot(m.x - q.x, m.z - q.z);
+        if (md > q.r + 5 || m.y < q.y - 4) { const k = Math.min(1, (q.r - 1) / Math.max(md, 0.01)); m.x = q.x + (m.x - q.x) * k; m.z = q.z + (m.z - q.z) * k; m.y = q.y; }
       }
       const inside = d < a.r + 0.5 && dy > -1.5 && dy < 6;
       if (inside && !b.inside) {

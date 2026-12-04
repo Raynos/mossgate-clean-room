@@ -163,6 +163,51 @@ describe('every flyer comes into melee reach after each attack', () => {
   });
 });
 
+describe('a foe going home', () => {
+  // PLAYTHROUGH-R1 problem 35: a warden whose plinth sat off its landing was set back on the landing each time
+  // it walked home, so it stood in "return" for good, whole and unhittable.
+  const setup = (): { r: Rig; e: Enemy } => {
+    const r = makeRig(12, 2);
+    r.player.invulnerable = true;
+    const e = r.world.spawn({ kind: 'stonewarden', level: 12, x: 0, y: 0, z: 0, yaw: 0, leash: 13, instant: true });
+    // drawn off past its leash by the hero standing beyond
+    e.x = 0; e.z = 16;
+    r.player.x = 0; r.player.z = 19;
+    run(r, 3, 1 / 60, { each: () => e.state === 'return' });
+    expect(e.state).toBe('return');
+    return { r, e };
+  };
+
+  it('gets home when nothing stops it, whole again', () => {
+    const { r, e } = setup();
+    e.hp = e.maxHp * 0.5;
+    r.player.z = 60; // the hero has gone
+    run(r, 15, 1 / 60, { each: () => e.state !== 'return' });
+    expect(e.state).not.toBe('return');
+    expect(Math.hypot(e.x, e.z)).toBeLessThan(1.5);
+    expect(e.hp).toBe(e.maxHp);
+  });
+
+  it('gives up the way home when it gets no nearer, and fights the hero there', () => {
+    const { r, e } = setup();
+    // the world sets it back by the hero each time it strays (the giant's landings did this)
+    const back = (): void => { if (e.z < 12) e.z = 15; };
+    let returning = 0, frames = 0, hit = false;
+    run(r, 12, 1 / 60, {
+      each: (t) => {
+        back();
+        if (t < 4) return;
+        frames++;
+        if (e.state === 'return') returning++;
+        if (!hit && e.state !== 'return' && !e.hidden) hit = strikeAt(r, e, 1).length > 0;
+      },
+    });
+    expect(returning / frames, 'share of the last 8 s spent going home').toBeLessThan(0.1);
+    expect(e.aggro).toBe(true);
+    expect(hit, 'the hero can hit it').toBe(true);
+  });
+});
+
 describe('every kind', () => {
   for (const kind of KIND_IDS) {
     it(`${kind}: notices, closes in, winds up, hits and can be killed`, () => {
