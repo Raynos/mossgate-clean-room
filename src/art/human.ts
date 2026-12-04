@@ -55,6 +55,8 @@ export interface HumanLook {
   /** half the cloak's width at the shoulders (0.27) */
   capeW?: number;
   beard?: number;
+  /** a heavy jaw, 0..1: jowls that widen the head below the cheeks and a chin that juts in profile */
+  jaw?: number;
   /** a lantern on the belt */
   lantern?: boolean;
   pack?: number;
@@ -85,7 +87,7 @@ export const NPC_LOOKS: Record<NpcId, HumanLook> = {
   maeve: { size: 1.08, bulk: 1.3, skin: 0xd9a47c, hair: 0x2c2826, hairStyle: 'bob', hat: 'kerchief', hatColor: 0x3a3634, top: 0x5a4a44, trim: 0x2c2826, sleeves: 0xb07a5a, legs: 0x3a3634, boots: 0x2c2826, apron: 0x4a3423 },
   bryony: { size: 1.0, bulk: 1.05, skin: 0xf0c098, hair: 0xd98a2a, hairStyle: 'long', hat: 'none', top: 0x6f9a48, trim: 0xf2ead8, sleeves: 0xf2ead8, legs: 0x6a5234, boots: 0x4d3a2a, scarf: 0xd8566a },
   osier: { size: 0.98, bulk: 0.85, skin: 0xe6b88e, hair: 0x8a7a5a, hairStyle: 'wild', hat: 'wide', hatColor: 0xd9b775, top: 0xb08a4e, trim: 0x7a5a34, sleeves: 0xe8d6a8, legs: 0x6a6046, boots: 0x4d3a2a, apron: 0x7a8a4a },
-  dunmow: { size: 1.1, bulk: 1.45, belly: 0.9, skin: 0xf0b890, hair: 0x6a4a2a, hairStyle: 'bald', hat: 'none', top: 0xf2ead8, trim: 0x8a3b2c, sleeves: 0xf2ead8, legs: 0x4a4034, boots: 0x3d2c1e, apron: 0x8a3b2c, beard: 0x6a4a2a },
+  dunmow: { size: 1.1, bulk: 1.45, belly: 0.9, skin: 0xf0b890, hair: 0x6a4a2a, hairStyle: 'bald', hat: 'none', top: 0xf2ead8, trim: 0x8a3b2c, sleeves: 0xf2ead8, legs: 0x4a4034, boots: 0x3d2c1e, apron: 0x8a3b2c, beard: 0x6a4a2a, jaw: 1 },
   tuft: { size: 0.62, bulk: 1.3, belly: 0.7, skin: 0x9bd07a, hair: 0x4f9038, hairStyle: 'wild', hat: 'moss', hatColor: 0x4f9038, top: 0x6fae4e, trim: 0xbfe88a, sleeves: 0x6fae4e, legs: 0x4f8a3a, boots: 0x3f6f30, mossy: true },
   pip: { size: 0.86, skin: 0xf6c9a0, hair: 0xe2b23c, hairStyle: 'tuft', hat: 'pointy', hatColor: 0x4d8a4a, top: 0x4d8a4a, trim: 0xe2b23c, sleeves: 0xf2ead8, legs: 0x6a5234, boots: 0x4d3a2a },
   hobb: { size: 0.7, bulk: 1.3, belly: 0.6, skin: 0xb7a58a, hair: 0x6e6f68, hairStyle: 'wild', hat: 'pointy', hatColor: 0x8a3b2c, top: 0x6e6f68, trim: 0xb0ab98, sleeves: 0x8f8d80, legs: 0x5d6570, boots: 0x3c3f45, beard: 0xb0ab98 },
@@ -178,6 +180,13 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   // (it is a flat oval seen edge on: turned on its bone it opens)
   if (L.beard === undefined) g.sphere(0.02, [mouthX, hy - 0.096, 0.218, 0.25, 0, 0.05, mouthW, 0.24, 0.8], { color: 0x8a3a30, bone: B.Mouth }, 6, 4);
   if (L.glasses) for (const s of [1, -1]) g.cyl(0.055, 0.055, 0.012, 8, [s * eyeGap, hy - 0.005, 0.232, Math.PI / 2, 0, 0], { color: 0xd0a444, bone: B.Head }, true);
+  if (L.jaw) {
+    // the head is no longer a ball: it is widest at the jaw, and the chin stands forward of the brow from the side
+    const j = L.jaw;
+    for (const s of [1, -1]) g.sphere(0.14, [s * 0.15, hy - 0.11, 0.035, 0, 0, s * 0.2, 0.8 + 0.25 * j, 1.0, 1.15], { color: shade(skin, 0.9), colorTop: skin, bone: B.Head }, 8, 6);
+    g.sphere(0.15, [0, hy - 0.17, 0.085 + 0.03 * j, 0.15, 0, 0, 1.25 + 0.2 * j, 0.62, 1.0], { color: shade(L.beard ?? skin, L.beard !== undefined ? 0.8 : 0.88), colorTop: L.beard ?? skin, bone: B.Head }, 8, 6);
+    if (L.beard !== undefined) for (const s of [1, -1]) g.sphere(0.1, [s * 0.215, hy - 0.1, 0.03, 0, 0, s * 0.25, 0.6, 1.35, 1.2], { color: shade(L.beard, 0.82), colorTop: L.beard, bone: B.Head }, 7, 5);
+  }
   if (L.beard !== undefined) {
     g.sphere(0.17, [0, hy - 0.15, 0.09, 0.2, 0, 0, 1.05, 0.95, 0.75], { color: shade(L.beard, 0.86), colorTop: L.beard, bone: B.Head }, 8, 6);
     g.cone(0.1, 0.2, 6, [0, hy - 0.2, 0.13, Math.PI + 0.25, 0, 0], { color: shade(L.beard, 0.8), bone: B.Head });
@@ -557,6 +566,8 @@ export interface HumanAnim {
   action: string; actionT: number;
   /** held poses */
   mode: 'none' | 'glide' | 'ride' | 'aim' | 'sit' | 'talk' | 'hammer' | 'sweep' | 'carry';
+  /** the cape and scarf's own spring: where the cloth is, how fast it swings, and when it was last moved */
+  capeX?: number; capeV?: number; capeAt?: number;
   /** saying something just now, whatever the body is doing (a seated speaker's mouth works too) */
   speaking?: boolean;
   /** weapon in hand changes how the arms rest */
@@ -600,7 +611,16 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
   if (a.armed === 'two') { rig.r(B.ArmL, -0.25, -0.55, 0); rig.r(B.ArmR, 0, 0.2, 0); }
   if (a.armed === 'dual') rig.r(B.WeapL, -0.55, 0, 0);
   // cloak and hood tip trail behind
-  rig.r(B.Cape, 0.12 + run * 0.75 + Math.sin(t * 5.2 + a.seed) * (0.05 + run * 0.12) + a.air * 0.5 * Math.sign(-a.vy || 1), 0, a.lean * 0.3);
+  // Cloth is late. The scarf's tails and the cape hang off a spring: they lag as a run starts, and when the stride
+  // stops they swing on past the body and back twice before they settle.
+  const capeWant = 0.12 + run * 0.75 + Math.sin(t * 5.2 + a.seed) * (0.05 + run * 0.12) + a.air * 0.5 * Math.sign(-a.vy || 1);
+  const cdt = Math.min(0.05, Math.max(0, t - (a.capeAt ?? t)));
+  a.capeAt = t;
+  let cx = a.capeX ?? capeWant, cv = a.capeV ?? 0;
+  cv += ((capeWant - cx) * 58 - cv * 4.6) * cdt; cx += cv * cdt;
+  if (!(Math.abs(cx) < 3)) { cx = capeWant; cv = 0; }
+  a.capeX = cx; a.capeV = cv;
+  rig.r(B.Cape, cx, 0, a.lean * 0.3 + cv * 0.03);
   // the hood's curl (and any hat's point) is cloth, and the liveliest thing on the hero's back: it streams back at
   // a run and bobs with each stride, swings out wide through a turn, lifts in a fall, flops forward on landing,
   // and at rest it only breathes
@@ -655,10 +675,12 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
     case 'ride': {
       const bob = Math.sin(ph * 2) * 0.05 * moving;
       rig.set(B.LegL, -1.25, 0, 0.62, 1); rig.set(B.ShinL, 1.15, 0, 0, 1); rig.set(B.LegR, -1.25, 0, -0.62, 1); rig.set(B.ShinR, 1.15, 0, 0, 1);
-      rig.set(B.Spine, 0.2 + run * 0.25 + bob, 0, a.lean * -0.2, 1); rig.set(B.Head, -0.2 - run * 0.2, 0, 0, 1);
-      rig.set(B.ArmL, -0.95, -0.25, 0.1, 1); rig.set(B.ForeL, -0.55, 0, 0, 1);
-      if (!a.action) { rig.set(B.ArmR, -0.95, 0.25, -0.1, 1); rig.set(B.ForeR, -0.55, 0, 0, 1); }
-      rig.set(B.Hips, 0, 0, a.lean * -0.12, 1); rig.p(B.Hips, 0, bob * 0.6, 0);
+      // a rider banks into a turn from the seat up: hips, then the whole back, the head held level against it,
+      // the inside hand dropped and the outside one lifted
+      rig.set(B.Spine, 0.2 + run * 0.25 + bob, a.lean * 0.18, a.lean * -0.46, 1); rig.set(B.Head, -0.2 - run * 0.2, 0, a.lean * 0.3, 1);
+      rig.set(B.ArmL, -0.95 - a.lean * 0.3, -0.25, 0.1, 1); rig.set(B.ForeL, -0.55, 0, 0, 1);
+      if (!a.action) { rig.set(B.ArmR, -0.95 + a.lean * 0.3, 0.25, -0.1, 1); rig.set(B.ForeR, -0.55, 0, 0, 1); }
+      rig.set(B.Hips, 0, 0, a.lean * -0.2, 1); rig.p(B.Hips, a.lean * -0.05, bob * 0.6, 0);
       break;
     }
     case 'aim':

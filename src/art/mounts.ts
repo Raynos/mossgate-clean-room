@@ -107,7 +107,14 @@ export class Boar {
     rig.clear();
     // breath, and the heave of a gallop
     rig.p(HIPS, 0, Math.sin(t * 2.1) * 0.012 + (Math.abs(Math.sin(ph)) * 0.05 * sp + Math.sin(ph + 1) * 0.08 * run) * ground, 0);
-    rig.r(HIPS, Math.sin(ph + 0.6) * 0.13 * run * ground, 0, -a.lean * 0.22);
+    rig.r(HIPS, Math.sin(ph + 0.6) * 0.13 * run * ground, 0, -a.lean * 0.34);
+    // seen from behind, which is how a rider sees it: the haunches roll from side to side with the hind feet, and
+    // the hips drop as each one takes the weight, with the tail thrown up after
+    const dip = Math.max(0, Math.sin(ph * 2 + 0.4)) * sp * ground;
+    rig.p(HIPS, 0, -0.06 * dip, 0);
+    rig.r(HIPS, 0.05 * dip, Math.sin(ph) * 0.07 * sp * ground, Math.sin(ph) * 0.11 * sp * ground);
+    rig.r(CHEST, -0.05 * dip, -Math.sin(ph) * 0.05 * sp * ground, -Math.sin(ph) * 0.09 * sp * ground);
+    rig.r(TAIL, 0.5 * dip, 0, 0);
     rig.r(CHEST, -Math.sin(ph + 0.6) * 0.2 * run * ground + Math.sin(t * 2.1) * 0.015, a.lean * 0.12, 0);
     rig.r(HEAD, Math.sin(t * 1.3) * 0.05 + 0.12 * sp + Math.sin(ph + 2) * 0.1 * run, Math.sin(t * 0.6) * 0.16 * (1 - sp) + a.lean * 0.3, 0);
     const flick = Math.max(0, Math.sin(t * 1.7 + 1) - 0.86) * 5;
