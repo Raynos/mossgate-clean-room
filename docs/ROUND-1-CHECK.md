@@ -98,25 +98,36 @@ Build `f91b975cf983872b27cebac454260236cabef88c`, pulled main, 4 December 2026. 
 
 ## Borrow 3. Resting HUD
 
-**partial**. At the fresh pond I counted four groups (menu, map, tracker and actions), with health absent at rest and present in combat. The phone had five fixed buttons initially and seven during archery, while desktop already had 13 separately visible buttons at rest. Each sampled tutorial appeared once on that save, and the ordinary coffer messages came one at a time with a 2.5 s duration setting, but queued messages displaced them after about 1.4 to 1.5 s.
+**partial** on `42114a5`. At full health I counted three persistent groups on desktop and four on portrait. The desktop had one menu button at rest, brought up seven action buttons on a skill key and eight in the later fight, then put the action row away. The phone kept its thumb positions, with four action buttons at the pond and seven in archery, plus the menu glyph.
 
-[hud at rest desktop](media/v2/round1/borrow3-hud-at-rest-d.jpg) · [portrait](media/v2/round1/borrow3-hud-at-rest-p.jpg)  
-[toast desktop](media/v2/round1/fix05-toast-d.jpg) · [portrait](media/v2/round1/fix05-toast-p.jpg)  
-[foe frame desktop](media/v2/round1/borrow1-foe-frame-d.jpg) · [portrait](media/v2/round1/borrow1-foe-frame-p.jpg)
+Ordinary coffer and event messages used one lane. Six complete queued messages stayed legible for 2.48 to 2.50 seconds each, sampled about every 35 ms across both layouts. The sampled Walk and Draw tips each appeared once per layout. **The remaining failure is health outside a fight.** After a mossling took 7 HP, I moved to the quiet yard and waited ten seconds. Both screens still showed 133/140 with no foe in pursuit. Desktop also kept a food button visible.
+
+[Fresh pond, desktop](media/v2/round1/borrow3-recheck-rest-d.jpg) · [portrait](media/v2/round1/borrow3-recheck-rest-p.jpg)  
+[Action input, desktop](media/v2/round1/borrow3-recheck-act-d.jpg) · [portrait](media/v2/round1/borrow3-recheck-act-p.jpg)  
+[Mossling fight, desktop](media/v2/round1/borrow3-recheck-fight-d.jpg) · [portrait](media/v2/round1/borrow3-recheck-fight-p.jpg)  
+[Quiet yard after the hit, desktop](media/v2/round1/borrow3-recheck-recovery-d.jpg) · [portrait](media/v2/round1/borrow3-recheck-recovery-p.jpg)  
+[Archery thumb slots, desktop](media/v2/round1/borrow3-recheck-course-d.jpg) · [portrait](media/v2/round1/borrow3-recheck-course-p.jpg)  
+[Coffer message, desktop](media/v2/round1/borrow3-recheck-toast-d.jpg) · [portrait](media/v2/round1/borrow3-recheck-toast-p.jpg)  
 
 ## Borrow 4. Countries and roads
 
-**partial**. I walked a 34 to 50 m road leg in each of Meadow, Thicket, Bog, Downs, Ridge and Quarry on both layouts, then opened the map. The bog water, thicket canopy and quarry steps were recognisable, but Ridge and Meadow still shared the bright grass, pale daylight and rounded trees in these views. The fork approaches and stretches of bare road did not establish a level-labelled sign at every fork or a dressed group every 40 to 60 m, even with the map's country bands available.
+**done** on `42114a5`. I walked road sections in all six surface countries on both layouts and opened the map. The meadow has brown earth, the thicket a dark lane under broad crowns, the bog low wet crossings, the downs a pale track and open sky, the ridge grey gravel and conifers, and the quarry cut slate walls. The map showed country names and level bands on both screens.
 
-[map bands desktop](media/v2/round1/borrow4-map-bands-d.jpg) · [portrait](media/v2/round1/borrow4-map-bands-p.jpg)  
-[meadow fork desktop](media/v2/round1/borrow4-meadow-fork-d.jpg) · [portrait](media/v2/round1/borrow4-meadow-fork-p.jpg)  
-[quarry fork desktop](media/v2/round1/borrow4-quarry-fork-d.jpg) · [portrait](media/v2/round1/borrow4-quarry-fork-p.jpg)  
-[ridge desktop](media/v2/round1/borrow4-ridge-d.jpg) · [portrait](media/v2/round1/borrow4-ridge-p.jpg)  
-[meadow desktop](media/v2/round1/borrow4-meadow-d.jpg) · [portrait](media/v2/round1/borrow4-meadow-p.jpg)  
-[thicket desktop](media/v2/round1/borrow4-thicket-d.jpg) · [portrait](media/v2/round1/borrow4-thicket-p.jpg)  
-[bog desktop](media/v2/round1/borrow4-bog-d.jpg) · [portrait](media/v2/round1/borrow4-bog-p.jpg)  
-[downs desktop](media/v2/round1/borrow4-downs-d.jpg) · [portrait](media/v2/round1/borrow4-downs-p.jpg)  
-[quarry desktop](media/v2/round1/borrow4-quarry-d.jpg) · [portrait](media/v2/round1/borrow4-quarry-p.jpg)
+I approached all 12 fingerposts from outside reading distance on each layout and read all 38 arms, including the safe-place wording for the Hollow. At Sedge Tor the plate disappeared when Old Gulper engaged, even within 3.3 m, then appeared at 7.8 to 8.1 m on a quiet approach from the southeast. Sampling all 12 road polylines at intervals of at most 1 m against live surface prop groups, fires, posts and 17 painted waystones gave a longest bare stretch of 51.2 m. I also walked that south-gate stretch from (4, 193) to (0, 242) on both layouts. The spacing figure measures proximity to roadside objects, not how far away a player can recognise one.
+
+[Map bands, desktop](media/v2/round1/borrow4-recheck-map-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-map-p.jpg)  
+[Hollow fork, desktop](media/v2/round1/borrow4-recheck-post-yard-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-post-yard-p.jpg)  
+[Quarry ramp, desktop](media/v2/round1/borrow4-recheck-post-quarry_ramp-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-post-quarry_ramp-p.jpg)  
+[Ford, desktop](media/v2/round1/borrow4-recheck-post-ford-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-post-ford-p.jpg)  
+[Ridge fork, desktop](media/v2/round1/borrow4-recheck-post-ridge-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-post-ridge-p.jpg)  
+[Sedge Tor fork, desktop](media/v2/round1/borrow4-recheck-post-tor-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-post-tor-p.jpg)  
+[South gate approach, desktop](media/v2/round1/borrow4-recheck-long-verge-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-long-verge-p.jpg)  
+[Dewfall Meadow, desktop](media/v2/round1/borrow4-recheck-meadow-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-meadow-p.jpg)  
+[Oldoak Thicket, desktop](media/v2/round1/borrow4-recheck-thicket-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-thicket-p.jpg)  
+[Sedgemere Bog, desktop](media/v2/round1/borrow4-recheck-bog-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-bog-p.jpg)  
+[Barrow Downs, desktop](media/v2/round1/borrow4-recheck-downs-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-downs-p.jpg)  
+[Beacon Ridge, desktop](media/v2/round1/borrow4-recheck-ridge-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-ridge-p.jpg)  
+[Giant’s Quarry, desktop](media/v2/round1/borrow4-recheck-quarry-d.jpg) · [portrait](media/v2/round1/borrow4-recheck-quarry-p.jpg)  
 
 ## Borrow 5. Old Hush
 
