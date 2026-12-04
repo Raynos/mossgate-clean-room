@@ -2,11 +2,33 @@
 // keeps where you stood, so coming back wakes you by the nearest lit fire to it
 // and not at the far end of the map in the Hollow.
 import { FIRES, type FireId } from '../data/roster';
+import { wakeFire } from './combat/hush';
 import type { Game, GameSystem } from './game';
 
 const KEY = 'mossgate.where.v1';
 
 export interface WakePoint { x: number; y: number; z: number; yaw: number; fire: string }
+
+interface WakeFire { id: string; lit: boolean; under: boolean; pos: { x: number; y: number; z: number } }
+
+/**
+ * The fire to wake by for a hero who left off at (x, y, z): the nearest lit one on the same layer
+ * (within 220 m), then through the same safe-rest rule as waking after a fall (combat/hush.ts
+ * wakeFire), so leaving off by the lit Cold Hearth wakes you by the rest brazier outside Old Hush's
+ * ring, not inside it.
+ */
+export function wakeFireFor<F extends WakeFire>(fires: Iterable<F>, x: number, y: number, z: number, under: boolean): F | null {
+  const all = [...fires];
+  let best: F | null = null, bd = 220;
+  for (const f of all) {
+    if (!f.lit || f.under !== under) continue;
+    const d = Math.hypot(f.pos.x - x, (f.pos.y - y) * 2, f.pos.z - z); // a fire on another level counts as further
+    if (d < bd) { bd = d; best = f; }
+  }
+  if (!best) return null;
+  const safe = wakeFire(best.id, (id) => all.some((f) => f.id === id && f.lit));
+  return all.find((f) => f.id === safe) ?? best;
+}
 
 /**
  * A safe place to stand beside a fire: ground at the fire's own foot (not the bottom of the cliff it
@@ -73,12 +95,7 @@ export class Resume implements GameSystem {
     if (!at) return null;
     const [x, y, z] = at as [number, number, number];
     const under = g.world.caves.isUnder(x, y + 0.5, z);
-    let best: { id: string; under: boolean; pos: { x: number; y: number; z: number } } | null = null, bd = 220;
-    for (const f of g.world.fires.all()) {
-      if (!f.lit || f.under !== under) continue;
-      const d = Math.hypot(f.pos.x - x, (f.pos.y - y) * 2, f.pos.z - z); // a fire on another level counts as further
-      if (d < bd) { bd = d; best = f; }
-    }
+    const best = wakeFireFor(g.world.fires.all(), x, y, z, under);
     if (!best) return null;
     const p = g.player.pos;
     // already home: no need to move anyone
