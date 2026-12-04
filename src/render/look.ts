@@ -105,7 +105,11 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
   vec3 over = lookOver(a, N, shadowed, w);
   // night is one blue wash over the whole page, a picture-book night: lighter than the dark really is, and
   // every colour leaning to indigo, so the lamps are the only warm thing on it
-  float night = clamp((uLamp.x - 0.1) / 0.9, 0.0, 1.0);
+  // (uLamp.y: 0 until the sun is down, 1 in full night; dawn and dusk keep their own colours)
+  float night = uLamp.y;
+#ifdef ALIVE
+  night *= 0.45;
+#endif
   float oy = lkLuma(over);
   over = mix(over, (vec3(oy) * vec3(0.46, 0.66, 1.42) + over * 0.35) * 2.1 + vec3(0.008, 0.014, 0.036), night * 0.72);
   float side = dot(N.xz, vec2(0.6, 0.8));

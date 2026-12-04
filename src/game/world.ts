@@ -219,6 +219,8 @@ export class World {
     this.lamps.update(this.lampFires, sig);
     this.contact.update(c, this.under);
     G.uLamp.value.x = 0.1 + 0.9 * (1 - Math.min(1, Math.max(0, (this.sky.elevation + 0.04) / 0.26)));
+    // how much of the night's blue wash lies over the page: none until the sun is down, all of it soon after
+    G.uLamp.value.y = Math.min(1, Math.max(0, (0.01 - this.sky.elevation) / 0.13));
     this.grass.update(cam, !this.under);
     this.flora.field.update(c, this.engine.quality.drawDistance);
     this.flames.gutter = this.sky.mistfall;
