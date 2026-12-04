@@ -528,8 +528,9 @@ its own, and a finished game rather than a demo. What that became:
 The night stopped at 07:50 on 2026-12-04, near the weekly usage limit.
 `NEXT.md` has the state of each open row and how to pick it up.
 
-1. The fifth pass's ten first changes: F03, F06 and F07 are done, F01
-   is half built and uncommitted, F02 was not reproduced, and F04, F05,
+1. The fifth pass's ten first changes: F01, F03, F06 and F07 are done
+   (F01 in 202703a, walked only with a stand-in arrow), F02 was not
+   reproduced, and F04, F05,
    F08, F09 and F10 are not started.
 2. The critic's retest of F01 to F04 on both layouts.
 3. `docs/media/`: golden, zone, hud and features are whole from

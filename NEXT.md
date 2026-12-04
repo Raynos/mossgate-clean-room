@@ -26,12 +26,14 @@ the work stands and what is owed.
 ## The fifth pass's ten, at the end of the night
 
 The night stopped at 07:50 on 2026-12-04 because the weekly usage limit
-was close. Every lane checkpointed and stopped; nothing is running.
-HEAD is green: tsc clean and 880 tests passed on a clean copy.
+was close. Every lane checkpointed and stopped; nothing is running. The
+two changes left in the checkout were finished and committed by 09:10
+(202703a, 70cbd4a), so the checkout is clean. HEAD is green: tsc clean
+and 881 tests passed on a clean copy.
 
 | ID  | What                                        | State             |
 |-----|---------------------------------------------|-------------------|
-| F01 | Quarry marker points through the tower      | Half, uncommitted |
+| F01 | Quarry marker points through the tower      | Done, 202703a     |
 | F02 | Long Stair bend: roof fills a phone view    | Not reproduced    |
 | F03 | First-glide bank: arrow points up the bank  | Done, 79a45d1     |
 | F04 | Return to the road lifts out of the market  | Not started       |
@@ -51,14 +53,19 @@ critic has not retested F01 to F04.
 
 How to pick each one up:
 
-- **F01.** `src/game/vias.ts` and `src/game/vias.test.ts` are modified in
-  the checkout and not committed (lane G's). The lead stops short of the
-  stair tower and rounds a padded corner. The new test still fails for
-  one start, (190, -138.5), by the north-east corner, where its random
-  1 m shoves push the hero onto the stones. Next: shove only where the
-  hero has 0.5 m to spare or hold the corner lead out at 1.2 m; run tsc
-  and the suite on a clean copy; walk (196.1, -132.6) and (202.8, -146)
-  to Flint at 402x874; commit by path.
+- **F01.** Landed in 202703a (`src/game/vias.ts`, lane G's change
+  finished by the lead): the lead stops short of the stair tower, goes
+  by a padded corner, steers a pace off its face when the next step
+  would brush the stones, and leads straight out from on its footprint.
+  The shoved-about test passes for every start. Walked at 402x874 with
+  the arrow set to the way to Flint: from (196.1, -132.6) and from
+  (201, -132.2) the hero rounded the tower and climbed the ramp to
+  (173, 227, -77.5), then stood there in both runs. That aim was the
+  lead's stand-in and not the game's own arrow, so the stop is not
+  proven to be a real hold. The lee start (202.8, -146) could not be
+  walked: the staged spot is inside the flight's collider. Next: play
+  the Flint step itself from those two starts on a phone and see the
+  hero arrive; then the critic's retest.
 - **F02.** Lane R walked the bend on a phone view at six pitches and
   twelve headings and the boom never went under 6.75 m; only a hero
   pressed to the south wall at x 50 to 52 squeezes it to a metre. Its
@@ -78,12 +85,11 @@ How to pick each one up:
   clusters are the Drowned Steps cave (15), the Giant's boots and the
   quarry beacon (11), the drowned hall to Nettle (8) and Hob's Crag (7).
 
-Left uncommitted in the checkout, on purpose:
-
-- `src/game/vias.ts`, `src/game/vias.test.ts`: F01, above.
-- `tools/media/clips.js`, `docs/media/clips/README.md`: lane Q's fix for
-  clips/elite, whose last second is inside a boulder. Held back until
-  the clip is shot again, so caption and video agree.
+Nothing is left uncommitted. Lane Q's fix for clips/elite landed in
+70cbd4a with the clip shot again from 202703a: the ram is set in the
+open to the hero's right and the hero rolls left, away from the
+boulder. The clip is still marked weak: the ram leaves the frame after
+his first charge.
 
 ## The item check
 
@@ -454,8 +460,8 @@ The third pass's groups: graphics 7.17, zone 7.33, MMO 7.25, animation
 
 ## Owed, in order
 
-1. **The fifth pass's open rows** in the table above: F01 to finish,
-   F02 to reproduce, F04, F05, F08, F09 and F10 to start.
+1. **The fifth pass's open rows** in the table above: F01 to walk with the
+   game's own arrow, F02 to reproduce, F04, F05, F08, F09 and F10 to start.
 2. **The critic's retest** of F01 to F04 on both layouts once they land.
 3. **`docs/media/`**: golden, zone, hud and features are whole from
    e4d43a7 (5d74761). Fights, clips and trailers are from 0db0404, one
