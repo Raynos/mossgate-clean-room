@@ -35,6 +35,8 @@ export class Geo {
   private sway: number[] = [];
   /** per vertex, the way its part's grain runs: the long axis of the part (a board's length, a post's height) */
   private grain: number[] = [];
+  /** per vertex: 1 on a square-cut block, 0 elsewhere (coursed masonry is drawn only on built work) */
+  private built: number[] = [];
   private skinI: number[] = [];
   private skinW: number[] = [];
   private idx: number[] = [];
@@ -77,6 +79,8 @@ export class Geo {
     const ex = geo.boundingBox!.max.x - geo.boundingBox!.min.x, ez = geo.boundingBox!.max.z - geo.boundingBox!.min.z;
     if (ex > dy * 1.25 && ex >= ez) _g.set(1, 0, 0); else if (ez > dy * 1.25 && ez > ex) _g.set(0, 0, 1); else _g.set(0, 1, 0);
     _g.transformDirection(mat);
+    // a square-cut block (24 corners) is built work; anything else in stone is a boulder
+    const built = geo.attributes.position.count === 24 || geo.attributes.position.count === 36 ? 1 : 0;
     const base = this.pos.length / 3;
     _c.setHex(o.color ?? 0xffffff, THREE.SRGBColorSpace);
     if (o.colorTop !== undefined) _c2.setHex(o.colorTop, THREE.SRGBColorSpace);
@@ -101,6 +105,7 @@ export class Geo {
       if (sw) this.hasSway = true;
       this.sway.push(sw);
       this.grain.push(_g.x, _g.y, _g.z);
+      this.built.push(built);
       if (o.bone !== undefined) {
         this.rigged = true;
         const w2 = o.bone2 !== undefined ? t * t * 0.5 : 0;
@@ -216,13 +221,15 @@ export class Geo {
 
   get vertexCount(): number { return this.pos.length / 3; }
 
-  build(opts: { smooth?: boolean; grain?: boolean } = {}): THREE.BufferGeometry {
+  build(opts: { smooth?: boolean; grain?: boolean; course?: boolean } = {}): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
     if (this.hasSway) g.setAttribute('aSway', new THREE.Float32BufferAttribute(this.sway, 1));
     if (opts.grain && this.grain.length === this.pos.length) g.setAttribute('aGrain', new THREE.Float32BufferAttribute(this.grain, 3));
+    // stone: the same attribute, but zero off built work, so a boulder is left alone
+    if (opts.course && this.grain.length === this.pos.length) g.setAttribute('aGrain', new THREE.Float32BufferAttribute(this.grain.map((v, i) => v * this.built[(i / 3) | 0]), 3));
     if (this.rigged) {
       g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(this.skinI, 4));
       g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(this.skinW, 4));

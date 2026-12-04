@@ -25,6 +25,8 @@ export interface ToonOpts {
   grain?: boolean;
   /** Leaf, turf and thatch: laid in short dabs of the brush that run down the surface. Ink look only. */
   dabs?: boolean;
+  /** Built stone laid in courses. Needs `aGrain`, zero off built work (art/geo.ts build({ course })). Ink look only. */
+  course?: boolean;
   /** Stone: a few wandering cracks and a settled, grainy wash. Ink look only. */
   cracks?: boolean;
   /** Moss creeping over upward faces (0..1). */
@@ -43,13 +45,13 @@ varying vec3 vCol;
 attribute float aSway;
 uniform float uWindAmt;
 #endif
-#ifdef GRAIN
+#if defined(GRAIN) || defined(COURSE)
 attribute vec3 aGrain;
 varying vec3 vGrain;
 #endif
 void main() {
   ${VERT_BODY}
-  #ifdef GRAIN
+  #if defined(GRAIN) || defined(COURSE)
     vGrain = mat3(modelMatrix) * aGrain;
   #endif
   #ifdef WIND
@@ -85,7 +87,7 @@ uniform vec3 uMossCol;
 varying vec3 vWp;
 varying vec3 vN;
 varying vec3 vCol;
-#ifdef GRAIN
+#if defined(GRAIN) || defined(COURSE)
 varying vec3 vGrain;
 #endif
 ${COMMON}
@@ -167,6 +169,24 @@ void main() {
     albedo *= 0.9 + 0.2 * smoothstep(0.35, 0.65, dn2);
   }
   #endif
+  #ifdef COURSE
+  if (dot(vGrain, vGrain) > 0.25 && abs(N.y) < 0.75) {
+    // Built stone is laid in courses: a bed joint every third of a metre, and upright joints that break bond from
+    // one course to the next. Each block takes its own tone, and the pen goes round it.
+    vec3 cs = cross(N, vec3(0.0, 1.0, 0.0));
+    cs = normalize(cs);
+    float cu = dot(vWp, cs), cv = vWp.y / 0.34;
+    float row = floor(cv), rf = fract(cv);
+    float rh = fract(sin(row * 91.7) * 43758.5453);
+    float bu = cu / mix(0.62, 0.86, rh) + rh * 5.0;
+    float bi = floor(bu), bf = fract(bu);
+    float bh = fract(sin((bi + row * 37.0) * 12.9898) * 43758.5453);
+    float cfine = 1.0 - smoothstep(24.0, 64.0, distance(vWp, uCamPos));
+    float joint = max(smoothstep(0.1, 0.03, min(rf, 1.0 - rf)), smoothstep(0.06, 0.02, min(bf, 1.0 - bf))) * cfine;
+    albedo *= mix(1.0, 0.86 + bh * 0.3, cfine);
+    albedo *= 1.0 - 0.42 * joint;
+  }
+  #endif
   #ifdef CRACKS
   {
     // Stone: pigment settled in the grain, and a few wandering cracks where two low waves of noise cross level
@@ -205,6 +225,7 @@ export function toon(o: ToonOpts = {}): ToonMaterial {
   if (o.grain && LOOK) defines.GRAIN = '';
   if (o.cracks && LOOK) defines.CRACKS = '';
   if (o.dabs && LOOK) defines.DABS = '';
+  if (o.course && LOOK) defines.COURSE = '';
   const m = new THREE.ShaderMaterial({
     uniforms: {
       ...G,
