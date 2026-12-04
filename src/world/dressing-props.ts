@@ -460,3 +460,54 @@ export function trough(ps: PropSet, name: string): void {
 }
 
 export { hangingLantern, hayBale, signPost };
+
+// ---------------------------------------------------------------- the warm wind (the Updraft Hall's ride)
+
+/**
+ * A column of rising air drawn the way the ink draws wind: pale strokes climbing in a slow spiral, and thistledown
+ * carried up among them. `h` metres tall, `r` wide at the foot, at the local origin.
+ */
+export function windColumn(ps: PropSet, h: number, r: number, seed: number): void {
+  const q = mulberry32(seed), G = ps.leaf, n = Math.round(h * 2.2);
+  for (let i = 0; i < n; i++) {
+    const u = (i + q() * 0.8) / n, a = u * 9.5 + q() * 1.2, rr = r * (0.35 + q() * 0.65) * (1 + u * 0.5), len = 0.5 + q() * 1.3;
+    G.box(0.035, len, 0.035, [Math.cos(a) * rr, u * h + len / 2, Math.sin(a) * rr, 0.18 * Math.sin(a), 0, -0.18 * Math.cos(a)], { color: i % 3 ? 0xfff1c8 : 0xffd9a0, glow: 0.75, sway: [0.5, 1.6] });
+  }
+  for (let i = 0; i < Math.round(h * 0.7); i++) {
+    const a = q() * 6.28, rr = r * q() * 1.2, y = 0.6 + q() * (h - 0.8);
+    const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+    G.ico(0.035, 0, [x, y, z], { color: 0x8a6a48 });
+    for (let k = 0; k < 5; k++) { const b = (k / 5) * 6.28; G.limb(x, y, z, x + Math.cos(b) * 0.1, y + 0.16, z + Math.sin(b) * 0.1, 0.008, 0.004, 3, { color: 0xffffff, glow: 0.5, sway: [0.6, 1.2] }); }
+  }
+}
+
+/** A pole whose ribbons stream straight up: the sign that the air here rises. */
+export function windRibbons(ps: PropSet, seed: number, cols: number[] = [0xc9493a, 0xe9dfc2, 0x3f6fae, 0xe2b23c]): void {
+  const q = mulberry32(seed), W = ps.wood, G = ps.leaf, top = 2.3;
+  W.limb(0, -0.3, 0, 0.04, top, 0, 0.07, 0.05, 5, { color: C.timber, colorTop: C.timberLight });
+  W.box(0.5, 0.06, 0.06, [0.04, top - 0.08, 0], { color: C.timber });
+  cols.forEach((c, i) => {
+    const x0 = -0.17 + i * 0.14, lean = (q() - 0.5) * 0.5, n = 5 + Math.floor(q() * 3);
+    let x = x0, y = top - 0.05, z = 0;
+    for (let k = 0; k < n; k++) {
+      const wob = Math.sin(k * 1.3 + i * 2) * 0.16, dy = 0.3, nx = x + (lean * 0.12 + wob * 0.12), nz = z + Math.cos(k * 1.1 + i) * 0.05;
+      G.box(0.11 - k * 0.008, dy + 0.03, 0.012, [(x + nx) / 2, y + dy / 2, (z + nz) / 2, 0, 0, -(nx - x) / dy], { color: c, colorTop: c, sway: [0.4 + k * 0.12, 1.4] });
+      x = nx; y += dy; z = nz;
+    }
+  });
+}
+
+/**
+ * A vent's kerb: `n` worn blocks in a ring of radius `r` round a dark mouth, each cut with a rising stroke. Laid in
+ * the plain paint where `plain` is set (underground, where the stone paint's moss would be wrong).
+ */
+export function ventKerb(ps: PropSet, r: number, n: number, seed: number, mouth = 0x17141c): void {
+  const q = mulberry32(seed), S = ps.stone, G = ps.leaf;
+  G.cyl(r - 0.25, r - 0.25, 0.03, 14, [0, 0.02, 0], { color: mouth, flat: true });
+  G.cyl(r * 0.55, r * 0.55, 0.035, 12, [0, 0.03, 0], { color: 0x3a2a22, glow: 0.25, flat: true });
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * 6.2832 + (q() - 0.5) * 0.08, h = 0.26 + q() * 0.2;
+    S.box(0.5 + q() * 0.14, h, (6.2832 * r) / n - 0.08, [Math.cos(a) * r, h / 2 - 0.05, Math.sin(a) * r, 0, -a, (q() - 0.5) * 0.1], { color: 0x5a5868, colorTop: 0x9a98a8, lumpy: 0.05, seed: seed + i });
+    if (i % 2 === 0) G.box(0.03, h * 0.6, 0.05, [Math.cos(a) * (r + 0.27), h * 0.45, Math.sin(a) * (r + 0.27), 0, -a, 0], { color: 0xffc66e, glow: 0.9 });
+  }
+}

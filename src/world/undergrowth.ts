@@ -6,6 +6,8 @@ import { C, PropSet, barrel, basket, bench, crate, stall } from '../art/kit';
 import { mulberry32, type Rng } from '../core/math';
 import { BOUNCERS, SWINGS, ZIPLINES } from '../game/data/rigs';
 import { G } from '../render/globals';
+import { UPDRAFT_FOOT } from '../game/updraftride';
+import { ventKerb, windColumn, windRibbons } from './dressing-props';
 import type { Heights } from './heights';
 import { ROOMS, SHAFTS, TUNNELS, UNDER_FIRE_XZ, type Under, type UnderZone } from './under';
 
@@ -381,6 +383,17 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     const bx = pit.x + 9.5, bz = pit.z + 3, tx = -218, tz = -87.5;
     ps.wood.limb(bx, pit.floor - 0.5, bz, tx + 1, top + 9, tz - 1, 0.3, 0.2, 6, { color: 0x4a3626, colorTop: 0x6e5236, lumpy: 0.05 });
     ZIPLINES.push({ id: 'toad_root', a: [bx, pit.floor + 0.2, bz], b: [tx, top + 0.3, tz], speed: 11, label: 'Ride the root up' });
+  }
+
+  // ---- the Updraft Hall's west vent, where the warm wind takes a rider up (src/game/updraftride.ts): a kerbed mouth
+  // in the floor, the air over it drawn rising all the way to the roof, and ribbon poles that stream straight up
+  {
+    const ps = set('glowworm'), { x, z } = UPDRAFT_FOOT, f = H.floorAt(x, z), top = Math.min(60, H.ceilAt(x, z) - f - 1);
+    ps.at(x, f, z, 0, 1, () => { ventKerb(ps, 2.1, 10, 5300); windColumn(ps, top, 1.5, 5301); });
+    for (const [dx, dz, sd] of [[-3.4, 1.2, 5302], [-2.2, -3.1, 5303], [1.6, 3.4, 5304]] as const) {
+      if (H.caveOpen(x + dx, z + dz)) ps.at(x + dx, H.floorAt(x + dx, z + dz), z + dz, 0.6, 1, () => windRibbons(ps, sd));
+    }
+    pool(x, z, 9, 0xffc66e, 0.9);
   }
 
   // ---- the Root Swings: hanging roots over the chasm, and a root to climb out by
