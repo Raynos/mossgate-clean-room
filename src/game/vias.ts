@@ -80,8 +80,14 @@ const TOR_PATH_LEN = project(TOR_PATH.pts, ...(TOR_PATH.pts.at(-1) as [number, n
 // from below leaves the road for the slope east of it, where a playtester was held at (21.6, -186), under the
 // road's edge (docs/PLAYTHROUGH-R1.md, problem 46).
 const NORTH_ROAD = ROADS.find((r) => r.pts[1][0] === 0 && r.pts[1][1] === -34)!.pts;
-export const BY_ROAD: readonly { name: string; at: [number, number]; r: number; gate: [number, number]; road: readonly V2[] }[] = [
+// The High Beacon stands at the far end of the ridge trail, on the roof of the zone: the straight line from the Hollow
+// end of the trail runs up the High Pass slopes, where a hero by thumb was held at (-8, -134) within 30 m.
+const RIDGE_TRAIL = ROADS.find((r) => r.pts[0][0] === 16 && r.pts[0][1] === -128)!.pts;
+export const BY_ROAD: readonly { name: string; at: [number, number]; r: number; gate: [number, number]; road: readonly V2[]; last?: number }[] = [
   { name: 'the High Pass', at: [16, -176], r: 25, gate: [15.2, -150], road: NORTH_ROAD },
+  // (the trail's last leg runs along the top of a bank: straight at the beacon from 12 m out left it for the bank's
+  // face, 4 m down, so the arrow keeps to the trail to its end on the beacon's flat)
+  { name: 'the High Beacon', at: [-206, -201], r: 16, gate: [-184, -192], road: RIDGE_TRAIL, last: 3 },
 ];
 let GRAPH: Graph | null = null;
 const routes = new Map<string, { pts: [number, number][]; len: number; gate: number }>();
@@ -112,7 +118,7 @@ export function roadVia(from: XZ & { y?: number }, to: XZ): { x: number; y: numb
   if (r.pts.length < 2) return null;
   const p = project(r.pts, from.x, from.z);
   // far from any road, or the last stretch: the goal
-  if (p.off > 60 || r.len - p.s < 12) return null;
+  if (p.off > 60 || r.len - p.s < (goal.last ?? 12)) return null;
   // on the road: along it; off it: onto it, short of the gate
   const s = p.off <= 4 ? Math.min(r.len, p.s + LEAD) : Math.min(r.gate, p.s + 2);
   const [x, z] = along(r.pts, s);

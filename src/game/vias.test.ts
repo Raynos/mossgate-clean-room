@@ -86,6 +86,25 @@ describe('ways round on the land', () => {
     expect(surfaceVia({ x: 14, z: -170 }, fire)).toBe(null);
   });
 
+  it('for the High Beacon it leads along the ridge trail, from the Hollow end of it to the beacon', () => {
+    const fire = { x: -210, z: -197 }, ridge = BY_ROAD[1].road;
+    // on the trail: along it, ahead of you; and from the north road below its foot, up onto it
+    for (const [x, z] of [[16, -128], [0, -144], [-28, -172], [-74, -192], [-118, -182], [-152, -180], [-184, -192], [-189.1, -195.1], [-193.1, -197.4], [6, -100]]) {
+      const v = surfaceVia({ x, y: surfaceHeight(x, z), z }, fire)!;
+      expect(v, `${x},${z}`).not.toBe(null);
+      const q = project(ridge, v.x, v.z);
+      if (project(ridge, x, z).off < 4) {
+        expect(q.off, `${x},${z}`).toBeLessThan(0.5);
+        expect(q.s, `${x},${z}`).toBeGreaterThan(project(ridge, x, z).s);
+      }
+    }
+    // where a hero steering by the arrow was held, on the slope off the trail's first leg: back onto the trail
+    const v = surfaceVia({ x: -8.3, y: 287.2, z: -133.5 }, fire)!;
+    expect(project(ridge, v.x, v.z).off).toBeLessThan(0.5);
+    // at the top: the beacon itself
+    expect(surfaceVia({ x: -200, y: surfaceHeight(-200, -200), z: -200 }, fire)).toBe(null);
+  });
+
   it('from the quarry pit\'s floor it leads along the floor to the ramp\'s foot and up the ramp, for a goal above', () => {
     const flint = { x: 114, y: 249.6, z: -96 }, ramp = QUARRY_RAMP.pts;
     const top = project(ramp, ...(ramp[0] as [number, number])).s, foot = project(ramp, 207.8, -138.4).s;
