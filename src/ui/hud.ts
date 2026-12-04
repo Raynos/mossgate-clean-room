@@ -43,7 +43,7 @@ const FIGHT_R = 28;
 const LOG_SECS = 14;
 type MenuId = 'bag' | 'quests' | 'map' | 'char' | 'menu';
 
-interface Tag { e: HTMLElement; sig: string; hpEl: HTMLElement | null; used: boolean }
+interface Tag { e: HTMLElement; sig: string; hpEl: HTMLElement | null; used: boolean; dim?: boolean }
 interface Dmg { e: HTMLElement; t: number; life: number; x: number; y: number; z: number; ox: number; rise: number; on: boolean }
 interface Foe { uid: number; name: string; level: number; hp: number; maxHp: number; tier: string; aggro: boolean; state: string; x: number; y: number; z: number }
 
@@ -89,6 +89,8 @@ export class Hud {
   private zoneEl!: HTMLElement; private trk!: HTMLElement;
   private menuRow!: HTMLElement; private glyph!: HTMLElement; private trayT = 0;
   private promptEl!: HTMLElement; private promptSig = ''; private promptLabel: string | null = null;
+  /** whose prompt is up: their name stays full while the other names stand back */
+  private promptSub: string | null = null;
   private logEl!: HTMLElement;
   private laneRev = -1; private feedRev = -1;
   private xh!: HTMLElement; private xhRing!: SVGCircleElement; private xhHit!: HTMLElement;
@@ -342,6 +344,7 @@ export class Hud {
   }
   setPrompt(p: Prompt | null): void {
     this.promptLabel = p ? p.label : null;
+    this.promptSub = p?.sub ?? null;
     const sig = p ? p.label + '|' + (p.sub ?? '') + '|' + (p.icon ?? '') : '';
     if (sig === this.promptSig) return;
     this.promptSig = sig;
@@ -413,6 +416,8 @@ export class Hud {
     pl.push(_v.x, _v.y, hw, th);
     t.e.style.display = 'block';
     t.e.style.transform = `translate(${_v.x.toFixed(1)}px,${_v.y.toFixed(1)}px)`;
+    const dim = !!this.promptSub && !!o.name && o.hp === undefined && o.name !== this.promptSub;
+    if (dim !== !!t.dim) { t.dim = dim; t.e.style.opacity = dim ? '0.6' : ''; }
     t.used = true;
   }
 

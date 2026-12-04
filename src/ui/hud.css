@@ -54,7 +54,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 .pip.flame svg { color: #c4501a; }
 
 /* ---------------------------------------------------------------- round buttons */
-.ab { position: absolute; pointer-events: auto; border-radius: 50%; background: var(--glass); border: 0.22rem solid var(--line); color: var(--cream); display: grid; place-items: center; transition: transform 0.07s, background 0.1s, opacity 0.25s; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.25); touch-action: none; }
+.ab { position: absolute; pointer-events: auto; border-radius: 50%; background: var(--glass); border: 0.22rem solid var(--line); color: var(--cream); display: grid; place-items: center; transition: transform 0.07s, background 0.1s, opacity 0.25s; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); box-shadow: 0 0 0 0.14rem rgba(246, 206, 128, 0.6), 0 0.2rem 0.8rem rgba(0, 0, 0, 0.25); touch-action: none; }
 .ab > svg { width: 56%; height: 56%; filter: drop-shadow(0 0.1rem 0.15rem rgba(0, 0, 0, 0.5)); pointer-events: none; }
 .ab.down { transform: scale(0.9); background: rgba(244, 182, 60, 0.55); border-color: #fff; }
 .ab.big { border-width: 0.3rem; background: rgba(34, 25, 17, 0.42); }
@@ -170,7 +170,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1512; ove
 
 /* ---------------------------------------------------------------- world-space tags */
 .tags { position: absolute; inset: 0; overflow: hidden; }
-.tag { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; white-space: nowrap; text-align: center; display: none; }
+.tag { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; white-space: nowrap; text-align: center; display: none; transition: opacity 0.25s; }
 .tag > div { transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; }
 .tag .nm { font: 800 1.25rem var(--body); text-shadow: 0 0.1rem 0.2rem #000, 0 0 0.6rem rgba(0, 0, 0, 0.8); }
 .tag .rl { font: 700 0.95rem var(--body); opacity: 0.85; text-shadow: 0 0.1rem 0.2rem #000; }

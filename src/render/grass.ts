@@ -114,6 +114,11 @@ void main() {
   float camD = distance(vec3(base.x, gt.r, base.y), uCamPos);
   float nearCam = smoothstep(0.5, 3.2, camD);
   float hgt = mix(0.2, 0.5, seed) * (0.75 + biome.a * 0.4) * fade * keep * nearCam;
+  // whoever stands in the grass has trodden a pocket about themselves: the blades at their feet are short, so
+  // boots and hem are seen and a figure is not sunk to the knee in the verge
+  float trod = 0.0;
+  for (int i = 0; i < 8; i++) trod = max(trod, uBodies[i].w * (1.0 - smoothstep(uBodies[i].z * 0.7, uBodies[i].z * 2.0, distance(base, uBodies[i].xy))));
+  hgt *= 1.0 - 0.6 * min(trod, 1.0);
   float clump = 0.5, plume = 0.0;
 #ifdef LOOK_INK
   // The meadow grows in tussocks: tall loose clumps with cropped turf between them, and here and there a stalk
@@ -195,7 +200,10 @@ void main() {
   keep *= step(seed2, (mask.b * 0.8 + smoothstep(0.5, 0.75, drift) * 0.9) * biome.a);
   float dist = distance(base, uCenter);
   float fade = 1.0 - smoothstep(uPatch * 0.34, uPatch * 0.47, dist);
-  float size = mix(0.8, 1.3, seed) * fade * keep;
+  // (a flower right under the lens folds away, as the blades do)
+  float size = mix(0.8, 1.3, seed) * fade * keep * smoothstep(0.7, 2.6, distance(vec3(base.x, gt.r, base.y), uCamPos));
+  // and none grows through whoever stands there
+  for (int i = 0; i < 8; i++) size *= 1.0 - 0.85 * uBodies[i].w * (1.0 - smoothstep(uBodies[i].z * 0.6, uBodies[i].z * 1.5, distance(base, uBodies[i].xy)));
   // closed and nodding while the land sleeps; open when the morning reaches them
   float open = smoothstep(0.25, 0.75, wake + (seed2 - 0.5) * 0.3);
 
