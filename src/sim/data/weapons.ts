@@ -143,14 +143,15 @@ export const WEAPON_DATA: Record<WeaponId, WeaponData> = {
     upgradeCost: 1.2,
   },
   billhooks: {
-    id: 'billhooks', name: WEAPONS.billhooks.name, kind: 'melee', base: 0.72, speed: 'fast', range: 1.8, arcDeg: 120,
+    id: 'billhooks', name: WEAPONS.billhooks.name, kind: 'melee', base: 0.72, speed: 'fast', range: 2.0, arcDeg: 120,
     light: [
       { name: 'Snip', mult: 1.0, stagger: 6 },
       { name: 'Snip', mult: 1.0, stagger: 6 },
       { name: 'Lop', mult: 1.1, stagger: 8 },
       { name: 'Hedge Hook', mult: 1.5, stagger: 14 },
     ],
-    heavy: { name: 'Cross Cut', mult: 2.0, stagger: 24, chargeTime: 0.5 },
+    // the cross cut is what answers a hard hide or a bogle's guard (combat/weapons.test.ts)
+    heavy: { name: 'Cross Cut', mult: 2.4, stagger: 32, chargeTime: 0.5 },
     skill: skill('billhooks', 0.6, 6, 10, 'A whirl of eight quick cuts, like a hedge getting its spring trim.', 8),
     upgradeCost: 1.3,
   },

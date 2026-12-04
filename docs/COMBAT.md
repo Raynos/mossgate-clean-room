@@ -67,13 +67,34 @@ fight as 180 s.
 
 | Band  | Masher won | Time  | Health lost | Answer won | Time | Lost |
 |-------|------------|-------|-------------|------------|------|------|
-| 1-3   | 12/12      | 7.9   | 30%         | 12/12      | 9.9  | 6%   |
-| 4-6   | 12/12      | 11.0  | 31%         | 12/12      | 9.3  | 3%   |
-| 7-9   | 14/18      | 54.4  | 52%         | 18/18      | 10.6 | 9%   |
-| 10-12 | 14/18      | 53.3  | 64%         | 18/18      | 11.1 | 7%   |
-| 13-15 | 2/18       | 162.9 | 97%         | 18/18      | 14.1 | 11%  |
-| 16-18 | 16/18      | 40.0  | 69%         | 18/18      | 14.1 | 16%  |
-| 19-20 | 6/6        | 28.3  | 62%         | 6/6        | 17.2 | 12%  |
+| 1-3   | 12/12      | 7.8   | 30%         | 12/12      | 10.0 | 8%   |
+| 4-6   | 12/12      | 12.5  | 36%         | 12/12      | 9.2  | 6%   |
+| 7-9   | 14/18      | 54.0  | 50%         | 18/18      | 12.9 | 10%  |
+| 10-12 | 14/18      | 52.7  | 65%         | 18/18      | 11.3 | 7%   |
+| 13-15 | 2/18       | 162.9 | 97%         | 18/18      | 14.3 | 13%  |
+| 16-18 | 15/18      | 48.2  | 73%         | 18/18      | 16.8 | 16%  |
+| 19-20 | 5/6        | 54.5  | 76%         | 6/6        | 17.7 | 8%   |
+
+(Measured after a heavy and a skill stopped counting their poise twice; the
+thornhound's poise went from 2 to 1.4 to keep its pounce worth answering.)
+
+## Every weapon (weapons.test.ts)
+
+The same bots and bands with each kit. The axe, the greatsword, the kettle
+and the longbow (both with the staff) keep every band fair. Billhooks did
+not: fast and short, they out-cut a heavy through a hard hide. Their reach
+went from 1.8 to 2.0 m and the Cross Cut from 2.0x (stagger 24) to 2.4x
+(stagger 32). That fixed the barrows (16-18); on the thicket and the bog
+(4-6, 7-9) mashing is still nearly as quick as the answer, though the
+answer wins every fight with under half the harm.
+
+| Kit        | Answer lost, worst band | Masher lost, 7-9 | Bands fully fair |
+|------------|-------------------------|------------------|------------------|
+| axe        | 26% (16-18)             | 63%              | all              |
+| greatsword | 19% (16-18, 19-20)      | 69%              | all              |
+| billhooks  | 14% (7-9)               | 34%              | all but 4-9      |
+| kettle     | 14% (13-15)             | 50%              | all              |
+| longbow    | 16% (16-18)             | 50%              | all              |
 
 ## Fair elites (elites.test.ts)
 
@@ -99,6 +120,31 @@ fight as 180 s.
 - Health 2.35x, blows 0.7x (hush.ts). A level-20 bot in quest gear (staff,
   sling, flame, 3 honey cakes, 2 tarts) with human limits wins in about 3 to
   4 minutes; one that never lights the hearth loses; a masher dies in 35 s.
+
+## In the real game (desktop 1440x900, phone 402x874)
+
+Fought by real keys, mouse and touch; scenes set by script. Held up:
+
+- Meadow pack (band 2): cleared, 32 of 120 lost; lights 13 to 18.
+- Bog pack of three toads (band 8): three tokens, three attack at once.
+  Answering (roll the hop, hit it open) left 144 of 240; open blows did
+  62 (light) and 98 (heavy) against 31 shut.
+- Hard hide: a light into a shut toad or bogle does 11 to 17 (block).
+- Mist: an unlit staff does 17 to a wisp, a lit one 53 plus burns.
+- Bogle: lights draw two ripostes in 37 s; a heavy breaks the guard and
+  the fight ends in 7 s.
+- Brindle: tells read, open after a missed pounce (120 heavy), leashes
+  home and heals to 874 of 874.
+- Old Hush: lost twice, won once by real input (about 100 s of fighting).
+
+Changed because of it:
+
+- Blows that leave a foe open on a miss now draw their lane (see Tells).
+- The hero woke by the hearth, inside his ring, after lighting it; the
+  wake now goes to the Last Rest Brazier while it burns.
+- Snuffers never put out a rest fire.
+- Tips: a hard hide, mist, a riposte and an open foe each get one tip
+  (combat/lessons.ts, src/ui/tips.ts).
 
 ## Hit weight (weight.ts, weight.test.ts)
 
