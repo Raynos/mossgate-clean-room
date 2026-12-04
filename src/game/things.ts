@@ -23,6 +23,7 @@ import type { Game, GameSystem } from './game';
 import type { Interact, InteractHandle, InteractPrompt } from './interact';
 import { Debounce, QuestStore } from './persist';
 import { nextDoor } from './underway';
+import { pickTarget } from './waypick';
 import { WAYMARKS, surfaceVia } from './vias';
 
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
@@ -130,18 +131,8 @@ export class Things implements GameSystem {
       this.pois.push({ id, x, z, r, inside: false, vista: null, y: id === 'long_stair' ? g.world.H.h(x, z) : g.world.H.floorAt(x, z) });
     }
     this.addBoard();
-    // the tracked step points at the nearest thing you can do for it (a climb counts thrice: a cave floor under your feet is far)
-    g.quests.chooser = (targets) => {
-      const p = g.player.pos;
-      let best: Waypoint | null = null, bd = Infinity;
-      for (const t of targets) {
-        const at = g.locate(t);
-        if (!at) continue;
-        const d = Math.hypot(at.x - p.x, at.z - p.z) + Math.abs(at.y - p.y) * 3;
-        if (d < bd) { bd = d; best = t; }
-      }
-      return best;
-    };
+    // the tracked step points at the nearest thing you can do for it, or with a flame in hand at the cold fire it wants
+    g.quests.chooser = (targets) => pickTarget<Waypoint>(targets, (t) => g.locate(t), g.player.pos, g.player.flame, (t) => g.world.fires.fires.has(t as never));
     this.wire();
     this.catchUp();
   }
@@ -365,7 +356,7 @@ export class Things implements GameSystem {
     g.engine.scene.add(view.root);
     const slot: ChestSlot = {
       def, view, x: def.x, y, z: def.z, open, busy: false, t: -1, glintT: Math.random(),
-      prompt: { label: def.tier === 'coffer' ? 'Open the coffer' : 'Open the barrow chest', sub: def.tier === 'coffer' ? 'A mossy coffer' : 'A bronze-bound casket', icon: 'chest' },
+      prompt: { label: def.tier === 'coffer' ? 'Open the coffer' : 'Open the barrow chest', sub: def.note ? 'Words are scratched on its lid' : def.tier === 'coffer' ? 'A mossy coffer' : 'A bronze-bound casket', icon: 'chest' },
       dot: { x: def.x, z: def.z, kind: 'chest' },
     };
     this.chests.push(slot);
@@ -397,6 +388,8 @@ export class Things implements GameSystem {
     p.ring(top.x, s.y + 0.1, top.z, 0xffe2a0, 3.4, 0.5, 2);
     for (let i = 0; i < 10; i++) p.emit({ x: top.x + (Math.random() - 0.5) * 0.5, y: top.y, z: top.z + (Math.random() - 0.5) * 0.4, vx: (Math.random() - 0.5) * 0.8, vy: 1.6 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 0.8, life: 0.9 + Math.random() * 0.6, size: 0.16, sizeEnd: 0.02, color: 0xffe9a8, glow: 3, gravity: 1.2, drag: 1.4, shape: Shape.Star, additive: true });
     g.bus.emit('chestOpened', { id: s.def.id, zone: s.def.zone, tier: s.def.tier });
+    // what is scratched on the lid (the Ford path's coffer says how to reach the Millrace flag)
+    if (s.def.note) g.bus.emit('toast', { text: s.def.note, kind: 'info' });
     this.saveSoon.poke();
   }
 
