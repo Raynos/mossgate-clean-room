@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAMPS, ELITE_SPOTS } from '../data/population';
-import { BUSY_NOTICE, JOIN_LEVELS, noticeRange, STARTER_LEVEL, starterGap } from './camps';
+import { BUSY_NOTICE, ELITE_LEVELS, JOIN_LEVELS, noticeRange, STARTER_LEVEL, starterGap } from './camps';
 import { KINDS } from './kinds';
 import { makeRig, run } from './testing';
 
@@ -22,13 +22,13 @@ describe('one fight at a time in the first hour', () => {
     expect(noticeRange(14, false, 2, 1)).toBe(14);
     expect(noticeRange(14, true, 2, 1)).toBe(BUSY_NOTICE);
     expect(noticeRange(14, true, 1 + JOIN_LEVELS + 1, 1)).toBe(0);
-    expect(noticeRange(18, false, 1 + JOIN_LEVELS + 1, 1, true)).toBe(BUSY_NOTICE);
-    expect(noticeRange(18, false, 1 + JOIN_LEVELS, 1, true)).toBe(18);
+    expect(noticeRange(18, false, 1 + ELITE_LEVELS + 1, 1, true)).toBe(BUSY_NOTICE);
+    expect(noticeRange(18, false, 1 + ELITE_LEVELS, 1, true)).toBe(18);
   });
 
-  it('a level 1 hero walking past Burrbeard at 15 m is left alone; at level 2 he comes', () => {
+  it('a level 1 or 2 hero walking past Burrbeard (level 4) at 15 m is left alone; at level 3 he comes', () => {
     const spot = ELITE_SPOTS.find((e) => e.elite === 'burrbeard')!;
-    for (const [level, wakes] of [[1, false], [2, true]] as const) {
+    for (const [level, wakes] of [[1, false], [2, false], [3, true]] as const) {
       const r = makeRig(level, 5);
       r.world.setCamps([], [spot]);
       r.player.x = spot.x + 60; r.player.z = spot.z;
