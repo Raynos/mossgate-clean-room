@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ELITES, ENEMIES, WEAPONS, type EliteId, type EnemyId, type OddmentId, type WeaponId } from '../data/roster';
 import { ITEMS } from './data/items';
 import { kindsNearLevel } from './data/loot';
-import { KILN_TIERS, PACK_TIERS, WEAPON_PRICES } from './data/shops';
+import { GOODS, KILN_TIERS, PACK_TIERS, WEAPON_PRICES } from './data/shops';
+import { MAIN } from './quests/content/main';
 import { mulberry32 } from './rng';
 import { KILLS_PER_MINUTE, MAX_LEVEL, QUEST_ACORN_RATIO, xpToNext } from './rules';
 import { Sim } from './sim';
@@ -220,5 +221,15 @@ describe('economy', () => {
       console.log({ minutes: r.minutes, weapons: r.weaponBoughtAt, kiln: r.kilnAt, pack: r.packAt, upgrades: r.upgradesAt, kill: r.killAcorns, quest: r.questAcorns, sell: r.sellAcorns, bounty: r.bountyAcorns });
     }
     expect(r.log.length).toBe(MAX_LEVEL - 1);
+  });
+});
+
+describe('the first purse', () => {
+  it('First Light pays for a honey cake at the inn, so the first meal needs no selling', () => {
+    const first = MAIN.find((q) => q.id === 'main_first_light')!;
+    const cake = GOODS.dunmow.find((g) => g.id === 'honey_cake')!;
+    const cheapest = Math.min(...GOODS.dunmow.filter((g) => !g.minLevel).map((g) => g.acorns));
+    expect(first.rewards.acorns).toBeGreaterThanOrEqual(cake.acorns);
+    expect(first.rewards.acorns).toBeGreaterThanOrEqual(cheapest);
   });
 });

@@ -25,7 +25,8 @@ export const MAIN: QuestEntry[] = [
         onDone: '.lit',
       },
     ],
-    rewards: { ...chapter(1, 1.6), weapon: 'staff' },
+    // the first purse buys the first hot meal at the Kettle and Wick (a honey cake, or two crumpets)
+    rewards: { ...chapter(1, 1.6), acorns: 12, weapon: 'staff' },
     talk: {
       accept: [
         'There you are. Kettle’s cold, sky’s grey, and it’s been first light for about a hundred years.',
