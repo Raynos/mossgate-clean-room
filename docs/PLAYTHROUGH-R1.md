@@ -14,7 +14,9 @@ counted with the chapter that waited on them.
 | 4  | The Way Down          | 9   | 0      | lantern arrow at your own feet   |
 | 5  | Thistledown and Tusk  | 11  | 0      | glide landed 220 m off           |
 | 6  | The Wheel in the Dark | 50  | 10     | no way out of the Drowned Places |
-| 7  | Glowworm Sky          | -   | -      | not played yet                   |
+| 7  | Glowworm Sky          | 17  | 3      | axe and sling missed the moths   |
+| 8  | The Unfinished Giant  | 40  | 3      | no way out of the quarry pit     |
+| 9  | The Great Barrow      | -   | -      | not played yet                   |
 
 Chapter 6 includes Toads in the Trough (8 min, 3 deaths), taken because
 chapter 6 opens at level 8 and chapter 5 ends at level 7.
@@ -37,7 +39,14 @@ along. Things were changed through it only here:
    Tor, moved back up onto the bog by the Tor.
 5. Once: moved onto Sedge Tor's summit after reaching it twice by hand on
    the boar and sliding off both times.
-6. Tests of fixes: a fresh save three times to replay First Light, and
+6. Chapter 7: weapons set to +2 and the kiln to 1 at level 11, the curve
+   the media tools' story() assumes; then god mode and three glowmoth
+   kills by script, after three deaths and melee that would not land.
+7. Chapter 8: god mode for the Giant's shoulder and crown after two deaths
+   there by hand with no food left; once moved back onto the crown after
+   a roll threw me off; once moved from the quarry pit floor to Flint after
+   four minutes failing to find the way out.
+8. Tests of fixes: a fresh save three times to replay First Light, and
    the boar tip un-retired once during an archery run.
 
 Grindle (level 10, 5644 health) was beaten by hand at level 9 on the
@@ -97,9 +106,13 @@ Fixed ones give the commit. Others give who owns the fix.
 19. By level 8 I had 1000 acorns, a +0 staff and no upgrades: every
     upgrade wants drops I did not have (acorn caps, bramble teeth, wax),
     and nothing points at Maeve or at the axe already in the pack (40%
-    more damage). Switching to the axe turned the mudlurk fights.
-20. Ten pasties went in one dungeon. There is no out-of-fight healing, so
-    food is the whole budget. Lane K and lead.
+    more damage). Switching to the axe turned the mudlurk fights. My save
+    was rebuilt at chapter 5 (hook 1), so a real pack may hold the meadow
+    drops; but the media tools' story() assumes +2 weapons and kiln 1 at
+    level 11, and nothing in the story sends you to get them.
+20. Ten pasties went in the Drowned Places and ten more under the Glowworm
+    Sky. Health does come back once a fight is over (132 to 300 in about
+    15 s), so the cost is the fights themselves. Lane K.
 21. Riding from the Causeway brazier toward Sedge Tor dropped me into the
     Sinkhole, boar and all; nothing fences its lip. Lead.
 22. Sedge Tor's sides slide you back down on foot from the west and the
@@ -107,10 +120,52 @@ Fixed ones give the commit. Others give who owns the fix.
     up worked, on the boar. Lane G.
 23. Fennick stands where a parked boar and his stall pin you: E talks to
     the boar, and from the south he cannot be reached (27, 8.5). Lane G.
-24. The root lift ignored the first E at the bottom; the second worked.
+24. The root lift seemed to ignore the first E; see problem 39.
 25. A scene line can open while foes are hitting you (Sedge Tor: from 210
     to 40 health under the beacon's line). Lane K.
-26. Dev note, not for players: after a vite server restart the page hung
+26. A flame with no fire near: the Wheel in the Dark and the Glowworm
+    Sky both ask for a flame deep under the hills, far from any
+    lit fire, and gave none. Each now hands over a Lamp Oil. Fixed d5f07c1.
+27. Glowworm Sky opens at level 10, but its road and hall were packs of
+    12 to 14 and the passage to the Updraft Hall 15. Now 12 and 13, one
+    14 off the path. Fixed 7986219.
+28. Beside the root lift top the arrow swung to Rootwhistle under the
+    ground, through the rock. It stays on the lift now. Fixed faee275.
+29. Morel's hand-in left the tracker on an errand from chapters before,
+    so nothing said Flint at the quarry has the next chapter. With the
+    next chapter open to you, the tracker names its giver. Fixed d5b7156.
+30. Glowmoths hover 2.5 to 5 m up and hold off at 6 m. My axe landed 1
+    blow in 56 clicks, even on 1 health, and the sling in aim mode turned
+    the view into a rock. Two moth packs (four foes, one a Moonmoth)
+    killed me from full health in 6 and 13 s at level 11. Lane K.
+31. No way up out of the Glowworm Caves but the long road back to the
+    market and the root lift, though Flint stands right above them at
+    (114, -96). The Updraft Hall's warm wind would be the place. Lead.
+32. Climbing out of the Updraft Hall toward the passage I stuck at
+    (174, -89) for 40 s. Lane G.
+33. With a flame in hand the arrow stayed on a cobble camp, not the quarry
+    floor brazier the step wanted, and the flame burned out. A fire the
+    flame can reach now comes first. Fixed 08e3ae9.
+34. Inside the Unfinished Giant the arrow stays on the boots for the whole
+    climb; nothing points at the next landing. A player sees the stair
+    tower, but the belt walk and the sleeve steps are easy to miss.
+35. The palm landing's Stone Warden stood in "return" on its plinth at
+    (151.3, 238.5, -157.1), whole and unhittable (290 clicks, no damage),
+    so the palm never counts as cleared. Lane K. Proof in my scratch:
+    handoff-warden-return-151-238-157.jpg.
+36. The Foreman has 10,699 health at level 14 (Grindle 5,644 at 10). The
+    crown has no edge: a roll threw me 80 m down to the boots three times,
+    and each time he was whole again. Without rolling he fell in 70 s.
+    Lead (an edge or a lip) and lane K (the pool).
+37. The quarry pit: once down on the floor I found no way back up to Flint
+    on the boar or on foot, the ramp on the map included; gliding off the
+    crown lands in the pit too. Lane G, (116, 195, -112).
+38. Riding out of the Hollow toward the quarry the boar wedged at
+    (14.8, -26.9) against a wall, unmoving for 2.5 min; on foot it was
+    free. Lane G.
+39. The root lift: a second E pressed as it starts stops it at the bottom
+    (problem 24 was this). Watch item.
+40. Dev note, not for players: after a vite server restart the page hung
     on its loading screen; across two such reloads 168 acorns went (three
     death fees) with no death seen. Not reproduced since.
 
