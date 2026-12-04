@@ -275,6 +275,10 @@ export class MapWin extends Win {
       const p = g.player.pos;
       ctx.save();
       ctx.translate(this.sx(p.x), this.sy(p.z));
+      // a clear round of paper under the arrow, so in a crowd of marks which way you face still reads
+      ctx.beginPath(); ctx.arc(0, 0, 14 * u, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(244, 233, 204, 0.86)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(43, 33, 24, 0.5)'; ctx.lineWidth = 1 * u; ctx.stroke();
       ctx.rotate(Math.PI - g.player.yaw);
       ctx.fillStyle = '#fff3d0'; ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2 * u; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(0, -10 * u); ctx.lineTo(7 * u, 8 * u); ctx.lineTo(0, 3.6 * u); ctx.lineTo(-7 * u, 8 * u); ctx.closePath();

@@ -111,6 +111,10 @@ export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
 
   // ---- the drawing: parchment, contours, hachures, shores
   const [ink, ictx] = mk(N);
+  // two countries are drawn with closer contours, since their relief is what they are: the quarry's benches and
+  // the low mounds of the downs. Which country a point is in, on a coarse grid.
+  const ZG = 128, zg = new Uint8Array(ZG * ZG);
+  for (let j = 0; j < ZG; j++) for (let i = 0; i < ZG; i++) { const id = zoneAt(at(i, ZG), at(j, ZG)); zg[j * ZG + i] = id === 'quarry' ? 1 : id === 'downs' ? 2 : 0; }
   {
     const img = ictx.createImageData(N, N), d = img.data;
     const f = n / N;
@@ -137,6 +141,14 @@ export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
           // hachures on the steep
           const steep = Math.hypot(h - hl, h - hu) * (N / 500);
           if (steep > 0.55 && (i + j * 2) % 7 < 2) a = Math.max(a, Math.min(0.4, (steep - 0.55) * 0.5));
+          const zk = zg[Math.min(ZG - 1, Math.floor((j / N) * ZG)) * ZG + Math.min(ZG - 1, Math.floor((i / N) * ZG))];
+          if (zk) {
+            // benches every 3.5 m, the line lifted here and there as a pen is; in the quarry a cut face is
+            // hatched dark
+            const b = Math.floor(h / 3.5), bl = Math.floor(hl / 3.5), bu = Math.floor(hu / 3.5);
+            if ((b !== bl || b !== bu) && noise(i * 0.05, j * 0.05) > 0.3) a = Math.max(a, zk === 1 ? 0.42 : 0.2);
+            if (zk === 1 && steep > 0.38 && (i + j) % 4 < 2) a = Math.max(a, Math.min(0.62, 0.2 + (steep - 0.38) * 0.7));
+          }
         }
         if (shore) a = 0.72;
         d[o] = PARCH[0] * m * (1 - a) + 58 * a; d[o + 1] = PARCH[1] * m * (1 - a) + 40 * a; d[o + 2] = PARCH[2] * m * (1 - a) + 28 * a; d[o + 3] = 255;
@@ -221,6 +233,54 @@ export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
       ictx.arc(cx, cy, u * 1.15, Math.PI, 0);
       ictx.stroke();
       ictx.fillRect(cx - u * 0.18, cy - u * 0.5, u * 0.36, u * 0.5);
+    }
+  }
+  // the Thicket is a stand, not a scatter: its trees are gathered under a few big overlapping canopies, each a
+  // deeper green wash with a scalloped ink edge, laid where the wood is thickest and never over a road or water
+  {
+    const tc: [number, number][] = [];
+    for (let gj = 0; gj < GN; gj++) for (let gi = 0; gi < GN; gi++) {
+      if (cells[gj * GN + gi] !== 'thicket') continue;
+      const cx = (gi + 0.5) * STEP, cy = (gj + 0.5) * STEP;
+      const k = Math.min(n - 1, Math.floor((cy / N) * n)) * n + Math.min(n - 1, Math.floor((cx / N) * n));
+      const mi = (Math.floor((cy / N) * MASK_N) * MASK_N + Math.floor((cx / N) * MASK_N)) * 4;
+      if (!wet[k] && maps.mask[mi] <= 40) tc.push([cx, cy]);
+    }
+    const picks: [number, number][] = [];
+    const crng = mulberry32(4411);
+    for (let c = 0; c < 9 && tc.length; c++) {
+      // the next canopy goes as far from the others as the wood allows
+      let best = tc[0], bd = -1;
+      for (const t of tc) {
+        let dmin = 1e9;
+        for (const q of picks) dmin = Math.min(dmin, Math.hypot(t[0] - q[0], t[1] - q[1]));
+        if (!picks.length) dmin = -Math.hypot(t[0] - N * 0.3, t[1] - N * 0.6);
+        if (dmin > bd) { bd = dmin; best = t; }
+      }
+      if (picks.length && bd < STEP * 2.4) break;
+      picks.push(best);
+    }
+    for (const [px, py] of picks) {
+      const lobes = 6 + Math.floor(crng() * 3), R = STEP * (1.25 + crng() * 0.5);
+      const ls: [number, number, number][] = [];
+      for (let l = 0; l < lobes; l++) {
+        const a = (l / lobes) * Math.PI * 2 + crng() * 0.5, d = R * (0.45 + crng() * 0.4);
+        const lx = px + Math.cos(a) * d, ly = py + Math.sin(a) * d * 0.8, lr = R * (0.42 + crng() * 0.22);
+        const mi = (Math.min(MASK_N - 1, Math.max(0, Math.floor((ly / N) * MASK_N))) * MASK_N + Math.min(MASK_N - 1, Math.max(0, Math.floor((lx / N) * MASK_N)))) * 4;
+        if (maps.mask[mi] > 40) continue;
+        ls.push([lx, ly, lr]);
+      }
+      ls.push([px, py, R * 0.6]);
+      wctx.fillStyle = 'rgba(74, 128, 92, 0.5)';
+      for (const [lx, ly, lr] of ls) { wctx.beginPath(); wctx.arc(lx, ly, lr, 0, Math.PI * 2); wctx.fill(); }
+      // the scallops: each lobe's outward arc, and a second short stroke on its shade side
+      ictx.strokeStyle = `rgba(${INK}, 0.5)`; ictx.lineWidth = 1.3;
+      for (const [lx, ly, lr] of ls) {
+        if (lx === px && ly === py) continue;
+        const out = Math.atan2(ly - py, lx - px);
+        ictx.beginPath(); ictx.arc(lx, ly, lr, out - 1.25, out + 1.25); ictx.stroke();
+        if (Math.cos(out - 0.6) > 0.2) { ictx.beginPath(); ictx.arc(lx, ly, lr * 0.72, out - 0.5, out + 0.7); ictx.stroke(); }
+      }
     }
   }
   // a country's name goes where the country is widest: the cell farthest from any other country
