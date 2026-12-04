@@ -21,11 +21,20 @@ export const BIOME_TINT: Record<string, [number, number]> = {
   downs: [0x86a070, 0xa8b088],
 };
 
+// The earth of each country's roads (sRGB hex) and how far it takes the road from the Hollow's ochre: leaf mould
+// under the oaks, peat in the bog, stone dust on the quarry road, a grey stony track on the ridge, chalk on the downs.
+export const EARTH_TINT: Record<string, [number, number]> = {
+  hollow: [0x968264, 0], meadow: [0x968264, 0],
+  thicket: [0x6b5541, 0.72], bog: [0x4e4337, 0.75], quarry: [0xbfb69c, 0.75], ridge: [0x9d9c92, 0.82], downs: [0xcdc6ae, 0.8],
+};
+
 export interface Maps {
   heightTex: THREE.DataTexture;
   biomeTex: THREE.DataTexture;
   maskTex: THREE.DataTexture;
   noiseTex: THREE.DataTexture;
+  /** rgb: the country's road earth, a: how much of it the road takes. */
+  earthTex: THREE.DataTexture;
   /** CPU copies for gameplay lookups. */
   biome: Uint8Array;
   mask: Uint8Array;
@@ -55,7 +64,8 @@ export function buildMaps(H: Heights): Maps {
   heightTex.needsUpdate = true;
 
   // ---- biome tint
-  const biome = new Uint8Array(n * n * 4);
+  const biome = new Uint8Array(n * n * 4), earth = new Uint8Array(n * n * 4);
+  const ea = new THREE.Color();
   const w: Record<string, number> = {};
   const c = new THREE.Color(), c2 = new THREE.Color(), acc = new THREE.Color();
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -83,11 +93,27 @@ export function buildMaps(H: Heights): Maps {
     // alpha: how lush (grass/flower density) — thin on the quarry and the high ridge
     const lush = 1 - 0.55 * (w.quarry ?? 0) - 0.14 * (w.ridge ?? 0) - 0.25 * (w.bog ?? 0);
     biome[k + 3] = Math.round(sat(lush) * 255);
+    // the road's earth here
+    let es = 0;
+    ea.setRGB(0, 0, 0);
+    for (const key in w) {
+      const t = EARTH_TINT[key];
+      if (!t || !t[1]) continue;
+      const ww = w[key] * (1 - hub) * t[1];
+      c.setHex(t[0], THREE.SRGBColorSpace);
+      ea.r += c.r * ww; ea.g += c.g * ww; ea.b += c.b * ww; es += ww;
+    }
+    if (es > 1e-4) { ea.multiplyScalar(1 / es); ea.convertLinearToSRGB(); }
+    earth[k] = Math.round(sat(ea.r) * 255); earth[k + 1] = Math.round(sat(ea.g) * 255); earth[k + 2] = Math.round(sat(ea.b) * 255); earth[k + 3] = Math.round(sat(es) * 255);
   }
   const biomeTex = new THREE.DataTexture(biome, n, n, THREE.RGBAFormat, THREE.UnsignedByteType);
   biomeTex.colorSpace = THREE.SRGBColorSpace;
   biomeTex.minFilter = biomeTex.magFilter = THREE.LinearFilter;
   biomeTex.needsUpdate = true;
+  const earthTex = new THREE.DataTexture(earth, n, n, THREE.RGBAFormat, THREE.UnsignedByteType);
+  earthTex.colorSpace = THREE.SRGBColorSpace;
+  earthTex.minFilter = earthTex.magFilter = THREE.LinearFilter;
+  earthTex.needsUpdate = true;
 
   // ---- masks: r road, g shore/wet, b flowers, a bare rock/scree
   const m = MASK_N;
@@ -154,7 +180,7 @@ export function buildMaps(H: Heights): Maps {
 
   G.uHeightTex.value = heightTex;
   G.uNoiseTex.value = noiseTex;
-  return { heightTex, biomeTex, maskTex, noiseTex, biome, mask, hollow };
+  return { heightTex, biomeTex, maskTex, noiseTex, earthTex, biome, mask, hollow };
 }
 
 function boxBlur(src: Float32Array, n: number, r: number): Float32Array {

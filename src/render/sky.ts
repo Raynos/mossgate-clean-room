@@ -1,7 +1,11 @@
 // Sky dome and the turning day: one place that decides every light colour.
 import * as THREE from 'three';
 import { clamp, lerp, sat, smoothstep } from '../core/math';
+import { airAt, plainAir, type Air } from './air';
 import { G } from './globals';
+
+/** The haze of the plain day (globals.ts uFog.x); a country's air thickens or thins it. */
+const FOG_THIN = 0.0015;
 import { LOOK_DEFINES } from './look';
 
 const skyVert = /* glsl */ `
@@ -150,6 +154,9 @@ export class Sky {
   veil = 0;
   /** 0..1 camera is under the hills. */
   cave = 0;
+  /** The air of the country the eye stands in (render/air.ts), eased as you walk. */
+  readonly air: Air = plainAir();
+  private airTo: Air = plainAir();
   readonly trueSun = new THREE.Vector3();
   readonly moon = new THREE.Vector3();
   /** Sun elevation (sine). */
@@ -217,6 +224,19 @@ export class Sky {
       // Mistfall: the sky itself goes to mist
       const m = this.mistfall;
       zen.lerp(fog, m * 0.72); hor.lerp(fog, m * 0.92); hs.lerp(fog, m * 0.92); cl.lerp(fog, m * 0.5); cs.lerp(fog, m * 0.35);
+    }
+    // each country's own light: by day, on the surface, and less of it the greyer the weather
+    {
+      const A = this.air, T = airAt(G.uCamPos.value.x, G.uCamPos.value.z, this.airTo), k = Math.min(1, dt * 0.6);
+      for (let j = 0; j < 3; j++) { A.sun[j] += (T.sun[j] - A.sun[j]) * k; A.sky[j] += (T.sky[j] - A.sky[j]) * k; A.fog[j] += (T.fog[j] - A.fog[j]) * k; }
+      A.haze += (T.haze - A.haze) * k;
+      const amt = smoothstep(-0.02, 0.2, e) * (1 - this.cave) * (1 - grey * 0.7), m = (v: number) => 1 + (v - 1) * amt;
+      sun.r *= m(A.sun[0]); sun.g *= m(A.sun[1]); sun.b *= m(A.sun[2]);
+      sky.r *= m(A.sky[0]); sky.g *= m(A.sky[1]); sky.b *= m(A.sky[2]);
+      fog.r *= m(A.fog[0]); fog.g *= m(A.fog[1]); fog.b *= m(A.fog[2]);
+      fs.r *= m(A.fog[0]); fs.g *= m(A.fog[1]); fs.b *= m(A.fog[2]);
+      hor.r *= m(A.fog[0]); hor.g *= m(A.fog[1]); hor.b *= m(A.fog[2]);
+      G.uFog.value.x = FOG_THIN * m(A.haze);
     }
     sun.multiplyScalar(sunI * (1 - grey * 0.6) * (1 - this.overcast * 0.4));
     sky.multiplyScalar(skyI * (1 - this.mistfall * 0.15));

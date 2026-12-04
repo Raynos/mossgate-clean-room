@@ -24,6 +24,7 @@ const frag = /* glsl */ `
 #define SURFACE
 ${UNIFORMS}
 uniform sampler2D uBiomeTex;
+uniform sampler2D uEarthTex;
 uniform sampler2D uMaskTex;
 uniform vec3 uRockA; uniform vec3 uRockB; uniform vec3 uRockC; uniform vec3 uRockMoss;
 uniform vec3 uDirtA; uniform vec3 uDirtB; uniform vec3 uMud; uniform vec3 uCobble;
@@ -200,6 +201,12 @@ void main() {
   }
 #endif
 
+  // each country's road is its own earth (maps.ts EARTH_TINT): the colour is the country's, the ruts, patches and
+  // pebbles stay as painted (their light and dark carried over on the new colour)
+  {
+    vec4 earth = texture2D(uEarthTex, uv);
+    dirt = mix(dirt, earth.rgb * clamp(dot(dirt, vec3(0.3, 0.5, 0.2)) / 0.17, 0.55, 1.6), earth.a);
+  }
   // by night a road out of the lamps' reach is indigo, not brown: the warmth on it is the lamps' own
   vec3 dirtN = mix(dirt, vec3(dot(dirt, vec3(0.3, 0.5, 0.2))) * vec3(0.7, 0.74, 1.08), uLamp.x * 0.6);
   vec3 albedo = mix(grass, dirtN, road * 0.94);
@@ -283,6 +290,7 @@ export function terrainMaterial(maps: Maps): THREE.ShaderMaterial {
     uniforms: {
       ...G,
       uBiomeTex: { value: maps.biomeTex },
+      uEarthTex: { value: maps.earthTex },
       uMaskTex: { value: maps.maskTex },
       uRockA: { value: hexLin(0x8f8d80) },
       uRockB: { value: hexLin(0x6b6f69) },
