@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { UNDER_FIRE_XZ } from '../../world/under';
+import { spentOf } from './animhooks';
 import { BOSSES } from './bosses';
 import { HeroBot, runFight, type BotOpts, type FightResult } from './bots';
 import { HUSH, HUSH_REST, restHeal, wakeFire } from './hush';
@@ -108,7 +109,7 @@ describe('Old Hush: the rules of the fight', () => {
         if (h.state === 'attack' && a && (a.id === 'hushwave' || a.id === 'deephush') && ringAt < 0) { ringAt = t; hitHero = false; }
         if (ringAt >= 0 && h.state === 'recover') {
           // open from the recover's first frames (the flag is read at the top of a frame) to its end
-          if (h.stateT > 0.05) expect(h.exposed).toBe(true);
+          if (h.stateT > 0.05) { expect(h.exposed).toBe(true); expect(spentOf(h)).toBeCloseTo(1 - h.stateT / HUSH.spent, 1); }
           if (h.stateT > HUSH.spent - 0.1) { seen++; if (hitHero) caught++; ringAt = -1; }
         } else if (ringAt >= 0 && h.state !== 'attack') ringAt = -1;
       });

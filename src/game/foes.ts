@@ -12,6 +12,7 @@ import { FIRE_XZ } from '../world/fires';
 import { zoneAt } from '../world/layout';
 import { CAMPS, ELITE_SPOTS } from './data/population';
 import { UNDER_CAMPS, UNDER_ELITE_SPOTS } from './data/underpop';
+import { animHooks } from './combat/animhooks';
 import type { AttackDef, Enemy, Marker, Projectile, ProjectileKind } from './combat/types';
 import { restHeal, wakeFire } from './combat/hush';
 import { LESSON_SECONDS, lessonFromHit, lessonFromOpen, lessonFromWindup, type Lesson } from './combat/lessons';
@@ -352,6 +353,7 @@ export class Foes implements GameSystem {
 
     // ---- creatures
     let boss: Enemy | null = null, bossD = 1e9;
+    const next = this.combat.nextStriker();
     const camPos = g.engine.camera.position;
     for (const e of this.combat.enemies) {
       const v = this.view(e), c = v.c, a = c.anim;
@@ -397,11 +399,11 @@ export class Foes implements GameSystem {
       a.hitF = -(e.hitX * sy + e.hitZ * cy); a.hitS = -(e.hitX * cy - e.hitZ * sy);
       a.dead = dead ? e.deadT : -1;
       a.exposed = !!e.exposed; a.aggro = e.aggro;
-      // spent after a big ring (Old Hush, CRITIC-R1 W5): 1 as the window opens, falling to 0 as it shuts; 0 when not.
-      // Until a pose is drawn against it, the open window borrows the stagger slump.
-      const spent = e.state === 'recover' && e.exposed && (e.attack as { spent?: boolean } | null)?.spent ? 1 - e.attackT : 0;
-      (a as typeof a & { spent: number }).spent = spent;
-      if (spent > 0) a.state = 'stagger';
+      // lunge, spent and next (combat/animhooks.ts): rule-side values a pose can be drawn against.
+      // Until a pose is drawn for spent (Old Hush after his ring), the open window borrows the stagger slump.
+      const hk = animHooks(e, next);
+      Object.assign(a, hk);
+      if (hk.spent > 0) a.state = 'stagger';
       a.dormant = e.kind === 'stonewarden' && !e.aggro && (e.state === 'idle' || e.state === 'wander');
       // far ones pose at half rate
       if (dist < 45 || (v.seen++ & 1)) c.update(dist < 45 ? dt : dt * 2);
@@ -428,7 +430,6 @@ export class Foes implements GameSystem {
     }
     // whoever strikes next, when two or more are on the hero: a mark over its head (CRITIC-R1 M7), red while it
     // winds up, amber while its blow is due. Drawn after the names so it stands on top of its own.
-    const next = this.combat.nextStriker();
     if (next) {
       const e = next.enemy, v = this.views.get(e.uid);
       if (v && v.c.group.visible) hud.tag(e.x, e.y + v.lift + e.height * (v.c.family.floats ? 1.12 : 1) + 0.3, e.z, { name: next.winding ? '!' : '\u25BC', con: next.winding ? 'red' : 'orange' });

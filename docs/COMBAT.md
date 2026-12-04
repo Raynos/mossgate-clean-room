@@ -226,6 +226,22 @@ frame (null with fewer than two foes); `inS` is seconds until the blow
 lands while winding, or until the windup is due. The plain tag is drawn in
 foes.ts after the name tags.
 
+### Anim hooks for drawing (animhooks.ts, animhooks.test.ts)
+
+foes.ts puts three values on each creature's anim input every frame:
+
+| Field   | Value                                       | For         |
+|---------|---------------------------------------------|-------------|
+| `lunge` | 0 to 1 through a leap or lunge windup       | W4 throat   |
+|         | (toad hop, hound pounce), else 0            |             |
+| `spent` | 1 as a spent window opens, to 0 as it shuts | W5 recovery |
+|         | (Old Hush after his ring), else 0           |             |
+| `next`  | 1 next to strike and winding up, 0.5 while  | M7 mark     |
+|         | its blow is due, else 0                     |             |
+
+They are not yet in `CreatureAnim` (src/art/creatures.ts); add them there
+when a pose reads them.
+
 By real input (keys and mouse on the desktop view, a level 20 hero in
 story gear: staff, sling, kiln 0, 60 s a light), three fights with the
 hold and the cap at health 2.35x were all won, in 122, 123 and 154 s, with
