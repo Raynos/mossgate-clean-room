@@ -16,7 +16,8 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
     bones: [bone('hips', -1, 0, 0.95, 0), bone('chest', 0, 0, 1.5, 0.05), bone('head', 1, 0, 2.05, 0.2), bone('armL', 1, 0.85, 1.95, 0), bone('foreL', 3, 1.0, 1.25, 0.1), bone('armR', 1, -0.85, 1.95, 0), bone('foreR', 5, -1.0, 1.25, 0.1), bone('legL', 0, 0.4, 0.85, 0), bone('legR', 0, -0.4, 0.85, 0)],
     build(g: Geo, v: Variant): void {
       const jack = v.elite === 'rubblejack', fore = v.elite === 'foreman';
-      const stone = jack ? 0x7a7268 : 0x8f8c84, light = jack ? 0x9a9284 : 0xb2aea2, dark = shadeHex(stone, 0.72), moss = 0x6f9a48;
+      // (a warm quarry stone two steps darker than it was: in full sun the old greys came out the colour of the paper)
+      const stone = jack ? 0x4f463c : 0x565047, light = jack ? 0x6f6453 : 0x7a715f, dark = shadeHex(stone, 0.6), moss = 0x6f9a48;
       const eye = v.rare ? 0xd08aff : 0xffb84a;
       g.ico(0.5, 1, [0, 0.98, 0, 0, 0, 0, 1.1, 0.8, 0.9], { color: dark, lumpy: 0.06, speckle: 0.1, bone: HIPS, seed: 2 });
       g.ico(0.76, 2, [0, 1.7, 0.03, 0, 0, 0, 1.15, 0.88, 0.9], { color: stone, colorTop: light, lumpy: 0.085, speckle: 0.12, bone: CHEST, seed: 3 });
@@ -28,6 +29,10 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       g.limb(0.5, 2.36, -0.15, 0.56, 2.72, -0.2, 0.025, 0.018, 4, { color: 0x5a4632, bone: CHEST });
       for (const [x, y, z] of [[0.56, 2.74, -0.2], [0.66, 2.66, -0.16], [0.48, 2.64, -0.26]] as const) g.ico(0.085, 0, [x, y, z], { color: 0x8cc04a, bone: CHEST });
       g.ico(0.05, 0, [0.57, 2.82, -0.2], { color: 0xfff1a0, bone: CHEST, glow: 0.4 });
+      // lichen in ochre and rust where the sun reaches, a quarryman's chalk mark, and dark seams where stone sits on stone
+      for (const [x, y, z, r, c] of [[0.52, 1.95, 0.5, 0.2, 0xc9a23c], [-0.3, 1.2, 0.6, 0.15, 0xb0683a], [0.1, 2.05, 0.62, 0.11, 0xd9bc58], [-0.62, 1.75, 0.42, 0.13, 0xc9a23c], [0.3, 1.7, -0.66, 0.22, 0xb0683a]] as const) for (let k = 0; k < 3; k++) g.ico(r * (0.75 - k * 0.17), 1, [x + (k - 1) * r * 0.8, y + (k % 2 ? 0.6 : -0.3) * r, z + (z > 0 ? -1 : 1) * Math.abs(k - 1) * 0.05, 0, x * 1.1, k * 1.3, 1, 1, 0.2], { color: shadeHex(c, 0.9 + k * 0.1), lumpy: 0.1, bone: CHEST, seed: 40 + k });
+      for (const [x, y, rz, w] of [[-0.1, 1.82, 0.5, 0.3], [-0.02, 1.72, -0.6, 0.22], [0.08, 1.8, 1.57, 0.2]] as const) g.box(w, 0.035, 0.03, [x, y, 0.71, 0, 0, rz], { color: 0xf1ecdc, bone: CHEST });
+      g.cyl(0.6, 0.66, 0.07, 9, [0, 1.2, 0.02, 0, 0, 0, 1.1, 1, 0.86], { color: 0x2c2924, bone: HIPS });
       // a small head sunk between the shoulders
       g.ico(0.3, 1, [0, 2.2, 0.3, 0, 0, 0, 1.05, 0.9, 1], { color: light, lumpy: 0.04, bone: HEAD, seed: 6 });
       g.box(0.4, 0.1, 0.08, [0, 2.24, 0.56], { color: 0x26221e, bone: HEAD });
@@ -52,6 +57,8 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
         g.limb(0.86 * s, 1.95, 0, 1.0 * s, 1.3, 0.1, 0.22, 0.2, 6, { color: dark, bone: up });
         g.ico(0.4, 1, [1.02 * s, 0.9, 0.14, 0, 0, 0, 1, 1.45, 1], { color: stone, colorTop: light, lumpy: 0.07, speckle: 0.1, bone: lo, seed: 9 + s });
         g.ico(0.37, 1, [1.02 * s, 0.42, 0.2], { color: light, lumpy: 0.06, bone: lo, seed: 11 + s });
+        g.cyl(0.3, 0.3, 0.06, 7, [1.02 * s, 0.62, 0.17], { color: 0x2c2924, bone: lo });
+        g.ico(0.2, 1, [0.9 * s, 2.3, 0.05, 0, 0, 0.3 * s, 1.2, 0.3, 1], { color: s > 0 ? 0xb8922f : moss, lumpy: 0.08, bone: up, seed: 50 + s });
         g.ico(0.34, 1, [0.4 * s, 0.46, 0, 0, 0, 0, 1, 1.45, 1], { color: stone, lumpy: 0.06, bone: leg, seed: 13 + s });
         g.box(0.5, 0.2, 0.66, [0.4 * s, 0.1, 0.08], { color: dark, bone: leg });
       }
@@ -261,12 +268,19 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
     bones: [bone('body', -1, 0, 1.0, 0), bone('head', 0, 0, 1.5, 0), bone('armR', 0, -0.32, 1.32, 0), bone('bladeR', 2, -0.42, 0.95, 0.12), bone('armL', 0, 0.32, 1.32, 0), bone('hem', 0, 0, 0.62, 0), bone('foreL', 4, 0.42, 0.95, 0.12)],
     build(g: Geo, v: Variant): void {
       const road = v.kind === 'roadbogle', king = v.elite === 'sleeperking';
-      const sheet = road ? 0xcfd2dc : king ? 0xf4ecd4 : 0xf1ead8, shade = road ? 0x8a90a8 : 0xb4b0c6, bronze = 0xc98a4a, bronzeT = 0xf0c880;
+      // (a cold wash from a moon-pale head down to a dusk hem: cream on cream it was a hole in the picture)
+      const sheet = road ? 0xa9b2cc : king ? 0xd9cba4 : 0xb9c2de, shade = road ? 0x3f466e : king ? 0x5f4f74 : 0x4a5180, bronze = 0xc98a4a, bronzeT = 0xf0c880;
       g.cyl(0.27, 0.46, 0.92, 10, [0, 0.52, 0], { color: shade, colorTop: sheet, bone: BODY });
-      g.cyl(0.46, 0.54, 0.26, 10, [0, 0.3, 0], { color: shadeHex(shade, 0.92), colorTop: shade, bone: HEM });
-      for (let i = 0; i < 10; i++) { const th = (i / 10) * TAU; g.cone(0.15, 0.2 + (i % 3) * 0.08, 4, [Math.sin(th) * 0.43, 0.32, Math.cos(th) * 0.43, Math.PI, th, 0], { color: shadeHex(shade, 0.85), bone: HEM }); }
-      g.sphere(0.3, [0, 1.56, 0, 0, 0, 0, 1, 1.05, 1], { color: sheet, bone: HEAD }, 12, 8);
-      g.cyl(0.29, 0.29, 0.2, 10, [0, 1.36, 0], { color: sheet, bone: HEAD });
+      g.cyl(0.46, 0.54, 0.26, 10, [0, 0.3, 0], { color: shadeHex(shade, 0.7), colorTop: shade, bone: HEM });
+      for (let i = 0; i < 10; i++) { const th = (i / 10) * TAU; g.cone(0.15, 0.2 + (i % 3) * 0.08, 4, [Math.sin(th) * 0.43, 0.32, Math.cos(th) * 0.43, Math.PI, th, 0], { color: shadeHex(shade, i % 2 ? 0.55 : 0.68), bone: HEM }); }
+      // barrow earth on the hem, long folds down the sheet, a cold light under it, and a bronze torc with its grave ribbons
+      for (let i = 0; i < 6; i++) { const th = i * 1.05 + 0.3; g.sphere(0.1 + (i % 3) * 0.03, [Math.sin(th) * 0.5, 0.36 + (i % 2) * 0.1, Math.cos(th) * 0.5, 0, th, 0, 1, 0.8, 0.25], { color: i % 2 ? 0x3d3228 : 0x34482f, bone: HEM }, 6, 4); }
+      for (let i = 0; i < 7; i++) { const th = (i / 7) * TAU + 0.35; g.limb(Math.sin(th) * 0.29, 1.28, Math.cos(th) * 0.29, Math.sin(th) * 0.47, 0.5, Math.cos(th) * 0.47, 0.016, 0.03, 3, { color: shadeHex(shade, 0.8), bone: BODY }); }
+      g.cyl(0.3, 0.36, 0.04, 10, [0, 0.2, 0], { color: 0x8fd8ff, bone: HEM, glow: 1.1 });
+      g.cyl(0.285, 0.3, 0.06, 10, [0, 1.3, 0, 0.12, 0, 0], { color: bronze, colorTop: bronzeT, bone: BODY });
+      for (const [sx, c, len] of [[1, 0x4f9a8a, 0.5], [-1, 0xb8443a, 0.38]] as const) g.box(0.07, len, 0.015, [0.13 * sx, 1.27 - len / 2, 0.3, -0.1, 0, 0.12 * sx], { color: c, colorTop: shadeHex(c, 1.25), bone: BODY });
+      g.sphere(0.3, [0, 1.56, 0, 0, 0, 0, 1, 1.05, 1], { color: shadeHex(sheet, 0.72), colorTop: sheet, bone: HEAD }, 12, 8);
+      g.cyl(0.29, 0.29, 0.2, 10, [0, 1.36, 0], { color: shadeHex(sheet, 0.72), bone: HEAD });
       for (const s of [1, -1]) {
         g.sphere(0.075, [0.11 * s, 1.6, 0.262, 0, 0.2 * s, 0, 0.8, 1.25, 0.3], { color: 0x1a1824, bone: HEAD });
         g.ico(0.022, 0, [0.11 * s, 1.59, 0.29], { color: 0xbfe6ff, bone: HEAD, glow: 2.2 });
@@ -292,7 +306,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       if (v.rare && road) for (let i = 0; i < 5; i++) g.cyl(0.045, 0.045, 0.02, 7, [-0.2 + i * 0.1, 1.2 - i * 0.12, 0.3, H, 0, 0], { color: 0xffd95a, bone: BODY, glow: 0.4 });
       for (const s of [1, -1]) {
         const up = s > 0 ? AL : AR, lo = s > 0 ? FL : FR;
-        g.limb(0.3 * s, 1.34, 0, 0.42 * s, 0.95, 0.12, 0.15, 0.12, 7, { color: sheet, bone: up });
+        g.limb(0.3 * s, 1.34, 0, 0.42 * s, 0.95, 0.12, 0.15, 0.12, 7, { color: shadeHex(sheet, 0.86), colorTop: sheet, bone: up });
         g.limb(0.42 * s, 0.95, 0.12, 0.4 * s, 0.8, 0.4, 0.12, 0.09, 7, { color: shade, colorTop: sheet, bone: lo });
         g.cone(0.1, 0.22, 4, [0.42 * s, 0.9, 0.14, Math.PI, 0, 0], { color: shade, bone: lo });
       }
@@ -337,11 +351,16 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
     bones: [bone('body', -1, 0, 1.5, 0), bone('armL', 0, 0.98, 1.9, 0), bone('armR', 0, -0.98, 1.9, 0), bone('legL', -1, 0.4, 0.62, 0), bone('legR', -1, -0.4, 0.62, 0)],
     build(g: Geo, v: Variant): void {
       const long = v.elite === 'longman';
-      const stone = v.rare ? 0x7c8494 : 0x8a8f96, top = v.rare ? 0xa9b4c8 : 0xb0b4b6, dark = shadeHex(stone, 0.7), rune = v.rare ? 0xffd27a : 0x8fe0ff;
+      // (blue slate, a good deal darker: the pale greys washed out to paper in daylight and the runes had nothing to glow against)
+      const stone = v.rare ? 0x414a62 : 0x44505e, top = v.rare ? 0x6a7896 : 0x6c7a88, dark = shadeHex(stone, 0.6), rune = v.rare ? 0xffd27a : 0x8fe0ff;
       g.cyl(0.5, 0.82, 2.4, 8, [0, 0.56, 0, 0, 0.3, 0, 1, 1, 0.72], { color: stone, colorTop: top, lumpy: 0.07, speckle: 0.12, bone: BODY, seed: 3 });
       g.ico(0.52, 1, [0.03, 2.95, 0, 0, 0, 0.1, 1, 0.6, 0.72], { color: top, lumpy: 0.06, bone: BODY, seed: 4 });
       g.sphere(0.5, [0.05, 3.12, -0.02, 0, 0, 0.1, 1.05, 0.34, 0.8], { color: 0x6f9a48, colorTop: 0x9cc85a, bone: BODY }, 9, 5);
       for (const [x, y, z, r] of [[0.4, 2.3, 0.28, 0.12], [-0.5, 1.5, 0.36, 0.14], [0.2, 1.0, 0.5, 0.1]] as const) g.sphere(r, [x, y, z, 0, 0, 0, 1, 1, 0.3], { color: 0xd9c85a, bone: BODY }, 7, 5);
+      // weather bands ringing the stone, rain streaks under the cap, and a skirt of turf where it stood so long
+      for (const [y, r] of [[1.05, 0.78], [1.95, 0.64], [2.6, 0.55]] as const) g.cyl(r, r + 0.02, 0.05, 8, [0, y, 0, 0, 0.3, 0, 1, 1, 0.72], { color: shadeHex(stone, 0.55), bone: BODY });
+      for (let i = 0; i < 6; i++) { const x = -0.34 + i * 0.14; g.box(0.035, 0.34 + (i % 3) * 0.16, 0.02, [x, 2.66 - (i % 3) * 0.08, 0.37 + Math.abs(x) * -0.12, 0.09, 0, 0], { color: shadeHex(stone, 0.6), bone: BODY }); }
+      for (let i = 0; i < 9; i++) { const th = (i / 9) * TAU; g.cone(0.12, 0.3 + (i % 3) * 0.1, 4, [Math.sin(th) * 0.8, 0.62, Math.cos(th) * 0.58, 0.25 * Math.cos(th), th, -0.25 * Math.sin(th)], { color: 0x4f7a3c, colorTop: 0x9cc85a, bone: BODY }); }
       // rune eyes and a spiral cut in the chest
       for (const s of [1, -1]) g.box(0.19, 0.06, 0.05, [0.2 * s, 2.42, 0.42, 0, 0, 0.18 * s], { color: rune, bone: BODY, glow: 2.2 });
       for (let i = 0; i < 14; i++) { const th = i * 0.62, rad = 0.05 + i * 0.019; g.box(0.07, 0.035, 0.04, [Math.cos(th) * rad, 1.66 + Math.sin(th) * rad, 0.52 - (1.66 + Math.sin(th) * rad - 1.4) * 0.05, 0, 0, th + H], { color: rune, bone: BODY, glow: 1.3 }); }
