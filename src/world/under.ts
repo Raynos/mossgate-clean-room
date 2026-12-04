@@ -16,7 +16,7 @@ import { G } from '../render/globals';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
 import { toon } from '../render/toon';
 import { CELL, GRID_N, type Heights } from './heights';
-import { HALF } from './layout';
+import { HALF, roadDist } from './layout';
 
 export type UnderZone = Extract<ZoneId, 'roothalls' | 'market' | 'drowned' | 'glowworm' | 'barrowroads' | 'deep' | 'coldhearth'>;
 
@@ -43,6 +43,9 @@ export interface Tunnel {
   rough?: number;
   /** floor painted as worn steps */
   stairs?: boolean;
+  /** the first flight's slope runs on back past its first point (where it takes over from another stair), instead of
+   * the floor lying level round that end */
+  runIn?: boolean;
 }
 export interface Shaft { id: string; x: number; z: number; r: number }
 
@@ -97,10 +100,14 @@ export const TUNNELS: Tunnel[] = [
   { id: 'road_side', zone: 'barrowroads', pts: [[-216, 152, 271.6], [-229, 152, 271.5]], w: 2.6, head: 4.6, rough: 0.1 },
   // (bent, and run on into the stair, so where it blends into the stair's level head it stays under the hero's 56° climb:
   // straight, 9 m down in 9 m, the blend made a 58° pitch nobody could walk up)
-  { id: 'stair_mouth', zone: 'deep', pts: [[WELL[0], WELL[1], NaN], [WELL[0] + 4.5, WELL[1] - 0.3, 230.2], [WELL[0] + 12, WELL[1] - 0.8, 226.3]], w: 2.3, head: 4.4, rough: 0.05, stairs: true },
-  { id: 'stair_1', zone: 'deep', pts: [[WELL[0] + 9, WELL[1] - 0.6, 226.6], [60, -11, 211], [146, -39, 166]], w: 4.4, head: 8, rough: 0.12, stairs: true },
+  // (no flight steeper than 35 degrees: the mouth drops 2.9 m in its first 4.5 m and 4.4 m in the next 7.5, and the
+  // first long flight runs in on the same slope and on at 30; it once dropped 5.6 m in the first 4.5, 51 degrees, at
+  // the well-house door)
+  { id: 'stair_mouth', zone: 'deep', pts: [[WELL[0], WELL[1], NaN], [WELL[0] + 4.5, WELL[1] - 0.3, 232.9], [WELL[0] + 12, WELL[1] - 0.8, 228.5]], w: 2.3, head: 4.4, rough: 0.05, stairs: true },
+  { id: 'stair_1', zone: 'deep', pts: [[WELL[0] + 9, WELL[1] - 0.6, 230.26], [60, -11, 211], [146, -39, 166]], w: 4.4, head: 9.6, rough: 0.12, stairs: true, runIn: true },
   { id: 'stair_2', zone: 'deep', pts: [[158, -34, 165], [185, 54, 110]], w: 4.4, head: 8, rough: 0.12, stairs: true },
-  { id: 'stair_3', zone: 'deep', pts: [[181, 62, 109], [140, 44, 79]], w: 4.6, head: 9, rough: 0.12, stairs: true },
+  // (run on 7 m further into the Cold Hearth, so the last flight is 30 degrees, not 34)
+  { id: 'stair_3', zone: 'deep', pts: [[181, 62, 109], [134, 41, 79]], w: 4.6, head: 9, rough: 0.12, stairs: true },
 ];
 
 export const SHAFTS: Shaft[] = [
@@ -144,6 +151,7 @@ export const UNDER_POI: Partial<Record<PoiId, [number, number, number]>> = {
 };
 
 const ZONES: UnderZone[] = ['roothalls', 'market', 'drowned', 'glowworm', 'barrowroads', 'deep', 'coldhearth'];
+const DEEP = ZONES.indexOf('deep') + 1;
 /** floor, floor patches, walls and roof; then the glow the place has of its own before any fire is lit */
 const PALETTE: Record<UnderZone, [floor: number, patch: number, wall: number]> = {
   roothalls: [0x6a5638, 0x4d7040, 0x5a4a3a],
@@ -235,9 +243,9 @@ export class Under {
           for (let q = 0; q < T.pts.length - 1; q++) {
             const a = T.pts[q], b = T.pts[q + 1];
             const vx = b[0] - a[0], vz = b[1] - a[1], l2 = vx * vx + vz * vz;
-            const u = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / l2));
+            const uu = ((x - a[0]) * vx + (z - a[1]) * vz) / l2, u = Math.max(0, Math.min(1, uu));
             const d = Math.hypot(x - a[0] - vx * u, z - a[1] - vz * u);
-            if (d < dmin) { dmin = d; fAt = a[2] + (b[2] - a[2]) * u; }
+            if (d < dmin) { dmin = d; fAt = a[2] + (b[2] - a[2]) * (T.runIn && q === 0 && uu < 0 ? uu : u); }
           }
           if (dmin > T.w * 1.5) continue;
           const wob = 1 + fbm(x * 0.07 + s * 3, z * 0.07, 2, 90 + s) * (T.stairs ? 0.04 : 0.12);
@@ -263,6 +271,8 @@ export class Under {
         f += (pit ? 0 : edge * (mouth && H.surf[k] - f < 9 ? Math.max(0, H.surf[k] - f) : WALL)) + (fbm(x * 0.12, z * 0.12, 3, 7) * rough + (stairs ? 0 : ridged(x * 0.05, z * 0.05, 2, 9) * rough * 0.5 - rough * 0.25)) * Math.min(1, best * 3);
         for (const q of PLATFORMS) if (Math.abs(x - q.x) < q.hx && Math.abs(z - q.z) < q.hz) f = Math.max(f, q.y);
         let c = Math.max(top, f) - ridged(x * 0.085, z * 0.085, 3, 21) * Math.min(6, (top - f) * 0.16) * (stairs ? 0.3 : 1);
+        // (the Long Stair's open cut stops at the east road's edge: the road runs on whole beside it)
+        if (mouth && H.surf[k] - f < 9 && zone === DEEP && roadDist(x, z) < 1.2) { H.floor[k] = H.surf[k]; H.ceil[k] = H.surf[k]; continue; }
         if (mouth && H.surf[k] - f < 9) { sky[k] = 1; f = Math.min(f, H.surf[k]); }
         else c = Math.min(c, H.surf[k] - 3.5);
         if (c - f < 1.2 && !sky[k]) { const m = (c + f) / 2; H.floor[k] = m; H.ceil[k] = m; continue; }
