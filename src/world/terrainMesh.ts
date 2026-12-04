@@ -142,9 +142,13 @@ void main() {
     {
       float farK = smoothstep(42.0, 105.0, gd);
       vec2 fq = mat2(0.47, 0.88, -0.88, 0.47) * vWp.xz;
-      float fs = texture2D(uNoiseTex, fq * vec2(0.011, 0.034)).g;
-      grass = mix(grass, grass * vec3(1.3, 1.14, 0.62), smoothstep(0.55, 0.59, fs) * 0.42 * farK);
-      grass = mix(grass, grass * vec3(0.7, 0.82, 0.72), smoothstep(0.43, 0.39, fs) * 0.46 * farK);
+      float fs = texture2D(uNoiseTex, fq * vec2(0.013, 0.034)).g;
+      // (no drift runs the width of a hill: a second, crosswise grain pinches each one off, so it tapers to a
+      // point and the next begins a little way on, as patches and not as bands)
+      float fbrk = texture2D(uNoiseTex, fq * vec2(0.037, 0.011) + 0.71).r;
+      float pinch = 0.085 * smoothstep(0.56, 0.34, fbrk);
+      grass = mix(grass, grass * vec3(1.3, 1.14, 0.62), smoothstep(0.55, 0.59, fs - pinch) * 0.42 * farK);
+      grass = mix(grass, grass * vec3(0.7, 0.82, 0.72), smoothstep(0.43, 0.39, fs + pinch) * 0.46 * farK);
       float bloom = smoothstep(0.5, 0.62, texture2D(uNoiseTex, vWp.xz * 0.0085 + 0.2).r + mask.b * 0.35);
       float dab = texture2D(uNoiseTex, fq * vec2(0.06, 0.15) + 0.3).b;
       vec3 flc = mix(vec3(0.98, 0.84, 0.3), vec3(0.93, 0.62, 0.72), step(0.5, fract(hueP * 9.0)));
@@ -212,7 +216,8 @@ void main() {
     // A pen does not rule a hillside in even rows. The strokes gather into patches (always on the steep, here and
     // there on the gentle), and they are a shade mark: on the face the sun is on they thin to a few.
     float gatherN = texture2D(uNoiseTex, mat2(0.8, -0.6, 0.6, 0.8) * vWp.xz * vec2(0.013, 0.031)).r;
-    hs *= smoothstep(0.28, 0.5, gatherN + (slope - 0.3) * 1.1) * (1.0 - 0.5 * smoothstep(0.25, 0.65, dot(N, uSunDir)));
+    float patchK = smoothstep(0.28, 0.5, gatherN + (slope - 0.3) * 1.1);
+    hs *= patchK * (1.0 - 0.5 * smoothstep(0.25, 0.65, dot(N, uSunDir)));
     vec2 an = abs(hn);
     for (int j = 0; j < 2; j++) {
       float S = j == 0 ? 1.0 : 0.25;
@@ -227,7 +232,10 @@ void main() {
         float id = floor(c) + row * 17.0 + float(k) * 71.0 + float(j) * 31.0;
         float rnd = fract(sin(id * 12.9898) * 43758.5453), rnd2 = fract(rnd * 57.31);
         float line = smoothstep(0.1, 0.045, abs(fract(c) - 0.5 - (rnd - 0.5) * 0.45));
-        float seg = smoothstep(0.08, 0.16, fy - rnd2 * 0.2) * smoothstep(0.92, 0.74, fy + rnd * 0.22);
+        // (no two strokes the same length, and at the edge of a patch they are short flicks: a pen lifts as it
+        // leaves the shade)
+        float len = mix(0.42, 1.0, smoothstep(0.35, 0.95, patchK)) * mix(0.58, 1.0, fract(rnd * 91.7));
+        float seg = smoothstep(0.08, 0.16, fy - rnd2 * 0.2) * smoothstep(0.92 * len, 0.74 * len, fy + rnd * 0.22);
         // only the set that suits the bank's bearing: two at once would cross into a lattice
         float face = k == 0 ? smoothstep(-0.06, 0.06, an.y - an.x) : smoothstep(-0.06, 0.06, an.x - an.y);
         h = max(h, line * seg * face * step(0.5 - slope * 0.7, rnd2));
