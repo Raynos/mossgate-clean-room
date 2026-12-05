@@ -777,6 +777,8 @@ const MEDIA_SHOTS = [
     async setup(M, A) { await MS.duel(M, A, 150, 150, 0.6, [[{ elite: 'jennygreen' }, 7, 0]], { wait: 1.4, taps: 1, zoom: 1.7, off: 0.35, bar: true }); },
     what: 'Jenny Greenlight floating over the bog, her bar at the top.' },
   { id: 'combat/elite-stormcaller', hour: 10, title: 'Stormcaller',
+    // staged at the display's pace: under fast staging, one take in four caught his strike mark already down
+    fastPump: false,
     where: 'Spawned 8 m ahead and set on the hero; an elite at its own level.',
     why: 'A roaming elite of the ridge, level 15. Elites and bosses take the big bar.',
     async setup(M, A) { await MS.duel(M, A, -100, -130, 0.5, [[{ elite: 'stormcaller' }, 7, 0]], { wait: 1.4, taps: 1, zoom: 1.7, off: 0.35, bar: true }); },

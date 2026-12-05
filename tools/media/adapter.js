@@ -52,6 +52,16 @@ window.MEDIA_ADAPTER = {
   // performance.now / Date.now on the fixed clock
   init: { touch: true, virtualNow: true },
 
+  // staging frames pumped back to back (the kit README, "Faster takes"):
+  // checked 2026-12-05 on 34 stills from every section, three views, against
+  // two plain runs: mean pixel difference p50 0.06, max 8.22 (plain against
+  // plain 0.03, 7.45, both on the walking hill, which moves on its round); the
+  // worst takes the same picture by eye; staging 7.0 s to 1.4 s a take. The
+  // HUD timers below stay on this adapter's own fixed clock, and the frame-rate
+  // cap's timer still goes through (capTimer). combat/elite-stormcaller sets
+  // fastPump: false.
+  fastPump: true,
+
   inject: [],
 
   // ====================================================== page side (verbs)
