@@ -1,0 +1,181 @@
+{
+  "method": "Pixel masks from the actual frozen game cameras. Draw each of the 64 surface chunks and the far-country mesh, front faces only, to a fresh depth-tested render target at the original native resolution. Count every sky fragment below the first terrain fragment in each column. This tests geometry; independent appearance disagreements are preserved in the blind review.",
+  "builds": {
+    "before": {
+      "revision": "cad1e6442b94d994f9749475a26012aec76c0dc5",
+      "results": [
+        {
+          "id": "spatial/dense-portrait/southwest-along-5@0",
+          "pose": "33824ad33f59b0d974e6042a6252db66976c94792357540c60be0dd5cdb40367",
+          "width": 400,
+          "height": 872,
+          "meshes": 65,
+          "belowSky": 0,
+          "affectedColumns": 0,
+          "maxBreak": 0,
+          "first": null
+        },
+        {
+          "id": "spatial/dense-portrait/west-out-1@0",
+          "pose": "d80969b18d6e35de4de9bc0de36dc3d4361e386ea1bf936f2a6c677d7b453663",
+          "width": 400,
+          "height": 872,
+          "meshes": 65,
+          "belowSky": 0,
+          "affectedColumns": 0,
+          "maxBreak": 0,
+          "first": null
+        },
+        {
+          "id": "spatial/boundary-desktop/edge-x-1-9@30",
+          "pose": "b6550866013b9bd8c29197b4609389d11bfa0657d74c39a80e4e0ff6144edc09",
+          "width": 1440,
+          "height": 896,
+          "meshes": 65,
+          "belowSky": 8965,
+          "affectedColumns": 370,
+          "maxBreak": 57,
+          "first": [
+            764,
+            266
+          ]
+        },
+        {
+          "id": "spatial/boundary-desktop/edge-x-1-19@61",
+          "pose": "d3f5fe8e45a16853d344b28889bab49ef5ec96f6cbb5c9f6c84284d45cda1b52",
+          "width": 1440,
+          "height": 896,
+          "meshes": 65,
+          "belowSky": 14965,
+          "affectedColumns": 681,
+          "maxBreak": 33,
+          "first": [
+            101,
+            892
+          ]
+        },
+        {
+          "id": "spatial/boundary-desktop/edge-z-1-17@48",
+          "pose": "99aa4dec1ff1ccb94b62129907708f74b72aff7e1b65bfdef9cdce6a434d50dc",
+          "width": 1440,
+          "height": 896,
+          "meshes": 65,
+          "belowSky": 0,
+          "affectedColumns": 0,
+          "maxBreak": 0,
+          "first": null
+        },
+        {
+          "id": "spatial/boundary-desktop/edge-x--1-10@59",
+          "pose": "78a0596019546f1c7c218b9701ec8946fad12d0bc6d09caa820a8f3365204f32",
+          "width": 1440,
+          "height": 896,
+          "meshes": 65,
+          "belowSky": 30647,
+          "affectedColumns": 519,
+          "maxBreak": 95,
+          "first": [
+            568,
+            3
+          ]
+        },
+        {
+          "id": "spatial/boundary-desktop/edge-x--1-18@65",
+          "pose": "7da74c435a1010832c060e5814f5d63d8945822ad03de15be877e6a0da6dcad7",
+          "width": 1440,
+          "height": 896,
+          "meshes": 65,
+          "belowSky": 21135,
+          "affectedColumns": 195,
+          "maxBreak": 190,
+          "first": [
+            111,
+            57
+          ]
+        }
+      ]
+    },
+    "after": {
+      "revision": "4526ed3a7d1fd936a75532916e979edc90c329c4",
+      "results": [
+        {
+          "id": "spatial/dense-portrait/southwest-along-5@0",
+          "pose": "33824ad33f59b0d974e6042a6252db66976c94792357540c60be0dd5cdb40367",
+          "width": 400,
+          "height": 872,
+          "meshes": 65,
+          "belowSky": 0,
+          "affectedColumns": 0,
+          "maxBreak": 0,
+          "first": null
+        },
+        {
+          "id": "spatial/dense-portrait/west-out-1@0",
+          "pose": "d80969b18d6e35de4de9bc0de36dc3d4361e386ea1bf936f2a6c677d7b453663",
+          "width": 400,
+          "height": 872,
+          "meshes": 65,
+          "belowSky": 0,
+          "affectedColumns": 0,
+          "maxBreak": 0,
+          "first": null
+        },
+        {
+          "id": "spatial/boundary-desktop/edge-x-1-9@30",
+          "pose": "b6550866013b9bd8c29197b4609389d11bfa0657d74c39a80e4e0ff6144edc09",
+          "width": 1440,
+          "height": 896,
+          "meshes": 65,
+          "belowSky": 0,
+          "affectedColumns": 0,
+          "maxBreak": 0,
+          "first": null
+        },
+        {
+          "id": "spatial/boundary-desktop/edge-x-1-19@61",
+          "pose": "d3f5fe8e45a16853d344b28889bab49ef5ec96f6cbb5c9f6c84284d45cda1b52",
+          "width": 1440,
+          "height": 896,
+          "meshes": 65,
+          "belowSky": 0,
+          "affectedColumns": 0,
+          "maxBreak": 0,
+          "first": null
+        },
+        {
+          "id": "spatial/boundary-desktop/edge-z-1-17@48",
+          "pose": "99aa4dec1ff1ccb94b62129907708f74b72aff7e1b65bfdef9cdce6a434d50dc",
+          "width": 1440,
+          "height": 896,
+          "meshes": 65,
+          "belowSky": 0,
+          "affectedColumns": 0,
+          "maxBreak": 0,
+          "first": null
+        },
+        {
+          "id": "spatial/boundary-desktop/edge-x--1-10@59",
+          "pose": "78a0596019546f1c7c218b9701ec8946fad12d0bc6d09caa820a8f3365204f32",
+          "width": 1440,
+          "height": 896,
+          "meshes": 65,
+          "belowSky": 0,
+          "affectedColumns": 0,
+          "maxBreak": 0,
+          "first": null
+        },
+        {
+          "id": "spatial/boundary-desktop/edge-x--1-18@65",
+          "pose": "7da74c435a1010832c060e5814f5d63d8945822ad03de15be877e6a0da6dcad7",
+          "width": 1440,
+          "height": 896,
+          "meshes": 65,
+          "belowSky": 0,
+          "affectedColumns": 0,
+          "maxBreak": 0,
+          "first": null
+        }
+      ]
+    }
+  }
+}
