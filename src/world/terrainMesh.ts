@@ -4,9 +4,10 @@ import * as THREE from 'three';
 import { fbm, mulberry32, ridged, smoothstep } from '../core/math';
 import { castShadow } from '../render/engine';
 import { G } from '../render/globals';
+import { LOOK } from '../render/look';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
 import { CELL, GRID_N, HOLE_A, HOLE_B, Heights } from './heights';
-import { BOG_WATER_Y, HALF, P, QUARRY_FLOOR_Y, roadDist } from './layout';
+import { BOG_WATER_Y, HALF, P, QUARRY_FLOOR_Y, ROADS, roadDist } from './layout';
 import type { Maps } from './maps';
 
 const vert = /* glsl */ `
@@ -39,6 +40,10 @@ void main() {
   vec2 uv = clamp(worldUv(vWp), 0.002, 0.998);
   vec4 biome = texture2D(uBiomeTex, uv);
   vec4 mask = texture2D(uMaskTex, uv);
+#ifdef LOOK_CEL
+  float wheelWear = clamp((mask.r - 0.75) * 4.0, 0.0, 1.0);
+  mask.r = min(mask.r / 0.75, 1.0);
+#endif
   float n1 = texture2D(uNoiseTex, vWp.xz * 0.011).r;
   float n2 = texture2D(uNoiseTex, vWp.xz * 0.063).g;
   float n3 = texture2D(uNoiseTex, vWp.xz * 0.41).b;
@@ -251,10 +256,15 @@ void main() {
     dirt = mix(dirt, earth.rgb * clamp(dot(dirt, vec3(0.3, 0.5, 0.2)) / 0.17, 0.55, 1.6), earth.a);
   }
 #ifdef LOOK_CEL
-  // A continuous warm track reads through the green country in the village aerial.
-  // Keep the surface of the crown lighter than its worn shoulders.
-  vec3 roadBed = dirt * vec3(1.36, 1.15, 0.91) + vec3(0.055, 0.032, 0.015);
-  dirt = mix(dirt, roadBed, smoothstep(0.32, 0.98, mask.r));
+  // Curve the wheel tracks and the broken turf margin along the actual roads.
+  float shoulder = 1.0-smoothstep(0.57,0.98,mask.r);
+  float worn = smoothstep(0.29,0.63,n1*0.65+n2*0.35);
+  float roots = smoothstep(0.42,0.66,n3*0.43+n2*0.57);
+  float clayValue = 0.81 + 0.33*smoothstep(0.34,0.64,n2*0.70+n1*0.30);
+  clayValue -= wheelWear*(0.07+0.24*worn) + shoulder*(0.07+0.11*roots);
+  vec3 roadBed = (dirt*vec3(1.29,1.14,0.94)+vec3(0.035,0.022,0.013)) * clayValue;
+  dirt = mix(dirt,roadBed,smoothstep(0.25,0.91,mask.r));
+  road *= 1.0-shoulder*roots*0.46;
   road *= 1.0 - smoothstep(248.0, 260.0, max(abs(vWp.x), abs(vWp.z)));
 #endif
   // by night a road out of the lamps' reach is indigo, not brown: the warmth on it is the lamps' own
@@ -377,6 +387,9 @@ void main() {
   }
 #endif
 #ifdef LOOK_CEL
+  // Cast shade cools compacted earth as the lane crosses beneath a tree or eave.
+  float earthShade = (1.0-sh)*road*(1.0-rockAmt)*pl.wake*(1.0-uLamp.x);
+  col *= mix(vec3(1.0),vec3(0.78,0.83,0.94),earthShade);
   // Warm, scuffed soil picks up a little bounced light in the shade between
   // houses. The ring road stays muddy in rain and cools under the night sky.
   float yardRoad = (1.0-smoothstep(33.0,57.0,length(vWp.xz))) * road * pl.wake * (1.0-uFog.w) *
@@ -434,13 +447,57 @@ void main() {
 
 const hexLin = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 
+// The terrain's private road channel stores the irregular verge below 0.75 and wheel
+// wear above it. Both come from the same filtered sample as the shore, flowers and scree.
+function laneSurfaceMask(source: THREE.DataTexture): THREE.DataTexture {
+  const size = source.image.width, step = HALF * 2 / size;
+  const data = new Uint8Array(size * size).fill(255);
+  for (const { pts, w } of ROADS) {
+    const radius = w * 1.5;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, z0] = pts[i - 1], [x1, z1] = pts[i];
+      const dx = x1 - x0, dz = z1 - z0, lengthSq = dx * dx + dz * dz;
+      const firstX = Math.max(0, Math.floor((Math.min(x0, x1) + HALF - radius) / step));
+      const lastX = Math.min(size - 1, Math.ceil((Math.max(x0, x1) + HALF + radius) / step));
+      const firstZ = Math.max(0, Math.floor((Math.min(z0, z1) + HALF - radius) / step));
+      const lastZ = Math.min(size - 1, Math.ceil((Math.max(z0, z1) + HALF + radius) / step));
+      for (let z = firstZ; z <= lastZ; z++) {
+        const pz = (z + 0.5) * step - HALF - z0;
+        for (let x = firstX; x <= lastX; x++) {
+          const px = (x + 0.5) * step - HALF - x0;
+          const t = lengthSq ? Math.max(0, Math.min(1, (px * dx + pz * dz) / lengthSq)) : 0;
+          const distance = Math.hypot(px - dx * t, pz - dz * t);
+          const value = Math.round(distance * 255 / radius);
+          const index = z * size + x;
+          if (value < data[index]) data[index] = value;
+        }
+      }
+    }
+  }
+  const surface = new Uint8Array(source.image.data as Uint8Array);
+  for (let i = 0; i < data.length; i++) {
+    const k = i * 4, coverage = surface[k] / 255;
+    const across = data[i] * 1.5 / 255;
+    const rut = 1 - smoothstep(0.055, 0.27, Math.abs(across - 0.49));
+    const fringe = smoothstep(0.54, 0.97, across) * (1 - smoothstep(1.02, 1.4, across));
+    const earth = coverage * (1 - 0.25 * fringe);
+    surface[k] = Math.round(255 * (0.75 * earth + 0.25 * rut * smoothstep(0.92, 1, coverage)));
+  }
+  const tex = new THREE.DataTexture(surface, size, size, THREE.RGBAFormat);
+  tex.minFilter = source.minFilter;
+  tex.magFilter = source.magFilter;
+  tex.generateMipmaps = source.generateMipmaps;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 export function terrainMaterial(maps: Maps): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       ...G,
       uBiomeTex: { value: maps.biomeTex },
       uEarthTex: { value: maps.earthTex },
-      uMaskTex: { value: maps.maskTex },
+      uMaskTex: { value: LOOK === 'cel' ? laneSurfaceMask(maps.maskTex) : maps.maskTex },
       uRockA: { value: hexLin(0x8f8d80) },
       uRockB: { value: hexLin(0x6b6f69) },
       uRockC: { value: hexLin(0xb3a88c) },
