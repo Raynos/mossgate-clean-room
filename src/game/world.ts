@@ -52,6 +52,7 @@ export class World {
   readonly spots = new Map<string, Spot>();
   private flora: ReturnType<typeof buildFlora>;
   private groveShadows?: GroveShadows;
+  readonly registerReflectingPatch: ReturnType<typeof prepareLakeReflection>;
   private smokeSpots: Spot[] = [];
   private smokeT = 0;
   /** everything that only shows from under the hills (or down a hole) */
@@ -108,7 +109,7 @@ export class World {
     { const b = GIANT.braziers[4]; this.spots.set('beacontop:beacon_quarry', { x: b.x, y: GIANT.crown[1], z: b.z, ry: 0 }); }
     this.addProps(this.caves.buildProps(), 'underfires', true);
     this.surfaceGroups.push(this.addProps(this.caves.buildWellHouse(), 'wellhouse'));
-    prepareLakeReflection(engine, water, [this.sky.mesh,
+    this.registerReflectingPatch = prepareLakeReflection(engine, water, [this.sky.mesh,
       ...this.surfaceGroups.filter(group => group !== water && group !== this.grass.group)]);
     const ug = buildUndergrowth(this.H, this.caves);
     for (const [zone, ps] of ug.sets) this.underGroups.push(this.addProps(ps, `under:${zone}`, true, 56));

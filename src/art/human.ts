@@ -416,15 +416,22 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     const shadeFold = tint(hc, 0.78, 0.64, 0.58);
     // The cap rests above the hairline. Its folded welt dips at one temple, while the soft crown flops to the other.
     g.push().move(0, hy + 0.178, 0).rot(-0.03, 0, 0.141).move(0, -hy - 0.155, 0);
-    g.loft([[hy + 0.098, 0.251, 0.238, 0, -0.012], [hy + 0.108, 0.309, 0.279, 0.008, 0.014],
-      [hy + 0.142, 0.298, 0.27, 0.009, 0.012], [hy + 0.176, 0.233, 0.223, 0.008, -0.02]],
-      18, { color: shadeFold, colorTop: hc, bone: B.Head }, 0.022);
+    g.loft([[hy + 0.096, 0.246, 0.233, -0.006, -0.012], [hy + 0.103, 0.315, 0.281, 0.012, 0.018],
+      [hy + 0.126, 0.304, 0.268, 0.011, 0.012], [hy + 0.192, 0.234, 0.218, -0.008, -0.021]],
+      24, { color: shadeFold, colorTop: hc, bone: B.Head }, 0.026);
     g.pop();
+    // The weight of the tip pulls two diagonal creases through the sewn
+    // crown. Carry them around the curl so they hold up in profile and motion.
+    const capFold = (along: number, angle: number) => {
+      const seam = Math.max(0, Math.cos(angle * 2 - along * 5.7 + 0.42));
+      const gathering = Math.sin(Math.PI * (0.13 + along * 0.78));
+      return 1 + 0.035 * Math.sin(3 * angle + along * 3.2) - 0.17 * seam ** 5 * gathering;
+    };
     g.sweep([[0.006, hy + 0.124, -0.016, 0.225], [0.02, hy + 0.245, -0.044, 0.21],
       [0.002, hy + 0.37, -0.076, 0.144], [-0.053, hy + 0.453, -0.105, 0.105],
       [-0.134, hy + 0.492, -0.117, 0.078], [-0.213, hy + 0.484, -0.115, 0.064],
-      [-0.278, hy + 0.438, -0.106, 0.049], [-0.31, hy + 0.376, -0.102, 0.037], [-0.316, hy + 0.325, -0.098, 0.021]], 14,
-      { color: shade(hc, 0.91), colorTop: hc, bone: B.Head, bone2: B.Hat }, 0.93);
+      [-0.278, hy + 0.438, -0.106, 0.049], [-0.31, hy + 0.376, -0.102, 0.037], [-0.316, hy + 0.325, -0.098, 0.021]], 24,
+      { color: shade(hc, 0.83), colorTop: hc, bone: B.Head, bone2: B.Hat }, 0.93, capFold);
     g.ico(0.047, 1, [-0.317, hy + 0.303, -0.095, 0, 0, 0, 1, 1.12, 1],
       { color: shadeFold, colorTop: 0xffcd56, bone: B.Head, bone2: B.Hat });
   } else if (hat === 'wide') {
@@ -477,7 +484,8 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
         const drop = from + (to - from) * row / rows;
         for (let i = 0; i < sides; i++) {
           const a = Math.PI * 2 * i / sides, front = Math.sin(a), side = Math.cos(a);
-          const fold = (0.022 * Math.cos(7 * a + drop) + 0.01 * Math.sin(4 * a)) * drop;
+          const crease = Math.max(0, Math.cos(5 * a + 1.4 * drop + 0.40 * Math.sin(2 * a)));
+          const fold = (0.018 * Math.cos(3 * a + drop) + 0.016 - 0.042 * crease ** 3) * drop;
           const spread = Math.sin(Math.sqrt(drop) * 1.39);
           const hem = 0.789 + 0.047 * front + 0.023 * side + 0.012 * Math.sin(5 * a + 0.8);
           points.push(side * (0.146 + spread * 0.19 + fold), 1.071 + drop * (hem - 1.071),

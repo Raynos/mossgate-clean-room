@@ -7,6 +7,35 @@ import { G } from '../render/globals';
 import { veilBlend } from '../render/look';
 import type { Heights } from '../world/heights';
 
+/** Water spills off both edges of the shrine lintel. The moss follows those
+ * edges around the stone instead of forming separate round bushes on top. */
+export function lintelMoss(g: Geo): void {
+  const random = mulberry32(5621), positions: number[] = [], indices: number[] = [];
+  const n = 38;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, x = (t - 0.5) * 4.15;
+    const end = Math.min(1, Math.min(i, n - i) / 2);
+    const back = end * (0.09 + 0.14 * Math.sin(t * 21 + 0.4) ** 2 + random() * 0.06);
+    const front = end * (0.07 + 0.33 * Math.max(0, Math.cos(t * 23 - 1.0)) ** 3 + random() * 0.06);
+    const crown = 2.90 + end * (0.07 + 0.04 * Math.sin(t * 12) + random() * 0.025);
+    for (const [z,y] of [
+      [-1.55, 2.89-back], [-1.49, crown-0.025], [-1.19, crown+0.045],
+      [-0.77, crown+0.052], [-0.40, crown-0.017], [-0.258, crown-0.087],
+      [-0.252+random()*0.032, 2.89-front],
+    ]) positions.push(x, y, z);
+    if (i === 0) continue;
+    for (let row = 0; row < 6; row++) {
+      const p = (i - 1) * 7 + row;
+      indices.push(p, p + 1, p + 7, p + 1, p + 8, p + 7);
+    }
+  }
+  const mesh = new THREE.BufferGeometry();
+  mesh.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  mesh.setIndex(indices); mesh.computeVertexNormals();
+  g.add(mesh, { color: 0x49652d, colorTop: 0xc1c85a, speckle: 0.085, seed: 112 });
+  mesh.dispose();
+}
+
 const circle = Math.PI * 2;
 
 function foldedBlade(): THREE.BufferGeometry {
@@ -314,11 +343,12 @@ export function shrinePlanting(heights: Heights, spirit: THREE.Vector3): THREE.M
 
 /** A single wet-ground draw with world-space reflected sky and expanding rings.
  * The rims follow the same height samples as the playable ground. */
-export function shrinePuddles(heights: Heights, spirit: THREE.Vector3): THREE.Mesh {
+export function shrinePuddles(heights: Heights, spirit: THREE.Vector3) {
   const pos: number[] = [],
     indices: number[] = [],
     rim: number[] = [];
   const rand = mulberry32(8962);
+  const span = 25, pixels = 128, soil = new Uint8Array(pixels * pixels);
   for (let patch = 0; patch < 21; patch++) {
     const a = rand() * circle,
       dist = 2.1 + rand() * 7.7;
@@ -326,9 +356,22 @@ export function shrinePuddles(heights: Heights, spirit: THREE.Vector3): THREE.Me
       cz = spirit.z + (patch < 4 ? [1.1, 2.2, 4.9, 5.2][patch] : Math.sin(a) * dist);
     if (patch >= 4 && heights.slope(cx, cz) > 0.14) continue;
     const base = pos.length / 3,
-      rx = 0.48 + rand() * 1.08,
-      rz = 0.26 + rand() * 0.48;
+      rx = (0.48 + rand() * 1.08) * (patch < 4 ? 1.36 : 1),
+      rz = (0.26 + rand() * 0.48) * (patch < 4 ? 1.48 : 1);
     const phase = rand() * circle;
+    // Draw the same irregular shoreline into a small local soil map. Grass
+    // thins in each depression as it fills, leaving the reflected bank visible.
+    const px = (cx - spirit.x) * pixels / span + pixels / 2 - 0.5;
+    const pz = (cz - spirit.z) * pixels / span + pixels / 2 - 0.5;
+    const ex = rx * pixels / span, ez = rz * pixels / span;
+    for (let iz = Math.max(0, Math.floor(pz - 1.25 * ez)); iz <= Math.min(pixels - 1, Math.ceil(pz + 1.25 * ez)); iz++) {
+      for (let ix = Math.max(0, Math.floor(px - 1.25 * ex)); ix <= Math.min(pixels - 1, Math.ceil(px + 1.25 * ex)); ix++) {
+        const x = (ix - px) / ex, z = (iz - pz) / ez, th = Math.atan2(z, x);
+        const edge = 1 + 0.14 * Math.cos(th * 3 + phase) + 0.09 * Math.sin(th * 5);
+        const cover = Math.min(1, Math.max(0, (edge - Math.hypot(x, z)) / 0.24));
+        soil[iz * pixels + ix] = Math.max(soil[iz * pixels + ix], Math.round(255 * cover));
+      }
+    }
     for (let ring = 0; ring <= 2; ring++)
       for (let i = 0; i < 14; i++) {
         const th = (i * circle) / 14,
@@ -350,12 +393,16 @@ export function shrinePuddles(heights: Heights, spirit: THREE.Vector3): THREE.Me
   geo.setAttribute('rim', new THREE.Float32BufferAttribute(rim, 1));
   geo.setIndex(indices);
   const mat = new THREE.ShaderMaterial({
-    uniforms: G,
+    uniforms: {
+      ...G,
+      uReflection: { value: null }, uReflectedCamera: { value: new THREE.Matrix4() }, uReflectHeight: { value: -1e5 },
+    },
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
     vertexShader: `attribute float rim; varying float shore; varying vec3 wp; void main(){shore=rim; wp=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.);}`,
     fragmentShader: `varying vec3 wp; varying float shore;uniform float uTime;uniform vec4 uFog;uniform vec3 uSkyColor,uSunColor,uCamPos;uniform sampler2D uNoiseTex;
+    uniform sampler2D uReflection; uniform mat4 uReflectedCamera; uniform float uReflectHeight;
     void main(){
       vec2 field=wp.xz*2.6;
       float seed=texture2D(uNoiseTex,(floor(field)+.5)/69.).r;
@@ -370,6 +417,17 @@ export function shrinePuddles(heights: Heights, spirit: THREE.Vector3): THREE.Me
       vec3 reflected=reflect(normalize(wp-uCamPos),vec3(0.,1.,0.));
       float skyBreak=texture2D(uNoiseTex,reflected.xz*.34 + wp.xz*.014).b;
       water*=.72+.46*smoothstep(.35,.64,skyBreak);
+      if (abs(wp.y - uReflectHeight) < 0.8) {
+        vec2 ripple = p / max(length(p), 0.01) * cos(d * 92.0) * (1.0 - age) * exp(-abs(d)*21.0);
+        vec4 projected = uReflectedCamera * vec4(wp + vec3(ripple.x, 0.0, ripple.y) * 0.048, 1.0);
+        vec2 uv = projected.xy / max(projected.w, 0.001) * 0.5 + 0.5;
+        vec2 border = min(uv, 1.0 - uv);
+        float edge = smoothstep(0.0, 0.035, min(border.x, border.y)) * step(0.001, projected.w);
+        float strength = edge * (0.31 + 0.50 * grazing * grazing) *
+          (1.0 - smoothstep(0.24, 0.80, abs(wp.y - uReflectHeight)));
+        vec3 reflectedBank = texture2D(uReflection, clamp(uv, 0.0, 1.0)).rgb;
+        water = mix(water, reflectedBank * vec3(0.81, 0.94, 1.0), strength);
+      }
       water+=ring*(uSkyColor*1.1+uSunColor*.35);
       gl_FragColor=vec4(water,smoothstep(.02,.27,uFog.w)*smoothstep(.015,.42,shore+(.5-fleck)*.18)*(.50+grazing*.30));}`,
   });
@@ -377,16 +435,21 @@ export function shrinePuddles(heights: Heights, spirit: THREE.Vector3): THREE.Me
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.copy(spirit);
   mesh.renderOrder = 1;
-  return mesh;
+  const wetSoil = new THREE.DataTexture(soil, pixels, pixels, THREE.RedFormat);
+  wetSoil.minFilter = wetSoil.magFilter = THREE.LinearFilter;
+  wetSoil.needsUpdate = true;
+  return { mesh, wetSoil, span };
 }
 
-/** Fine distant rain over the shrine clearing, below the height of the hillside.
- * The heavier nearby drops and the splashes still use the particle pool. */
-export function shrineRain(): THREE.Mesh {
+/** Fine rain on the shrine clearing and the hillside behind it. Place each
+ * column above its own ground elevation so the far shower clears the ridge. */
+export function shrineRain(heights: Heights, spirit: THREE.Vector3): THREE.Mesh {
   const positions: number[] = [], corners: number[] = [], seeds: number[] = [], indices: number[] = [];
   const rand = mulberry32(37510);
-  for (let i = 0; i < 4000; i++) {
-    const x = (rand() - .5) * 64, y = rand() * 17, z = (rand() - .5) * 64, seed = rand();
+  for (let i = 0; i < 5200; i++) {
+    const span = i < 4000 ? 64 : 108;
+    const x = (rand() - .5) * span, z = (rand() - .5) * span, seed = rand();
+    const y = heights.h(spirit.x + x, spirit.z + z) - spirit.y;
     for (let corner = 0; corner < 4; corner++) {
       positions.push(x, y, z);
       seeds.push(seed);
@@ -408,13 +471,13 @@ export function shrineRain(): THREE.Mesh {
     vertexShader: `attribute vec2 corner; attribute float seed;
       uniform float uTime; varying vec2 uvRain; varying float opacity;
       void main() {
-        float h=mod(position.y-uTime*(12.+5.*seed),17.);
-        vec3 p=position; p.y=h-1.4; p.x-=h*.095;
+        float h=mod(seed*17.-uTime*(12.+5.*seed),17.);
+        vec3 p=position; p.y+=h-.20; p.x-=h*.089;
         vec4 eye=modelViewMatrix*vec4(p,1.);
-        float distanceFade=smoothstep(3.,8.,-eye.z)*(1.-smoothstep(25.,42.,-eye.z));
-        opacity=distanceFade*(.25+.46*seed)*smoothstep(.0,1.3,h)*(1.-smoothstep(15.7,17.,h));
-        eye=modelViewMatrix*vec4(p+corner.y*vec3(-.06,.53+.40*seed,-.018),1.);
-        eye.x+=corner.x*max(.006,-eye.z*.00065);
+        float distanceFade=smoothstep(2.3,7.,-eye.z)*(1.-smoothstep(43.,78.,-eye.z));
+        opacity=distanceFade*(.36+.51*seed)*smoothstep(.0,1.0,h)*(1.-smoothstep(15.7,17.,h));
+        eye=modelViewMatrix*vec4(p+corner.y*vec3(-.065,.62+.50*seed,-.018),1.);
+        eye.x+=corner.x*max(.006,-eye.z*.00058);
         gl_Position=projectionMatrix*eye; uvRain=corner;
       }`,
     fragmentShader: `uniform vec4 uFog; uniform vec3 uSkyColor;

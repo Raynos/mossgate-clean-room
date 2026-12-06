@@ -345,6 +345,14 @@ vec3 lookFog(vec3 col, vec3 wp, Place pl) {
   float sunWide = max(dot(dir, uSunDir), 0.0);
   sunWide *= sunWide;
   vec3 fc = lookHazeCol(mix(uFogColor, uFogSun, min(1.0, sunAmt * (0.35 + 0.65 * pl.wake) + sunWide * asleep * 0.75)), asleep);
+#ifdef LOOK_CEL
+  // A shower catches sky light between the observer and the next ridge.
+  // The nearby path and cast retain their contrast, including at night.
+  float shower = uFog.w * (1.0 - pl.under) * (1.0 - uLamp.y);
+  float rainDepth = max(0.0, dist - 15.0);
+  f = 1.0 - (1.0 - f) * exp(-rainDepth * 0.0037 * shower);
+  fc = mix(fc, mix(uFogColor, uSkyColor, 0.29) * vec3(0.66,0.85,1.04), shower * 0.65);
+#endif
   float uf = 1.0 - exp(-dist * 0.0085);
   vec3 ufc = uCaveFog + vec3(0.016, 0.02, 0.05) + pl.caveLight * 0.16;
 #ifdef LOOK_CEL

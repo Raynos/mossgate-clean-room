@@ -5,6 +5,7 @@ import { PropSet, C, barrel, basket, bench, brazier, cottage, crate, fence, hewn
 import type { NpcId } from '../data/roster';
 import { reeds } from './dressing-kit';
 import { leafShelf } from './crown';
+import { lintelMoss } from '../art/shrine-garden';
 import { forkPost } from './dressing-props';
 import { postById } from './posts';
 import { Heights } from './heights';
@@ -177,15 +178,24 @@ export function buildHollow(H: Heights): PropSet {
     for (const side of [-1, 1]) {
       for (let k = 0; k < 4; k++) {
         const width = 0.70 + ((k + side + 2) % 3) * 0.05;
-        hewnStone(S, side * 1.46, 0.21 + k*0.51, -0.9, width, 0.525, 0.92, 0x88897a, 0xc5bca1, side*(k%2)*0.035);
+        const grey = [0x6c716a, 0x7c7777, 0x797e72, 0x6c706a];
+        const lip = [0xaba68b, 0xbbafa0, 0xb3afa3, 0xb6ad94];
+        const tone = (k + (side < 0 ? 0 : 2)) % 4;
+        hewnStone(S, side * 1.46, 0.21 + k*0.51, -0.9, width, 0.525, 0.92, grey[tone], lip[tone], side*(k%2)*0.035);
       }
       hewnStone(S, side*1.46, 2.23, -0.9, 1.02, 0.20, 1.08, 0x7b8070, 0xc6bea0);
     }
-    hewnStone(S, 0, 2.40, -0.9, 4.05, 0.49, 1.27, 0x818777, 0xc7c1a6);
+    hewnStone(S, 0, 2.40, -1.01, 4.05, 0.49, 1.05, 0x697064, 0xa5a389);
+    // The long bearer carries fitted facing stones. Narrow joints give the
+    // front a readable scale even when the moss cap is seen in silhouette.
+    const facing = [[-1.49,1.04,0x807d72],[-0.49,0.91,0x797b76],[0.53,1.10,0x888476],[1.55,0.90,0x77756b]];
+    for (const [x,width,col] of facing)
+      hewnStone(S, x, 2.41, -0.41, width, 0.47, 0.29, col, 0xb5ac95);
+    lintelMoss(L);
     const moss = mulberry32(612);
     for (let i = 0; i < 8; i++) {
       const x = (i-3.5)*0.49 + (moss()-0.5)*0.18;
-      const spread = 0.43 + moss()*0.14;
+      const spread = 0.27 + moss()*0.13;
       for (const edge of [-1,1]) {
         leafShelf(L, x, 2.94 + moss()*0.05, -0.9 + edge*0.27, spread, 0.28, moss()*6,
           i*4+edge, 0x587138, 0xbccd54, true, [0.01,0.08]);

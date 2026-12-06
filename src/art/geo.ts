@@ -211,7 +211,8 @@ export class Geo {
    * A tube swept along a path of [x, y, z, radius] points, closed to a point at both ends: horns, tails,
    * the curl of a hood. `squash` flattens the ring along its second tangent-normal axis (1 is round).
    */
-  sweep(path: [number, number, number, number][], seg: number, o: PartOpts = {}, squash = 1): this {
+  sweep(path: [number, number, number, number][], seg: number, o: PartOpts = {}, squash = 1,
+    profile?: (along: number, angle: number) => number): this {
     const pos: number[] = [], idx: number[] = [];
     const n = path.length;
     const t = new THREE.Vector3(), side = new THREE.Vector3(), upv = new THREE.Vector3();
@@ -231,7 +232,9 @@ export class Geo {
       lastTangent.copy(t);
       upv.crossVectors(t, side);
       for (let k = 0; k < seg; k++) {
-        const ang = (k / seg) * Math.PI * 2, cx = Math.cos(ang) * c[3], cy = Math.sin(ang) * c[3] * squash;
+        const ang = (k / seg) * Math.PI * 2;
+        const radius = profile ? c[3] * profile(i / (n - 1), ang) : c[3];
+        const cx = Math.cos(ang) * radius, cy = Math.sin(ang) * radius * squash;
         pos.push(c[0] + side.x * cx + upv.x * cy, c[1] + side.y * cx + upv.y * cy, c[2] + side.z * cx + upv.z * cy);
       }
     }

@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { B } from '../art/human';
 import { Geo } from '../art/geo';
 import { mossSpirit, shelterLeaf, shelterSurface, shrinePlanting, shrinePuddles, shrineRain } from '../art/shrine-garden';
+import { reflectScenery } from '../render/water';
 import { Boar } from '../art/mounts';
 import { clamp, damp, dampAngle, lerp, mulberry32 } from '../core/math';
 import { Shape } from '../render/fx';
@@ -163,9 +164,14 @@ export class Happenings implements GameSystem {
     // the small one waits a few steps out from the shrine, on open moss
     { const a = Math.atan2(-this.shrine.x, -this.shrine.z) - 1.25, x = this.shrine.x + Math.sin(a) * 3.6, z = this.shrine.z + Math.cos(a) * 3.6; this.spiritHome.set(x, H.h(x, z), z); }
     this.garden = shrinePlanting(H, this.spiritHome);
-    this.puddles = shrinePuddles(H, this.spiritHome);
-    this.puddles.add(shrineRain());
+    const pools = shrinePuddles(H, this.spiritHome);
+    this.puddles = pools.mesh;
+    g.world.grass.setWetSoil(pools.wetSoil, this.spiritHome, pools.span);
+    this.puddles.add(shrineRain(H, this.spiritHome));
     this.puddles.visible = false;
+    g.world.registerReflectingPatch?.(this.puddles, new THREE.Sphere(this.spiritHome.clone(), 9.7));
+    reflectScenery(this.garden);
+    reflectScenery(g.player.rig.root);
     g.engine.scene.add(this.garden, this.puddles);
     g.interact.add({
       id: 'happening:rain', x: this.spiritHome.x, y: this.spiritHome.y, z: this.spiritHome.z, radius: 3, priority: 2.5, reachY: 3,
@@ -260,6 +266,7 @@ export class Happenings implements GameSystem {
     this.spiritIn = damp(this.spiritIn, want, 3, dt);
     if (this.spiritIn > 0.01 && !this.spirit) {
       this.spirit = makeSpirit();
+      reflectScenery(this.spirit);
       const body = { root: this.spirit, girth: 0.39 };
       this.spirit.addEventListener('added', () => BODIES.add(body));
       this.spirit.addEventListener('removed', () => BODIES.delete(body));
@@ -304,6 +311,7 @@ export class Happenings implements GameSystem {
     };
     if (!this.leaf) {
       this.leaf = shelterLeaf();
+      reflectScenery(this.leaf);
       g.engine.scene.add(this.leaf);
     }
     g.player.rig.bones[B.WeapL].getWorldPosition(this.leaf.position);

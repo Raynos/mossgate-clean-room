@@ -41,6 +41,8 @@ ${UNIFORMS}
 uniform sampler2D uGroundTex;
 uniform sampler2D uBiomeTex;
 uniform sampler2D uMaskTex;
+uniform sampler2D uWetSoil;
+uniform vec3 uWetBounds;
 uniform float uPatch;
 uniform vec2 uCenter;
 uniform vec4 uBodies[8];
@@ -49,6 +51,11 @@ varying vec3 vCol;
 varying vec4 vFog;
 ${LOOK_SURFACE}
 ${GROVE_LIGHT}
+float grassAboveWater(vec2 base) {
+  vec2 uv = (base - uWetBounds.xy) * uWetBounds.z + 0.5;
+  if (uWetBounds.z == 0.0 || uFog.w < 0.02 || any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return 1.0;
+  return 1.0 - texture2D(uWetSoil, uv).r * smoothstep(0.02, 0.36, uFog.w);
+}
 vec2 groundUv(vec2 xz) { return (xz + 250.0) / 500.0 * (${(GRID_N - 1).toFixed(1)} / ${GRID_N.toFixed(1)}) + 0.5 / ${GRID_N.toFixed(1)}; }
 
 float shadowAt(vec3 wp) {
@@ -111,6 +118,7 @@ void main() {
 
   float inside = step(abs(base.x), 249.0) * step(abs(base.y), 249.0);
   float keep = (1.0 - smoothstep(0.25, 0.6, mask.r)) * (1.0 - smoothstep(0.3, 0.7, mask.g)) * smoothstep(0.6, 0.72, gn.y) * gt.a * inside;
+  keep *= grassAboveWater(base);
   keep *= step(seed2, biome.a * 1.15);
   float dist = distance(base, uCenter);
   float fade = 1.0 - smoothstep(uPatch * 0.36, uPatch * 0.49, dist);
@@ -214,6 +222,7 @@ void main() {
   // flowers grow in drifts
   float drift = texture2D(uNoiseTex, base * 0.021).g;
   float keep = (1.0 - smoothstep(0.2, 0.5, mask.r)) * (1.0 - smoothstep(0.3, 0.7, mask.g)) * smoothstep(0.76, 0.84, gn.y) * gt.a * inside;
+  keep *= grassAboveWater(base);
   // Flowers gather along the grassy side of the road and in scattered drifts.
   float verge = smoothstep(0.015,0.12,mask.r) * (1.0-smoothstep(0.18,0.39,mask.r));
   float heart = smoothstep(0.47, 0.67, drift + verge * 0.14);
@@ -313,6 +322,7 @@ export class Grass {
       uGroundTex: { value: this.groundTex },
       uBiomeTex: { value: maps.biomeTex },
       uMaskTex: { value: maps.maskTex },
+      uWetSoil: { value: null }, uWetBounds: { value: new THREE.Vector3() },
       uPatch: { value: patch },
       uCenter: { value: new THREE.Vector2() },
       uPalette: { value: pal },
@@ -347,6 +357,11 @@ export class Grass {
     const mesh = new THREE.Mesh(g, m);
     mesh.frustumCulled = false;
     return mesh;
+  }
+
+  setWetSoil(texture: THREE.Texture, center: THREE.Vector3, span: number): void {
+    this.uniforms.uWetSoil.value = texture;
+    this.uniforms.uWetBounds.value.set(center.x, center.z, 1 / span);
   }
 
   /** Draw only this share of the tufts and flowers (0.4 to 1): the frame-time governor's second lever on a slow device. */

@@ -386,20 +386,27 @@ export function buildWater(H: Heights, groundTex: THREE.Texture): THREE.Mesh {
   return mesh;
 }
 
-/** A small planar reflection of the actual roofs, trees and hills surrounding the nearest lake. */
-export function prepareLakeReflection(engine: Engine, water: THREE.Mesh, banks: THREE.Object3D[]): void {
+const REFLECTION_LAYER = 2;
+
+export function reflectScenery(object: THREE.Object3D): void {
+  if (LOOK === 'cel') object.traverse(child => child.layers.enable(REFLECTION_LAYER));
+}
+
+/** Share one clipped planar pass between the nearest visible lake and any
+ * registered wet patches. Each surface samples the image only while it owns it. */
+export function prepareLakeReflection(engine: Engine, water: THREE.Mesh, banks: THREE.Object3D[]) {
   if (LOOK !== 'cel') return;
-  const lakeLayer = 2;
-  for (const bank of banks) bank.traverse(object => object.layers.enable(lakeLayer));
-  const uniforms = (water.material as THREE.ShaderMaterial).uniforms;
+  for (const bank of banks) reflectScenery(bank);
+  const waterUniforms = (water.material as THREE.ShaderMaterial).uniforms;
+  let uniforms = waterUniforms;
   const mirror = new THREE.PerspectiveCamera();
-  mirror.layers.set(lakeLayer);
+  mirror.layers.set(REFLECTION_LAYER);
   const target = new THREE.WebGLRenderTarget(288, 288, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
-  const bounds = [
+  const surfaces = [
     new THREE.Sphere(new THREE.Vector3(P.pond[0], POND_Y, P.pond[1]), 12.5),
     new THREE.Sphere(new THREE.Vector3(P.millpond[0], MILLPOND_Y, P.millpond[1]), 27),
     new THREE.Sphere(new THREE.Vector3(P.tarn[0], TARN_Y, P.tarn[1]), 22),
-  ];
+  ].map(basin => ({ basin, mesh: water, uniforms: waterUniforms }));
   const frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
   const ahead = new THREE.Vector3(), up = new THREE.Vector3(), normal = new THREE.Vector3(0, 1, 0);
   const plane = new THREE.Plane(), clip = new THREE.Vector4(), corner = new THREE.Vector4();
@@ -412,13 +419,20 @@ export function prepareLakeReflection(engine: Engine, water: THREE.Mesh, banks: 
     vp.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
     frustum.setFromProjectionMatrix(vp);
     let lake: THREE.Sphere | undefined, nearest = 88;
-    if (water.visible) for (const basin of bounds) {
+    let selected = uniforms;
+    for (const surface of surfaces) {
+      if (!surface.mesh.visible) continue;
+      const basin = surface.basin;
       const distance = basin.distanceToPoint(eye.position);
       if (distance < nearest && eye.position.y > basin.center.y + 0.02 && frustum.intersectsSphere(basin)) {
-        nearest = distance; lake = basin;
+        nearest = distance; lake = basin; selected = surface.uniforms;
       }
     }
     if (!lake) { uniforms.uReflectHeight.value = -1e5; return; }
+    if (selected !== uniforms) {
+      uniforms.uReflectHeight.value = -1e5;
+      uniforms = selected;
+    }
     const height = lake.center.y;
     if (uniforms.uReflectHeight.value === height && elapsed < (engine.quality.name === 'low' ? 0.40 : 0.20) &&
         lastEye.distanceToSquared(eye.position)<2.25 && Math.abs(lastAim.dot(eye.quaternion))>0.994) return;
@@ -481,6 +495,9 @@ export function prepareLakeReflection(engine: Engine, water: THREE.Mesh, banks: 
     engine.renderer.render(engine.scene, mirror);
     uniforms.uReflectedCamera.value.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse);
     uniforms.uReflection.value = target.texture; uniforms.uReflectHeight.value = height;
+  };
+  return (mesh: THREE.Mesh, basin: THREE.Sphere) => {
+    surfaces.push({ mesh, basin, uniforms: (mesh.material as THREE.ShaderMaterial).uniforms });
   };
 }
 
