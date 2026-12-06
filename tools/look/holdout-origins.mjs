@@ -28,14 +28,19 @@ if (!url || !/^[a-f0-9]{64}$/.test(bundleSha256 ?? '') || !/^[a-f0-9]{40}$/.test
   throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave, --elevated, --perimeter, --sward or --focus=JSON] [--region=x,z,radius] [--hour=0–23.999] [earlier index JSON ...]');
 }
 const point = xz => Array.isArray(xz) && xz.length === 2 && xz.every(value => Number.isFinite(value) && Math.abs(value) < 250);
+const focusTarget = site => site.surface === 'skyline'
+  ? !underground && Array.isArray(site.target) && site.target.length === 2
+    && site.target.every(value => Number.isFinite(value) && Math.abs(value) < 2000)
+    && Number.isFinite(site.elevation)
+  : point(site.target);
 if (focusPath && (!Array.isArray(focus) || !focus.length || new Set(focus.map(site => site?.id)).size !== focus.length ||
-    focus.some(site => !site || !/^[a-z][a-z-]*$/.test(site.id) || !point(site.footing) || !point(site.target)
-      || !Number.isFinite(site.radius) || site.radius <= 0 || !['land', 'water'].includes(site.surface)
+    focus.some(site => !site || !/^[a-z][a-z-]*$/.test(site.id) || !point(site.footing) || !focusTarget(site)
+      || !Number.isFinite(site.radius) || site.radius <= 0 || !['land', 'water', 'skyline'].includes(site.surface)
       || (site.aimHeight !== undefined && (!Number.isFinite(site.aimHeight) || site.aimHeight < 0.24 || site.aimHeight > 10))
       || (site.distanceRange !== undefined && (!Array.isArray(site.distanceRange) || site.distanceRange.length !== 2
         || !site.distanceRange.every(Number.isFinite) || site.distanceRange[0] < 2
         || site.distanceRange[1] <= site.distanceRange[0]))))) {
-  throw Error('Each focus needs a unique name, valid footing and target positions, positive radius, land or water, and any distance range must increase from at least 2 metres.');
+  throw Error('Each focus needs a unique name, valid footing and target positions, and a positive radius. Skyline targets require a measured elevation. Any distance range must increase from at least 2 metres.');
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -221,12 +226,16 @@ function screenCells(cells, underground, supportAt, cameraClearance, swardKind, 
       let focusDistance;
       if (cell.focus) {
         const [tx, tz] = cell.focus.target;
-        if (underground && !game.world.H.caveOpen(tx, tz)) { reject('focus outside cave volume'); continue; }
-        const terrain = underground ? game.world.H.floorAt(tx, tz) : game.world.H.h(tx, tz);
-        const water = game.world.waterAt(tx, tz, terrain + 1);
-        const hasWater = water > terrain + 0.08;
-        if (hasWater !== (cell.focus.surface === 'water')) { reject('focus surface type changed'); continue; }
-        aim = [tx, (hasWater ? water : terrain) + (cell.focus.aimHeight ?? (underground ? 1.25 : 0.24)), tz];
+        if (cell.focus.surface === 'skyline') {
+          aim = [tx, cell.focus.elevation, tz];
+        } else {
+          if (underground && !game.world.H.caveOpen(tx, tz)) { reject('focus outside cave volume'); continue; }
+          const terrain = underground ? game.world.H.floorAt(tx, tz) : game.world.H.h(tx, tz);
+          const water = game.world.waterAt(tx, tz, terrain + 1);
+          const hasWater = water > terrain + 0.08;
+          if (hasWater !== (cell.focus.surface === 'water')) { reject('focus surface type changed'); continue; }
+          aim = [tx, (hasWater ? water : terrain) + (cell.focus.aimHeight ?? (underground ? 1.25 : 0.24)), tz];
+        }
         const segment = [aim[0] - eyeX, aim[1] - eyeY, aim[2] - eyeZ];
         const length = Math.hypot(...segment);
         const range = cell.focus.distanceRange;
