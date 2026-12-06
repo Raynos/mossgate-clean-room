@@ -1,0 +1,113 @@
+{
+  "disposition": "Unmerged until the keeper\u2019s departure silhouette clears.",
+  "reviewer": "gpt-6.2-astra",
+  "session": "01a24ccd-04c6-7111-ba15-42e5de9947da",
+  "calibration": {
+    "tie": true,
+    "parity": true,
+    "duplicate": true
+  },
+  "votes": [
+    {
+      "scene": "checks-lift-approach-d",
+      "kind": "real",
+      "votes": {
+        "overall": "candidate",
+        "silhouette": "candidate",
+        "value": "tie",
+        "materials": "candidate",
+        "grounding": "candidate",
+        "readability": "candidate"
+      },
+      "parity": {
+        "prior": "fail",
+        "candidate": "fail"
+      },
+      "blockers": {
+        "prior": [],
+        "candidate": []
+      },
+      "feature": {
+        "prior": "no",
+        "candidate": "no"
+      }
+    },
+    {
+      "scene": "checks-lift-depart-d",
+      "kind": "real",
+      "votes": {
+        "overall": "prior",
+        "silhouette": "prior",
+        "value": "tie",
+        "materials": "candidate",
+        "grounding": "candidate",
+        "readability": "prior"
+      },
+      "parity": {
+        "prior": "fail",
+        "candidate": "fail"
+      },
+      "blockers": {
+        "prior": [],
+        "candidate": [
+          "Foreground wheel and post obscure part of the keeper silhouette"
+        ]
+      },
+      "feature": {
+        "prior": "no",
+        "candidate": "no"
+      }
+    },
+    {
+      "scene": "checks-lift-keeper-d",
+      "kind": "real",
+      "votes": {
+        "overall": "tie",
+        "silhouette": "tie",
+        "value": "tie",
+        "materials": "tie",
+        "grounding": "tie",
+        "readability": "tie"
+      },
+      "parity": {
+        "prior": "fail",
+        "candidate": "fail"
+      },
+      "blockers": {
+        "prior": [],
+        "candidate": []
+      },
+      "feature": {
+        "prior": "unreadable",
+        "candidate": "unreadable"
+      }
+    },
+    {
+      "scene": "checks-brake-walk-d",
+      "kind": "real",
+      "votes": {
+        "overall": "candidate",
+        "silhouette": "candidate",
+        "value": "tie",
+        "materials": "candidate",
+        "grounding": "candidate",
+        "readability": "candidate"
+      },
+      "parity": {
+        "prior": "fail",
+        "candidate": "fail"
+      },
+      "blockers": {
+        "prior": [],
+        "candidate": []
+      },
+      "feature": {
+        "prior": "no",
+        "candidate": "no"
+      }
+    }
+  ],
+  "packetSha256": "113c832ac0587ef21725b906b407126ed4466fd61b6e49b6ebda9dbbdc476bb7",
+  "rawVoteSha256": "dc47506bdf6dce6cb0e6d3a666c6d9da22875ab786f502f0131df8908f58c703",
+  "claude": "deferred due to account rate limit"
+}
