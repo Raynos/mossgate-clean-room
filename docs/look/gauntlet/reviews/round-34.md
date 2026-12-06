@@ -1,0 +1,7 @@
+# Round 34 stone beacon gallery
+
+Both calibrated reviewers failed the prior and passed the candidate at all four registered summit and lower approach views. They saw a projecting crown with a continuous shadow band, stacked masonry drums, readable slits and a separate fire basket. The specific R-07 structural feature is verified at those lenses.
+
+Official live controls passed in both layouts at High Beacon, Sedge Tor, Barrow Hill and the Giant's Head. Real keyboard inputs reached each ignition prompt, and E lit and saved the fire. The three built towers retained solid collision. The Giant's Head retained its separate pedestal behavior. The final Sedge Tor witness used the actual upper walkway and approached close enough for the beacon prompt to take precedence over the adjacent seed head. [Official live controls](../beacon-controls.md)
+
+Five of sixteen named comparisons lost a criterion. Opus preferred earlier materials and readability in both Sedge Tor views. Codex preferred earlier materials at both Barrow Hill views and in the dusk portrait. All twelve new elevated frames passed production clearance, exact same-build repeats and strict paired non-loss. Seven packets calibrated after one allowed replacement for Codex and one for Opus. The local tower criterion is met and the material losses keep this round outside counted credit. [Registration](round-34-registration.json) · [Elevation pool](round-34-holdout.json) · [Sealed evidence](round-34/capture-summary.json)
