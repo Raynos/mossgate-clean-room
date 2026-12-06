@@ -153,6 +153,71 @@ const shade = (hex: number, k: number): number => {
   return (r << 16) | (g << 8) | b;
 };
 
+/** One continuous shell from the sole through the trouser knee. Rings carry the
+ * leather and lining colours, so the outline only follows the actual silhouette. */
+function walkingBoot(g: Geo, side: number, shin: B, leg: B, leather: number, lining: number, cloth: number): void {
+  const hide = tint(leather, 0.92, 0.93, 1.06);
+  // Height, half-width, half-depth, forward offset, pigment, cuff drape, thigh weight.
+  const rings: [number, number, number, number, number, number, number][] = [
+    [0.016, 0.085, 0.120, 0.056, 0x503125, 0, 0],
+    [0.031, 0.088, 0.127, 0.056, 0x503326, 0, 0],
+    [0.040, 0.086, 0.127, 0.056, shade(hide, 0.92), 0, 0],
+    [0.061, 0.084, 0.122, 0.054, tint(hide, 1.10, 1.10, 1.08), 0, 0],
+    [0.080, 0.078, 0.109, 0.044, tint(hide, 1.10, 1.09, 1.08), 0, 0],
+    [0.101, 0.071, 0.092, 0.021, hide, 0, 0],
+    [0.107, 0.069, 0.085, 0.017, hide, 0, 0],
+    [0.115, 0.067, 0.082, 0.014, hide, 0, 0],
+    [0.127, 0.064, 0.069, 0.002, shade(hide, 0.92), 0, 0],
+    [0.169, 0.071, 0.073, -0.001, hide, 0, 0],
+    [0.198, 0.075, 0.076, -0.002, shade(hide, 0.82), 1, 0],
+    [0.193, 0.088, 0.085, -0.002, tint(lining, 0.76, 0.64, 0.53), 1, 0],
+    [0.201, 0.090, 0.086, -0.002, tint(lining, 0.94, 0.87, 0.82), 1, 0],
+    [0.235, 0.089, 0.084, -0.004, tint(lining, 0.96, 0.89, 0.84), 0.6, 0],
+    [0.239, 0.073, 0.070, -0.004, tint(lining, 0.87, 0.76, 0.62), 0.6, 0],
+    [0.234, 0.066, 0.063, -0.004, shade(cloth, 0.84), 0.6, 0],
+    [0.281, 0.068, 0.064, -0.001, cloth, 0, 0.04],
+    [0.333, 0.071, 0.070, 0.004, cloth, 0, 0.52],
+    [0.393, 0.079, 0.075, -0.002, cloth, 0, 0.97],
+    [0.496, 0.083, 0.081, -0.006, shade(cloth, 0.94), 0, 1],
+    [0.613, 0.080, 0.079, 0, shade(cloth, 0.85), 0, 1],
+  ];
+  const sides = 10, position: number[] = [], color: number[] = [], weights: number[] = [], index: number[] = [];
+  const dye = new THREE.Color();
+  for (const [row, [y, width, depth, forward, hex, drape, thigh]] of rings.entries()) {
+    dye.setHex(hex);
+    for (let j = 0; j < sides; j++) {
+      const a = 2 * Math.PI * j / sides + Math.PI / 2, x = Math.cos(a), z = Math.sin(a);
+      // The outside of the turned lining hangs lower. The toe box rounds up
+      // in front of the arch, and narrows toward the heel above the flat sole.
+      const cuff = drape * (0.006 * Math.cos(2 * a + side * 0.68) - 0.006 * side * x);
+      const vamp = y >= 0.061 && y <= 0.127;
+      const lift = vamp ? 0.010 * (1 - z * z) - 0.008 * z : 0;
+      const heel = vamp ? 1 + 0.13 * Math.min(0, z) : 1;
+      // The instep flexes above the toe. The short curved crease tapers
+      // into the leather before reaching either side of the ankle.
+      const toeFold = y >= 0.101 && y <= 0.115 ? Math.max(0, z) : 0;
+      const arch = toeFold * (0.012 * z + side * x * 0.005);
+      const pigment = 1 - (y === 0.107 ? 0.50 * toeFold * toeFold : 0);
+      position.push(side * 0.105 + width * x * heel, y + cuff + lift + arch, forward + depth * z);
+      color.push(dye.r * pigment, dye.g * pigment, dye.b * pigment);
+      weights.push(thigh);
+      if (row === 0) continue;
+      const lower = (row - 1) * sides + j, next = (row - 1) * sides + (j + 1) % sides;
+      index.push(lower, lower + sides, next, next, lower + sides, next + sides);
+    }
+  }
+  // Close the sole. The top of the trousers is inside the tunic.
+  for (let j = 1; j < sides - 1; j++) index.push(0, j, j + 1);
+  const mesh = new THREE.BufferGeometry();
+  mesh.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  mesh.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
+  mesh.setAttribute('aBoneBlend', new THREE.Float32BufferAttribute(weights, 1));
+  mesh.setIndex(index);
+  mesh.computeVertexNormals();
+  g.add(mesh, { bone: shin, bone2: leg, painted: true });
+  mesh.dispose();
+}
+
 export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   const g = new Geo();
   const L = look;
@@ -187,21 +252,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   for (const s of [1, -1]) {
     const leg = s > 0 ? B.LegL : B.LegR, shin = s > 0 ? B.ShinL : B.ShinR;
     if (lamplighter) {
-      const x = s * 0.105;
-      g.loft([[0.315, 0.058, 0.067, x, 0.008], [0.369, 0.073, 0.073, x, 0.006],
-        [0.484, 0.087, 0.088, x, -0.007], [0.614, 0.084, 0.078, x, 0]], 10,
-        { color: shade(legs, 0.88), colorTop: legs, bone: leg });
-      g.loft([[0.16, 0.061, 0.061, x, -0.006], [0.234, 0.073, 0.070, x, -0.012],
-        [0.312, 0.064, 0.07, x, 0.006], [0.35, 0.066, 0.064, x, 0.007]], 10, {color: legs, bone: shin});
-      g.loft([[0.026, 0.083, 0.125, x, 0.052], [0.061, 0.087, 0.122, x, 0.051],
-        [0.088, 0.08, 0.102, x, 0.037], [0.115, 0.072, 0.073, x, 0.001],
-        [0.17, 0.077, 0.081, x, -0.005], [0.201, 0.085, 0.081, x, -0.003]], 12,
-        {color: shade(boots, 0.86), colorTop: shade(boots, 1.15), bone: shin });
-      g.loft([[0.167, 0.09, 0.084, s * 0.105, 0], [0.205, 0.101, 0.091, s * 0.105, 0], [0.224, 0.095, 0.091, s * 0.105, 0]],
-        9, { color: shade(trim, 0.77), colorTop: trim, bone: shin }, 0.006);
-      g.loft([[0.016, 0.085, 0.12, s * 0.105, 0.056], [0.03, 0.09, 0.128, s * 0.105, 0.057],
-        [0.043, 0.084, 0.126, s * 0.105, 0.058]], 12, { color: 0x543526, colorTop: 0x795038, bone: shin });
-      g.box(0.14, 0.028, 0.11, [s * 0.105, 0.116, 0.051, -0.22, 0, s * 0.09], { color: shade(boots, 0.68), bone: shin });
+      walkingBoot(g, s, shin, leg, boots, trim, legs);
     } else {
       g.limb(s * 0.1, 0.62, 0, s * 0.105, 0.33, 0, 0.078, 0.066, 6, { color: legs, bone: leg });
       g.limb(s * 0.105, 0.35, 0, s * 0.105, 0.14, 0, 0.066, 0.07, 6, { color: shade(legs, 0.9), bone: shin });
@@ -215,10 +266,10 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     const arm = s > 0 ? B.ArmL : B.ArmR, fore = s > 0 ? B.ForeL : B.ForeR;
     g.sphere(lamplighter ? 0.065 : 0.075, [s * 0.2, lamplighter ? 0.969 : 0.99, 0], { color: sleeves, bone: arm }, 6, 5);
     g.limb(s * 0.2, 0.99, 0, s * 0.235, 0.77, 0, 0.066, 0.058, 6, { color: sleeves, bone: arm });
-    g.limb(s * 0.235, 0.78, 0, s * 0.25, 0.6, 0.02, 0.056, 0.062, 6, { color: shade(sleeves, 0.92), bone: fore });
-    g.cyl(lamplighter ? 0.079 : 0.066, lamplighter ? 0.075 : 0.066, lamplighter ? 0.054 : 0.035, 8,
-      [s * 0.248, 0.593, 0.02], { color: shade(trim, 0.87), colorTop: trim, bone: fore });
     if (lamplighter) {
+      g.loft([[0.565, 0.059, 0.054, s * 0.249, 0.025], [0.573, 0.069, 0.063, s * 0.249, 0.025],
+        [0.601, 0.068, 0.061, s * 0.248, 0.021], [0.607, 0.060, 0.055, s * 0.25, 0.02]], 10,
+        {color: tint(trim, 0.86, 0.76, 0.66), colorTop: tint(trim, 0.96, 0.90, 0.84), bone: fore}, 0.004);
       // The elbow gathers the sleeve; a small turned seam follows its outside edge.
       g.loft([[0.607, 0.059, 0.055, s * 0.25, 0.02], [0.672, 0.073, 0.065, s * 0.248, 0.014],
         [0.735, 0.062, 0.064, s * 0.238, 0.003], [0.775, 0.052, 0.052, s * 0.235, 0]], 11,
@@ -226,12 +277,15 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
       g.sweep([[s * 0.288, 0.757, 0.019, 0.006], [s * 0.307, 0.675, 0.038, 0.008],
         [s * 0.306, 0.607, 0.043, 0.005]], 6, {color: 0xdab56e, bone: fore});
       g.sphere(0.024, [s * 0.216, 0.551, 0.068, -0.48, 0, s * 0.16, 0.76, 1.34, 0.92], {color: skin, bone: fore}, 8, 6);
-    }
-    if (lamplighter) {
+
       g.loft([[0.494, 0.024, 0.027, s * 0.255, 0.037], [0.507, 0.043, 0.039, s * 0.255, 0.038],
         [0.534, 0.051, 0.045, s * 0.252, 0.035], [0.561, 0.042, 0.047, s * 0.249, 0.03],
         [0.587, 0.035, 0.034, s * 0.248, 0.023]], 10, {color: shade(skin, 0.96), colorTop: skin, bone: fore});
-    } else g.sphere(0.062, [s * 0.25, 0.545, 0.03, 0, 0, 0, 0.9, 1.05, 1], { color: L.mossy ? skin : shade(skin, 0.97), bone: fore }, 6, 5);
+    } else {
+      g.limb(s * 0.235, 0.78, 0, s * 0.25, 0.6, 0.02, 0.056, 0.062, 6, { color: shade(sleeves, 0.92), bone: fore });
+      g.cyl(0.066, 0.066, 0.035, 8, [s * 0.248, 0.593, 0.02], { color: shade(trim, 0.87), colorTop: trim, bone: fore });
+      g.sphere(0.062, [s * 0.25, 0.545, 0.03, 0, 0, 0, 0.9, 1.05, 1], { color: L.mossy ? skin : shade(skin, 0.97), bone: fore }, 6, 5);
+    }
   }
   // The jaw tapers forward below the wide cheekbones. Face bones share the same sockets across the cast.
   const hy = 1.275;
