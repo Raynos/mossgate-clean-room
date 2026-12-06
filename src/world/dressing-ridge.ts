@@ -3,6 +3,7 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mulberry32 } from '../core/math';
 import { C, PropSet, menhir } from '../art/kit';
+import { tarnWillow } from './tarn-willow';
 import { fieldBoulder } from './field-boulder';
 import { COURSES_AT } from '../game/data/population';
 import { ZIPLINES, type ZipLine } from '../game/data/rigs';
@@ -268,6 +269,7 @@ export function buildRidgeShelter(ps: PropSet, H: Heights): void {
 
 // ------------------------------------------------------------------ the ridge's small stories
 export function buildRidgeDressing(ps: PropSet, H: Heights): void {
+  tarnWillow(ps, H);
   // Glacial scree gathers along three stretches of the tarn. Find the actual
   // waterline on each bearing so wet stones step down into the shallows.
   const scree = mulberry32(41029);
