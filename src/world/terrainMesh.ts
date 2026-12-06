@@ -584,10 +584,24 @@ void main() {
     * (1.0-uFog.w) * (1.0-uLamp.x);
   float slateSun = smoothstep(-0.03, 0.67, aspect) * sh;
   float slateValue = dot(col, vec3(0.25,0.60,0.15));
-  vec3 slateFace = slateValue * mix(vec3(0.23,0.40,0.65),vec3(0.55,0.73,0.87),slateSun);
+  vec3 slateFace = slateValue * mix(vec3(0.38,0.55,0.73),vec3(0.66,0.83,0.97),slateSun);
+  // Open ledges receive skylight even when a taller bluff screens the sun.
+  // Tilt the bedding gently within each block, leaving a recessed lower edge.
+  vec3 openSky = normalize(vec3(-uSunDir.x, 0.70, -uSunDir.z));
+  float slabFacing = N.y * 0.38 + max(0.0, dot(N, openSky)) * 0.48
+    + (r3 - 0.5) * 0.27;
+  float shelfLight = smoothstep(0.13, 0.61, slabFacing);
+  // Inclined beds cross the larger face. Keep their thickness in world
+  // units, with local breaks where joints meet the upper bedding plane.
+  float stratum = fract(dot(vWp,vec3(0.027,0.19,-0.043)) + r2 * 0.39);
+  float shelf = smoothstep(0.51, 0.64, stratum) * (1.0-smoothstep(0.79, 0.96, stratum));
+  float bedFace = 0.48 + 0.33 * r3 + 0.26 * shelf - 0.12 * max(la,lb) * near;
+  slateFace += uSkyColor * vec3(0.10,0.16,0.205) * (0.20 + 0.80*shelfLight) * bedFace;
   col = mix(col, slateFace, marshCliff * 0.91);
-  col *= mix(vec3(1.0),vec3(0.31,0.47,0.68),
-    vMarsh.x * smoothstep(0.03,0.34,vMarsh.y) * pl.wake * (1.0-uLamp.x));
+  // The measured horizon darkens screened recesses most. An upward-facing
+  // shelf retains its ambient light all the way down to the marsh edge.
+  float screened = vMarsh.x * smoothstep(0.03,0.34,vMarsh.y) * pl.wake * (1.0-uLamp.x);
+  col *= mix(vec3(1.0),vec3(0.37,0.52,0.69), screened * (1.0 - 0.55 * marshCliff * shelfLight));
   // A valley wall reflects the sky, but a sunward ridge still catches the key.
   // Keep that relief as the playable landscape gives way to the distant ranges.
   float foothills = smoothstep(12.0, 125.0, offMap) * smoothstep(0.15, 0.65, pl.wake);

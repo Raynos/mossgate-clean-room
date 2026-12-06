@@ -95,6 +95,13 @@ void main() {
   skyRef += uFogSun * pow(max(dot(R, uSunDir), 0.0), 12.0) * 0.6 * sunVis;
   vec3 col = mix(body, skyRef * 0.82, fres * mix(0.6, 0.5, murk) * (1.0 - weed));
   col += skyRef * ring * 0.45;
+#ifdef LOOK_CEL
+  // The open surface reflects blue skylight between the weed rafts. A thin
+  // layer over peat transmits the bank colour right up to the contact line.
+  float channel = smoothstep(0.06,0.62,depth) * (1.0-weed) * openMarsh;
+  vec3 blueSky = uSkyColor * vec3(0.055,0.23,0.39);
+  col = mix(col, col * vec3(0.82,0.94,1.0) + blueSky, channel * (0.49 + 0.32*fres));
+#endif
 
   // toon sun glitter
   float spec = pow(max(dot(R, uSunDir), 0.0), 220.0);
