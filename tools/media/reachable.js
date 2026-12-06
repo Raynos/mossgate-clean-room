@@ -19,6 +19,10 @@ const REACHABLE_ROUTES = [
   { id: 'reachable/hollow-inn-approach', hour: 8, start: [-3, -5], stop: [-6.5, -11.5], toward: [-11.5, -17.6], target: 'hollow-inn' },
   { ...MEADOW_FORK_ROUTE, id: 'reachable/meadow-fork', target: 'meadow-awake' },
   { ...MEADOW_FORK_ROUTE, id: 'reachable/meadow-fork-noon', hour: 12, target: 'meadow-awake', neutralTouchStop: true },
+  { id: 'reachable/canopy-first-deck', hour: 9.5, target: '07-canopy',
+    start: [-118, 50], stop: [-120, 36], toward: [-136, 24], dry: true, deckRise: 8, walkLimit: 360 },
+  { id: 'reachable/great-oak-road', hour: 9.5, target: '07-canopy',
+    start: [-145, -3], stop: [-158, -17], toward: [-170, -28], pitch: 0.27, dry: true, walkLimit: 360 },
   { ...MEADOW_FORK_ROUTE, id: 'reachable/meadow-fork-rain', weather: 'rain', target: 'meadow-awake' },
   { ...MEADOW_FORK_RETURN, id: 'reachable/meadow-fork-return', target: 'meadow-awake' },
   { ...MEADOW_FORK_RETURN, id: 'reachable/meadow-fork-return-rain', weather: 'rain', target: 'meadow-awake' },
@@ -225,6 +229,10 @@ async function reachableRoute(M, A, route) {
   const retreat = route.retreat && await walkReachable(M, g, route, route.retreat, 'KeyS');
   if (route.encounterToward) aim = await aimReachable(M, g, route.encounterToward, true);
   const player = g.player.pos.toArray();
+  const deckRise = route.deckRise && player[1] - A.ground(player[0], player[2]);
+  if (route.deckRise && deckRise < route.deckRise) {
+    throw Error('The Canopy Walk ended below its first deck: ' + deckRise);
+  }
   const last = retreat?.controls ?? passage?.legs.at(-1) ?? first.controls;
   const { keyReleasedAt } = last;
   const postKeyupDrift = Math.hypot(player[0] - keyReleasedAt[0], player[2] - keyReleasedAt[2]);
@@ -233,6 +241,7 @@ async function reachableRoute(M, A, route) {
     ...(passage || retreat ? { approach: first.controls } : {}),
     ...(market ? { market } : {}),
     ...(route.dry ? { clearance: first.clearance } : {}),
+    ...(route.deckRise ? { deckRise } : {}),
     ...(passage ? { passage } : {}),
     ...(retreat ? { retreat: retreat.controls } : {}),
     ...(route.beatenBoss ? { priorBossDefeat: route.beatenBoss } : {}) };
