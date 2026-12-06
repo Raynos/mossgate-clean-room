@@ -617,7 +617,9 @@ export function buildFlora(H: Heights): Flora {
   // woodland, hedges and smaller oak crowns stand immediately behind the shrine
   // and shade the lane outside the cottages.
   for (const [x,z,scale] of [
-    [-33,-12,1.10], [-30,-23,0.85], [-23,-29,1.12], [-15,-34,0.86],
+    // The west lane passes between the garden and its hillside. Plant the
+    // smaller shelter oak on the outer verge alongside the mature oak.
+    [-36,9.5,0.84], [-30,-23,0.85], [-23,-29,1.12], [-15,-34,0.86],
     [-33,14,1.68], [-24,27,0.94], [34,24,1.56], [33,14,1.02],
   ]) {
     if (roadDist(x,z) > 3.8) tree('oak', x, z, scale);
