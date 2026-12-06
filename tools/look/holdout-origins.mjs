@@ -30,8 +30,11 @@ if (!url || !/^[a-f0-9]{64}$/.test(bundleSha256 ?? '') || !/^[a-f0-9]{40}$/.test
 const point = xz => Array.isArray(xz) && xz.length === 2 && xz.every(value => Number.isFinite(value) && Math.abs(value) < 250);
 if (focusPath && (!Array.isArray(focus) || !focus.length || new Set(focus.map(site => site?.id)).size !== focus.length ||
     focus.some(site => !site || !/^[a-z][a-z-]*$/.test(site.id) || !point(site.footing) || !point(site.target)
-      || !Number.isFinite(site.radius) || site.radius <= 0 || !['land', 'water'].includes(site.surface)))) {
-  throw Error('Each lens focus needs a unique name, valid footing and target positions, positive radius, and land or water.');
+      || !Number.isFinite(site.radius) || site.radius <= 0 || !['land', 'water'].includes(site.surface)
+      || (site.distanceRange !== undefined && (!Array.isArray(site.distanceRange) || site.distanceRange.length !== 2
+        || !site.distanceRange.every(Number.isFinite) || site.distanceRange[0] < 2
+        || site.distanceRange[1] <= site.distanceRange[0]))))) {
+  throw Error('Each focus needs a unique name, valid footing and target positions, positive radius, land or water, and any distance range must increase from at least 2 metres.');
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -141,10 +144,10 @@ function swardCells() {
 }
 
 function focusCells() {
-  return focus.flatMap(site => modes.flatMap(([mode]) => Array.from({ length: 16 }, (_, offset) => {
+  const candidates = (site, mode, offset) => {
     const stratum = site.id + '/' + mode;
     const id = 'focus-' + site.id + '-' + offset;
-    const alternatives = Array.from({ length: 8 }, (_, attempt) => {
+    const alternatives = Array.from({ length: site.distanceRange ? 20 : 8 }, (_, attempt) => {
       const key = 'focus:' + stratum + ':' + offset + ':' + attempt;
       const angle = 2 * Math.PI * sample(key + ':angle');
       const radius = site.radius * Math.sqrt(sample(key + ':radius'));
@@ -152,11 +155,14 @@ function focusCells() {
       const z = site.footing[1] + Math.cos(angle) * radius;
       return {
         x, z, heading: Math.atan2(site.target[0] - x, site.target[1] - z),
-        distance: 4 + 3 * sample(key + ':distance'),
+        distance: site.distanceRange ? 2.7 + 2.3 * sample(key + ':distance') : 4 + 3 * sample(key + ':distance'),
       };
     }).filter(origin => point([origin.x, origin.z]) && isUnseen(origin));
     return { id, mode, stratum, focus: site, alternatives };
-  })));
+  };
+  return focus.flatMap(site => site.distanceRange
+    ? Array.from({ length: 36 }, (_, offset) => modes.map(([mode]) => candidates(site, mode, offset))).flat()
+    : modes.flatMap(([mode]) => Array.from({ length: 16 }, (_, offset) => candidates(site, mode, offset))));
 }
 
 function swardKind(world, x, z) {
@@ -195,6 +201,7 @@ function screenCells(cells, underground, supportAt, cameraClearance, swardKind, 
   const reject = reason => { rejected[reason] = (rejected[reason] ?? 0) + 1; };
   const admitted = [];
   for (const cell of cells) {
+    if (cell.focus?.distanceRange && admitted.filter(point => point.stratum === cell.stratum).length >= 8) continue;
     for (const point of cell.alternatives) {
       const { x, z, heading, distance, pitch } = point;
       if (admitted.some(earlier => Math.hypot(earlier.x - x, earlier.z - z) < 0.75)) { reject('near an admitted origin'); continue; }
@@ -209,6 +216,7 @@ function screenCells(cells, underground, supportAt, cameraClearance, swardKind, 
       if (reason) { reject(reason); continue; }
 
       let aim;
+      let focusDistance;
       if (cell.focus) {
         const [tx, tz] = cell.focus.target;
         const terrain = game.world.H.h(tx, tz);
@@ -218,15 +226,20 @@ function screenCells(cells, underground, supportAt, cameraClearance, swardKind, 
         aim = [tx, (hasWater ? water : terrain) + 0.24, tz];
         const segment = [aim[0] - eyeX, aim[1] - eyeY, aim[2] - eyeZ];
         const length = Math.hypot(...segment);
+        const range = cell.focus.distanceRange;
+        if (range && (length < range[0] || length > range[1])) { reject('outside declared focus distance'); continue; }
         const unit = segment.map(value => value / length);
         if (length < 2 || game.physics.sweep(eyeX, eyeY, eyeZ, ...unit, length, 0.05) < length - 0.5) {
           reject('occluded focal point'); continue;
         }
+        focusDistance = length;
       }
       camera.position.set(eyeX, eyeY, eyeZ);
       camera.lookAt(...(aim ?? [x, eyeY + distance * Math.tan(pitch), z]));
       admitted.push({ id: cell.id, mode: cell.mode, stratum: cell.stratum, x, z, floor: support.floor, layer: underground ? 'under' : 'surface',
-        ...(sward ? { sward: { ...sward, scale: cell.scale, distance } } : aim ? { focus: { target: aim, surface: cell.focus.surface } } : cell.stratum
+        ...(sward ? { sward: { ...sward, scale: cell.scale, distance } } : aim ? {
+          focus: { target: aim, surface: cell.focus.surface, ...(cell.focus.distanceRange ? { distanceMetres: focusDistance } : {}) }
+        } : cell.stratum
           ? { inwardRetry: point.inwardRetry, edgeDistanceMetres: 250 - Math.max(Math.abs(x), Math.abs(z)) } : {}),
         poses: [{ position: camera.position.toArray(), quaternion: camera.quaternion.toArray(),
           fov: cell.mode === 'dense-desktop' ? 56 : 79.01955844940153, heading, pitch, mode: 'boom' }] });
@@ -257,7 +270,9 @@ if (eligible.length < 12) throw Error('Fewer than twelve legal new origins');
 const strata = perimeter || sward || focus ? [...new Set(eligible.map(cell => cell.stratum))].sort() : [];
 if ((perimeter && strata.length !== 32) || (sward && strata.length !== 12) ||
     (focus && (strata.length !== focus.length * modes.length || strata.some(stratum => eligible.filter(cell => cell.stratum === stratum).length < 2)))) {
-  const missing = [...new Set(cells.map(cell => cell.stratum))].filter(stratum => !strata.includes(stratum));
+  const minimum = focus ? 2 : 1;
+  const missing = [...new Set(cells.map(cell => cell.stratum))]
+    .filter(stratum => eligible.filter(cell => cell.stratum === stratum).length < minimum);
   throw Error('No legal options for strata ' + missing.join(', ') + '. Rejections: ' + JSON.stringify(result.rejected));
 }
 const directory = resolve(destination);
