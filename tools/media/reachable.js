@@ -47,7 +47,7 @@ const REACHABLE_ROUTES = [
   { ...EAST_GATE_ROUTE, id: 'reachable/hollow-east-gate-night', hour: 21, target: '04-hollow-night' },
   { ...POND_WEST_ROUTE, id: 'reachable/hollow-pond-west', hour: 8.4, dry: true },
   { ...POND_WEST_ROUTE, id: 'reachable/hollow-pond-west-dusk', hour: 18.6, dry: true },
-  { ...POND_WEST_ROUTE, id: 'reachable/hollow-pond-west-rain', hour: 8.4, weather: 'rain' },
+  { ...POND_WEST_ROUTE, id: 'reachable/hollow-pond-west-rain', hour: 8.4, weather: 'rain', neutralTouchStop: true },
   { ...POND_EAST_ROUTE, id: 'reachable/hollow-pond-east', target: 'village-dawn' },
   { ...POND_EAST_ROUTE, id: 'reachable/hollow-pond-east-rain', weather: 'rain', target: 'hollow-rain' },
   { ...ASHBY_ROAD_ROUTE, id: 'reachable/hollow-ashby-road', hour: 6.4, target: 'village-dawn' },
