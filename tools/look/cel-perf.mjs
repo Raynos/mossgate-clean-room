@@ -20,9 +20,13 @@ const selectedScenes = scenes.filter((scene) => !process.env.CEL_PERF_SCENE || s
 if (!selectedDevices.length || !selectedScenes.length) throw new Error('Unknown CEL_PERF_DEVICE or CEL_PERF_SCENE');
 
 async function ready(page, condition) {
-  const deadline = Date.now() + 60_000;
+  const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
-    if (await page.eval(condition, 5000)) return;
+    try {
+      if (await page.eval(condition, Math.min(12_000, deadline - Date.now()))) return;
+    } catch (error) {
+      if (!error.message.startsWith('eval timed out:')) throw error;
+    }
     await delay(150);
   }
   throw new Error('Timed out waiting for ' + condition);
