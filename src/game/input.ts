@@ -287,13 +287,16 @@ export class Input {
 
   // ------------------------------------------------------------ keys
   private onKey(e: KeyboardEvent, down: boolean): void {
-    if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
-    if (e.code === 'Tab' || e.code === 'Space' || e.code === 'AltLeft') e.preventDefault();
-    if (e.code === 'AltLeft') { this.alt = down; return; }
-    // an open window or the talk box takes its keys first; a key it took never reaches the game,
-    // not even its release (E must not talk again, Space must not jump, as the box closes)
-    if (down && this.uiKey?.(e)) { e.preventDefault(); this.eaten.add(e.code); return; }
+    // A window still owns Tab and Escape while one of its native inputs is focused.
+    const nativeInput = (e.target as HTMLElement)?.tagName === 'INPUT';
+    // A key the UI takes never reaches the game, including its release.
     if (!down && this.eaten.delete(e.code)) return;
+    if (e.code === 'AltLeft' && (!nativeInput || !down)) { e.preventDefault(); this.alt = down; return; }
+    if (nativeInput && down && e.code !== 'Tab' && e.code !== 'Escape') return;
+    if (nativeInput && !down && !this.keys.has(e.code)) return;
+    if (down && this.uiKey?.(e)) { e.preventDefault(); this.eaten.add(e.code); return; }
+    if (nativeInput && down) return;
+    if (e.code === 'Tab' || e.code === 'Space') e.preventDefault();
     if (down) { if (e.repeat) return; this.keys.add(e.code); } else this.keys.delete(e.code);
     const b = KEYS[e.code];
     if (b) { if (down) this.press(b); else this.release(b); }

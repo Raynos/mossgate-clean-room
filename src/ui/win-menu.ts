@@ -3,7 +3,7 @@
 import { returnToRoad } from '../game/roadback';
 import { QUALITY } from '../render/engine';
 import { ICON, WICON } from './icons';
-import { esc, header, tabs, Win, type Mode, type TapKind, type WinHost } from './win-kit';
+import { esc, header, stepId, tabs, Win, type Mode, type TapKind, type WinHost } from './win-kit';
 import { applySettings, currentQuality, loadSettings, saveSettings, type QualityName, type StoredSettings } from './win-settings';
 
 type Tab = 'settings' | 'controls' | 'game';
@@ -57,6 +57,10 @@ export class MenuWin extends Win {
     this.s = loadSettings();
     // what the game is actually running (input may have been changed elsewhere)
     Object.assign(this.s.input, this.g.input.settings);
+    this.el.classList.add('wx-pause');
+    this.el.setAttribute('role', 'dialog');
+    this.el.setAttribute('aria-modal', 'true');
+    this.el.setAttribute('aria-label', 'Paused');
   }
 
   protected html(): string {
@@ -119,7 +123,51 @@ export class MenuWin extends Win {
       `<h5 class="wx-gap">Thank you</h5><p class="wx-flav">Mossgate Hollow. Lit by three.js, held together with Rapier, written in Alegreya and Nunito, and grown slowly, like moss.</p>`;
   }
 
+  private controlsInOrder(): HTMLElement[] {
+    return [...this.el.querySelectorAll<HTMLElement>('[data-t], input[type=range]')];
+  }
+
+  private focusId(control: HTMLElement): string {
+    const { t, id, k, v, g } = control.dataset;
+    return [t, id, k, v, g, control.classList.contains('x')].join(':');
+  }
+
+  focusStart(): void {
+    this.el.querySelector<HTMLElement>('.tab.on')?.focus();
+  }
+
+  override render(): void {
+    const previous = document.activeElement;
+    const focusId = previous instanceof HTMLElement && this.el.contains(previous) ? this.focusId(previous) : null;
+    super.render();
+    if (focusId) {
+      const control = this.controlsInOrder().find(candidate => this.focusId(candidate) === focusId);
+      if (control) control.focus({ preventScroll: true });
+      else this.focusStart();
+    }
+  }
+
+  keyboard(event: KeyboardEvent): boolean {
+    const active = document.activeElement;
+    const focused = active instanceof HTMLElement && this.el.contains(active) ? active : null;
+    if (event.code === 'Tab') {
+      stepId(this.controlsInOrder(), focused, event.shiftKey ? -1 : 1)?.focus();
+      return true;
+    }
+    if (focused?.matches('input[type=range]')) return false;
+    if (!event.repeat && focused?.dataset.t && ['Enter', 'NumpadEnter', 'Space'].includes(event.code)) {
+      if (this.tapped(focused, 'tap') !== 'quiet') this.host.sfx('ui_tap');
+    }
+    return true;
+  }
+
   protected override mounted(): void {
+    for (const control of this.controlsInOrder()) {
+      if (!control.dataset.t) continue;
+      control.tabIndex = 0;
+      if (!control.hasAttribute('role')) control.setAttribute('role', 'button');
+      if (control.dataset.t === 'tab') control.setAttribute('aria-pressed', String(control.classList.contains('on')));
+    }
     for (const inp of this.el.querySelectorAll<HTMLInputElement>('input[type=range]')) {
       const out = inp.nextElementSibling as HTMLElement | null;
       inp.addEventListener('input', () => {
@@ -128,7 +176,7 @@ export class MenuWin extends Win {
         if (out) out.textContent = this.fmtVal(grp, v);
         applySettings(this.g, this.s, false);
       });
-      inp.addEventListener('change', () => { saveSettings(this.s); inp.blur(); if (inp.dataset.g === 'volume') this.g.sfx('ui_tap'); });
+      inp.addEventListener('change', () => { saveSettings(this.s); if (inp.dataset.g === 'volume') this.g.sfx('ui_tap'); });
     }
   }
 

@@ -188,7 +188,7 @@ export abstract class Win {
     this.mounted();
   }
 
-  private tapped(t: HTMLElement, kind: TapKind): void | 'quiet' {
+  protected tapped(t: HTMLElement, kind: TapKind): void | 'quiet' {
     if (t.dataset.t === 'close') { this.host.close(); return 'quiet'; }
     return this.onTap(t, kind);
   }

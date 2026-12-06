@@ -124,7 +124,7 @@ export class Windows {
   private key(e: KeyboardEvent): boolean {
     if (e.code === 'Escape' && performance.now() < this.ignoreMenuUntil) return this.isOpen; // the same Esc that freed the mouse
     if (this.cur) {
-      if (e.code !== 'Escape') return this.cur.key(e.code, e.repeat);
+      if (e.code !== 'Escape') return this.cur instanceof MenuWin ? this.cur.keyboard(e) : this.cur.key(e.code, e.repeat);
       if (!e.repeat) this.back();
       return true;
     }
@@ -240,6 +240,7 @@ export class Windows {
     void w.el.offsetWidth;
     w.el.classList.add('on');
     this.sync();
+    if (w instanceof MenuWin) w.focusStart();
   }
 
   /** Take the window down without the closing flourish (the talk box replaces it). */
