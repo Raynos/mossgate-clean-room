@@ -34,6 +34,7 @@ for (const [mode, origins, frames] of modes) {
     assert.equal(new Set(index.records.map(row => row.id)).size, origins);
   }
   assert.equal(prior.hour, next.hour);
+  assert.equal(prior.condition ?? 'clear', next.condition ?? 'clear');
   assert.deepEqual(prior.environment.viewport, next.environment.viewport);
   assert.equal(prior.environment.quality, next.environment.quality);
   assert.deepEqual(prior.environment.startup, next.environment.startup);

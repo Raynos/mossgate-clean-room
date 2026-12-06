@@ -1,5 +1,6 @@
 // Walkable-origin and aerial coverage independent of the handpicked media cameras.
 // node tools/look/zone-survey.mjs <frozen local URL> <new output directory> [iteration]
+// SURVEY_CONDITION selects the held sky state: clear, overcast, or mistfall.
 import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -10,6 +11,8 @@ import { seedBoot, startupTicks, supportAt } from './spatial-boot.mjs';
 const [base, destination, number = '1'] = process.argv.slice(2);
 if (!base || !destination || !/^\d+$/.test(number)) throw new Error('Expected <URL> <new output directory> [iteration]');
 const iteration = Number(number);
+const condition = process.env.SURVEY_CONDITION ?? 'clear';
+if (!['clear', 'overcast', 'mistfall'].includes(condition)) throw Error('Unknown survey sky condition');
 const out = resolve(destination);
 if (existsSync(join(out,'index.json'))) throw new Error('Choose a fresh directory for the next survey');
 mkdirSync(out, {recursive:true});
@@ -84,10 +87,12 @@ function probeLattice() {
   return records;
 }
 
-function record(site, hour, iteration, mode, lock) {
+function record(site, hour, condition, iteration, mode, lock) {
   const g=window.__mg, e=g.engine, w=g.world, H=w.H, cam=e.camera;
   const underground=site.layer==='under';
   w.sky.tod=hour/24;
+  w.sky.overcast = condition === 'overcast' ? 1 : 0;
+  w.sky.mistfall = condition === 'mistfall' ? 1 : 0;
   w.sky.cave=underground?1:0;
   let x=site.x, z=site.z;
   const surface=(x,z)=>underground?H.floorAt(x,z):H.h(x,z);
@@ -225,7 +230,7 @@ try {
   let lockHash, locked=new Map();
   if(lockPath){
     const bytes=readFileSync(lockPath), lock=JSON.parse(bytes);
-    if(lock.mode!==mode || lock.iteration!==iteration || lock.hour!==hour || !lock.complete ||
+    if(lock.mode!==mode || lock.iteration!==iteration || lock.hour!==hour || (lock.condition??'clear')!==condition || !lock.complete ||
         lock.records.length!==registered.length || String(lock.environment.viewport)!==String(viewport) ||
         lock.environment.quality!==environment.quality) throw Error('Survey lock has different coverage, state or viewport');
     locked=new Map(lock.records.map(r=>[r.id,r]));
@@ -237,7 +242,9 @@ try {
   const checkpoints=join(out,'receipts');
   mkdirSync(checkpoints,{recursive:true});
   const digest=data=>createHash('sha256').update(data).digest('hex');
-  const runId=digest(JSON.stringify([environment.bundleSha256,environment.startup,mode,viewport,iteration,hour,shard,shards,lockHash,lattice]));
+  const weatherKey = condition === 'clear' ? [] : [condition];
+  const runSettings = [environment.bundleSha256,environment.startup,mode,viewport,iteration,hour,...weatherKey,shard,shards,lockHash,lattice];
+  const runId=digest(JSON.stringify(runSettings));
   let rendered=0;
   for(const site of seen) {
     const receipt=join(checkpoints,site.id+'.json'), frame=join(out,site.id+'.webp');
@@ -258,7 +265,7 @@ try {
       await page.eval('window.__surveyAnchors='+JSON.stringify(anchors)+';true');
       rendered=0;
     }
-    const args=[site,hour,iteration,mode,locked.get(site.id)??null];
+    const args=[site,hour,condition,iteration,mode,locked.get(site.id)??null];
     const result=await page.eval('('+record+')(...'+JSON.stringify(args)+')');
     const {image,...state}=result;
     const bytes=Buffer.from(image,'base64'), completed={...site,...state};
@@ -269,6 +276,6 @@ try {
     rendered++;
     if(records.length%50===0) console.log(records.length+' / '+seen.length+' origins');
   }
-  writeFileSync(join(out,'index.json'),JSON.stringify({iteration,hour,environment,mode,shard,shards,poseLockSha256:lockHash,registered:registered.length,expected:shardSites.length,complete:records.length===shardSites.length,framesPerOrigin:mode==='overview'?5:72,records}));
+  writeFileSync(join(out,'index.json'),JSON.stringify({iteration,hour,condition,environment,mode,shard,shards,poseLockSha256:lockHash,registered:registered.length,expected:shardSites.length,complete:records.length===shardSites.length,framesPerOrigin:mode==='overview'?5:72,records}));
   console.log('Captured '+records.length+' origins and '+records.length*(mode==='overview'?5:72)+' views; awaiting inspection.');
 } finally { page?.close(); await closeSession(session); }
