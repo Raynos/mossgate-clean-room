@@ -31,6 +31,7 @@ const point = xz => Array.isArray(xz) && xz.length === 2 && xz.every(value => Nu
 if (focusPath && (!Array.isArray(focus) || !focus.length || new Set(focus.map(site => site?.id)).size !== focus.length ||
     focus.some(site => !site || !/^[a-z][a-z-]*$/.test(site.id) || !point(site.footing) || !point(site.target)
       || !Number.isFinite(site.radius) || site.radius <= 0 || !['land', 'water'].includes(site.surface)
+      || (site.aimHeight !== undefined && (!Number.isFinite(site.aimHeight) || site.aimHeight < 0.24 || site.aimHeight > 10))
       || (site.distanceRange !== undefined && (!Array.isArray(site.distanceRange) || site.distanceRange.length !== 2
         || !site.distanceRange.every(Number.isFinite) || site.distanceRange[0] < 2
         || site.distanceRange[1] <= site.distanceRange[0]))))) {
@@ -225,7 +226,7 @@ function screenCells(cells, underground, supportAt, cameraClearance, swardKind, 
         const water = game.world.waterAt(tx, tz, terrain + 1);
         const hasWater = water > terrain + 0.08;
         if (hasWater !== (cell.focus.surface === 'water')) { reject('focus surface type changed'); continue; }
-        aim = [tx, (hasWater ? water : terrain) + (underground ? 1.25 : 0.24), tz];
+        aim = [tx, (hasWater ? water : terrain) + (cell.focus.aimHeight ?? (underground ? 1.25 : 0.24)), tz];
         const segment = [aim[0] - eyeX, aim[1] - eyeY, aim[2] - eyeZ];
         const length = Math.hypot(...segment);
         const range = cell.focus.distanceRange;
