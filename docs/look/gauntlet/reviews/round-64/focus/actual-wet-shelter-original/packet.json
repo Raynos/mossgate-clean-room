@@ -1,0 +1,245 @@
+{
+  "seedCommitment": {
+    "sha256": "326dceacc8403f650ce6bb06df380cb417ee6b85684b757dcd2803a5a756f993",
+    "createdAt": "2026-12-06T09:26:09.183Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "edd8cea9133ad367a3365e9ecd99188b0ff3126e"
+    }
+  },
+  "keyCommitment": "428b6479d0a5aed1962aab9f6d8179577f9d29edafc5953de8285101d6d4f2fa",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "shrine-real-framing/action-share-leaf-active-d",
+      "kind": "real"
+    },
+    {
+      "name": "shrine-real-framing/action-share-leaf-active-p",
+      "kind": "real"
+    },
+    {
+      "name": "shrine-real-framing/action-share-leaf-active-d",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "9db874a939842881e7987e8d499a556a9cf4301e",
+        "bundle": "index-Cy0Fsxaq.js",
+        "bundleSha256": "6675d9f11616c24149632f0b9373fa283a6ae36c1b93790599326f83f05e99fa",
+        "sourceSha256": "73224ec381da5983eef1ddf60ad16c70120c5ebecafb43a8996050936235d25f",
+        "toolingSha256": "5923d32acc051981a0b57433929c2420fd312d0bfcdd5cb2d107406523620caa",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "features/wet-spirit",
+          "features/rain-at-the-shrine",
+          "reachable/shrine-rain-approach",
+          "features/morning-breaks"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T09:39:13.074Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "4f17b034c0403d919b656099e7e976e47594e1c62f278b6d5412809142e8a8af"
+        },
+        "url": "http://127.0.0.1:52018",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T09:40:22.406Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "16c1ce920ebf86849b06bf39ad5f4e505b0595cd",
+        "bundle": "index-cBOnPjbG.js",
+        "bundleSha256": "05170f4dab5b302aea7e943e9630fb647c6a5ff62eba75b259c1eafe9e7ed1e1",
+        "sourceSha256": "3858a12da4aa95c5c9ce47005831721893596bce600fe485bf1ba139e5a31e9a",
+        "toolingSha256": "5923d32acc051981a0b57433929c2420fd312d0bfcdd5cb2d107406523620caa",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "features/wet-spirit",
+          "features/rain-at-the-shrine",
+          "reachable/shrine-rain-approach",
+          "features/morning-breaks"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T09:40:24.140Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "4f17b034c0403d919b656099e7e976e47594e1c62f278b6d5412809142e8a8af"
+        },
+        "url": "http://127.0.0.1:52786",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T09:41:26.196Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "shrine-real-framing/action-share-leaf-active-d": {
+      "prior": {
+        "sha256": "b8f26fd2c03de9023ed4831851b4179dd4f0880bc39821630d8cb3ab393c61ef",
+        "raw": "{\n  \"id\": \"action/share-leaf-active\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    -15.151773367761905,\n    237.82185325106607,\n    -7.7734187316051635\n  ],\n  \"orientation\": [\n    0.010606203974708432,\n    0.7070272331652061,\n    -0.01060620397470843,\n    0.7070272331652062\n  ],\n  \"calls\": 479,\n  \"triangles\": 2906767,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_meadow_wakes\",\n    \"level\": 3,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-Cy0Fsxaq.js\",\n  \"shelter\": {\n    \"start\": [\n      -16.097890853881836,\n      235.97058227539063,\n      -7.564251899719238\n    ],\n    \"flagBefore\": false,\n    \"atPrompt\": [\n      -18.851160049438477,\n      235.9632275390625,\n      -7.564231872558594\n    ],\n    \"prompt\": \"happening:rain\",\n    \"grounded\": true,\n    \"wetSpiritVisible\": true,\n    \"actor\": [\n      -21.827915032525343,\n      235.88863085837167,\n      -7.0734187316055595\n    ],\n    \"armRaised\": 1,\n    \"leafVisible\": true,\n    \"gloveGrip\": 0,\n    \"active\": true,\n    \"groundedInScene\": true,\n    \"atCapture\": {\n      \"tick\": 200,\n      \"rain\": 1,\n      \"spiritVisible\": true,\n      \"leafVisible\": true,\n      \"shelterT\": 3.350000000000012,\n      \"frozen\": true\n    }\n  }\n}"
+      },
+      "candidate": {
+        "sha256": "ccc319ce7fc7c4ee2e42b7f9d023cedd3f5be0cea37213898325a69a6fb572fe",
+        "raw": "{\n  \"id\": \"action/share-leaf-active\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    -15.151773367761905,\n    237.82185325106607,\n    -7.7734187316051635\n  ],\n  \"orientation\": [\n    0.010606203974708432,\n    0.7070272331652061,\n    -0.01060620397470843,\n    0.7070272331652062\n  ],\n  \"calls\": 480,\n  \"triangles\": 2894053,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_meadow_wakes\",\n    \"level\": 3,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-cBOnPjbG.js\",\n  \"shelter\": {\n    \"start\": [\n      -16.097890853881836,\n      235.97058227539063,\n      -7.564251899719238\n    ],\n    \"flagBefore\": false,\n    \"atPrompt\": [\n      -18.851160049438477,\n      235.9632275390625,\n      -7.564231872558594\n    ],\n    \"prompt\": \"happening:rain\",\n    \"grounded\": true,\n    \"wetSpiritVisible\": true,\n    \"actor\": [\n      -21.827915032525343,\n      235.88863085837167,\n      -7.0734187316055595\n    ],\n    \"armRaised\": 1,\n    \"leafVisible\": true,\n    \"gloveGrip\": 0,\n    \"active\": true,\n    \"groundedInScene\": true,\n    \"atCapture\": {\n      \"tick\": 200,\n      \"rain\": 1,\n      \"spiritVisible\": true,\n      \"leafVisible\": true,\n      \"shelterT\": 3.350000000000012,\n      \"frozen\": true\n    }\n  }\n}"
+      }
+    },
+    "shrine-real-framing/action-share-leaf-active-p": {
+      "prior": {
+        "sha256": "a05206f040ba62fe89007cc6ea6264da63ee913d96ac22e66adefbca4fe60eeb",
+        "raw": "{\n  \"id\": \"action/share-leaf-active\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    -15.013912094191532,\n    239.65401683879702,\n    -7.573418731605277\n  ],\n  \"orientation\": [\n    0.010606203974708432,\n    0.7070272331652061,\n    -0.01060620397470843,\n    0.7070272331652062\n  ],\n  \"calls\": 401,\n  \"triangles\": 2673750,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_meadow_wakes\",\n    \"level\": 3,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-Cy0Fsxaq.js\",\n  \"shelter\": {\n    \"start\": [\n      -16.097890853881836,\n      235.97058227539063,\n      -7.564251899719238\n    ],\n    \"flagBefore\": false,\n    \"atPrompt\": [\n      -18.851160049438477,\n      235.9632275390625,\n      -7.564231872558594\n    ],\n    \"prompt\": \"happening:rain\",\n    \"grounded\": true,\n    \"wetSpiritVisible\": true,\n    \"actor\": [\n      -21.827915032525343,\n      235.88863085837167,\n      -7.0734187316055595\n    ],\n    \"armRaised\": 1,\n    \"leafVisible\": true,\n    \"gloveGrip\": 0,\n    \"active\": true,\n    \"groundedInScene\": true,\n    \"atCapture\": {\n      \"tick\": 200,\n      \"rain\": 1,\n      \"spiritVisible\": true,\n      \"leafVisible\": true,\n      \"shelterT\": 3.350000000000011,\n      \"frozen\": true\n    }\n  }\n}"
+      },
+      "candidate": {
+        "sha256": "947ff5c2d1e0425fd81c9c5b1ca9dd00fffbc02c9207af6dee9f56ab710f5681",
+        "raw": "{\n  \"id\": \"action/share-leaf-active\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    -15.013912094191532,\n    239.65401683879702,\n    -7.573418731605277\n  ],\n  \"orientation\": [\n    0.010606203974708432,\n    0.7070272331652061,\n    -0.01060620397470843,\n    0.7070272331652062\n  ],\n  \"calls\": 402,\n  \"triangles\": 2661028,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_meadow_wakes\",\n    \"level\": 3,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-cBOnPjbG.js\",\n  \"shelter\": {\n    \"start\": [\n      -16.097890853881836,\n      235.97058227539063,\n      -7.564251899719238\n    ],\n    \"flagBefore\": false,\n    \"atPrompt\": [\n      -18.851160049438477,\n      235.9632275390625,\n      -7.564231872558594\n    ],\n    \"prompt\": \"happening:rain\",\n    \"grounded\": true,\n    \"wetSpiritVisible\": true,\n    \"actor\": [\n      -21.827915032525343,\n      235.88863085837167,\n      -7.0734187316055595\n    ],\n    \"armRaised\": 1,\n    \"leafVisible\": true,\n    \"gloveGrip\": 0,\n    \"active\": true,\n    \"groundedInScene\": true,\n    \"atCapture\": {\n      \"tick\": 200,\n      \"rain\": 1,\n      \"spiritVisible\": true,\n      \"leafVisible\": true,\n      \"shelterT\": 3.350000000000012,\n      \"frozen\": true\n    }\n  }\n}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "02",
+        "sha256": "1eeb9aaad6a882edd57f7be6a38f9d0d6a60d32abe2ce961a37ddf353db349b9"
+      },
+      {
+        "id": "03",
+        "sha256": "2f54ef96dde14baae658ca927573b23d0a8b0b7f2ee0b2c7a1f1cf1a232238d3"
+      },
+      {
+        "id": "04",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "05",
+        "sha256": "af5c07cf21836bac407d18356eac07989a3ec6394d6dfcab5f694d30def2c3f2"
+      },
+      {
+        "id": "06",
+        "sha256": "c8b28714cae1ac2d10075d7fece7f1a47ea5f681a709e668dc675d5cf26d4c9a"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "09",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "10",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "11",
+        "sha256": "af5c07cf21836bac407d18356eac07989a3ec6394d6dfcab5f694d30def2c3f2"
+      },
+      {
+        "id": "12",
+        "sha256": "c8b28714cae1ac2d10075d7fece7f1a47ea5f681a709e668dc675d5cf26d4c9a"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "15",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "02",
+        "sha256": "c8b28714cae1ac2d10075d7fece7f1a47ea5f681a709e668dc675d5cf26d4c9a"
+      },
+      {
+        "id": "03",
+        "sha256": "af5c07cf21836bac407d18356eac07989a3ec6394d6dfcab5f694d30def2c3f2"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "08",
+        "sha256": "af5c07cf21836bac407d18356eac07989a3ec6394d6dfcab5f694d30def2c3f2"
+      },
+      {
+        "id": "09",
+        "sha256": "c8b28714cae1ac2d10075d7fece7f1a47ea5f681a709e668dc675d5cf26d4c9a"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "12",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "13",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "14",
+        "sha256": "1eeb9aaad6a882edd57f7be6a38f9d0d6a60d32abe2ce961a37ddf353db349b9"
+      },
+      {
+        "id": "15",
+        "sha256": "2f54ef96dde14baae658ca927573b23d0a8b0b7f2ee0b2c7a1f1cf1a232238d3"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Does rooted shaded vegetation frame the leaf and spirit from the side while keeping visible air between raised shelter and the crown? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Does rooted shaded vegetation frame the leaf and spirit from the side while keeping visible air between raised shelter and the crown? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Does rooted shaded vegetation frame the leaf and spirit from the side while keeping visible air between raised shelter and the crown? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Does rooted shaded vegetation frame the leaf and spirit from the side while keeping visible air between raised shelter and the crown? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Does rooted shaded vegetation frame the leaf and spirit from the side while keeping visible air between raised shelter and the crown? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Does rooted shaded vegetation frame the leaf and spirit from the side while keeping visible air between raised shelter and the crown? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}
