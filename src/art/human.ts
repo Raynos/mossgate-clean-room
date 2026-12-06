@@ -254,6 +254,85 @@ function walkingBoot(g: Geo, side: number, shin: B, leg: B, leather: number, lin
   mesh.dispose();
 }
 
+/** The piping and turned cuff follow the same polygon faces as the sleeve. */
+function lamplighterSleeve(g: Geo, side: number, fore: B, spruce: number, ivory: number): void {
+  const sleeve = [[0.607, 0.059, 0.055, 0.250, 0.020], [0.672, 0.073, 0.065, 0.248, 0.014],
+    [0.735, 0.062, 0.064, 0.238, 0.003], [0.775, 0.052, 0.052, 0.235, 0]];
+  const cuff = [[0.565, 0.059, 0.054, 0.249, 0.025], [0.573, 0.069, 0.063, 0.249, 0.025],
+    [0.601, 0.068, 0.061, 0.248, 0.021], [0.607, 0.060, 0.055, 0.250, 0.020]];
+  const face = new THREE.Color(tint(spruce, 0.78, 0.81, 0.88)), shadow = new THREE.Color(tint(spruce, 0.43, 0.53, 0.61));
+  const piping = new THREE.Color(0xd9af61), pipingShade = new THREE.Color(0x886a42);
+  const lining = new THREE.Color(tint(ivory, 0.69, 0.64, 0.60)), cream = new THREE.Color(0xffedc8);
+  const seam = side > 0 ? 0.53 : Math.PI - 0.53;
+  const position: number[] = [], colors: number[] = [], indices: number[] = [];
+  const mix = THREE.MathUtils.lerp, smooth = THREE.MathUtils.smoothstep;
+  const panelAngles: number[] = [];
+  for (const rings of [sleeve, cuff]) {
+    const turned = rings === cuff, sides = turned ? 10 : 11, sector = 2 * Math.PI / sides;
+    const angles = Array.from({ length: sides }, (_, i) => i * sector);
+    if (!turned) angles.push(...[-0.147, -0.117, -0.092, 0.092, 0.117, 0.147].map(a => seam + a));
+    angles.sort((a, b) => a - b);
+    const start = position.length / 3, count = angles.length;
+    const rows = turned ? [0, 1, 1.78, 2, 3] : [0, 1, 2, 3];
+    const wave = (a: number) => Math.cos(3 * a) + 0.6 * Math.sin(2 * a);
+    for (const [row, height] of rows.entries()) {
+      const lo = Math.min(2, Math.floor(height)), t = height - lo;
+      const [y, rx, rz, cx, cz] = rings[lo].map((v, i) => mix(v, rings[lo + 1][i], t));
+      for (const [j, angle] of angles.entries()) {
+        // Interpolate on the original loft facets, including at the added seam
+        // columns. The wrist, elbow and outside silhouette keep their dimensions.
+        const k = Math.floor(angle / sector), a = k * sector, b = a + sector, u = (angle - a) / sector;
+        const x = mix(Math.cos(a), Math.cos(b), u), z = mix(Math.sin(a), Math.sin(b), u);
+        const fold = (turned ? 0.004 : 0.005) * (1 - height / 3) * mix(wave(a), wave(b), u);
+        position.push(side * cx + rx * x, y + fold, cz + rz * z);
+        const outward = side * x, broad = smooth(z + 0.52 * outward, -0.20, 0.38);
+        let dye: THREE.Color;
+        if (turned) {
+          const turn = [0.04, 0.47, 0.87, 1.0, 0.32][row];
+          dye = lining.clone().lerp(cream, turn * (0.65 + 0.35 * broad));
+        } else {
+          // The four cloth faces meet at the piping and under the arm. A
+          // little of the continuous curvature stays visible across each face.
+          const panel = Math.floor((Math.atan2(z, outward) + Math.PI / 3) / (Math.PI / 2)) * Math.PI / 2;
+          panelAngles.push(panel);
+          const clothLight = 0.52 + 0.27 * Math.sin(panel) + 0.15 * Math.cos(panel) + 0.12 * broad;
+          dye = shadow.clone().lerp(face, clothLight * (0.88 + 0.12 * Math.sin(height * Math.PI / 3)));
+          const edge = Math.abs(angle - seam);
+          dye.lerp(pipingShade, 1 - smooth(edge, 0.117, 0.147))
+            .lerp(piping, 1 - smooth(edge, 0.092, 0.117));
+        }
+        colors.push(dye.r, dye.g, dye.b);
+        if (row === 0) continue;
+        const lower = start + (row - 1) * count + j, next = start + (row - 1) * count + (j + 1) % count;
+        indices.push(lower, lower + count, next, next, lower + count, next + count);
+      }
+    }
+    for (const end of [0, rows.length - 1]) {
+      const [y, , , x, z] = rings[end === 0 ? 0 : 3], center = position.length / 3;
+      position.push(side * x, y, z);
+      colors.push(...(turned ? lining : shadow).toArray());
+      for (let j = 0; j < count; j++) {
+        const a = start + end * count + j, b = start + end * count + (j + 1) % count;
+        if (end === 0) indices.push(center, a, b); else indices.push(center, b, a);
+      }
+    }
+  }
+  const surface = new THREE.BufferGeometry();
+  surface.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  surface.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  surface.setIndex(indices);
+  surface.computeVertexNormals();
+  const normals = surface.getAttribute('normal'), n = new THREE.Vector3(), plane = new THREE.Vector3();
+  for (const [i, angle] of panelAngles.entries()) {
+    n.fromBufferAttribute(normals, i);
+    plane.set(side * Math.cos(angle), n.y, Math.sin(angle)).normalize();
+    n.lerp(plane, 0.70).normalize();
+    normals.setXYZ(i, n.x, n.y, n.z);
+  }
+  g.add(surface, {bone: fore, painted: true});
+  surface.dispose();
+}
+
 export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   const g = new Geo();
   const L = look;
@@ -298,20 +377,13 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     }
   }
   // arms
+  const upperSleeve = lamplighter ? tint(sleeves, 0.65, 0.73, 0.80) : sleeves;
   for (const s of [1, -1]) {
     const arm = s > 0 ? B.ArmL : B.ArmR, fore = s > 0 ? B.ForeL : B.ForeR;
-    g.sphere(lamplighter ? 0.065 : 0.075, [s * 0.2, lamplighter ? 0.969 : 0.99, 0], { color: sleeves, bone: arm }, 6, 5);
-    g.limb(s * 0.2, 0.99, 0, s * 0.235, 0.77, 0, 0.066, 0.058, 6, { color: sleeves, bone: arm });
+    g.sphere(lamplighter ? 0.065 : 0.075, [s * 0.2, lamplighter ? 0.969 : 0.99, 0], { color: upperSleeve, bone: arm }, 6, 5);
+    g.limb(s * 0.2, 0.99, 0, s * 0.235, 0.77, 0, 0.066, 0.058, 6, { color: upperSleeve, bone: arm });
     if (lamplighter) {
-      g.loft([[0.565, 0.059, 0.054, s * 0.249, 0.025], [0.573, 0.069, 0.063, s * 0.249, 0.025],
-        [0.601, 0.068, 0.061, s * 0.248, 0.021], [0.607, 0.060, 0.055, s * 0.25, 0.02]], 10,
-        {color: tint(trim, 0.86, 0.76, 0.66), colorTop: tint(trim, 0.96, 0.90, 0.84), bone: fore}, 0.004);
-      // The elbow gathers the sleeve; a small turned seam follows its outside edge.
-      g.loft([[0.607, 0.059, 0.055, s * 0.25, 0.02], [0.672, 0.073, 0.065, s * 0.248, 0.014],
-        [0.735, 0.062, 0.064, s * 0.238, 0.003], [0.775, 0.052, 0.052, s * 0.235, 0]], 11,
-        { color: shade(sleeves, 0.85), colorTop: sleeves, bone: fore }, 0.005);
-      g.sweep([[s * 0.288, 0.757, 0.019, 0.006], [s * 0.307, 0.675, 0.038, 0.008],
-        [s * 0.306, 0.607, 0.043, 0.005]], 6, {color: 0xdab56e, bone: fore});
+      lamplighterSleeve(g, s, fore, sleeves, trim);
       g.sphere(0.024, [s * 0.216, 0.551, 0.068, -0.48, 0, s * 0.16, 0.76, 1.34, 0.92], {color: skin, bone: fore}, 8, 6);
 
       g.loft([[0.494, 0.024, 0.027, s * 0.255, 0.037], [0.507, 0.043, 0.039, s * 0.255, 0.038],
