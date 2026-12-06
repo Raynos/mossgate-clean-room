@@ -40,8 +40,9 @@ export function turfPigment(): THREE.DataTexture {
 
 /** Root-bound sheets of sod overlap across the pitch. Their broad backs meet
  * at the ridge and the lower, scalloped tongues roll back underneath. */
-export function roofShoulders(leaf: Geo, length: number, seed: number, surface: Surface, deepTurf = false): void {
+export function roofShoulders(leaf: Geo, length: number, seed: number, surface: Surface, deepTurf = false, folded = false): void {
   const rand = mulberry32(seed*127+18019);
+  const ribbonLight = new THREE.Color(0xc2ba69);
   const positions: number[] = [], indices: number[] = [], colors: number[] = [];
   const color = new THREE.Color();
   const count = Math.max(2, Math.round(length/3.7));
@@ -57,7 +58,8 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
       for (let i=0;i<=cols;i++) {
         const u=2*i/cols-1, shoulder=Math.pow(Math.max(0,1-u*u),.57);
         const scallop=.07*Math.sin(2.1*Math.PI*u+phase)+.045*Math.cos(3.2*Math.PI*u-.5*phase);
-        const lip=(layer ? 1.40 : .80)-fall*shoulder+.22*u+scallop*shoulder;
+        const sweep = folded ? .18*Math.sin(3.3*u + phase)*shoulder : 0;
+        const lip=(layer ? 1.40 : .80)-fall*shoulder+.22*u+scallop*shoulder+sweep;
         const summit=(layer ? 1.79 : 1.32)+.13*Math.sin(2.8*u+phase);
         const gathered=shoulder*(.83+.17*Math.cos(3.3*u+phase));
         for(let j=0;j<rows.length;j++) {
@@ -73,7 +75,12 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
           // Its gable ends still settle onto the common timber curb.
           const full = (layer ? .25 : .09) + gathered*height*thickness*(layer ? 1.04 : .84);
           const offset = deepTurf ? seated + end*(full-seated) : seated;
-          positions.push(...surface(x,angle,side,offset));
+          // Root-bound ribbons roll obliquely across the pitch. Fade the
+          // lifted side into the bed before the ridge and both gable ends.
+          const across = (v - .44 - .19*Math.sin(2.9*u+phase) - .17*u) / .34;
+          const ribbon = folded ? Math.max(0,1-across*across)**2 * gathered : 0;
+          const lifted = .32*ribbon*end;
+          positions.push(...surface(x,angle,side,offset+lifted));
           // The rolled return exposes roots before the dense moss turns
           // into brighter new growth. Broken dark patches follow the slope.
           const fleck=Math.sin(x*4.7+v*9+phase)*.34+Math.cos(x*2.2-v*13)*.22;
@@ -82,6 +89,7 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
           const moss=layer ? (bank%3===1?0x8da94d:0xa4af56) : (bank%3===2?0x718d4a:0x74934e);
           const dye=j===0 ? 0x35432c : j===1 ? 0x496236 : j===2 ? rich : moss;
           color.setHex(dye);
+          if (ribbon > 0) color.lerp(ribbonLight, ribbon*.84);
           const wash=.90+.14*patch+.065*Math.sin(u*8.5-v*3.7);
           colors.push(color.r*wash,color.g*wash,color.b*wash);
           if (!i || !j) continue;
@@ -117,8 +125,8 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
 }
 
 export function roofGarden(leaf: Geo, sod: Geo, length: number, seed: number, surface: Surface,
-    bedSurface: Surface = surface, deepTurf = false) {
-  roofShoulders(sod,length,seed,bedSurface,deepTurf);
+    bedSurface: Surface = surface, deepTurf = false, folded = false) {
+  roofShoulders(sod,length,seed,bedSurface,deepTurf,folded);
   const rng = mulberry32(seed + 21811);
   const fern: Paint = [0x28452f, 0x688642], moss: Paint = [0x476631, 0x96a941];
   const sedum: Paint = [0x648136, 0xb1b54a], sprout: Paint = [0x365936, 0x729844];
