@@ -337,6 +337,66 @@ function shroomHouse(ps: PropSet, s: number, hue: keyof typeof HUES, seed: numbe
   });
 }
 
+/** Distinct silhouettes on each shop counter, with folded hems over the awning rail. */
+function marketGoods(ps: PropSet, shop: number, cloth: number, linen: number): void {
+  const W = ps.wood;
+  for (let k = 0; k < 6; k++) {
+    const x = -1.02 + k * 0.41, color = k % 2 ? cloth : linen;
+    W.loft([[1.78 + 0.04 * Math.cos(k), 0.07, 0.03, x, 0.83], [1.87, 0.20, 0.045, x, 0.83], [2.03, 0.205, 0.045, x, 0.83]], 6,
+      { color, plain: true });
+  }
+  W.box(2.15, 0.10, 0.65, [0, 1.045, -0.05], { color: 0x684226, colorTop: 0xaf8256 });
+  const colors = [0xb75836, 0x477e7b, 0xc18a47, 0x91543c];
+  for (let k = 0; k < 5; k++) {
+    const x = -0.81 + 0.395 * k, z = -0.08 + 0.12 * Math.sin(k * 2.2);
+    const scale = 0.67 + 0.24 * Math.cos(k * 2 + shop);
+    if (shop % 3 === 0) {
+      W.lathe([[0.13, 0], [0.23, 0.13], [0.24, 0.33], [0.12, 0.46], [0.13, 0.54], [0.09, 0.54], [0.085, 0.45]], 9,
+        [x, 1.09, z, 0, 0, 0, scale], { color: colors[(k + shop) % 4], colorTop: 0xe3bb80, plain: true });
+    } else if (shop % 3 === 1) {
+      for (let j = 0; j < 2 + k % 2; j++) {
+        W.cyl(0.09, 0.09, 0.52, 8, [x + j % 2 * 0.09, 1.175 + 0.13 * j, z - 0.23, Math.PI / 2, 0, 0],
+          { color: [cloth, linen, 0x975344][(k + j) % 3], plain: true });
+      }
+    } else {
+      W.lathe([[0.10, 0], [0.2, 0.10], [0.20, 0.15], [0.15, 0.13]], 8, [x, 1.09, z], { color: C.plank, colorTop: C.plankLight });
+      for (let j = 0; j < 3; j++) {
+        const stem = 0.18 + j * 0.08, dx = x + (j - 1) * 0.085;
+        W.limb(dx, 1.18, z, dx + 0.035, 1.18 + stem, z, 0.033, 0.025, 5, { color: 0xe4cba0 });
+        W.lathe([[0.115, 0], [0.085, 0.066], [0.012, 0.085]], 7, [dx + 0.035, 1.18 + stem, z], { color: colors[(j + shop) % 4], plain: true });
+      }
+    }
+  }
+}
+
+/** Exposed folds of limestone carrying colonies of amber cave larvae. */
+function marketVault(ps: PropSet, H: Heights): void {
+  const rng = mulberry32(817431);
+  for (let rib = 0; rib < 7; rib++) {
+    const points: [number, number, number, number][] = [];
+    for (let j = 0; j < 10; j++) {
+      const z = -20 + j * 6.8, x = -78 + rib * 9 + Math.sin(j * 0.61 + rib) * 3.4 + (j - 4) * 0.46;
+      const c = H.ceilAt(x, z);
+      if (!H.caveOpen(x, z) || H.isHole(x, z) || c - H.floorAt(x, z) < 13 || Math.hypot(x - LIFT_FOOT[0], z - LIFT_FOOT[1]) < 7) {
+        if (points.length > 1) ps.stone.sweep(points, 8, {color: 0x644b46, colorTop: 0x947964, flat: true});
+        points.length = 0;
+        continue;
+      }
+      const width = 2 + rng() * 1.65;
+      points.push([x, c - 0.48, z, width]);
+      if (j % 3 !== rib % 3) continue;
+      const y = c - width * 0.73;
+      ps.stone.ico(1, 0, [x, y + 0.15, z, 0.14, rng(), 0.28, 2.1, 1.0, 2.75], {color: 0x896b57, colorTop: 0xb69a72, flat: true});
+      for (let k = 0; k < 5; k++) {
+        const xx = x + (rng() - 0.5) * 1.65, zz = z + (rng() - 0.5) * 1.8, end = y - 1.05 - rng() * 1.8;
+        ps.wood.limb(xx, y, zz, xx + 0.08, end, zz, 0.035, 0.022, 4, {color: 0x97764e, plain: true});
+        ps.glowG.ico(0.09 + rng() * 0.05, 0, [xx + 0.08, end, zz, 0, 0, 0, 0.83, 1.55, 0.83], {color: 0xf3c686});
+      }
+    }
+    if (points.length > 1) ps.stone.sweep(points, 8, {color: 0x644b46, colorTop: 0x947964, flat: true});
+  }
+}
+
 /** A hanging lantern: a little glass gourd on a thread. */
 function hangLantern(ps: PropSet, x: number, y: number, z: number, col: number, s = 1): void {
   ps.at(x, y, z, 0, s, () => {
@@ -641,6 +701,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     const face = (x: number, z: number): number => Math.atan2(-52 - x, 14 - z);
     const houses: [number, number, number, keyof typeof HUES][] = [[-78, -6, 1.15, 'red'], [-82, 16, 1.0, 'amber'], [-70, 34, 1.1, 'teal'], [-48, 41, 0.95, 'red'], [-26, 30, 1.05, 'violet'], [-22, -8, 1.0, 'amber'], [-40, -22, 1.2, 'red'], [-62, -19, 0.9, 'teal']];
     houses.forEach(([x, z, s, hue], i) => { ps.at(x, fl(x, z), z, face(x, z), 1, () => shroomHouse(ps, s, hue, i + 1)); keep.push([x, z, 5]); });
+    marketVault(ps, H);
     // stalls in a ring round the hearth, each with its clutter
     const cols: [number, number][] = [[0xb8402c, 0xf2ead8], [C.clothGreen, 0xf2ead8], [0x3a6ea8, 0xf2ead8], [0xd8a030, 0x7a3a26], [0x8a4aa8, 0xf2e2f0], [0x2a8a80, 0xf2ead8]];
     for (let i = 0; i < 6; i++) {
@@ -652,8 +713,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       ps.at(x, fl(x, z), z, face(x, z), 1, () => {
         stall(ps, cols[i][0], cols[i][1]);
         if (i % 2) { barrel(ps, 1.9, 0.3); basket(ps, -1.8, 0.5, 0, 1.1); } else { crate(ps, -1.9, 0.2); crate(ps, -1.8, 0.3, 0.7, 0.5, 0.4); basket(ps, 1.8, 0.6); }
-        // wares: little glowing gourds on the counter
-        for (let k = 0; k < 4; k++) ps.leaf.ico(0.11, 0, [-0.8 + k * 0.52, 1.12, 0.1, 0, 0, 0, 1, 1.2, 1], { color: [0xffc46b, 0x8fe8c8, 0xff9a6a, 0xb8a0ff][(k + i) % 4], glow: 0.9 });
+        marketGoods(ps, i, cols[i][0], cols[i][1]);
         for (const s of [-1, 1]) hangLantern(ps, s * 1.1, 2.2, 0.75, [0xffc46b, 0x8fe8c8][(i + (s > 0 ? 1 : 0)) % 2]);
       });
     }
@@ -1241,7 +1301,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
 
   // ---- glowworms on the roofs, like stars
   const pos: number[] = [], seed: number[] = [], colr: number[] = [];
-  const starry = (cx: number, cz: number, rad: number, n: number, col: [number, number, number], minHead: number): void => {
+  const starry = (cx: number, cz: number, rad: number, n: number, col: [number, number, number], minHead: number, market = false): void => {
     for (let i = 0; i < n; i++) {
       const a = r() * TAU, d = Math.sqrt(r()) * rad, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
       if (!H.caveOpen(x, z) || H.isHole(x, z)) continue;
@@ -1250,9 +1310,12 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       // in clusters and trails, as glowworms are
       const cl = Math.sin(x * 0.31 + z * 0.17) * Math.sin(x * 0.11 - z * 0.29);
       if (cl < -0.15 && r() < 0.8) continue;
-      pos.push(x, c - 0.12 - r() * 0.5, z);
-      seed.push(r(), 0.6 + r() * 1.2);
+      const y = c - 0.12 - r() * 0.5, phase = r(), size = 0.6 + r() * 1.2;
       const v = 0.7 + r() * 0.6, w = r() < 0.12 ? 1 : 0;
+      // Leave small colonies between the market's exposed limestone folds.
+      if (market && cl < 0.72) continue;
+      pos.push(x, y, z);
+      seed.push(phase, size);
       colr.push((col[0] + w * 0.4) * v, (col[1] + w * 0.2) * v, col[2] * v);
     }
   };
@@ -1260,7 +1323,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     const big = Math.max(R.r, R.rz ?? 0);
     if (R.zone === 'glowworm') starry(R.x, R.z, big, R.id === 'glow_sky' ? 5200 : 1500, [0.45, 0.95, 1.5], 5);
     else if (R.zone === 'roothalls') starry(R.x, R.z, big, R.id === 'root_fall' ? 2600 : 700, [0.6, 1.4, 1.0], 6);
-    else if (R.zone === 'market') starry(R.x, R.z, big, 900, [1.4, 1.1, 0.6], 10);
+    else if (R.zone === 'market') starry(R.x, R.z, big, 900, [1.4, 1.1, 0.6], 10, true);
     else if (R.zone === 'coldhearth') starry(R.x, R.z, big, 1400, [0.7, 0.9, 1.6], 10);
     else if (R.zone === 'drowned') starry(R.x, R.z, big, 600, [0.5, 1.3, 1.1], 6);
   }

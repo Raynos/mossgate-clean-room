@@ -10,7 +10,7 @@ import type { Room, UnderZone } from './under';
 type Point = [number, number];
 const rock: Record<UnderZone, number[]> = {
   roothalls: [0x63634b, 0x817753, 0x735c48, 0x657154],
-  market: [0xa78068, 0xc29a72, 0x8e7164, 0xaa8468],
+  market: [0xa78068, 0xc29a72, 0x8e7164, 0xaa8468, 0xc5ac87, 0xb39b79],
   drowned: [0x506d67, 0x687b72, 0x536a71, 0x748779],
   glowworm: [0x515c80, 0x546c81, 0x666584, 0x56628b],
   barrowroads: [0x898171, 0xa59980, 0x8f8774, 0x777b72],
@@ -84,7 +84,16 @@ export function caveFlagstones(ps: PropSet, H: Heights, room: Room): void {
       if (room.zone === 'market' && radiusFraction > 0.72 && drift < 0.67) continue;
       const cut = hash2(i, j, 187);
       const scale = built ? 0.96 : 0.68 + 0.24 * drift;
-      const batch = batches[Math.floor(cut * stone.length)];
+      // The aisle follows the fronts of the six shops, with a worn approach
+      // from the root lift. Reuse each existing flag and its floor samples.
+      let paletteIndex = Math.floor(cut * stone.length);
+      if (room.zone === 'market') {
+        const radius = Math.hypot(x + 52, z - 14);
+        const liftApproach = x > -45 && x < -34 && Math.abs(z - (5.5 - (x + 36.5) * 0.5)) < 1.7;
+        const aisle = Math.abs(radius - 10.4) < 1.65 + 0.35 * drift || liftApproach;
+        paletteIndex = aisle ? 4 + Math.floor(cut * 2) : Math.floor(cut * 4);
+      }
+      const batch = batches[paletteIndex];
       const polygon = jointPolygon(i, j, center);
       const start = batch.position.length / 3,
         n = polygon.length;
