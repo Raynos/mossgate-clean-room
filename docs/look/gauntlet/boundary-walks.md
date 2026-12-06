@@ -13,3 +13,5 @@ On R52 `73169f4`, all 896 samples across the 12 captures passed the dry capsule 
 The observed R52 frames and trace receipts are in `/tmp/mossgate-r56-native-r52-trial/reachable/`. Run `tools/media/shoot.mjs` with the six selectors, `--view p,d --receipts --no-same-stage`. These walks augment the five literal defect poses and the independently selected all-side and corner sample described in the [public discovery](reviews/round-56-boundary-discovery.json).
 
 All 12 R52 camera and environment receipts matched the [ordinary camera lock](benchmarks/boundary-walking-camera-lock.json) independently captured from the original `01d4b2e` production bundle. Original captures and route receipts are in `/tmp/mossgate-r56-native-original/reachable/`.
+
+The shared evidence archive contains byte-verified copies under `round-56/ordinary-original/` and `round-56/ordinary-r52/`.
