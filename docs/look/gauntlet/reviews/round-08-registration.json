@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "priorCommit": "f08bd88ed1b78609892b3dfeefe25794eca4562e",
+  "seedCommitment": "round-08-seed.json",
+  "heldOutPool": "round-08-holdout.json",
+  "defects": [
+    {
+      "id": "C-01",
+      "check": "Preserve figure silhouette, readable eye and cloth trim, and weapon contact from nearby and ordinary game cameras. Keep encounter motion evidence separate."
+    },
+    {
+      "id": "W-01",
+      "check": "At the shrine, preserve the hero and spirit separation, eyes and face, clear shelter grip and expressive leaf, plus readable orb, garden and wet ground in both orientations. An actual raintime walk and normal follow-look must put both subjects in the camera."
+    },
+    {
+      "id": "S-02",
+      "check": "Inspect ridge rock, canopy crown contact and ground strata at foreground and distant distances; keep literal historic and fresh pose checks separate."
+    },
+    {
+      "id": "M-02",
+      "check": "Check warm/wet local contrast and ground contact without taking light away from a playable hero or companion."
+    }
+  ],
+  "chunks": [
+    {
+      "id": "shelter-close-wide",
+      "units": [
+        "features/rain-at-the-shrine@d",
+        "features/rain-at-the-shrine@p",
+        "features/wet-spirit@d",
+        "features/wet-spirit@p"
+      ]
+    },
+    {
+      "id": "playable-rain-approach",
+      "units": [
+        "reachable/shrine-rain-approach@d",
+        "reachable/shrine-rain-approach@p",
+        "zone/hollow-shrine@d",
+        "zone/hollow-rain@p"
+      ]
+    },
+    {
+      "id": "hero-and-wren",
+      "units": [
+        "cast/hero-lamplighter@d",
+        "cast/hero-lamplighter@p",
+        "hud/talk@d",
+        "hud/talk@p"
+      ]
+    },
+    {
+      "id": "ridge",
+      "units": [
+        "golden/10-high-beacon@d",
+        "zone/ridge-crag@d",
+        "zone/ridge-from-tarn@d",
+        "zone/ridge-dusk@p"
+      ]
+    },
+    {
+      "id": "canopy",
+      "units": [
+        "golden/07-canopy@d",
+        "zone/thicket-canopy@p",
+        "zone/thicket-dell@d",
+        "features/course-canopy@d"
+      ]
+    },
+    {
+      "id": "lighting",
+      "units": [
+        "features/day-dawn@d",
+        "features/day-dusk@d",
+        "features/day-night@d",
+        "zone/hollow-night@p"
+      ]
+    }
+  ],
+  "shrineControls": {
+    "naturalPriorLock": "../benchmarks/shrine-rain-camera-lock.json",
+    "originalHistoricalLock": "../benchmarks/shrine-rain-original-camera-lock.json",
+    "artifacts": "../mossgate-remaster-artifacts/round-08",
+    "scope": "Route walks through ordinary W, then desktop right drag or portrait look drag. The hero and wet spirit are separately visible in both current control views. The original portrait natural path drift is retained as historical diagnostic."
+  }
+}

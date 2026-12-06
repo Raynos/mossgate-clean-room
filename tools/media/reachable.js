@@ -7,13 +7,19 @@ const REACHABLE_ROUTES = [
   { id: 'reachable/hollow-ashby-road', hour: 6.4, start: [0.2, -31.4], stop: [0.2, -22.0], toward: [2, 7], target: 'village-dawn' },
   { id: 'reachable/meadow-fork', hour: 7.5, start: [7.8, 73.5], stop: [9.8, 83.1], toward: [-204, -204], target: 'meadow-awake' },
   { id: 'reachable/meadow-east-branch', hour: 7.5, start: [16.7, 82.5], stop: [26.6, 79.7], toward: [-204, -204], target: 'meadow-awake' },
+  { id: 'reachable/shrine-rain-approach', hour: 9.5, weather: 'rain', target: 'wet-spirit',
+    points(A) {
+      const spirit = A.hap.spiritHome;
+      return { start: [spirit.x + 7, spirit.z + 2], stop: [spirit.x + 3, spirit.z + 2], toward: [spirit.x - 0.5, spirit.z + 3.5] };
+    } },
 ];
 
 async function reachableRoute(M, A, route) {
   MS.late(A);
   A.clear();
   const g = A.g;
-  const [sx, sz] = route.start, [tx, tz] = route.stop;
+  const { start: origin, stop, toward } = route.points?.(A) ?? route;
+  const [sx, sz] = origin, [tx, tz] = stop;
   const heading = Math.atan2(tx - sx, tz - sz);
   const arrival = () => Math.hypot(g.player.pos.x - tx, g.player.pos.z - tz) <= 1.35;
   const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
@@ -23,6 +29,7 @@ async function reachableRoute(M, A, route) {
   const moved = () => g.player.pos.toArray();
 
   A.place(sx, sz, heading);
+  if (route.weather) { A.weather(route.weather); await M.secs(2); }
   await M.frames(18);
   const start = moved();
   const walkStart = window.__media.frame;
@@ -34,7 +41,7 @@ async function reachableRoute(M, A, route) {
   await M.frames(18);
   if (!arrived || !g.player.grounded) throw Error('Road stop not reached: ' + route.id + ' at ' + moved().join(', '));
 
-  const [lookX, lookZ] = route.toward;
+  const [lookX, lookZ] = toward;
   const targetYaw = Math.atan2(lookX - g.player.pos.x, lookZ - g.player.pos.z);
   const diff = g.cam.yaw - targetYaw;
   const angle = Math.atan2(Math.sin(diff), Math.cos(diff));
@@ -77,9 +84,9 @@ async function reachableRoute(M, A, route) {
   if (Math.abs(error) > 0.04 || g.cam.inCine || M.hold) throw Error('Gameplay orbit missed the target heading: ' + error);
   const player = moved();
   const postKeyupDrift = Math.hypot(player[0] - keyReleasedAt[0], player[2] - keyReleasedAt[2]);
-  M.reachable = { route: route.id, target: route.target, start, stop: route.stop, keyReleasedAt,
+  M.reachable = { route: route.id, target: route.target, start, stop, keyReleasedAt,
     player, postKeyupDrift, walkFrames, walkKey: 'KeyW',
-    orbit, sightline: route.toward, headingError: error, grounded: g.player.grounded };
+    orbit, sightline: toward, headingError: error, grounded: g.player.grounded };
 }
 
 const MEDIA_REACHABLE = REACHABLE_ROUTES.map(route => ({
