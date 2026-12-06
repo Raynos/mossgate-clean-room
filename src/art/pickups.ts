@@ -63,9 +63,14 @@ function cofferGeo(): ChestGeo {
     g.box(0.07, H - 0.03, D + 0.028, [sx * 0.27, 0.03 + (H - 0.03) / 2, 0], { color: C.iron, colorTop: 0x5c6068 });
     for (const y of [0.13, 0.3]) for (const sz of [-1, 1]) g.ico(0.017, 0, [sx * 0.27, y, sz * (D / 2 + 0.016)], { color: C.brass });
   }
-  g.box(0.17, 0.2, 0.026, [0, H - 0.14, D / 2 + 0.013], { color: GOLD_DARK, colorTop: C.brass });
-  g.box(0.028, 0.06, 0.012, [0, H - 0.17, D / 2 + 0.03], { color: 0x1c1612 });
-  g.ico(0.019, 0, [0, H - 0.125, D / 2 + 0.03], { color: 0x1c1612 });
+  // A broad key escutcheon cut to an acorn silhouette, with its bronze cup facing the player.
+  g.loft([[H - 0.254, 0.018, 0.014, 0, D / 2 + 0.016], [H - 0.218, 0.063, 0.022, 0, D / 2 + 0.016],
+    [H - 0.115, 0.093, 0.023, 0, D / 2 + 0.016], [H - 0.067, 0.067, 0.021, 0, D / 2 + 0.016]], 9,
+    { color: GOLD_DARK, colorTop: C.brass });
+  g.loft([[H - 0.126, 0.105, 0.023, 0, D / 2 + 0.018], [H - 0.091, 0.108, 0.026, 0, D / 2 + 0.018],
+    [H - 0.057, 0.071, 0.022, 0, D / 2 + 0.018]], 9, { color: BRONZE_DARK, colorTop: BRONZE });
+  g.box(0.028, 0.06, 0.012, [0, H - 0.17, D / 2 + 0.042], { color: 0x1c1612 });
+  g.ico(0.019, 0, [0, H - 0.136, D / 2 + 0.042], { color: 0x1c1612 });
   g.box(W - 0.08, 0.012, D - 0.08, [0, H - 0.008, 0], { color: INSIDE });
   // moss creeping up from the ground at two corners, and a toadstool
   g.ico(0.1, 1, [W / 2 - 0.04, 0.05, D / 2 - 0.02, 0, 0, 0, 1.5, 0.55, 1.2], { color: C.turf, colorTop: C.turfLight, lumpy: 0.03, seed: 5 });

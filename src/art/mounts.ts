@@ -32,10 +32,11 @@ function buildBoar(g: Geo, saddled: boolean): void {
   g.ico(0.42, 2, [0, 0.76, -0.44, 0, 0, 0, 1, 0.98, 1.1], { color: coat, colorTop: dark, lumpy: 0.025, bone: HIPS });
   g.limb(0, 0.74, -0.46, 0, 0.78, 0.2, 0.4, 0.45, 9, { color: coat, bone: HIPS, bone2: CHEST });
   g.ico(0.3, 1, [0, 0.52, -0.1, 0, 0, 0, 1, 0.6, 1.9], { color: belly, bone: HIPS, bone2: CHEST });
-  // bristle mane down the spine
-  for (let i = 0; i < 12; i++) {
-    const z = 0.6 - i * 0.115, hump = Math.exp(-((z - 0.2) ** 2) * 3.2), big = i % 2 ? 0.8 : 1;
-    g.cone(0.085, (0.15 + hump * 0.1) * big, 4, [0, 1.13 + hump * 0.15 - (z < -0.3 ? (-0.3 - z) * 0.32 : 0), z, -0.95, 0, 0, 0.55, 1, 1], { color: bristle, colorTop: 0xa8743f, bone: z > -0.12 ? CHEST : HIPS });
+  // Four broad groups of bristles rise off the neck and lay down ahead of the saddle.
+  for (const [z, y, size] of [[0.61, 1.091, 1], [0.38, 1.22, 1], [0.12, 1.23, 0.84], [-0.28, 1.16, 0.7], [-0.59, 1.078, 0.66]]) {
+    g.sweep([[0, y - 0.055, z + 0.062, 0.058], [0, y + 0.035, z, 0.112 * size],
+      [0.023, y + 0.154 * size, z - 0.077, 0.075 * size], [0.012, y + 0.22 * size, z - 0.212 * size, 0.009]],
+      7, { color: bristle, colorTop: 0xb67a42, bone: z > -0.12 ? CHEST : HIPS }, 0.78);
   }
   // head: a broad wedge that runs straight into the snout
   g.ico(0.33, 2, [0, 0.8, 0.7, 0, 0, 0, 1, 0.98, 1.05], { color: coat, colorTop: dark, bone: HEAD });
@@ -44,16 +45,18 @@ function buildBoar(g: Geo, saddled: boolean): void {
   for (const s of [1, -1]) g.ico(0.03, 0, [0.06 * s, 0.645, 1.215, 0, 0, 0, 1, 1.4, 0.5], { color: 0x6a3a34, bone: HEAD });
   // tusks: up and round from the jaw
   for (const s of [1, -1]) {
-    g.limb(0.15 * s, 0.6, 0.98, 0.24 * s, 0.66, 1.06, 0.045, 0.04, 5, { color: 0xf4ead2, bone: HEAD });
-    g.limb(0.24 * s, 0.66, 1.06, 0.25 * s, 0.8, 1.06, 0.04, 0.012, 5, { color: 0xf4ead2, colorTop: 0xffffff, bone: HEAD });
+    g.sweep([[0.155 * s, 0.597, 0.979, 0.051], [0.216 * s, 0.603, 1.033, 0.056], [0.268 * s, 0.657, 1.078, 0.045],
+      [0.282 * s, 0.731, 1.076, 0.031], [0.265 * s, 0.814, 1.045, 0.007]], 7, { color: 0xd5ac7d, colorTop: 0xfff1d1, bone: HEAD });
     g.ico(0.07, 1, [0.25 * s, 0.7, 0.86, 0, 0, 0, 0.6, 1, 1], { color: 0xd98a78, bone: HEAD }); // rosy cheek
   }
   eyes(g, 0.2, 0.9, 0.9, 0.045, HEAD);
   for (const s of [1, -1]) g.limb(0.13 * s, 0.975, 0.93, 0.27 * s, 0.955, 0.86, 0.02, 0.014, 4, { color: bristle, bone: HEAD }); // brows
   // ears: soft leaves that flop
   for (const [b, s] of [[EARL, 1], [EARR, -1]] as const) {
-    g.cone(0.1, 0.24, 5, [0.23 * s, 1.04, 0.64, -0.2, 0, -1.2 * s, 1, 1, 0.42], { color: coat, colorTop: dark, bone: b });
-    g.cone(0.055, 0.16, 4, [0.24 * s, 1.035, 0.665, -0.2, 0, -1.2 * s, 1, 1, 0.3], { color: pink, bone: b });
+    g.sweep([[0.199 * s, 1.004, 0.655, 0.063], [0.26 * s, 1.113, 0.639, 0.099],
+      [0.334 * s, 1.142, 0.609, 0.08], [0.412 * s, 1.09, 0.578, 0.012]], 7, { color: dark, colorTop: coat, bone: b }, 0.64);
+    g.sweep([[0.242 * s, 1.071, 0.686, 0.033], [0.295 * s, 1.129, 0.667, 0.058],
+      [0.386 * s, 1.1, 0.607, 0.009]], 6, { color: pink, bone: b }, 0.4);
   }
   // a curl of a tail with a tuft
   g.limb(0, 0.92, -0.86, 0, 1.04, -0.98, 0.035, 0.028, 5, { color: coat, bone: TAIL });

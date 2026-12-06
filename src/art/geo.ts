@@ -179,19 +179,56 @@ export class Geo {
     const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
     return this.add(g, o, this.pl(at));
   }
+  /** Closed elliptical sections from foot to crown. Moving a section offsets a cheek, welt or fold in depth. */
+  loft(sections: readonly (readonly [y: number, rx: number, rz: number, x: number, z: number])[], sides: number, o: PartOpts, hemWave = 0): this {
+    const pos: number[] = [], indices: number[] = [];
+    for (const [i, [y, rx, rz, x, z]] of sections.entries()) {
+      for (let j = 0; j < sides; j++) {
+        const a = 2 * Math.PI * j / sides;
+        const fold = 1 - i / (sections.length - 1);
+        pos.push(x + rx * Math.cos(a), y + hemWave * fold * (Math.cos(3 * a) + 0.6 * Math.sin(2 * a)), z + rz * Math.sin(a));
+        if (i === 0) continue;
+        const lo = (i - 1) * sides + j, next = (i - 1) * sides + (j + 1) % sides;
+        indices.push(lo, lo + sides, next, next, lo + sides, next + sides);
+      }
+    }
+    for (const i of [0, sections.length - 1]) {
+      const [y, , , x, z] = sections[i], center = pos.length / 3;
+      pos.push(x, y, z);
+      for (let j = 0; j < sides; j++) {
+        const a = i * sides + j, b = i * sides + (j + 1) % sides;
+        if (i === 0) indices.push(center, a, b);
+        else indices.push(center, b, a);
+      }
+    }
+    const mesh = new THREE.BufferGeometry();
+    mesh.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    mesh.setIndex(indices);
+    mesh.computeVertexNormals();
+    return this.add(mesh, o);
+  }
   /**
    * A tube swept along a path of [x, y, z, radius] points, closed to a point at both ends: horns, tails,
-   * the curl of a hood. `squash` flattens the ring across the path's side axis (1 is round).
+   * the curl of a hood. `squash` flattens the ring along its second tangent-normal axis (1 is round).
    */
   sweep(path: [number, number, number, number][], seg: number, o: PartOpts = {}, squash = 1): this {
     const pos: number[] = [], idx: number[] = [];
     const n = path.length;
-    const t = new THREE.Vector3(), side = new THREE.Vector3(), upv = new THREE.Vector3(), ref = new THREE.Vector3(1, 0, 0);
+    const t = new THREE.Vector3(), side = new THREE.Vector3(), upv = new THREE.Vector3();
+    const lastTangent = new THREE.Vector3(), turn = new THREE.Quaternion();
     for (let i = 0; i < n; i++) {
       const a = path[Math.max(0, i - 1)], b = path[Math.min(n - 1, i + 1)], c = path[i];
       t.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
-      // the ring's side axis stays as near world x as the path allows, so the tube does not twist
-      side.copy(ref).addScaledVector(t, -ref.dot(t)).normalize();
+      // Transport the first ring along the bend. Re-projecting world x at every knot twists a curl
+      // through half a turn when its tip crosses the x axis.
+      if (i === 0) {
+        if (Math.abs(t.x) > 0.99) side.set(0, 0, 1); else side.set(1, 0, 0);
+        side.addScaledVector(t, -side.dot(t)).normalize();
+      } else {
+        turn.setFromUnitVectors(lastTangent, t);
+        side.applyQuaternion(turn);
+      }
+      lastTangent.copy(t);
       upv.crossVectors(t, side);
       for (let k = 0; k < seg; k++) {
         const ang = (k / seg) * Math.PI * 2, cx = Math.cos(ang) * c[3], cy = Math.sin(ang) * c[3] * squash;
@@ -200,15 +237,15 @@ export class Geo {
     }
     for (let i = 0; i < n - 1; i++) for (let k = 0; k < seg; k++) {
       const a = i * seg + k, b = i * seg + ((k + 1) % seg), c = a + seg, d = b + seg;
-      idx.push(a, c, b, b, c, d);
+      idx.push(a, b, c, b, d, c);
     }
     const first = pos.length / 3;
     pos.push(path[0][0], path[0][1], path[0][2]);
     const last = first + 1;
     pos.push(path[n - 1][0], path[n - 1][1], path[n - 1][2]);
     for (let k = 0; k < seg; k++) {
-      idx.push(first, k, (k + 1) % seg);
-      idx.push(last, (n - 1) * seg + ((k + 1) % seg), (n - 1) * seg + k);
+      idx.push(first, (k + 1) % seg, k);
+      idx.push(last, (n - 1) * seg + k, (n - 1) * seg + ((k + 1) % seg));
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

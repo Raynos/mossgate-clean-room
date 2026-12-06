@@ -53,11 +53,12 @@ export function buildBucket(): THREE.Group {
   for (const [y, r] of [[0.08, 0.515], [0.45, 0.6], [0.78, 0.665]] as const) g.cyl(r, r, 0.08, 10, [0, y, 0], { color: C.iron, colorTop: 0x5a5e66 }, true);
   // the bail: lugs on two sides and an iron hoop up to the rope's hook
   for (const s of [-1, 1]) g.box(0.08, 0.14, 0.1, [s * 0.66, 0.72, 0], { color: C.iron });
-  const n = 7;
-  for (let i = 0; i < n; i++) {
-    const a0 = (i / n) * Math.PI, a1 = ((i + 1) / n) * Math.PI;
-    g.limb(-Math.cos(a0) * 0.68, 0.74 + Math.sin(a0) * 0.75, 0, -Math.cos(a1) * 0.68, 0.74 + Math.sin(a1) * 0.75, 0, 0.022, 0.022, 4, { color: 0x45484f });
+  const bail: [number, number, number, number][] = [];
+  for (let i = 0; i <= 12; i++) {
+    const angle = i * Math.PI / 12;
+    bail.push([-Math.cos(angle) * 0.68, 0.74 + Math.sin(angle) * 0.75, 0, 0.025]);
   }
+  g.sweep(bail, 6, { color: C.iron, colorTop: 0x797b7e });
   // a lump of quarry stone ballast in one side
   g.ico(0.16, 0, [0.28, 0.12, -0.24], { color: C.stoneDark, colorTop: C.stone, flat: true });
   return inked(g.build({ smooth: true }));
@@ -77,10 +78,12 @@ export function buildRaft(): THREE.Group {
   const g = new Geo();
   for (let i = -3; i <= 3; i++) {
     const x = i * 0.19, len = 1.35 - Math.abs(i) * 0.06;
-    g.limb(x, 0.1, -len, x, 0.1, len, 0.1, 0.1, 6, { color: REED, colorTop: REED_TOP, speckle: 0.15, seed: 10 + i });
-    // ends taper and the bow curls up
-    g.limb(x, 0.1, len, x, 0.28 + (3 - Math.abs(i)) * 0.05, len + 0.4, 0.1, 0.03, 5, { color: REED_TOP });
-    g.limb(x, 0.1, -len, x, 0.16, -len - 0.25, 0.1, 0.04, 5, { color: REED });
+    const lift = 0.29 + (3 - Math.abs(i)) * 0.054;
+    // Binding pulls the much thinner ends together into the upturned bow and stern.
+    g.sweep([[x * 0.77, 0.182, -len - 0.25, 0.036], [x, 0.101, -len, 0.095],
+      [x, 0.096, -0.77, 0.102], [x, 0.1, 0.34, 0.102], [x, 0.113, len - 0.06, 0.094],
+      [x * 0.93, 0.165, len + 0.136, 0.068], [x * 0.79, lift, len + 0.379, 0.031]],
+      7, { color: REED, colorTop: REED_TOP, speckle: 0.07, seed: 10 + i });
   }
   for (const z of [-0.85, 0, 0.85]) g.box(1.45, 0.05, 0.08, [0, 0.21, z], { color: 0x6e5236 });
   // a punt pole along the side and a little lantern on a crook at the stern

@@ -21,7 +21,13 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       const stone = jack ? 0x4f463c : 0x565047, light = jack ? 0x6f6453 : 0x7a715f, dark = shadeHex(stone, 0.6), moss = 0x6f9a48;
       const eye = v.rare ? 0xd08aff : 0xffb84a;
       g.ico(0.5, 1, [0, 0.98, 0, 0, 0, 0, 1.1, 0.8, 0.9], { color: dark, lumpy: 0.06, speckle: 0.1, bone: HIPS, seed: 2 });
-      g.ico(0.76, 2, [0, 1.7, 0.03, 0, 0, 0, 1.15, 0.88, 0.9], { color: stone, colorTop: light, lumpy: 0.085, speckle: 0.12, bone: CHEST, seed: 3 });
+      // A split quarry stratum makes a broad slanted shoulder above a smaller load-bearing block.
+      g.loft([[1.16, 0.52, 0.43, -0.04, 0], [1.3, 0.69, 0.58, -0.065, 0.012],
+        [1.66, 0.795, 0.654, -0.081, 0.029], [1.744, 0.721, 0.59, -0.062, 0.03]], 9,
+        { color: dark, colorTop: stone, bone: CHEST, flat: true }, 0.036);
+      g.loft([[1.666, 0.755, 0.605, -0.045, 0.032], [1.808, 0.874, 0.694, -0.061, 0.036],
+        [2.062, jack ? 0.99 : 0.898, 0.618, -0.103, -0.032], [2.242, 0.695, 0.463, 0.016, -0.024],
+        [2.315, 0.47, 0.34, 0.094, -0.044]], 9, { color: stone, colorTop: light, bone: CHEST, flat: true }, 0.058);
       g.ico(0.3, 1, [0.3, 1.36, 0.42], { color: light, lumpy: 0.05, bone: CHEST, seed: 4 });
       g.ico(0.26, 1, [-0.34, 1.5, 0.46], { color: dark, lumpy: 0.05, bone: CHEST, seed: 5 });
       // moss and a sprig growing where the rain collects
@@ -48,6 +54,9 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
         g.cyl(0.08, 0.08, 0.14, 6, [0.45, 1.55, -0.72, H, 0, 0], { color: 0x4c4f58, bone: CHEST });
       }
       if (fore) {
+        // The foreman's lamp and riveted hood break the profile above the brow.
+        g.cyl(0.111, 0.135, 0.094, 8, [0, 2.455, 0.598, H, 0, 0], { color: 0x4a4140, bone: HEAD });
+        g.cyl(0.085, 0.085, 0.022, 8, [0, 2.455, 0.682, H, 0, 0], { color: 0xffce70, bone: HEAD, glow: 0.55 });
         g.sphere(0.36, [0, 2.38, 0.28, 0, 0, 0, 1, 0.72, 1], { color: 0xf0b62c, colorTop: 0xffd95a, bone: HEAD }, 10, 6);
         g.cyl(0.42, 0.42, 0.035, 10, [0, 2.36, 0.34], { color: 0xd89a1c, bone: HEAD });
         for (const s of [1, -1]) g.cone(0.07, 0.3, 4, [0.12 * s, 2.06, 0.6, Math.PI, 0, 0.5 * s], { color: 0x7a9a4a, bone: HEAD });
@@ -113,8 +122,10 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
         for (let i = 1; i <= 4; i++) { const u = i / 4.5; const x = (0.04 + 0.16 * u) * s, y = 0.47 + 0.23 * u, z = 0.25 + 0.15 * u; g.limb(x, y, z, x + 0.07 * s, y + 0.02, z - 0.04, 0.008, 0.004, 3, { color: edge, bone: HEAD }); g.limb(x, y, z, x - 0.05 * s, y + 0.05, z + 0.02, 0.008, 0.004, 3, { color: edge, bone: HEAD }); }
         g.ico(0.025, 0, [0.2 * s, 0.71, 0.4], { color: spot, bone: HEAD, glow: 1.6 });
         const fw = s > 0 ? WL : WR, hw = s > 0 ? HL : HR;
-        plate(g, [[0, -0.08], [0.2, 0.34], [0.72, 0.46], [0.98, 0.2], [0.9, -0.06], [0.52, -0.2], [0.12, -0.16]], 0.014, [0.1 * s, 0.38, 0.06, 0, 0, 0, s, 1, 1], { color: wing, bone: fw });
-        plate(g, [[0.66, 0.42], [0.72, 0.46], [0.98, 0.2], [0.9, -0.06], [0.8, 0.02], [0.84, 0.2]], 0.02, [0.1 * s, 0.38, 0.06, 0, 0, 0, s, 1, 1], { color: edge, bone: fw });
+        plate(g, [[0, -0.08], [0.19, 0.339], [0.52, 0.476], [0.79, 0.456], [1.015, 0.282], [0.979, 0.167], [0.893, 0.114], [0.922, 0.029], [0.812, -0.024], [0.779, -0.102], [0.631, -0.118], [0.546, -0.197], [0.12, -0.16]], 0.014, [0.1 * s, 0.38, 0.06, 0, 0, 0, s, 1, 1], { color: wing, bone: fw });
+        plate(g, [[0.52, 0.476], [0.79, 0.456], [1.015, 0.282], [0.979, 0.167], [0.893, 0.114], [0.922, 0.029], [0.812, -0.024], [0.779, -0.102], [0.699, -0.107], [0.761, 0.059], [0.844, 0.16], [0.881, 0.256], [0.741, 0.397]], 0.02, [0.1 * s, 0.38, 0.06, 0, 0, 0, s, 1, 1], { color: edge, bone: fw });
+        plate(g, [[0.08, 0.044], [0.239, 0.16], [0.52, 0.345], [0.644, 0.368], [0.427, 0.247], [0.24, 0.123]],
+          0.019, [0.1 * s, 0.382, 0.06, 0, 0, 0, s, 1, 1], { color: shadeHex(edge, 1.27), bone: fw });
         g.cyl(0.12, 0.12, 0.022, 10, [(0.1 + 0.6) * s, 0.372, 0.16], { color: 0x2a2230, bone: fw });
         g.cyl(0.085, 0.085, 0.026, 10, [(0.1 + 0.6) * s, 0.371, 0.16], { color: spot, bone: fw, glow: 1.5 });
         g.cyl(0.035, 0.035, 0.03, 8, [(0.1 + 0.6) * s, 0.37, 0.16], { color: 0xffffff, bone: fw, glow: 2.2 });
@@ -125,7 +136,9 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
     },
     pose(rig: Rig, a: CreatureAnim, w: number, s: number): void {
       const sp = sp01(a, 4), t = a.time + a.seed;
-      const fl = Math.sin(t * 19), fl2 = Math.sin(t * 19 - 0.7);
+      // A quick downbeat hangs at the top. The broad hindwings trail the forewings a fraction.
+      const beat = t * (a.aggro ? 16.7 : 13.2) + 0.18 * Math.sin(t * 2.1);
+      const fl = Math.sin(beat + 0.31 * Math.cos(beat)), fl2 = Math.sin(beat - 0.79 + 0.25 * Math.cos(beat - 0.79));
       let amp = 0.75, base = 0.25;
       rig.p(BODY, 0, -fl * 0.035, 0); rig.r(BODY, 0.2 * sp - 0.15, 0, Math.sin(t * 1.4) * 0.08);
       rig.r(AB, Math.sin(t * 3) * 0.12 + 0.2 * (1 - sp)); rig.r(HEAD, Math.sin(t * 2.2) * 0.1);
@@ -166,16 +179,18 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       for (const s of [1, -1]) {
         const wb = s > 0 ? WL : WR, tb = s > 0 ? TL : TR;
         plate(g, [[0, 0.16], [0.5, 0.2], [0.5, -0.22], [0.36, -0.3], [0.24, -0.24], [0.12, -0.3], [0, -0.2]], 0.022, [0.14 * s, 0.38, 0.04, 0, 0, 0, s, 1, 1], { color: wing, bone: wb });
-        plate(g, [[0, 0.2], [0.34, 0.2], [0.56, 0.06], [0.5, -0.04], [0.52, -0.16], [0.4, -0.14], [0.38, -0.28], [0.26, -0.22], [0.2, -0.34], [0.1, -0.24], [0, -0.22]], 0.018, [0.64 * s, 0.38, 0.02, 0, 0, 0, s, 1, 1], { color: tipC, bone: tb });
+        plate(g, [[0, 0.2], [0.34, 0.2], [0.648, 0.034], [0.379, 0.007], [0.582, -0.219], [0.316, -0.095], [0.423, -0.337], [0.219, -0.164], [0.244, -0.36], [0.087, -0.219], [0, -0.22]], 0.018, [0.64 * s, 0.38, 0.02, 0, 0, 0, s, 1, 1], { color: tipC, bone: tb });
         g.limb(0.14 * s, 0.39, 0.16, 0.64 * s, 0.39, 0.2, 0.04, 0.03, 5, { color: body, bone: wb });
         g.limb(0.05 * s, 0.2, 0.02, 0.06 * s, 0.07, 0.06, 0.016, 0.014, 4, { color: beak, bone: LEGS });
         for (let i = -1; i <= 1; i++) g.limb(0.06 * s, 0.07, 0.06, (0.06 + i * 0.035) * s, 0.04, 0.13, 0.012, 0.006, 3, { color: beak, bone: LEGS });
       }
-      plate(g, [[-0.07, 0], [0.07, 0], [0.2, -0.36], [0.07, -0.44], [0, -0.38], [-0.07, -0.44], [-0.2, -0.36]], 0.02, [0, 0.3, -0.26], { color: wing, bone: TAIL });
+      plate(g, [[-0.07, 0], [0.07, 0], [0.24, -0.47], [0.147, -0.445], [0.112, -0.51], [0.04, -0.386], [0, -0.338], [-0.113, -0.512], [-0.147, -0.447], [-0.24, -0.47]], 0.02, [0, 0.3, -0.26], { color: wing, bone: TAIL });
     },
     pose(rig: Rig, a: CreatureAnim, w: number, s: number): void {
       const sp = sp01(a, 5), t = a.time + a.seed;
-      const fl = Math.sin(t * 9.5), tip = Math.sin(t * 9.5 - 0.9);
+      const glide = a.stage ? 0 : Math.max(0, Math.sin(t * 1.43)) ** 2 * sp;
+      const fl = Math.sin(t * 8.9) * (1 - 0.92 * glide), tip = Math.sin(t * 8.9 - 0.9) * (1 - 0.85 * glide);
+      rig.r(BODY, 0, 0, glide * Math.sin(t * 0.88) * 0.23);
       let amp = 0.62 - 0.25 * sp, base = 0.12, sweep = 0;
       rig.p(BODY, 0, -fl * 0.05 * (1 - sp * 0.5), 0); rig.r(BODY, 0.25 * sp - 0.2 * (1 - sp), 0, Math.sin(t * 1.1) * 0.1);
       rig.r(HEAD, -0.25 * sp + 0.2 + Math.sin(t * 1.7) * 0.08, Math.sin(t * 0.9) * 0.3 * (1 - sp)); rig.r(TAIL, Math.sin(t * 2.1) * 0.12 - 0.1 * sp); rig.r(LEGS, 0.9 * sp + 0.3);
@@ -216,13 +231,17 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
         g.box(0.02, 0.022, 0.07, [0.178 * s, 1.27, 0.9], { color: 0x1a1612, bone: HEAD });
         g.cone(0.06, 0.2, 4, [0.2 * s, 1.26, 0.68, 0, 0, -1.5 * s, 1, 1, 0.5], { color: face, bone: HEAD });
         // the horn: a ridged spiral, out, back, down and round
-        let px = 0.14 * s, py = 1.4, pz = 0.72;
-        for (let i = 1; i <= 11; i++) {
-          const th = (i / 11) * 4.7, rad = 0.36 - i * 0.016;
-          const x = (0.2 + i * 0.036) * s, y = 1.3 + Math.cos(th) * rad * 0.7 + 0.08, z = 0.6 - Math.sin(th) * rad;
-          const r0 = 0.125 - (i - 1) * 0.0095, r1 = 0.125 - i * 0.0095;
-          g.limb(px, py, pz, x, y, z, r0, r1, 6, { color: i % 2 ? horn : shadeHex(horn, 0.86), colorTop: i > 8 ? hornT : undefined, bone: HEAD, glow: v.rare && i > 8 ? 0.5 : undefined });
-          px = x; py = y; pz = z;
+        const curl: [number, number, number, number][] = [[0.14 * s, 1.4, 0.72, 0.136]];
+        for (let i = 0; i <= 13; i++) {
+          const th = (i / 13) * (bell ? 5.49 : 5.26), rad = 0.362 - i * 0.012;
+          curl.push([(0.186 + i * 0.028) * s, 1.32 + Math.cos(th) * rad * 0.84, 0.658 - Math.sin(th) * rad,
+            0.134 - i * 0.0094]);
+        }
+        g.sweep(curl, 8, { color: shadeHex(horn, 0.85), colorTop: hornT, bone: HEAD });
+        for (const j of [3, 6, 9]) {
+          const [x, y, z, r] = curl[j], [xx, yy, zz] = curl[j + 1];
+          g.limb(x, y, z, x + (xx - x) * 0.25, y + (yy - y) * 0.25, z + (zz - z) * 0.25,
+            r * 1.044, r * 1.035, 8, { color: shadeHex(horn, 0.74), bone: HEAD });
         }
       }
       if (bell) {
@@ -275,9 +294,12 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       const road = v.kind === 'roadbogle', king = v.elite === 'sleeperking';
       // (a cold wash from a moon-pale head down to a dusk hem: cream on cream it was a hole in the picture)
       const sheet = road ? 0xa9b2cc : king ? 0xd9cba4 : 0xb9c2de, shade = road ? 0x3f466e : king ? 0x5f4f74 : 0x4a5180, bronze = 0xc98a4a, bronzeT = 0xf0c880;
-      g.cyl(0.27, 0.46, 0.92, 10, [0, 0.52, 0], { color: shade, colorTop: sheet, bone: BODY });
-      g.cyl(0.46, 0.54, 0.26, 10, [0, 0.3, 0], { color: shadeHex(shade, 0.7), colorTop: shade, bone: HEM });
-      for (let i = 0; i < 10; i++) { const th = (i / 10) * TAU; g.cone(0.15, 0.2 + (i % 3) * 0.08, 4, [Math.sin(th) * 0.43, 0.32, Math.cos(th) * 0.43, Math.PI, th, 0], { color: shadeHex(shade, i % 2 ? 0.55 : 0.68), bone: HEM }); }
+      g.loft([[0.49, 0.468, 0.424, 0.013, -0.028], [0.72, 0.427, 0.364, -0.011, -0.024],
+        [1.046, 0.324, 0.299, -0.023, 0], [1.32, king ? 0.4 : 0.337, 0.271, 0, 0.017],
+        [1.438, 0.234, 0.219, 0.017, 0.014]], 14, { color: shade, colorTop: sheet, bone: BODY }, 0.035);
+      g.loft([[0.226, king ? 0.618 : 0.565, 0.504, 0.039, -0.043], [0.327, 0.543, 0.482, 0.026, -0.036],
+        [0.532, 0.462, 0.422, 0.014, -0.028], [0.627, 0.435, 0.394, 0, -0.027]], 16,
+        { color: shadeHex(shade, 0.66), colorTop: shade, bone: HEM }, 0.092);
       // barrow earth on the hem, long folds down the sheet, a cold light under it, and a bronze torc with its grave ribbons
       for (let i = 0; i < 6; i++) { const th = i * 1.05 + 0.3; g.sphere(0.1 + (i % 3) * 0.03, [Math.sin(th) * 0.5, 0.36 + (i % 2) * 0.1, Math.cos(th) * 0.5, 0, th, 0, 1, 0.8, 0.25], { color: i % 2 ? 0x3d3228 : 0x34482f, bone: HEM }, 6, 4); }
       for (let i = 0; i < 7; i++) { const th = (i / 7) * TAU + 0.35; g.limb(Math.sin(th) * 0.29, 1.28, Math.cos(th) * 0.29, Math.sin(th) * 0.47, 0.5, Math.cos(th) * 0.47, 0.016, 0.03, 3, { color: shadeHex(shade, 0.8), bone: BODY }); }
@@ -306,7 +328,11 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
         g.cyl(0.26, 0.28, 0.09, 10, [0, 1.76, 0], { color: bronze, colorTop: bronzeT, bone: HEAD });
         const n = king ? 7 : 2;
         for (let i = 0; i < n; i++) { const th = king ? (i / n) * TAU : (i ? 1 : -1) * 1.2; g.cone(king ? 0.05 : 0.07, king ? 0.2 : 0.36, 4, [Math.sin(th) * 0.25, 1.83, Math.cos(th) * 0.25, king ? 0 : -0.3, 0, king ? 0 : -Math.sin(th) * 0.7], { color: bronzeT, bone: HEAD }); }
-        if (king) { g.ico(0.05, 0, [0, 1.8, 0.27], { color: 0x7fd6e8, bone: HEAD, glow: 1.6 }); g.cyl(0.3, 0.33, 0.05, 10, [0, 1.3, 0], { color: bronze, bone: BODY }); }
+        if (king) {
+          for (const side of [-1, 1]) g.sweep([[0.24 * side, 1.304, -0.068, 0.094], [0.352 * side, 1.26, -0.123, 0.167],
+            [0.405 * side, 0.984, -0.232, 0.171], [0.442 * side, 0.67, -0.279, 0.133], [0.506 * side, 0.467, -0.326, 0.015]],
+            7, { color: 0x5e3c60, colorTop: 0xa46575, bone: BODY }, 0.4);
+          g.ico(0.05, 0, [0, 1.8, 0.27], { color: 0x7fd6e8, bone: HEAD, glow: 1.6 }); g.cyl(0.3, 0.33, 0.05, 10, [0, 1.3, 0], { color: bronze, bone: BODY }); }
       }
       if (v.rare && road) for (let i = 0; i < 5; i++) g.cyl(0.045, 0.045, 0.02, 7, [-0.2 + i * 0.1, 1.2 - i * 0.12, 0.3, H, 0, 0], { color: 0xffd95a, bone: BODY, glow: 0.4 });
       for (const s of [1, -1]) {
@@ -359,7 +385,12 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       const long = v.elite === 'longman';
       // (blue slate, a good deal darker: the pale greys washed out to paper in daylight and the runes had nothing to glow against)
       const stone = v.rare ? 0x414a62 : 0x44505e, top = v.rare ? 0x6a7896 : 0x6c7a88, dark = shadeHex(stone, 0.6), rune = v.rare ? 0xffd27a : 0x8fe0ff;
-      g.cyl(0.5, 0.82, 2.4, 8, [0, 0.56, 0, 0, 0.3, 0, 1, 1, 0.72], { color: stone, colorTop: top, lumpy: 0.07, speckle: 0.12, bone: BODY, seed: 3 });
+      // Three courses of weathered slate narrow and lean above a broad footing. Beveled corners catch the sun.
+      g.loft([[0.53, 0.736, 0.531, 0, 0], [0.679, 0.846, 0.606, -0.035, 0],
+        [1.01, 0.794, 0.561, -0.044, 0], [1.08, 0.735, 0.526, 0.012, 0],
+        [1.869, 0.661, 0.473, 0.022, -0.009], [2.001, 0.625, 0.446, -0.013, -0.005],
+        [2.485, long ? 0.68 : 0.596, 0.403, -0.055, -0.012], [2.786, 0.536, 0.387, -0.08, -0.01],
+        [2.965, 0.451, 0.332, -0.026, -0.014]], 9, { color: stone, colorTop: top, flat: true, bone: BODY }, 0.043);
       g.ico(0.52, 1, [0.03, 2.95, 0, 0, 0, 0.1, 1, 0.6, 0.72], { color: top, lumpy: 0.06, bone: BODY, seed: 4 });
       g.sphere(0.5, [0.05, 3.12, -0.02, 0, 0, 0.1, 1.05, 0.34, 0.8], { color: 0x6f9a48, colorTop: 0x9cc85a, bone: BODY }, 9, 5);
       for (const [x, y, z, r] of [[0.4, 2.3, 0.28, 0.12], [-0.5, 1.5, 0.36, 0.14], [0.2, 1.0, 0.5, 0.1]] as const) g.sphere(r, [x, y, z, 0, 0, 0, 1, 1, 0.3], { color: 0xd9c85a, bone: BODY }, 7, 5);
