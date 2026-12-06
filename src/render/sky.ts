@@ -16,18 +16,9 @@ void main() {
   gl_Position = p.xyww;
 }
 `;
-const skyFrag = /* glsl */ `${LOOK_DEFINES}
-uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uHorizonSun; uniform vec3 uSunDisk; uniform vec3 uTrueSun;
-uniform vec3 uCloudLit; uniform vec3 uCloudShade; uniform vec3 uFogColor; uniform vec3 uFogSun; uniform vec3 uMoonDir;
-uniform vec3 uCamPos;
-uniform float uTime; uniform float uCover; uniform float uStars; uniform float uVeil; uniform float uCave;
-uniform sampler2D uNoiseTex;
-varying vec3 vDir;
-#define sat(x) clamp(x, 0.0, 1.0)
-float hash13(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
-#ifdef LOOK_CEL
-// Overlapping billows share a level base. Periodic cells keep the skyline continuous across north.
-vec3 cloudBank(vec3 behind, vec3 d, float count, float base, float seed, float lowBank) {
+const bankShader = /* glsl */ `// Overlapping billows share a level base. Periodic cells keep the skyline continuous across north.
+vec3 cloudBank(vec3 behind, vec3 d, float count, float base, float seed, float lowBank, out float opacity) {
+  opacity = 0.0;
   float angle = atan(d.z, d.x) / 6.2831853 + 0.5;
   float u = angle * count + uTime * 0.0009;
   float height = (d.y - base) * count / 6.2831853;
@@ -68,8 +59,22 @@ vec3 cloudBank(vec3 behind, vec3 d, float count, float base, float seed, float l
   vec3 penumbra = mix(uCloudShade * vec3(0.83,0.90,1.10),uCloudLit,0.37);
   vec3 luminous = mix(uCloudShade,penumbra,smoothstep(0.12,0.26,billow));
   luminous = mix(luminous,uCloudLit,smoothstep(0.42,0.53,billow));
-  return mix(behind, luminous, edge * (1.0 - 0.40 * uVeil));
+  opacity = edge * (1.0 - 0.40 * uVeil);
+  return mix(behind, luminous, opacity);
 }
+`;
+
+const skyFrag = /* glsl */ `${LOOK_DEFINES}
+uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uHorizonSun; uniform vec3 uSunDisk; uniform vec3 uTrueSun;
+uniform vec3 uCloudLit; uniform vec3 uCloudShade; uniform vec3 uFogColor; uniform vec3 uFogSun; uniform vec3 uMoonDir;
+uniform vec3 uCamPos;
+uniform float uTime; uniform float uCover; uniform float uStars; uniform float uVeil; uniform float uCave;
+uniform sampler2D uNoiseTex;
+varying vec3 vDir;
+#define sat(x) clamp(x, 0.0, 1.0)
+float hash13(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+#ifdef LOOK_CEL
+${bankShader}
 // A low bank hangs at a fixed altitude around the distant ranges. Its base
 // drops below eye level as the player climbs. Crossing the map also changes
 // which opening in the bank lies over any one mountain.
@@ -80,7 +85,8 @@ vec3 mountainClouds(vec3 behind, vec3 ray, float radius, float altitude, float c
   float distanceToBank = (sqrt(max(0.0,discriminant)) - along) / max(horizontal,0.001);
   vec3 samplePoint = uCamPos + ray * distanceToBank;
   vec3 fromBank = normalize(vec3(samplePoint.x, samplePoint.y - altitude, samplePoint.z));
-  return cloudBank(behind, fromBank, count, 0.0, seed, 1.0);
+  float opacity;
+  return cloudBank(behind, fromBank, count, 0.0, seed, 1.0, opacity);
 }
 #endif
 void main() {
@@ -165,10 +171,11 @@ void main() {
     float fade = smoothstep(-0.02, 0.2, h);
 #ifdef LOOK_CEL
     // A broad, shadowed overcast replaces the banks in rain. Keep a sky light behind it.
-    col = cloudBank(col, d, 39.0, 0.046, 12.6, 0.0);
-    col = cloudBank(col, d, 46.0, 0.107, 34.8, 0.0);
-    col = cloudBank(col, d, 33.0, 0.151, 5.8, 0.0);
-    col = cloudBank(col, d, 29.0, 0.264, 18.4, 0.0);
+    float opacity;
+    col = cloudBank(col, d, 39.0, 0.046, 12.6, 0.0, opacity);
+    col = cloudBank(col, d, 46.0, 0.107, 34.8, 0.0, opacity);
+    col = cloudBank(col, d, 33.0, 0.151, 5.8, 0.0, opacity);
+    col = cloudBank(col, d, 29.0, 0.264, 18.4, 0.0, opacity);
     float cover = smoothstep(0.53, 0.89, uCover);
     col = mix(col, cc, cover * smoothstep(cov - 0.10, cov + 0.08, dens) * 0.93);
 #elif defined(LOOK_INK)
@@ -234,6 +241,53 @@ function mixHex(out: THREE.Color, a: number, b: number, t: number): THREE.Color 
   return out.copy(_a).lerp(_b, t);
 }
 
+/** A bank over the nearer shoulders can cross the next ridge. Opaque terrain
+ * and trees in front of the cloud still occlude its depth-tested fragments. */
+function windwardClouds(uniforms: Record<string, THREE.IUniform>): THREE.Mesh {
+  const mat = new THREE.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false, side: THREE.BackSide,
+    vertexShader: `
+      varying vec3 vWorld;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorld = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: `
+      uniform float uTime, uCover, uVeil, uStars, uCave;
+      uniform vec3 uCloudShade, uCloudLit, uTrueSun, uCamPos;
+      uniform sampler2D uNoiseTex;
+      varying vec3 vWorld;
+      float hash13(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+      ${bankShader}
+      void main() {
+        float clear = (1.0-uStars) * (1.0-smoothstep(.55,.90,uCover)) * (1.0-uVeil) * (1.0-uCave);
+        float air = smoothstep(305.0,440.0,uCamPos.y) * smoothstep(.06,.38,uTrueSun.y);
+        float bearing = atan(vWorld.z,vWorld.x);
+        float windward = .5 + .5 * sin(3.0*bearing-.6);
+        float moisture = smoothstep(.18,.65,windward);
+        float weather = clear * air * moisture;
+        if (weather < .01) discard;
+        float base = 416.0 + 20.0 * windward;
+        vec3 direction = normalize(vec3(vWorld.x,vWorld.y-base,vWorld.z));
+        float opacity;
+        vec3 lit = cloudBank(vec3(0.0), direction, 39.0, 0.0, 35.3, 1.0, opacity);
+        if (opacity < .01) discard;
+        // A warm silver edge on the lifted heads separates them from the
+        // cooler mountain face, while the lower condensation line stays blue.
+        float height = (vWorld.y - base) / 128.0;
+        float brush = texture2D(uNoiseTex, vWorld.xz * .002 + vec2(0.0,height)).r;
+        float head = smoothstep(.105,.19,height+.050*(brush-.5));
+        vec3 light = mix(lit / opacity, uCloudLit * vec3(1.13,1.07,1.0), head * .85);
+        gl_FragColor = vec4(light, opacity * weather * .94);
+      }`,
+  });
+  const bank = new THREE.Mesh(new THREE.CylinderGeometry(795,795,190,96,1,true),mat);
+  bank.position.y = 461;
+  bank.name = 'windward-clouds';
+  return bank;
+}
+
 export class Sky {
   readonly mesh: THREE.Mesh;
   /** 0..1, 0 = midnight, 0.25 = sunrise, 0.5 = noon. */
@@ -273,6 +327,7 @@ export class Sky {
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -1000;
     this.mesh.name = 'sky';
+    if (LOOK === 'cel') this.mesh.add(windwardClouds(this.u));
     this.update(0);
   }
 
