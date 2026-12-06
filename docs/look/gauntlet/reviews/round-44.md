@@ -1,0 +1,7 @@
+# Round 44 sheltered canopy openings and rain silhouette
+
+Both calibrated reviewers passed the new boughs in the two raised Canopy views and the desktop Thicket. Both saw the new sky gap between the lowered layered crown and the held leaf in the desktop Shrine. The two portraits split. Opus saw the flame-side crown read as one smooth mass in the Thicket, and a dark crown touching the shelter leaf in both Shrine versions. Codex passed the new portraits. The full T-08 condition stays open.
+
+Both reviewers passed the foreground oak shapes in the golden and actual Meadow Fork and East Branch views. In all four ordinary views, Codex preferred earlier farther silhouettes. Behind the signpost, cottage or upper left slope, narrow horizontal tiers replace fuller asymmetric masses and lose contrast against the pale ridge. The near supporting forks and heavy crown shoulders remain legible.
+
+Seven of twelve named comparisons and eleven of twelve new camera origins passed strict non-loss. The new cell-19-04 portrait had the same distant thin tiers merging into the slope for Codex. All three historical R38 literal carryovers passed strict non-loss. All eight packets calibrated after one allowed Opus replacement on the ordinary route guards. This round earns no counted credit. [Registration](round-44-registration.json) · [Concealed origin lock](round-44-holdout.json) · [Sealed evidence](round-44/capture-summary.json)
