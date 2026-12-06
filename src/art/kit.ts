@@ -489,7 +489,12 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   const sod = [[0x486d35, 0x89a545], [0x526e32, 0xb1b451], [0x3e6943, 0x819d4e], [0x536e36, 0xa2ab46]][Math.abs(roofSeed) % 4];
   L.add(archRoof(len, half, rise + 0.35, 14, 0.14, false, o.seed ?? 1), { color: sod[0], colorTop: sod[1] }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
   // the underside: dark boards, for anyone standing in a doorway looking up
-  W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 14, 0.14, true, o.seed ?? 1), { color: o.open ? 0x35302c : C.timber, colorTop: o.open ? 0x67533e : C.plank }, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
+  // The inn's deep overhang shelters its soffit. The exposed truss and
+  // dormer faces weather to a lighter, less saturated oak.
+  const soffit = inn ? { color: 0x403331, colorTop: 0x605145 }
+    : { color: o.open ? 0x35302c : C.timber, colorTop: o.open ? 0x67533e : C.plank };
+  const exposedOak = { color: 0x816951, colorTop: 0xb39c79 };
+  W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 14, 0.14, true, o.seed ?? 1), soffit, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
   for (const sx of [-1, 1]) {
     // The roof projects past the limewash. A bent bargeboard follows the curve;
     // daylight under the overhang separates the end wall from the turf.
@@ -512,9 +517,9 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     // rafter feet bear on longitudinal plates running back into the roof.
     const outer = sx * (len / 2 - .19);
     const tieY = eave + .23;
-    W.box(.28, .27, half * 1.86, [outer, tieY, 0], { color: 0x795634, colorTop: 0xae8653 });
+    W.box(.28, .27, half * 1.86, [outer, tieY, 0], inn ? exposedOak : { color: 0x795634, colorTop: 0xae8653 });
     W.limb(outer, tieY, 0, outer, eave + rise + .10, 0, .12, .085, 5,
-      { color: 0x805d3c, colorTop: 0xab885c });
+      inn ? exposedOak : { color: 0x805d3c, colorTop: 0xab885c });
     for (const side of [-1, 1]) {
       W.limb(outer, tieY + .03, side * half * .12, outer, eave + rise * .78, side * half * .52,
         .122, .085, 5, { color: 0x926c46, colorTop: 0xb49465 });
@@ -638,7 +643,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     const fascia=new THREE.BufferGeometry();
     fascia.setAttribute('position',new THREE.Float32BufferAttribute(board,3));
     fascia.setIndex(faces);fascia.computeVertexNormals();
-    W.add(fascia,{color:0x5c4030,colorTop:0x936c49});fascia.dispose();
+    W.add(fascia,inn ? {color:0x453a34,colorTop:0x8c7660} : {color:0x5c4030,colorTop:0x936c49});fascia.dispose();
     for (let bay = 0; bay < bays; bay++) {
       const left = -len / 2 + bay * span, right = left + span, x = (left + right) / 2;
       W.limb(x, eaveY(x)-.005, side*(half+.13), x, eaveY(x)-.005, side*(half+.165),
@@ -695,8 +700,8 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
         W.box(1.24,0.86,0.92,[0,0.34,-0.37],{color:C.plasterShade,colorTop:wall,plain:true});
         W.add(gableFan(0.72,0.54),{color:C.plasterWarm,plain:true},new THREE.Matrix4().makeRotationY(-Math.PI/2).setPosition(0,0.75,0.11));
         for (const side of [-1,1]) {
-          W.box(0.12,0.94,0.20,[side*0.56,0.38,0.11],{color:C.timber});
-          W.limb(side*0.84,0.69,0.21,0,1.37,0.21,0.095,0.075,4,{color:C.timber,colorTop:C.timberLight});
+          W.box(0.12,0.94,0.20,[side*0.56,0.38,0.11],inn ? exposedOak : {color:C.timber});
+          W.limb(side*0.84,0.69,0.21,0,1.37,0.21,0.095,0.075,4,inn ? exposedOak : {color:C.timber,colorTop:C.timberLight});
           L.box(1.08,0.18,1.58,[side*0.43,1.03,-0.47,0,0,-side*0.65],{color:0x4b7232,colorTop:0x93b84b});
         }
         W.box(1.32,0.13,0.46,[0,-0.02,0.08],{color:C.timber,colorTop:C.plankLight});
