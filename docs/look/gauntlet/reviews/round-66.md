@@ -1,0 +1,7 @@
+# Round 66 Hollow elevations
+
+Both calibrated reviewers passed the foreground plaster and separate Inn bays in the original desktop dawn. Codex also passed the original portrait dawn and both original Hollow overhead views. Opus could trace the restored cottage wall and openings in all four original overviews, but still read the Inn as gray stone in the overheads and shadowed gray in the dawn portrait. The combined local requirement remains open.
+
+Both reviewers passed the local façade criterion at both original Inn views and the original Stable desktop. The relevant portion of the original Stable portrait was unreadable in both builds. Both ordinary Inn approaches lost material and route readability for Codex, who also preferred the prior in both supplemental wet shrine desktop approaches. The true Stable West and four loft end views passed scene non-loss. Independent candidate receipts record Dunmow granting a full rest in both layouts from the service fixture. That interaction uses a staged camera and supplements the separate grounded Inn approach.
+
+Ten of fourteen named frames, eight of ten supplemental frames and all twelve unseen dawn frames passed strict paired non-loss. All ten packets achieved dual calibration after one allowed replacement. No counted iteration credit. [Registration](round-66-registration.json) · [Concealed dawn lock](round-66-holdout.json) · [Sealed evidence](round-66/capture-summary.json)
