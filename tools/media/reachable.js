@@ -5,6 +5,8 @@ const EAST_GATE_ROUTE = { start: [22.5, 3.7], stop: [15.3, 5.0], toward: [0, 7] 
 const POND_EAST_ROUTE = { hour: 6.4, start: [14.9, 6.5], stop: [10.8, 6.7], toward: [-9, -10] };
 const MEADOW_FORK_ROUTE = { hour: 7.5, start: [7.8, 73.5], stop: [9.8, 83.1], toward: [-204, -204] };
 const MEADOW_FORK_RETURN = { ...MEADOW_FORK_ROUTE, start: MEADOW_FORK_ROUTE.stop, stop: MEADOW_FORK_ROUTE.start };
+const MARKET_ROUTE = { hour: 9, spawnY: 'under', walkLimit: 350, start: [-36.5, 5.5], stop: [-44.25, 24.85],
+  target: '14-market', merchant: 'glim' };
 
 const REACHABLE_ROUTES = [
   { ...EAST_GATE_ROUTE, id: 'reachable/hollow-east-gate', hour: 6.4, target: 'village-dawn' },
@@ -27,9 +29,8 @@ const REACHABLE_ROUTES = [
     start: [182, 228], stop: [188, 226], toward: [205, 212], target: '16-mill-wheel' },
   { id: 'reachable/sunken-mill-wheel-approach', hour: 9, spawnY: 121.3, beatenBoss: 'grindle',
     start: [191, 230], stop: [196, 224], toward: [206.5, 212], target: '16-mill-wheel' },
-  { id: 'reachable/lantern-market-stalls', hour: 9, spawnY: 'under', walkLimit: 350,
-    start: [-36.5, 5.5], stop: [-44.25, 24.85], toward: [-48, 41], target: '14-market',
-    merchant: 'glim' },
+  { ...MARKET_ROUTE, id: 'reachable/lantern-market-stalls', toward: [-48, 41] },
+  { ...MARKET_ROUTE, id: 'reachable/lantern-market-wild-cap', toward: [-38, 34.5] },
 ];
 
 async function checkMarketMerchant(M, g, id, key, pointer) {
