@@ -89,10 +89,11 @@ function perimeterCells() {
     ['out', 'along'].flatMap(facing => Array.from({ length: 12 }, (_, offset) => {
       const stratum = [side, facing, mode].join('/');
       const id = [side, facing, offset].join('-');
-      const alternatives = Array.from({ length: 6 }, (_, attempt) => {
+      const alternatives = Array.from({ length: 16 }, (_, attempt) => {
         const key = 'perimeter:' + stratum + ':' + offset + ':' + attempt;
+        const inwardRetry = attempt >= 6;
         const coordinate = (sign, axis) => sign
-          ? sign * (248.5 - 10 * sample(key + ':' + axis))
+          ? sign * ((inwardRetry ? 238.5 : 248.5) - (inwardRetry ? 17 : 10) * sample(key + ':' + axis))
           : 435 * (sample(key + ':' + axis) - 0.5);
         const outward = Math.atan2(xSign, zSign);
         const turn = facing === 'out' ? 0 : (sample(key + ':end') < 0.5 ? -1 : 1) * Math.PI * 0.39;
@@ -101,6 +102,7 @@ function perimeterCells() {
           heading: outward + turn + (sample(key + ':yaw') - 0.5) * Math.PI / 12,
           pitch: (-14 + 18 * sample(key + ':pitch')) * Math.PI / 180,
           distance: 5.5 + 1.5 * sample(key + ':distance'),
+          inwardRetry,
         };
       }).filter(isUnseen);
       return { id, mode, stratum, alternatives };
@@ -127,6 +129,7 @@ function screenCells(cells, underground, supportAt, cameraClearance) {
       camera.position.set(eyeX, eyeY, eyeZ);
       camera.lookAt(x, eyeY + distance * Math.tan(pitch), z);
       admitted.push({ id: cell.id, mode: cell.mode, stratum: cell.stratum, x, z, floor: support.floor, layer: underground ? 'under' : 'surface',
+        ...(cell.stratum ? { inwardRetry: point.inwardRetry, edgeDistanceMetres: 250 - Math.max(Math.abs(x), Math.abs(z)) } : {}),
         poses: [{ position: camera.position.toArray(), quaternion: camera.quaternion.toArray(),
           fov: cell.mode === 'dense-desktop' ? 56 : 79.01955844940153, heading, pitch, mode: 'boom' }] });
       break;
@@ -149,11 +152,15 @@ try {
   await closeSession(session);
 }
 
+const nearBoundaryStrata = perimeter ? new Set(result.admitted.filter(point => !point.inwardRetry).map(point => point.stratum)) : null;
 const eligible = elevated ? result.admitted.toSorted((a, b) => b.floor - a.floor).slice(0, Math.ceil(result.admitted.length / 4))
-  : result.admitted;
+  : perimeter ? result.admitted.filter(point => !point.inwardRetry || !nearBoundaryStrata.has(point.stratum)) : result.admitted;
 if (eligible.length < 12) throw Error('Fewer than twelve legal new origins');
 const strata = perimeter ? [...new Set(eligible.map(cell => cell.stratum))].sort() : [];
-if (perimeter && strata.length !== 32) throw Error('No legal options for at least one boundary direction and layout');
+if (perimeter && strata.length !== 32) {
+  const missing = [...new Set(cells.map(cell => cell.stratum))].filter(stratum => !strata.includes(stratum));
+  throw Error('No legal options for boundary strata ' + missing.join(', ') + '. Rejections: ' + JSON.stringify(result.rejected));
+}
 const directory = resolve(destination);
 mkdirSync(directory);
 const save = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
@@ -169,7 +176,9 @@ for (const [mode, viewport] of modes) {
   sourceDirectories[mode] = local;
 }
 const poolFile = join(directory, 'pool.json');
-save(poolFile, eligible.map(cell => ({ id: cell.mode + '/' + cell.id + '@0', stratum: cell.stratum })));
+save(poolFile, eligible.map(cell => ({ id: cell.mode + '/' + cell.id + '@0',
+  ...(perimeter ? { stratum: cell.stratum, edgeDistanceMetres: cell.edgeDistanceMetres, inwardRetry: cell.inwardRetry } : {}),
+})));
 save(join(directory, 'geometry-screen.json'), { poseSource: commit, predecessorBundleSha256: bundleSha256,
   seedCommitment: commitment.sha256, hour, sourceIndexes, sourceDirectories, poolFile, poolSha256: hash(readFileSync(poolFile)),
   earlierIndexes, minimumEarlierOriginDistanceMetres: 0.75,
