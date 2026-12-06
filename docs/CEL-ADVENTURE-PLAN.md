@@ -1,10 +1,12 @@
 # Mossgate Hollow · Cel Adventure remaster
 
+The [whole-game production plan](REMASTER-MEGA-PLAN.md) governs the ongoing build and independent visual acceptance.
+
 ## Goal
 
 Make walking through Mossgate feel like stepping into the four selected Cel Adventure pictures. The close-up sets character appeal, the rainy shrine sets the player camera, noon in the Hollow sets the village kit, and High Beacon sets distance and scale. Build the forms in code and let lighting reveal them. Carry the flame from pencil into colour. Judge the result in movement on desktop and phone.
 
-The playable build is `01d4b2e`. [Enter the game](https://mossgate-hollow-remaster-atlas.raynos.chatgpt.site/play/) or [open the shelter comparison](https://mossgate-hollow-remaster-atlas.raynos.chatgpt.site/?scene=rain-at-the-shrine&style=cel#studies). In the atlas, choose a scene and switch the playable capture between desktop, phone portrait and touch landscape.
+Run `pnpm dev` from the game repository and open the local URL printed by Vite. The game starts at [src/main.ts](../src/main.ts). The first playable pass at `01d4b2e` is the baseline for further work. The [shelter comparison](look/cel-adventure/rain-at-the-shrine.webp) pairs that pass with the original and the selected study.
 
 ## The four targets
 

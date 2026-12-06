@@ -1,0 +1,859 @@
+{
+  "round": 1,
+  "startingGitHead": "ada5eae7bef2e541f76828237268daac864f6351",
+  "priorSourceCommit": "01d4b2e",
+  "priorBundleSha256": "67a69867b2141130c6de252dd0e6f63b3624e25b0bf60fa8824a109067071883",
+  "candidateBundleSha256": "1b91dad53260c5cdbb63d023f4be47544e65fbc4f1f4e9e837d20cdef325c655",
+  "candidateSourceArchiveSha256": "b8ac557b4f49d37481c0da0e67ec1bed39888efced505f6fcf4236b7ede2f2f9",
+  "candidateSourceTreeSha256Manifest": "cb5a3378dc04ece9183aca255ac07e8d5f7a347eae19ba371740c23ce376e0d3",
+  "rawLogSha256": {
+    "claude.stdout": "43674313e8af108e25f62083377b64ca63f44f160c56c5373917f3402b63e201",
+    "codex.stdout": "c5124e3890a1d413b02a8ffcd972c148880c8f1568d6e2cd89f5484e8e80bf2e",
+    "key.json": "c5ae793a0bc834578c5c78a55a6b927722546751d7349bdc770d14a2188e0431",
+    "codex.stderr": "3e6e8ce2736dc2257932fb9464b8640dcf71de8dc233604fb9c7280351e7750b",
+    "claude.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "sessions": {
+    "claude": {
+      "id": "14a3db20-814c-4149-b87a-e1ac6518c1e0",
+      "startUtc": "2026-12-06T02:55:48.997Z",
+      "client": "Claude Code 2.1.337",
+      "configurationModel": "claude-opus-5-5",
+      "providerCanonicalModel": "claude-opus-5-5",
+      "tools": [],
+      "mcpServers": []
+    },
+    "codex": {
+      "id": "01a24947-7211-7403-a91f-b27c0fc6df7a",
+      "client": "OpenAI Codex v0.169.0",
+      "startupModel": "gpt-6.2-astra",
+      "provider": "openai",
+      "sandbox": "read-only",
+      "ephemeral": true
+    }
+  },
+  "panelKey": {
+    "claude": [
+      {
+        "scene": "Shelter in rain",
+        "role": "prior",
+        "id": "01",
+        "name": "01.jpg",
+        "input": "/tmp/moss-cel-final-frames/features/rain-at-the-shrine-d.jpg",
+        "sha256": "a2bce580472ecc682b889269bebf9b23b1f2dc14d4bf6420dfca30205bcd68da",
+        "sourceSha256": "683da2c24f11b891592a1d2ed2bb0af919eb554da590181707e05c4131a0ec34",
+        "lens": {
+          "position": [
+            [
+              -18.159192267039835,
+              236.9822255118269,
+              -4.849038059799669
+            ],
+            [
+              -18.071256434081985,
+              236.9822255118269,
+              -4.816460764442895
+            ]
+          ],
+          "orientation": [
+            [
+              0.005901414025400587,
+              0.44159158184593517,
+              -0.0029046341808774763,
+              0.8971920704373065
+            ],
+            [
+              0.014630868795895013,
+              0.42364350502042425,
+              -0.0068437400205511355,
+              0.9056849792034856
+            ]
+          ]
+        },
+        "capture": {
+          "id": "features/rain-at-the-shrine",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 9.500256410256409,
+          "overcast": 1,
+          "underground": false,
+          "fov": 38.00327988338192,
+          "position": [
+            -18.159192267039835,
+            236.9822255118269,
+            -4.849038059799669
+          ],
+          "orientation": [
+            0.005901414025400587,
+            0.44159158184593517,
+            -0.0029046341808774763,
+            0.8971920704373065
+          ],
+          "calls": 300,
+          "triangles": 2377427,
+          "bundle": "index-a330r6ko.js"
+        }
+      },
+      {
+        "scene": "Shelter in rain",
+        "role": "target",
+        "id": "02",
+        "name": "02.jpg",
+        "input": "docs/look/targets/cel-adventure/rain-at-the-shrine.webp",
+        "sha256": "5c42ecac58c5f54cd9ff8db0601523a516339bacc938efd00292ec481bdebe96",
+        "sourceSha256": "1a2c8e4ccf903bbbb915a572bb61329a37e671c5adcf2599d2d468e810a523d5",
+        "lens": {
+          "position": [
+            [
+              -18.159192267039835,
+              236.9822255118269,
+              -4.849038059799669
+            ],
+            [
+              -18.071256434081985,
+              236.9822255118269,
+              -4.816460764442895
+            ]
+          ],
+          "orientation": [
+            [
+              0.005901414025400587,
+              0.44159158184593517,
+              -0.0029046341808774763,
+              0.8971920704373065
+            ],
+            [
+              0.014630868795895013,
+              0.42364350502042425,
+              -0.0068437400205511355,
+              0.9056849792034856
+            ]
+          ]
+        }
+      },
+      {
+        "scene": "Shelter in rain",
+        "role": "candidate",
+        "id": "03",
+        "name": "03.jpg",
+        "input": "/tmp/gauntlet-round-one-5377/frames/features/rain-at-the-shrine-d.jpg",
+        "sha256": "75035ca2273ac352fe8df99b071a5ce69abdef3437ce8ce74a85479a626dc924",
+        "sourceSha256": "530b93c20ee34834029179c6715a16d22d0e28dd8438e52c4c133cb40a0d7e2e",
+        "lens": {
+          "position": [
+            [
+              -18.159192267039835,
+              236.9822255118269,
+              -4.849038059799669
+            ],
+            [
+              -18.071256434081985,
+              236.9822255118269,
+              -4.816460764442895
+            ]
+          ],
+          "orientation": [
+            [
+              0.005901414025400587,
+              0.44159158184593517,
+              -0.0029046341808774763,
+              0.8971920704373065
+            ],
+            [
+              0.014630868795895013,
+              0.42364350502042425,
+              -0.0068437400205511355,
+              0.9056849792034856
+            ]
+          ]
+        },
+        "capture": {
+          "id": "features/rain-at-the-shrine",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 9.500256410256409,
+          "overcast": 1,
+          "underground": false,
+          "fov": 38.00327988338192,
+          "position": [
+            -18.071256434081985,
+            236.9822255118269,
+            -4.816460764442895
+          ],
+          "orientation": [
+            0.014630868795895013,
+            0.42364350502042425,
+            -0.0068437400205511355,
+            0.9056849792034856
+          ],
+          "calls": 283,
+          "triangles": 2440049,
+          "bundle": "index-40Pu8GaH.js"
+        }
+      },
+      {
+        "scene": "Wide shrine",
+        "role": "prior",
+        "id": "04",
+        "name": "04.jpg",
+        "input": "/tmp/moss-cel-final-frames/features/wet-spirit-d.jpg",
+        "sha256": "610c21f94061d86a294de81b678722ae60a52a81ef969a9a0abfc726ca9291ca",
+        "sourceSha256": "afa0f1194cf446993b211ead6af44fde4f33acd0088f0d4813a0d170f7baa0df",
+        "lens": "matched",
+        "capture": {
+          "id": "features/wet-spirit",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 9.500256410256409,
+          "overcast": 1,
+          "underground": false,
+          "fov": 56,
+          "position": [
+            -12.608032399401866,
+            238.70068385505985,
+            -3.3302313581353933
+          ],
+          "orientation": [
+            -0.049736305099726305,
+            0.557596588835881,
+            0.033496000180526224,
+            0.8279434534106316
+          ],
+          "calls": 363,
+          "triangles": 2506387,
+          "bundle": "index-a330r6ko.js"
+        }
+      },
+      {
+        "scene": "Wide shrine",
+        "role": "candidate",
+        "id": "05",
+        "name": "05.jpg",
+        "input": "/tmp/gauntlet-round-one-5377/frames/features/wet-spirit-d.jpg",
+        "sha256": "91203f83f6c9c7d3d0b7161672765d8d107aa36fae781b8146b5701b990ec45e",
+        "sourceSha256": "00cd491f1ee795a97e9a13a4517e2f5053e721c989c0ecd1adf64b53311098ed",
+        "lens": "matched",
+        "capture": {
+          "id": "features/wet-spirit",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 9.500256410256409,
+          "overcast": 1,
+          "underground": false,
+          "fov": 56,
+          "position": [
+            -12.608032399401866,
+            238.70068385505985,
+            -3.3302313581353933
+          ],
+          "orientation": [
+            -0.049736305099726305,
+            0.557596588835881,
+            0.033496000180526224,
+            0.8279434534106316
+          ],
+          "calls": 362,
+          "triangles": 2589089,
+          "bundle": "index-40Pu8GaH.js"
+        }
+      },
+      {
+        "scene": "Wide shrine",
+        "role": "target",
+        "id": "06",
+        "name": "06.jpg",
+        "input": "docs/look/targets/cel-adventure/wet-spirit.webp",
+        "sha256": "9dcb258003c565dceb3aa34d42a8d6f7df3eaaa380f8acdd11526caf59014c10",
+        "sourceSha256": "db7462f705d60b304d318bb410ba7b0c937df6a12c2c9820f35f6f9787efed58",
+        "lens": "matched"
+      },
+      {
+        "scene": "Village dawn",
+        "role": "prior",
+        "id": "07",
+        "name": "07.jpg",
+        "input": "/tmp/moss-cel-final-frames/features/day-dawn-d.jpg",
+        "sha256": "2e1f7f2ba5fd762c9391e144b8de15a7d48aadb0dc371a065771549f8eda7d37",
+        "sourceSha256": "738b3e99e267a72af44f4533e4f0db111f530c12cf1d5207669e52e43e2bc507",
+        "lens": "matched",
+        "capture": {
+          "id": "features/day-dawn",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 6.400256410256409,
+          "overcast": 0,
+          "underground": false,
+          "fov": 48,
+          "position": [
+            30.930082309287847,
+            267.3855089116373,
+            -49.41332520213684
+          ],
+          "orientation": [
+            -0.06693816450128824,
+            0.932902152369803,
+            0.24111812621257364,
+            0.2589882341897501
+          ],
+          "calls": 399,
+          "triangles": 2261666,
+          "bundle": "index-a330r6ko.js"
+        }
+      },
+      {
+        "scene": "Village dawn",
+        "role": "candidate",
+        "id": "08",
+        "name": "08.jpg",
+        "input": "/tmp/gauntlet-round-one-5377/frames/features/day-dawn-d.jpg",
+        "sha256": "f73dfda558ace8e842b744d433f56dda5b1a506996ce23c13fc5c548fa97588a",
+        "sourceSha256": "4bac493d6326bc37a45d38bff560c4821db5420e1b43384de144075565d81a56",
+        "lens": "matched",
+        "capture": {
+          "id": "features/day-dawn",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 6.400256410256409,
+          "overcast": 0,
+          "underground": false,
+          "fov": 48,
+          "position": [
+            30.930082309287847,
+            267.3855089116373,
+            -49.41332520213684
+          ],
+          "orientation": [
+            -0.06693816450128824,
+            0.932902152369803,
+            0.24111812621257364,
+            0.2589882341897501
+          ],
+          "calls": 420,
+          "triangles": 2443847,
+          "bundle": "index-40Pu8GaH.js"
+        }
+      },
+      {
+        "scene": "Village dawn",
+        "role": "target",
+        "id": "09",
+        "name": "09.jpg",
+        "input": "docs/look/gauntlet/benchmarks/village-dawn-target.png",
+        "sha256": "4238e343b4a4977dd3dfe8b09b4b310a46e5aa31380208ecd259de60de9a372a",
+        "sourceSha256": "2ede8eb043fbdfb0154b074305b7b56b2c6c597f83eb8d2716cd24d4e18dbb63",
+        "lens": "matched"
+      },
+      {
+        "scene": "Awake meadow",
+        "role": "target",
+        "id": "10",
+        "name": "10.jpg",
+        "input": "docs/look/gauntlet/benchmarks/meadow-awake-target.png",
+        "sha256": "21c2d1fbc44bcbf6731fe87bfcb3b5d416d2e9ab2b03d9396d68cbc3edf8e14f",
+        "sourceSha256": "f1fd883782bb8b124e96a12e93dff679de41c84fda8a039902bde8588f75aa32",
+        "lens": "matched"
+      },
+      {
+        "scene": "Awake meadow",
+        "role": "candidate",
+        "id": "11",
+        "name": "11.jpg",
+        "input": "/tmp/gauntlet-round-one-5377/frames/golden/06-meadow-awake-d.jpg",
+        "sha256": "10988db02f8bbca2261425f583cd0deb59e231f46a5c6aaf113bb4d283e7dbb8",
+        "sourceSha256": "7b5fb5454b5652f3b096643d9808ec94da5ca347ccafe40bd3062ca89a95dc3e",
+        "lens": "matched",
+        "capture": {
+          "id": "golden/06-meadow-awake",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 7.50025641025641,
+          "overcast": 0,
+          "underground": false,
+          "fov": 48,
+          "position": [
+            -0.9764310306396755,
+            261.8547302246094,
+            17.226910856609713
+          ],
+          "orientation": [
+            0.01768887200914319,
+            0.9708916865759397,
+            0.07581913416019155,
+            -0.22651246243853934
+          ],
+          "calls": 409,
+          "triangles": 2362595,
+          "bundle": "index-40Pu8GaH.js"
+        }
+      },
+      {
+        "scene": "Awake meadow",
+        "role": "prior",
+        "id": "12",
+        "name": "12.jpg",
+        "input": "/tmp/moss-cel-final-frames/golden/06-meadow-awake-d.jpg",
+        "sha256": "6c69255b63b56581f4fab8ad28b1125679702c03e825926985b4bee0afb0e558",
+        "sourceSha256": "6e152c7328daa9f53a844812277a04a6d77882f7c8c6beebb12b10d7572cb71a",
+        "lens": "matched",
+        "capture": {
+          "id": "golden/06-meadow-awake",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 7.50025641025641,
+          "overcast": 0,
+          "underground": false,
+          "fov": 48,
+          "position": [
+            -0.9764310306396755,
+            261.8547302246094,
+            17.226910856609713
+          ],
+          "orientation": [
+            0.01768887200914319,
+            0.9708916865759397,
+            0.07581913416019155,
+            -0.22651246243853934
+          ],
+          "calls": 410,
+          "triangles": 2317874,
+          "bundle": "index-a330r6ko.js"
+        }
+      }
+    ],
+    "codex": [
+      {
+        "scene": "Shelter in rain",
+        "role": "prior",
+        "id": "01",
+        "name": "01.jpg",
+        "input": "/tmp/moss-cel-final-frames/features/rain-at-the-shrine-d.jpg",
+        "sha256": "a2bce580472ecc682b889269bebf9b23b1f2dc14d4bf6420dfca30205bcd68da",
+        "sourceSha256": "683da2c24f11b891592a1d2ed2bb0af919eb554da590181707e05c4131a0ec34",
+        "lens": {
+          "position": [
+            [
+              -18.159192267039835,
+              236.9822255118269,
+              -4.849038059799669
+            ],
+            [
+              -18.071256434081985,
+              236.9822255118269,
+              -4.816460764442895
+            ]
+          ],
+          "orientation": [
+            [
+              0.005901414025400587,
+              0.44159158184593517,
+              -0.0029046341808774763,
+              0.8971920704373065
+            ],
+            [
+              0.014630868795895013,
+              0.42364350502042425,
+              -0.0068437400205511355,
+              0.9056849792034856
+            ]
+          ]
+        },
+        "capture": {
+          "id": "features/rain-at-the-shrine",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 9.500256410256409,
+          "overcast": 1,
+          "underground": false,
+          "fov": 38.00327988338192,
+          "position": [
+            -18.159192267039835,
+            236.9822255118269,
+            -4.849038059799669
+          ],
+          "orientation": [
+            0.005901414025400587,
+            0.44159158184593517,
+            -0.0029046341808774763,
+            0.8971920704373065
+          ],
+          "calls": 300,
+          "triangles": 2377427,
+          "bundle": "index-a330r6ko.js"
+        }
+      },
+      {
+        "scene": "Shelter in rain",
+        "role": "target",
+        "id": "02",
+        "name": "02.jpg",
+        "input": "docs/look/targets/cel-adventure/rain-at-the-shrine.webp",
+        "sha256": "5c42ecac58c5f54cd9ff8db0601523a516339bacc938efd00292ec481bdebe96",
+        "sourceSha256": "1a2c8e4ccf903bbbb915a572bb61329a37e671c5adcf2599d2d468e810a523d5",
+        "lens": {
+          "position": [
+            [
+              -18.159192267039835,
+              236.9822255118269,
+              -4.849038059799669
+            ],
+            [
+              -18.071256434081985,
+              236.9822255118269,
+              -4.816460764442895
+            ]
+          ],
+          "orientation": [
+            [
+              0.005901414025400587,
+              0.44159158184593517,
+              -0.0029046341808774763,
+              0.8971920704373065
+            ],
+            [
+              0.014630868795895013,
+              0.42364350502042425,
+              -0.0068437400205511355,
+              0.9056849792034856
+            ]
+          ]
+        }
+      },
+      {
+        "scene": "Shelter in rain",
+        "role": "candidate",
+        "id": "03",
+        "name": "03.jpg",
+        "input": "/tmp/gauntlet-round-one-5377/frames/features/rain-at-the-shrine-d.jpg",
+        "sha256": "75035ca2273ac352fe8df99b071a5ce69abdef3437ce8ce74a85479a626dc924",
+        "sourceSha256": "530b93c20ee34834029179c6715a16d22d0e28dd8438e52c4c133cb40a0d7e2e",
+        "lens": {
+          "position": [
+            [
+              -18.159192267039835,
+              236.9822255118269,
+              -4.849038059799669
+            ],
+            [
+              -18.071256434081985,
+              236.9822255118269,
+              -4.816460764442895
+            ]
+          ],
+          "orientation": [
+            [
+              0.005901414025400587,
+              0.44159158184593517,
+              -0.0029046341808774763,
+              0.8971920704373065
+            ],
+            [
+              0.014630868795895013,
+              0.42364350502042425,
+              -0.0068437400205511355,
+              0.9056849792034856
+            ]
+          ]
+        },
+        "capture": {
+          "id": "features/rain-at-the-shrine",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 9.500256410256409,
+          "overcast": 1,
+          "underground": false,
+          "fov": 38.00327988338192,
+          "position": [
+            -18.071256434081985,
+            236.9822255118269,
+            -4.816460764442895
+          ],
+          "orientation": [
+            0.014630868795895013,
+            0.42364350502042425,
+            -0.0068437400205511355,
+            0.9056849792034856
+          ],
+          "calls": 283,
+          "triangles": 2440049,
+          "bundle": "index-40Pu8GaH.js"
+        }
+      },
+      {
+        "scene": "Awake meadow",
+        "role": "candidate",
+        "id": "04",
+        "name": "04.jpg",
+        "input": "/tmp/gauntlet-round-one-5377/frames/golden/06-meadow-awake-d.jpg",
+        "sha256": "10988db02f8bbca2261425f583cd0deb59e231f46a5c6aaf113bb4d283e7dbb8",
+        "sourceSha256": "7b5fb5454b5652f3b096643d9808ec94da5ca347ccafe40bd3062ca89a95dc3e",
+        "lens": "matched",
+        "capture": {
+          "id": "golden/06-meadow-awake",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 7.50025641025641,
+          "overcast": 0,
+          "underground": false,
+          "fov": 48,
+          "position": [
+            -0.9764310306396755,
+            261.8547302246094,
+            17.226910856609713
+          ],
+          "orientation": [
+            0.01768887200914319,
+            0.9708916865759397,
+            0.07581913416019155,
+            -0.22651246243853934
+          ],
+          "calls": 409,
+          "triangles": 2362595,
+          "bundle": "index-40Pu8GaH.js"
+        }
+      },
+      {
+        "scene": "Awake meadow",
+        "role": "prior",
+        "id": "05",
+        "name": "05.jpg",
+        "input": "/tmp/moss-cel-final-frames/golden/06-meadow-awake-d.jpg",
+        "sha256": "6c69255b63b56581f4fab8ad28b1125679702c03e825926985b4bee0afb0e558",
+        "sourceSha256": "6e152c7328daa9f53a844812277a04a6d77882f7c8c6beebb12b10d7572cb71a",
+        "lens": "matched",
+        "capture": {
+          "id": "golden/06-meadow-awake",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 7.50025641025641,
+          "overcast": 0,
+          "underground": false,
+          "fov": 48,
+          "position": [
+            -0.9764310306396755,
+            261.8547302246094,
+            17.226910856609713
+          ],
+          "orientation": [
+            0.01768887200914319,
+            0.9708916865759397,
+            0.07581913416019155,
+            -0.22651246243853934
+          ],
+          "calls": 410,
+          "triangles": 2317874,
+          "bundle": "index-a330r6ko.js"
+        }
+      },
+      {
+        "scene": "Awake meadow",
+        "role": "target",
+        "id": "06",
+        "name": "06.jpg",
+        "input": "docs/look/gauntlet/benchmarks/meadow-awake-target.png",
+        "sha256": "21c2d1fbc44bcbf6731fe87bfcb3b5d416d2e9ab2b03d9396d68cbc3edf8e14f",
+        "sourceSha256": "f1fd883782bb8b124e96a12e93dff679de41c84fda8a039902bde8588f75aa32",
+        "lens": "matched"
+      },
+      {
+        "scene": "Village dawn",
+        "role": "candidate",
+        "id": "07",
+        "name": "07.jpg",
+        "input": "/tmp/gauntlet-round-one-5377/frames/features/day-dawn-d.jpg",
+        "sha256": "f73dfda558ace8e842b744d433f56dda5b1a506996ce23c13fc5c548fa97588a",
+        "sourceSha256": "4bac493d6326bc37a45d38bff560c4821db5420e1b43384de144075565d81a56",
+        "lens": "matched",
+        "capture": {
+          "id": "features/day-dawn",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 6.400256410256409,
+          "overcast": 0,
+          "underground": false,
+          "fov": 48,
+          "position": [
+            30.930082309287847,
+            267.3855089116373,
+            -49.41332520213684
+          ],
+          "orientation": [
+            -0.06693816450128824,
+            0.932902152369803,
+            0.24111812621257364,
+            0.2589882341897501
+          ],
+          "calls": 420,
+          "triangles": 2443847,
+          "bundle": "index-40Pu8GaH.js"
+        }
+      },
+      {
+        "scene": "Village dawn",
+        "role": "prior",
+        "id": "08",
+        "name": "08.jpg",
+        "input": "/tmp/moss-cel-final-frames/features/day-dawn-d.jpg",
+        "sha256": "2e1f7f2ba5fd762c9391e144b8de15a7d48aadb0dc371a065771549f8eda7d37",
+        "sourceSha256": "738b3e99e267a72af44f4533e4f0db111f530c12cf1d5207669e52e43e2bc507",
+        "lens": "matched",
+        "capture": {
+          "id": "features/day-dawn",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 6.400256410256409,
+          "overcast": 0,
+          "underground": false,
+          "fov": 48,
+          "position": [
+            30.930082309287847,
+            267.3855089116373,
+            -49.41332520213684
+          ],
+          "orientation": [
+            -0.06693816450128824,
+            0.932902152369803,
+            0.24111812621257364,
+            0.2589882341897501
+          ],
+          "calls": 399,
+          "triangles": 2261666,
+          "bundle": "index-a330r6ko.js"
+        }
+      },
+      {
+        "scene": "Village dawn",
+        "role": "target",
+        "id": "09",
+        "name": "09.jpg",
+        "input": "docs/look/gauntlet/benchmarks/village-dawn-target.png",
+        "sha256": "4238e343b4a4977dd3dfe8b09b4b310a46e5aa31380208ecd259de60de9a372a",
+        "sourceSha256": "2ede8eb043fbdfb0154b074305b7b56b2c6c597f83eb8d2716cd24d4e18dbb63",
+        "lens": "matched"
+      },
+      {
+        "scene": "Wide shrine",
+        "role": "target",
+        "id": "10",
+        "name": "10.jpg",
+        "input": "docs/look/targets/cel-adventure/wet-spirit.webp",
+        "sha256": "9dcb258003c565dceb3aa34d42a8d6f7df3eaaa380f8acdd11526caf59014c10",
+        "sourceSha256": "db7462f705d60b304d318bb410ba7b0c937df6a12c2c9820f35f6f9787efed58",
+        "lens": "matched"
+      },
+      {
+        "scene": "Wide shrine",
+        "role": "candidate",
+        "id": "11",
+        "name": "11.jpg",
+        "input": "/tmp/gauntlet-round-one-5377/frames/features/wet-spirit-d.jpg",
+        "sha256": "91203f83f6c9c7d3d0b7161672765d8d107aa36fae781b8146b5701b990ec45e",
+        "sourceSha256": "00cd491f1ee795a97e9a13a4517e2f5053e721c989c0ecd1adf64b53311098ed",
+        "lens": "matched",
+        "capture": {
+          "id": "features/wet-spirit",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 9.500256410256409,
+          "overcast": 1,
+          "underground": false,
+          "fov": 56,
+          "position": [
+            -12.608032399401866,
+            238.70068385505985,
+            -3.3302313581353933
+          ],
+          "orientation": [
+            -0.049736305099726305,
+            0.557596588835881,
+            0.033496000180526224,
+            0.8279434534106316
+          ],
+          "calls": 362,
+          "triangles": 2589089,
+          "bundle": "index-40Pu8GaH.js"
+        }
+      },
+      {
+        "scene": "Wide shrine",
+        "role": "prior",
+        "id": "12",
+        "name": "12.jpg",
+        "input": "/tmp/moss-cel-final-frames/features/wet-spirit-d.jpg",
+        "sha256": "610c21f94061d86a294de81b678722ae60a52a81ef969a9a0abfc726ca9291ca",
+        "sourceSha256": "afa0f1194cf446993b211ead6af44fde4f33acd0088f0d4813a0d170f7baa0df",
+        "lens": "matched",
+        "capture": {
+          "id": "features/wet-spirit",
+          "view": "d",
+          "width": 1440,
+          "height": 900,
+          "tier": "med",
+          "scale": 1,
+          "hour": 9.500256410256409,
+          "overcast": 1,
+          "underground": false,
+          "fov": 56,
+          "position": [
+            -12.608032399401866,
+            238.70068385505985,
+            -3.3302313581353933
+          ],
+          "orientation": [
+            -0.049736305099726305,
+            0.557596588835881,
+            0.033496000180526224,
+            0.8279434534106316
+          ],
+          "calls": 363,
+          "triangles": 2506387,
+          "bundle": "index-a330r6ko.js"
+        }
+      }
+    ]
+  }
+}
