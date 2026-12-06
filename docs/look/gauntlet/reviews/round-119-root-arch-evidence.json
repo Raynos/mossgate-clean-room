@@ -1,0 +1,113 @@
+{
+  "source": true,
+  "disposition": "Unmerged. Both under-arch and pool-bank views lost cap and opening separation.",
+  "model": "gpt-6.2-astra",
+  "session": "01a24cbe-478f-7321-9487-ac6435e96904",
+  "calibrated": true,
+  "calibration": {
+    "tie": true,
+    "parity": true,
+    "duplicate": true
+  },
+  "votes": [
+    {
+      "scene": "checks-pool-bank-d",
+      "kind": "real",
+      "votes": {
+        "overall": "prior",
+        "silhouette": "prior",
+        "value": "tie",
+        "materials": "tie",
+        "grounding": "candidate",
+        "readability": "prior"
+      },
+      "parity": {
+        "prior": "fail",
+        "candidate": "fail"
+      },
+      "blockers": {
+        "prior": [],
+        "candidate": []
+      },
+      "feature": {
+        "prior": "yes",
+        "candidate": "yes"
+      }
+    },
+    {
+      "scene": "checks-under-arch-d",
+      "kind": "real",
+      "votes": {
+        "overall": "prior",
+        "silhouette": "prior",
+        "value": "tie",
+        "materials": "tie",
+        "grounding": "tie",
+        "readability": "prior"
+      },
+      "parity": {
+        "prior": "fail",
+        "candidate": "fail"
+      },
+      "blockers": {
+        "prior": [],
+        "candidate": []
+      },
+      "feature": {
+        "prior": "no",
+        "candidate": "no"
+      }
+    },
+    {
+      "scene": "checks-arch-exit-d",
+      "kind": "real",
+      "votes": {
+        "overall": "candidate",
+        "silhouette": "candidate",
+        "value": "tie",
+        "materials": "candidate",
+        "grounding": "candidate",
+        "readability": "tie"
+      },
+      "parity": {
+        "prior": "fail",
+        "candidate": "fail"
+      },
+      "blockers": {
+        "prior": [],
+        "candidate": []
+      },
+      "feature": {
+        "prior": "no",
+        "candidate": "no"
+      }
+    },
+    {
+      "scene": "zone-under-roothalls-d",
+      "kind": "real",
+      "votes": {
+        "overall": "candidate",
+        "silhouette": "candidate",
+        "value": "candidate",
+        "materials": "candidate",
+        "grounding": "candidate",
+        "readability": "tie"
+      },
+      "parity": {
+        "prior": "fail",
+        "candidate": "fail"
+      },
+      "blockers": {
+        "prior": [],
+        "candidate": []
+      },
+      "feature": {
+        "prior": "no",
+        "candidate": "no"
+      }
+    }
+  ],
+  "rawVoteSha256": "be8621340bbaa997a8b17c25498eae24509e7fde8107d9b2428e3e182a83a16b",
+  "packetSha256": "1aced25fad5a9b7136b24707c0742694a19b639d71e2f9f43e04ad7be855597c",
+  "claude": "deferred due to account rate limit"
+}
