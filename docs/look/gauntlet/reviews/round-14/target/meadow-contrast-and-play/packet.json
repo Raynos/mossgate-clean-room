@@ -1,0 +1,325 @@
+{
+  "seedCommitment": {
+    "sha256": "fdecf3b2c69edee45a14ff03ce741dadcb08bda292f0830801089b5658579761",
+    "createdAt": "2026-12-06T05:11:49.113Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "3807c46d3a634d9f5ddd56ba757ae554cee095d6"
+    }
+  },
+  "keyCommitment": "46f620a1aea01a5a7cb14b928ca27680bb93414e4ff6e1cd3d63fa212c25bed9",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "golden/06-meadow-awake@d",
+      "kind": "real"
+    },
+    {
+      "name": "golden/06-meadow-awake@p",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/meadow-fork@d",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/meadow-fork@p",
+      "kind": "real"
+    },
+    {
+      "name": "golden/06-meadow-awake@d",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "6f1126bda7629c0774b085d94151a6e30f5dae31",
+        "bundle": "index-CXOlG2fg.js",
+        "bundleSha256": "286e56a434540e70d2a651c1964e33de7604a0abad2de990e45eaa02ceafee2e",
+        "sourceSha256": "d09fccdb9e2c2650215e19f9651a65a2f54ac22bcf377e9738510d6fa6e033b0",
+        "toolingSha256": "b53b1dd9f2c73cecde14ab3827a10dfd560c48f4049594869384bbe98072ec9c",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "zone/thicket-dell",
+          "golden/07-canopy",
+          "golden/06-meadow-awake",
+          "reachable/meadow-fork",
+          "reachable/meadow-fork-rain"
+        ],
+        "look": "cel",
+        "workers": 3,
+        "startedAt": "2026-12-06T05:28:55.532Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "1dd0b169863d7ab30b547427508bd7d70f61430ad60fe7550775e464ed025514"
+        },
+        "hud": "hidden",
+        "url": "http://127.0.0.1:53641",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T05:30:15.703Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "fae4a90f49d896c3b1e51b072225404d3a1620b9",
+        "bundle": "index-A5X_OUgu.js",
+        "bundleSha256": "8cff6021b85f8c832c8654d1e019199aeb1bb7348b5e671a48599e27302ea786",
+        "sourceSha256": "ca1f26decb77cce262a1aa18a8a50316f2d2f0f333b884f3481c6f94d92516c1",
+        "toolingSha256": "b53b1dd9f2c73cecde14ab3827a10dfd560c48f4049594869384bbe98072ec9c",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "zone/thicket-dell",
+          "golden/07-canopy",
+          "golden/06-meadow-awake",
+          "reachable/meadow-fork",
+          "reachable/meadow-fork-rain"
+        ],
+        "look": "cel",
+        "workers": 3,
+        "startedAt": "2026-12-06T05:27:21.171Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "1dd0b169863d7ab30b547427508bd7d70f61430ad60fe7550775e464ed025514"
+        },
+        "hud": "hidden",
+        "url": "http://127.0.0.1:53063",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T05:28:20.151Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "golden/06-meadow-awake@d": {
+      "prior": {
+        "sha256": "76b74c315ecb8aa982dea1f5b5282bd5d5d877539b6fe0bdd52d36a83589eea2",
+        "raw": "{\n  \"id\": \"golden/06-meadow-awake\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 7.50025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 48,\n  \"position\": [\n    -0.9764310306396755,\n    261.8547302246094,\n    17.226910856609713\n  ],\n  \"orientation\": [\n    0.01768887200914319,\n    0.9708916865759397,\n    0.07581913416019155,\n    -0.22651246243853934\n  ],\n  \"calls\": 412,\n  \"triangles\": 2101074,\n  \"cameraClass\": \"lens\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-CXOlG2fg.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "b21c5387ed53cce179ea9d9c48b29db87f8ab4c63381cccf61369dc427c1263f",
+        "raw": "{\n  \"id\": \"golden/06-meadow-awake\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 7.50025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 48,\n  \"position\": [\n    -0.9764310306396755,\n    261.8547302246094,\n    17.226910856609713\n  ],\n  \"orientation\": [\n    0.01768887200914319,\n    0.9708916865759397,\n    0.07581913416019155,\n    -0.22651246243853934\n  ],\n  \"calls\": 412,\n  \"triangles\": 2146986,\n  \"cameraClass\": \"lens\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-A5X_OUgu.js\"\n}"
+      }
+    },
+    "golden/06-meadow-awake@p": {
+      "prior": {
+        "sha256": "896cca88f56acc190c8f513c0e575d891e781f83ccea1e3520fdcfca8a1f9295",
+        "raw": "{\n  \"id\": \"golden/06-meadow-awake\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 7.50025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 85.23911996017173,\n  \"position\": [\n    -0.9764310306396737,\n    261.8547302246094,\n    17.226910856609713\n  ],\n  \"orientation\": [\n    0.01768887200914319,\n    0.9708916865759397,\n    0.07581913416019155,\n    -0.22651246243853934\n  ],\n  \"calls\": 377,\n  \"triangles\": 2017589,\n  \"cameraClass\": \"lens\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-CXOlG2fg.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "09455825e2e5b532053f1c3aeca3e926d2d625785665f52495ff959f11936e40",
+        "raw": "{\n  \"id\": \"golden/06-meadow-awake\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 7.50025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 85.23911996017173,\n  \"position\": [\n    -0.9764310306396737,\n    261.8547302246094,\n    17.226910856609713\n  ],\n  \"orientation\": [\n    0.01768887200914319,\n    0.9708916865759397,\n    0.07581913416019155,\n    -0.22651246243853934\n  ],\n  \"calls\": 377,\n  \"triangles\": 2061449,\n  \"cameraClass\": \"lens\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-A5X_OUgu.js\"\n}"
+      }
+    },
+    "reachable/meadow-fork@d": {
+      "prior": {
+        "sha256": "c63cbdf362cd35cff5692a8434f1d4fa6de7098669469122a3e73a0f87c05bc4",
+        "raw": "{\n  \"id\": \"reachable/meadow-fork\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 7.50025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56.005894076205365,\n  \"position\": [\n    13.250591866879132,\n    245.49069942172994,\n    86.82931564506978\n  ],\n  \"orientation\": [\n    -0.12776024571279337,\n    0.31165177041422426,\n    0.042330454736716754,\n    0.9406160886434322\n  ],\n  \"calls\": 425,\n  \"triangles\": 2140423,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/meadow-fork\",\n    \"target\": \"meadow-awake\",\n    \"start\": [\n      7.800000190734863,\n      239.2227947998047,\n      73.5\n    ],\n    \"stop\": [\n      9.8,\n      83.1\n    ],\n    \"keyReleasedAt\": [\n      9.084423065185547,\n      241.62048461914063,\n      81.9642105102539\n    ],\n    \"player\": [\n      9.16349983215332,\n      241.802705078125,\n      82.5109634399414\n    ],\n    \"postKeyupDrift\": 0.5524417627188768,\n    \"walkFrames\": 100,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 1177,\n      \"samples\": 33\n    },\n    \"sightline\": [\n      -204,\n      -204\n    ],\n    \"headingError\": 0.00023948207428947654,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-CXOlG2fg.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "d0fc7823096fe29fae0fad4bea385284dca7f0ff1c65794541bb467f228f39d9",
+        "raw": "{\n  \"id\": \"reachable/meadow-fork\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 7.50025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56.005894076205365,\n  \"position\": [\n    13.250591866879132,\n    245.49069942172994,\n    86.82931564506978\n  ],\n  \"orientation\": [\n    -0.12776024571279337,\n    0.31165177041422426,\n    0.042330454736716754,\n    0.9406160886434322\n  ],\n  \"calls\": 425,\n  \"triangles\": 2189957,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/meadow-fork\",\n    \"target\": \"meadow-awake\",\n    \"start\": [\n      7.800000190734863,\n      239.2227947998047,\n      73.5\n    ],\n    \"stop\": [\n      9.8,\n      83.1\n    ],\n    \"keyReleasedAt\": [\n      9.084423065185547,\n      241.62048461914063,\n      81.9642105102539\n    ],\n    \"player\": [\n      9.16349983215332,\n      241.802705078125,\n      82.5109634399414\n    ],\n    \"postKeyupDrift\": 0.5524417627188768,\n    \"walkFrames\": 100,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 1177,\n      \"samples\": 33\n    },\n    \"sightline\": [\n      -204,\n      -204\n    ],\n    \"headingError\": 0.00023948207428947654,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-A5X_OUgu.js\"\n}"
+      }
+    },
+    "reachable/meadow-fork@p": {
+      "prior": {
+        "sha256": "fd66b2aaea35bc821ab4984be8e24492d0c9f0314a24f9c96ae77621d49681cb",
+        "raw": "{\n  \"id\": \"reachable/meadow-fork\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 7.50025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.87387196814802,\n  \"position\": [\n    13.121756063580557,\n    246.2508670751381,\n    86.99357442541415\n  ],\n  \"orientation\": [\n    -0.05692327242357225,\n    0.3138340066414365,\n    0.018852669032756415,\n    0.9475824682856453\n  ],\n  \"calls\": 371,\n  \"triangles\": 1956132,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/meadow-fork\",\n    \"target\": \"meadow-awake\",\n    \"start\": [\n      7.800000190734863,\n      239.2227947998047,\n      73.5\n    ],\n    \"stop\": [\n      9.8,\n      83.1\n    ],\n    \"keyReleasedAt\": [\n      9.084423065185547,\n      241.62048461914063,\n      81.9642105102539\n    ],\n    \"player\": [\n      9.16349983215332,\n      241.802705078125,\n      82.5109634399414\n    ],\n    \"postKeyupDrift\": 0.5524417627188768,\n    \"walkFrames\": 100,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 418.5963353053325,\n      \"samples\": 108\n    },\n    \"sightline\": [\n      -204,\n      -204\n    ],\n    \"headingError\": -3.1086244689504383e-15,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-CXOlG2fg.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "d278701f084febc5a31816d17889913e131c8758593956f35a5877fd437cf3c1",
+        "raw": "{\n  \"id\": \"reachable/meadow-fork\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 7.50025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.87387196814802,\n  \"position\": [\n    13.121756063580557,\n    246.2508670751381,\n    86.99357442541415\n  ],\n  \"orientation\": [\n    -0.05692327242357225,\n    0.3138340066414365,\n    0.018852669032756415,\n    0.9475824682856453\n  ],\n  \"calls\": 371,\n  \"triangles\": 1994864,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/meadow-fork\",\n    \"target\": \"meadow-awake\",\n    \"start\": [\n      7.800000190734863,\n      239.2227947998047,\n      73.5\n    ],\n    \"stop\": [\n      9.8,\n      83.1\n    ],\n    \"keyReleasedAt\": [\n      9.084423065185547,\n      241.62048461914063,\n      81.9642105102539\n    ],\n    \"player\": [\n      9.16349983215332,\n      241.802705078125,\n      82.5109634399414\n    ],\n    \"postKeyupDrift\": 0.5524417627188768,\n    \"walkFrames\": 100,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 418.5963353053325,\n      \"samples\": 108\n    },\n    \"sightline\": [\n      -204,\n      -204\n    ],\n    \"headingError\": -3.1086244689504383e-15,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-A5X_OUgu.js\"\n}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "02",
+        "sha256": "74fb6e0c9c03011238ead62ee1f9eb0cd350687dcdd250189ec0f2475014cc11"
+      },
+      {
+        "id": "03",
+        "sha256": "ce1d11290c0016ccbc97c3bdd31daeee99913626fb65e1f025f58306b3c67b2e"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "5cef9f5c7c1c24761f82f96c34346a2e744a5520b2c17b8fefe86ecac0186c5c"
+      },
+      {
+        "id": "06",
+        "sha256": "b5f286039d7ecb8de86ebad093d0f6ef7a2a9a4babb6e7c22014a340ce723395"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "37466a2314a5ee4c6a5d32273ef7a97107c667fa649269ed01c94d9456d236e2"
+      },
+      {
+        "id": "09",
+        "sha256": "6bef0e50ce254c9c08ef52eef4c1c52bba6b9ee44d05e7977c58a482d3a83a2a"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "48efbb8291176b402986c238452ba3084c42c9a4583403e45ad051b73cd6f04e"
+      },
+      {
+        "id": "12",
+        "sha256": "c792a8f638784c703f8a5118c5bd267c282d954bb0203c69e04b3b0809330d2f"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "15",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "16",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "17",
+        "sha256": "ce1d11290c0016ccbc97c3bdd31daeee99913626fb65e1f025f58306b3c67b2e"
+      },
+      {
+        "id": "18",
+        "sha256": "74fb6e0c9c03011238ead62ee1f9eb0cd350687dcdd250189ec0f2475014cc11"
+      },
+      {
+        "id": "19",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "20",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "21",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "02",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "03",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "c792a8f638784c703f8a5118c5bd267c282d954bb0203c69e04b3b0809330d2f"
+      },
+      {
+        "id": "06",
+        "sha256": "48efbb8291176b402986c238452ba3084c42c9a4583403e45ad051b73cd6f04e"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "09",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "5cef9f5c7c1c24761f82f96c34346a2e744a5520b2c17b8fefe86ecac0186c5c"
+      },
+      {
+        "id": "12",
+        "sha256": "b5f286039d7ecb8de86ebad093d0f6ef7a2a9a4babb6e7c22014a340ce723395"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "6bef0e50ce254c9c08ef52eef4c1c52bba6b9ee44d05e7977c58a482d3a83a2a"
+      },
+      {
+        "id": "15",
+        "sha256": "37466a2314a5ee4c6a5d32273ef7a97107c667fa649269ed01c94d9456d236e2"
+      },
+      {
+        "id": "16",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "17",
+        "sha256": "74fb6e0c9c03011238ead62ee1f9eb0cd350687dcdd250189ec0f2475014cc11"
+      },
+      {
+        "id": "18",
+        "sha256": "ce1d11290c0016ccbc97c3bdd31daeee99913626fb65e1f025f58306b3c67b2e"
+      },
+      {
+        "id": "19",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "20",
+        "sha256": "ce1d11290c0016ccbc97c3bdd31daeee99913626fb65e1f025f58306b3c67b2e"
+      },
+      {
+        "id": "21",
+        "sha256": "74fb6e0c9c03011238ead62ee1f9eb0cd350687dcdd250189ec0f2475014cc11"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 3: TARGET / reference 07. A is 08. B is 09. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 5: TARGET / reference 13. A is 14. B is 15. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 6: TARGET / reference 16. A is 17. B is 18. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nGroup 7: TARGET / reference 19. A is 20. B is 21. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 5: TARGET / reference 13. A is 14. B is 15. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nGroup 6: TARGET / reference 16. A is 17. B is 18. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nGroup 7: TARGET / reference 19. A is 20. B is 21. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}
