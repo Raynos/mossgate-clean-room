@@ -1,0 +1,7 @@
+# Round 69 Sedgemere slate relief
+
+Both calibrated reviewers saw more readable slate at the upper ordinary ascent in both layouts. The lower desktop still failed for both and the lower portrait split. Both original Tor Golden layouts, Bog-wide portrait, Bog Stones and the ordinary rim turn retained their local rock and water readings. The Bog-wide desktop remains a local split. Neither reviewer gave the original Tor overall target parity.
+
+At the four literal R65 cliff angles Opus passed the candidate's fracture treatment. Codex passed the two desktops and failed both portraits, and preferred the prior scene on all four. Both older R58 cliff poses passed the local test for both reviewers, with a prior scene preference from Codex at cell-17-16. All six original views remain in the archive. Six new views drew adverse scene votes from Opus across inclined slate, recess and turf margins. The adverse portrait recess votes include two cases where the local cleavage feature improved but the overall material read worsened.
+
+All eight named and all four supplemental ordinary views passed strict paired non-loss. Ten of sixteen fresh views and one of six historical views passed. All nine packets achieved dual calibration. A-19 remains open. No counted iteration credit. [Registration](round-69-registration.json) · [Concealed refocused rock and shore lock](round-69-holdout.json) · [Sealed evidence](round-69/capture-summary.json)
