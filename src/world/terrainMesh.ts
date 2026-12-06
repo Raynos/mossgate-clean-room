@@ -522,10 +522,11 @@ void main() {
   col = mix(col, pastureShade(col, pastureKey, pl.wake), openTurf);
   float sunMeadow = pl.wake * (1.0 - uFog.w) * (1.0 - uLamp.x) * (1.0 - rockAmt) * (1.0 - road)
     * smoothstep(0.64, 0.91, N.y) * (1.0 - mask.g) * pastureKey;
-  float shelter = copseCover(uv, fieldWash);
+  vec2 bankLight = pastureLight(uv, fieldWash, pastureKey);
   float swath = smoothstep(0.35, 0.63, fieldWash + 0.16 * (n2 - 0.5));
-  col += grass * vec3(0.59, 0.37, 0.075) * sunMeadow * (1.0-shelter) * (0.23 + 0.77 * swath);
-  col = meadowUnderstory(col, shelter * openTurf * mix(0.15,1.0,pastureKey), pl.wake);
+  col += grass * vec3(0.59, 0.37, 0.075) * sunMeadow * (1.0-bankLight.x) * (0.23 + 0.77 * swath);
+  col *= 1.0 + vec3(.16,.095,-.06)*bankLight.y*sunMeadow*(.25+.75*swath);
+  col = meadowUnderstory(col, bankLight.x * openTurf * mix(0.15,1.0,pastureKey), pl.wake);
 #endif
 #ifdef LOOK_INK
   {

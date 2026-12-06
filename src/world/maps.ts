@@ -49,6 +49,7 @@ export interface Maps {
 export function meadowShelter(ground: Heights, crowns: readonly { x: number; z: number; radius: number }[]): THREE.DataTexture {
   const spacing = 2 * HALF / MAP_N;
   const density = new Float32Array(MAP_N * MAP_N);
+  const crownCover = new Float32Array(density.length);
   const weights: Record<string, number> = {};
   for (const crown of crowns) {
     zoneWeights(crown.x, crown.z, weights);
@@ -66,6 +67,7 @@ export function meadowShelter(ground: Heights, crowns: readonly { x: number; z: 
     const cx = (crown.x + HALF) / spacing - 0.5;
     const cz = (crown.z + HALF) / spacing - 0.5;
     const cells = (length+drift)/spacing;
+    const bearing = hash2(Math.round(crown.x), Math.round(crown.z), 347) * Math.PI * 2;
     for (let z = Math.max(0, Math.ceil(cz-cells)); z <= Math.min(MAP_N-1, Math.floor(cz+cells)); z++) {
       for (let x = Math.max(0, Math.ceil(cx-cells)); x <= Math.min(MAP_N-1, Math.floor(cx+cells)); x++) {
         const rx = (x-cx)*spacing - dx*drift, rz = (z-cz)*spacing - dz*drift;
@@ -73,12 +75,25 @@ export function meadowShelter(ground: Heights, crowns: readonly { x: number; z: 
         const d = Math.sqrt((rx*rx+rz*rz)/(width*width)
           + along*along*(1/(length*length)-1/(width*width)));
         const cover = (1-smoothstep(0.13,1,d)) * meadow * Math.min(1, crown.radius/2.8);
-        density[z*MAP_N+x] += cover;
+        const index = z * MAP_N + x;
+        density[index] += cover;
+        // The leaf-mould extends downhill long after the actual branches
+        // end. Keep a separate crown footprint for skylit grassy openings.
+        const ax = (x-cx)*spacing, az = (z-cz)*spacing;
+        const angle = Math.atan2(az,ax) - bearing;
+        const spread = crown.radius * (1.31 + .27*Math.cos(3*angle) + .19*Math.cos(2*angle+.8));
+        const shelter = 1-smoothstep(.48,1.38, Math.hypot(ax,az)/spread);
+        crownCover[index] = Math.max(crownCover[index],shelter);
+
       }
     }
   }
-  const data = Uint8Array.from(density, v => Math.round(255 * (1-Math.exp(-1.20*v))));
-  const tex = new THREE.DataTexture(data, MAP_N, MAP_N, THREE.RedFormat);
+  const data = new Uint8Array(density.length * 2);
+  for (let i = 0; i < density.length; i++) {
+    data[2*i] = Math.round(255 * (1-Math.exp(-1.20*density[i])));
+    data[2*i+1] = Math.round(255*crownCover[i]);
+  }
+  const tex = new THREE.DataTexture(data, MAP_N, MAP_N, THREE.RGFormat);
   tex.minFilter = tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   return tex;

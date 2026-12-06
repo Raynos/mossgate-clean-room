@@ -224,6 +224,15 @@ float copseCover(vec2 uv, float variation) {
   float shelter = texture2D(uCopseTex, uv).r;
   return smoothstep(0.08, 0.75, shelter + (variation-0.5)*0.09);
 }
+vec2 pastureLight(vec2 uv, float variation, float sun) {
+  vec2 bed = texture2D(uCopseTex,uv).rg;
+  float litter = smoothstep(.08,.75,bed.r + (variation-.5)*.09);
+  // Low sunlight reaches beneath the outer branches. When the sun is
+  // overhead the cooler root bed reads through the vertical cast shadow.
+  float grazing = 1.0 - .80*smoothstep(.43,.82,uSunDir.y);
+  float opening = (1.0-bed.g) * sun * grazing * (1.0-uFog.w) * (1.0-uLamp.x);
+  return vec2(litter * (1.0-opening), litter * opening);
+}
 vec3 meadowUnderstory(vec3 color, float cover, float wake) {
   float light = wake * (1.0-uLamp.x) * (1.0-0.65*uFog.w);
   // Fern-green midtones and cool skylight in the shadowed leaf mould.
@@ -507,9 +516,11 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
     vec3 pg = lookPigment(al, vec3(base.x, gt.r, base.y), wake, lw);
     vec3 c = lookOver(pg, gn, sh, lw, wp);
     #ifdef LOOK_CEL
-      float cover = copseCover(uv,hueP);
       float sun = pastureSun(gn, sh, hueP);
-      c = meadowUnderstory(pastureShade(c, sun, lw), cover*mix(0.15,1.0,sun), lw);
+      vec2 bed = pastureLight(uv,hueP,sun);
+      c = meadowUnderstory(pastureShade(c, sun, lw), bed.x*mix(0.15,1.0,sun), lw);
+      // A sun-facing fold takes a warm tip beyond the crown shadow.
+      c *= 1.0 + vec3(.18,.115,-.065) * bed.y * lw * facet * smoothstep(.12,.82,t);
     #endif
     vec3 lampL = lookPools(wp, gn, gt.r, lw);
     for (int i = 0; i < 4; i++) {
