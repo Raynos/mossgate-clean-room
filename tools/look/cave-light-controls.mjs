@@ -86,7 +86,8 @@ async function captureFixed() {
       const receipt = join(fixed, control.name + '.json');
       if (existsSync(receipt)) {
         const captured = read(receipt);
-        if (JSON.stringify(captured.provenance) !== JSON.stringify(provenance) ||
+        const sameBuild = ['revision', 'bundle', 'bundleSha256'].every(key => captured.provenance[key] === provenance[key]);
+        if (!sameBuild || JSON.stringify(captured.control) !== JSON.stringify(control) ||
             captured.imageSha256 !== hash(readFileSync(image))) throw Error('Existing capture failed verification for ' + control.name);
         continue;
       }
