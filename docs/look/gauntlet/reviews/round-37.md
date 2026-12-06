@@ -1,0 +1,7 @@
+# Round 37 glacial stone above the Tarn
+
+Both calibrated reviewers answered no for the prior and yes for the candidate at the two exact Tarn views. They saw weather-rounded gray shoulders, moss integrated into the lit crown and a shaded rock base. This verifies the registered R-09 Tarn material repair. Both graded the full paintings below reference parity.
+
+From the ordinary east-bank route, both preferred the candidate material, grounding and readability after an identical 92-key-tick approach and true camera drag. Codex passed the repaired rock feature in both supplemental views. Opus still failed both at this lower camera angle. All four fixed- and moving-camera combat views preserved the broken meadow fieldstone feature for both reviewers. In the locked Burrbeard desktop guard, Codex preferred the prior actor separation. The candidate actor's cap overlaps the rock foot, and both builds still show the pale shelf and rounded shoulder. All ten registered named comparisons passed strict non-loss.
+
+All twelve concealed new views in the 90 m Tarn watershed tested production ground, capsule and camera clearance in both builds and passed strict non-loss. Same-build repeats matched. All eight packets calibrated after one permitted Opus replacement for the primary. The additional Burrbeard readability loss keeps this round outside counted credit. [Registration](round-37-registration.json) · [Regional origin lock](round-37-holdout.json) · [Sealed evidence](round-37/capture-summary.json)
