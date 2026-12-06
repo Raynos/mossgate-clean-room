@@ -1,0 +1,160 @@
+{
+  "round": 134,
+  "productionCommit": "92cf03f5",
+  "scope": "Do the village roofs read as coherent inhabited turfed construction with fitted roof edges, natural patches, distinct cottage shapes and clear gables?",
+  "builds": {
+    "prior": {
+      "head": "8ae84885c69ed85d41e6e289ce0d2a045e084a75",
+      "bundle": "index-BpZfXaUh.js",
+      "bundleSha256": "bd3011c1798089ff4d087f6629a10e2f34688d8dd80a43a6d8d7fe71330abc85",
+      "sourceSha256": "d08662f4b34e6bc0e4eae0746a9e7a3299d43735794758dd664cfe25e0021c65",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:23:03.603Z"
+    },
+    "candidate": {
+      "head": "5964593f249fff4a22ceb1823a317a2b52e4720c",
+      "bundle": "index-ZNS23s1S.js",
+      "bundleSha256": "ad1b9883296a3e23a5bc1ad82ce1c460f91c2163c4bcf2b9c438673f5d634090",
+      "sourceSha256": "9dde15d0f1e92f5cc80c3ee4a2b0373096a08bdd1b89eda037b44098fc5986a2",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:23:23.193Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "features-day-dawn-d",
+      "target": "village-dawn-target.png",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "f199446c5140e330738c31f41e86a5812b9181a730939aca4d502c4b329e6c3d",
+        "candidate": "015c77afcdb4c1370128921aa365e069f398d5e4d00fe3a20c82c73a04abac93"
+      }
+    },
+    {
+      "name": "features-day-dawn-p",
+      "target": "village-dawn-target.png",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "f621c3402dc40fef46fa6193e971903606b21634a47538b98f242103e5d66e36",
+        "candidate": "8797717dafb759e366cc89c3d5bcac7af8794a17470a61a3c9f4e7364dd114e4"
+      }
+    },
+    {
+      "name": "golden-02-hollow-morning-d",
+      "target": "village-dawn-target.png",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "fffb54ed862d14249c869300ee144502748223d763015dd99549e305595c92f0",
+        "candidate": "9e07ef76058820137d4810919a698d41c7f6b5766bd02bc24544ac2813f7dea4"
+      }
+    }
+  ],
+  "seedCommitment": "round-134-village-turf-pigment-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "86523d4e47605f3af1bf6f5c118ad9f4b7339506ab93a7633bea19d16b5fbae2",
+  "codex": {
+    "session": "01a24cd4-3475-74b0-b4c0-e33910bd0419",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "features-day-dawn-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "features-day-dawn-p",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "golden-02-hollow-morning-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "yes"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

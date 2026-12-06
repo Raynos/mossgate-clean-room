@@ -1,0 +1,197 @@
+{
+  "round": 137,
+  "productionCommit": "e07e50fa",
+  "scope": "Does the landing or bend read as worn stonework attached to the cave with a visible resting landmark and clear stairs?",
+  "builds": {
+    "prior": {
+      "head": "41dd67d3538e0ff8ea5f149819e6e23334f07555",
+      "bundle": "index-BpZfXaUh.js",
+      "bundleSha256": "bd3011c1798089ff4d087f6629a10e2f34688d8dd80a43a6d8d7fe71330abc85",
+      "sourceSha256": "d08662f4b34e6bc0e4eae0746a9e7a3299d43735794758dd664cfe25e0021c65",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:25:00.033Z"
+    },
+    "candidate": {
+      "head": "483b893952b23a104f3b4afa8da380bf17cc49fe",
+      "bundle": "index-BA4qmwFj.js",
+      "bundleSha256": "7068d47d1efd8c1f726cd2543a4c4c66ddd35902c5f5ffd3f49859936f0adf8f",
+      "sourceSha256": "a969e7ecba040328a4dbd39b2d0127b2d23a70bbcd603253a44e6523ce3c520a",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:25:30.305Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "checks-upper-descent-d",
+      "target": "17-cold-hearth.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "cf150044ca252a7ca01c21e0b29c40a7611e4e6f1447f6bb64bc9330e57b2a4f",
+        "candidate": "f934ac66a641926e080fc7358b54c563c9b0fa0e4899c6e9322761ac12862aba"
+      }
+    },
+    {
+      "name": "checks-lower-return-d",
+      "target": "17-cold-hearth.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "b1ec1df38dd2d3614820658e5908c6f8ac7df02561c144bd3137c20951aa3478",
+        "candidate": "b28bda17b528b65f9906ef5d88766a4ec12fc7d0d973e13f0237b2ce5415696d"
+      }
+    },
+    {
+      "name": "checks-hearth-bend-d",
+      "target": "17-cold-hearth.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "091d02fafcc9961baf0ee308045bcc4630cc69bff519cc324f8bc56e1b8f7e54",
+        "candidate": "b4274c770c0bd397247324ae854babd0bd24b859326daa66883962e7f30ab62e"
+      }
+    },
+    {
+      "name": "checks-bend-return-d",
+      "target": "17-cold-hearth.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "63b46d939be9e94c01aae0ea6f0cb6ea26a10b3fdd3481fc15598b65d388510c",
+        "candidate": "63b46d939be9e94c01aae0ea6f0cb6ea26a10b3fdd3481fc15598b65d388510c"
+      }
+    }
+  ],
+  "seedCommitment": "round-137-stair-shrines-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "b5e611830ec1ffeb882c885082004c7408032fefb8fc59b3693da3fdfd42575a",
+  "codex": {
+    "session": "01a24cd5-70ca-7a82-b71b-a31d47eca70a",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "checks-hearth-bend-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "checks-upper-descent-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "candidate",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "checks-bend-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "checks-lower-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "candidate",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

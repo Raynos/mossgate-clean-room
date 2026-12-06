@@ -1,0 +1,197 @@
+{
+  "round": 136,
+  "productionCommit": null,
+  "scope": "Do the root-hall banks, step edges and wet rock planes read as naturally connected cave forms, preserve water-bank separation and leave a clear exit?",
+  "builds": {
+    "prior": {
+      "head": "8ae84885c69ed85d41e6e289ce0d2a045e084a75",
+      "bundle": "index-BpZfXaUh.js",
+      "bundleSha256": "bd3011c1798089ff4d087f6629a10e2f34688d8dd80a43a6d8d7fe71330abc85",
+      "sourceSha256": "d08662f4b34e6bc0e4eae0746a9e7a3299d43735794758dd664cfe25e0021c65",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:23:03.603Z"
+    },
+    "candidate": {
+      "head": "6abb9c1cf1eaf8eb895355ec0513d32f785ae0aa",
+      "bundle": "index-BmA5gicK.js",
+      "bundleSha256": "3b92ac07df8d3a923b5a887e7ad9f355636bdcba5a2cbc9f177090db965a7d38",
+      "sourceSha256": "b9fef255f953fb0dc8f64a0330751b77130fe12afddc7f7d4922e99580dec7c4",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:24:05.282Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "checks-under-arch-d",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "d756936732979b2d0dc0ef04d53c8040c61ed1bfcd248d93b53ce52125707d25",
+        "candidate": "103f646025dadfeaf8585194a4d8c18a78453ce75e119e32b4f48e33ce4dece9"
+      }
+    },
+    {
+      "name": "checks-pool-bank-d",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "3a9cccc86e8e16058490c3992df0e7fd54342ce263986bb243712e84517d0a1f",
+        "candidate": "f88b77164cb49c2a11d05d2a7c15056a8164bd52c662ecc408819b32ca1cb23b"
+      }
+    },
+    {
+      "name": "checks-arch-exit-d",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "c9475f0f66eaa0690fda61823d3c03ee63b6a73df7bb9ef25d43b4c128934c80",
+        "candidate": "7ad9759ed6d22459c49d432d1b85356b0c2a792e58bcec7882ca8b5e0ddb9fa2"
+      }
+    },
+    {
+      "name": "checks-market-link-d",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "3f96c51fec4bc274038f79ed762512fb5b3fa8092aa04c80570bc9bb332c7e84",
+        "candidate": "2fe314ac71a34c240e6ed648ddc04dea981b730fecd8b7c7447d7f4ef45bd1e8"
+      }
+    }
+  ],
+  "seedCommitment": "round-136-root-floor-strata-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "4f525950b2f6aec70bf8091f032c322aab2c2a154e3d92845d8684dc627c7b88",
+  "codex": {
+    "session": "01a24cd5-004d-7e63-9f1c-ef96c4b8a1c1",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "checks-under-arch-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "prior",
+          "readability": "prior"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "checks-pool-bank-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "prior",
+          "readability": "prior"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "checks-arch-exit-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "prior",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "checks-market-link-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

@@ -1,0 +1,160 @@
+{
+  "round": 135,
+  "productionCommit": "06423e1e",
+  "scope": "Does the brazier look plausibly seated in this ridge with natural fractured stone, readable trail and unobscured route?",
+  "builds": {
+    "prior": {
+      "head": "8ae84885c69ed85d41e6e289ce0d2a045e084a75",
+      "bundle": "index-BpZfXaUh.js",
+      "bundleSha256": "bd3011c1798089ff4d087f6629a10e2f34688d8dd80a43a6d8d7fe71330abc85",
+      "sourceSha256": "d08662f4b34e6bc0e4eae0746a9e7a3299d43735794758dd664cfe25e0021c65",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:23:03.603Z"
+    },
+    "candidate": {
+      "head": "c7bca71e4dff12ecde2b8353fd102b5213961f0d",
+      "bundle": "index-CGkCkaWA.js",
+      "bundleSha256": "ca07a9d50ef06554e328d4253728c588bc090659113c47b47210f041e1b3013d",
+      "sourceSha256": "50c95152493eccccb620863a4ae11071e366d410b20d47dafd364523d45d1935",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:23:47.078Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-crag-start-d",
+      "target": "10-high-beacon.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "8e6088cb3f906c57c3bdb70d0d0c9a5d70b7d75cdb3ae15dc409f61ae670f108",
+        "candidate": "bb1998a7670f478c6a1f1fa0af6dbfddc514b88fb7aeca76c57f629a9c8c3654"
+      }
+    },
+    {
+      "name": "zone-crag-saddle-return-d",
+      "target": "10-high-beacon.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "6b450b17b316f1a6d8013a3eb36505c939f02017776f53a7a9e166d39c5cd552",
+        "candidate": "f0ac2c937f1822760c64097761f5f4c03c58f479c24a784596ab8a512002327d"
+      }
+    },
+    {
+      "name": "features-course-crag-d",
+      "target": "10-high-beacon.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "37291df215725004bd436bcfdb36cd72d9164cd47b4c83105b3c737c8e4dd20a",
+        "candidate": "e64bad235b2cfd90768541fe728dfd1f0512475741921cf611997f76e00d731e"
+      }
+    }
+  ],
+  "seedCommitment": "round-135-crag-brazier-seat-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "ea60facaecfb2efae9d0d970adc17540cae2586e13289e4bb97cf13ce367db0a",
+  "codex": {
+    "session": "01a24cd4-9a22-7250-88c3-c37ee5c261f0",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "features-course-crag-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "zone-crag-saddle-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-crag-start-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}
