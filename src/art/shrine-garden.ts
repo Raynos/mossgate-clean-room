@@ -129,24 +129,71 @@ export function mossSpirit(g: Geo, scale = 1): void {
   g.pop();
 }
 
-// The stalk joins the blade off centre. Each rib curves towards a scalloped tip.
+// The broad peltate blade grows from an off-centre stalk. The same surface
+// also places the rain splashes and runoff used by the shelter interaction.
+const shelterRibs = [
+  // direction, vein diameter relative to the midrib, reach, arc
+  [0.03, 1.02, 0.97, -0.08],
+  [0.77, 0.63, 0.88, 0.06],
+  [1.52, 1.0, 0.98, -0.1],
+  [2.32, 0.58, 0.79, 0.07],
+  [3.06, 0.97, 0.93, 0.13],
+  [3.91, 0.63, 0.85, -0.09],
+  [4.64, 0.83, 0.92, 0.07],
+  [5.49, 0.59, 0.8, -0.08],
+];
+
+function ribDirection(rib: number[], t: number): number {
+  return rib[0] + rib[3] * Math.sin(Math.PI * t * 0.8) * t;
+}
+
+function bladeRidge(a: number, t: number): number {
+  let ridge = 0;
+  for (const rib of shelterRibs) {
+    const angle = ribDirection(rib, t);
+    ridge = Math.max(ridge, Math.exp((Math.cos(a - angle) - 1) * 58));
+  }
+  return ridge;
+}
+
 export function shelterSurface(a: number, t: number): [number, number, number] {
-  const rib = Math.pow(0.5 + Math.cos(8 * a) * 0.5, 3);
-  const radius = t * (1 + 0.11 * rib * t + 0.045 * Math.sin(3 * a));
-  const bend = 0.09 * Math.sin(3 * a + 0.6) * t;
-  const x = 0.16 + Math.cos(a + bend) * radius * 1.34;
-  const z = -0.12 + Math.sin(a + bend) * radius * 0.98;
-  return [x, 1.43 + 0.28 * Math.sin(Math.PI * t) - 0.055 * t - 0.12 * rib * t * t + 0.17 * z + 0.05 * x, z];
+  const ridge = bladeRidge(a, t);
+  const radius = t * (1 + 0.105 * ridge * t + 0.053 * Math.sin(3 * a + 0.22));
+  const x = 0.16 + Math.cos(a) * radius * 1.34;
+  const z = -0.12 + Math.sin(a) * radius * 0.98;
+  const turn = t * t * (0.047 * Math.sin(3 * a + 0.37) + 0.028 * Math.cos(5 * a - 0.2));
+  return [
+    x,
+    1.43 + 0.28 * Math.sin(Math.PI * t) - 0.055 * t - 0.12 * ridge * t * t + 0.17 * z + 0.05 * x + turn,
+    z,
+  ];
 }
 
 export function shelterLeaf(): THREE.Mesh {
-  const g = new Geo();
-  const rings = 12, sectors = 96;
-  const positions: number[] = [], indices: number[] = [];
-  positions.push(...shelterSurface(0, 0));
+  const rings = 14,
+    sectors = 96;
+  const positions: number[] = [],
+    fields: number[] = [],
+    colors: number[] = [],
+    indices: number[] = [];
+  const deep = new THREE.Color(0x305427),
+    fresh = new THREE.Color(0x7f9b39),
+    pigment = new THREE.Color();
+  function bladePoint(a: number, t: number) {
+    const p = shelterSurface(a, t),
+      ridge = bladeRidge(a, t);
+    const swale = 0.5 + 0.5 * Math.sin(3 * a + 0.4 + 2.2 * t);
+    positions.push(...p);
+    fields.push(t, ridge, swale);
+    pigment
+      .copy(deep)
+      .lerp(fresh, 0.2 + 0.35 * t + 0.12 * swale + 0.1 * Math.sin(Math.PI * t) - 0.14 * ridge * t);
+    colors.push(pigment.r, pigment.g, pigment.b);
+  }
+  bladePoint(0, 0);
   for (let ring = 1; ring <= rings; ring++)
     for (let s = 0; s < sectors; s++) {
-      positions.push(...shelterSurface((circle * s) / sectors, ring / rings));
+      bladePoint((circle * s) / sectors, ring / rings);
       const a = 1 + (ring - 1) * sectors + s,
         b = 1 + (ring - 1) * sectors + ((s + 1) % sectors);
       if (ring === 1) indices.push(0, b, a);
@@ -154,73 +201,173 @@ export function shelterLeaf(): THREE.Mesh {
     }
   const canopy = new THREE.BufferGeometry();
   canopy.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  canopy.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  canopy.setAttribute('aBladeField', new THREE.Float32BufferAttribute(fields, 3));
   canopy.setIndex(indices);
   canopy.computeVertexNormals();
-  // The thin blade transmits skylight through its shaded underside. Preserve
-  // the local ridges, with thicker green tissue along the vein courses.
-  const leafMaterial = toon({ vertexColors: true, side: THREE.DoubleSide, rim: 0.12 });
+  const leafMaterial = toon({ vertexColors: true, side: THREE.DoubleSide, rim: 0.04 });
   leafMaterial.defines.ALIVE = '';
-  leafMaterial.vertexShader = 'varying vec3 leafLocal;\n' + leafMaterial.vertexShader.replace('vWp = wp.xyz;', 'leafLocal = position; vWp = wp.xyz;');
-  leafMaterial.fragmentShader = 'varying vec3 leafLocal;\n' + leafMaterial.fragmentShader.replace('vec3 col = shade', `vec2 blade = (leafLocal.xz - vec2(.16,-.12))/vec2(1.34,.98);
-    float a = atan(blade.y,blade.x);
-    float t = length(blade);
-    float ribAngle = a - .09*sin(3.*a+.6)*t;
-    float panel = .5 + .5*cos(8.*ribAngle);
-    // Pairs of lateral veins curve away from each major rib towards its tip.
-    float sector = abs(fract(ribAngle*1.27323954+.5)-.5);
-    float lateral = t - .34*sector - .42*sector*sector;
-    float course = abs(fract(lateral*6.+.14*sin(ribAngle*3.))-.5);
-    float vein = (1.-smoothstep(.018,.065+fwidth(course),course))
-               *smoothstep(.20,.38,t)*(1.-smoothstep(.33,.50,sector));
-    albedo = mix(albedo,vec3(.40,.49,.12),vein*.55);
-    float grain = texture2D(uNoiseTex,leafLocal.xz*.31).g;
-    albedo *= .84 + grain*.23;
-    vec3 col = shade`).replace('gl_FragColor =', `float sunward = dot(normalize(blade+.001),normalize(uSunDir.xz+.001))*.5+.5;
-    float light = (.20 + .48*sunward + .25*panel)*(.73+.27*t);
-    float edgeLight = smoothstep(.80,1.07,t);
-    col += albedo*(uSkyColor*.38 + uSunColor*.82)*light;
-    col += vec3(.18,.21,.035)*edgeLight*(.24+.76*sunward);
-    gl_FragColor =`);
-  g.add(canopy, { color: 0x365b24, colorTop: 0x91b547 });
-  const bladeMesh = new THREE.Mesh(g.build({ smooth: true }), leafMaterial);
-  bladeMesh.castShadow = true;
-  canopy.dispose();
-  const frame = new Geo();
-  frame.limb(-0.012, -0.21, 0, 0, 0, 0, 0.019, 0.027, 8, { color: 0x89963e });
-  frame.limb(0, 0, 0, 0.062, 0.66, -0.055, 0.027, 0.03, 8, { color: 0x8fa744 });
-  frame.limb(0.062, 0.66, -0.055, ...shelterSurface(0, 0), 0.03, 0.039, 8, { color: 0xa5b94b });
-  for (let s = 0; s < 8; s++) {
-    const a = (s * circle) / 8;
-    for (let ring = 0; ring < rings; ring++) {
-      const t = ring / rings,
-        start = shelterSurface(a, t),
-        end = shelterSurface(a, (ring + 1) / rings);
-      frame.limb(
-        start[0],
-        start[1] - 0.020,
-        start[2],
-        end[0],
-        end[1] - 0.020,
-        end[2],
-        0.019 - 0.014 * t,
-        0.018 - 0.016 * t,
-        5,
-        { color: 0xb4ca61 },
-      );
-      if (ring === 4 || ring === 7 || ring === 9)
-        for (const side of [-1, 1]) {
-          const fork = shelterSurface(a + side * 0.23, (ring + 2.3) / rings);
-          frame.limb(start[0], start[1] - 0.020, start[2], fork[0], fork[1] - 0.016, fork[2], 0.011, 0.003, 4, {
-            color: 0xc4ce70,
-          });
-        }
+  // The leaf turns with the player. Its ribs stay in blade space while the
+  // illuminated margin follows the real sun around the world.
+  const varyings = 'varying vec3 leafField; varying vec3 leafRay; varying vec2 leafPatch;\n';
+  leafMaterial.vertexShader =
+    'attribute vec3 aBladeField;\n' +
+    varyings +
+    leafMaterial.vertexShader.replace(
+      'vWp = wp.xyz;',
+      `
+    leafField=aBladeField;
+    leafRay=mat3(modelMatrix)*vec3(position.x-.16,0.,position.z+.12);
+    leafPatch=position.xz;
+    vWp=wp.xyz;`,
+    );
+  leafMaterial.fragmentShader =
+    varyings +
+    leafMaterial.fragmentShader.replace(
+      'gl_FragColor =',
+      `
+    float t=leafField.x, rib=leafField.y;
+    float fleck=texture2D(uNoiseTex,leafPatch*.43).g;
+    float towardsSun=dot(normalize(leafRay.xz+vec2(.0001)),normalize(uSunDir.xz+vec2(.0001)));
+    float facing=smoothstep(-.30,.60,towardsSun+.32*(leafField.z-.5));
+    float tissue=.32*leafField.z+.21*(1.-rib)+.20*fleck+.27*facing;
+    float window=smoothstep(.793,.887,t+.25*(tissue-.48))*(.20+.80*facing);
+    float reflected=smoothstep(.635,.669,t*.60+.32*tissue+.10*leafField.z);
+    float rim=smoothstep(.963,.997,t)*(.42+.58*facing);
+    vec3 sky=uSkyColor*.54+uSunColor*.46;
+    if(!gl_FrontFacing){
+      // Thick cool tissue cuts most transmission. Small thin sectors can
+      // glow near the edge without brightening the entire underside.
+      col*=vec3(.59,.76,.65)*(.88+.21*leafField.z);
+      col+=sky*vec3(.021,.040,.014)*(.53+.47*fleck);
+      col+=sky*vec3(.32,.33,.061)*window*(1.-.65*rib);
+      col+=sky*vec3(.062,.085,.031)*reflected;
+    }else{
+      col*=vec3(.86,.99,.82)*(.83+.26*tissue);
+      float midrib=pow(rib,7.)*smoothstep(.12,.28,t)*(1.-smoothstep(.73,.96,t));
+      col*=1.-.19*rib*smoothstep(.10,.38,t);
+      col+=sky*vec3(.043,.063,.020)*midrib*(.42+.58*facing);
+      float raised=smoothstep(.33,.72,facing+.27*leafField.z+.15*fleck-.16*rib);
+      col+=sky*vec3(.096,.125,.034)*raised*smoothstep(.24,.86,t);
+      vec3 view=normalize(uCamPos-vWp);
+      float wet=pow(max(0.,dot(reflect(-uSunDir,N),view)),30.);
+      col+=sky*vec3(.18,.22,.19)*wet*smoothstep(.45,.74,fleck);
     }
-    if (s % 3 !== 1) {
-      const [x, y, z] = shelterSurface(a, 1);
-      frame.sphere(1, [x, y - 0.041, z, 0, 0, 0, 0.028, 0.05, 0.028], { color: 0xa5d5bd, colorTop: 0xeff4c8 }, 8, 6);
+    col+=sky*vec3(.31,.31,.069)*rim;
+    gl_FragColor =`,
+    );
+  const bladeMesh = new THREE.Mesh(canopy, leafMaterial);
+  bladeMesh.castShadow = true;
+  const frame = new Geo();
+  frame.sweep(
+    [
+      [-0.012, -0.21, 0, 0.019],
+      [0, 0, 0, 0.029],
+      [0.044, 0.49, -0.04, 0.03],
+      [0.071, 0.87, -0.071, 0.027],
+      [...shelterSurface(0, 0), 0.039],
+    ],
+    8,
+    { color: 0x647a30, colorTop: 0x8aa03d },
+  );
+
+  for (const [i, rib] of shelterRibs.entries()) {
+    const weight = rib[1],
+      end = rib[2],
+      start = i % 2 ? 0.19 : 0;
+    const path: [number, number, number, number][] = [];
+    function veinPoint(a: number, t: number, r: number): [number, number, number, number] {
+      const [x, y, z] = shelterSurface(a, t);
+      return [x, y - 0.011 - r * 0.28, z, r];
+    }
+    const veinDirection = (t: number): number => {
+      const angle = ribDirection(rib, t);
+      if (i % 2 === 0) return angle;
+      const parent = ribDirection(shelterRibs[i - 1], t);
+      const bend = Math.min(1, (t - start) / 0.35);
+      return parent + (angle - parent) * bend * bend * (3 - 2 * bend);
+    };
+    for (let j = 0; j <= 10; j++) {
+      const t = start + ((end - start) * j) / 10;
+      const r = 0.0016 + 0.02 * weight * Math.pow(1 - j / 10, 1.22);
+      path.push(veinPoint(veinDirection(t), t, r));
+    }
+    frame.sweep(
+      path,
+      6,
+      { color: weight > 0.8 ? 0x647d34 : 0x4c692f, colorTop: weight > 0.8 ? 0x839340 : 0x70863a },
+      0.73,
+    );
+    const nodes = i % 2 ? [0.44, 0.66] : [0.29, 0.49, 0.68];
+    for (const [k, t] of nodes.entries()) {
+      const side = (k + i) % 2 ? 1 : -1,
+        spread = 0.22 + 0.06 * Math.cos(i + k);
+      const reach = (0.24 + 0.046 * Math.sin(i * 2 + k)) * (1 - 0.33 * t);
+      const fork: [number, number, number, number][] = [];
+      for (let j = 0; j <= 5; j++) {
+        const f = j / 5,
+          radial = t + reach * f;
+        const angle = veinDirection(radial) + side * spread * Math.sin(f * 1.27);
+        fork.push(veinPoint(angle, radial, 0.0012 + 0.0068 * weight * (1 - f)));
+      }
+      frame.sweep(fork, 4, { color: 0x526e31, colorTop: 0x78883b }, 0.68);
+    }
+    // Runoff collects on the tips. A bright shoulder and the darker lens of
+    // water below it make each hanging bead readable from either side.
+    if (i % 3 !== 1) {
+      const [x, y, z] = shelterSurface(ribDirection(rib, 1), 1);
+      const scale = 0.73 + 0.24 * Math.sin(i * 1.8);
+      frame.lathe(
+        [
+          [0.004, 0],
+          [0.021, 0.004],
+          [0.027, 0.021],
+          [0.025, 0.035],
+          [0.01, 0.057],
+          [0.004, 0.077],
+        ],
+        9,
+        [x, y - 0.073 * scale, z, 0, 0, 0, scale, scale, scale],
+        { color: 0x6e9181, colorTop: 0xcbe2c2 },
+      );
+      frame.sphere(
+        1,
+        [
+          x - 0.009 * scale,
+          y - 0.045 * scale,
+          z + 0.017 * scale,
+          0,
+          0,
+          0,
+          0.008 * scale,
+          0.014 * scale,
+          0.006 * scale,
+        ],
+        { color: 0xdcedce, colorTop: 0xf5f9df },
+        6,
+        4,
+      );
     }
   }
-  const mesh = new THREE.Mesh(frame.build({ smooth: true }), toon({ vertexColors: true, side: THREE.DoubleSide, emissive: 0.12 }));
+  for (const [a, t, size] of [
+    [0.61, 0.77, 0.03],
+    [2.54, 0.91, 0.025],
+    [4.1, 0.73, 0.037],
+    [5.77, 0.88, 0.029],
+  ]) {
+    const [x, y, z] = shelterSurface(a, t);
+    frame.sphere(
+      1,
+      [x, y + 0.008, z, 0, a, 0, size, 0.4 * size, 0.78 * size],
+      { color: 0x769879, colorTop: 0xdce6bf },
+      8,
+      5,
+    );
+  }
+  const mesh = new THREE.Mesh(
+    frame.build({ smooth: true }),
+    toon({ vertexColors: true, side: THREE.DoubleSide }),
+  );
   mesh.add(bladeMesh);
   mesh.castShadow = true;
   return mesh;
