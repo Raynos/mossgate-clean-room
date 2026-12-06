@@ -22,7 +22,13 @@ const EDGE_ROUTES = [
   dry: true, walkLimit: 270, boundary: { axis, edge },
 })));
 
+const NORTHWEST_ROCK_POINT = [-188.43982876990202, 415.0292822505158, -237.13241726238059];
+const NORTHWEST_ROCK_ROUTE = { hour: 8, target: '10-high-beacon', start: [-190, -242], stop: [-188, -236],
+  toward: [-188.4398, -237.1324], dry: true, walkLimit: 280 };
+
 const REACHABLE_ROUTES = [
+  ...['shoulder', 'first-person', 'reverse'].map(ridge => ({ ...NORTHWEST_ROCK_ROUTE, id: 'reachable/nw-ridge-rock-' + ridge,
+    ridge, pitch: ridge === 'shoulder' ? -0.23 : -0.30 })),
   ...EDGE_ROUTES,
   { id: 'reachable/deep-stair-fungus-approach', hour: 8, spawnY: 'under', dry: true, walkLimit: 220,
     start: [167.5, 2.5], stop: [166, -3.5], toward: [163.4398, -6.35664], pitch: 0.11, target: '15-glowworms' },
@@ -185,17 +191,22 @@ async function aimReachable(M, g, toward, useAlt = false, targetPitch) {
   if (g.input.touch) {
     const y = innerHeight * 0.30;
     const x0 = angle < 0 ? innerWidth * 0.85 : innerWidth * 0.59;
-    const pixels = angle * Math.min(innerWidth, innerHeight) / 2.6;
-    const verticalPixels = -pitchDelta * Math.min(innerWidth, innerHeight) / (2.6 * 0.82);
+    const gain = g.input.settings.sensTouch * (g.input.aiming ? 0.62 * g.input.settings.sensAim : 1);
+    const pixels = angle * Math.min(innerWidth, innerHeight) / (2.6 * gain);
+    const verticalPixels = -pitchDelta * Math.min(innerWidth, innerHeight) / (2.6 * 0.82 * gain);
     const samples = Math.max(1, Math.ceil(Math.hypot(pixels, verticalPixels) / 3.9));
     const input = { pointerType: 'touch', clientX: x0, clientY: y };
-    reachPointer(g.ui, 'pointerdown', input);
-    for (let i = 1; i <= samples; i++) {
-      await M.frames(1);
-      reachPointer(window, 'pointermove', { ...input, clientX: x0 + pixels * i / samples,
-        clientY: y + verticalPixels * i / samples });
+    const swipes = g.input.aiming ? Math.max(1, Math.ceil(Math.abs(pixels) / (innerWidth * 0.36))) : 1;
+    const perSwipe = Math.ceil(samples / swipes);
+    for (let swipe = 0; swipe < swipes; swipe++) {
+      reachPointer(g.ui, 'pointerdown', input);
+      for (let i = 1; i <= perSwipe; i++) {
+        await M.frames(1);
+        reachPointer(window, 'pointermove', { ...input, clientX: x0 + pixels * i / (perSwipe * swipes),
+          clientY: y + verticalPixels * i / (perSwipe * swipes) });
+      }
+      reachPointer(window, 'pointerup', { ...input, clientX: x0 + pixels / swipes });
     }
-    reachPointer(window, 'pointerup', { ...input, clientX: x0 + pixels });
     orbit = { kind: 'touch look drag', pixels, samples, ...(targetPitch === undefined ? {} : { verticalPixels }) };
   } else {
     if (useAlt) {
@@ -209,8 +220,9 @@ async function aimReachable(M, g, toward, useAlt = false, targetPitch) {
       await M.frames(24);
     }
     if (!g.input.cursor) throw Error('Desktop free mouse could not be enabled');
-    const pixels = Math.round(angle / 0.0023);
-    const verticalPixels = Math.round(-pitchDelta / 0.0023);
+    const gain = 0.0023 * g.input.settings.sensMouse * (g.input.aiming ? 0.8 * g.input.settings.sensAim : 1);
+    const pixels = Math.round(angle / gain);
+    const verticalPixels = Math.round(-pitchDelta / gain);
     const samples = Math.max(1, Math.ceil(Math.hypot(pixels, verticalPixels) / 36));
     const input = { pointerType: 'mouse', button: 2, clientX: innerWidth * 0.5, clientY: innerHeight * 0.3 };
     reachPointer(g.ui, 'pointerdown', { ...input, buttons: 2 });
@@ -288,6 +300,92 @@ async function reachableRoute(M, A, route) {
   if (route.camp) await witnessFieldEncounter(M, g, route, encounterSeed);
   if (route.willow) M.reachable.willow = observeRimWillow(g, route);
   if (route.boundary) M.reachable.boundary = observeBoundarySeam(g, route.boundary);
+  if (route.ridge) await witnessNorthwestRock(M, g, route);
+}
+
+async function witnessNorthwestRock(M, g, route) {
+  const camera = g.engine.camera;
+  const walkSamples = [];
+  const sample = () => {
+    const { x, y, z } = g.player.pos;
+    const eye = camera.position;
+    return { player: [x, y, z], eye: eye.toArray(), grounded: g.player.grounded,
+      capsuleFits: g.physics.fitsPlayer(x, y + 0.08, z), eyeClearance: eye.y - g.world.H.h(eye.x, eye.z) };
+  };
+  const before = sample();
+  if (route.ridge !== 'shoulder') {
+    reachKeys('keydown', 'KeyR');
+    await M.frames(1);
+    reachKeys('keyup', 'KeyR');
+    await M.frames(34);
+    if (g.cam.fp < 0.99) throw Error('The stock bow control did not enter first person');
+    reachKeys('keydown', 'KeyW');
+    try {
+      for (let i = 0; i < 28; i++) {
+        await M.frames(1);
+        walkSamples.push(sample());
+      }
+    } finally {
+      reachKeys('keyup', 'KeyW');
+      if (g.input.touch) {
+        const stick = { pointerType: 'touch', clientX: innerWidth * 0.17, clientY: innerHeight * 0.70 };
+        reachPointer(g.ui, 'pointerdown', stick);
+        reachPointer(window, 'pointerup', stick);
+      }
+    }
+    await M.frames(20);
+    if (route.ridge === 'first-person') {
+      const [x, z] = route.toward;
+      const eye = camera.position;
+      const targetPitch = Math.atan2(NORTHWEST_ROCK_POINT[1] - eye.y, Math.hypot(x - eye.x, z - eye.z));
+      M.reachable.ridgeOrbit = await aimReachable(M, g, route.toward, true, targetPitch);
+      if (g.cam.fp < 0.99) throw Error('Re-aiming changed the first-person mode');
+    }
+    if (route.ridge === 'reverse') {
+      reachKeys('keydown', 'KeyR');
+      await M.frames(1);
+      reachKeys('keyup', 'KeyR');
+      await M.frames(32);
+      if (g.cam.fp > 0.01) throw Error('The stock bow control did not restore the chase camera');
+      // Aim uphill first so the normal S input retreats down the same slope.
+      const toward = route.toward;
+      await aimReachable(M, g, toward, true, route.pitch);
+      const { x, z } = g.player.pos;
+      const dx = x - toward[0], dz = z - toward[1], distance = Math.hypot(dx, dz);
+      const stop = [x + 4.8 * dx / distance, z + 4.8 * dz / distance];
+      M.reachable.retreat = await walkReachable(M, g, route, stop, 'KeyS');
+    }
+  }
+  const settled = sample();
+  if (!settled.grounded || !settled.capsuleFits || settled.eyeClearance <= 0 ||
+      walkSamples.some(row => !row.capsuleFits || row.eyeClearance <= 0)) {
+    throw Error('Northwest rock traversal lost the live capsule or terrain clearance');
+  }
+  const move = M.reachable.retreat?.controls;
+  const last = move?.keyReleasedAt ?? walkSamples.at(-1)?.player ?? M.reachable.keyReleasedAt;
+  M.reachable.player = settled.player;
+  M.reachable.stop = move?.stop ?? M.reachable.stop;
+  M.reachable.keyReleasedAt = last;
+  M.reachable.postKeyupDrift = Math.hypot(settled.player[0] - last[0], settled.player[2] - last[2]);
+  const eye = g.player.pos.clone().copy(camera.position);
+  const direction = eye.clone();
+  const checked = eye.clone();
+  const terrainHits = [];
+  for (const u of [-0.65, -0.32, 0, 0.32, 0.65]) for (const v of [-0.55, -0.22, 0, 0.22, 0.55]) {
+    direction.set(u, v, 0.5).unproject(camera).sub(eye).normalize();
+    let hit = null;
+    for (let distance = 0.12; distance <= 14; distance += 0.035) {
+      checked.copy(eye).addScaledVector(direction, distance);
+      if (checked.y > g.world.H.h(checked.x, checked.z)) continue;
+      hit = { u, v, distance, world: checked.toArray() };
+      break;
+    }
+    if (hit) terrainHits.push(hit);
+  }
+  const mark = eye.clone().fromArray(NORTHWEST_ROCK_POINT);
+  const pointDistance = mark.distanceTo(eye);
+  M.reachable.ridge = { kind: route.ridge, before, settled, firstPerson: g.cam.fp, walkSamples,
+    designatedRock: { pointDistance, screen: mark.project(camera).toArray() }, terrainHits };
 }
 
 function observeBoundarySeam(g, { axis, edge }) {
