@@ -1,0 +1,7 @@
+# Round 77 Hollow pond margin clearance
+
+The measured coping and deck overlap falls from 0.0504 m² in plan and 0.0072 m² in solid overlap to zero in this 6 cm sample grid. The removed southern boulder had 0.5148 m² of solid overlap with the coping. The black painted water strips are absent and the original collider fingerprint is preserved. At all four previously adverse literal cameras, calibrated Codex passed both the local treatment and scene non-loss. Opus failed calibration on both runs of that packet. [Geometry and collision receipt](round-77-pond-clearance/contact-and-poses.json)
+
+The actual west clear desktop and both layouts of actual west rain and dusk drew adverse Codex grounding and scene votes. The prior pale stones helped separate the nearby path from reed and pond planting in those particular views. All ordinary east frames retained strict scene non-loss. Two fresh banks drew adverse votes, one in a fully calibrated packet and one with a single calibrated judge.
+
+Eleven of sixteen named and seven of eight doubly calibrated fresh views passed strict paired non-loss. The other eight fresh and four original literal views have one calibrated reviewer after replacements. Six of nine packets achieved dual calibration. Physical dock clearance is verified at the sampled geometry. VH-10 remains open across actual west views and full calibrated literal coverage. No counted iteration credit. [Registration](round-77-registration.json) · [Concealed margin lock](round-77-holdout.json) · [Sealed evidence](round-77/capture-summary.json)
