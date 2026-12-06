@@ -146,6 +146,14 @@ function parseAnswers(text) {
   return JSON.parse(text.trim().replace(/^\x60{3}(?:json)?\s*/i, '').replace(/\s*\x60{3}$/, ''));
 }
 
+function scoreAnswer(panels, answer) {
+  try {
+    return scorePacket(panels, parseAnswers(answer));
+  } catch (error) {
+    return { real: [], calibrated: false, error: error.message };
+  }
+}
+
 function scorePacket(panels, answer) {
   const groups = new Map();
   for (const panel of panels) {
@@ -258,13 +266,7 @@ export function verifyBlindReceipt(root, receipt, { candidateRevision, targetHas
           return !duplicate || duplicate.scene !== expectedDuplicate || duplicate.sha256 !== real?.sha256;
         })) throw Error('Invalid calibration images');
     const { session, model, answer } = reviewOutput(root, reviewer, seal);
-    let scored;
-    try {
-      scored = scorePacket(panels, parseAnswers(answer));
-    } catch (error) {
-      scored = { real: [], calibrated: false, error: error.message };
-    }
-    return [reviewer, { session, model, ...scored }];
+    return [reviewer, { session, model, ...scoreAnswer(panels, answer) }];
   }));
   if (receipt.claudeReplacement) {
     const replacementRoot = evidencePath(root, receipt.claudeReplacement);
@@ -369,8 +371,8 @@ export function verifyClaudeReplacement(roundRoot, replacementRoot) {
         first.group !== second.group || first.group !== third.group) throw Error('Replacement needs target-first group attachments');
   }
   const previous = reviewOutput(roundRoot, 'claude', original);
-  if (scorePacket(panels, parseAnswers(previous.answer)).calibrated) throw Error('A calibrated reviewer cannot be replaced');
+  if (scoreAnswer(panels, previous.answer).calibrated) throw Error('A calibrated reviewer cannot be replaced');
   const replacement = reviewOutput(replacementRoot, 'claude', seal);
   if (replacement.session === previous.session) throw Error('Replacement is not a fresh session');
-  return { session: replacement.session, model: replacement.model, ...scorePacket(panels, parseAnswers(replacement.answer)) };
+  return { session: replacement.session, model: replacement.model, ...scoreAnswer(panels, replacement.answer) };
 }
