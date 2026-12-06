@@ -8,4 +8,6 @@ The signed rain views, waiting-spirit views and ordinary rain approach matched a
 
 Sixteen additional native views matched at 09:30 in full rain, 3.5 seconds into the held-leaf action. The entire set retained zero hand drift. Calibrated Codex preferred the updated leaf and identified a newly visible wet edge or drop in four views. It tied twelve. All sixteen remain below the approved painting. Claude’s separate review is pending.
 
+The dry survey with the shelter leaf inactive matched **72,336** camera poses across the 500 × 500 metre zone. All **1,496** contact sheets were byte-identical to `6c11082c`, covering the surface and underground overview, dense fans in both layouts, and the entire perimeter including the four corners. The [spatial receipt](../round-89-spatial-coverage.json) and [boundary receipt](../round-89-boundary-coverage.json) record the exact camera locks and build checksum.
+
 [Approved painting and shelter details](shelter-and-reference.jpg) · [Oblique, upper and wide native views](shelter-angles.jpg) · [Integrated native measurements](integrated-native.json) · [Sealed leaf visibility](../round-89-leaf-wetness-holdout.json) · [Calibrated review](independent-diagnostic-summary.json)
