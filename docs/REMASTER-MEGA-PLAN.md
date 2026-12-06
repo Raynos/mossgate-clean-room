@@ -2,9 +2,32 @@
 
 ## Current playable build
 
-The December 6 game includes the corrected lamplighter face, the reshaped western bank shrubs and the broken dawn reflections on Hollow Pond. The private atlas compares 114 current-game photographs with Fable R2, the goal-start capture and the approved Cel Adventure paintings. The western shrub pass matched 72,336 dry camera views and 10,201 footing probes. [Face](look/gauntlet/reviews/round-97.md) · [Western bank](look/gauntlet/reviews/round-101.md) · [Dawn pond](look/gauntlet/reviews/round-105.md) · [Live atlas](https://mossgate-hollow-remaster-atlas.raynos.chatgpt.site)
+The December 6 game includes the corrected lamplighter face, the reshaped western bank shrubs, the broken dawn reflections on Hollow Pond, the hanging shrine foxgloves and the flowering meadow fork shoulder. The private atlas compares 114 game photographs with Fable R2, the goal-start capture and the approved Cel Adventure paintings. Its capture timestamps identify the photographed build. The western shrub pass matched 72,336 dry camera views and 10,201 footing probes. [Face](look/gauntlet/reviews/round-97.md) · [Western bank](look/gauntlet/reviews/round-101.md) · [Dawn pond](look/gauntlet/reviews/round-105.md) · [Foxgloves](look/gauntlet/reviews/round-102.md) · [Meadow fork](look/gauntlet/reviews/round-110.md) · [Live atlas](https://mossgate-hollow-remaster-atlas.raynos.chatgpt.site)
 
-The whole-zone acceptance ledger stands at zero of the required 20 loops. The latest curl and mantle studies have remaining pose checks. Opus 5.5 quota deferred the second review on the recent packets. [Open defects](look/gauntlet/open-defects.md) · [Curl review](look/gauntlet/reviews/round-103.md) · [Mantle review](look/gauntlet/reviews/round-106.md)
+The whole-zone acceptance ledger stands at zero of the required 20 loops. The improved cap trial split by motion state. The curl, mantle, and stronger dawn lighting have remaining checks. Opus 5.5 quota deferred the second review on the recent packets. [Open defects](look/gauntlet/open-defects.md) · [Cap review](look/gauntlet/reviews/round-107.md) · [Mantle review](look/gauntlet/reviews/round-106.md) · [Dawn review](look/gauntlet/reviews/round-109.md)
+
+## Breadth pass priority
+
+Schedule the first pass across the 14 actual regions by named landmark evidence already recorded. The open ledger has many repeated Hollow, meadow and perimeter comparisons. Tumbledown, Nine Wicks, the quarry floor and boots, the outer bog approaches, the Drowned Steps and Flooded Hall junction, the Root Halls side rooms and Barrow Roads crypts have fewer direct landmark reviews. The existing complete cell surveys serve as coverage and footing controls.
+
+| Region | Named landmarks and approach checks |
+|---|---|
+| Mossgate Hollow | Yard and pond, Kettle and Wick, Moss Shrine, Bounty Board, stable, Root Lift and the four gate approaches |
+| Dewfall Meadow | Fork, Archery Green, Mill Pond and weir, Boar Run, Ford and Thistle Hill |
+| Oldoak Thicket | West Gate, Great Oak roots and trunk, Canopy Walk under and over, Toadstool Dell |
+| Sedgemere Bog | Causeway, Stepping Stones on both banks, Reedbed, Sinkhole and Sedge Tor |
+| Giant’s Quarry | East Gate, Quarry Road and floor, boots, both ramp directions, knee, palm, shoulder, crown and rim |
+| Beacon Ridge | North Gate, High Pass, Hob’s Crag, saddle, Tarn, Thistledown Leap and High Beacon |
+| Barrow Downs | Downs Wall, Tumbledown, Nine Wicks, Thornring, Great Barrow entrance and Barrow Hill |
+| Root Halls | Rootfall, Root Arch, Still Pool, Toadstool Drop at both elevations and the market link |
+| Lantern Market | Root Lift landing, stalls, Hearth, entrance and exits to the Root Halls, Glowworm Sky and Drowned Steps |
+| Drowned Places | Drowned Steps, Flooded Hall, walkable edges, raft passage and Sunken Mill |
+| Glowworm Caves | Glowworm Sky, Root Swings from both sides, Updraft Hall and the intervening tunnel |
+| Barrow Roads | Great Barrow descent, Crossroads, both side crypts, King’s Road and King’s Hall |
+| Long Stair | Well-house entrance, both mid-stair landings, approaches from above and below and the final bend |
+| Cold Hearth | Last Rest Brazier, the Hearth from the entry and far side, Old Hush arena and exit |
+
+For each landmark, record the control build and native route, a matched detail or reverse view, and nearby controls for play and render scope. Shared cross-region model changes require inspection at other uses. Continue to the next under-reviewed area while the current result undergoes independent judgment.
 
 ## Brief and baseline
 
