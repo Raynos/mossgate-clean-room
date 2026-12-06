@@ -30,6 +30,10 @@ const NORTHWEST_ROCK_ROUTE = { hour: 8, target: '10-high-beacon', start: [-190, 
 const KINGS_HALL_ROUTE = { hour: 8, target: '17-cold-hearth', spawnY: 'under', dry: true, walkLimit: 480 };
 
 const REACHABLE_ROUTES = [
+  { id: 'reachable/r82-barrow-mouth', start: [-176, 170], stop: [-188.9, 179.6], toward: [-181, 175],
+    pitch: 0.1, hour: 9.5, dry: true, firstPerson: true, walkLimit: 300, target: '10-high-beacon' },
+  { id: 'reachable/r82-wellhouse-mouth', start: [13.5, -4.3], stop: [25.5, -4.45], toward: [17, -4.2],
+    pitch: 0.12, hour: 9.5, dry: true, walkLimit: 300, target: '17-cold-hearth' },
   { id: 'reachable/hollow-stile-outward', hour: 6.4, target: 'village-dawn', dry: true, walkLimit: 260,
     start: [14.8, 22.8], stop: [19.95, 30.74], toward: [16.6, 25.65], pitch: 0.21 },
   { id: 'reachable/hollow-stile-inward', hour: 6.4, target: 'village-dawn', dry: true, walkLimit: 260,
@@ -299,7 +303,16 @@ async function reachableRoute(M, A, route) {
     if (zone !== 'drowned') throw Error('The hero did not enter the Drowned Places passage: ' + zone);
     passage = { legs, zone };
   }
-  let aim = await aimReachable(M, g, toward, Boolean(route.camp), route.pitch);
+  if (route.firstPerson) {
+    reachKeys('keydown', 'KeyR');
+    await M.frames(1);
+    reachKeys('keyup', 'KeyR');
+    await M.frames(34);
+    if (g.cam.fp < 0.99) throw Error('The aperture view could not enter first person');
+  }
+  // Alt frees the desktop mouse without sheathing the ranged weapon.
+  let aim = await aimReachable(M, g, toward, Boolean(route.camp || route.firstPerson), route.pitch);
+  if (route.firstPerson && g.cam.fp < 0.99) throw Error('The aperture orbit lost first person');
   const retreat = route.retreat && await walkReachable(M, g, route, route.retreat, 'KeyS');
   if (route.encounterToward) aim = await aimReachable(M, g, route.encounterToward, true);
   const player = g.player.pos.toArray();
@@ -315,6 +328,8 @@ async function reachableRoute(M, A, route) {
     ...(passage || retreat ? { approach: first.controls } : {}),
     ...(market ? { market } : {}),
     ...(route.dry ? { clearance: first.clearance } : {}),
+    ...(route.firstPerson ? { firstPerson: g.cam.fp, firstPersonKey: 'KeyR',
+      ...(g.input.touch ? {} : { freeCursorKey: 'AltLeft' }) } : {}),
     ...(route.deckRise ? { deckRise } : {}),
     ...(passage ? { passage } : {}),
     ...(retreat ? { retreat: retreat.controls } : {}),
