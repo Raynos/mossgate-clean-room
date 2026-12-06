@@ -5,6 +5,7 @@ import type { NpcId, WeaponId } from '../data/roster';
 import { castShadow } from '../render/engine';
 import { glow, outlineMaterial, toon } from '../render/toon';
 import { Geo } from './geo';
+import { lamplighterFace, lamplighterFringe } from './lamplighter-head';
 import { shoulderMantle } from './mantle';
 import { clip, play, Rig, type BoneDef, type Clip, type Key, type V3 } from './rig';
 
@@ -235,7 +236,8 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   // The jaw tapers forward below the wide cheekbones. Face bones share the same sockets across the cast.
   const hy = 1.275;
   const jaw = L.jaw ?? 0;
-  g.loft([
+  if (lamplighter) lamplighterFace(g, hy, skin, {head: B.Head, lids: B.Lids, brow: B.Brow, mouth: B.Mouth, eyeL: B.EyeL, eyeR: B.EyeR});
+  else g.loft([
     [hy - 0.21, 0.059, 0.067, 0, 0.064], [hy - 0.173, 0.133 + jaw * 0.017, 0.137, 0, 0.054],
     [hy - 0.106, 0.211 + jaw * 0.014, 0.189, 0, 0.039], [hy - 0.04, 0.232, 0.212, 0, 0.022],
     [hy + 0.048, 0.226, 0.216, 0, 0.017], [hy + 0.119, 0.205, 0.2, 0, 0.008],
@@ -255,14 +257,16 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   const noseKind = fseed === 0 ? 0 : Math.floor(fv() * 4), blush = fseed === 0 || fv() < 0.6, ruddy = fseed !== 0 && fv() < 0.28;
   const mouthW = fseed === 0 ? 1.15 : 0.8 + fv() * 0.85, mouthX = fseed === 0 ? 0.004 : (fv() - 0.5) * 0.02;
   for (const s of [1, -1]) {
+    g.sphere(0.05, [s * 0.228, hy - 0.01, 0, 0, 0, 0, 0.45, 1, 0.8], { color: shade(skin, 0.9), bone: B.Head }, 5, 4);
+    if (lamplighter) continue;
     const pale = L.mossy ? 0xecf7bc : 0xffecd8;
-    const iris = lamplighter ? 0x774222 : tint(hair, 0.78, 0.67, 0.57);
+    const iris = tint(hair, 0.78, 0.67, 0.57);
     if (L.tradeKit === 'wren') {
       paintedEye(g, s, eyeGap, hy - 0.003, eyeR, eyeH, pale);
     } else {
-      g.sphere(eyeR * (lamplighter ? 1.33 : 1.24), [s * eyeGap, hy - 0.003, 0.214, 0, s * 0.34, s * 0.06, 1, eyeH, 0.32], { color: pale, bone: B.Head }, 9, 6);
-      g.sphere(eyeR * (lamplighter ? 0.91 : 0.97), [s * (eyeGap - 0.002), hy - 0.002, 0.227, 0, s * 0.34, 0, 0.91, eyeH, 0.26], { color: shade(iris, 1.16), colorTop: 0x37231c, bone: B.Head }, 8, 6);
-      g.sphere(eyeR * (lamplighter ? 0.60 : 0.66), [s * (eyeGap - 0.004), hy + 0.002, 0.237, 0, s * 0.34, 0, 0.90, eyeH, 0.18], { color: 0x271d1a, bone: B.Head }, 7, 5);
+      g.sphere(eyeR * 1.24, [s * eyeGap, hy - 0.003, 0.214, 0, s * 0.34, s * 0.06, 1, eyeH, 0.32], { color: pale, bone: B.Head }, 9, 6);
+      g.sphere(eyeR * 0.97, [s * (eyeGap - 0.002), hy - 0.002, 0.227, 0, s * 0.34, 0, 0.91, eyeH, 0.26], { color: shade(iris, 1.16), colorTop: 0x37231c, bone: B.Head }, 8, 6);
+      g.sphere(eyeR * 0.66, [s * (eyeGap - 0.004), hy + 0.002, 0.237, 0, s * 0.34, 0, 0.90, eyeH, 0.18], { color: 0x271d1a, bone: B.Head }, 7, 5);
     }
     g.sweep([[s * (eyeGap - eyeR * 1.03), hy + 0.009, 0.239, 0.003],
       [s * (eyeGap - eyeR * 0.30), hy + eyeR * eyeH * 1.10, 0.228, 0.007],
@@ -273,15 +277,9 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
       g.add(glint, {color: 0xfff2d1, bone: s > 0 ? B.EyeL : B.EyeR}, new THREE.Matrix4().makeTranslation(
         s * eyeGap - 0.007, hy + eyeR * eyeH * 0.25, 0.238 + s * 0.007 * 0.42));
       glint.dispose();
-    } else g.ico(lamplighter ? 0.010 : 0.009, 1, [s * eyeGap - 0.008, hy + eyeR * eyeH * 0.43, 0.242], { color: 0xfff6df, bone: B.Head });
+    } else g.ico(0.009, 1, [s * eyeGap - 0.008, hy + eyeR * eyeH * 0.43, 0.242], { color: 0xfff6df, bone: B.Head });
     if (blush) g.sphere(ruddy ? 0.05 : 0.04, [s * 0.148, hy - 0.075, 0.165, 0, s * 0.7, 0, 1, 0.7, 0.3], { color: ruddy ? 0xe07a66 : 0xf09a8a, bone: B.Head }, 6, 4);
-    g.sphere(0.05, [s * 0.228, hy - 0.01, 0, 0, 0, 0, 0.45, 1, 0.8], { color: shade(skin, 0.9), bone: B.Head }, 5, 4);
-    if (lamplighter) {
-      g.sweep([[s * 0.045, browY + 0.002, 0.230, 0.004], [s * 0.065, browY + 0.012, 0.226, 0.006],
-        [s * 0.094, browY + 0.016, 0.217, 0.007], [s * 0.123, browY + 0.009, 0.202, 0.004],
-        [s * 0.140, browY + 0.002, 0.196, 0.002]], 7,
-        { color: shade(hair, 0.72), bone: B.Brow });
-    } else g.box(browW, browT, 0.02, [s * eyeGap, browY, 0.228, 0, 0, s * browTilt], { color: shade(hair, 0.8), bone: B.Brow });
+    g.box(browW, browT, 0.02, [s * eyeGap, browY, 0.228, 0, 0, s * browTilt], { color: shade(hair, 0.8), bone: B.Brow });
     // a heavy upper lid that never quite lifts: a sleepy, kindly or doubtful look, by the brow over it
     if (hooded) g.sphere(eyeR * 1.04, [s * eyeGap, hy - 0.005 + eyeR * eyeH * 0.7, 0.214, 0.3, s * 0.3, 0, 1.0, eyeH * 0.36, 0.5], { color: skin, bone: B.Head }, 6, 4);
     // a lid with a lash line, at rest inside the head behind the eye: it comes forward over the eye for a blink
@@ -319,18 +317,13 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
       g.box(eyeR * 1.95, 0.013, 0.012, [s * eyeGap, hy - 0.022, 0.176, 0, s * 0.3, s * 0.1], { color: 0x2a1c14, bone: B.Lids });
     }
   }
-  if (noseKind === 0) g.ico(0.021, 0, [0, hy - 0.04, 0.234], { color: shade(skin, 0.86), bone: B.Head });
-  else if (noseKind === 1) g.sphere(0.034, [0, hy - 0.046, 0.236, 0, 0, 0, 1, 0.9, 0.8], { color: shade(skin, 0.9), colorTop: shade(skin, 1.02), bone: B.Head }, 6, 5);
-  else if (noseKind === 2) g.cone(0.026, 0.085, 5, [0, hy - 0.012, 0.222, 2.1, 0, 0], { color: shade(skin, 0.84), colorTop: shade(skin, 0.95), bone: B.Head });
-  else g.sphere(0.03, [0, hy - 0.05, 0.228, 0, 0, 0, 1.5, 0.62, 0.7], { color: shade(skin, 0.86), bone: B.Head }, 6, 4);
-  // a small mouth, a little to one side: a brush mark, not a feature
-  // (it is a flat oval seen edge on: turned on its bone it opens)
-  if (lamplighter) {
-    g.sweep([[-0.042, hy - 0.091, 0.227, 0.002], [-0.019, hy - 0.10, 0.231, 0.005],
-      [0.009, hy - 0.102, 0.232, 0.005], [0.031, hy - 0.095, 0.230, 0.004],
-      [0.047, hy - 0.085, 0.227, 0.002]], 6, { color: 0x824133, bone: B.Mouth });
+  if (!lamplighter) {
+    if (noseKind === 0) g.ico(0.021, 0, [0, hy - 0.04, 0.234], { color: shade(skin, 0.86), bone: B.Head });
+    else if (noseKind === 1) g.sphere(0.034, [0, hy - 0.046, 0.236, 0, 0, 0, 1, 0.9, 0.8], { color: shade(skin, 0.9), colorTop: shade(skin, 1.02), bone: B.Head }, 6, 5);
+    else if (noseKind === 2) g.cone(0.026, 0.085, 5, [0, hy - 0.012, 0.222, 2.1, 0, 0], { color: shade(skin, 0.84), colorTop: shade(skin, 0.95), bone: B.Head });
+    else g.sphere(0.03, [0, hy - 0.05, 0.228, 0, 0, 0, 1.5, 0.62, 0.7], { color: shade(skin, 0.86), bone: B.Head }, 6, 4);
+    if (L.beard === undefined) g.sphere(0.02, [mouthX, hy - 0.096, 0.218, 0.25, 0, 0.05, mouthW, 0.24, 0.8], { color: 0x8a3a30, bone: B.Mouth }, 6, 4);
   }
-  else if (L.beard === undefined) g.sphere(0.02, [mouthX, hy - 0.096, 0.218, 0.25, 0, 0.05, mouthW, 0.24, 0.8], { color: 0x8a3a30, bone: B.Mouth }, 6, 4);
   // The smile is a second mouth: an upturned line, at rest sunk SMILE_SUNK inside the head behind the plain one
   // (as the lids wait behind the eyes). Gladness brings it forward and sends the plain mouth back (animateHuman).
   if (L.beard === undefined) {
@@ -365,33 +358,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
         { color: shade(hair, 0.74), colorTop: tint(hair, 1.14, 1.08, 1.03), bone: B.Head }, 0.53);
     }
     if (lamplighter) {
-      // The part divides above the bridge. Both arcs turn out along the
-      // temples before dipping; the forehead shows between the locks and brows.
-      const locks: [number, number, number, number][][] = [
-        [[0.095, hy+0.185, 0.135, 0.035], [0.061, hy+0.161, 0.188, 0.050],
-          [0.022, hy+0.133, 0.222, 0.041], [-0.003, hy+0.090, 0.235, 0.021],
-          [-0.021, hy+0.074, 0.228, 0.002]],
-        [[0.042, hy+0.186, 0.141, 0.037], [-0.031, hy+0.163, 0.201, 0.052],
-          [-0.108, hy+0.143, 0.202, 0.041], [-0.168, hy+0.116, 0.181, 0.030],
-          [-0.216, hy+0.076, 0.143, 0.015], [-0.25, hy+0.071, 0.110, 0.002]],
-        [[0.080, hy+0.185, 0.135, 0.034], [0.128, hy+0.151, 0.182, 0.047],
-          [0.174, hy+0.119, 0.178, 0.034], [0.207, hy+0.098, 0.154, 0.020],
-          [0.257, hy+0.106, 0.114, 0.003]],
-      ];
-      for (const lock of locks) {
-        g.sweep(lock, 9, { color: 0x603520, colorTop: 0xa36741, bone: B.Head }, 0.64);
-      }
-      // Broad chestnut ribbons curl clear of the cheek. The second tier flips up past the ears.
-      for (const side of [-1, 1]) {
-        const dy = side > 0 ? 0.021 : -0.003;
-        g.sweep([[side * 0.145, hy + 0.123, 0.157, 0.054], [side * 0.192, hy + 0.064 + dy, 0.157, 0.062],
-          [side * 0.221, hy + 0.021 + dy, 0.143, 0.052], [side * 0.282, hy + 0.012 + dy, 0.121, 0.032],
-          [side * 0.328, hy + 0.051 + dy, 0.062, 0.002]], 8,
-          { color: 0x673922, colorTop: 0x985b39, bone: B.Head }, 0.58);
-        g.sweep([[side * 0.205, hy + 0.029, 0.098, 0.039], [side * 0.227, hy - 0.052, 0.102, 0.051],
-          [side * 0.248, hy - 0.075, 0.116, 0.033], [side * 0.291, hy - 0.073 + dy, 0.066, 0.002]], 7,
-          { color: 0x573121, colorTop: 0x78462e, bone: B.Head }, 0.58);
-      }
+      lamplighterFringe(g, hy, B.Head);
       // The nape shows in the chase camera. The hair breaks into flared wedges around each ear.
       for (const side of [-1, 1]) {
         for (const [z, fall, flare] of [[-0.089, 0.093, 0.238], [0.012, 0.062, 0.294]]) {
@@ -552,7 +519,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     g.cyl(0.055, 0.055, 0.015, 6, [-tw * 0.95, 0.55, 0.08], { color: 0x3c3f45, bone: B.Hips });
   }
   if (L.tradeKit) tradeKit(g, L.tradeKit);
-  const bones = L.tradeKit === 'wren' ? BONES.concat([
+  const bones = lamplighter || L.tradeKit === 'wren' ? BONES.concat([
     {name: 'eyeL', parent: B.Head, at: [eyeGap, hy - 0.003, 0.186]},
     {name: 'eyeR', parent: B.Head, at: [-eyeGap, hy - 0.003, 0.186]},
   ]) : BONES;
@@ -1169,7 +1136,14 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
   }
   // the face is alive: a blink every few seconds, and in talk the mouth works in bursts and the brows lift with it
   const bl = (t * 0.27 + a.seed * 0.37) % 1;
-  rig.p(B.Lids, 0, 0, bl < 0.04 ? 0.08 : 0);
+  if (rig.root.userData.lamplighter) {
+    const shut = THREE.MathUtils.smoothstep(bl, 0, 0.017) * (1 - THREE.MathUtils.smoothstep(bl, 0.027, 0.056));
+    for (const eye of [B.EyeL, B.EyeR]) {
+      rig.bones[eye].scale.y = 1 - 0.985 * shut;
+      rig.p(eye, 0, -0.009 * shut, 0.003 * shut);
+    }
+    rig.p(B.Lids, 0, 0, shut * 0.040);
+  } else rig.p(B.Lids, 0, 0, bl < 0.04 ? 0.08 : 0);
   if (a.mode === 'talk' || a.speaking) {
     const burst = Math.sin(t * 1.7 + a.seed * 3);
     // (someone speaking from a seat nods along and lifts a hand off their knee with each run of words)
