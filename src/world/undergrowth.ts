@@ -235,11 +235,19 @@ function stalactite(ps: PropSet, r: Rng, h: number, w: number, col: number, tip:
 
 function crystals(ps: PropSet, r: Rng, s: number, col: number, top: number, lit: number): void {
   const n = 3 + Math.floor(r() * 3);
+  const rotation = new THREE.Euler(0, 0, 0, 'YXZ');
+  const tip = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
     const a = r() * TAU, lean = 0.15 + r() * 0.5, h = s * (0.6 + r() * 1.1) * (i ? 0.75 : 1.2), w = h * (0.13 + r() * 0.06);
     const x = Math.cos(a) * s * 0.25 * i * 0.6, z = Math.sin(a) * s * 0.25 * i * 0.6;
-    ps.leaf.cyl(w * 0.8, w, h, 6, [x, -0.15, z, Math.cos(a) * lean, 0, Math.sin(a) * lean], { color: col, colorTop: top, flat: true, glow: lit * (0.05 + r() * 0.12) });
-    ps.leaf.cone(w * 0.8, w * 1.6, 6, [x + Math.sin(a) * lean * h * 0.9, -0.15 + h * Math.cos(lean), z - Math.cos(a) * lean * h * 0.9 + 0, Math.cos(a) * lean, 0, Math.sin(a) * lean], { color: top, flat: true, glow: lit * 0.3 });
+    const rx = Math.cos(a) * lean, rz = Math.sin(a) * lean;
+    const tipHeight = w * 1.6;
+    ps.leaf.cyl(w * 0.8, w, h, 6, [x, -0.15, z, rx, 0, rz], { color: col, colorTop: top, flat: true, glow: lit * (0.05 + r() * 0.12) });
+    // Both parts stand on a local base. Follow the same rotated local Y
+    // axis to the end of the shaft and seat the point slightly inside it.
+    rotation.set(rx, 0, rz);
+    tip.set(0, h - Math.min(0.04, tipHeight * 0.07), 0).applyEuler(rotation);
+    ps.leaf.cone(w * 0.8, tipHeight, 6, [x + tip.x, -0.15 + tip.y, z + tip.z, rx, 0, rz], { color: top, flat: true, glow: lit * 0.3 });
   }
   ps.cyl(0, s * 0.4, 0, s * 0.3, s * 0.5);
 }
