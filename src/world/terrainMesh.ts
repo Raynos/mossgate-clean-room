@@ -13,6 +13,7 @@ import { CELL, GRID_N, HOLE_A, HOLE_B, Heights } from './heights';
 import { BOG_WATER_Y, HALF, P, QUARRY_FLOOR_Y, ROADS, roadDist } from './layout';
 import type { Maps } from './maps';
 import { roadVerge } from './road-verge';
+import { appendTorSlate } from './tor-slate';
 
 const vert = /* glsl */ `
 #ifdef LOOK_CEL
@@ -613,7 +614,18 @@ void main() {
   float stratum = fract(dot(vWp,vec3(0.027,0.19,-0.043)) + r2 * 0.39);
   float shelf = smoothstep(0.51, 0.64, stratum) * (1.0-smoothstep(0.79, 0.96, stratum));
   float bedFace = 0.48 + 0.33 * r3 + 0.26 * shelf - 0.12 * max(la,lb) * near;
-  slateFace += uSkyColor * vec3(0.10,0.16,0.205) * (0.20 + 0.80*shelfLight) * bedFace;
+  // On the steep exposed Tor the blue return comes from above. The lip of
+  // each slate catches sky and the cut beneath retains its dark, cool mass.
+  float outcrop = smoothstep(.29,.64,slope) * smoothstep(216.0,226.0,vWp.y);
+  float upward = smoothstep(.15,.69,N.y + (r3-.5)*.16);
+  float rim = shelf * (.35+.65*upward);
+  // A broken cleft exposes the upper face on one side of the joint, and
+  // the darker split surface alongside it. The strata wrap through corners.
+  float fault = fract(vWp.x*.073 + vWp.z*.061 + vWp.y*.021 + (r2-.5)*.42);
+  float panel = smoothstep(.24,.32,fault) * (1.0-smoothstep(.64,.83,fault));
+  float skyReturn = mix(.20+.80*shelfLight,.055+.54*upward+.43*rim,outcrop);
+  slateFace *= mix(1.0,.68+.25*upward+.14*rim+.19*panel*(.35+.65*upward),outcrop);
+  slateFace += uSkyColor * vec3(0.10,0.16,0.205) * skyReturn * bedFace;
   col = mix(col, slateFace, marshCliff * 0.91);
   // The measured horizon darkens screened recesses most. An upward-facing
   // shelf retains its ambient light all the way down to the marsh edge.
@@ -817,10 +829,25 @@ function exposedRock(H: Heights, terrain: THREE.ShaderMaterial): THREE.Mesh {
       }
     }
   }
+  const firstSlate = idx.length;
+  appendTorSlate(H,pos,idx);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(idx);
   const facets = geo.toNonIndexed(); facets.computeVertexNormals();
+  const surface = facets.getAttribute('position'), normals = facets.getAttribute('normal');
+  const facetN = new THREE.Vector3();
+  for (let i = firstSlate; i < surface.count; i++) {
+    const x = surface.getX(i), z = surface.getZ(i);
+    H.normal(x,z,n);
+    facetN.fromBufferAttribute(normals,i);
+    // The broken sheet emerges from the same rock. At its buried ends and
+    // down its face, blend back into the shading of the continuous bluff.
+    const proud = (surface.getY(i) - H.h(x,z)) * n.y;
+    const exposure = smoothstep(.02,.36,proud) * (.25 + .65*Math.max(0,facetN.y));
+    n.lerp(facetN,exposure).normalize();
+    normals.setXYZ(i,n.x,n.y,n.z);
+  }
   const material = new THREE.ShaderMaterial({
     uniforms: terrain.uniforms, vertexShader: terrain.vertexShader, fragmentShader: terrain.fragmentShader,
     defines: { ...terrain.defines, EXPOSED_GRANITE: '' },
