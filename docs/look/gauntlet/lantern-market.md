@@ -24,3 +24,5 @@ node tools/media/shoot.mjs --url http://127.0.0.1:PORT --out NEW-DIRECTORY \
 ```
 
 The canonical image and receipt pairs are under `/tmp/mossgate-market-01d4b2e-matched/reachable/`, `/tmp/mossgate-market-wild-01d4b2e/reachable/` and `/tmp/mossgate-market-passage-01d4b2e/reachable/`. Verified candidate pairs are under `/tmp/mossgate-market-r24-matched/reachable/`, `/tmp/mossgate-market-wild-r24/reachable/` and `/tmp/mossgate-market-passage-r26/reachable/`.
+
+Official R35 `f49af4b` repeats all six original camera controls. Every camera position and FOV matched exactly, with a maximum orientation delta of 0.000004°. All six opened Glim's shop without an invalid capsule sample. Both passage runs reached the Drowned Places with zero invalid samples on the added walking legs. Images and receipts are under `/tmp/mossgate-market-r35-physical/reachable/`.
