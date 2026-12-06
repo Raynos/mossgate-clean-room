@@ -6,6 +6,7 @@ import { C, PropSet, barrel, basket, bench, crate, stall } from '../art/kit';
 import { mulberry32, type Rng } from '../core/math';
 import { BOUNCERS, SWINGS, ZIPLINES } from '../game/data/rigs';
 import { G } from '../render/globals';
+import { rootArchBanks } from './root-arch';
 import { caveEaves, caveFlagstones } from './cave-stone';
 import { matureCap, type FungusHue } from './fungus-cap';
 import { UPDRAFT_FOOT } from '../game/updraftride';
@@ -593,6 +594,8 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       }
     }
   }
+
+  rootArchBanks(set('roothalls'), H, TUNNELS.find(t => t.id === 'arch_pool')!);
 
   // ---- where the roots part: a great soft cap to land on, a ring of lesser ones
   {
