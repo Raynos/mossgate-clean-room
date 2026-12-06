@@ -195,6 +195,7 @@ export class Game implements PlayerHost {
     this.world.update(dt, this.engine.camera, p.pos);
     this.hud.dots.length = 0;
     for (const s of this.systems) this.guard(s, () => s.update(dt, real));
+    this.cam.frameFall(real, this.foes.fallingBoss, p.rig.root, this.paused || !p.alive || inp.looking || inp.dragging || inp.wheel !== 0);
     this.world.endLights();
     this.sim.tick(dt);
 
