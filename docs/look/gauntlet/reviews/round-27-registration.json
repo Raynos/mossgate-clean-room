@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "seedCommitment": "round-27-seed.json",
+  "holdoutMethod": "novel-holdout-origins.md",
+  "discovery": {
+    "source": "6756232fc4b7c83a3fc579580c18f59137947ebd",
+    "priorReview": "round-09.md",
+    "historicalUnits": [
+      {
+        "id": "features/day-dawn@d",
+        "frame": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/features/day-dawn-d.jpg",
+        "frameSha256": "a789b66ab08a0e268af7435992b63f0bf7d7dfa1a29573774a7b1d8bf78f8818",
+        "receipt": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/features/day-dawn-d.json",
+        "receiptSha256": "02c35590a5e0bb20ba872b1f44ae61df5779c9372fc8620973b44d86375837cf",
+        "hour": 6.400256410256409,
+        "cameraClass": "lens"
+      },
+      {
+        "id": "features/day-dawn@p",
+        "frame": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/features/day-dawn-p.jpg",
+        "frameSha256": "3816a0f2ff6e5aa032115d5180ec1cef8890e96eff7189a080959d12b1b13297",
+        "receipt": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/features/day-dawn-p.json",
+        "receiptSha256": "cb4893bb6e5fc86287b1c69d07ffb8a7697686239a4ea28cbb2e9ecdc9442e76",
+        "hour": 6.400256410256409,
+        "cameraClass": "lens"
+      },
+      {
+        "id": "reachable/hollow-pond-east@d",
+        "frame": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/reachable/hollow-pond-east-d.jpg",
+        "frameSha256": "9f2f233257ef994e8af7aa78c1c0636d31e940c65b189346f5f434824a1eca43",
+        "receipt": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/reachable/hollow-pond-east-d.json",
+        "receiptSha256": "7f73e2834c3e6851f7d659e3923099e076aac402678fd754b869e3b09f38c6be",
+        "hour": 6.400256410256409,
+        "cameraClass": "reachable"
+      },
+      {
+        "id": "reachable/hollow-pond-east@p",
+        "frame": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/reachable/hollow-pond-east-p.jpg",
+        "frameSha256": "784b3f96a4b4939fc488277b3fc28ff57bad78fae444ae7395de62001a59b519",
+        "receipt": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/reachable/hollow-pond-east-p.json",
+        "receiptSha256": "212d10d9b342b5faf1515f7106bb132ea2fe8d76e9b1181461d7e3a0efac6f88",
+        "hour": 6.400256410256409,
+        "cameraClass": "reachable"
+      },
+      {
+        "id": "reachable/hollow-east-gate@d",
+        "frame": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/reachable/hollow-east-gate-d.jpg",
+        "frameSha256": "0b651e3b7bcd99437921eaab1ca9cabae4f8c160a6a2d808f5175ac487e92a36",
+        "receipt": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/reachable/hollow-east-gate-d.json",
+        "receiptSha256": "b0bb4130df63b683e2f33740f86e2767a2998128c1ac7710c72ca029b8b11222",
+        "hour": 6.400256410256409,
+        "cameraClass": "reachable"
+      },
+      {
+        "id": "reachable/hollow-east-gate@p",
+        "frame": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/reachable/hollow-east-gate-p.jpg",
+        "frameSha256": "9a58bc9d8c1c78950b23cd9a6ca9877231beecf01630c27b151c1a1e17bcf22f",
+        "receipt": "../mossgate-remaster-artifacts/round-09/main-candidate/captures/reachable/hollow-east-gate-p.json",
+        "receiptSha256": "7f185665fe8f4b0b968730c0b2218f1b38482436283ee330aa77486fd9748eae",
+        "hour": 6.400256410256409,
+        "cameraClass": "reachable"
+      }
+    ]
+  },
+  "immediatePredecessor": "Before art changes, replay both layouts on the latest frozen predecessor at the exact registered lens and dawn route locks. Archive the native frames and confirm the same defined deficit. Earlier images establish the inspection points.",
+  "target": {
+    "path": "docs/look/gauntlet/benchmarks/village-dawn-target.png",
+    "sha256": "2ede8eb043fbdfb0154b074305b7b56b2c6c597f83eb8d2716cd24d4e18dbb63"
+  },
+  "defect": {
+    "id": "H-04",
+    "scope": "The village dawn comparison still has weak separation between moss roofs and the cooler shore and near grove. The same scene should let a viewer follow the sun direction across gaps, over foundations and down the road.",
+    "binary": "In each registered desktop and portrait dawn view, the lit moss roof and nearby open road read warmer than the continuous cool shade beneath the corresponding eaves and walls or along the near grove. A visible boundary links light and shadow to the blocking roof, wall or grove. Ambient tint across the entire scene, crushed shadows that hide the timber, or an effect confined to illuminated windows fails.",
+    "safety": [
+      "Keep roof foliage and frames, door access and both normal approach input locks.",
+      "Check noon, dusk/night and rain in both layouts. Retain readable eaves, silhouette and path contacts, and verify lighting remains driven by time and weather."
+    ]
+  },
+  "required": [
+    "features/day-dawn@d",
+    "features/day-dawn@p",
+    "reachable/hollow-pond-east@d",
+    "reachable/hollow-pond-east@p",
+    "reachable/hollow-east-gate@d",
+    "reachable/hollow-east-gate@p"
+  ],
+  "guards": [
+    "features/day-noon@d",
+    "features/day-noon@p",
+    "features/day-dusk@d",
+    "features/day-dusk@p",
+    "features/day-night@d",
+    "features/day-night@p",
+    "reachable/hollow-pond-east-rain@d",
+    "reachable/hollow-pond-east-rain@p"
+  ],
+  "locks": [
+    "../benchmarks/round-09-main-route-camera-lock.json",
+    "../benchmarks/east-gate-day-night-camera-lock.json"
+  ]
+}
