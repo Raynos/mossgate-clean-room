@@ -1044,7 +1044,7 @@ function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
   const drawSectors = sectors.map(({ faces, bounds }) => {
     const start = sorted.length;
     sorted.push(...faces);
-    return { bounds, start, end: sorted.length };
+    return { bounds: bounds.expandByScalar(0.0001), start, end: sorted.length };
   });
   geo.setIndex(sorted);
   const length = sorted.length;
@@ -1060,6 +1060,8 @@ function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
     }
     geo.setDrawRange(first, Math.max(0, end - first));
   };
+  // Keep the full mesh available to raycasts outside the renderer.
+  m.onAfterRender = () => geo.setDrawRange(0, length);
   return m;
 }
 

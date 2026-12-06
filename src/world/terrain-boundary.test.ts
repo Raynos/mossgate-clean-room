@@ -40,3 +40,29 @@ it('joins every playable edge segment to a front-facing outer hillside', () => {
     }
   }
 });
+
+it('culls terrain for the current camera and keeps the whole mesh available afterward', () => {
+  const ground = new Heights();
+  ground.bakeSurface();
+  const scene = new THREE.Scene();
+  scene.add(buildTerrain(ground, buildMaps(ground)));
+  const far = scene.getObjectByName('far-country') as THREE.Mesh<THREE.BufferGeometry, THREE.Material>;
+  const { geometry, material } = far;
+  const camera = new THREE.PerspectiveCamera(44, 1.6, 0.1, 2200);
+  const renderer = {} as THREE.WebGLRenderer;
+  const group = new THREE.Group();
+  const fullCount = geometry.getIndex()!.count;
+  const cameraRange = (z: number) => {
+    camera.position.set(0, 45, 0);
+    camera.lookAt(0, 45, z);
+    camera.updateMatrixWorld();
+    far.onBeforeRender(renderer, scene, camera, geometry, material, group);
+    const { start, count } = geometry.drawRange;
+    expect(count).toBeGreaterThan(0);
+    expect(count).toBeLessThan(fullCount);
+    far.onAfterRender(renderer, scene, camera, geometry, material, group);
+    expect(geometry.drawRange).toEqual({ start: 0, count: fullCount });
+    return start;
+  };
+  expect(cameraRange(1)).not.toBe(cameraRange(-1));
+});
