@@ -1,0 +1,325 @@
+{
+  "seedCommitment": {
+    "sha256": "2e37c714a273626c09711bbccc69500a439a4eb215f601f94cec98f92233788e",
+    "createdAt": "2026-12-06T08:03:40.918Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "94f6a65efccbea8c436df94518cee1d133b04c95"
+    }
+  },
+  "keyCommitment": "c084574aff7de6b48e9ae91b2fec4a26b61be4732d277d5a0c3938f1764983d6",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "northwest-real/nw-ridge-wall-west-d",
+      "kind": "real"
+    },
+    {
+      "name": "northwest-real/nw-ridge-wall-west-p",
+      "kind": "real"
+    },
+    {
+      "name": "northwest-real/nw-ridge-wall-east-d",
+      "kind": "real"
+    },
+    {
+      "name": "northwest-real/nw-ridge-wall-east-p",
+      "kind": "real"
+    },
+    {
+      "name": "northwest-real/nw-ridge-wall-east-p",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "5616d73d46d09a603b2158ed2647454817dc00c7",
+        "bundle": "index-BCq-RXrc.js",
+        "bundleSha256": "50edef8d868e79de114d98fd0b1501241c7d8a27694375e6e92dc2fe4974945e",
+        "sourceSha256": "24464fa5b63954637a82a0c91167988972f032ef473fec3c5c94dce8863136b6",
+        "toolingSha256": "6daf3708e9d3e2e6f38c720c590e795d346d7eaaee768f47c3922ef0de9ef818",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "golden/06-meadow-awake",
+          "golden/10-high-beacon",
+          "reachable/tarn-east-bank",
+          "zone/quarry-wide",
+          "zone/ridge-crag",
+          "zone/ridge-high-beacon"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T08:16:30.704Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "9d401ce8cab97e604057b3912b6370171b0a67536927cac518529f72a1ac09f3"
+        },
+        "url": "http://127.0.0.1:53361",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T08:18:29.366Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "547a7f17fcf88a36b0f62e1d8c648b936d7adc54",
+        "bundle": "index-BqQOQITK.js",
+        "bundleSha256": "d80037131a74fb02aeea612c25a1d99562c5b422ece7c20562b286919f885044",
+        "sourceSha256": "a881e54d5a1f8ea4febd9619bedf54ef390f071521e63f63adb692b287953796",
+        "toolingSha256": "6daf3708e9d3e2e6f38c720c590e795d346d7eaaee768f47c3922ef0de9ef818",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "golden/06-meadow-awake",
+          "golden/10-high-beacon",
+          "reachable/tarn-east-bank",
+          "zone/quarry-wide",
+          "zone/ridge-crag",
+          "zone/ridge-high-beacon"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T08:16:30.708Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "9d401ce8cab97e604057b3912b6370171b0a67536927cac518529f72a1ac09f3"
+        },
+        "url": "http://127.0.0.1:53362",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T08:18:31.136Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "northwest-real/nw-ridge-wall-west-d": {
+      "prior": {
+        "sha256": "d965333f3399862ac6074a9b47bc39ebb9cdf3b871f7cd8a8a86f9323452b3b9",
+        "raw": "{\n  \"id\": \"reachable/nw-ridge-wall-west\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    -216.22905034678945,\n    429.6285061632736,\n    -240.8297748987458\n  ],\n  \"orientation\": [\n    0.04664919803016634,\n    0.9266640389089592,\n    0.12273279636831431,\n    -0.35221338988132045\n  ],\n  \"calls\": 713,\n  \"triangles\": 2073239,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/nw-ridge-wall-west\",\n    \"target\": \"10-high-beacon\",\n    \"start\": [\n      -217,\n      430.75030639648435,\n      -235\n    ],\n    \"stop\": [\n      -211,\n      -237\n    ],\n    \"keyReleasedAt\": [\n      -212.22369384765625,\n      426.5089428710937,\n      -236.5923614501953\n    ],\n    \"walkFrames\": 57,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -211.93223571777344,\n      425.93402221679685,\n      -236.68951416015625\n    ],\n    \"postKeyupDrift\": 0.3072238443342907,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 507,\n      \"samples\": 15,\n      \"verticalPixels\": -148\n    },\n    \"sightline\": [\n      -206,\n      -230\n    ],\n    \"headingError\": 0.0009747769255694649,\n    \"targetPitch\": 0.22,\n    \"pitchError\": 0.00039999999999995595,\n    \"grounded\": true,\n    \"clearance\": {\n      \"floorSamples\": 57,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BCq-RXrc.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "f22e4341378b71ed09d34b950fcb49db054ba0d4366fb3fd3a9e28bbd8cad793",
+        "raw": "{\n  \"id\": \"reachable/nw-ridge-wall-west\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    -216.22905034678945,\n    429.6285061632736,\n    -240.8297748987458\n  ],\n  \"orientation\": [\n    0.04664919803016634,\n    0.9266640389089592,\n    0.12273279636831431,\n    -0.35221338988132045\n  ],\n  \"calls\": 713,\n  \"triangles\": 2073239,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/nw-ridge-wall-west\",\n    \"target\": \"10-high-beacon\",\n    \"start\": [\n      -217,\n      430.75030639648435,\n      -235\n    ],\n    \"stop\": [\n      -211,\n      -237\n    ],\n    \"keyReleasedAt\": [\n      -212.22369384765625,\n      426.5089428710937,\n      -236.5923614501953\n    ],\n    \"walkFrames\": 57,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -211.93223571777344,\n      425.93402221679685,\n      -236.68951416015625\n    ],\n    \"postKeyupDrift\": 0.3072238443342907,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 507,\n      \"samples\": 15,\n      \"verticalPixels\": -148\n    },\n    \"sightline\": [\n      -206,\n      -230\n    ],\n    \"headingError\": 0.0009747769255694649,\n    \"targetPitch\": 0.22,\n    \"pitchError\": 0.00039999999999995595,\n    \"grounded\": true,\n    \"clearance\": {\n      \"floorSamples\": 57,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BqQOQITK.js\"\n}"
+      }
+    },
+    "northwest-real/nw-ridge-wall-west-p": {
+      "prior": {
+        "sha256": "ceed02058ac92b0332e8d2955b9dc285311856aaaa154fb6dad234c5f0212991",
+        "raw": "{\n  \"id\": \"reachable/nw-ridge-wall-west\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    -216.4655164667035,\n    429.14101280186424,\n    -241.0981820761129\n  ],\n  \"orientation\": [\n    -0.012228492992982369,\n    0.9343741214989542,\n    -0.032220115136561624,\n    -0.35462279849547873\n  ],\n  \"calls\": 501,\n  \"triangles\": 1686546,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/nw-ridge-wall-west\",\n    \"target\": \"10-high-beacon\",\n    \"start\": [\n      -217,\n      430.75030639648435,\n      -235\n    ],\n    \"stop\": [\n      -211,\n      -237\n    ],\n    \"keyReleasedAt\": [\n      -212.22369384765625,\n      426.5089428710937,\n      -236.5923614501953\n    ],\n    \"walkFrames\": 57,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -211.93223571777344,\n      425.93402221679685,\n      -236.68951416015625\n    ],\n    \"postKeyupDrift\": 0.3072238443342907,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 180.4477155092612,\n      \"samples\": 50,\n      \"verticalPixels\": -64.10881801125703\n    },\n    \"sightline\": [\n      -206,\n      -230\n    ],\n    \"headingError\": 5.551115123125783e-16,\n    \"targetPitch\": 0.22,\n    \"pitchError\": 0,\n    \"grounded\": true,\n    \"clearance\": {\n      \"floorSamples\": 57,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": true\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BCq-RXrc.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "e422e8c58268ba698b16a4eb0786fb8bdea464df7d5654af80b0d686f1b3197f",
+        "raw": "{\n  \"id\": \"reachable/nw-ridge-wall-west\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    -216.4655164667035,\n    429.14101280186424,\n    -241.0981820761129\n  ],\n  \"orientation\": [\n    -0.012228492992982369,\n    0.9343741214989542,\n    -0.032220115136561624,\n    -0.35462279849547873\n  ],\n  \"calls\": 501,\n  \"triangles\": 1686546,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/nw-ridge-wall-west\",\n    \"target\": \"10-high-beacon\",\n    \"start\": [\n      -217,\n      430.75030639648435,\n      -235\n    ],\n    \"stop\": [\n      -211,\n      -237\n    ],\n    \"keyReleasedAt\": [\n      -212.22369384765625,\n      426.5089428710937,\n      -236.5923614501953\n    ],\n    \"walkFrames\": 57,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -211.93223571777344,\n      425.93402221679685,\n      -236.68951416015625\n    ],\n    \"postKeyupDrift\": 0.3072238443342907,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 180.4477155092612,\n      \"samples\": 50,\n      \"verticalPixels\": -64.10881801125703\n    },\n    \"sightline\": [\n      -206,\n      -230\n    ],\n    \"headingError\": 5.551115123125783e-16,\n    \"targetPitch\": 0.22,\n    \"pitchError\": 0,\n    \"grounded\": true,\n    \"clearance\": {\n      \"floorSamples\": 57,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": true\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BqQOQITK.js\"\n}"
+      }
+    },
+    "northwest-real/nw-ridge-wall-east-d": {
+      "prior": {
+        "sha256": "480ce8dcbbd1b342ba4ca7a15459683df6cc11c08752f206872402c915137ccc",
+        "raw": "{\n  \"id\": \"reachable/nw-ridge-wall-east\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    -186.66596240410735,\n    414.8309078757064,\n    -242.95529831467357\n  ],\n  \"orientation\": [\n    0.017660656673420164,\n    0.9817648565405216,\n    -0.14970791356811267,\n    0.1158162695087137\n  ],\n  \"calls\": 130,\n  \"triangles\": 936640,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/nw-ridge-wall-east\",\n    \"target\": \"10-high-beacon\",\n    \"start\": [\n      -189.97970581054688,\n      413.9992993164062,\n      -242.04385375976562\n    ],\n    \"stop\": [\n      -188,\n      -236\n    ],\n    \"keyReleasedAt\": [\n      -187.5439910888672,\n      414.07452514648435,\n      -237.2142333984375\n    ],\n    \"walkFrames\": 67,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -187.37940979003906,\n      414.0809643554687,\n      -236.9694061279297\n    ],\n    \"postKeyupDrift\": 0.2950040615114615,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 242,\n      \"samples\": 9,\n      \"verticalPixels\": -191\n    },\n    \"sightline\": [\n      -190,\n      -226\n    ],\n    \"headingError\": -0.00034489379690452737,\n    \"targetPitch\": 0.32,\n    \"pitchError\": -0.0007000000000000339,\n    \"grounded\": true,\n    \"clearance\": {\n      \"floorSamples\": 67,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BCq-RXrc.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "4fe37a2e4acfc65df64238ccb9822b29ef391ce58f1fd1a52b9ce5cf760f2897",
+        "raw": "{\n  \"id\": \"reachable/nw-ridge-wall-east\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    -186.66596240410735,\n    414.8309078757064,\n    -242.95529831467357\n  ],\n  \"orientation\": [\n    0.017660656673420164,\n    0.9817648565405216,\n    -0.14970791356811267,\n    0.1158162695087137\n  ],\n  \"calls\": 130,\n  \"triangles\": 936640,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/nw-ridge-wall-east\",\n    \"target\": \"10-high-beacon\",\n    \"start\": [\n      -189.97970581054688,\n      413.9992993164062,\n      -242.04385375976562\n    ],\n    \"stop\": [\n      -188,\n      -236\n    ],\n    \"keyReleasedAt\": [\n      -187.5439910888672,\n      414.07452514648435,\n      -237.2142333984375\n    ],\n    \"walkFrames\": 67,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -187.37940979003906,\n      414.0809643554687,\n      -236.9694061279297\n    ],\n    \"postKeyupDrift\": 0.2950040615114615,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 242,\n      \"samples\": 9,\n      \"verticalPixels\": -191\n    },\n    \"sightline\": [\n      -190,\n      -226\n    ],\n    \"headingError\": -0.00034489379690452737,\n    \"targetPitch\": 0.32,\n    \"pitchError\": -0.0007000000000000339,\n    \"grounded\": true,\n    \"clearance\": {\n      \"floorSamples\": 67,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BqQOQITK.js\"\n}"
+      }
+    },
+    "northwest-real/nw-ridge-wall-east-p": {
+      "prior": {
+        "sha256": "4414ebc34b8eb6e1818b725ef569a4540d172acc2691408c608a48cde3f40789",
+        "raw": "{\n  \"id\": \"reachable/nw-ridge-wall-east\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    -186.33419832088495,\n    415.68271454639824,\n    -243.49633033910345\n  ],\n  \"orientation\": [\n    0.018381221053257346,\n    0.9807976412764021,\n    -0.15604736033773686,\n    0.11553068385005666\n  ],\n  \"calls\": 163,\n  \"triangles\": 1060072,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/nw-ridge-wall-east\",\n    \"target\": \"10-high-beacon\",\n    \"start\": [\n      -189.97970581054688,\n      413.9992993164062,\n      -242.04385375976562\n    ],\n    \"stop\": [\n      -188,\n      -236\n    ],\n    \"keyReleasedAt\": [\n      -187.5439910888672,\n      414.07452514648435,\n      -237.2142333984375\n    ],\n    \"walkFrames\": 67,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -187.37940979003906,\n      414.0809643554687,\n      -236.9694061279297\n    ],\n    \"postKeyupDrift\": 0.2950040615114615,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 86.00559718986322,\n      \"samples\": 31,\n      \"verticalPixels\": -82.96435272045028\n    },\n    \"sightline\": [\n      -190,\n      -226\n    ],\n    \"headingError\": 5.551115123125783e-17,\n    \"targetPitch\": 0.32,\n    \"pitchError\": -5.551115123125783e-17,\n    \"grounded\": true,\n    \"clearance\": {\n      \"floorSamples\": 67,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": true\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BCq-RXrc.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "a22c1e44c6fc0ae7676ed169748f6a9e5996af35924a91771b325064c33d3cc7",
+        "raw": "{\n  \"id\": \"reachable/nw-ridge-wall-east\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    -186.33419832088495,\n    415.68271454639824,\n    -243.49633033910345\n  ],\n  \"orientation\": [\n    0.018381221053257346,\n    0.9807976412764021,\n    -0.15604736033773686,\n    0.11553068385005666\n  ],\n  \"calls\": 163,\n  \"triangles\": 1060072,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/nw-ridge-wall-east\",\n    \"target\": \"10-high-beacon\",\n    \"start\": [\n      -189.97970581054688,\n      413.9992993164062,\n      -242.04385375976562\n    ],\n    \"stop\": [\n      -188,\n      -236\n    ],\n    \"keyReleasedAt\": [\n      -187.5439910888672,\n      414.07452514648435,\n      -237.2142333984375\n    ],\n    \"walkFrames\": 67,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -187.37940979003906,\n      414.0809643554687,\n      -236.9694061279297\n    ],\n    \"postKeyupDrift\": 0.2950040615114615,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 86.00559718986322,\n      \"samples\": 31,\n      \"verticalPixels\": -82.96435272045028\n    },\n    \"sightline\": [\n      -190,\n      -226\n    ],\n    \"headingError\": 5.551115123125783e-17,\n    \"targetPitch\": 0.32,\n    \"pitchError\": -5.551115123125783e-17,\n    \"grounded\": true,\n    \"clearance\": {\n      \"floorSamples\": 67,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": true\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BqQOQITK.js\"\n}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "02",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "03",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "04",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "05",
+        "sha256": "99dc066d9ea011028b73066e35ddced9b962e538b0d5cf2e784f5061eb3adfe7"
+      },
+      {
+        "id": "06",
+        "sha256": "f9784c1676b9abfa2df4d9abb0fc73d22636c1a43fc14151bd7c1d637bea92af"
+      },
+      {
+        "id": "07",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "08",
+        "sha256": "1525827fcd81aa2263b9629f93084cc88510b0c999f57d11c0152c51aefb2aa6"
+      },
+      {
+        "id": "09",
+        "sha256": "1b9f1b31b39511dabe267fea1d51ca6e30dd4a17067491841fe8a0c451f5f205"
+      },
+      {
+        "id": "10",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "11",
+        "sha256": "a6fd227c9392b24902469b77a63d337d39aa29fe3aded4a38a5d4ba60d01896e"
+      },
+      {
+        "id": "12",
+        "sha256": "9b41c55da67a3e12bc0e634616162bfe4c5c0d068271636e0ba64e7c9cb4f6dc"
+      },
+      {
+        "id": "13",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "14",
+        "sha256": "f9784c1676b9abfa2df4d9abb0fc73d22636c1a43fc14151bd7c1d637bea92af"
+      },
+      {
+        "id": "15",
+        "sha256": "99dc066d9ea011028b73066e35ddced9b962e538b0d5cf2e784f5061eb3adfe7"
+      },
+      {
+        "id": "16",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "17",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "18",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "19",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "20",
+        "sha256": "2e9f7d7efe8a79bf2e0bde4902af1c0107f49af887a18d88e30b2ff78c087b41"
+      },
+      {
+        "id": "21",
+        "sha256": "245638874ed8fedb7d55b68b85f4d3ca3e9a2e183836666df35957fc4b018e68"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "02",
+        "sha256": "245638874ed8fedb7d55b68b85f4d3ca3e9a2e183836666df35957fc4b018e68"
+      },
+      {
+        "id": "03",
+        "sha256": "2e9f7d7efe8a79bf2e0bde4902af1c0107f49af887a18d88e30b2ff78c087b41"
+      },
+      {
+        "id": "04",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "05",
+        "sha256": "1b9f1b31b39511dabe267fea1d51ca6e30dd4a17067491841fe8a0c451f5f205"
+      },
+      {
+        "id": "06",
+        "sha256": "1525827fcd81aa2263b9629f93084cc88510b0c999f57d11c0152c51aefb2aa6"
+      },
+      {
+        "id": "07",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "08",
+        "sha256": "9b41c55da67a3e12bc0e634616162bfe4c5c0d068271636e0ba64e7c9cb4f6dc"
+      },
+      {
+        "id": "09",
+        "sha256": "a6fd227c9392b24902469b77a63d337d39aa29fe3aded4a38a5d4ba60d01896e"
+      },
+      {
+        "id": "10",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "11",
+        "sha256": "99dc066d9ea011028b73066e35ddced9b962e538b0d5cf2e784f5061eb3adfe7"
+      },
+      {
+        "id": "12",
+        "sha256": "f9784c1676b9abfa2df4d9abb0fc73d22636c1a43fc14151bd7c1d637bea92af"
+      },
+      {
+        "id": "13",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "14",
+        "sha256": "f9784c1676b9abfa2df4d9abb0fc73d22636c1a43fc14151bd7c1d637bea92af"
+      },
+      {
+        "id": "15",
+        "sha256": "99dc066d9ea011028b73066e35ddced9b962e538b0d5cf2e784f5061eb3adfe7"
+      },
+      {
+        "id": "16",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "17",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "18",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "19",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "20",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "21",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: On this ordinary close rock approach, can you read a direction to discontinuous beds, cool recessed mineral seams and lit lips on the playable rock face without a repeating diagonal stripe pattern? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 3: TARGET / reference 07. A is 08. B is 09. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: On this ordinary close rock approach, can you read a direction to discontinuous beds, cool recessed mineral seams and lit lips on the playable rock face without a repeating diagonal stripe pattern? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: On this ordinary close rock approach, can you read a direction to discontinuous beds, cool recessed mineral seams and lit lips on the playable rock face without a repeating diagonal stripe pattern? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: On this ordinary close rock approach, can you read a direction to discontinuous beds, cool recessed mineral seams and lit lips on the playable rock face without a repeating diagonal stripe pattern? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 6: TARGET / reference 16. A is 17. B is 18. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 7: TARGET / reference 19. A is 20. B is 21. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: On this ordinary close rock approach, can you read a direction to discontinuous beds, cool recessed mineral seams and lit lips on the playable rock face without a repeating diagonal stripe pattern? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: On this ordinary close rock approach, can you read a direction to discontinuous beds, cool recessed mineral seams and lit lips on the playable rock face without a repeating diagonal stripe pattern? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: On this ordinary close rock approach, can you read a direction to discontinuous beds, cool recessed mineral seams and lit lips on the playable rock face without a repeating diagonal stripe pattern? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 3: TARGET / reference 07. A is 08. B is 09. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: On this ordinary close rock approach, can you read a direction to discontinuous beds, cool recessed mineral seams and lit lips on the playable rock face without a repeating diagonal stripe pattern? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: On this ordinary close rock approach, can you read a direction to discontinuous beds, cool recessed mineral seams and lit lips on the playable rock face without a repeating diagonal stripe pattern? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: On this ordinary close rock approach, can you read a direction to discontinuous beds, cool recessed mineral seams and lit lips on the playable rock face without a repeating diagonal stripe pattern? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 6: TARGET / reference 16. A is 17. B is 18. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 7: TARGET / reference 19. A is 20. B is 21. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}
