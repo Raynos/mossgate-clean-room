@@ -144,21 +144,21 @@ function toadstool(ps: PropSet, h: number, r: number, hue: keyof typeof HUES, li
 }
 
 /** A huddle of little glowing mushrooms. */
-function shrooms(ps: PropSet, r: Rng, n: number, s: number, hue: keyof typeof HUES, lit: number): void {
+function shrooms(ps: PropSet, r: Rng, n: number, s: number, hue: keyof typeof HUES, lit: number,
+  footing: (x: number, z: number, capHeight: number) => number | null): void {
   const [c0, c1] = HUES[hue];
-  // their light lies on the stone under them: a thin pool of the cap's colour, brightest at its heart (no dice drawn)
-  ps.leaf.cyl(s * 1.3, s * 1.3, 0.01, 9, [0, 0.016, 0, 0, 0, 0, 1.15, 1, 0.8], { color: lerpHex(c0, 0x1a2238, 0.62), glow: lit * 0.06, flat: true });
-  ps.leaf.cyl(s * 0.62, s * 0.62, 0.012, 8, [s * 0.1, 0.022, 0, 0, 0, 0, 1.1, 1, 0.8], { color: lerpHex(c0, 0x1a2238, 0.4), glow: lit * 0.13, flat: true });
   for (let i = 0; i < n; i++) {
     const a = r() * TAU, d = r() * s * 1.6, h = s * (0.35 + r() * 0.9), cr = h * (0.3 + r() * 0.2);
     const x = Math.cos(a) * d, z = Math.sin(a) * d;
     const tx = x + (r() - 0.5) * h * 0.3, tz = z + (r() - 0.5) * h * 0.3, g = lit * (0.7 + r() * 0.6);
-    ps.wood.limb(x, -0.1, z, tx, h, tz, h * 0.07, h * 0.05, 4, { color: 0xb8ac8c, colorTop: 0xe8dcc0 });
+    const foot = footing(x, z, h + cr * 0.7);
+    if (foot === null) continue;
+    ps.wood.limb(x, foot - 0.1, z, tx, foot + h, tz, h * 0.07, h * 0.05, 4, { color: 0xb8ac8c, colorTop: 0xe8dcc0 });
     // a domed cap that sits on its stalk: dark gills underneath, the colour on top, and the light kept to a thin
     // lip round the rim, so a huddle of them reads as mushrooms and not as lit triangles
-    ps.leaf.cyl(cr * 0.92, cr * 0.22, cr * 0.2, 7, [tx, h * 0.9, tz], { color: lerpHex(c0, 0x0e1420, 0.72), colorTop: lerpHex(c0, 0x0e1420, 0.5), flat: true });
-    ps.leaf.lathe([[cr * 0.97, 0], [cr, cr * 0.07], [cr * 0.84, cr * 0.36], [cr * 0.5, cr * 0.6], [0, cr * 0.7]], 7, [tx, h * 0.99, tz], { color: lerpHex(c0, 0x0e1420, 0.25), colorTop: c1, glow: g * 0.42 });
-    ps.leaf.cyl(cr * 1.03, cr * 1.03, cr * 0.07, 7, [tx, h * 1.0, tz], { color: lerpHex(c1, 0xffffff, 0.45), glow: g * 1.5, flat: true }, true);
+    ps.leaf.cyl(cr * 0.92, cr * 0.22, cr * 0.2, 7, [tx, foot + h * 0.9, tz], { color: lerpHex(c0, 0x0e1420, 0.72), colorTop: lerpHex(c0, 0x0e1420, 0.5), flat: true });
+    ps.leaf.lathe([[cr * 0.97, 0], [cr, cr * 0.07], [cr * 0.84, cr * 0.36], [cr * 0.5, cr * 0.6], [0, cr * 0.7]], 7, [tx, foot + h * 0.99, tz], { color: lerpHex(c0, 0x0e1420, 0.25), colorTop: c1, glow: g * 0.42 });
+    ps.leaf.cyl(cr * 1.03, cr * 1.03, cr * 0.07, 7, [tx, foot + h, tz], { color: lerpHex(c1, 0xffffff, 0.45), glow: g * 1.5, flat: true }, true);
   }
 }
 
@@ -515,7 +515,14 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     }, 2.5);
     for (let i = 0; i < n * F.small; i++) tryAt((x, z, p) => {
       const hue = pick();
-      ps.at(x, p.f, z, 0, 1, () => shrooms(ps, r, 3 + Math.floor(r() * 5), 0.35 + r() * 0.5, hue, (0.7 + r() * 0.9) * F.lit));
+      ps.at(x, p.f, z, 0, 1, () => shrooms(ps, r, 3 + Math.floor(r() * 5), 0.35 + r() * 0.5, hue, (0.7 + r() * 0.9) * F.lit,
+        (dx, dz, capHeight) => {
+          const stemX = x + dx, stemZ = z + dz;
+          const floor = H.floorAt(stemX, stemZ);
+          const foot = floor + U.treadLift(stemX, floor, stemZ);
+          return foot + capHeight <= H.ceilAt(stemX, stemZ) ? foot - p.f : null;
+        }));
+      // The ambient pool shades the actual rock and stair meshes.
       pool(x, z, 4.5, HUES[hue][1], 0.6);
     });
     for (let i = 0; i < n * F.crystal; i++) tryAt((x, z, p) => {
