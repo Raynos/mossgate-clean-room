@@ -6,4 +6,6 @@ Before viewing the candidate, use `node tools/look/holdout-origins.mjs <frozen p
 
 For the separate underground tranche, add `--cave`. It uses the archived room and tunnel network as centers for new offsets, excludes known cave origins from the historical overview index, and tests the frozen camera's floor and ceiling clearance as well as the boom sweep. It reports familiar cave stations and new origins. These pictures supplement the ordinary walk and interaction checks.
 
+Use `--elevated` for a surface skyline tranche. It sorts the legal surface origins by predecessor ground elevation and retains the highest quarter. The selection uses no imagery, and the pool receipt records the resulting minimum elevation.
+
 Lock that pool and use the corresponding private seed with `gauntlet-blind.mjs draw` to select the concealed tranche. Run `node tools/look/holdout-retakes.mjs <geometry-screen JSON> <sealed draw JSON> <prior clean run> <candidate clean run> <new output directory>` to retake the same literal origin, camera position, rotation and FOV in both frozen builds. Preserve the prior and candidate photographs, known pose repeats, source hashes, and original reviewer seals. A change in whether the pose fits is recorded and leaves that comparison ineligible for image scoring. Keep ordinary movement checks separate from the frozen camera evidence.

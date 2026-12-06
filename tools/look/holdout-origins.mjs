@@ -7,10 +7,12 @@ import { dryCameraClearance, seedBoot, startupTicks, supportAt } from './spatial
 
 const [url, bundleSha256, commit, commitmentPath, destination, ...options] = process.argv.slice(2);
 const underground = options.includes('--cave');
-const additionalIndexes = options.filter(argument => argument !== '--cave');
+const elevated = options.includes('--elevated');
+const additionalIndexes = options.filter(argument => !argument.startsWith('--'));
 if (!url || !/^[a-f0-9]{64}$/.test(bundleSha256 ?? '') || !/^[a-f0-9]{40}$/.test(commit ?? '') ||
-    !commitmentPath || !destination) {
-  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave] [earlier index JSON ...]');
+    !commitmentPath || !destination || (underground && elevated) ||
+    options.some(argument => argument.startsWith('--') && !['--cave', '--elevated'].includes(argument))) {
+  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave or --elevated] [earlier index JSON ...]');
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -108,7 +110,9 @@ try {
   await closeSession(session);
 }
 
-if (result.admitted.length < 12) throw Error('Fewer than twelve legal new origins');
+const eligible = elevated ? result.admitted.toSorted((a, b) => b.floor - a.floor).slice(0, Math.ceil(result.admitted.length / 4))
+  : result.admitted;
+if (eligible.length < 12) throw Error('Fewer than twelve legal new origins');
 const directory = resolve(destination);
 mkdirSync(directory);
 const save = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
@@ -117,17 +121,18 @@ const sourceDirectories = {};
 for (const [mode, viewport] of modes) {
   const local = join(directory, mode);
   mkdirSync(local);
-  const records = result.admitted.filter(cell => cell.mode === mode).map(({ mode: _, ...record }) => record);
+  const records = eligible.filter(cell => cell.mode === mode).map(({ mode: _, ...record }) => record);
   const file = join(local, 'index.json');
   save(file, { hour: 8, dryGroundScreen: true, environment: { viewport }, records });
   sourceIndexes[mode] = hash(readFileSync(file));
   sourceDirectories[mode] = local;
 }
 const poolFile = join(directory, 'pool.json');
-save(poolFile, result.admitted.map(cell => ({ id: cell.mode + '/' + cell.id + '@0' })));
+save(poolFile, eligible.map(cell => ({ id: cell.mode + '/' + cell.id + '@0' })));
 save(join(directory, 'geometry-screen.json'), { poseSource: commit, predecessorBundleSha256: bundleSha256,
   seedCommitment: commitment.sha256, sourceIndexes, sourceDirectories, poolFile, poolSha256: hash(readFileSync(poolFile)),
   earlierIndexes, minimumEarlierOriginDistanceMetres: 0.75,
-  poses: result.admitted.length, rejected: result.rejected, familiarSquares: !underground, familiarCaveStations: underground, newOrigins: true,
+  poses: eligible.length, rejected: result.rejected, familiarSquares: !underground, familiarCaveStations: underground, newOrigins: true,
+  ...(elevated ? { elevation: { available: result.admitted.length, minimumFloorMetres: eligible.at(-1).floor, topFraction: 0.25 } } : {}),
   eligibility: 'Dry offsets, real capsule fit, unobstructed camera sphere sweep. No visual candidate inspection.' });
-console.log(`Screened ${result.admitted.length} unseen sub-cell camera origins`);
+console.log(`Screened ${eligible.length} unseen ${underground ? 'cave' : 'surface'} camera origins`);
