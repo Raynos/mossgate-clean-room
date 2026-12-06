@@ -142,12 +142,31 @@ function readEvidence(root, name) {
   return readFileSync(evidencePath(root, name), 'utf8');
 }
 
-function reviewOutput(root, reviewer, seal) {
+function reviewStreams(root, reviewer, seal) {
   const stdout = checkedFile(root, { path: reviewer + '.stdout', sha256: seal.logs[reviewer + '.stdout'] }).toString('utf8');
   const stderr = checkedFile(root, { path: reviewer + '.stderr', sha256: seal.logs[reviewer + '.stderr'] }).toString('utf8');
+  return { stdout, stderr };
+}
+
+const claudeInit = event => event?.type === 'system' && event.subtype === 'init';
+const codexSession = stderr => stderr.match(/^session id: (\S+)$/m)?.[1];
+
+function failedReviewSession(reviewer, { stdout, stderr }) {
+  if (reviewer === 'codex') return codexSession(stderr);
+  for (const line of stdout.split('\n')) {
+    try {
+      const event = JSON.parse(line);
+      if (claudeInit(event) && typeof event.session_id === 'string' && event.session_id) return event.session_id;
+    } catch {
+      // An interrupted stream may end with a partial event.
+    }
+  }
+}
+
+function reviewOutput(reviewer, { stdout, stderr }) {
   if (reviewer === 'claude') {
     const events = stdout.trim().split('\n').map(line => JSON.parse(line));
-    const start = events.find(event => event.type === 'system' && event.subtype === 'init');
+    const start = events.find(claudeInit);
     const end = events.find(event => event.type === 'result' && event.subtype === 'success' && !event.is_error);
     const model = 'claude-opus-5-5';
     if (start?.model !== model || !start.session_id || start.tools?.length !== 0 || start.mcp_servers?.length !== 0 ||
@@ -156,12 +175,30 @@ function reviewOutput(root, reviewer, seal) {
     }
     return { session: start.session_id, model, answer: end.result };
   }
-  const session = stderr.match(/^session id: (\S+)$/m)?.[1];
+  const session = codexSession(stderr);
   const model = stderr.match(/^model: (\S+)$/m)?.[1];
   if (!session || model !== 'gpt-6.2-astra' || !/^sandbox: read-only$/m.test(stderr) || !/^approval: never$/m.test(stderr)) {
     throw Error('Codex transport does not prove an isolated GPT-6.2 Astra session');
   }
   return { session, model, answer: stdout };
+}
+
+function initialReview(root, reviewer, seal, panels) {
+  const streams = reviewStreams(root, reviewer, seal);
+  const exit = seal.exits?.[reviewer];
+  if (seal.exits !== undefined && (!exit ||
+      (exit.code !== null && (!Number.isSafeInteger(exit.code) || exit.code < 0)) ||
+      (exit.signal !== null && (typeof exit.signal !== 'string' || !exit.signal)) ||
+      (exit.error !== undefined && (typeof exit.error !== 'string' || !exit.error)))) {
+    throw Error('Invalid reviewer exit: ' + reviewer);
+  }
+  if (exit && (exit.code !== 0 || exit.signal !== null || exit.error)) {
+    const reason = exit.error ?? exit.signal ?? (exit.code === null ? 'no exit status' : 'exit code ' + exit.code);
+    const transportError = 'Reviewer did not complete: ' + reason;
+    return { session: failedReviewSession(reviewer, streams), exit, real: [], calibrated: false, transportError };
+  }
+  const { session, model, answer } = reviewOutput(reviewer, streams);
+  return { session, model, ...(exit ? { exit } : {}), ...scoreAnswer(panels, answer) };
 }
 
 function parseAnswers(text) {
@@ -268,6 +305,7 @@ export function verifyBlindReceipt(root, receipt, { candidateRevision, targetHas
       sha256(packetBytes) !== seal.packetSha256 || sha256(keyBytes) !== packet.keyCommitment ||
       seal.keyCommitment !== packet.keyCommitment ||
       !(Date.parse(seal.sealedAt) <= Date.parse(receipt.revealedAt))) throw Error('Invalid blind packet commitment chain');
+  if (packet.reviewExitsRequired && seal.exits === undefined) throw Error('Missing reviewer exits');
   const scenes = packet.scenePlan.filter(scene => scene.kind === 'real');
   if (scenes.length < 1 || scenes.length > 4 || packet.scenePlan.length !== scenes.length + 3) {
     throw Error('Packet must have one to four real groups and three calibration groups');
@@ -301,13 +339,12 @@ export function verifyBlindReceipt(root, receipt, { candidateRevision, targetHas
           const real = panels.find(panel => panel.kind === 'real' && panel.scene === expectedDuplicate && panel.role === role);
           return !duplicate || duplicate.scene !== expectedDuplicate || duplicate.sha256 !== real?.sha256;
         })) throw Error('Invalid calibration images');
-    const { session, model, answer } = reviewOutput(root, reviewer, seal);
-    return [reviewer, { session, model, ...scoreAnswer(panels, answer) }];
+    return [reviewer, initialReview(root, reviewer, seal, panels)];
   }));
   for (const reviewer of reviewerNames) {
     const path = receipt[reviewer + 'Replacement'];
     if (!path) continue;
-    const replacement = verifyReplacement(root, evidencePath(root, path), reviewer);
+    const replacement = verifyReplacement(root, evidencePath(root, path), reviewer, judges[reviewer]);
     judges[reviewer] = { ...replacement, initial: judges[reviewer] };
   }
   const builds = packet.builds;
@@ -389,7 +426,7 @@ export function verifyLedger(root, auditRuns = new Map()) {
   return rows;
 }
 
-function verifyReplacement(roundRoot, replacementRoot, reviewer) {
+function verifyReplacement(roundRoot, replacementRoot, reviewer, previous) {
   const seal = JSON.parse(readEvidence(replacementRoot, 'raw-seal.json'));
   const original = JSON.parse(readEvidence(roundRoot, 'raw-seal.json'));
   if (seal.originalPacketSha256 !== original.packetSha256 ||
@@ -414,9 +451,8 @@ function verifyReplacement(roundRoot, replacementRoot, reviewer) {
     if (first.role !== 'target' || second.role === 'target' || third.role === 'target' ||
         first.group !== second.group || first.group !== third.group) throw Error('Replacement needs target-first group attachments');
   }
-  const previous = reviewOutput(roundRoot, reviewer, original);
-  if (scoreAnswer(panels, previous.answer).calibrated) throw Error('A calibrated reviewer cannot be replaced');
-  const replacement = reviewOutput(replacementRoot, reviewer, seal);
+  if (previous.calibrated) throw Error('A calibrated reviewer cannot be replaced');
+  const replacement = reviewOutput(reviewer, reviewStreams(replacementRoot, reviewer, seal));
   if (replacement.session === previous.session) throw Error('Replacement is not a fresh session');
   return { session: replacement.session, model: replacement.model, ...scoreAnswer(panels, replacement.answer) };
 }

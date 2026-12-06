@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { createServer } from 'vite';
 import { verifyBlindReceipt, verifyCameraTargets, verifyTargets } from './gauntlet-evidence.mjs';
+import { receiveBlindPacket } from './gauntlet-review-runtime.mjs';
 import { zoneHabitat } from './zone-habitat.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -106,10 +107,7 @@ if (options.includes('--run')) {
       if (sealed.length > 1) throw Error('Multiple sealed receipts for one packet');
       let path = sealed[0];
       if (!path) {
-        const argv = [join(root, 'tools/look/gauntlet-blind.mjs'), input.path];
-        const { stdout } = await run(process.execPath, argv,
-          { cwd: root, maxBuffer: 4 * 1024 * 1024, env: { ...process.env, LOOK_PACKET_TRANSPORT: transport } });
-        path = join(stdout.trimStart().split('\n', 1)[0], 'coordinator');
+        path = await receiveBlindPacket(root, input.path, { ...process.env, LOOK_PACKET_TRANSPORT: transport });
       }
       const receipt = read(join(path, 'receipt.json'));
       const checked = verifyBlindReceipt(path, receipt, { candidateRevision: report.revisions.candidate, targetHashes, witnessRoot: root });
@@ -122,7 +120,7 @@ if (options.includes('--run')) {
         }
       }
       writeFileSync(assignment, JSON.stringify({ path, entries: input.entries }, null, 2) + '\n', { flag: 'wx' });
-      console.log(input.entries.length + ' independent verdicts sealed at ' + path);
+      console.log(input.entries.length + ' views archived for independent review at ' + path);
     } catch (error) {
       if (error.code === 'EEXIST') continue;
       console.error('Packet remains pending: ' + input.path, error.stderr?.trim() || error.message);
