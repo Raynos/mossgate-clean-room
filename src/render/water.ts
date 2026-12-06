@@ -127,6 +127,12 @@ void main() {
       clearWater = mix(clearWater,bankAndSky*vec3(0.76,0.92,0.99),film*reflection);
     }
     vec3 lamps = pointLights(vWp, N) + texture2D(uLampTex, vWp.xz / 500.0 + 0.5).rgb * 2.0 * uLamp.x;
+    // The open water returns a broad blue sky wash between the reflected banks.
+    // Small waves catch the moon along its reflected bearing as the camera moves.
+    float moonSky = uLamp.y * (1.0 - uFog.w * 0.76) * (1.0 - inkBank * 0.82) * (1.0 - weed);
+    float moonPath = smoothstep(0.70, 0.99, dot(R, uSunDir)) * sh;
+    clearWater += moonSky * (vec3(0.010, 0.038, 0.115) * (0.42 + 0.58 * shelf)
+                        + vec3(0.12, 0.19, 0.30) * moonPath * (0.12 + glimmer * 0.88));
     clearWater += lamps * (0.12 + glimmer * 0.84) + uSunColor * glint * sh * sunVis * 1.2;
     col = mix(clearWater, col, max(murk, smoothstep(0.5, 1.8, speed)));
   }

@@ -635,7 +635,12 @@ export class Under {
         // buttresses and little shuttered windows
         for (const u of [0.22, 0.5, 0.78]) S.box(0.7, wall * 0.8, 0.5, [x0 + L * u, wall * 0.36, zc + s * (hw + 0.4), s * -0.12, 0, 0], { ...sc, seed: Math.round(u * 40) + s });
         for (const u of [0.36, 0.64]) {
-          W.box(1.0, 0.9, 0.12, [x0 + L * u, 1.9, zc + s * (hw + 0.32)], { color: 0x2a2f38 });
+          const x = x0 + L * u, z = zc + s * (hw + 0.42);
+          W.box(1.0, 0.9, 0.12, [x, 1.9, z - s * 0.10], { color: 0x2a2f38 });
+          ps.glowG.box(0.82, 0.73, 0.05, [x, 1.9, z], { color: 0xffb354, colorTop: C.glowWarm });
+          W.box(0.07, 0.78, 0.08, [x, 1.9, z + s * 0.05], beam);
+          W.box(0.85, 0.07, 0.08, [x, 1.94, z + s * 0.05], beam);
+          ps.spot(`window:wellhouse:${s}:${u}`, x, 1.9, z, s === 1 ? 0 : Math.PI);
           for (const q of [-1, 1]) W.box(0.5, 1.0, 0.07, [x0 + L * u + q * 0.78, 1.9, zc + s * (hw + 0.36), 0, q * s * 0.5, 0], { color: C.clothGreen, colorTop: 0x6aa860 });
           W.box(1.3, 0.12, 0.26, [x0 + L * u, 1.36, zc + s * (hw + 0.36)], beam);
         }
@@ -693,6 +698,7 @@ export class Under {
           const [vx,vy,vz] = onRoof(L*fraction,slope*0.28,0.34);
           ps.at(vx,vy,vz,s===1 ? 0 : Math.PI,1,()=>{
             W.box(1.27,0.65,0.13,[0,0.32,0],{color:0x342c25});
+            if (fraction === 0) ps.glowG.box(1.08,0.42,0.02,[0,0.32,0.079],{color:0xe49e47});
             for (let j=0;j<3;j++) W.box(1.13,0.085,0.11,[0,0.14+j*0.17,0.08,-0.28,0,0],{color:C.timberLight});
             for (const side of [-1,1]) {
               W.box(0.14,0.73,0.20,[side*0.67,0.35,0],beam);

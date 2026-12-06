@@ -235,7 +235,10 @@ export class Sky {
 
   update(dt: number): void {
     if (this.running) this.tod = (this.tod + dt / this.dayLength) % 1;
-    const th = (this.tod - 0.25) * Math.PI * 2;
+    // The Hollow's summer dusk still has a low, warm sun at half past six.
+    // Ease the longer evening into the same night sky by mid-evening.
+    const evening = LOOK === 'cel' ? smoothstep(0.51, 0.735, this.tod) * (1 - smoothstep(0.80, 0.92, this.tod)) : 0;
+    const th = (this.tod - 0.25 - 0.039 * evening) * Math.PI * 2;
     // the sun rises in the east (+x), swings through the south (+z) and sets in the west
     const arc = Math.sin(th);
     // Once the coloured light of sunrise has passed, the higher summer
@@ -264,6 +267,13 @@ export class Sky {
       fs.lerp(_a.setHex(DUSK_TINT.fogSun, THREE.SRGBColorSpace), dusk * 0.7);
       cl.lerp(_a.setHex(DUSK_TINT.cloudLit, THREE.SRGBColorSpace), dusk * 0.7);
       zen.lerp(_a.setHex(DUSK_TINT.zenith, THREE.SRGBColorSpace), dusk * 0.4);
+      if (LOOK === 'cel') {
+        const clear = dusk * (1 - this.overcast) * (1 - this.mistfall);
+        sky.lerp(_a.setHex(0xae8fb9, THREE.SRGBColorSpace), clear * 0.83);
+        gr.lerp(_a.setHex(0x8c6477, THREE.SRGBColorSpace), clear * 0.78);
+        hor.lerp(_a.setHex(0xf5abaf, THREE.SRGBColorSpace), clear * 0.72);
+        cs.lerp(_a.setHex(0x92789c, THREE.SRGBColorSpace), clear * 0.68);
+      }
     }
     // Before the sun clears the hill the eastern sky is already a broad light
     // source. Its reflected pink warms the plaster while the sky side stays violet.

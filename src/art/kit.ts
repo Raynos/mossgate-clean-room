@@ -319,6 +319,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     S.box(0.64,0.16,1.40,[front,0.15,doorZ],{color:C.stone,colorTop:C.stoneLight});
     // Deep-set twin lights beneath one lintel fill the other half of the bay.
     const lightZ = -d * 0.24, lightY = base + h * 0.58;
+    ps.spot(`window:${ps.spots.size}`, front+sx*0.15, lightY+0.05, lightZ, sx*Math.PI/2);
     W.box(0.24,0.98,1.27,[front,lightY,lightZ],{color:0x423629});
     for (const pane of [-1,1]) {
       Gl.box(0.025,0.53,0.34,[front+sx*0.13,lightY+0.05,lightZ+pane*0.25],{color:0xeaac59});
@@ -494,6 +495,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
         W.box(1.32,0.13,0.46,[0,-0.02,0.08],{color:C.timber,colorTop:C.plankLight});
         W.box(0.77,0.70,0.16,[0,0.45,0.12],{color:C.timber});
         Gl.box(0.44,0.43,0.03,[0,0.46,0.20],{color:C.glowWarm});
+        ps.spot(`window:${ps.spots.size}`, 0, 0.46, 0.22);
         W.box(0.055,0.45,0.07,[0,0.46,0.22],{color:C.timber});
       });
     }
@@ -524,6 +526,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     const nw = o.windows ?? 2;
     const shut = o.shutter ?? C.clothGreen;
     const win = (x: number, z: number, ry: number) => {
+      ps.spot(`window:${ps.spots.size}`, x, base + 1.45, z, ry);
       const mtx = new THREE.Matrix4().compose(new THREE.Vector3(x, base + 1.45, z), new THREE.Quaternion().setFromAxisAngle(_up, ry), new THREE.Vector3(1, 1, 1));
       Gl.add(new THREE.PlaneGeometry(0.74, 0.74), { color: C.glowWarm, colorTop: C.glowHot }, mtx);
       const fr = (fx: number, fy: number, fw: number, fh: number, col: number, fz = 0.03) => W.add(new THREE.BoxGeometry(fw, fh, 0.08), { color: col, flat: true }, mtx.clone().multiply(new THREE.Matrix4().makeTranslation(fx, fy, fz)));

@@ -2,6 +2,7 @@
 // lays a pool of its own colour on the ground, for one texture read and no draws. Redrawn when a fire changes.
 import * as THREE from 'three';
 import { G } from '../render/globals';
+import { smoothstep } from '../core/math';
 import type { Heights } from './heights';
 import { HALF } from './layout';
 
@@ -13,6 +14,8 @@ export interface LampSource {
   r: number; g: number; b: number;
   /** metres to nothing */
   reach: number;
+  /** Outward normal of a window. Lanterns and hearths light every direction. */
+  facing?: readonly [number, number];
 }
 
 /** What one source gives a point on the ground `d` metres off along the ground, hanging `hang` metres over it. */
@@ -47,7 +50,14 @@ export class LampMap {
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const x = -HALF + ((i + 0.5) / n) * 500, z = -HALF + ((j + 0.5) / n) * 500;
       const hang = Math.max(1, L.y - H.h(x, z));
-      const e = lampFall(Math.hypot(x - L.x, z - L.z), hang, L.reach);
+      const dx = x - L.x, dz = z - L.z;
+      let e = lampFall(Math.hypot(dx, dz), hang, L.reach);
+      if (L.facing) {
+        const forward = dx * L.facing[0] + dz * L.facing[1];
+        const across = Math.abs(dx * L.facing[1] - dz * L.facing[0]);
+        const width = 0.56 + Math.max(0, forward) * 0.45;
+        e *= smoothstep(-0.35, 0.42, forward) * (1 - smoothstep(width * 0.68, width + 0.58, across));
+      }
       if (e <= 0) continue;
       const k = (j * n + i) * 3;
       out[k] += L.r * e; out[k + 1] += L.g * e; out[k + 2] += L.b * e;

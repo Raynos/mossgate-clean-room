@@ -141,7 +141,15 @@ export class World {
         this.fires.add(k.slice(6) as FireId, s.x, s.y, s.z, true);
       } else if (k.startsWith('smoke:')) this.smokeSpots.push(s);
       // a lantern on the surface lays an amber pool (the ones under the hills light the cave map)
-      else if (k.startsWith('lamp:') && s.y > this.H.h(s.x, s.z) - 3) this.lamps.fixed.push({ x: s.x, y: s.y, z: s.z, r: 4.6, g: 2.5, b: 0.95, reach: 12 });
+      else if (k.startsWith('lamp:') && s.y > this.H.h(s.x, s.z) - 3) {
+        // The village lanes have closely spaced lanterns; cool intervals distinguish each pool.
+        const reach = name === 'hollow' ? 8.4 : 12;
+        this.lamps.fixed.push({ x: s.x, y: s.y, z: s.z, r: 4.6, g: 2.5, b: 0.95, reach });
+      } else if (k.startsWith('window:') && s.y > this.H.h(s.x, s.z) - 3) {
+        this.lamps.fixed.push({
+          x: s.x, y: s.y, z: s.z, r: 6.2, g: 2.87, b: 0.70, reach: 7.5, facing: [Math.sin(s.ry), Math.cos(s.ry)],
+        });
+      }
     }
     return group;
   }

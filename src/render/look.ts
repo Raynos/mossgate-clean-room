@@ -87,6 +87,18 @@ vec3 lookPools(vec3 wp, vec3 N, float ground, float w) {
   return t * near * facing * max(uLamp.x, (1.0 - w) * 0.5) * (1.0 + uLamp.y * (0.25 + 1.5 * broken));
 }
 
+// Use the same moonlight palette for a blade of grass and the ground beneath it.
+vec3 lookMoon(vec3 color, float night, float lamp) {
+  float value = lkLuma(color);
+#ifdef LOOK_CEL
+  vec3 moon = (value * vec3(0.29, 0.58, 1.56) + color * 0.35) * 2.1 + vec3(0.004, 0.012, 0.044);
+  return mix(color, moon, night * 0.80 * (1.0 - 0.6 * lamp));
+#else
+  vec3 moon = (value * vec3(0.46, 0.66, 1.42) + color * 0.35) * 2.1 + vec3(0.008, 0.014, 0.036);
+  return mix(color, moon, night * 0.72 * (1.0 - 0.6 * lamp));
+#endif
+}
+
 // Light over the hills on pigment \`a\`, painted \`w\` (0 paper, 1 paint): one sun, one sky term.
 vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
   float ndl = dot(N, uSunDir);
@@ -193,11 +205,10 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
 #endif
   // a lamp or a carried flame paints what it lights, awake or not
   vec3 lamps = pointLights(wp, N) + lookPools(wp, N, pl.ground, w) * (1.0 - pl.under);
-  float oy = lkLuma(over);
   // (and where a fire's light falls the night's blue is held back, so the pool is ochre on the path and the
   // turf, not pink on one and lime on the other)
   float lit2 = clamp(lkLuma(lamps) * 2.2, 0.0, 1.0);
-  over = mix(over, (vec3(oy) * vec3(0.46, 0.66, 1.42) + over * 0.35) * 2.1 + vec3(0.008, 0.014, 0.036), night * 0.72 * (1.0 - 0.6 * lit2));
+  over = lookMoon(over, night, lit2);
   lamps = mix(lamps, vec3(lkLuma(lamps)) * vec3(1.5, 1.02, 0.42), 0.35 * night);
   float side = dot(N.xz, vec2(0.6, 0.8));
   float k = smoothstep(-0.05, 0.3, N.y * 0.7 + side * 0.4);
@@ -429,8 +440,7 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
     // ends, with cool ground past its edge, where on the path it only fades.
     float ngt = uLamp.y;
     float ly = lkLuma(lampL);
-    float cy = lkLuma(c);
-    c = mix(c, (vec3(cy) * vec3(0.46, 0.66, 1.42) + c * 0.35) * 2.1 + vec3(0.008, 0.014, 0.036), ngt * 0.72 * (1.0 - 0.6 * clamp(ly * 2.2, 0.0, 1.0)));
+    c = lookMoon(c, ngt, clamp(ly * 2.2, 0.0, 1.0));
     lampA = mix(lampA, vec3(lkLuma(lampA)) * vec3(1.62, 1.2, 0.5), 0.72 * ngt);
     lampL = mix(lampL, vec3(ly) * vec3(1.5, 1.02, 0.42), 0.35 * ngt);
     lampL *= mix(1.0, smoothstep(0.05, 0.3, ly) * mix(0.3, 1.15, smoothstep(0.1, 0.8, t)), ngt);
