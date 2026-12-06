@@ -1,0 +1,257 @@
+{
+  "method": {
+    "root": "Raycast downward against the rendered terrain, using terminal cap centers, rings, edge midpoints and triangle centroids from the live instanced meshes. Negative means beneath terrain.",
+    "lod": "Activated each candidate mesh through the game InstanceField.update distance selection using the runtime draw-distance scale.",
+    "collision": "SHA-256 over live parentless Rapier shapes, transforms and collision properties, including triangle-mesh vertices and indices. The corridor includes all triangle meshes conservatively and other shapes with bounds reaching within 12 m of the recorded route segment.",
+    "route": {
+      "route": "reachable/shrine-rain-west",
+      "start": [
+        -28.49789047241211,
+        235.9202130126953,
+        -5.96425199508667
+      ],
+      "stop": [
+        -24.497890955682017,
+        -5.964252110360369
+      ]
+    },
+    "limits": "One flagged oak. The route check is a collider fingerprint."
+  },
+  "r78": {
+    "build": "http://127.0.0.1:5474",
+    "bundle": "index-Dnl9dGgZ.js",
+    "colliderFingerprint": {
+      "allStatic": {
+        "count": 3302,
+        "sha256": "4bbf78e0b619d5f746e23558e229b20f2ebe07df660f3cf17df01459b4373b5d"
+      },
+      "bakedTerrain": {
+        "sha256": "a7688b00e6564f790a59989b22e53d6f087178e63e1b9a5cbd1fc4d38db308b4",
+        "shapeHash": [
+          "b96faf0693519fa0fd2e106581d2ae99744e9ebafece06e972f14114883f1efa",
+          "9bbc42754582bdf3db865e1de6aef062e6180f9e956d046fa3bfe5e72584d880"
+        ]
+      },
+      "canopyFootprints": {
+        "count": 388,
+        "sha256": "3d17408aa635104b7f52b05da2e44739ccdcacbde9a0ee2faa67b243d3dbffb5"
+      },
+      "trunkPlacements": {
+        "count": 388,
+        "sha256": "24eff8792902b415848d991e233b998700a45d7a7b2498709884c93de1a8c4b2"
+      },
+      "westRainCorridor": {
+        "count": 150,
+        "sha256": "051507b3eba9ab714c49ddb9473257a3110ea9ffda44cde99808e9fec4278096"
+      }
+    },
+    "flaggedOak": {
+      "location": [
+        -46.599026,
+        248.135605,
+        -35.737057
+      ],
+      "lodActivation": {},
+      "reports": [
+        {
+          "downhillRoot": {
+            "bottomGap": 1.722589,
+            "center": {
+              "analyticGap": 2.086684,
+              "gap": 2.086684,
+              "position": [
+                -44.735999,
+                247.7495,
+                -34.686955
+              ],
+              "terrainY": 245.662816
+            },
+            "rootIndex": 1,
+            "topGap": 2.428148
+          },
+          "highestTerminal": {
+            "analyticGap": 2.428148,
+            "gap": 2.428148,
+            "position": [
+              -44.590898,
+              247.931893,
+              -34.654422
+            ],
+            "terrainY": 245.503745
+          },
+          "lod": "near",
+          "lowestTerminal": {
+            "analyticGap": -3.610473,
+            "gap": -3.610473,
+            "position": [
+              -48.385972,
+              247.853147,
+              -37.118271
+            ],
+            "terrainY": 251.46362
+          },
+          "mesh": "oak1",
+          "roots": 5,
+          "samples": 105,
+          "samplesAboveRenderedTerrain": 42,
+          "vertexCount": 1991
+        },
+        {
+          "downhillRoot": null,
+          "highestTerminal": null,
+          "lod": "far",
+          "lowestTerminal": null,
+          "mesh": "oak1",
+          "roots": 0,
+          "samples": 0,
+          "samplesAboveRenderedTerrain": 0,
+          "vertexCount": 253
+        }
+      ]
+    },
+    "commit": "0d232b35"
+  },
+  "r79": {
+    "build": "http://127.0.0.1:5475",
+    "bundle": "index-6nufA8g8.js",
+    "colliderFingerprint": {
+      "allStatic": {
+        "count": 3302,
+        "sha256": "4bbf78e0b619d5f746e23558e229b20f2ebe07df660f3cf17df01459b4373b5d"
+      },
+      "bakedTerrain": {
+        "sha256": "a7688b00e6564f790a59989b22e53d6f087178e63e1b9a5cbd1fc4d38db308b4",
+        "shapeHash": [
+          "b96faf0693519fa0fd2e106581d2ae99744e9ebafece06e972f14114883f1efa",
+          "9bbc42754582bdf3db865e1de6aef062e6180f9e956d046fa3bfe5e72584d880"
+        ]
+      },
+      "canopyFootprints": {
+        "count": 388,
+        "sha256": "3d17408aa635104b7f52b05da2e44739ccdcacbde9a0ee2faa67b243d3dbffb5"
+      },
+      "trunkPlacements": {
+        "count": 388,
+        "sha256": "24eff8792902b415848d991e233b998700a45d7a7b2498709884c93de1a8c4b2"
+      },
+      "westRainCorridor": {
+        "count": 150,
+        "sha256": "051507b3eba9ab714c49ddb9473257a3110ea9ffda44cde99808e9fec4278096"
+      }
+    },
+    "flaggedOak": {
+      "location": [
+        -46.599026,
+        248.135605,
+        -35.737057
+      ],
+      "lodActivation": {
+        "far": [
+          false,
+          true
+        ],
+        "near": [
+          true,
+          false
+        ]
+      },
+      "reports": [
+        {
+          "downhillRoot": {
+            "bottomGap": -0.68289,
+            "center": {
+              "analyticGap": -0.628213,
+              "gap": -0.628213,
+              "position": [
+                -45.180781,
+                244.723516,
+                -33.886112
+              ],
+              "terrainY": 245.351729
+            },
+            "rootIndex": 2,
+            "topGap": -0.573536
+          },
+          "highestTerminal": {
+            "analyticGap": -0.566043,
+            "gap": -0.566043,
+            "position": [
+              -47.438551,
+              246.452146,
+              -33.438069
+            ],
+            "terrainY": 247.01819
+          },
+          "lod": "near",
+          "lowestTerminal": {
+            "analyticGap": -4.300665,
+            "gap": -4.300665,
+            "position": [
+              -48.221256,
+              247.701732,
+              -37.742152
+            ],
+            "terrainY": 252.002397
+          },
+          "mesh": "bankOak--46.60--35.74",
+          "roots": 6,
+          "samples": 150,
+          "samplesAboveRenderedTerrain": 0,
+          "vertexCount": 2013
+        },
+        {
+          "downhillRoot": {
+            "bottomGap": -0.676944,
+            "center": {
+              "analyticGap": -0.628213,
+              "gap": -0.628213,
+              "position": [
+                -44.343329,
+                244.760253,
+                -34.767523
+              ],
+              "terrainY": 245.388466
+            },
+            "rootIndex": 1,
+            "topGap": -0.579483
+          },
+          "highestTerminal": {
+            "analyticGap": -0.566229,
+            "gap": -0.566229,
+            "position": [
+              -47.475657,
+              246.567195,
+              -33.532784
+            ],
+            "terrainY": 247.133424
+          },
+          "lod": "far",
+          "lowestTerminal": {
+            "analyticGap": -3.663104,
+            "gap": -3.663104,
+            "position": [
+              -48.82232,
+              247.752944,
+              -36.643762
+            ],
+            "terrainY": 251.416047
+          },
+          "mesh": "bankOak--46.60--35.74",
+          "roots": 4,
+          "samples": 68,
+          "samplesAboveRenderedTerrain": 0,
+          "vertexCount": 341
+        }
+      ]
+    },
+    "commit": "934f4a56"
+  },
+  "checks": {
+    "candidateBothLodsActivated": true,
+    "candidateBothLodsAllTerminalSamplesBeneathTerrain": true,
+    "ordinaryWestRainColliderFingerprintMatches": true,
+    "allStaticColliderFingerprintMatches": true,
+    "trunkCanopyTerrainFingerprintsMatch": true
+  },
+  "stopCondition": "Bounded verification complete. Both LODs passed, and the ordinary west rain collider fingerprint matched."
+}
