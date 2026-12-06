@@ -125,8 +125,16 @@ async function run(directory, args, selected) {
   const exclusion = args.find(arg => arg.startsWith('--exclude-origins='));
   const throughIndex = through === undefined ? packets.length - 1 : packets.findIndex(packet => packet.id === through);
   if (through !== undefined && throughIndex < 0) throw Error('Unknown final packet: ' + through);
+  const initiallyReserved = excludedOrigins(exclusion);
   const pending = packets.slice(0, throughIndex + 1).filter(packet => (!selected || selected.has(packet.id)) &&
-    !existsSync(join(directory, 'sealed', packet.id, 'receipt.json'))).slice(0, limit);
+    !packet.cells.some(cell => initiallyReserved.has(cell.origin)) &&
+    !existsSync(join(directory, 'sealed', packet.id, 'receipt.json')));
+  if (args.includes('--by-origin')) {
+    const modeRank = ['overview', 'dense-desktop', 'dense-portrait'];
+    pending.sort((a, b) => a.cells[0].origin.localeCompare(b.cells[0].origin) ||
+      modeRank.indexOf(a.cells[0].mode) - modeRank.indexOf(b.cells[0].mode));
+  }
+  pending.splice(limit);
   await Promise.all(Array.from({ length: capacity }, async () => {
     for (let packet = pending.shift(); packet; packet = pending.shift()) {
       const reserved = excludedOrigins(exclusion);
@@ -181,8 +189,9 @@ function checkPlots(cell, rawPacket, key, revisions) {
   });
 }
 
-function audit(directory) {
+function audit(directory, args) {
   const queue = read(join(directory, 'sheet-queue.json'));
+  const reserved = excludedOrigins(args.find(arg => arg.startsWith('--exclude-origins=')));
   const nativeAudit = join(queue.report, 'zone-verdict.json');
   const native = new Map(existsSync(nativeAudit) ? read(nativeAudit).coverage.flatMap(row => row.reviews)
     .filter(review => review.calibrated && review.matched && review.retainsPriorPose &&
@@ -192,7 +201,7 @@ function audit(directory) {
   for (const packet of queue.packets) {
     const path = join(directory, 'sealed', packet.id);
     if (!existsSync(join(path, 'receipt.json'))) {
-      rows.push(...packet.cells.map(cell => ({ ...cell, status: 'pending' })));
+      rows.push(...packet.cells.map(cell => ({ ...cell, status: reserved.has(cell.origin) ? 'withheld' : 'pending' })));
       continue;
     }
     const receipt = read(join(path, 'receipt.json'));
@@ -233,12 +242,13 @@ function audit(directory) {
   }
   const stats = { cells: rows.length + queue.blocked.length, wholeCellsInspected: whole.length,
     surfaceOriginsInspectedInEveryLayout: [...reviewedSurface.values()].filter(count => count === surfaceModes.length).length,
-    withheldRows: queue.blocked.filter(row => row.problem === 'withheld for a later blind review').length,
+    withheldRows: queue.blocked.filter(row => row.problem === 'withheld for a later blind review').length +
+      rows.filter(row => row.status === 'withheld').length,
     entireCellsWithNoLoss: rows.filter(row => row.status === 'non-loss').length,
     nativePosesIndependentlyReviewed: rows.reduce((sum, row) => sum + (row.nativeVerdicts?.length ?? 0), 0),
     nativeRegressionFlags: rows.reduce((sum, row) => sum + (row.nativeVerdicts?.filter(review => review.verdict === 'regression flagged').length ?? 0), 0),
     nativeSharedBlockers: rows.reduce((sum, row) => sum + (row.nativeVerdicts?.filter(review => review.verdict === 'shared blocker').length ?? 0), 0),
-    pending: rows.filter(row => ['pending', 'unverified', 'incomplete visual review'].includes(row.status)).length + queue.blocked.length,
+    pending: rows.filter(row => ['pending', 'withheld', 'unverified', 'incomplete visual review'].includes(row.status)).length + queue.blocked.length,
     exactPosesAwaitingNativeReview: rows.reduce((sum, row) => sum + (row.nativeRetakes?.length ?? 0), 0) };
   save(join(directory, 'sheet-audit.json'), { ...stats, rows, blocked: queue.blocked });
   save(join(directory, 'native-follow-up.json'), rows.flatMap(row =>
@@ -300,4 +310,4 @@ if (command === 'plan') await plan(resolve(directory), args[0] && resolve(args[0
 else if (command === 'run') await run(resolve(directory), args);
 else if (command === 'retake') await retake(resolve(directory), args);
 else if (command === 'retry-calibration') await retryCalibration(resolve(directory), args);
-else audit(resolve(directory));
+else audit(resolve(directory), args);

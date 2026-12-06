@@ -67,4 +67,6 @@ The complete join covers 400 surface origins in dense desktop, dense portrait an
 
 The queue pairs original contact sheets directly, with four real groups per packet and separate calibration panels. Full sheets keep the native sampling density. The coordinator reserves future blind origins before preparing packets and rereads the exclusion file before releasing each packet. A packet containing a newly reserved origin remains pending. The audit reports reserved layout rows and counts a surface origin as fully inspected only when both reviewers inspect every tile in all three required layouts. Flags go to individual native retakes on the same transform.
 
+Use `run --by-origin` to interleave the three main layouts. This completes nearby origins across layouts sooner under the same packet and reviewer limits. Pass the current `--exclude-origins` file to `audit` to see the live withheld total alongside pending coverage.
+
 After native review, audit the spatial comparison and then audit its complete-sheet queue again. The latter links calibrated native verdicts back to the flagged tiles. It reports shared blockers separately from candidate regressions. An asserted preference between byte-identical native images stays unverified.
