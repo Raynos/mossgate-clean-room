@@ -1,0 +1,30 @@
+{
+  "revision": "5dbaf946c66fa539975e5f77dc83b051c8b3f4b6",
+  "integratedAttempt": {
+    "log": "/tmp/mg31-boulder-vitest.log",
+    "sha256": "0eeee59713ef2bc1bbfdf349d7c3e8582dba2ae264a3db1f7d0b32e0d760596b",
+    "result": "road audit wall-time limit",
+    "roadWallTimeSeconds": 325.526,
+    "roadTimeoutSeconds": 300,
+    "otherTestsPassed": 886,
+    "skipped": 1
+  },
+  "standaloneRoadRetry": {
+    "log": "/tmp/mg31-snags-repeat.log",
+    "sha256": "f5c8f58439e4f34eeee455d0638f249ad10c1f2df5682911faf2618f8dcc692d",
+    "command": "pnpm exec vitest run src/game/snags.test.ts --maxWorkers=1",
+    "testsPassed": 5,
+    "wallTimeSeconds": 233.2
+  },
+  "exactBoundedFullRetry": {
+    "log": "/tmp/mossgate-r31-bounded-tests.log",
+    "sha256": "3a5c6103d9bc83ce3057feb2b03f988dbb7d49003e218339fdfb6e55b9162264",
+    "command": "pnpm exec vitest run --maxWorkers=2",
+    "filesPassed": 85,
+    "testsPassed": 887,
+    "skipped": 1,
+    "failures": 0,
+    "exitCode": 0,
+    "wallTimeSeconds": 283.96
+  }
+}
