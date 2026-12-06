@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Render explicitly frozen spatial poses at native image size in two builds.
+// ZONE_RETAKE_SERIAL=1 keeps only one browser alive on a busy capture host.
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -137,7 +138,7 @@ const checkJobIds = new Set(jobs.filter(job => {
   sampledLayouts.add(size);
   return true;
 }).map(job => job.id));
-await Promise.all(['prior', 'candidate'].map(async role => {
+async function retakeRole(role) {
   const run = report.cleanRuns[role];
   const revision = report.revisions[role];
   const dist = join(run, revision.source, 'dist');
@@ -202,7 +203,13 @@ await Promise.all(['prior', 'candidate'].map(async role => {
     await closeSession(session);
     await server.close();
   }
-}));
+}
+const roles = ['prior', 'candidate'];
+if (process.env.ZONE_RETAKE_SERIAL === '1') {
+  for (const role of roles) await retakeRole(role);
+} else {
+  await Promise.all(roles.map(retakeRole));
+}
 const orderedResults = Object.fromEntries(jobs.map(job => [job.id, results[job.id]]));
 if (!liveBoot) {
   writeFileSync(join(output, 'reproducibility.json'), JSON.stringify(repeatControls, null, 2) + '\n');
