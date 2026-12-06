@@ -8,6 +8,7 @@ import { dryCameraClearance, seedBoot, startupTicks, supportAt } from './spatial
 const [url, bundleSha256, commit, commitmentPath, destination, ...options] = process.argv.slice(2);
 const underground = options.includes('--cave');
 const elevated = options.includes('--elevated');
+const perimeter = options.includes('--perimeter');
 const regionFlags = options.filter(argument => argument.startsWith('--region='));
 const region = regionFlags[0]?.slice('--region='.length).split(',').map(Number);
 const hourFlags = options.filter(argument => argument.startsWith('--hour='));
@@ -15,18 +16,20 @@ const hourText = hourFlags[0]?.slice('--hour='.length);
 const hour = hourText === undefined ? 8 : Number(hourText);
 const additionalIndexes = options.filter(argument => !argument.startsWith('--'));
 if (!url || !/^[a-f0-9]{64}$/.test(bundleSha256 ?? '') || !/^[a-f0-9]{40}$/.test(commit ?? '') ||
-    !commitmentPath || !destination || (underground && elevated) ||
+    !commitmentPath || !destination || (underground && elevated) || (perimeter && (underground || elevated || region)) ||
     regionFlags.length > 1 || (region && (region.length !== 3 || !region.every(Number.isFinite) || region[2] <= 0)) ||
     hourFlags.length > 1 || hourText === '' || !Number.isFinite(hour) || hour < 0 || hour >= 24 ||
-    options.some(argument => argument.startsWith('--') && !['--cave', '--elevated', regionFlags[0], hourFlags[0]].includes(argument))) {
-  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave or --elevated] [--region=x,z,radius] [--hour=0–23.999] [earlier index JSON ...]');
+    options.some(argument => argument.startsWith('--') && !['--cave', '--elevated', '--perimeter', regionFlags[0], hourFlags[0]].includes(argument))) {
+  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave, --elevated or --perimeter] [--region=x,z,radius] [--hour=0–23.999] [earlier index JSON ...]');
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const modes = [['dense-desktop', [180, 112]], ['dense-portrait', [100, 218]]];
 const indexPath = mode => join('..', 'mossgate-remaster-artifacts', 'zone-2401707', mode, 'index.json');
 const sourceModes = underground ? ['overview'] : modes.map(([mode]) => mode);
-const previousPaths = [...sourceModes.map(indexPath), ...additionalIndexes];
+const historicalBoundary = perimeter ? ['boundary-desktop', 'boundary-portrait'].map(mode =>
+  join('..', 'mossgate-remaster-artifacts', 'zone-ceea8e8', mode, 'index.json')) : [];
+const previousPaths = [...sourceModes.map(indexPath), ...historicalBoundary, ...additionalIndexes];
 const layer = underground ? 'under' : 'surface';
 const earlierOrigins = [];
 const earlierIndexes = previousPaths.map(path => {
@@ -58,7 +61,8 @@ const squares = Array.from({ length: 400 }, (_, index) => {
 });
 const caveStations = underground ? JSON.parse(readFileSync(indexPath('overview'), 'utf8')).records
   .filter(record => record.layer === 'under' && /^(room|tunnel)-/.test(record.id)) : [];
-const cells = (underground ? caveStations : squares).map(({ id, x, z }) => {
+const isUnseen = point => earlierOrigins.every(previous => Math.hypot(previous.x - point.x, previous.z - point.z) >= 0.75);
+const cells = perimeter ? perimeterCells() : (underground ? caveStations : squares).map(({ id, x, z }) => {
   const mode = sample(id + ':layout') < 0.5 ? 'dense-desktop' : 'dense-portrait';
   const width = underground ? 7 : 18;
   const alternatives = Array.from({ length: underground ? 10 : 6 }, (_, attempt) => {
@@ -73,8 +77,35 @@ const cells = (underground ? caveStations : squares).map(({ id, x, z }) => {
   });
   return { id, mode, alternatives: alternatives.filter(point =>
     (!region || Math.hypot(region[0] - point.x, region[1] - point.z) <= region[2]) &&
-    earlierOrigins.every(previous => Math.hypot(previous.x - point.x, previous.z - point.z) >= 0.75)) };
+    isUnseen(point)) };
 }).filter(cell => cell.alternatives.length);
+
+function perimeterCells() {
+  const directions = [
+    ['north', 0, -1], ['northeast', 1, -1], ['east', 1, 0], ['southeast', 1, 1],
+    ['south', 0, 1], ['southwest', -1, 1], ['west', -1, 0], ['northwest', -1, -1],
+  ];
+  return directions.flatMap(([side, xSign, zSign]) => modes.flatMap(([mode]) =>
+    ['out', 'along'].flatMap(facing => Array.from({ length: 12 }, (_, offset) => {
+      const stratum = [side, facing, mode].join('/');
+      const id = [side, facing, offset].join('-');
+      const alternatives = Array.from({ length: 6 }, (_, attempt) => {
+        const key = 'perimeter:' + stratum + ':' + offset + ':' + attempt;
+        const coordinate = (sign, axis) => sign
+          ? sign * (248.5 - 10 * sample(key + ':' + axis))
+          : 435 * (sample(key + ':' + axis) - 0.5);
+        const outward = Math.atan2(xSign, zSign);
+        const turn = facing === 'out' ? 0 : (sample(key + ':end') < 0.5 ? -1 : 1) * Math.PI * 0.39;
+        return {
+          x: coordinate(xSign, 'x'), z: coordinate(zSign, 'z'),
+          heading: outward + turn + (sample(key + ':yaw') - 0.5) * Math.PI / 12,
+          pitch: (-14 + 18 * sample(key + ':pitch')) * Math.PI / 180,
+          distance: 5.5 + 1.5 * sample(key + ':distance'),
+        };
+      }).filter(isUnseen);
+      return { id, mode, stratum, alternatives };
+    }))));
+}
 
 function screenCells(cells, underground, supportAt, cameraClearance) {
   const game = window.__mg;
@@ -95,7 +126,7 @@ function screenCells(cells, underground, supportAt, cameraClearance) {
 
       camera.position.set(eyeX, eyeY, eyeZ);
       camera.lookAt(x, eyeY + distance * Math.tan(pitch), z);
-      admitted.push({ id: cell.id, mode: cell.mode, x, z, floor: support.floor, layer: underground ? 'under' : 'surface',
+      admitted.push({ id: cell.id, mode: cell.mode, stratum: cell.stratum, x, z, floor: support.floor, layer: underground ? 'under' : 'surface',
         poses: [{ position: camera.position.toArray(), quaternion: camera.quaternion.toArray(),
           fov: cell.mode === 'dense-desktop' ? 56 : 79.01955844940153, heading, pitch, mode: 'boom' }] });
       break;
@@ -121,6 +152,8 @@ try {
 const eligible = elevated ? result.admitted.toSorted((a, b) => b.floor - a.floor).slice(0, Math.ceil(result.admitted.length / 4))
   : result.admitted;
 if (eligible.length < 12) throw Error('Fewer than twelve legal new origins');
+const strata = perimeter ? [...new Set(eligible.map(cell => cell.stratum))].sort() : [];
+if (perimeter && strata.length !== 32) throw Error('No legal options for at least one boundary direction and layout');
 const directory = resolve(destination);
 mkdirSync(directory);
 const save = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
@@ -136,12 +169,13 @@ for (const [mode, viewport] of modes) {
   sourceDirectories[mode] = local;
 }
 const poolFile = join(directory, 'pool.json');
-save(poolFile, eligible.map(cell => ({ id: cell.mode + '/' + cell.id + '@0' })));
+save(poolFile, eligible.map(cell => ({ id: cell.mode + '/' + cell.id + '@0', stratum: cell.stratum })));
 save(join(directory, 'geometry-screen.json'), { poseSource: commit, predecessorBundleSha256: bundleSha256,
   seedCommitment: commitment.sha256, hour, sourceIndexes, sourceDirectories, poolFile, poolSha256: hash(readFileSync(poolFile)),
   earlierIndexes, minimumEarlierOriginDistanceMetres: 0.75,
   poses: eligible.length, rejected: result.rejected, familiarSquares: !underground, familiarCaveStations: underground, newOrigins: true,
   ...(region ? { region: { center: region.slice(0, 2), radiusMetres: region[2] } } : {}),
   ...(elevated ? { elevation: { available: result.admitted.length, minimumFloorMetres: eligible.at(-1).floor, topFraction: 0.25 } } : {}),
+  ...(perimeter ? { strata } : {}),
   eligibility: 'Dry offsets, real capsule fit, unobstructed camera sphere sweep. No visual candidate inspection.' });
 console.log(`Screened ${eligible.length} unseen ${underground ? 'cave' : 'surface'} camera origins`);

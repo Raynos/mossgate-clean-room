@@ -5,7 +5,7 @@ import { createWriteStream } from 'node:fs';
 import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
-import { rankBySeed, sha256, targetLockPath, verifyBlindReceipt, verifySeedWitness } from './gauntlet-evidence.mjs';
+import { drawHeldOutPoses, rankBySeed, sha256, targetLockPath, verifyBlindReceipt, verifySeedWitness } from './gauntlet-evidence.mjs';
 
 const inputPath = process.argv[2];
 if (inputPath === 'precommit') {
@@ -42,8 +42,7 @@ if (inputPath === 'draw') {
       new Set(pool.map(pose => pose.id)).size !== pool.length || pool.some(pose => !pose.id)) {
     throw Error('Invalid pose pool or seed commitment.');
   }
-  const canonical = [...pool].sort((left, right) => left.id.localeCompare(right.id));
-  const poses = rankBySeed(canonical, seed, 'held-out-poses').slice(0, count);
+  const poses = drawHeldOutPoses(pool, seed, count);
   console.log(JSON.stringify({ seedCommitment: commitment.sha256, poolSha256: sha256(poolBytes), poses }, null, 2));
   process.exit(0);
 }

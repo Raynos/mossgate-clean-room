@@ -21,6 +21,21 @@ export function rankBySeed(items, seed, context) {
   })).sort((left, right) => left.rank.localeCompare(right.rank)).map(entry => entry.item);
 }
 
+export function drawHeldOutPoses(pool, seed, count) {
+  const canonical = [...pool].sort((left, right) => left.id.localeCompare(right.id));
+  const ranked = rankBySeed(canonical, seed, 'held-out-poses');
+  if (!ranked.some(pose => pose.stratum !== undefined)) return ranked.slice(0, count);
+  const strata = new Set(ranked.map(pose => pose.stratum));
+  if (strata.size !== count || [...strata].some(stratum => typeof stratum !== 'string' || !stratum)) {
+    throw Error('A stratified pose draw needs one pose per declared stratum.');
+  }
+  const selected = new Map();
+  for (const pose of ranked) {
+    if (!selected.has(pose.stratum)) selected.set(pose.stratum, pose);
+  }
+  return [...selected.values()];
+}
+
 export function verifySeedWitness(repo, commitment, freezes = []) {
   const witness = commitment?.witness;
   if (witness?.ref !== 'refs/mossgate/review-commitments' || !gitCommit.test(witness.commit)) return false;
@@ -327,8 +342,7 @@ export function verifyBlindReceipt(root, receipt, { candidateRevision, targetHas
   let heldOutScenes = [];
   if (heldOut && heldOutPool && heldOut.poolSha256 === sha256(heldOutPool) &&
       heldOut.seedCommitment === packet.seedCommitment.sha256 && heldOut.poses.length) {
-    const candidates = JSON.parse(heldOutPool).sort((left, right) => left.id.localeCompare(right.id));
-    const expected = rankBySeed(candidates, receipt.seed, 'held-out-poses').slice(0, heldOut.poses.length);
+    const expected = drawHeldOutPoses(JSON.parse(heldOutPool), receipt.seed, heldOut.poses.length);
     if (JSON.stringify(heldOut.poses) !== JSON.stringify(expected)) throw Error('Held-out poses differ from the committed draw');
     heldOutScenes = heldOut.poses.map(({ id }) => id);
   }
