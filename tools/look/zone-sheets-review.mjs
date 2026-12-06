@@ -20,7 +20,7 @@ const targets = new Map(lock.files.map(file => [file.plate, file]));
 const targetHashes = new Set(lock.files.map(file => file.sha256));
 const [command, directory, ...args] = process.argv.slice(2);
 if (!['plan', 'extend', 'run', 'audit', 'retake', 'retry-calibration'].includes(command) || !directory) {
-  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> [--exclude-origins=FILE] | extend <queue> <supplement> | run <queue directory> [--mode=MODE] [--through=PACKET] [--limit=N] [--exclude-origins=FILE] | audit <queue directory> | retake <queue directory> [--limit=N] [--spread] | retry-calibration <queue directory> [--limit=N]');
+  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> [--exclude-origins=FILE] | extend <queue> <supplement> | run <queue directory> [--mode=MODE] [--through=PACKET] [--limit=N] [--exclude-origins=FILE] | audit <queue directory> [--progress] | retake <queue directory> [--limit=N] [--spread] | retry-calibration <queue directory> [--limit=N]');
 }
 
 function selectedOrigins(options, name = '--exclude-origins=') {
@@ -298,7 +298,8 @@ function audit(directory, args) {
   save(join(directory, 'native-follow-up.json'), rows.flatMap(row =>
     (row.nativeRetakes ?? []).map(frame => ({ frame, request: row.mode + '/' + row.origin + '@' + frame, status: row.status }))));
   console.log(JSON.stringify(stats));
-  if (stats.pending || stats.exactPosesAwaitingNativeReview || stats.nativeRegressionFlags || stats.nativeSharedBlockers) process.exitCode = 1;
+  const hasOpenResults = stats.pending || stats.exactPosesAwaitingNativeReview || stats.nativeRegressionFlags || stats.nativeSharedBlockers;
+  if (hasOpenResults && !args.includes('--progress')) process.exitCode = 1;
 }
 
 async function retryCalibration(directory, args) {
