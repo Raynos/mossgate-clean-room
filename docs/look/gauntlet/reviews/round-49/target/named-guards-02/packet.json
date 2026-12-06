@@ -1,0 +1,325 @@
+{
+  "seedCommitment": {
+    "sha256": "edecd239a115e3a5219215cab003a7a21280234a47a5410fd5b88998cf45a0d3",
+    "createdAt": "2026-12-06T08:07:51.477Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "2169df92ccd187680dd450614b161a88bdfac828"
+    }
+  },
+  "keyCommitment": "02c58bbb13e5eec3f72f942c112b1a8605ac381bfdc73bf572e741f74f4b45ff",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "reachable/lantern-market-drowned-passage@d",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/lantern-market-drowned-passage@p",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/lantern-market-stalls@d",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/lantern-market-stalls@p",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/lantern-market-stalls@d",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "547a7f17fcf88a36b0f62e1d8c648b936d7adc54",
+        "bundle": "index-BqQOQITK.js",
+        "bundleSha256": "d80037131a74fb02aeea612c25a1d99562c5b422ece7c20562b286919f885044",
+        "sourceSha256": "a881e54d5a1f8ea4febd9619bedf54ef390f071521e63f63adb692b287953796",
+        "toolingSha256": "af5d2f6ba3b8e1d93f99fb06d64a29dbbc67edfab7567314a267812e8e1b491e",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "golden/15-glowworms",
+          "golden/17-cold-hearth",
+          "golden/18-root-halls",
+          "reachable/lantern-market-drowned-passage",
+          "reachable/lantern-market-stalls",
+          "zone/under-market"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T08:20:25.786Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "d0db757ee0b1353a64730469ef87b1324824f68446c89181a173a58799fcca1c"
+        },
+        "url": "http://127.0.0.1:55952",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T08:21:58.056Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "f60c592179ce5f259467fdf446dac9aa52d88144",
+        "bundle": "index-Budf0fHK.js",
+        "bundleSha256": "2f75ff7f59dc3691a119f06498e0f5b7e22ec9c32dedbeb5270f5886834acc3c",
+        "sourceSha256": "8b59107748cc6318422ca0a62e2f1a301954b258b4747eebfb769236e106d534",
+        "toolingSha256": "af5d2f6ba3b8e1d93f99fb06d64a29dbbc67edfab7567314a267812e8e1b491e",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "golden/15-glowworms",
+          "golden/17-cold-hearth",
+          "golden/18-root-halls",
+          "reachable/lantern-market-drowned-passage",
+          "reachable/lantern-market-stalls",
+          "zone/under-market"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T08:20:25.785Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "d0db757ee0b1353a64730469ef87b1324824f68446c89181a173a58799fcca1c"
+        },
+        "url": "http://127.0.0.1:55951",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T08:21:58.108Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "reachable/lantern-market-drowned-passage@d": {
+      "prior": {
+        "sha256": "3d28d08a205abfc329405938d1b99f69d3f4972e48aee7c2ffd1e3eb09c29e76",
+        "raw": "{\n  \"id\": \"reachable/lantern-market-drowned-passage\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56.06083007745892,\n  \"position\": [\n    -41.83559436984405,\n    151.36094867562733,\n    52.596198592582965\n  ],\n  \"orientation\": [\n    0.048511091672158314,\n    0.9394806798534282,\n    0.14977824033889986,\n    -0.304284743107338\n  ],\n  \"calls\": 150,\n  \"triangles\": 576887,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/lantern-market-drowned-passage\",\n    \"target\": \"14-market\",\n    \"start\": [\n      -36.5,\n      149.98872497558594,\n      5.5\n    ],\n    \"stop\": [\n      -38,\n      57\n    ],\n    \"keyReleasedAt\": [\n      -38.50658416748047,\n      147.980927734375,\n      55.761199951171875\n    ],\n    \"walkFrames\": 178,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -38.270843505859375,\n      147.8719647216797,\n      56.32801818847656\n    ],\n    \"postKeyupDrift\": 0.6138864501540526,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": -101,\n      \"samples\": 3\n    },\n    \"sightline\": [\n      -32,\n      65\n    ],\n    \"headingError\": 0.00037640689225160173,\n    \"grounded\": true,\n    \"approach\": {\n      \"start\": [\n        -36.5,\n        149.98872497558594,\n        5.5\n      ],\n      \"stop\": [\n        -44.25,\n        24.85\n      ],\n      \"keyReleasedAt\": [\n        -43.7621955871582,\n        149.90973022460938,\n        23.62347984313965\n      ],\n      \"walkFrames\": 178,\n      \"walkKey\": \"KeyW\"\n    },\n    \"market\": {\n      \"merchant\": \"npc:glim\",\n      \"prompt\": {\n        \"label\": \"Talk\",\n        \"sub\": \"Glim\",\n        \"icon\": \"talk\"\n      },\n      \"interactionKey\": \"KeyE\",\n      \"option\": \"Browse lanterns\",\n      \"opened\": true,\n      \"floorSamples\": 178,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": false,\n      \"minimumCeiling\": 28.107339849770085,\n      \"nearestWildStemM\": 12.308598161742667\n    },\n    \"passage\": {\n      \"legs\": [\n        {\n          \"orbit\": {\n            \"kind\": \"right mouse drag\",\n            \"pixels\": -209,\n            \"samples\": 6\n          },\n          \"sightline\": [\n            -42.3,\n            39.5\n          ],\n          \"headingError\": 0.00006001120783931391,\n          \"start\": [\n            -43.863311767578125,\n            149.90962341308594,\n            23.869964599609375\n          ],\n          \"stop\": [\n            -42.3,\n            39.5\n          ],\n          \"keyReleasedAt\": [\n            -42.435752868652344,\n            150.3527996826172,\n            38.16707992553711\n          ],\n          \"walkFrames\": 139,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 139,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false,\n          \"minimumCeiling\": 25.07864178024232,\n          \"nearestWildStemM\": 4.778225027228904,\n          \"player\": [\n            -42.37467575073242,\n            150.36029174804688,\n            38.77782440185547\n          ]\n        },\n        {\n          \"orbit\": {\n            \"kind\": \"right mouse drag\",\n            \"pixels\": 81,\n            \"samples\": 3\n          },\n          \"sightline\": [\n            -43,\n            46\n          ],\n          \"headingError\": -0.0001832934878154696,\n          \"start\": [\n            -42.37467575073242,\n            150.36029174804688,\n            38.77782440185547\n          ],\n          \"stop\": [\n            -43,\n            46\n          ],\n          \"keyReleasedAt\": [\n            -42.94247055053711,\n            150.21641662597656,\n            44.71921157836914\n          ],\n          \"walkFrames\": 67,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 67,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false,\n          \"minimumCeiling\": 21.117326231822375,\n          \"nearestWildStemM\": 6.126633604722102,\n          \"player\": [\n            -42.96902847290039,\n            150.08136108398438,\n            45.0252799987793\n          ]\n        },\n        {\n          \"orbit\": {\n            \"kind\": \"right mouse drag\",\n            \"pixels\": -209,\n            \"samples\": 6\n          },\n          \"sightline\": [\n            -38,\n            57\n          ],\n          \"headingError\": 0.0008122461142555104,\n          \"start\": [\n            -42.96902847290039,\n            150.08136108398438,\n            45.0252799987793\n          ],\n          \"stop\": [\n            -38,\n            57\n          ],\n          \"keyReleasedAt\": [\n            -38.50658416748047,\n            147.980927734375,\n            55.761199951171875\n          ],\n          \"walkFrames\": 118,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 118,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false,\n          \"minimumCeiling\": 7.3925661138072485,\n          \"nearestWildStemM\": 11.646361911415664,\n          \"player\": [\n            -38.270843505859375,\n            147.8719647216797,\n            56.32801818847656\n          ]\n        }\n      ],\n      \"zone\": \"drowned\"\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BqQOQITK.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "159f2ca71bef786ff8d03c86e2787b14b1cbd9d02a1f5350f1ff426d3f51e0df",
+        "raw": "{\n  \"id\": \"reachable/lantern-market-drowned-passage\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56.06083007745892,\n  \"position\": [\n    -41.83559436984405,\n    151.36094867562733,\n    52.596198592582965\n  ],\n  \"orientation\": [\n    0.048511091672158314,\n    0.9394806798534282,\n    0.14977824033889986,\n    -0.304284743107338\n  ],\n  \"calls\": 150,\n  \"triangles\": 576906,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/lantern-market-drowned-passage\",\n    \"target\": \"14-market\",\n    \"start\": [\n      -36.5,\n      149.98872497558594,\n      5.5\n    ],\n    \"stop\": [\n      -38,\n      57\n    ],\n    \"keyReleasedAt\": [\n      -38.50658416748047,\n      147.980927734375,\n      55.761199951171875\n    ],\n    \"walkFrames\": 178,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -38.270843505859375,\n      147.8719647216797,\n      56.32801818847656\n    ],\n    \"postKeyupDrift\": 0.6138864501540526,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": -101,\n      \"samples\": 3\n    },\n    \"sightline\": [\n      -32,\n      65\n    ],\n    \"headingError\": 0.00037640689225160173,\n    \"grounded\": true,\n    \"approach\": {\n      \"start\": [\n        -36.5,\n        149.98872497558594,\n        5.5\n      ],\n      \"stop\": [\n        -44.25,\n        24.85\n      ],\n      \"keyReleasedAt\": [\n        -43.7621955871582,\n        149.90973022460938,\n        23.62347984313965\n      ],\n      \"walkFrames\": 178,\n      \"walkKey\": \"KeyW\"\n    },\n    \"market\": {\n      \"merchant\": \"npc:glim\",\n      \"prompt\": {\n        \"label\": \"Talk\",\n        \"sub\": \"Glim\",\n        \"icon\": \"talk\"\n      },\n      \"interactionKey\": \"KeyE\",\n      \"option\": \"Browse lanterns\",\n      \"opened\": true,\n      \"floorSamples\": 178,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": false,\n      \"minimumCeiling\": 28.107339849770085,\n      \"nearestWildStemM\": 12.308598161742667\n    },\n    \"passage\": {\n      \"legs\": [\n        {\n          \"orbit\": {\n            \"kind\": \"right mouse drag\",\n            \"pixels\": -209,\n            \"samples\": 6\n          },\n          \"sightline\": [\n            -42.3,\n            39.5\n          ],\n          \"headingError\": 0.00006001120783931391,\n          \"start\": [\n            -43.863311767578125,\n            149.90962341308594,\n            23.869964599609375\n          ],\n          \"stop\": [\n            -42.3,\n            39.5\n          ],\n          \"keyReleasedAt\": [\n            -42.435752868652344,\n            150.3527996826172,\n            38.16707992553711\n          ],\n          \"walkFrames\": 139,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 139,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false,\n          \"minimumCeiling\": 25.07864178024232,\n          \"nearestWildStemM\": 4.778225027228904,\n          \"player\": [\n            -42.37467575073242,\n            150.36029174804688,\n            38.77782440185547\n          ]\n        },\n        {\n          \"orbit\": {\n            \"kind\": \"right mouse drag\",\n            \"pixels\": 81,\n            \"samples\": 3\n          },\n          \"sightline\": [\n            -43,\n            46\n          ],\n          \"headingError\": -0.0001832934878154696,\n          \"start\": [\n            -42.37467575073242,\n            150.36029174804688,\n            38.77782440185547\n          ],\n          \"stop\": [\n            -43,\n            46\n          ],\n          \"keyReleasedAt\": [\n            -42.94247055053711,\n            150.21641662597656,\n            44.71921157836914\n          ],\n          \"walkFrames\": 67,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 67,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false,\n          \"minimumCeiling\": 21.117326231822375,\n          \"nearestWildStemM\": 6.126633604722102,\n          \"player\": [\n            -42.96902847290039,\n            150.08136108398438,\n            45.0252799987793\n          ]\n        },\n        {\n          \"orbit\": {\n            \"kind\": \"right mouse drag\",\n            \"pixels\": -209,\n            \"samples\": 6\n          },\n          \"sightline\": [\n            -38,\n            57\n          ],\n          \"headingError\": 0.0008122461142555104,\n          \"start\": [\n            -42.96902847290039,\n            150.08136108398438,\n            45.0252799987793\n          ],\n          \"stop\": [\n            -38,\n            57\n          ],\n          \"keyReleasedAt\": [\n            -38.50658416748047,\n            147.980927734375,\n            55.761199951171875\n          ],\n          \"walkFrames\": 118,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 118,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false,\n          \"minimumCeiling\": 7.3925661138072485,\n          \"nearestWildStemM\": 11.646361911415664,\n          \"player\": [\n            -38.270843505859375,\n            147.8719647216797,\n            56.32801818847656\n          ]\n        }\n      ],\n      \"zone\": \"drowned\"\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-Budf0fHK.js\"\n}"
+      }
+    },
+    "reachable/lantern-market-drowned-passage@p": {
+      "prior": {
+        "sha256": "dc49f0529ffcaddd0fddff76e3b35f0ecd89d77a1a47ff0d67433d82a11e5b55",
+        "raw": "{\n  \"id\": \"reachable/lantern-market-drowned-passage\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.90515633686947,\n  \"position\": [\n    -41.46467265388944,\n    152.8624873941545,\n    52.78593735899314\n  ],\n  \"orientation\": [\n    0.04811011033689215,\n    0.9396267294340696,\n    0.14843002159267693,\n    -0.3045579670709722\n  ],\n  \"calls\": 142,\n  \"triangles\": 532012,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/lantern-market-drowned-passage\",\n    \"target\": \"14-market\",\n    \"start\": [\n      -36.5,\n      149.98872497558594,\n      5.5\n    ],\n    \"stop\": [\n      -38,\n      57\n    ],\n    \"keyReleasedAt\": [\n      -38.51437759399414,\n      147.9812939453125,\n      55.764404296875\n    ],\n    \"walkFrames\": 178,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -38.27910614013672,\n      147.87243774414063,\n      56.331417083740234\n    ],\n    \"postKeyupDrift\": 0.6138861111548826,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": -36.114174616359385,\n      \"samples\": 10\n    },\n    \"sightline\": [\n      -32,\n      65\n    ],\n    \"headingError\": 0,\n    \"grounded\": true,\n    \"approach\": {\n      \"start\": [\n        -36.5,\n        149.98872497558594,\n        5.5\n      ],\n      \"stop\": [\n        -44.25,\n        24.85\n      ],\n      \"keyReleasedAt\": [\n        -43.7621955871582,\n        149.90973022460938,\n        23.62347984313965\n      ],\n      \"walkFrames\": 178,\n      \"walkKey\": \"KeyW\"\n    },\n    \"market\": {\n      \"merchant\": \"npc:glim\",\n      \"prompt\": {\n        \"label\": \"Talk\",\n        \"sub\": \"Glim\",\n        \"icon\": \"talk\"\n      },\n      \"interactionKey\": \"KeyE\",\n      \"option\": \"Browse lanterns\",\n      \"opened\": true,\n      \"floorSamples\": 178,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": true,\n      \"minimumCeiling\": 28.107339849770085,\n      \"nearestWildStemM\": 12.308598161742667\n    },\n    \"passage\": {\n      \"legs\": [\n        {\n          \"orbit\": {\n            \"kind\": \"touch look drag\",\n            \"pixels\": -74.31433672863407,\n            \"samples\": 20\n          },\n          \"sightline\": [\n            -42.3,\n            39.5\n          ],\n          \"headingError\": 8.326672684688674e-17,\n          \"start\": [\n            -43.863311767578125,\n            149.90962341308594,\n            23.869964599609375\n          ],\n          \"stop\": [\n            -42.3,\n            39.5\n          ],\n          \"keyReleasedAt\": [\n            -42.437007904052734,\n            150.35272338867188,\n            38.1668701171875\n          ],\n          \"walkFrames\": 139,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 139,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true,\n          \"minimumCeiling\": 25.079131480269126,\n          \"nearestWildStemM\": 4.7790967121664645,\n          \"player\": [\n            -42.37596893310547,\n            150.3602764892578,\n            38.777618408203125\n          ]\n        },\n        {\n          \"orbit\": {\n            \"kind\": \"touch look drag\",\n            \"pixels\": 28.739369880802336,\n            \"samples\": 8\n          },\n          \"sightline\": [\n            -43,\n            46\n          ],\n          \"headingError\": -8.326672684688674e-17,\n          \"start\": [\n            -42.37596893310547,\n            150.3602764892578,\n            38.777618408203125\n          ],\n          \"stop\": [\n            -43,\n            46\n          ],\n          \"keyReleasedAt\": [\n            -42.94230651855469,\n            150.21655395507813,\n            44.71895980834961\n          ],\n          \"walkFrames\": 67,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 67,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true,\n          \"minimumCeiling\": 21.117270014770355,\n          \"nearestWildStemM\": 6.127410365124208,\n          \"player\": [\n            -42.96875,\n            150.08149841308594,\n            45.02504348754883\n          ]\n        },\n        {\n          \"orbit\": {\n            \"kind\": \"touch look drag\",\n            \"pixels\": -74.1376835973602,\n            \"samples\": 20\n          },\n          \"sightline\": [\n            -38,\n            57\n          ],\n          \"headingError\": 5.551115123125783e-17,\n          \"start\": [\n            -42.96875,\n            150.08149841308594,\n            45.02504348754883\n          ],\n          \"stop\": [\n            -38,\n            57\n          ],\n          \"keyReleasedAt\": [\n            -38.51437759399414,\n            147.9812939453125,\n            55.764404296875\n          ],\n          \"walkFrames\": 118,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 118,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true,\n          \"minimumCeiling\": 7.393414353653782,\n          \"nearestWildStemM\": 11.646037583097726,\n          \"player\": [\n            -38.27910614013672,\n            147.87243774414063,\n            56.331417083740234\n          ]\n        }\n      ],\n      \"zone\": \"drowned\"\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BqQOQITK.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "47a8aeaddc8046952a3002209c6384474f2eb7151efae47cb22c49832c0ce09c",
+        "raw": "{\n  \"id\": \"reachable/lantern-market-drowned-passage\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.90515633686947,\n  \"position\": [\n    -41.46467265388944,\n    152.8624873941545,\n    52.78593735899314\n  ],\n  \"orientation\": [\n    0.04811011033689215,\n    0.9396267294340696,\n    0.14843002159267693,\n    -0.3045579670709722\n  ],\n  \"calls\": 142,\n  \"triangles\": 532036,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/lantern-market-drowned-passage\",\n    \"target\": \"14-market\",\n    \"start\": [\n      -36.5,\n      149.98872497558594,\n      5.5\n    ],\n    \"stop\": [\n      -38,\n      57\n    ],\n    \"keyReleasedAt\": [\n      -38.51437759399414,\n      147.9812939453125,\n      55.764404296875\n    ],\n    \"walkFrames\": 178,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -38.27910614013672,\n      147.87243774414063,\n      56.331417083740234\n    ],\n    \"postKeyupDrift\": 0.6138861111548826,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": -36.114174616359385,\n      \"samples\": 10\n    },\n    \"sightline\": [\n      -32,\n      65\n    ],\n    \"headingError\": 0,\n    \"grounded\": true,\n    \"approach\": {\n      \"start\": [\n        -36.5,\n        149.98872497558594,\n        5.5\n      ],\n      \"stop\": [\n        -44.25,\n        24.85\n      ],\n      \"keyReleasedAt\": [\n        -43.7621955871582,\n        149.90973022460938,\n        23.62347984313965\n      ],\n      \"walkFrames\": 178,\n      \"walkKey\": \"KeyW\"\n    },\n    \"market\": {\n      \"merchant\": \"npc:glim\",\n      \"prompt\": {\n        \"label\": \"Talk\",\n        \"sub\": \"Glim\",\n        \"icon\": \"talk\"\n      },\n      \"interactionKey\": \"KeyE\",\n      \"option\": \"Browse lanterns\",\n      \"opened\": true,\n      \"floorSamples\": 178,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": true,\n      \"minimumCeiling\": 28.107339849770085,\n      \"nearestWildStemM\": 12.308598161742667\n    },\n    \"passage\": {\n      \"legs\": [\n        {\n          \"orbit\": {\n            \"kind\": \"touch look drag\",\n            \"pixels\": -74.31433672863407,\n            \"samples\": 20\n          },\n          \"sightline\": [\n            -42.3,\n            39.5\n          ],\n          \"headingError\": 8.326672684688674e-17,\n          \"start\": [\n            -43.863311767578125,\n            149.90962341308594,\n            23.869964599609375\n          ],\n          \"stop\": [\n            -42.3,\n            39.5\n          ],\n          \"keyReleasedAt\": [\n            -42.437007904052734,\n            150.35272338867188,\n            38.1668701171875\n          ],\n          \"walkFrames\": 139,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 139,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true,\n          \"minimumCeiling\": 25.079131480269126,\n          \"nearestWildStemM\": 4.7790967121664645,\n          \"player\": [\n            -42.37596893310547,\n            150.3602764892578,\n            38.777618408203125\n          ]\n        },\n        {\n          \"orbit\": {\n            \"kind\": \"touch look drag\",\n            \"pixels\": 28.739369880802336,\n            \"samples\": 8\n          },\n          \"sightline\": [\n            -43,\n            46\n          ],\n          \"headingError\": -8.326672684688674e-17,\n          \"start\": [\n            -42.37596893310547,\n            150.3602764892578,\n            38.777618408203125\n          ],\n          \"stop\": [\n            -43,\n            46\n          ],\n          \"keyReleasedAt\": [\n            -42.94230651855469,\n            150.21655395507813,\n            44.71895980834961\n          ],\n          \"walkFrames\": 67,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 67,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true,\n          \"minimumCeiling\": 21.117270014770355,\n          \"nearestWildStemM\": 6.127410365124208,\n          \"player\": [\n            -42.96875,\n            150.08149841308594,\n            45.02504348754883\n          ]\n        },\n        {\n          \"orbit\": {\n            \"kind\": \"touch look drag\",\n            \"pixels\": -74.1376835973602,\n            \"samples\": 20\n          },\n          \"sightline\": [\n            -38,\n            57\n          ],\n          \"headingError\": 5.551115123125783e-17,\n          \"start\": [\n            -42.96875,\n            150.08149841308594,\n            45.02504348754883\n          ],\n          \"stop\": [\n            -38,\n            57\n          ],\n          \"keyReleasedAt\": [\n            -38.51437759399414,\n            147.9812939453125,\n            55.764404296875\n          ],\n          \"walkFrames\": 118,\n          \"walkKey\": \"KeyW\",\n          \"floorSamples\": 118,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true,\n          \"minimumCeiling\": 7.393414353653782,\n          \"nearestWildStemM\": 11.646037583097726,\n          \"player\": [\n            -38.27910614013672,\n            147.87243774414063,\n            56.331417083740234\n          ]\n        }\n      ],\n      \"zone\": \"drowned\"\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-Budf0fHK.js\"\n}"
+      }
+    },
+    "reachable/lantern-market-stalls@d": {
+      "prior": {
+        "sha256": "1a0cd029472754fbd59dbd493ff58767395a91e99dcfb298500e7a97acc56cdd",
+        "raw": "{\n  \"id\": \"reachable/lantern-market-stalls\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 55.990431140085335,\n  \"position\": [\n    -43.31356211349828,\n    152.2561663549448,\n    18.591276094066405\n  ],\n  \"orientation\": [\n    -0.007060886333473589,\n    0.9912560831115529,\n    0.059546838348082255,\n    0.11754018726067823\n  ],\n  \"calls\": 127,\n  \"triangles\": 477600,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/lantern-market-stalls\",\n    \"target\": \"14-market\",\n    \"start\": [\n      -36.5,\n      149.98872497558594,\n      5.5\n    ],\n    \"stop\": [\n      -44.25,\n      24.85\n    ],\n    \"keyReleasedAt\": [\n      -43.7621955871582,\n      149.90973022460938,\n      23.62347984313965\n    ],\n    \"walkFrames\": 178,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -43.863311767578125,\n      149.90962341308594,\n      23.869964599609375\n    ],\n    \"postKeyupDrift\": 0.2664192506457718,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": -63,\n      \"samples\": 2\n    },\n    \"sightline\": [\n      -48,\n      41\n    ],\n    \"headingError\": 0.0008991144744748547,\n    \"grounded\": true,\n    \"market\": {\n      \"merchant\": \"npc:glim\",\n      \"prompt\": {\n        \"label\": \"Talk\",\n        \"sub\": \"Glim\",\n        \"icon\": \"talk\"\n      },\n      \"interactionKey\": \"KeyE\",\n      \"option\": \"Browse lanterns\",\n      \"opened\": true,\n      \"floorSamples\": 178,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": false,\n      \"minimumCeiling\": 28.107339849770085\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BqQOQITK.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "9558596b10f7487425ab8e37c63933b79d441b6eae467daafa09537aed8f80cb",
+        "raw": "{\n  \"id\": \"reachable/lantern-market-stalls\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 55.990431140085335,\n  \"position\": [\n    -43.31356211349828,\n    152.2561663549448,\n    18.591276094066405\n  ],\n  \"orientation\": [\n    -0.007060886333473589,\n    0.9912560831115529,\n    0.059546838348082255,\n    0.11754018726067823\n  ],\n  \"calls\": 127,\n  \"triangles\": 477586,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/lantern-market-stalls\",\n    \"target\": \"14-market\",\n    \"start\": [\n      -36.5,\n      149.98872497558594,\n      5.5\n    ],\n    \"stop\": [\n      -44.25,\n      24.85\n    ],\n    \"keyReleasedAt\": [\n      -43.7621955871582,\n      149.90973022460938,\n      23.62347984313965\n    ],\n    \"walkFrames\": 178,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -43.863311767578125,\n      149.90962341308594,\n      23.869964599609375\n    ],\n    \"postKeyupDrift\": 0.2664192506457718,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": -63,\n      \"samples\": 2\n    },\n    \"sightline\": [\n      -48,\n      41\n    ],\n    \"headingError\": 0.0008991144744748547,\n    \"grounded\": true,\n    \"market\": {\n      \"merchant\": \"npc:glim\",\n      \"prompt\": {\n        \"label\": \"Talk\",\n        \"sub\": \"Glim\",\n        \"icon\": \"talk\"\n      },\n      \"interactionKey\": \"KeyE\",\n      \"option\": \"Browse lanterns\",\n      \"opened\": true,\n      \"floorSamples\": 178,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": false,\n      \"minimumCeiling\": 28.107339849770085\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-Budf0fHK.js\"\n}"
+      }
+    },
+    "reachable/lantern-market-stalls@p": {
+      "prior": {
+        "sha256": "be60ef697ff504598e09afb8c6c6969cf704e5826ca0c167aeba0796a9460c53",
+        "raw": "{\n  \"id\": \"reachable/lantern-market-stalls\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.86645172923349,\n  \"position\": [\n    -43.1291246270398,\n    153.76982278612988,\n    18.699676378507416\n  ],\n  \"orientation\": [\n    -0.007087655331197299,\n    0.9912031419042107,\n    0.05954365805837784,\n    0.11798580171425033\n  ],\n  \"calls\": 153,\n  \"triangles\": 492993,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/lantern-market-stalls\",\n    \"target\": \"14-market\",\n    \"start\": [\n      -36.5,\n      149.98872497558594,\n      5.5\n    ],\n    \"stop\": [\n      -44.25,\n      24.85\n    ],\n    \"keyReleasedAt\": [\n      -43.7621955871582,\n      149.90973022460938,\n      23.62347984313965\n    ],\n    \"walkFrames\": 178,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -43.863311767578125,\n      149.90962341308594,\n      23.869964599609375\n    ],\n    \"postKeyupDrift\": 0.2664192506457718,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": -22.26475230048505,\n      \"samples\": 6\n    },\n    \"sightline\": [\n      -48,\n      41\n    ],\n    \"headingError\": -1.1102230246251565e-16,\n    \"grounded\": true,\n    \"market\": {\n      \"merchant\": \"npc:glim\",\n      \"prompt\": {\n        \"label\": \"Talk\",\n        \"sub\": \"Glim\",\n        \"icon\": \"talk\"\n      },\n      \"interactionKey\": \"KeyE\",\n      \"option\": \"Browse lanterns\",\n      \"opened\": true,\n      \"floorSamples\": 178,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": true,\n      \"minimumCeiling\": 28.107339849770085\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BqQOQITK.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "9ab438d9f4ed8427b65625643764b20d2cff745affd2ae7a7a1adbb1f929b610",
+        "raw": "{\n  \"id\": \"reachable/lantern-market-stalls\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.86645172923349,\n  \"position\": [\n    -43.1291246270398,\n    153.76982278612988,\n    18.699676378507416\n  ],\n  \"orientation\": [\n    -0.007087655331197299,\n    0.9912031419042107,\n    0.05954365805837784,\n    0.11798580171425033\n  ],\n  \"calls\": 153,\n  \"triangles\": 492993,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/lantern-market-stalls\",\n    \"target\": \"14-market\",\n    \"start\": [\n      -36.5,\n      149.98872497558594,\n      5.5\n    ],\n    \"stop\": [\n      -44.25,\n      24.85\n    ],\n    \"keyReleasedAt\": [\n      -43.7621955871582,\n      149.90973022460938,\n      23.62347984313965\n    ],\n    \"walkFrames\": 178,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -43.863311767578125,\n      149.90962341308594,\n      23.869964599609375\n    ],\n    \"postKeyupDrift\": 0.2664192506457718,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": -22.26475230048505,\n      \"samples\": 6\n    },\n    \"sightline\": [\n      -48,\n      41\n    ],\n    \"headingError\": -1.1102230246251565e-16,\n    \"grounded\": true,\n    \"market\": {\n      \"merchant\": \"npc:glim\",\n      \"prompt\": {\n        \"label\": \"Talk\",\n        \"sub\": \"Glim\",\n        \"icon\": \"talk\"\n      },\n      \"interactionKey\": \"KeyE\",\n      \"option\": \"Browse lanterns\",\n      \"opened\": true,\n      \"floorSamples\": 178,\n      \"invalidFloorSamples\": 0,\n      \"touchStickRelease\": true,\n      \"minimumCeiling\": 28.107339849770085\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-Budf0fHK.js\"\n}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "02",
+        "sha256": "582cbcc3c18446c75480a888ed4c0a982f28ad4133b9940925458095eba0e1fc"
+      },
+      {
+        "id": "03",
+        "sha256": "76475abbd0caa972ffe7e60188b0f33b64f48f711a5b119eeca3e129c8699802"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "09",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "10",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "11",
+        "sha256": "de4b497a55f395ea82eca80b626276d5358dc5cea3fe68dd0697e1f7faed1c48"
+      },
+      {
+        "id": "12",
+        "sha256": "81abf4b7d8d4bfb99d0db91865251839b31535b9ebf1edc4961dfcac4eea6a6a"
+      },
+      {
+        "id": "13",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "14",
+        "sha256": "f1dc4de3428850a7dda0827de08e5c5ac05433a3e26ca812b2a834bdbf9f8bab"
+      },
+      {
+        "id": "15",
+        "sha256": "6d2cf0a886ba0af07e2ff8ca9c32c060344230ec7f32d93742b1242bea856def"
+      },
+      {
+        "id": "16",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "17",
+        "sha256": "1d8bd16e9ea937e8dab13f15174fd5d17d3cd27e00a496ea2575d6f8ed86d2ed"
+      },
+      {
+        "id": "18",
+        "sha256": "bcce0ceb8eecc0d795bb17687cb36eb1e65891f906f96e391206db1a12e86fa9"
+      },
+      {
+        "id": "19",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "20",
+        "sha256": "bcce0ceb8eecc0d795bb17687cb36eb1e65891f906f96e391206db1a12e86fa9"
+      },
+      {
+        "id": "21",
+        "sha256": "1d8bd16e9ea937e8dab13f15174fd5d17d3cd27e00a496ea2575d6f8ed86d2ed"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "02",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "03",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "04",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "05",
+        "sha256": "76475abbd0caa972ffe7e60188b0f33b64f48f711a5b119eeca3e129c8699802"
+      },
+      {
+        "id": "06",
+        "sha256": "582cbcc3c18446c75480a888ed4c0a982f28ad4133b9940925458095eba0e1fc"
+      },
+      {
+        "id": "07",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "08",
+        "sha256": "de4b497a55f395ea82eca80b626276d5358dc5cea3fe68dd0697e1f7faed1c48"
+      },
+      {
+        "id": "09",
+        "sha256": "81abf4b7d8d4bfb99d0db91865251839b31535b9ebf1edc4961dfcac4eea6a6a"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "12",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "13",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "14",
+        "sha256": "1d8bd16e9ea937e8dab13f15174fd5d17d3cd27e00a496ea2575d6f8ed86d2ed"
+      },
+      {
+        "id": "15",
+        "sha256": "bcce0ceb8eecc0d795bb17687cb36eb1e65891f906f96e391206db1a12e86fa9"
+      },
+      {
+        "id": "16",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "17",
+        "sha256": "bcce0ceb8eecc0d795bb17687cb36eb1e65891f906f96e391206db1a12e86fa9"
+      },
+      {
+        "id": "18",
+        "sha256": "1d8bd16e9ea937e8dab13f15174fd5d17d3cd27e00a496ea2575d6f8ed86d2ed"
+      },
+      {
+        "id": "19",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "20",
+        "sha256": "f1dc4de3428850a7dda0827de08e5c5ac05433a3e26ca812b2a834bdbf9f8bab"
+      },
+      {
+        "id": "21",
+        "sha256": "6d2cf0a886ba0af07e2ff8ca9c32c060344230ec7f32d93742b1242bea856def"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 6: TARGET / reference 16. A is 17. B is 18. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 7: TARGET / reference 19. A is 20. B is 21. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 3: TARGET / reference 07. A is 08. B is 09. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 4: TARGET / reference 10. A is 11. B is 12. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 6: TARGET / reference 16. A is 17. B is 18. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 7: TARGET / reference 19. A is 20. B is 21. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}
