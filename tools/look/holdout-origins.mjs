@@ -5,13 +5,26 @@ import { verifySeedWitness } from './gauntlet-evidence.mjs';
 import { browserUrlAsync, closeSession, connect } from '../media/cdp.mjs';
 import { dryCameraClearance, seedBoot, startupTicks, supportAt } from './spatial-boot.mjs';
 
-const [url, bundleSha256, commit, commitmentPath, destination] = process.argv.slice(2);
+const [url, bundleSha256, commit, commitmentPath, destination, ...additionalIndexes] = process.argv.slice(2);
 if (!url || !/^[a-f0-9]{64}$/.test(bundleSha256 ?? '') || !/^[a-f0-9]{40}$/.test(commit ?? '') ||
     !commitmentPath || !destination) {
-  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory>');
+  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [earlier index JSON ...]');
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const modes = [['dense-desktop', [180, 112]], ['dense-portrait', [100, 218]]];
+const previousPaths = [
+  ...modes.map(([mode]) => join('..', 'mossgate-remaster-artifacts', 'zone-2401707', mode, 'index.json')),
+  ...additionalIndexes,
+];
+const earlierOrigins = [];
+const earlierIndexes = previousPaths.map(path => {
+  const bytes = readFileSync(path);
+  for (const { x, z } of JSON.parse(bytes).records) {
+    if (Number.isFinite(x) && Number.isFinite(z)) earlierOrigins.push({ x, z });
+  }
+  return { path: resolve(path), sha256: hash(bytes) };
+});
 const commitment = JSON.parse(readFileSync(commitmentPath, 'utf8'));
 if (!verifySeedWitness('.', commitment)) throw Error('Missing witnessed seed commitment');
 const pageResponse = await fetch(url);
@@ -39,7 +52,8 @@ const cells = Array.from({ length: 400 }, (_, index) => {
       distance: 5.5 + 1.5 * sample(key + ':distance'),
     };
   });
-  return { id, mode, alternatives };
+  return { id, mode, alternatives: alternatives.filter(point =>
+    earlierOrigins.every(previous => Math.hypot(previous.x - point.x, previous.z - point.z) >= 0.75)) };
 });
 
 function screenCells(cells, supportAt, cameraClearance) {
@@ -89,7 +103,6 @@ if (result.admitted.length < 12) throw Error('Fewer than twelve legal new origin
 const directory = resolve(destination);
 mkdirSync(directory);
 const save = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
-const modes = [['dense-desktop', [180, 112]], ['dense-portrait', [100, 218]]];
 const sourceIndexes = {};
 const sourceDirectories = {};
 for (const [mode, viewport] of modes) {
@@ -105,6 +118,7 @@ const poolFile = join(directory, 'pool.json');
 save(poolFile, result.admitted.map(cell => ({ id: cell.mode + '/' + cell.id + '@0' })));
 save(join(directory, 'geometry-screen.json'), { poseSource: commit, predecessorBundleSha256: bundleSha256,
   seedCommitment: commitment.sha256, sourceIndexes, sourceDirectories, poolFile, poolSha256: hash(readFileSync(poolFile)),
+  earlierIndexes, minimumEarlierOriginDistanceMetres: 0.75,
   poses: result.admitted.length, rejected: result.rejected, familiarSquares: true, newOrigins: true,
   eligibility: 'Dry 25 m square offsets, real capsule fit, unobstructed camera sphere sweep. No visual candidate inspection.' });
 console.log(`Screened ${result.admitted.length} unseen sub-cell camera origins`);
