@@ -74,3 +74,9 @@ Once a future review releases its origins, generate a supplemental plan against 
 After native review, audit the spatial comparison and then audit its complete-sheet queue again. The latter links calibrated native verdicts back to the flagged tiles. It reports shared blockers separately from candidate regressions. An asserted preference between byte-identical native images stays unverified.
 
 When a sheet reviewer names the unreadable tiles, independently reviewed native frames can supply the missing inspections. An older partial count with no tile indices requires native review of the full layout. A failed calibration stays in the archive when a packet receives its one replacement; the run excludes any newly reserved origins from that replacement.
+
+### R12 progress checkpoint, 2026-12-06
+
+The main queue had sealed 302 of 332 packets when this checkpoint was read. The verifier credited 994 of 1,328 main layout rows with complete inspection, including 175 of the 400 surface origins in all three layouts. It left 164 rows unverified, 50 with incomplete tile inspection and 120 awaiting a sealed packet. It recorded no actively withheld origin. These figures cover the main queue, with the additional 168 corner and edge layout rows tracked in the boundary audit.
+
+The main verifier credited 24 exact native follow-ups. Both judges found persistent blockers in all 24 and no new regressions in this subset. Another 11,965 main native views remained open. This checkpoint does not close the first-loop requirement. The working audit, all sealed receipts and their image hashes are in `/tmp/mossgate-r11-r12-whole-cell`; the boundary evidence is in `/tmp/mossgate-r11-r12-boundary-cells`.
