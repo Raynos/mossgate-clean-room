@@ -737,7 +737,7 @@ export function buildFlora(H: Heights): Flora {
       const seed = 5649 + variant * 13;
       field.define('shrine-coppice' + variant, {
         geo: shrineCoppice(seed, true), far: shrineCoppice(seed, false), mat: leaf,
-        lodAt: 24, maxDist: 185, shadow: 'far',
+        lodAt: 9, maxDist: 185, shadow: 'far',
       });
     }
     const bank = mulberry32(9407);
