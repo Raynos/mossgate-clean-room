@@ -1,8 +1,9 @@
 // Beacon Ridge: Hob's Crag, the Thistledown Drift's leap and ribbon hoops, the
 // shepherd's shelter under the High Beacon, and the ridge's small stories.
-import { fieldBoulder } from './field-boulder';
+import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mulberry32 } from '../core/math';
 import { C, PropSet, menhir } from '../art/kit';
+import { fieldBoulder } from './field-boulder';
 import { COURSES_AT } from '../game/data/population';
 import { ZIPLINES, type ZipLine } from '../game/data/rigs';
 import { FLAG_COLS, GREENS, benchSeat, bunting, cairn, flowers, hangingLantern, leafBall, logSeat, pennant, rock, ribbonHoop, splashFloats, seat, walkway, type Ground, type V3 } from './dressing-kit';
@@ -196,8 +197,50 @@ export function buildRidgeShelter(ps: PropSet, H: Heights): void {
       for (let k = 0; k < 3; k++) S.box(1.25, 0.55, 0.75, [Math.cos(a) * R, 0.25 + k * 0.52, Math.sin(a) * R, 0, -a + Math.PI / 2 + (r() - 0.5) * 0.15, 0], { color: C.stoneDark, colorTop: k === 2 ? C.stoneLight : C.stone, lumpy: 0.08, seed: 1700 + i * 3 + k, speckle: 0.06 });
       ps.box(Math.cos(a) * R, 0.8, Math.sin(a) * R, 0.6, 0.85, 0.4, -a + Math.PI / 2);
     }
-    for (let i = 0; i < 5; i++) W.limb(-R, 1.7, -1.6 + i * 0.8, R * 0.1, 2.4, -1.6 + i * 0.8, 0.08, 0.07, 4, { color: C.timber });
-    L.box(3.2, 0.3, 4.4, [-1.2, 2.15, 0, 0, 0, 0.25], { color: C.turf, colorTop: C.turfLight, lumpy: 0.06 });
+    // The open edge is carried on a beam spanning two opposite wall stones.
+    // The windward rafters bear directly on the curved back of the enclosure.
+    const roofY = (x: number) => 2.40 + 0.25 * x;
+    for (const side of [-1, 1]) {
+      W.limb(0.23, 1.46, side * 2.52, 0.23, 2.25, side * 2.46, 0.14, 0.12, 6, { color: C.timber, colorTop: C.timberLight });
+      W.limb(0.23, 1.71, side * 2.46, 0.23, 2.23, side * 1.89, 0.095, 0.083, 5, { color: C.timber });
+    }
+    W.limb(0.23, 2.25, -2.59, 0.23, 2.25, 2.59, 0.17, 0.145, 6, { color: C.timber, colorTop: C.timberLight });
+    for (const z of [-2.05, -1.29, -0.48, 0.38, 1.22, 2.02]) {
+      const heel = -Math.sqrt(R * R - z * z) - 0.15;
+      W.limb(heel, roofY(heel), z, 0.52, roofY(0.52), z, 0.13, 0.105, 6, { color: C.timber, colorTop: C.timberLight });
+    }
+    // A cut sod edge exposes the peat below the crown. Its back follows the
+    // wall in plan, tapering around the two ends instead of cantilevering past it.
+    const edge = [[0.43,-2.38],[-0.76,-2.43],[-1.58,-2.16],[-2.30,-1.66],[-2.72,-0.96],
+      [-2.83,-0.13],[-2.70,0.91],[-2.32,1.65],[-1.62,2.17],[-0.63,2.43],
+      [0.40,2.37],[0.45,1.55],[0.31,0.89],[0.47,0.26],[0.42,-0.62],[0.49,-1.45]];
+    const positions: number[] = [], colors: number[] = [];
+    const face = (a: V3, b: V3, c: V3, tone: number) => {
+      positions.push(...a, ...b, ...c);
+      const col = new Color(tone);
+      for (let i = 0; i < 3; i++) colors.push(col.r, col.g, col.b);
+    };
+    const center: V3 = [-1.0, roofY(-1) + 0.45, 0];
+    const root: V3[] = [], sod: V3[] = [], turf: V3[] = [];
+    edge.forEach(([x,z], i) => {
+      const y = roofY(x);
+      root.push([x, y + 0.065, z]);
+      sod.push([x, y + 0.23 + 0.045 * Math.sin(i * 2.22), z]);
+      turf.push([x * 0.96 - 0.02, y + 0.31 + 0.025 * Math.sin(i * 1.8), z * 0.97]);
+    });
+    for (let i = 0; i < edge.length; i++) {
+      const j = (i + 1) % edge.length;
+      face(root[i], root[j], sod[i], 0x766347); face(sod[i], root[j], sod[j], 0x746046);
+      face(sod[i], sod[j], turf[i], 0x73814a); face(turf[i], sod[j], turf[j], 0x818f50);
+      face(center, turf[i], turf[j], i % 4 === 0 ? 0x95a65d : 0x8d9f58);
+      face([-1, roofY(-1) + 0.065, 0], root[j], root[i], 0x5a4c39);
+    }
+    const skin = new BufferGeometry();
+    skin.setAttribute('position', new Float32BufferAttribute(positions, 3));
+    skin.setAttribute('color', new Float32BufferAttribute(colors, 3));
+    skin.computeVertexNormals();
+    L.add(skin, { painted: true, plain: true });
+    skin.dispose();
     logSeat(ps, -1.4, 0, 0, Math.PI / 2, 'ridge_shelter', 1.6);
     S.cyl(0.5, 0.55, 0.15, 7, [0.6, 0, -0.6], { color: C.coal });
     W.lathe([[0, 0], [0.2, 0], [0.24, 0.2], [0.14, 0.3], [0, 0.3]], 8, [0.6, 0.15, -0.6], { color: 0x2d2f35, flat: true });
