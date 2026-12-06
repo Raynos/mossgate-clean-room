@@ -38,58 +38,15 @@ export function turfPigment(): THREE.DataTexture {
   return tex;
 }
 
-/** A tussock follows the slope that grew it. The last blades curl over the
- * lip and the upper ones lift into the skyline in small, uneven groups. */
-function grassFan(positions: number[], indices: number[], colors: number[], root: number,
-    stride: number, trailing: boolean, random: () => number, warm: boolean): void {
-  const point = (i: number) => new THREE.Vector3().fromArray(positions,i*3);
-  const p = point(root);
-  const across = point(root+stride).sub(point(root-stride)).normalize();
-  const down = point(root-1).sub(point(root+1)).normalize();
-  const normal = new THREE.Vector3().crossVectors(across,down).normalize();
-  const flipped = normal.y < 0;
-  if (flipped) normal.negate();
-  const reverse = trailing ? flipped : !flipped;
-  const pigment = new THREE.Color();
-  const lean = random()-.5, size=.75+.42*random();
-  const tips = warm ? [0xb9ad65,0xafaa62] : [0x81905a,0x789050];
-  const bladeCount=4+Math.floor(random()*3);
-  for(let blade=0;blade<bladeCount;blade++) {
-    const spread=blade/(bladeCount-1)-.5;
-    const dx=(spread*.60+lean*.28)*size;
-    const reach=(.20+.22*random())*size, width=.038+.038*random();
-    const lift=trailing ? .075 : .16+.15*random();
-    const offset=positions.length/3;
-    for (const [along,cross,rise,dye] of [
-      [0,spread*.12,-.025,warm ? 0x7e864c : 0x526c47],
-      [.48,spread*.12+dx*.4-width,lift*.66,warm ? 0xa29b57 : 0x71874e],
-      [.52,spread*.12+dx*.4,lift,warm ? 0xb4a65c : 0x839454],
-      [.48,spread*.12+dx*.4+width,lift*.60,warm ? 0x9a9653 : 0x68844e],
-      [1,spread*.12+dx,trailing ? .025 : lift*1.20,tips[blade%2]],
-    ]) {
-      const vertex=p.clone().addScaledVector(down,along*reach*(trailing ? 1 : -.58)).addScaledVector(across,cross)
-        .addScaledVector(normal,rise);
-      positions.push(vertex.x,vertex.y,vertex.z);
-      pigment.setHex(dye); colors.push(pigment.r,pigment.g,pigment.b);
-    }
-    for (const [a,b,c] of [[0,2,1],[0,3,2],[1,2,4],[2,3,4]])
-      indices.push(offset+a,offset+(reverse?c:b),offset+(reverse?b:c));
-  }
-}
-
 /** Root-bound sheets of sod overlap across the pitch. Their broad backs meet
  * at the ridge and the lower, scalloped tongues roll back underneath. */
 export function roofShoulders(leaf: Geo, length: number, seed: number, surface: Surface, deepTurf = false): void {
   const rand = mulberry32(seed*127+18019);
   const positions: number[] = [], indices: number[] = [], colors: number[] = [];
-  const color = new THREE.Color(), upper = new THREE.Color();
+  const color = new THREE.Color();
   const count = Math.max(2, Math.round(length/3.7));
-  const grass = mulberry32(seed*71+1927);
   const rows = [[.024,.08],[0,.28],[.040,.47],[.12,.57],[.29,.61],
     [.50,.59],[.71,.48],[.87,.39],[1,.12]];
-  // Two close rows carry the edge of the sun-bleached tips above the dark
-  // green grass. Their height changes along the cut to break up the outline.
-  if (deepTurf) rows.splice(4,0,[.22,.60],[.255,.605]);
   for (const side of [-1,1]) {
     const pitch=length/count;
     for (let layer=0;layer<2;layer++) for (let bank=0;bank<count;bank++) {
@@ -100,15 +57,11 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
       for (let i=0;i<=cols;i++) {
         const u=2*i/cols-1, shoulder=Math.pow(Math.max(0,1-u*u),.57);
         const scallop=.07*Math.sin(2.1*Math.PI*u+phase)+.045*Math.cos(3.2*Math.PI*u-.5*phase);
-        const fringe=deepTurf ? .048*Math.cos(u*13+phase)+.028*Math.sin(u*23-phase) : 0;
-        const lip=(layer ? 1.40 : .80)-fall*shoulder+.22*u+(scallop+fringe)*shoulder;
+        const lip=(layer ? 1.40 : .80)-fall*shoulder+.22*u+scallop*shoulder;
         const summit=(layer ? 1.79 : 1.32)+.13*Math.sin(2.8*u+phase);
         const gathered=shoulder*(.83+.17*Math.cos(3.3*u+phase));
         for(let j=0;j<rows.length;j++) {
-          const [v,height]=rows[j];
-          const edge = deepTurf ? Math.max(0,1-Math.abs(v-.245)/.38)
-            * (.115*Math.sin(7*u+phase)+.065*Math.cos(16*u-phase)+.042*Math.sin(29*u+phase)) : 0;
-          const angle=lip+(summit-lip)*(v+edge);
+          const [v,height]=rows[j], angle=lip+(summit-lip)*v;
           const x=Math.max(-length*.488,Math.min(length*.488,
             centre+width*u+lean*(1-v)*shoulder));
           // Fold the underside into the underlying turf course. The narrow
@@ -118,9 +71,7 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
           const seated = -.07 + end*(crest+.07) * (j === 0 ? .10 : 1);
           // Heavy sod on the small stone cottage folds over the lower bank.
           // Its gable ends still settle onto the common timber curb.
-          const furrow = deepTurf ? Math.max(0,1-Math.abs(Math.sin(u*6+v*2.6+phase))/.48)*shoulder : 0;
-          const full = (layer ? .21 : .07) + gathered*height*thickness*(layer ? 1.04 : .84)
-            - furrow*height*.23;
+          const full = (layer ? .25 : .09) + gathered*height*thickness*(layer ? 1.04 : .84);
           const offset = deepTurf ? seated + end*(full-seated) : seated;
           positions.push(...surface(x,angle,side,offset));
           // The rolled return exposes roots before the dense moss turns
@@ -130,17 +81,7 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
           const rich=bank%3===1?0x6c9349:bank%3===2?0x78934a:0x689043;
           const moss=layer ? (bank%3===1?0x8da94d:0xa4af56) : (bank%3===2?0x718d4a:0x74934e);
           const dye=j===0 ? 0x35432c : j===1 ? 0x496236 : j===2 ? rich : moss;
-          if (deepTurf) {
-            // Low turf stays damp around the eaves. Warm grass sweeps along
-            // the ridges between the darker cuts in each bank.
-            const root = j<2 ? 0x293c31 : layer ? 0x325544 : 0x37664c;
-            const top = layer ? 0xb2a15c : 0x92a352;
-            const tips = v>=.255 ? .58 : .06;
-            const light = Math.min(1,Math.max(0,tips+v*.60-furrow*.70+.14*patch));
-            color.setHex(root).lerp(upper.setHex(top),light);
-            // The garden pitch faces the pond and keeps its softer moss colour.
-            if (side>0) color.lerp(upper.setHex(dye),.55);
-          } else color.setHex(dye);
+          color.setHex(dye);
           const wash=.90+.14*patch+.065*Math.sin(u*8.5-v*3.7);
           colors.push(color.r*wash,color.g*wash,color.b*wash);
           if (!i || !j) continue;
@@ -148,13 +89,6 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
           if(side===1) indices.push(k-n-1,k-1,k,k-n-1,k,k-n);
           else indices.push(k-n-1,k,k-1,k-n-1,k-n,k);
         }
-      }
-      if (deepTurf) for (let tuft=0;tuft<4;tuft++) {
-        const col=1+Math.floor((tuft+.18+.64*grass())/4*(cols-2));
-        const trailing=tuft%2===0, row=trailing ? 2 : 7+Math.floor(grass()*3);
-        const root=base+col*rows.length+row;
-        if (Math.abs(positions[root*3]) < length*.45)
-          grassFan(positions,indices,colors,root,rows.length,trailing,grass,layer===1 && !trailing);
       }
       // Short fibres hang downward from the cut turf in uneven groups.
       for(let i=0;i<cols;i++) {
@@ -186,7 +120,6 @@ export function roofGarden(leaf: Geo, sod: Geo, length: number, seed: number, su
     bedSurface: Surface = surface, deepTurf = false) {
   roofShoulders(sod,length,seed,bedSurface,deepTurf);
   const rng = mulberry32(seed + 21811);
-  const sproutInterval = deepTurf ? 2 : 3;
   const fern: Paint = [0x28452f, 0x688642], moss: Paint = [0x476631, 0x96a941];
   const sedum: Paint = [0x648136, 0xb1b54a], sprout: Paint = [0x365936, 0x729844];
   const wax: Paint = [0x294c3b, 0x587c46];
@@ -281,7 +214,7 @@ export function roofGarden(leaf: Geo, sod: Geo, length: number, seed: number, su
         for(let j=0;j<4;j++) {
           const bearing=rng()*Math.PI*2, size=.13+.13*rng();
           trailingLeaf(anchor,side,Math.cos(bearing)*size,Math.sin(bearing)*size-.075,
-            .071+rng()*.035,tuft%sproutInterval===0?sprout:fern);
+            .071+rng()*.035,tuft%3===0?sprout:fern);
         }
         if(tuft%3===1) cushion(px,pa+.13,side,.20+rng()*.19,.10,.24,tuft%2?moss:fern);
       }
