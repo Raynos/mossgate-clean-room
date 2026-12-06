@@ -31,16 +31,16 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3
 const _q = new THREE.Quaternion();
 
 // ---------------------------------------------------------------- a little spirit
-let spiritGeo: THREE.BufferGeometry | null = null;
+const spiritGeo: Partial<Record<'shrine' | 'drift', THREE.BufferGeometry>> = {};
 let spiritMat: THREE.Material | null = null;
-function makeSpirit(): THREE.Mesh {
-  if (!spiritGeo) { const g = new Geo(); mossSpirit(g); spiritGeo = g.build({ smooth: true }); }
+function makeSpirit(home: 'shrine' | 'drift'): THREE.Mesh {
+  if (!spiritGeo[home]) { const g = new Geo(); mossSpirit(g, 1, home === 'shrine'); spiritGeo[home] = g.build({ smooth: true }); }
   if (!spiritMat) {
     const mat = toon({ vertexColors: true, rim: 0.32, side: THREE.DoubleSide });
     mat.defines.ALIVE = '';
     spiritMat = mat;
   }
-  const m = new THREE.Mesh(spiritGeo, spiritMat);
+  const m = new THREE.Mesh(spiritGeo[home], spiritMat);
   m.castShadow = true;
   return m;
 }
@@ -265,7 +265,7 @@ export class Happenings implements GameSystem {
     const want = this.rainOn || this.shelterT >= 0 ? 1 : 0;
     this.spiritIn = damp(this.spiritIn, want, 3, dt);
     if (this.spiritIn > 0.01 && !this.spirit) {
-      this.spirit = makeSpirit();
+      this.spirit = makeSpirit('shrine');
       reflectScenery(this.spirit);
       const body = { root: this.spirit, girth: 0.39 };
       this.spirit.addEventListener('added', () => BODIES.add(body));
@@ -507,7 +507,7 @@ export class Happenings implements GameSystem {
       for (let i = 0; i < 14; i++) { const a = i * 2.4, e = 0.25 + (i % 5) * 0.14; pg.cone(0.05, 0.4, 4, [Math.cos(a) * 0.14 * e * 3, 0.85 + Math.sin(e * 3) * 0.1, Math.sin(a) * 0.14 * e * 3, Math.sin(a) * e * 1.6, 0, -Math.cos(a) * e * 1.6], { color: 0xfff8e6, colorTop: 0xffffff, glow: 0.5 }); }
       const puffGeo = pg.build(), puffMat = toon({ vertexColors: true, rim: 0.7, side: THREE.DoubleSide, noShadow: true });
       for (let i = 0; i < 6; i++) {
-        const m = makeSpirit(), puff = new THREE.Mesh(puffGeo, puffMat);
+        const m = makeSpirit('drift'), puff = new THREE.Mesh(puffGeo, puffMat);
         g.engine.scene.add(m, puff);
         this.drift.push({ m, puff, k: 0, a: (i / 6) * TAU + 0.5, r: 1.9 + (i % 3) * 0.95, h: -0.9 + (i % 4) * 0.7, ph: i * 1.7 });
       }
