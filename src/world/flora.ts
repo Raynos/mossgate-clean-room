@@ -9,6 +9,7 @@ import { toon } from '../render/toon';
 import { waterAt } from '../render/water';
 import { DRESSING_CLEARINGS } from './dressing-clearings';
 import { leafShelf } from './crown';
+import { willowBoughs } from './willow';
 import { oakCrown, oakLeafPigment } from './oak-crown';
 import { fieldBoulder } from './field-boulder';
 import { distantFieldFlowers, fieldFlowers, fieldStone } from './field-flowers';
@@ -127,17 +128,7 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number, sheltered = false):
     g.limb(-0.17,2.08,0.07,-1.13,3.97,-0.28,0.25,0.10,5,{color:0x65543c});
     g.limb(0.10,2.94,0.17,1.64,4.06,0.40,0.23,0.09,5,{color:0x796043});
     canopy(g, r, lod === 0 ? [[0.3, 4.4, 0, 2.4], [1.6, 3.9, 0.5, 1.7], [-1.3, 4.0, -0.4, 1.8]] : [[0.3, 4.3, 0, 2.6]], 0x4f8236, 0xb4cf62, det, 0.7);
-    // hanging curtains
-    const n = lod === 0 ? 9 : 5;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * 6.28 + r() * 0.4, rr = 2.0 + r() * 0.9;
-      const dx = Math.cos(a), dz = Math.sin(a), drop = 2.4 + r() * 1.4;
-      g.push().move(dx * rr + 0.3, 4.35, dz * rr).rot(0, -a, 0).scale(1, 1, 0.58);
-      g.sweep([[0,0,0,0.19],[0.31,-0.33,0,0.49],[0.38,-drop*0.52,0.09,0.36],
-        [0.16,-drop*0.82,0.14,0.19],[0.03,-drop,0.2,0.016]], 4,
-        { color: 0xa9bf5a, colorTop: 0x59833c, sway: [0.85, 0.16] });
-      g.pop();
-    }
+    willowBoughs(g, seed, lod === 0);
   } else if (kind === 'hawthorn') {
     // bent by a hundred years of west wind
     g.limb(0, 0, 0, 0.5, 1.6, 0.1, 0.3, 0.2, seg, { color: 0x4b3b2c });
