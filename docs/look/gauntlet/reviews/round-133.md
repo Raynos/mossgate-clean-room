@@ -1,0 +1,5 @@
+# R133 Full playable dry engineering sweep
+
+The compiled game at `1b84a09a` matched the predecessor’s dawn-independent 09:30 survey. It reproduces 2,640 overview camera transforms, 28,800 dense desktop views, 28,800 dense portrait views and 12,096 boundary views. Boundary origins include all four corners and 20 samples per edge. All five captures reproduced the 10,201 terrain samples and retained the same classifications for camera-origin footing. The combined production build passed 895 tests, with one skip.
+
+There are 429 byte-identical sheets among 1,496 sampled sheets. The largest differences occur at the meadow fork shoulder, the Giant’s Boots and the Sedgemere stepping-stone reach. The paired images show the new tree and fieldstone silhouettes, worked boot stone, and dark slate edges at those locations. Across the two boundary surveys, the largest proportion of any sheet changing by over 24 RGB levels is 0.014%. Material finish and parity across the 400 cells remain under art review. [Spatial camera evidence](round-133-spatial-coverage.json) · [Perimeter evidence](round-133-boundary-coverage.json)
