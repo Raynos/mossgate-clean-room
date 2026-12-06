@@ -1,0 +1,9 @@
+# Round 50 distant woodland oak crowns
+
+Both calibrated reviewers saw distinct, connected distant woodland crown shoulders on the four ordinary Meadow Fork and East Branch views. Codex passed all four candidate views and failed all four predecessors. Opus passed both builds on all four angles and found little visible difference. The golden meadow, raised canopy and rain Shrine guard pairs tied on every scored dimension. All twelve named comparisons passed strict non-loss.
+
+Both frozen sources match the original camera and ground state for each ordinary route. An additional independent W walk passed 30 grounded samples through the LOD threshold of the tree at approximately (-33, 14). Both builds cross at sample 14, with identical player positions, orientation and selected LOD. The greatest eye difference was 1.55e−14 metres. The automatic, forced near and forced far photos are archived separately with the official adjacent sources and the underlying native route.
+
+All four historical frames passed strict non-loss. On the original R44 portrait, Codex saw the right ridge shoulders become connected and passed the candidate. Opus returned no for both sides and described crowns as tiny scattered clumps. The full T-10 condition remains open.
+
+Eleven of twelve concealed offsets passed strict paired non-loss. Opus gave the candidate at cell-11-07 a lower score and described the prior photo as a painting. The two full native source files and the two anonymized packet images each have equal hashes. Direct decoded pixel comparison also found zero difference. The signed vote remains in the record, with no demonstrated image change at that view. All seven packets calibrated after one allowed replacement. No counted iteration credit. [Registration](round-50-registration.json) · [Concealed origin lock](round-50-holdout.json) · [Sealed evidence](round-50/capture-summary.json)
