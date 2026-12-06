@@ -1,0 +1,197 @@
+{
+  "round": 146,
+  "productionCommit": "2e2398e3",
+  "scope": "Does the stone spillway read as fitted weathered masonry that follows the bank, with a readable spill and uninterrupted player path from all four viewpoints?",
+  "builds": {
+    "prior": {
+      "head": "dea1c6cde7b432c9e6b3541fee15bbaec472ed28",
+      "bundle": "index--57_yAOg.js",
+      "bundleSha256": "751946dab3c3445bbdb698eade96418b05c5cb3e62e83e47ac307b4742598e90",
+      "sourceSha256": "f841e4b106ca02176d930c49c43735e6ccef228c9c9e0fcececd761d3232b7cd",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:40:26.813Z"
+    },
+    "candidate": {
+      "head": "fe4bf47ac7230b78344e58b41e488dc3b5af73ad",
+      "bundle": "index-DDghX1-L.js",
+      "bundleSha256": "eafd4e08ca802e77a686775fa33450f20d0e5872c655505ff32bdc667e94aadf",
+      "sourceSha256": "df339edc7d6624fc47e63862dfd7811698e980d2b82a6bb993be13c14aa959b0",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:40:51.724Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-weir-downstream-d",
+      "target": "16-mill-wheel.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "a721098634e6da4e9c41be974896ab2d80e386ee28ffbe9f6e3bdd72f621ab43",
+        "candidate": "3234c978888358a0f315f30e6da26b0337baadc74caa22f5062cb1a5c18f5471"
+      }
+    },
+    {
+      "name": "reachable-weir-mill-bank-d",
+      "target": "16-mill-wheel.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "0b42f2a959094a434823c12f2c120125f9ef88fac9f58a01440c0d8dd40683f6",
+        "candidate": "504fca04c30dde0c5be1d6d4b7c68411f21cc07a0936acd9582ba6afeca40fce"
+      }
+    },
+    {
+      "name": "reachable-weir-road-bank-d",
+      "target": "16-mill-wheel.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "e8bf5e817a9047d187c99f84d651650d00e69788d61bf41f482b2c1b95b929d1",
+        "candidate": "8c836ea3d9075c9f692c2779b456b55be96261e5c07ae5ead8e2178724f2e8e6"
+      }
+    },
+    {
+      "name": "reachable-weir-upper-bank-d",
+      "target": "16-mill-wheel.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "0e9cd92f39ed5d2e7e2d938133a76dcc5272a48856f0c6fa6705622fdf3b10f2",
+        "candidate": "99863efab89569c0c6d5a35552e9c26c68953b882dbc64ad4b9ec16c2cb59c28"
+      }
+    }
+  ],
+  "seedCommitment": "round-146-mill-weir-bedded-joints-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "9c99eff17631fc9e78ab1d54a56ca1b3c6d77f745a6dd714ffe4fa4a93cd6c8f",
+  "codex": {
+    "session": "01a24cdf-fe6f-72a2-8073-8009e0221e4a",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-weir-mill-bank-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-weir-upper-bank-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "candidate",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "reachable-weir-downstream-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "candidate",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "reachable-weir-road-bank-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

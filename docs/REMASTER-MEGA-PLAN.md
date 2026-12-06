@@ -12,22 +12,22 @@ The whole-zone acceptance ledger stands at zero of the required 20 loops. The la
 
 Schedule the first pass across the 14 actual regions by named landmark evidence already recorded. The open ledger has many repeated Hollow, meadow and perimeter comparisons. Tumbledown, Nine Wicks, the quarry floor and boots, the outer bog approaches, the Drowned Steps and Flooded Hall junction, the Root Halls side rooms and Barrow Roads crypts have fewer direct landmark reviews. The existing complete cell surveys serve as coverage and footing controls.
 
-| Region | Named landmarks and approach checks |
-|---|---|
-| Mossgate Hollow | Yard and pond, Kettle and Wick, Moss Shrine, Bounty Board, stable, Root Lift and the four gate approaches |
-| Dewfall Meadow | Fork, Archery Green, Mill Pond and weir, Boar Run, Ford and Thistle Hill |
-| Oldoak Thicket | West Gate, Great Oak roots and trunk, Canopy Walk under and over, Toadstool Dell |
-| Sedgemere Bog | Causeway, Stepping Stones on both banks, Reedbed, Sinkhole and Sedge Tor |
-| Giant’s Quarry | East Gate, Quarry Road and floor, boots, both ramp directions, knee, palm, shoulder, crown and rim |
-| Beacon Ridge | North Gate, High Pass, Hob’s Crag, saddle, Tarn, Thistledown Leap and High Beacon |
-| Barrow Downs | Downs Wall, Tumbledown, Nine Wicks, Thornring, Great Barrow entrance and Barrow Hill |
-| Root Halls | Rootfall, Root Arch, Still Pool, Toadstool Drop at both elevations and the market link |
-| Lantern Market | Root Lift landing, stalls, Hearth, entrance and exits to the Root Halls, Glowworm Sky and Drowned Steps |
-| Drowned Places | Drowned Steps, Flooded Hall, walkable edges, raft passage and Sunken Mill |
-| Glowworm Caves | Glowworm Sky, Root Swings from both sides, Updraft Hall and the intervening tunnel |
-| Barrow Roads | Great Barrow descent, Crossroads, both side crypts, King’s Road and King’s Hall |
-| Long Stair | Well-house entrance, both mid-stair landings, approaches from above and below and the final bend |
-| Cold Hearth | Last Rest Brazier, the Hearth from the entry and far side, Old Hush arena and exit |
+| Region | Named landmarks and approach checks | Scoped changes shipped in this pass |
+|---|---|---|
+| Mossgate Hollow | Yard and pond, Kettle and Wick, Moss Shrine, Bounty Board, stable, Root Lift and the four gate approaches | [Shrine foxgloves](look/gauntlet/reviews/round-102.md), [dawn pigment](look/gauntlet/reviews/round-121.md), [cottage turf](look/gauntlet/reviews/round-134.md) |
+| Dewfall Meadow | Fork, Archery Green, Mill Pond and weir, Boar Run, Ford and Thistle Hill | [Fork](look/gauntlet/reviews/round-110.md), [bow racks and Boar Run](look/gauntlet/reviews/round-128.md), [weir](look/gauntlet/reviews/round-146.md) |
+| Oldoak Thicket | West Gate, Great Oak roots and trunk, Canopy Walk under and over, Toadstool Dell | [West Gate](look/gauntlet/reviews/round-130.md), [Canopy Walk bracing](look/gauntlet/reviews/round-123.md) |
+| Sedgemere Bog | Causeway, Stepping Stones on both banks, Reedbed, Sinkhole and Sedge Tor | [Stepping Stones](look/gauntlet/reviews/round-120.md) |
+| Giant’s Quarry | East Gate, Quarry Road and floor, boots, both ramp directions, knee, palm, shoulder, crown and rim | [East Gate](look/gauntlet/reviews/round-130.md), [Giant’s Boots](look/gauntlet/reviews/round-118.md) |
+| Beacon Ridge | North Gate, High Pass, Hob’s Crag, saddle, Tarn, Thistledown Leap and High Beacon | [North Gate](look/gauntlet/reviews/round-130.md), [Crag](look/gauntlet/reviews/round-135.md), [shepherd’s shelter](look/gauntlet/reviews/round-142.md) |
+| Barrow Downs | Downs Wall, Tumbledown, Nine Wicks, Thornring, Great Barrow entrance and Barrow Hill | [South Gate](look/gauntlet/reviews/round-130.md), [Tumbledown and Nine Wicks](look/gauntlet/reviews/round-113.md) |
+| Root Halls | Rootfall, Root Arch, Still Pool, Toadstool Drop at both elevations and the market link | [Toadstool Drop](look/gauntlet/reviews/round-145.md) |
+| Lantern Market | Root Lift landing, stalls, Hearth, entrance and exits to the Root Halls, Glowworm Sky and Drowned Steps | [Lift dock](look/gauntlet/reviews/round-138.md) |
+| Drowned Places | Drowned Steps, Flooded Hall, walkable edges, raft passage and Sunken Mill | [Steps and raft landings](look/gauntlet/reviews/round-114.md) |
+| Glowworm Caves | Glowworm Sky, Root Swings from both sides, Updraft Hall and the intervening tunnel | [Root Swings and Updraft Hall](look/gauntlet/reviews/round-125.md) |
+| Barrow Roads | Great Barrow descent, Crossroads, both side crypts, King’s Road and King’s Hall | [Both crypts](look/gauntlet/reviews/round-115.md) |
+| Long Stair | Well-house entrance, both mid-stair landings, approaches from above and below and the final bend | [Both stair landings](look/gauntlet/reviews/round-137.md) |
+| Cold Hearth | Last Rest Brazier, the Hearth from the entry and far side, Old Hush arena and exit | [Last Rest Brazier](look/gauntlet/reviews/round-141.md) |
 
 For each landmark, record the control build and native route, a matched detail or reverse view, and nearby controls for play and render scope. Shared cross-region model changes require inspection at other uses. Continue to the next under-reviewed area while the current result undergoes independent judgment.
 

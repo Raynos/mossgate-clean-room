@@ -1,0 +1,203 @@
+{
+  "round": 145,
+  "productionCommit": "9b466850",
+  "scope": "Do the big landing caps look organically formed in the cave from below and stay readable as colorful landing targets from above, with a clear path and rock separation?",
+  "builds": {
+    "prior": {
+      "head": "766677b481cee1ff4161edf113ce21df4fbeb46a",
+      "bundle": "index-DCVlBL8L.js",
+      "bundleSha256": "00c77b3a07b6eee6f61e6e6764d9aaf7dd10b49f33664b4892ea17bc7b9e4b6a",
+      "sourceSha256": "00da45b165f0d44cbb610d884dd57794c09de5a2f15da78beb5ee5104b4e4a0e",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:38:45.953Z"
+    },
+    "candidate": {
+      "head": "46523ba226d4020147cb42b96c383398ea58e073",
+      "bundle": "index-k-izb2Bn.js",
+      "bundleSha256": "04133ae68e15f9cf3039a3558b002811034fdab5d11c1c06d3f7b1dc9a422f40",
+      "sourceSha256": "7eb8e72612ff8771b4c32ed1a773b1816f5b263d20be25175a7af6406bbb918d",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:39:12.456Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-toad-drop-landing-d",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "839663d2334abf4682532fb56cfdcd6aa0a59a5605fd290aaa226c75f6a96bbe",
+        "candidate": "3a0874ffcc7f77a4bc8638635f41502dae4c42280dfd9f6d4bc30a9e50955fa4"
+      }
+    },
+    {
+      "name": "reachable-toad-drop-lip-d",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "af46bfbd5b7ed2a63650b62a45233d896115969822aa5866649df246ae5f4a2e",
+        "candidate": "af46bfbd5b7ed2a63650b62a45233d896115969822aa5866649df246ae5f4a2e"
+      }
+    },
+    {
+      "name": "zone-under-toadstool-d",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "bc79f294889521a146a3dac0bd480297a3d74da71ec61053eb61e19ceb3fd6a9",
+        "candidate": "bc79f294889521a146a3dac0bd480297a3d74da71ec61053eb61e19ceb3fd6a9"
+      }
+    },
+    {
+      "name": "zone-under-toadstool-p",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "c788dced2b1a40b4595eec09fc856a5ad50c9299750ab733fb9ad3a16d844986",
+        "candidate": "c788dced2b1a40b4595eec09fc856a5ad50c9299750ab733fb9ad3a16d844986"
+      }
+    }
+  ],
+  "seedCommitment": "round-145-toadstool-gills-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "a08a48f0c16ef31ca5d8714b08d1d1d410d0d7aa1c0f46f94614ae7e6aaa2a33",
+  "codex": {
+    "session": "01a24cdf-0dae-76f3-9808-f51a0dcfd8e2",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-toad-drop-landing-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "candidate",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [
+            "visible gaps between the orange rim and cap underside"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-toad-drop-lip-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "missing mushroom-cap silhouettes"
+          ],
+          "candidate": [
+            "missing mushroom-cap silhouettes"
+          ]
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "zone-under-toadstool-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "zone-under-toadstool-p",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}
