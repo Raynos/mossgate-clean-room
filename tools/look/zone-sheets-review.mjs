@@ -20,7 +20,7 @@ const targets = new Map(lock.files.map(file => [file.plate, file]));
 const targetHashes = new Set(lock.files.map(file => file.sha256));
 const [command, directory, ...args] = process.argv.slice(2);
 if (!['plan', 'run', 'audit', 'retake', 'retry-calibration'].includes(command) || !directory) {
-  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> | run <queue directory> [--limit=N] | audit <queue directory> | retake <queue directory> [--limit=N] | retry-calibration <queue directory> [--limit=N]');
+  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> | run <queue directory> [--mode=MODE] [--through=PACKET] [--limit=N] | audit <queue directory> | retake <queue directory> [--limit=N] | retry-calibration <queue directory> [--limit=N]');
 }
 
 function sourceMatrix(mode, role) {
@@ -104,10 +104,13 @@ async function run(directory, args, selected) {
   if (![1, 2].includes(capacity)) throw Error('ZONE_SHEET_WORKERS must be 1 or 2');
   const limit = Number(args.find(arg => arg.startsWith('--limit='))?.split('=')[1] ?? queue.packets.length);
   if (!Number.isInteger(limit) || limit < 1) throw Error('Invalid packet limit');
+  const mode = args.find(arg => arg.startsWith('--mode='))?.slice('--mode='.length);
+  const packets = queue.packets.filter(packet => mode === undefined || packet.cells.every(cell => cell.mode === mode));
+  if (mode !== undefined && !packets.length) throw Error('Unknown or empty review mode: ' + mode);
   const through = args.find(arg => arg.startsWith('--through='))?.slice('--through='.length);
-  const throughIndex = through === undefined ? queue.packets.length - 1 : queue.packets.findIndex(packet => packet.id === through);
+  const throughIndex = through === undefined ? packets.length - 1 : packets.findIndex(packet => packet.id === through);
   if (through !== undefined && throughIndex < 0) throw Error('Unknown final packet: ' + through);
-  const pending = queue.packets.slice(0, throughIndex + 1).filter(packet => (!selected || selected.has(packet.id)) &&
+  const pending = packets.slice(0, throughIndex + 1).filter(packet => (!selected || selected.has(packet.id)) &&
     !existsSync(join(directory, 'sealed', packet.id, 'receipt.json'))).slice(0, limit);
   await Promise.all(Array.from({ length: capacity }, async () => {
     for (let packet = pending.shift(); packet; packet = pending.shift()) {
