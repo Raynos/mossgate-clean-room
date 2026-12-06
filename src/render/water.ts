@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { G } from './globals';
 import { westernCloud } from './western-cloud';
+import { bankShader, cloudHash } from './cloud-bank';
 import type { Engine } from './engine';
 import { LOOK } from './look';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from './glsl';
@@ -37,6 +38,16 @@ ${LIGHTING}
 ${FOG}
 #ifdef LOOK_CEL
 ${westernCloud}
+uniform vec3 uCloudLit, uCloudShade;
+uniform float uCloudCover, uCloudVeil;
+#define uTrueSun uSunDir
+#define uCover uCloudCover
+#define uVeil uCloudVeil
+${cloudHash}
+${bankShader}
+#undef uTrueSun
+#undef uCover
+#undef uVeil
 #endif
 vec2 groundUv(vec2 xz) { return (xz + 250.0) / 500.0 * (${(GRID_N - 1).toFixed(1)} / ${GRID_N.toFixed(1)}) + 0.5 / ${GRID_N.toFixed(1)}; }
 void main() {
@@ -156,6 +167,24 @@ void main() {
         float warmLight = smoothstep(0.025,0.16,bankAndSky.r-bankAndSky.b)
           * smoothstep(0.11,0.42,bankAndSky.r);
         vec3 reflectionColor = mix(coolBank,bankAndSky,max(sky,warmLight));
+        // A sheltered pond has long, irregular swells below its capillary
+        // ripples. Their tilted surfaces catch parts of the real cloud bank
+        // outside the narrow planar image. Opaque bank reflections mask it.
+        float clearMorning = smoothstep(0.4,0.75,uSunDir.x) * (1.0-smoothstep(0.48,0.70,uSunDir.y))
+          * (1.0-uLamp.y) * (1.0-uFog.w) * pl.wake;
+        if (sky*clearMorning > 0.001) {
+          vec2 swell = texture2D(uNoiseTex,mat2(0.8,0.6,-0.6,0.8)*vWp.xz*0.029+uTime*vec2(0.0006,-0.0004)).rg - 0.5;
+          vec2 slope = 0.72*swell + 0.18*rip;
+          vec3 ray = reflect(-V,normalize(vec3(slope.x,1.0,slope.y)));
+          float coverage;
+          vec3 cloud = upperCloudBanks(bankAndSky,ray,0.19,coverage);
+          // Short ripples facing the cloud interrupt its image across the
+          // broader swell. The opposite facets keep the planar sky beneath.
+          float facet = smoothstep(-0.07,0.13,dot(rip,ray.xz));
+          float filmCoverage = coverage * mix(0.08,1.0,facet);
+          vec3 radiance = cloud*mix(vec3(1.0),uSunColor/max(uSunColor.r,0.01),0.39);
+          reflectionColor = mix(reflectionColor,radiance,clearMorning*(1.0-fres)*filmCoverage*(0.50+0.19*uDawn));
+        }
         float mirror = (0.44+0.42*fres+0.08*shelf) * (1.0-0.55*uFog.w);
         float wetWindow = warmLight*(1.0-sky)*uFog.w;
         reflectionColor += wetWindow*bankAndSky*vec3(.72,.31,.02);
