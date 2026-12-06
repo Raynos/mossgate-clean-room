@@ -268,10 +268,11 @@ export function verifyBlindReceipt(root, receipt, { candidateRevision, targetHas
     const { session, model, answer } = reviewOutput(root, reviewer, seal);
     return [reviewer, { session, model, ...scoreAnswer(panels, answer) }];
   }));
-  if (receipt.claudeReplacement) {
-    const replacementRoot = evidencePath(root, receipt.claudeReplacement);
-    const replacement = verifyClaudeReplacement(root, replacementRoot);
-    judges.claude = { ...replacement, initial: judges.claude };
+  for (const reviewer of reviewerNames) {
+    const path = receipt[reviewer + 'Replacement'];
+    if (!path) continue;
+    const replacement = verifyReplacement(root, evidencePath(root, path), reviewer);
+    judges[reviewer] = { ...replacement, initial: judges[reviewer] };
   }
   const builds = packet.builds;
   const clean = Object.values(builds).length === 2 && Object.values(builds).every(({ revision, status }) =>
@@ -353,12 +354,12 @@ export function verifyLedger(root, auditRuns = new Map()) {
   return rows;
 }
 
-export function verifyClaudeReplacement(roundRoot, replacementRoot) {
+function verifyReplacement(roundRoot, replacementRoot, reviewer) {
   const seal = JSON.parse(readEvidence(replacementRoot, 'raw-seal.json'));
   const original = JSON.parse(readEvidence(roundRoot, 'raw-seal.json'));
   if (seal.originalPacketSha256 !== original.packetSha256 ||
       !(Date.parse(original.sealedAt) < Date.parse(seal.sealedAt))) throw Error('Replacement is not linked to the original packet');
-  const panels = JSON.parse(readEvidence(roundRoot, 'key.json')).claude;
+  const panels = JSON.parse(readEvidence(roundRoot, 'key.json'))[reviewer];
   const order = JSON.parse(checkedFile(replacementRoot, seal.order));
   checkedFile(replacementRoot, seal.prompt);
   if (order.length !== panels.length || new Set(order.map(panel => panel.id)).size !== panels.length ||
@@ -370,9 +371,9 @@ export function verifyClaudeReplacement(roundRoot, replacementRoot) {
     if (first.role !== 'target' || second.role === 'target' || third.role === 'target' ||
         first.group !== second.group || first.group !== third.group) throw Error('Replacement needs target-first group attachments');
   }
-  const previous = reviewOutput(roundRoot, 'claude', original);
+  const previous = reviewOutput(roundRoot, reviewer, original);
   if (scoreAnswer(panels, previous.answer).calibrated) throw Error('A calibrated reviewer cannot be replaced');
-  const replacement = reviewOutput(replacementRoot, 'claude', seal);
+  const replacement = reviewOutput(replacementRoot, reviewer, seal);
   if (replacement.session === previous.session) throw Error('Replacement is not a fresh session');
   return { session: replacement.session, model: replacement.model, ...scoreAnswer(panels, replacement.answer) };
 }

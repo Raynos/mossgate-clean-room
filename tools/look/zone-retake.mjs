@@ -33,6 +33,8 @@ const indexes = new Map(report.modes.map(mode => {
 }));
 const overcast = Number(process.env.ZONE_RETAKE_OVERCAST ?? 0);
 if (!Number.isFinite(overcast) || overcast < 0 || overcast > 1) throw Error('ZONE_RETAKE_OVERCAST must be 0–1');
+const liveBoot = process.env.ZONE_RETAKE_LIVE_BOOT === '1';
+const startupTicks = 24;
 
 const jobs = selection.map(request => {
   if (routeMode) {
@@ -61,6 +63,37 @@ const jobs = selection.map(request => {
     pose: site.poses[frame], hour: mode.hour, overcast, width: mode.viewport[0] * multiplier, height: mode.viewport[1] * multiplier };
 });
 
+function seedBoot(seed, maxTicks) {
+  let randomState = seed;
+  const nextRandom = () => {
+    randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+    return randomState / 4294967296;
+  };
+  Math.random = nextRandom;
+  localStorage.clear();
+  sessionStorage.clear();
+  let game;
+  let tick = 0;
+  Date.now = () => 1767225600000 + Math.round(tick * 1000 / 60);
+  Object.defineProperty(window, '__mg', {
+    configurable: true,
+    get: () => game,
+    set(value) {
+      game = value;
+      randomState = seed ^ 0xa5a5a5a5;
+      game.engine.governor = () => {};
+      const frame = game.frame.bind(game);
+      game.frame = () => {
+        if (tick < maxTicks) {
+          frame(1 / 60);
+          tick++;
+        }
+      };
+    },
+  });
+  window.__spatialBoot = () => ({ seed, ticks: tick });
+}
+
 function prepare() {
   const g = window.__mg;
   g.frame = () => {};
@@ -71,7 +104,7 @@ function prepare() {
   for (const fire of g.world.fires.all()) g.world.fires.light(fire.id, true);
   g.world.map.update();
   return { bundle: new URL(document.querySelector('script[type="module"][src]').src).pathname.split('/').pop(),
-    tier: g.engine.quality.name };
+    tier: g.engine.quality.name, startup: window.__spatialBoot?.() ?? 'unfixed application boot' };
 }
 
 function render(job) {
@@ -107,7 +140,15 @@ function render(job) {
 }
 
 const results = {};
-for (const role of ['prior', 'candidate']) {
+const repeatControls = {};
+const sampledLayouts = new Set();
+const checkJobIds = new Set(jobs.filter(job => {
+  const size = job.width + 'x' + job.height;
+  if (sampledLayouts.has(size)) return false;
+  sampledLayouts.add(size);
+  return true;
+}).map(job => job.id));
+await Promise.all(['prior', 'candidate'].map(async role => {
   const run = report.cleanRuns[role];
   const revision = report.revisions[role];
   const dist = join(run, revision.source, 'dist');
@@ -121,34 +162,62 @@ for (const role of ['prior', 'candidate']) {
     page = await connect(await browserUrlAsync(session));
     let viewport = '';
     let identity;
-    for (const job of jobs) {
+    const sequence = liveBoot ? jobs : jobs.flatMap(job => checkJobIds.has(job.id) ? [job, { ...job, repeat: true }] : [job]);
+    for (const job of sequence) {
       const next = job.width + 'x' + job.height;
-      if (viewport !== next) {
-        await page.viewport(job.width, job.height, 1);
-        await page.open(address);
-        await page.eval('new Promise(resolve=>{const id=setInterval(()=>{if(window.__mg?.time>.3){clearInterval(id);resolve(true)}},100)})', 60000);
+      if (!liveBoot || viewport !== next) {
+        if (viewport !== next) await page.viewport(job.width, job.height, 1);
+        const seed = Number.parseInt(hash('mossgate-spatial-v1:' + job.id).slice(0, 8), 16);
+        const registration = liveBoot ? null : await page.send('Page.addScriptToEvaluateOnNewDocument', {
+          source: '(' + seedBoot + ')(' + seed + ',' + startupTicks + ')',
+        });
+        try {
+          await page.open(address);
+          const ready = liveBoot ? 'window.__mg?.time>.3' : 'window.__spatialBoot?.().ticks===' + startupTicks;
+          await page.eval('new Promise(resolve=>{const id=setInterval(()=>{if(' + ready + '){clearInterval(id);resolve(true)}},100)})', 60000);
+        } finally {
+          if (registration) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: registration.identifier });
+        }
         identity = await page.eval('(' + prepare + ')()');
         if (identity.bundle !== revision.bundle) throw Error('Browser loaded a different game bundle');
+        if (!liveBoot && (identity.startup.seed !== seed || identity.startup.ticks !== startupTicks)) {
+          throw Error('Spatial boot did not use the registered seed and tick count');
+        }
         viewport = next;
       }
       const { buffer, ...state } = await page.eval('(' + render + ')(' + JSON.stringify(job) + ')', 60000);
       const picture = Buffer.from(buffer, 'base64');
       if (picture[0] !== 0xff || picture[1] !== 0xd8) throw Error('Renderer did not return a JPEG');
-      const image = join(output, job.stem + '-' + role + '.jpg');
-      const receipt = join(output, job.stem + '-' + role + '.json');
+      const suffix = '-' + role + (job.repeat ? '-repeat' : '');
+      const image = join(output, job.stem + suffix + '.jpg');
+      const receipt = join(output, job.stem + suffix + '.json');
       const view = job.view ?? (job.entry.mode === 'dense-portrait' ? 'p' : 'd');
       writeFileSync(image, picture);
       writeFileSync(receipt, JSON.stringify({ id: (routeMode ? 'route-stress/' : 'spatial/') + job.id, view, width: job.width, height: job.height, hud: false,
         cameraClass: routeMode ? 'frozen route stress lens' : 'frozen spatial lens', origin: job.entry.origin, frame: job.id.split('@').at(-1),
         imageSha256: hash(picture), sourceRevision: revision.head, poseSource: report.revisions.prior.head,
         poseSha256: hash(JSON.stringify(job.pose)), ...identity, ...state }, null, 2) + '\n');
-      (results[job.id] ??= {})[role] = { image, receipt, inTerrain: state.inTerrain, wetOrigin: state.wetOrigin };
+      if (job.repeat) {
+        const original = results[job.id][role];
+        const firstSha256 = read(original.receipt).imageSha256;
+        const repeatSha256 = hash(picture);
+        (repeatControls[job.id] ??= {})[role] = { firstSha256, repeatSha256, match: firstSha256 === repeatSha256, image, receipt };
+      } else {
+        (results[job.id] ??= {})[role] = { image, receipt, inTerrain: state.inTerrain, wetOrigin: state.wetOrigin };
+      }
     }
   } finally {
     page?.close();
     await closeSession(session);
     await server.close();
   }
+}));
+const orderedResults = Object.fromEntries(jobs.map(job => [job.id, results[job.id]]));
+if (!liveBoot) {
+  writeFileSync(join(output, 'reproducibility.json'), JSON.stringify(repeatControls, null, 2) + '\n');
+  if (Object.values(repeatControls).some(roles => Object.values(roles).some(control => !control.match))) {
+    throw Error('Same-build repeat rendered different pixels; keep the capture as diagnostic evidence and investigate boot drift');
+  }
 }
-writeFileSync(join(output, 'retakes.json'), JSON.stringify({ cleanRuns: report.cleanRuns, entries: results }, null, 2) + '\n');
+writeFileSync(join(output, 'retakes.json'), JSON.stringify({ cleanRuns: report.cleanRuns, entries: orderedResults }, null, 2) + '\n');
 console.log(jobs.length + ' spatial poses retaken in both builds; visual inspection pending');
