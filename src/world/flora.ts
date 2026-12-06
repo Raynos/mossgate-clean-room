@@ -1,8 +1,9 @@
 // Trees, boulders, bushes, reeds: modelled here and scattered over the zones.
+import { COURSES_AT } from '../game/data/population';
 import { STAMPEDE_CLEARINGS } from './stampede';
 import * as THREE from 'three';
 import { Geo } from '../art/geo';
-import { fbm, mulberry32, type Rng } from '../core/math';
+import { fbm, mulberry32, segDist, type Rng } from '../core/math';
 import { InstanceField } from '../render/instances';
 import { toon } from '../render/toon';
 import { waterAt } from '../render/water';
@@ -260,7 +261,7 @@ export function buildFlora(H: Heights): Flora {
   const field = new InstanceField();
   const trunks: TrunkCollider[] = [];
   const canopy: CrownFootprint[] = [];
-  const movedBirches: { trunk: TrunkCollider; x: number; z: number }[] = [];
+  const movedTrunks: { trunk: TrunkCollider; x: number; z: number }[] = [];
   const rock = toon({ vertexColors: true, moss: 0.8, mossColor: 0x557f36, mottle: 0.5 });
   const low = toon({ vertexColors: true, wind: 0.1, noShadow: false });
 
@@ -297,12 +298,20 @@ export function buildFlora(H: Heights): Flora {
   };
 
   const r = mulberry32(20240);
+  const { start: [cragX, cragZ], gates: [firstLedge] } = COURSES_AT.crag!;
   const tree = (kind: TreeKind, x: number, z: number, scale: number) => {
     // The eastern fork looks back toward the Hollow pond. Keep its viewing
     // gap open by planting the young birch out on the shoulder of the grove.
     const fromX = x, fromZ = z;
-    const move = kind === 'birch' && Math.hypot(x - 24, z - 71) < 2;
-    if (move) { x += 6.6; z -= 4.8; }
+    if (kind === 'birch' && Math.hypot(x - 24, z - 71) < 2) { x += 6.6; z -= 4.8; }
+    // The starting flag is at the foot of the crag. Give the course a full
+    // crown's clearance behind the line, with the hillside trees on its flank.
+    const clearance = crowns[kind][1] * scale + 3.8;
+    if (Math.hypot(x - cragX, z - cragZ) < clearance) {
+      const turn = Math.atan2(z - cragZ, x - cragX);
+      x = cragX + Math.cos(turn) * clearance;
+      z = cragZ + Math.sin(turn) * clearance;
+    }
     const y = H.h(x, z) - 0.15;
     const v = r() < 0.5 ? 0 : 1;
     const sy = scale * (0.9 + r() * 0.25);
@@ -312,7 +321,7 @@ export function buildFlora(H: Heights): Flora {
     // the collider at the planted root when all other placements are settled.
     const trunk = { x: fromX, y, z: fromZ, r: tr * scale, h: 3.2 * sy };
     trunks.push(trunk);
-    if (move) movedBirches.push({ trunk, x, z });
+    if (x !== fromX || z !== fromZ) movedTrunks.push({ trunk, x, z });
     canopy.push({ x, y: y + crowns[kind][0] * sy, z, radius: crowns[kind][1] * scale });
   };
 
@@ -508,8 +517,15 @@ export function buildFlora(H: Heights): Flora {
       const fork = cx === 34 && cz === 79;
       const roadMargin = roadDist(x, z) < 7 + size;
       const atVerge = fork || roadMargin;
-      const plant = atVerge && i % 4 !== 0 ? (i % 3 === 0 ? 'fern' : 'heather') : 'grove-scrub';
-      field.add(plant, x, H.h(x, z) - 0.05, z, a, size, atVerge ? tall * 0.56 : tall, size, tint);
+      // Flowering heather hugs the stepped climb; tall scrub belongs outside
+      // the rope approach and should leave the rungs and the runner in view.
+      const onClimb = segDist(x, z, cragX, cragZ, firstLedge.x, firstLedge.z)[0] < 4;
+      if (onClimb) {
+        field.add('heather', x, H.h(x, z) - 0.05, z, a, size, tall * 0.42, size, tint);
+      } else {
+        const plant = atVerge && i % 4 !== 0 ? (i % 3 === 0 ? 'fern' : 'heather') : 'grove-scrub';
+        field.add(plant, x, H.h(x, z) - 0.05, z, a, size, atVerge ? tall * 0.56 : tall, size, tint);
+      }
     }
   }
   // The walls enclose a flat radius of 31.5 m. Between that and the outer
@@ -529,7 +545,7 @@ export function buildFlora(H: Heights): Flora {
     const wide = 1.45 + groveDice()*0.89;
     field.add('bush', x, H.h(x,z)-0.1, z, groveDice()*6.28, wide, wide*(0.9+groveDice()*0.6), wide, 0.69+groveDice()*0.21);
   }
-  for (const moved of movedBirches) {
+  for (const moved of movedTrunks) {
     moved.trunk.x = moved.x;
     moved.trunk.z = moved.z;
   }
