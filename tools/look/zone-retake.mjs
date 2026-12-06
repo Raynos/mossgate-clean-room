@@ -34,6 +34,10 @@ const indexes = new Map(report.modes.map(mode => {
 }));
 const overcast = Number(process.env.ZONE_RETAKE_OVERCAST ?? 0);
 if (!Number.isFinite(overcast) || overcast < 0 || overcast > 1) throw Error('ZONE_RETAKE_OVERCAST must be 0–1');
+const dollyMeters = Number(process.env.ZONE_RETAKE_DOLLY_METERS ?? 0);
+if (!Number.isFinite(dollyMeters) || Math.abs(dollyMeters) > 10 || (routeMode && dollyMeters)) {
+  throw Error('ZONE_RETAKE_DOLLY_METERS needs a finite spatial offset within 10 meters');
+}
 const liveBoot = process.env.ZONE_RETAKE_LIVE_BOOT === '1';
 
 
@@ -60,8 +64,19 @@ const jobs = selection.map(request => {
   const frame = explicit === undefined ? entry.representative ?? entry.retakes[0] : Number(explicit);
   if (!site?.poses[frame] || !Number.isInteger(frame)) throw Error('Invalid frame: ' + request);
   const multiplier = entry.mode.endsWith('-desktop') ? 8 : entry.mode.endsWith('-portrait') ? 4 : 5;
+  const basePose = site.poses[frame];
+  let pose = basePose;
+  if (dollyMeters) {
+    const [x, y, z, w] = basePose.quaternion;
+    const forwardX = -2 * (x * z + y * w);
+    const forwardZ = 2 * (x * x + y * y) - 1;
+    const horizontal = Math.hypot(forwardX, forwardZ);
+    if (horizontal < 0.001) throw Error('A vertical lens has no horizontal dolly direction: ' + request);
+    const [eyeX, eyeY, eyeZ] = basePose.position;
+    pose = { ...basePose, position: [eyeX + dollyMeters * forwardX / horizontal, eyeY, eyeZ + dollyMeters * forwardZ / horizontal] };
+  }
   return { id: id + '@' + frame, stem: id.replace('/', '-') + '-' + frame, entry, site: { x: site.x, y: site.floor, z: site.z },
-    pose: site.poses[frame], hour: mode.hour, overcast, width: mode.viewport[0] * multiplier, height: mode.viewport[1] * multiplier };
+    pose, basePose, hour: mode.hour, overcast, width: mode.viewport[0] * multiplier, height: mode.viewport[1] * multiplier };
 });
 
 function prepare() {
@@ -166,7 +181,8 @@ await Promise.all(['prior', 'candidate'].map(async role => {
       writeFileSync(receipt, JSON.stringify({ id: (routeMode ? 'route-stress/' : 'spatial/') + job.id, view, width: job.width, height: job.height, hud: false,
         cameraClass: routeMode ? 'frozen route stress lens' : 'frozen spatial lens', origin: job.entry.origin, frame: job.id.split('@').at(-1),
         imageSha256: hash(picture), sourceRevision: revision.head, poseSource: report.revisions.prior.head,
-        poseSha256: hash(JSON.stringify(job.pose)), ...identity, ...state }, null, 2) + '\n');
+        poseSha256: hash(JSON.stringify(job.pose)), ...(dollyMeters ? { dollyMeters, registeredPoseSha256: hash(JSON.stringify(job.basePose)) } : {}),
+        ...identity, ...state }, null, 2) + '\n');
       if (job.repeat) {
         const original = results[job.id][role];
         const firstSha256 = read(original.receipt).imageSha256;

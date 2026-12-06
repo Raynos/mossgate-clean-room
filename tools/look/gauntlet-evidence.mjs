@@ -181,10 +181,18 @@ function scorePacket(panels, answer) {
         typeof row.evidence !== 'string' || !row.evidence.trim()) throw Error('Missing parity or explanation');
     const parity = { prior: row.parity[prior.id], candidate: row.parity[candidate.id] };
     const blockers = { prior: row.blockers[prior.id], candidate: row.blockers[candidate.id] };
+    let feature;
+    if (prior.closureQuestion) {
+      const visible = ['yes', 'no', 'unreadable'];
+      if (!visible.includes(row.visibleFeature?.[prior.id]) || !visible.includes(row.visibleFeature?.[candidate.id])) {
+        throw Error('Missing independent visible-feature answers');
+      }
+      feature = { prior: row.visibleFeature[prior.id], candidate: row.visibleFeature[candidate.id] };
+    }
     const tileCoverage = row.inspectedTiles === undefined && row.flaggedTiles === undefined ? {} : {
       inspectedTiles: row.inspectedTiles, flaggedTiles: row.flaggedTiles, evidence: row.evidence.trim(),
     };
-    results.push({ scene: prior.scene, kind: prior.kind, votes, parity, blockers, ...tileCoverage });
+    results.push({ scene: prior.scene, kind: prior.kind, votes, parity, blockers, ...(feature ? { feature } : {}), ...tileCoverage });
   }
   const real = results.filter(row => row.kind === 'real');
   const controls = Object.fromEntries(results.filter(row => row.kind !== 'real').map(row => [row.kind, row]));
@@ -196,7 +204,8 @@ function scorePacket(panels, answer) {
     tie: tie && Object.values(tie.votes).every(vote => vote === 'tie') && tie.parity.prior === tie.parity.candidate,
     parity: parity && parity.votes.overall === 'candidate' && parity.parity.prior !== 'pass' && parity.parity.candidate === 'pass',
     duplicate: duplicate && original && JSON.stringify(duplicate.votes) === JSON.stringify(original.votes) &&
-      JSON.stringify(duplicate.parity) === JSON.stringify(original.parity),
+      JSON.stringify(duplicate.parity) === JSON.stringify(original.parity) &&
+      JSON.stringify(duplicate.feature) === JSON.stringify(original.feature),
   };
   return { real, calibration, calibrated: Object.values(calibration).every(value => value === true) };
 }
