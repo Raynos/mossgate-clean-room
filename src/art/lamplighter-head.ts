@@ -257,54 +257,33 @@ export function lamplighterFace(g: Geo, hy: number, skin: number,
 
 type Knot = [x: number, y: number, z: number, width: number];
 
-// An offset ridge splits each lock into a broad face and a narrow turned
-// edge. Four close columns carry one tapered stroke directly on the surface.
-const lockSection = [
-  [1.00, 0.00, 0.55], [0.82, 0.20, 0.86], [0.52, 0.33, 0.86],
-  [0.46, 0.35, 0.87], [0.38, 0.37, 0.87], [0.32, 0.38, 0.83],
-  [-0.67, 0.26, 0.66], [-1.00, -0.03, 0.35], [-0.66, -0.33, 0.09],
-  [0.34, -0.30, 0.11], [0.87, -0.16, 0.24],
-];
-
-function forelock(g: Geo, hy: number, head: number, knots: Knot[], top: number, underside: number,
-  glint: number) {
+// The width axis stays in the picture plane while the ridge comes towards
+// the viewer. The darker underside closes each lock as it curls past the ear.
+function forelock(g: Geo, hy: number, head: number, knots: Knot[], top: number, underside: number) {
   const path = new THREE.CatmullRomCurve3(knots.map(([x, y, z]) => point(x, hy + y, z)));
-  const light = pigment(top), shadow = pigment(underside), ochre = pigment(0xe8ad6c);
-  const side = Math.sign(path.getTangent(0.5).x) || 1, rows = 12, cols = lockSection.length;
-  const positions: number[] = [], colors: number[] = [], indices: number[] = [];
-  for (let row = 0; row <= rows; row++) {
-    const t = row / rows, mid = path.getPoint(t), tangent = path.getTangent(t);
-    const outward = 0.70 * THREE.MathUtils.smoothstep(Math.abs(mid.x), 0.12, 0.24);
-    const across = point(Math.sign(mid.x) * outward, 0, 1).cross(tangent).normalize();
-    const front = tangent.clone().cross(across).normalize();
-    const k = t * (knots.length - 1), i = Math.min(knots.length - 2, Math.floor(k));
-    const width = blend(knots[i][3], knots[i + 1][3], k - i);
-    const stroke = Math.max(0, 1 - ((t - (0.43 + 0.17 * glint)) / (0.13 + 0.15 * glint)) ** 2);
-    for (let j = 0; j < cols; j++) {
-      const corner = side > 0 ? j : (cols - j) % cols;
-      let [x, z, lit] = lockSection[corner];
-      if (corner >= 2 && corner <= 5) {
-        // The stroke narrows at both ends and sweeps across the ridge.
-        x = 0.41 + (x - 0.41) * (0.24 + 0.76 * stroke) - 0.19 * t;
-      }
-      const p = mid.clone().addScaledVector(across, side * width * x).addScaledVector(front, width * z);
-      positions.push(...p.toArray());
-      const c = shadow.clone().lerp(light, lit);
-      if (corner === 3 || corner === 4) c.lerp(ochre, glint * stroke);
-      colors.push(...c.toArray());
-      if (row) {
-        const a = (row - 1) * cols + j, b = (row - 1) * cols + (j + 1) % cols;
-        indices.push(a, b, b + cols, a, b + cols, a + cols);
-      }
-    }
-  }
-  const lock = new THREE.BufferGeometry();
-  lock.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  lock.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  lock.setIndex(indices);
-  lock.computeVertexNormals();
-  g.add(lock, {bone: head, painted: true});
-  lock.dispose();
+  const light = pigment(top), shadow = pigment(underside), gloss = pigment(0xe7ab78);
+  const upSide = Math.sign(path.getTangent(0.5).x) || 1;
+  const surface = (u: number, v: number) => {
+    const p = path.getPoint(v), dir = path.getTangent(v);
+    const widthAxis = point(-dir.y, dir.x, 0).normalize(), k = v * (knots.length - 1);
+    const i = Math.min(knots.length - 2, Math.floor(k)), width = blend(knots[i][3], knots[i + 1][3], k - i);
+    const a = u * Math.PI * 2;
+    p.addScaledVector(widthAxis, width * Math.cos(a));
+    p.z += width * 0.48 * Math.sin(a);
+    return p;
+  };
+  patch(g, 10, 12, surface, {bone: head}, u => {
+    const a = u * Math.PI * 2, flank = upSide * Math.cos(a);
+    const lit = THREE.MathUtils.smoothstep(flank + 0.55 * Math.sin(a), -0.25, 0.68);
+    return shadow.clone().lerp(light, 0.18 + 0.82 * lit);
+  });
+  // A tapered reflected stroke curls along the upper facet of the lock.
+  patch(g, 2, 9, (w, l) => {
+    const v = 0.22 + 0.55 * l, crest = (upSide > 0 ? 0.16 : 0.34) + 0.018 * Math.sin(l * Math.PI);
+    const p = surface(crest + (w - 0.5) * 0.064 * Math.sin(l * Math.PI), v);
+    p.z += 0.0022;
+    return p;
+  }, {bone: head}, (_, v) => light.clone().lerp(gloss, 0.50 * Math.sin(v * Math.PI)));
 }
 
 // A thin scalp follows the section of the underlying head. Its hairline rises
@@ -323,21 +302,21 @@ export function lamplighterFringe(g: Geo, hy: number, head: number) {
     const lift = s > 0 ? 0.016 : -0.010;
     const temple: Knot[] = [[0.12, 0.164, 0.122, 0.012], [0.176, 0.107, 0.153, 0.046],
       [0.218, 0.063, 0.144, 0.039], [0.283, 0.040, 0.118, 0.023], [0.351, 0.087, 0.063, 0.001]];
-    const curl: Knot[] = [[0.188, 0.075, 0.116, 0.040], [0.209, 0.014, 0.139, 0.037],
-      [0.208, -0.037, 0.149, 0.029], [0.196, -0.061, 0.162, 0.017], [0.164, -0.065, 0.186, 0.001]];
+    const curl: Knot[] = [[0.188, 0.075, 0.116, 0.040], [0.211, 0.014, 0.137, 0.041],
+      [0.206, -0.048, 0.146, 0.030], [0.238, -0.084, 0.112, 0.016], [0.279, -0.066, 0.068, 0.001]];
     for (const lock of [curl, temple]) {
-      forelock(g, hy, head, lock.map(([x,y,z,w]) => [s*x,y+lift,z,w]), lock === curl ? 0x89513c : 0xa66b47, 0x4b3030, lock === curl ? 0.26 : 0.63);
+      forelock(g, hy, head, lock.map(([x,y,z,w]) => [s*x,y+lift,z,w]), lock === curl ? 0x89513c : 0xa66b47, 0x422a30);
     }
   }
   forelock(g, hy, head, [[0.075, 0.198, 0.140, 0.022], [0.032, 0.163, 0.199, 0.043],
-    [-0.024, 0.142, 0.211, 0.038], [-0.091, 0.119, 0.215, 0.041],
-    [-0.158, 0.094, 0.207, 0.030], [-0.253, 0.104, 0.159, 0.001]], 0xae7151, 0x573534, 0.74);
+    [-0.024, 0.148, 0.221, 0.035], [-0.091, 0.126, 0.220, 0.038],
+    [-0.154, 0.096, 0.204, 0.026], [-0.236, 0.103, 0.157, 0.001]], 0xae7151, 0x512f30);
   forelock(g, hy, head, [[0.078, 0.194, 0.144, 0.023], [0.123, 0.162, 0.190, 0.047],
     [0.172, 0.130, 0.191, 0.039], [0.225, 0.111, 0.16, 0.020], [0.296, 0.153, 0.113, 0.001]],
-    0x9d6144, 0x4e3030, 0.43);
-  forelock(g, hy, head, [[-0.035, 0.180, 0.171, 0.020], [-0.030, 0.154, 0.220, 0.040],
-    [-0.012, 0.131, 0.240, 0.047], [0.016, 0.098, 0.248, 0.030], [0.048, 0.065, 0.245, 0.001]],
-    0x955c41, 0x523130, 0.57);
+    0x9d6144, 0x49282c);
+  forelock(g, hy, head, [[0.092, 0.186, 0.162, 0.020], [0.069, 0.161, 0.211, 0.040],
+    [0.023, 0.129, 0.233, 0.042], [0.020, 0.102, 0.244, 0.031], [0.041, 0.066, 0.245, 0.001]],
+    0x955c41, 0x4b2c2f);
 }
 
 // Each ring spans the tucked inner edge to the outside ridge. At the elbow
