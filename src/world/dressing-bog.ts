@@ -9,6 +9,7 @@ import { postById } from './posts';
 import { ropeFence } from './giantKit';
 import { Heights } from './heights';
 import { BOG_WATER_Y } from './layout';
+import { torSummitTrail } from './tor-trail';
 import { streamRibbon } from '../render/water';
 
 export const SINKHOLE = { x: 146, z: 186, r: 6.5, keep: 7 } as const;
@@ -218,6 +219,7 @@ export function buildSinkhole(ps: PropSet, H: Heights): void {
 }
 
 export function buildBogDressing(ps: PropSet, H: Heights): void {
+  torSummitTrail(ps, H);
   // Where the mill stream comes down into the bog it falls seven metres in a few paces: a bare tilted sheet of
   // water with a saw edge. Boulders stand down both sides of the fall, white water curls on each step of it, and
   // a raft of foam lies on the bog at its foot.
