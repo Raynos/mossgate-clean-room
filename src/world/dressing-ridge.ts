@@ -1,5 +1,6 @@
 // Beacon Ridge: Hob's Crag, the Thistledown Drift's leap and ribbon hoops, the
 // shepherd's shelter under the High Beacon, and the ridge's small stories.
+import { fieldBoulder } from './field-boulder';
 import { mulberry32 } from '../core/math';
 import { C, PropSet, menhir } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
@@ -98,7 +99,30 @@ export function buildCrag(ps: PropSet, H: Heights): void {
     return Math.hypot(x - p.x - dx * t, z - p.z - dz * t) < 2.4 || Math.hypot(x + 78, z + 114) < 2 || Math.hypot(x - HOB_BENCH[0], z - HOB_BENCH[1]) < 2.2 || Math.hypot(x + 69, z + 112) < 1.5;
   });
   ps.spot('crag:vista', -69, g(-69, -112), -112, 0.55);
-  void S;
+  // One exposed bed breaks through the grassy shoulder beside the first rope.
+  // Its long axes run across the fall line. The buried toes reach the actual
+  // slope even where the downhill face of the bed stands several metres proud.
+  const beds = [
+    [-55.8, -92.8, 2.8, 1.35, 1.55], [-57.0, -96.5, 3.7, 1.65, 2.15],
+    [-55.8, -101.4, 2.8, 1.45, 1.60], [-59.4, -105.1, 3.9, 1.85, 2.25],
+  ];
+  beds.forEach(([cx, cz, width, depth, height], i) => {
+    const gx = g(cx + 0.5, cz) - g(cx - 0.5, cz);
+    const gz = g(cx, cz + 0.5) - g(cx, cz - 0.5);
+    const slope = Math.hypot(gx, gz) || 1, ux = gx / slope, uz = gz / slope;
+    const level = g(cx, cz), stone = fieldBoulder(1454 + i, true);
+    const position = stone.getAttribute('position');
+    for (let k = 0; k < position.count; k++) {
+      const across = position.getX(k) * width, uphill = position.getZ(k) * depth;
+      const x = cx + uz * across + ux * uphill, z = cz - ux * across + uz * uphill;
+      const layer = position.getY(k);
+      const y = layer < -0.4 ? g(x, z) - 0.55 : level + height * layer + 0.34 * uphill;
+      position.setXYZ(k, x, y, z);
+    }
+    stone.computeVertexNormals();
+    S.add(stone, { painted: true, plain: true, color: 0xb8c9d7 });
+    stone.dispose();
+  });
 }
 
 // ------------------------------------------------------------------ the Thistledown Drift
