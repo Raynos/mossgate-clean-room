@@ -1,0 +1,197 @@
+{
+  "round": 150,
+  "productionCommit": "e3a98af3",
+  "scope": "Does the warning by the broken boardwalk read as weathered built timber that helps locate the danger and return route without obscuring the safe footing?",
+  "builds": {
+    "prior": {
+      "head": "bb058ef491178917a990b0571f7d00cd615a8580",
+      "bundle": "index-16BQmz-j.js",
+      "bundleSha256": "e2cba4e9465c980e7fc69b4da96dcad985e9afd45299e213d9233d0626f7a3a6",
+      "sourceSha256": "008ae76d33f335df2812e9ee3f949f1d3571001d971c314a90953ae8b8023c85",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:49:37.386Z"
+    },
+    "candidate": {
+      "head": "6487c93551325b8ef1e193fec192b4f1be9f6241",
+      "bundle": "index-BeparRUZ.js",
+      "bundleSha256": "ecf8e82284c7685fedab773f84763d416cc3a9d4207740479abc011b96d423e0",
+      "sourceSha256": "fb82489d46eec4fcdf9ba5cc5bbd5075394ffeb5d2c4b83b848ef5830abf7bc3",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:49:59.397Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-sink-warning-approach-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "09b6a8cb4ca5745aeab6a1a2a9dee0a6cfab74362aea6ab3dc393e970e7153fb",
+        "candidate": "4464eb1af82ab6e03dc1d314b42bb8605d98048eede13245d3600c6e800a46d5"
+      }
+    },
+    {
+      "name": "reachable-sink-warning-return-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "a54c7865de87c2faffc45444b90f1ffc7117aeda813e1ef88bf84589338714bc",
+        "candidate": "eabdce3ae9765f7ff3757032096bda5bfab16aacca8eefc2399c7ecc51f3376e"
+      }
+    },
+    {
+      "name": "reachable-sink-rim-side-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "90b2d33a76507e6e661a2eb3f76052480b2795f1b25410c2b0b0f89f4cb9d37d",
+        "candidate": "9f32dde1699d363843decdb7bab47aca27a8c73e86cc20f71511b19ae6092eb5"
+      }
+    },
+    {
+      "name": "reachable-sink-safe-return-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "2cb8744a97b564072555a994bc7a0c58c3ecef3504178dffad937316fe5f0d55",
+        "candidate": "213ed1d17eb5d223025e1668d04750a6f781ddb5ef15ce437241e9fb72dfeaa5"
+      }
+    }
+  ],
+  "seedCommitment": "round-150-sinkhole-warning-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "930a0738c3858b3dd09da4218a2bf14cd6dd1fe9b9b547017f62563b1a306a6b",
+  "codex": {
+    "session": "01a24ce8-b111-7720-bfc7-b9ca11da8553",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-sink-warning-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "candidate",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-sink-rim-side-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-sink-warning-approach-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "candidate",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-sink-safe-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}
