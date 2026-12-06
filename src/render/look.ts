@@ -181,6 +181,19 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
 // Read the hillside's own orientation through the grass that grows on it.
 // Grazing daylight leaves a cool connected plane on the lee side. Small
 // variations in the turf break only its boundary, preserving the large mass.
+uniform sampler2D uCopseTex;
+float copseCover(vec2 uv, float variation) {
+  float shelter = texture2D(uCopseTex, uv).r;
+  return smoothstep(0.08, 0.75, shelter + (variation-0.5)*0.09);
+}
+vec3 meadowUnderstory(vec3 color, float cover, float wake) {
+  float light = wake * (1.0-uLamp.x) * (1.0-0.65*uFog.w);
+  // Fern-green midtones and cool skylight in the shadowed leaf mould.
+  // Retain luminance variation so grass folds and soil strokes stay legible.
+  float value = dot(color,vec3(0.25,0.62,0.13));
+  vec3 greens = color * vec3(0.23,0.51,0.78) + value*vec3(0.036,0.055,0.092);
+  return mix(color, greens, cover*light);
+}
 float pastureSun(vec3 normal, float visibility, float variation) {
   float facing = dot(normal, uSunDir) + (variation - 0.5) * 0.11;
   return smoothstep(0.085, 0.27, facing) * smoothstep(0.25, 0.83, visibility);
@@ -456,7 +469,9 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
     vec3 pg = lookPigment(al, vec3(base.x, gt.r, base.y), wake, lw);
     vec3 c = lookOver(pg, gn, sh, lw);
     #ifdef LOOK_CEL
-      c = pastureShade(c, pastureSun(gn, sh, hueP), lw);
+      float cover = copseCover(uv,hueP);
+      float sun = pastureSun(gn, sh, hueP);
+      c = meadowUnderstory(pastureShade(c, sun, lw), cover*mix(0.15,1.0,sun), lw);
     #endif
     vec3 lampL = lookPools(wp, gn, gt.r, lw);
     for (int i = 0; i < 4; i++) {

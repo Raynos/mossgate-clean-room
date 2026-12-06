@@ -462,6 +462,11 @@ void main() {
     col *= mix(vec3(1.0),green,leaf);
     col += leaf * edge * sh * max(N.y+0.26,0.0) * uSunColor * vec3(0.135,0.107,0.018);
     #ifdef OAK_FOLIAGE
+      float shelter = copseCover(worldUv(vWp), broken+0.5);
+      // The exposed upper sprays still face the sun. Foliage below them
+      // turns into a connected green half-tone above the sheltered turf.
+      float lowerBough = 1.0-smoothstep(0.12,0.75,lightSide*0.65+N.y*0.6);
+      col = meadowUnderstory(col, shelter*leaf*lowerBough*0.66, pl.wake);
       vec2 frond = texture2D(uOakPigment,vOakUV).rg;
       float litShoot = smoothstep(-.15,.48,lightSide + .34*N.y + .35*broken);
       float mark = smoothstep(.18,.66,frond.r);

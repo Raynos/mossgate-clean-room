@@ -27,6 +27,8 @@ export const G = {
   uWorldTex: { value: null as THREE.Texture | null },
   /** r: surface height, g: blurred surface height, b: hollowness (mist pools here) */
   uHeightTex: { value: null as THREE.Texture | null },
+  /** Rooted meadow shade and the grassy skirt below each planted copse. */
+  uCopseTex: { value: null as THREE.Texture | null },
   uNoiseTex: { value: null as THREE.Texture | null },
   /** rgb: lamp and fire light lying on the surface (x2), world/lampmap.ts */
   uLampTex: { value: null as THREE.Texture | null },

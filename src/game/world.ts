@@ -26,7 +26,7 @@ import { buildHollow } from '../world/hollow';
 import { buildLandmarks } from '../world/landmarks';
 import { Contact } from '../render/contact';
 import { LampMap, type LampSource } from '../world/lampmap';
-import { buildMaps, shadeGroveFloor, WorldMap, type Maps } from '../world/maps';
+import { buildMaps, meadowShelter, shadeGroveFloor, WorldMap, type Maps } from '../world/maps';
 import { LOOK } from '../render/look';
 import { GroveShadows } from '../world/grove-shadows';
 import { buildTerrain } from '../world/terrainMesh';
@@ -83,6 +83,7 @@ export class World {
     scene.add(this.sky.mesh);
     this.flora = buildFlora(this.H);
     this.trunks = this.flora.trunks;
+    if (LOOK === 'cel') G.uCopseTex.value = meadowShelter(this.H, this.flora.canopy);
     const rootCover = LOOK === 'cel' ? shadeGroveFloor(this.maps, this.trunks) : undefined;
     const terrain = buildTerrain(this.H, this.maps, rootCover);
     scene.add(terrain);

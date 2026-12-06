@@ -41,6 +41,47 @@ export interface Maps {
   hollow: Float32Array;
 }
 
+/** Exposure to the sky at ground level. A spreading crown shelters more
+ * ground than a sapling, and the overlapping skirts of adjacent trees join
+ * before the deep shade immediately below their branches does. */
+export function meadowShelter(ground: Heights, crowns: readonly { x: number; z: number; radius: number }[]): THREE.DataTexture {
+  const spacing = 2 * HALF / MAP_N;
+  const density = new Float32Array(MAP_N * MAP_N);
+  const weights: Record<string, number> = {};
+  for (const crown of crowns) {
+    zoneWeights(crown.x, crown.z, weights);
+    const meadow = weights.meadow * smoothstep(32, 59, Math.hypot(crown.x, crown.z));
+    if (meadow < 0.025) continue;
+    // Richer turf and leaf mould run downhill from the drip line. Keep the
+    // uphill edge short and let two nearby trees join along their bank.
+    const gx = (ground.h(crown.x+2,crown.z)-ground.h(crown.x-2,crown.z))*0.25;
+    const gz = (ground.h(crown.x,crown.z+2)-ground.h(crown.x,crown.z-2))*0.25;
+    const slope = Math.hypot(gx,gz);
+    const dx = -gx / Math.max(slope,0.001), dz = -gz / Math.max(slope,0.001);
+    const width = 5.4 + crown.radius * 2.7;
+    const length = width * (1.0 + 0.48 * smoothstep(0.04,0.36,slope));
+    const drift = length-width;
+    const cx = (crown.x + HALF) / spacing - 0.5;
+    const cz = (crown.z + HALF) / spacing - 0.5;
+    const cells = (length+drift)/spacing;
+    for (let z = Math.max(0, Math.ceil(cz-cells)); z <= Math.min(MAP_N-1, Math.floor(cz+cells)); z++) {
+      for (let x = Math.max(0, Math.ceil(cx-cells)); x <= Math.min(MAP_N-1, Math.floor(cx+cells)); x++) {
+        const rx = (x-cx)*spacing - dx*drift, rz = (z-cz)*spacing - dz*drift;
+        const along = rx*dx+rz*dz;
+        const d = Math.sqrt((rx*rx+rz*rz)/(width*width)
+          + along*along*(1/(length*length)-1/(width*width)));
+        const cover = (1-smoothstep(0.13,1,d)) * meadow * Math.min(1, crown.radius/2.8);
+        density[z*MAP_N+x] += cover;
+      }
+    }
+  }
+  const data = Uint8Array.from(density, v => Math.round(255 * (1-Math.exp(-1.20*v))));
+  const tex = new THREE.DataTexture(data, MAP_N, MAP_N, THREE.RedFormat);
+  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /** Under a tree, the turf and blades share the cooler soil around its roots.
  * Bake that into their existing colour lookup. Keep the illustrated map's CPU
  * palette separate and leave the live directional shadow to the renderer. */
