@@ -1,0 +1,10 @@
+Review only attached pixels and this prompt. Do not use tools. In each group the first attachment is explicitly the TARGET. The second and third attachments are A and B. Compare only A against B for preference; evaluate each of A and B against TARGET for parity. If A and B show the same image, tie every preference and give both the same parity.
+Group 1: TARGET / reference is panel 02. A is panel 01. B is panel 03.
+Group 2: TARGET / reference is panel 06. A is panel 04. B is panel 05.
+Group 3: TARGET / reference is panel 07. A is panel 08. B is panel 09.
+Group 4: TARGET / reference is panel 10. A is panel 11. B is panel 12.
+Group 5: TARGET / reference is panel 13. A is panel 14. B is panel 15.
+Group 6: TARGET / reference is panel 18. A is panel 16. B is panel 17.
+Group 7: TARGET / reference is panel 20. A is panel 19. B is panel 21.
+Attachment IDs in order: 02, 01, 03, 06, 04, 05, 07, 08, 09, 10, 11, 12, 13, 14, 15, 18, 16, 17, 20, 19, 21
+Judge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use "tie" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. A parity pass requires comparable visual finish and composition. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {"groups":[{"group":1,"overall":"01","silhouette":"01","value":"tie","materials":"02","grounding":"tie","readability":"01","parity":{"01":"borderline","02":"fail"},"blockers":{"01":[],"02":["visible clipping"]},"evidence":"brief concrete detail and largest gaps"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or "tie". Parity for each comparison is "pass", "borderline" or "fail". Report one row per group. If an image did not load say so in evidence and omit that group.

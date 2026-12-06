@@ -1,0 +1,7 @@
+# Approved Cel Adventure targets
+
+The target lock identifies the Cel image for each of the 38 atlas plates and the two supplied anchor PNGs. It records source names, native dimensions and SHA-256 digests. The supplied anchors govern their named composition comparisons. The atlas plates provide the matching location, materials and colour reference for the playable game. [Target lock](targets.lock.json) · [Camera and reference registry](../../gauntlet/camera-targets.json)
+
+The 44,257,879-byte release archive is preserved at `../mossgate-remaster-artifacts/mossgate-cel-adventure-atlas-release.tar.gz` relative to the checkout. The same archive is pinned locally as Git blob `859415182c70cb9e7a97bae4acec95b231ac00e1` under `refs/mossgate/atlas-source`. Its SHA-256 is `397bd7c687efaa495d3e982732bb23d01b4a1636a97f128c6fcd03b9391192ad`. Git's normal branch checkout carries all locked image files. A standard clone omits the separate local archive ref and the sibling backup, so provide one of those artifacts when transferring original atlas provenance.
+
+Extract the `source` path recorded for a plate from that archive and confirm its digest against the lock. The original two supplied target PNGs come from their matching benchmark paths in this repository. The verified game predecessor for a newly registered lens is always the archived playable Git revision `01d4b2e`. Capture it using the same new lens and controls. An iteration may separately compare a later clean predecessor to the current candidate.
