@@ -1,0 +1,996 @@
+{
+  "commitment": "docs/look/gauntlet/reviews/round-12-seed.json",
+  "revisions": {
+    "prior": {
+      "head": "4bd21ee8c0944e6a08faf783ac706d82498e73c5",
+      "bundle": "index-Dwp4UpiJ.js",
+      "bundleSha256": "dd1220a658f9ae8e132ac2143b7eafaa465e1fa1df5997b8457b1fb2f305b76e",
+      "sourceSha256": "37beb3ca13403fa182c5cc14d3c8fd99d0036bf358f70212c289b7db6ab67151",
+      "toolingSha256": "b53b1dd9f2c73cecde14ab3827a10dfd560c48f4049594869384bbe98072ec9c",
+      "identity": "clean commit archive",
+      "source": "source",
+      "selectors": [
+        "golden/06-meadow-awake",
+        "zone/meadow-awake",
+        "zone/meadow-ford",
+        "zone/meadow-archery",
+        "zone/thicket-dell",
+        "golden/07-canopy",
+        "features/course-canopy",
+        "reachable/meadow-fork",
+        "reachable/meadow-fork-rain",
+        "reachable/hollow-pond-east",
+        "reachable/hollow-pond-east-rain",
+        "features/rain-at-the-shrine",
+        "features/wet-spirit",
+        "reachable/shrine-rain-approach",
+        "zone/hollow-shrine",
+        "zone/hollow-rain",
+        "features/day-dawn",
+        "features/day-noon",
+        "features/day-dusk",
+        "features/day-night"
+      ],
+      "look": "cel",
+      "workers": 3,
+      "startedAt": "2026-12-06T05:04:38.390Z",
+      "cameraLock": {
+        "path": "camera-lock.json",
+        "sha256": "1dd0b169863d7ab30b547427508bd7d70f61430ad60fe7550775e464ed025514"
+      },
+      "hud": "hidden",
+      "url": "http://127.0.0.1:61119",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T05:07:29.125Z"
+    },
+    "candidate": {
+      "head": "ceea8e8709d30f809a3dd24e1214149ba4bc3e29",
+      "bundle": "index-AwVp266S.js",
+      "bundleSha256": "4c4a9351e59ecab77be435b882d6e6f0d074379b80c316efbe527992ff9d687a",
+      "sourceSha256": "65c7cc155606d85e6392d62beda23edce1f27086ed4a5b3bf2cdf436f189cf87",
+      "toolingSha256": "b53b1dd9f2c73cecde14ab3827a10dfd560c48f4049594869384bbe98072ec9c",
+      "identity": "clean commit archive",
+      "source": "source",
+      "selectors": [
+        "cast/hero-lamplighter",
+        "features/rain-at-the-shrine",
+        "features/wet-spirit",
+        "reachable/shrine-rain-approach"
+      ],
+      "look": "cel",
+      "workers": 3,
+      "startedAt": "2026-12-06T05:17:56.549Z",
+      "cameraLock": {
+        "path": "camera-lock.json",
+        "sha256": "8c074cffb7ca29957b2d2bc290f14adc45e4e22c32db84de888ff57cad177730"
+      },
+      "hud": "hidden",
+      "url": "http://127.0.0.1:65213",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T05:18:29.116Z"
+    }
+  },
+  "frameManifestSha256": {
+    "prior": "992e644ea717c5d64e896c843d809ca8a741986e32c60f947ca108f9d901ca46",
+    "candidate": "7a2573a47efbd4c195fe166d7e15bf052db5c2ed6a13968f0839eed0ffd870bc"
+  },
+  "served": "http://127.0.0.1:5407/assets/index-AwVp266S.js",
+  "calibratedPackets": 8,
+  "measuredClosure": {
+    "defect": "C-01",
+    "disposition": "verified closed for registered portrait fall",
+    "insetCss": 2,
+    "proof": {
+      "prior": {
+        "first": 177,
+        "last": 334,
+        "frames": 158,
+        "clipped": 116,
+        "violatingInset": 117,
+        "finish": {
+          "stagedHp": 1,
+          "death": {
+            "frame": 185,
+            "hp": 0,
+            "deadT": 0.02199999999999985,
+            "state": "dead",
+            "alive": true
+          },
+          "inputs": [
+            {
+              "button": "attack",
+              "frame": 126,
+              "duration": 8,
+              "hp": 1
+            },
+            {
+              "button": "attack",
+              "frame": 158,
+              "duration": 8,
+              "hp": 1
+            }
+          ],
+          "movement": [
+            {
+              "frame": 121,
+              "duration": 5,
+              "stick": {
+                "x": -0.030883696880541805,
+                "y": 0.9995229848617743
+              }
+            },
+            {
+              "frame": 153,
+              "duration": 5,
+              "stick": {
+                "x": -0.030885714745196403,
+                "y": 0.9995229225108739
+              }
+            }
+          ]
+        },
+        "traceSha256": "22d51cbd7f3a8a5e6f5e497b907be2a40d2c846aad49ce0b558d30aa8f71b876"
+      },
+      "candidate": {
+        "first": 177,
+        "last": 334,
+        "frames": 158,
+        "clipped": 0,
+        "violatingInset": 0,
+        "finish": {
+          "stagedHp": 1,
+          "death": {
+            "frame": 185,
+            "hp": 0,
+            "deadT": 0.02199999999999985,
+            "state": "dead",
+            "alive": true
+          },
+          "inputs": [
+            {
+              "button": "attack",
+              "frame": 126,
+              "duration": 8,
+              "hp": 1
+            },
+            {
+              "button": "attack",
+              "frame": 158,
+              "duration": 8,
+              "hp": 1
+            }
+          ],
+          "movement": [
+            {
+              "frame": 121,
+              "duration": 5,
+              "stick": {
+                "x": -0.030883696880542516,
+                "y": 0.9995229848617745
+              }
+            },
+            {
+              "frame": 153,
+              "duration": 5,
+              "stick": {
+                "x": -0.030885714745197475,
+                "y": 0.9995229225108737
+              }
+            }
+          ]
+        },
+        "traceSha256": "2706c3cd4de2a239c5c7f0714dc6be6565140db30220ad969352c48ad1279e04"
+      }
+    }
+  },
+  "loopCredit": "pending required first-loop whole-cell paired review and gameplay coverage",
+  "acceptedLoops": 0,
+  "motion": [
+    {
+      "scene": "old-hush-stock@219",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "old-hush-stock@169",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "old-hush-stock@207",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "old-hush-stock@257",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [
+          "boss silhouette partly hidden behind HUD buttons at right"
+        ],
+        []
+      ]
+    },
+    {
+      "scene": "old-hush-fall@181",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "candidate",
+        "candidate"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "old-hush-fall@135",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "candidate"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "old-hush-fall@169",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "candidate",
+        "candidate"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "old-hush-fall@207",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "candidate",
+        "candidate"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "bellwether-stock@251",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "bellwether-stock@161",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "bellwether-stock@215",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "bellwether-stock@289",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    }
+  ],
+  "fresh": [
+    {
+      "scene": "dense-desktop/cell-16-08@54",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-17-09@9",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [
+          "missing silhouette: no standing stones or landmark, only an extreme ground-level grass close-up"
+        ],
+        []
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-15-02@37",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [
+          "camera inside or under the tree canopy; a dark green canopy mass occludes the top third of the frame"
+        ],
+        []
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-15-16@43",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [
+          "missing silhouette: the tower landmark is absent"
+        ],
+        []
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-10-16@68",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-18-15@6",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-16-00@52",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-10-15@41",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-16-08@34",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-13-12@34",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-12-15@69",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-16-18@12",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [
+          "missing silhouette"
+        ],
+        []
+      ]
+    }
+  ],
+  "carryover": [
+    {
+      "scene": "dense-desktop/cell-19-18@62",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-11-04@5",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-18-11@46",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-10-01@11",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-19-07@43",
+      "strictNonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ],
+      "candidateBlockers": [
+        [],
+        []
+      ]
+    }
+  ],
+  "packets": {
+    "carryover/packet-001": {
+      "judges": {
+        "claude": {
+          "session": "f060851d-1a78-4899-af12-b179e5cc532e",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a249cb-cd4e-7f13-ae41-d36d82d25c84",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "comparisons": {
+        "dense-desktop/cell-10-01@11": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-18-11@46": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-19-18@62": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-11-04@5": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "eligible": false
+    },
+    "carryover/packet-002": {
+      "judges": {
+        "claude": {
+          "session": "8edf2dd7-c310-473a-9fc4-f2394924842f",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a249cb-c6e4-7e12-9cf0-bd26d8f33e88",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "comparisons": {
+        "dense-portrait/cell-19-07@43": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "eligible": false
+    },
+    "fresh/packet-001": {
+      "judges": {
+        "claude": {
+          "session": "a7e796ad-06ad-492b-8802-f9a1e05fa883",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a249cb-cb04-7543-87f2-78d24c845797",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "comparisons": {
+        "dense-desktop/cell-16-08@54": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-17-09@9": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-15-02@37": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-15-16@43": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "eligible": false
+    },
+    "fresh/packet-002": {
+      "judges": {
+        "claude": {
+          "session": "7ec52998-3a61-4e0f-8780-d1883cf260a7",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a249cb-ca99-7ba1-8a8e-c76a468b6cc5",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "comparisons": {
+        "dense-portrait/cell-10-16@68": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-18-15@6": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-16-00@52": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-10-15@41": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "eligible": false
+    },
+    "fresh/packet-003": {
+      "judges": {
+        "claude": {
+          "session": "e0fd3a80-b9b1-4a42-b67e-3c800a98aee7",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a249cb-ca91-7851-9f7e-0cb2a1d28d36",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "comparisons": {
+        "dense-portrait/cell-16-08@34": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-13-12@34": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-12-15@69": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-16-18@12": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "eligible": false
+    },
+    "motion/bellwether-stock": {
+      "judges": {
+        "claude": {
+          "session": "3dbcb7fe-7bf7-45fb-b51a-47901f0220c9",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a249ca-ec9d-7ee1-92d6-0cada8d39a1e",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "comparisons": {
+        "bellwether-stock@251": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "bellwether-stock@161": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "bellwether-stock@215": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "bellwether-stock@289": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "eligible": false
+    },
+    "motion/old-hush-fall": {
+      "judges": {
+        "claude": {
+          "session": "b783184f-c59a-4b20-800d-e6d62374a6ce",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a249ca-eae1-7a63-94c7-1f936671d213",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "comparisons": {
+        "old-hush-fall@181": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "old-hush-fall@135": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "old-hush-fall@169": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "old-hush-fall@207": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "eligible": false
+    },
+    "motion/old-hush-stock": {
+      "judges": {
+        "claude": {
+          "session": "b4bc03ea-7482-4ad7-8d10-4ff9cbeb8f37",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": false
+        },
+        "codex": {
+          "session": "01a249ca-ec08-7712-9a96-f669bb62c1aa",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "comparisons": {
+        "old-hush-stock@219": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "old-hush-stock@169": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "old-hush-stock@207": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "old-hush-stock@257": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "eligible": false
+    }
+  }
+}
