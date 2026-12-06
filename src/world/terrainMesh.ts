@@ -14,11 +14,20 @@ import type { Maps } from './maps';
 import { roadVerge } from './road-verge';
 
 const vert = /* glsl */ `
+#ifdef LOOK_CEL
+uniform sampler2D uMarshTex;
+#endif
 varying vec3 vWp;
 varying vec3 vN;
+#ifdef LOOK_CEL
+varying vec2 vMarsh;
+#endif
 void main() {
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vWp = wp.xyz;
+#ifdef LOOK_CEL
+  vMarsh = texture2D(uMarshTex, vWp.xz / 500.0 + 0.5).rg;
+#endif
   vN = normal;
   gl_Position = projectionMatrix * viewMatrix * wp;
 }
@@ -36,6 +45,9 @@ uniform vec3 uDirtA; uniform vec3 uDirtB; uniform vec3 uMud; uniform vec3 uCobbl
 uniform vec4 uBodies[8];
 varying vec3 vWp;
 varying vec3 vN;
+#ifdef LOOK_CEL
+varying vec2 vMarsh;
+#endif
 ${COMMON}
 ${LIGHTING}
 ${GROVE_LIGHT}
@@ -566,6 +578,16 @@ void main() {
   cliffTint *= 0.88 + 0.20 * block - 0.20 * lip - 0.16 * split;
   vec3 cliffLit = cliffTint * (uSkyColor * 0.74 + uSunColor * (0.25+0.38*smoothstep(-0.35,0.50,aspect)));
   col = mix(col, cliffLit, cliffWeight);
+  // The Sedgemere cut exposes blue-grey slate below the grassy lip. Its
+  // shadow planes hold together across the water even from the upper tor.
+  float marshCliff = vMarsh.x * smoothstep(0.17, 0.43, slope) * (1.0-road) * pl.wake
+    * (1.0-uFog.w) * (1.0-uLamp.x);
+  float slateSun = smoothstep(-0.03, 0.67, aspect) * sh;
+  float slateValue = dot(col, vec3(0.25,0.60,0.15));
+  vec3 slateFace = slateValue * mix(vec3(0.23,0.40,0.65),vec3(0.55,0.73,0.87),slateSun);
+  col = mix(col, slateFace, marshCliff * 0.91);
+  col *= mix(vec3(1.0),vec3(0.31,0.47,0.68),
+    vMarsh.x * smoothstep(0.03,0.34,vMarsh.y) * pl.wake * (1.0-uLamp.x));
   // A valley wall reflects the sky, but a sunward ridge still catches the key.
   // Keep that relief as the playable landscape gives way to the distant ranges.
   float foothills = smoothstep(12.0, 125.0, offMap) * smoothstep(0.15, 0.65, pl.wake);
@@ -666,6 +688,7 @@ export function terrainMaterial(maps: Maps, rootCover?: Float32Array): THREE.Sha
     uniforms: {
       ...G,
       uBiomeTex: { value: maps.biomeTex },
+      uMarshTex: { value: maps.marshTex },
       uEarthTex: { value: maps.earthTex },
       uMaskTex: { value: LOOK === 'cel' ? laneSurfaceMask(maps.maskTex, rootCover) : maps.maskTex },
       uRockA: { value: hexLin(0x8f8d80) },
@@ -677,7 +700,7 @@ export function terrainMaterial(maps: Maps, rootCover?: Float32Array): THREE.Sha
       uMud: { value: hexLin(0x4b4630) },
       uCobble: { value: hexLin(0x9a968a) },
     },
-    vertexShader: vert,
+    vertexShader: (LOOK === 'cel' ? '#define LOOK_CEL\n' : '') + vert,
     fragmentShader: frag,
   });
 }

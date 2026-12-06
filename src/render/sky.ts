@@ -1,3 +1,4 @@
+import { BOG_WATER_Y } from '../world/layout';
 // Sky dome and the turning day: one place that decides every light colour.
 import * as THREE from 'three';
 import { clamp, lerp, sat, smoothstep } from '../core/math';
@@ -438,7 +439,12 @@ export class Sky {
     }
     // each country's own light: by day, on the surface, and less of it the greyer the weather
     {
-      const A = this.air, T = airAt(G.uCamPos.value.x, G.uCamPos.value.z, this.airTo), k = Math.min(1, dt * 0.6);
+      const eye = G.uCamPos.value;
+      const clearMarsh = LOOK === 'cel'
+        ? (0.20 + 0.80 * smoothstep(4, 52, eye.y - BOG_WATER_Y)) * smoothstep(0.08, 0.48, e)
+          * (1 - this.overcast) * (1 - this.mistfall) * (1 - this.cave)
+        : 0;
+      const A = this.air, T = airAt(eye.x, eye.z, this.airTo, clearMarsh), k = Math.min(1, dt * 0.6);
       for (let j = 0; j < 3; j++) { A.sun[j] += (T.sun[j] - A.sun[j]) * k; A.sky[j] += (T.sky[j] - A.sky[j]) * k; A.fog[j] += (T.fog[j] - A.fog[j]) * k; }
       A.haze += (T.haze - A.haze) * k;
       const amt = smoothstep(-0.02, 0.2, e) * (1 - this.cave) * (1 - grey * 0.7), m = (v: number) => 1 + (v - 1) * amt;

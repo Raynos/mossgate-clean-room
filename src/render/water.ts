@@ -60,6 +60,13 @@ void main() {
 
   vec3 shallow = mix(uShallow, uBogShallow, murk), deep = mix(uDeep, uBogDeep, murk);
   float dz = smoothstep(0.0, mix(1.7, 0.7, murk), depth);
+#ifdef LOOK_CEL
+  // Sky light reaches the open channels between the sedge beds. The peat
+  // shallows and floating duckweed retain their own yellow-green colour.
+  float openMarsh = murk * pl.wake * (1.0-uFog.w) * (1.0-uLamp.y) * smoothstep(0.02,0.42,uSunDir.y);
+  deep = mix(deep, vec3(0.018,0.117,0.169), openMarsh);
+  shallow = mix(shallow, vec3(0.061,0.142,0.117), openMarsh*0.62);
+#endif
   vec3 body = mix(shallow, deep, dz) * light;
   // duckweed drifts on the bog
   float weed = smoothstep(0.56, 0.62, texture2D(uNoiseTex, vWp.xz * 0.045 + uTime * 0.0015).r + (b.r - 0.5) * 0.12) * murk;

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { fbm, hash2, sat, smoothstep, vnoise } from '../core/math';
 import { G } from '../render/globals';
+import { LOOK } from '../render/look';
 import { Heights } from './heights';
 import { BOG_WATER_Y, HALF, MILLPOND_Y, P, POND_Y, QUARRY_FLOOR_Y, TARN_Y, roadDist, streamDist, zoneWeights } from './layout';
 
@@ -31,6 +32,7 @@ export const EARTH_TINT: Record<string, [number, number]> = {
 export interface Maps {
   heightTex: THREE.DataTexture;
   biomeTex: THREE.DataTexture;
+  marshTex: THREE.DataTexture;
   maskTex: THREE.DataTexture;
   noiseTex: THREE.DataTexture;
   /** rgb: the country's road earth, a: how much of it the road takes. */
@@ -138,6 +140,9 @@ export function buildMaps(H: Heights): Maps {
 
   // ---- biome tint
   const biome = new Uint8Array(n * n * 4), earth = new Uint8Array(n * n * 4);
+  const marsh = new Uint8Array(n * n * 2);
+  const horizonRays = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  const horizonDistances = [3, 9, 24, 48];
   const ea = new THREE.Color();
   const w: Record<string, number> = {};
   const c = new THREE.Color(), c2 = new THREE.Color(), acc = new THREE.Color();
@@ -147,11 +152,38 @@ export function buildMaps(H: Heights): Maps {
     const hub = 1 - smoothstep(32, 56, Math.hypot(x, z));
     acc.setRGB(0, 0, 0);
     const patch = sat(fbm(x * 0.02, z * 0.02, 3, 201) * 0.9 + 0.5);
+    const marshWeight = (w.bog ?? 0) * (1 - hub);
+    const cell = j * n + i;
+    marsh[cell * 2] = Math.round(255 * marshWeight);
+    if (LOOK === 'cel' && marshWeight > 0.01) {
+      // Integrate the sky hidden by the actual bluffs. A ray rising by angle
+      // a hides sin²(a) of diffuse skylight in that azimuth. Even distant
+      // cliff feet keep this relief past the moving shadow-map boundary.
+      let blockedSky = 0;
+      for (const [dx, dz] of horizonRays) {
+        let slope = 0;
+        for (const reach of horizonDistances) {
+          const ix = Math.max(0, Math.min(n - 1, i + dx * reach));
+          const iz = Math.max(0, Math.min(n - 1, j + dz * reach));
+          const metres = Math.hypot(ix - i, iz - j) * 500 / n;
+          if (metres > 0) slope = Math.max(slope, (hs[iz * n + ix] - hs[cell]) / metres);
+        }
+        blockedSky += slope * slope / (1 + slope * slope);
+      }
+      marsh[cell * 2 + 1] = Math.round(255 * blockedSky / horizonRays.length);
+    }
     let sum = 0;
     for (const key in w) {
       const t = BIOME_TINT[key];
       if (!t) continue;
       c.setHex(t[0], THREE.SRGBColorSpace); c2.setHex(t[1], THREE.SRGBColorSpace);
+      if (key === 'bog' && LOOK === 'cel') {
+        // The wet peat carries deeper sedge; the drier headland is a meadow
+        // above it. Both colours are sampled by the standing grass as well.
+        const upland = smoothstep(4, 24, hs[cell] - BOG_WATER_Y);
+        c.setHex(0x2f563b).lerp(ea.setHex(0x416d3a), upland);
+        c2.setHex(0x798949).lerp(ea.setHex(0x78984b), upland);
+      }
       c.lerp(c2, patch);
       const ww = w[key] * (1 - hub);
       acc.r += c.r * ww; acc.g += c.g * ww; acc.b += c.b * ww; sum += ww;
@@ -183,6 +215,9 @@ export function buildMaps(H: Heights): Maps {
     if (es > 1e-4) ea.convertLinearToSRGB();
     earth[k] = Math.round(sat(ea.r) * 255); earth[k + 1] = Math.round(sat(ea.g) * 255); earth[k + 2] = Math.round(sat(ea.b) * 255); earth[k + 3] = Math.round(sat(es) * 255);
   }
+  const marshTex = new THREE.DataTexture(marsh, n, n, THREE.RGFormat);
+  marshTex.minFilter = marshTex.magFilter = THREE.LinearFilter;
+  marshTex.needsUpdate = true;
   const biomeTex = new THREE.DataTexture(biome, n, n, THREE.RGBAFormat, THREE.UnsignedByteType);
   biomeTex.colorSpace = THREE.SRGBColorSpace;
   biomeTex.minFilter = biomeTex.magFilter = THREE.LinearFilter;
@@ -266,7 +301,7 @@ export function buildMaps(H: Heights): Maps {
 
   G.uHeightTex.value = heightTex;
   G.uNoiseTex.value = noiseTex;
-  return { heightTex, biomeTex, maskTex, noiseTex, earthTex, biome, mask, hollow };
+  return { heightTex, biomeTex, marshTex, maskTex, noiseTex, earthTex, biome, mask, hollow };
 }
 
 function boxBlur(src: Float32Array, n: number, r: number): Float32Array {

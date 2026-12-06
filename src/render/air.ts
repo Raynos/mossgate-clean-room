@@ -24,8 +24,14 @@ export const COUNTRY_AIR: Record<string, Air> = {
 
 const _w: Record<string, number> = {};
 
+// Above the pool, clear sunlight reaches the turf and cool skylight opens up
+// the cliff shade. The Mistfall and wet lowland retain their sallow air.
+const clearMarshAir: Air = {
+  sun: [1.02, 1, 0.93], sky: [0.74, 0.90, 1.13], fog: [0.69, 0.87, 1.07], haze: 0.39,
+};
+
 /** The air at a point on the surface, written into `out`. */
-export function airAt(x: number, z: number, out: Air): Air {
+export function airAt(x: number, z: number, out: Air, clearMarsh = 0): Air {
   for (const k in _w) delete _w[k];
   zoneWeights(x, z, _w);
   // the yard and the land about it: the Hollow's own plain day, as the ground map has it
@@ -37,6 +43,15 @@ export function airAt(x: number, z: number, out: Air): Air {
     const a = COUNTRY_AIR[k] ?? H, w = _w[k] * (1 - hub);
     for (let i = 0; i < 3; i++) { out.sun[i] += a.sun[i] * w; out.sky[i] += a.sky[i] * w; out.fog[i] += a.fog[i] * w; }
     haze += a.haze * w;
+    if (k === 'bog' && clearMarsh > 0) {
+      const lifted = w * clearMarsh;
+      haze += (clearMarshAir.haze - a.haze) * lifted;
+      for (let i = 0; i < 3; i++) {
+        out.sun[i] += (clearMarshAir.sun[i] - a.sun[i]) * lifted;
+        out.sky[i] += (clearMarshAir.sky[i] - a.sky[i]) * lifted;
+        out.fog[i] += (clearMarshAir.fog[i] - a.fog[i]) * lifted;
+      }
+    }
   }
   out.haze = haze;
   return out;
