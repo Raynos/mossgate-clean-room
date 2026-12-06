@@ -171,6 +171,7 @@ function audit(output) {
   const targetHashes = new Set(lock.files.map(file => file.sha256));
   const targetByPlate = new Map(lock.files.map(file => [file.plate, file.sha256]));
   const byOrigin = new Map(queue.entries.map(row => [row.id, row]));
+  const registered = new Map(report.modes.flatMap(mode => mode.cells.map(cell => [mode.mode + '/' + cell.id, { mode, cell }])));
   const priorIndexes = new Map(report.modes.map(mode => {
     const data = bytes(join(mode.priorIndex, 'index.json'));
     if (hash(data) !== mode.priorSha256) throw Error('Predecessor survey index changed for ' + mode.mode);
@@ -178,7 +179,7 @@ function audit(output) {
   }));
   const verdicts = new Map();
   for (const assignment of assignments) {
-    if (assignment.entries.some(row => !byOrigin.has(row.id)) || !assignment.entries.length || assignment.entries.length > 4) {
+    if (assignment.entries.some(row => !registered.has(row.id)) || !assignment.entries.length || assignment.entries.length > 4) {
       throw Error('Packet includes an unregistered row or exceeds four scenes');
     }
     const receipt = read(join(assignment.path, 'receipt.json'));
@@ -189,7 +190,15 @@ function audit(output) {
     const key = read(join(assignment.path, receipt.key));
     for (const row of assignment.entries) {
       const [id, frame] = row.pose.split('@');
-      const entry = byOrigin.get(row.id);
+      let entry = byOrigin.get(row.id);
+      if (!entry) {
+        // A sheet can be byte-identical and still contain a visual flag worth a native review.
+        const { mode, cell } = registered.get(row.id);
+        entry = { id: row.id, mode: mode.mode, origin: cell.id, x: cell.x, z: cell.z, layer: cell.layer,
+          matched: cell.poseRows.filter(pose => pose.state === 'matched capture').map(pose => pose.frame),
+          retakes: cell.retakes, handling: 'native follow-up from whole-cell review' };
+        byOrigin.set(row.id, entry);
+      }
       if (id !== row.id || row.scene !== row.pose || ![...entry.matched, ...entry.retakes].includes(Number(frame))) {
         throw Error('Packet pose identity does not match the original queue: ' + row.pose);
       }
@@ -207,6 +216,7 @@ function audit(output) {
       });
       const exact = samePose(poseDelta({ ...paired[0], quaternion: paired[0].orientation },
         { ...paired[1], quaternion: paired[1].orientation }));
+      const identicalImages = paired[0].imageSha256 === paired[1].imageSha256;
       const originalPose = priorIndexes.get(entry.mode).get(entry.origin)?.poses[Number(frame)];
       const originalHash = originalPose && hash(JSON.stringify(originalPose));
       const retainsPriorPose = paired.every(shot => shot.poseSource === report.revisions.prior.head && shot.poseSha256 === originalHash);
@@ -215,29 +225,36 @@ function audit(output) {
       const correctTarget = targetByPlate.get(row.targetPlate) === row.targetSha256 && target?.sourceSha256 === row.targetSha256;
       const matched = exact && correctTarget && verdict.comparisons[row.scene]?.matched && verdict.comparisons[row.scene]?.lockedTarget;
       if (verdicts.has(row.pose)) throw Error('Duplicate independent adjudication: ' + row.pose);
+      const complete = calibrated && matched && samples.every(Boolean);
+      const identicalDisagreement = complete && identicalImages &&
+        samples.some(sample => Object.values(sample.votes).some(vote => vote !== 'tie'));
+      const regressed = complete && samples.some(sample => Object.values(sample.votes).includes('prior') ||
+        (!identicalImages && sample.blockers.candidate.some(blocker => !sample.blockers.prior.includes(blocker))));
+      const blockersRemain = complete && samples.some(sample => sample.blockers.candidate.length);
+      const status = !complete || identicalDisagreement ? 'unverified review' : regressed ? 'regression flagged' :
+        blockersRemain ? 'shared blocker' : 'no loss in inspected view';
       verdicts.set(row.pose, { id: row.id, pose: row.pose, frame: Number(frame), packet: assignment.path, calibrated, matched, retainsPriorPose,
-        observations: samples, status: !calibrated || !matched || samples.some(sample => !sample) ? 'unverified review' :
-          samples.some(sample => sample.blockers.candidate.length || Object.values(sample.votes).includes('prior')) ? 'regression flagged' :
-            'no loss in inspected view' });
+        identicalImages, observations: samples, status });
     }
   }
-  const isReviewed = review => review.status === 'regression flagged' || review.status === 'no loss in inspected view';
-  const rows = queue.entries.map(entry => {
+  const isReviewed = review => ['regression flagged', 'shared blocker', 'no loss in inspected view'].includes(review.status);
+  const rows = [...byOrigin.values()].map(entry => {
     const reviews = [...verdicts.values()].filter(review => review.id === entry.id);
     const compared = new Set(reviews.filter(review => review.matched && review.retainsPriorPose).map(review => review.frame));
     return { ...entry, reviews, missingExactViews: entry.retakes.filter(frame => !compared.has(frame)).length };
   });
   const reviewed = rows.filter(row => row.reviews.some(isReviewed));
   const regressions = [...verdicts.values()].filter(review => review.status === 'regression flagged');
+  const sharedBlockers = [...verdicts.values()].filter(review => review.status === 'shared blocker');
   const result = { inspectedOrigins: reviewed.length, inspectedViews: [...verdicts.values()].filter(isReviewed).length,
-    queuedOrigins: rows.length, regressions: regressions.length,
+    queuedOrigins: rows.length, regressions: regressions.length, sharedBlockers: sharedBlockers.length,
     missingExactViews: rows.reduce((sum, row) => sum + row.missingExactViews, 0),
     complete: reviewed.length === rows.length && rows.every(row => !row.missingExactViews),
     coverage: rows };
   save(join(output, 'zone-verdict.json'), result);
   writeIndex(output, report, result);
-  console.log(`${reviewed.length}/${rows.length} independently reviewed origin representatives; ${regressions.length} regression flags; ${result.missingExactViews} comparison views awaiting exact retakes`);
-  if (!result.complete || regressions.length) process.exitCode = 1;
+  console.log(`${reviewed.length}/${rows.length} independently reviewed origin representatives; ${regressions.length} regression flags; ${sharedBlockers.length} shared blockers; ${result.missingExactViews} comparison views awaiting exact retakes`);
+  if (!result.complete || regressions.length || sharedBlockers.length) process.exitCode = 1;
 }
 
 const [command, config, output] = process.argv.slice(2);

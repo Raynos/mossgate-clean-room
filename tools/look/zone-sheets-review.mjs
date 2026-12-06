@@ -183,6 +183,11 @@ function checkPlots(cell, rawPacket, key, revisions) {
 
 function audit(directory) {
   const queue = read(join(directory, 'sheet-queue.json'));
+  const nativeAudit = join(queue.report, 'zone-verdict.json');
+  const native = new Map(existsSync(nativeAudit) ? read(nativeAudit).coverage.flatMap(row => row.reviews)
+    .filter(review => review.calibrated && review.matched && review.retainsPriorPose &&
+      ['no loss in inspected view', 'shared blocker', 'regression flagged'].includes(review.status))
+    .map(review => [review.pose, review.status]) : []);
   const rows = [];
   for (const packet of queue.packets) {
     const path = join(directory, 'sealed', packet.id);
@@ -211,7 +216,12 @@ function audit(directory) {
         loss || flags.size ? 'native follow-up' : 'non-loss';
       const retakes = status === 'native follow-up' || status === 'incomplete visual review' ?
         (flags.size ? [...flags].map(tile => tile - 1).sort((a, b) => a - b) : Array.from({ length: cell.tiles }, (_, index) => index)) : [];
-      rows.push({ ...cell, status, wholeCell, observations, nativeRetakes: retakes });
+      const nativeVerdicts = retakes.flatMap(frame => {
+        const verdict = native.get(cell.mode + '/' + cell.origin + '@' + frame);
+        return verdict ? [{ frame, verdict }] : [];
+      });
+      rows.push({ ...cell, status, wholeCell, observations, nativeVerdicts,
+        nativeRetakes: retakes.filter(frame => !nativeVerdicts.some(review => review.frame === frame)) });
     }
   }
   const whole = rows.filter(row => row.wholeCell);
@@ -225,13 +235,16 @@ function audit(directory) {
     surfaceOriginsInspectedInEveryLayout: [...reviewedSurface.values()].filter(count => count === surfaceModes.length).length,
     withheldRows: queue.blocked.filter(row => row.problem === 'withheld for a later blind review').length,
     entireCellsWithNoLoss: rows.filter(row => row.status === 'non-loss').length,
+    nativePosesIndependentlyReviewed: rows.reduce((sum, row) => sum + (row.nativeVerdicts?.length ?? 0), 0),
+    nativeRegressionFlags: rows.reduce((sum, row) => sum + (row.nativeVerdicts?.filter(review => review.verdict === 'regression flagged').length ?? 0), 0),
+    nativeSharedBlockers: rows.reduce((sum, row) => sum + (row.nativeVerdicts?.filter(review => review.verdict === 'shared blocker').length ?? 0), 0),
     pending: rows.filter(row => ['pending', 'unverified', 'incomplete visual review'].includes(row.status)).length + queue.blocked.length,
     exactPosesAwaitingNativeReview: rows.reduce((sum, row) => sum + (row.nativeRetakes?.length ?? 0), 0) };
   save(join(directory, 'sheet-audit.json'), { ...stats, rows, blocked: queue.blocked });
   save(join(directory, 'native-follow-up.json'), rows.flatMap(row =>
     (row.nativeRetakes ?? []).map(frame => ({ frame, request: row.mode + '/' + row.origin + '@' + frame, status: row.status }))));
   console.log(JSON.stringify(stats));
-  if (stats.pending || stats.exactPosesAwaitingNativeReview) process.exitCode = 1;
+  if (stats.pending || stats.exactPosesAwaitingNativeReview || stats.nativeRegressionFlags || stats.nativeSharedBlockers) process.exitCode = 1;
 }
 
 async function retryCalibration(directory, args) {
@@ -267,7 +280,9 @@ async function retake(directory, args) {
   if (!queue.packets.length) throw Error('No committed packet inputs for this queue');
   const donePath = join(directory, 'native-attempts.json');
   const done = existsSync(donePath) ? read(donePath) : [];
-  const selection = pending.map(row => row.request).filter(request => !done.includes(request)).slice(0, limit);
+  const reserved = excludedOrigins(args.find(arg => arg.startsWith('--exclude-origins=')));
+  const selection = pending.map(row => row.request).filter(request => !done.includes(request) &&
+    !reserved.has(request.split('@')[0].split('/').at(-1))).slice(0, limit);
   if (!selection.length) { console.log('All flagged retakes have been attempted'); return; }
   const committed = read(queue.packets[0].input);
   const output = join(directory, 'native-' + hash(selection.join('\n')).slice(0, 10));
