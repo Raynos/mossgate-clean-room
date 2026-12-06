@@ -1,0 +1,92 @@
+{
+  "poseSource": "878842417fd0cb4eabfafe29d3d89a83a9baf920",
+  "predecessorBundleSha256": "98e965e18625547ecc72aa65839f4a8b7ef7e4c940aa846d258ca2fbf037a1d8",
+  "seedCommitment": "aaa358c6e93aaad1f76555e1d446b5bb8770d094910d8ce6ce5291c60bc42d21",
+  "hour": 6.4,
+  "drawCount": 16,
+  "posesPerCombinedStratum": 2,
+  "drawCountsByStratum": {
+    "hollow-shaded-walk/dense-desktop": 2,
+    "hollow-shaded-walk/dense-portrait": 2,
+    "hollow-wall-coping/dense-desktop": 2,
+    "hollow-wall-coping/dense-portrait": 2,
+    "meadow-valley-slope/dense-desktop": 2,
+    "meadow-valley-slope/dense-portrait": 2,
+    "western-downs-valley/dense-desktop": 2,
+    "western-downs-valley/dense-portrait": 2
+  },
+  "eligibleCountsByStratum": {
+    "hollow-wall-coping/dense-desktop": 8,
+    "hollow-wall-coping/dense-portrait": 8,
+    "hollow-shaded-walk/dense-desktop": 8,
+    "hollow-shaded-walk/dense-portrait": 8,
+    "meadow-valley-slope/dense-desktop": 8,
+    "meadow-valley-slope/dense-portrait": 8,
+    "western-downs-valley/dense-desktop": 8,
+    "western-downs-valley/dense-portrait": 8
+  },
+  "minimumEarlierOriginDistanceMetres": 0.75,
+  "closestEarlierOriginMetres": 0.821,
+  "minimumReceiverSeparationMetres": 60,
+  "closestRegisteredDayDawnCameraMetres": 40,
+  "earlierIndexCount": 120,
+  "earlierIndexManifestSha256": "51d0912404942a53c3b0973e12c5bb35ae066cb2db1384cc4269ef6adbff52e2",
+  "sourceIndexes": {
+    "dense-desktop": "fc1db8f4b10bfef2ca12cd80511417a1d4d5e1683f32327eddd9d945c7e888e1",
+    "dense-portrait": "198426beab6acfd7ef2ba282701ddf41d5e82dcba2c4b8f1134f0e49f57f191e"
+  },
+  "poolSha256": "f9d9de9e39389399e1ff6547fddd8d6abcbfe3f4b97dee31a4f4e604feed4e3c",
+  "geometryScreenSha256": "f4bfe89da1eba61bf01ab00d0c4a47629b5a29c4195f7847c5f04b8f69d48525",
+  "sealedDrawSha256": "a5bd163a445721df451dd923df782746a3d4ad012f38901e688f37942393654f",
+  "lockedAt": "2026-12-06T14:06:28.582Z",
+  "registration": {
+    "seed": {
+      "file": "round-84-seed.json",
+      "sha256": "90b4930152fac00e510dd6923ca2bc7a6d64df01702818ee927330bcad040128"
+    },
+    "diagnosisSha256": "20a7ef6226fa72e5e3213711f280ab614945a12399be388aaeba6a195b2c90ad",
+    "daylightProbeSha256": "af3d7ed23142ee7df521649d3493f489ba7aab9db8418cf62cd2c05803310a55",
+    "dayDawnCameraLockSha256": "521e6e3feecd387669fabf1a09fd7306fe2fc229243eaefbfd4b4ae2c3f631af",
+    "measuredFocusGeographySha256": "c3fe113eaefac5761ed433b92fa4253c967df574a9fbf76df89982fcfb8bd328"
+  },
+  "captureStory": {
+    "chapter": "main_long_stair",
+    "level": 19,
+    "fires": "all"
+  },
+  "visibilityEvidence": {
+    "sunElevationDegrees": 18.7808,
+    "support": "Dry native surface, standing capsule fit, eye above terrain, and production camera sphere sweep.",
+    "receiver": "The first opaque geometry hit along the center ray reaches the registered upward Hollow coping or native walking and valley terrain.",
+    "terrainShade": "The native terrain shadow-caster geometry intersects a ray toward the production 06:24 sun. Receiver and caster fall inside the production shadow map footprint.",
+    "scope": "The witness uses CPU-side scene geometry and dry daylight conditions. Shader-displaced grass, skinned actors, other potential sun blockers, and rendered image preference are outside this screen.",
+    "terrainBlockerMetresByFocus": {
+      "hollow-wall-coping": [
+        41,
+        42
+      ],
+      "hollow-shaded-walk": [
+        57,
+        60
+      ],
+      "meadow-valley-slope": [
+        22,
+        23
+      ],
+      "western-downs-valley": [
+        13,
+        14
+      ]
+    },
+    "terrainClearAt21DegreesByFocus": {
+      "hollow-wall-coping": 16,
+      "hollow-shaded-walk": 16,
+      "meadow-valley-slope": 16,
+      "western-downs-valley": 16
+    },
+    "geometryPilotSha256": "eaa37d65a7e61a14e0f39ef3b16737633ec6161b2632013470d1ee12e60455bb",
+    "originToolSha256": "f4106b0ac1b987dd5fd919daa8924efd6438f4528389209f31b011cb1eb44265",
+    "supplementedOriginToolSha256": "9f5d6d6f4835702e622eef83a22fb98a436ae57b0bcc3dfdb6cd447011a1b2f2",
+    "dawnWitnessSha256": "9eeeb64d9530c1d0099d7357907729dd81955b9f717287870dca4bc67c42d9f0"
+  }
+}
