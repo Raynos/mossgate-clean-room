@@ -1,0 +1,197 @@
+{
+  "round": 141,
+  "productionCommit": "d4375fcf",
+  "scope": "Does the brazier read as a built, grounded resting landmark with an unobscured flame, clear steps and a legible path from both approaches?",
+  "builds": {
+    "prior": {
+      "head": "22f245db25af4a33b26ec76586e0c916d6ee82a2",
+      "bundle": "index-BdzrqyI7.js",
+      "bundleSha256": "7ccc7e3df956fbf7fd9d989ecb7e84445e520aac007255a31f064a20509fe4db",
+      "sourceSha256": "fcafd1ac191fa268d23f2ed9bc56a74e40b51d6a71fd665ca818233a4b5bd667",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:32:59.158Z"
+    },
+    "candidate": {
+      "head": "9d9f83272a06fed41d19c297fcf8329dfc608e90",
+      "bundle": "index-CQsw_1vO.js",
+      "bundleSha256": "f3f5ec5a935298386cf75569478f063584925aba0a14a88dc1a1e4300faa8a96",
+      "sourceSha256": "eb869321aa5395c7921deb234f07ec46f8dfee121c442765756559487fe89e2e",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:33:16.469Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "checks-rest-arrival-d",
+      "target": "17-cold-hearth.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "91da9c87f77771cdfefd1ca2d023bdfdc66701c2c3de9bdebcdf2a4df0bb246a",
+        "candidate": "31530d477f33bebe38f81e009b15f87d57e963a4ccbba78f1fd66936b42eaeac"
+      }
+    },
+    {
+      "name": "checks-rest-return-d",
+      "target": "17-cold-hearth.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "604d6ef82da78106cc89f8e07cedfa1810989edf32788f65af4ec923a0ea9a26",
+        "candidate": "47a93331811a1a23f323178d518a3b948beee48f4f8b945c29effcbbdda9513f"
+      }
+    },
+    {
+      "name": "checks-rest-range-d",
+      "target": "17-cold-hearth.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "3015fb7387a77a460f2640392627f094f075e6bbb81295aa70098d9cdcf33f30",
+        "candidate": "0a0999395a8044c78ce8337eda806679f73487f261dd3a6f063cbbc3196bf182"
+      }
+    },
+    {
+      "name": "checks-stair-guard-d",
+      "target": "17-cold-hearth.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "beb308d7dadc0c83b723611fd15cacb53ba30c42282f5a743a7a2721e3f5cc56",
+        "candidate": "06e7b90614ad7aa650669eb655e218131a73695673a09743b805dfd74380f3e2"
+      }
+    }
+  ],
+  "seedCommitment": "round-141-last-rest-brazier-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "048a034f2b9eb4be7c477c12da1ccc531c08442fecf3ecb13cce0388b556e29b",
+  "codex": {
+    "session": "01a24cd9-6a25-7330-ab76-1771a9d81d02",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "checks-rest-arrival-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "checks-rest-range-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "checks-rest-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "checks-stair-guard-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

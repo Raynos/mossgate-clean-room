@@ -1,0 +1,203 @@
+{
+  "round": 142,
+  "productionCommit": "dea1c6cd",
+  "scope": "Does the shepherd shelter read as fitted timber and turf construction supported by the rock at the door and along the trail, with the foreground route clear?",
+  "builds": {
+    "prior": {
+      "head": "22f245db25af4a33b26ec76586e0c916d6ee82a2",
+      "bundle": "index-BdzrqyI7.js",
+      "bundleSha256": "7ccc7e3df956fbf7fd9d989ecb7e84445e520aac007255a31f064a20509fe4db",
+      "sourceSha256": "fcafd1ac191fa268d23f2ed9bc56a74e40b51d6a71fd665ca818233a4b5bd667",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:32:59.158Z"
+    },
+    "candidate": {
+      "head": "57bcaecdeb013eea0f67eaeef067b8ee7ac56171",
+      "bundle": "index-DNIEbn7H.js",
+      "bundleSha256": "2da1acdcc5500a3aae89c69f0b6a6321da3df7e12beedf6d40b24180821475ec",
+      "sourceSha256": "13ba609897e0c73982165b0bc6659ba142fe13e5d92a8d043352f1c6ff168f8b",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:33:34.109Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-shelter-door-return-d",
+      "target": "10-high-beacon.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "ba9cef6accc7403addad233413c7bb86b6328a0123fd750f6be3ad3a7c659bb0",
+        "candidate": "1782ae939871c1ceb99b9b6f3910a93548863f2951bfa7b291c44381fd1a6da9"
+      }
+    },
+    {
+      "name": "reachable-shepherd-doorway-d",
+      "target": "10-high-beacon.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "615ee899e8451fd48aea250f2f814178991f93add56e6fdd07b81379ffd1d3f9",
+        "candidate": "33e44e60cd68cbaa09eec948a71787a0c7392cfc5b3eae637480d0e136060f50"
+      }
+    },
+    {
+      "name": "reachable-shelter-north-trail-d",
+      "target": "10-high-beacon.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "ccd8679ee9176cf553315af25061c85b7cc0f7fa53f2f5823879ec263a922be4",
+        "candidate": "aac341aaed29b313f711742443cb4add53a984e99097737b1a8d5f41be735f11"
+      }
+    },
+    {
+      "name": "reachable-shepherd-ridge-return-d",
+      "target": "10-high-beacon.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "3bc64bc0bde9020c24a5235bbb23ba2ca73eacb434240759fda17b4fb047d2ee",
+        "candidate": "3bc64bc0bde9020c24a5235bbb23ba2ca73eacb434240759fda17b4fb047d2ee"
+      }
+    }
+  ],
+  "seedCommitment": "round-142-beacon-shelter-roof-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "4f9177d5faef9075095c156107df583ffa0d174bf3842a014013af6a096e48e6",
+  "codex": {
+    "session": "01a24cd9-decd-7180-b835-2b3c6d4d38a8",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-shepherd-ridge-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-shelter-north-trail-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "shelter outline lost against rock and masonry"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-shelter-door-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "green slab has no visible underside support"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-shepherd-doorway-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "green slab has no visible underside support"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

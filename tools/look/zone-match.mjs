@@ -6,11 +6,12 @@ import { basename, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
-const boundary = args[0] === '--boundary';
-if (boundary) args.shift();
+const scope = args[0]?.startsWith('--') ? args.shift() : undefined;
+const boundary = scope === '--boundary';
+const overview = scope === '--overview';
 const [before, after, number, priorDirectory, candidateDirectory] = args;
-if (!before || !after || !/^\d+$/.test(number ?? '')) {
-  throw Error('Usage: node tools/look/zone-match.mjs [--boundary] <prior commit> <candidate commit> <round> [prior directory] [candidate directory]');
+if ((scope && !boundary && !overview) || !before || !after || !/^\d+$/.test(number ?? '')) {
+  throw Error('Usage: node tools/look/zone-match.mjs [--boundary | --overview] <prior commit> <candidate commit> <round> [prior directory] [candidate directory]');
 }
 const commit = ref => execFileSync('git', ['rev-parse', '--verify', ref + '^{commit}'], { encoding: 'utf8' }).trim();
 const predecessor = commit(before), candidate = commit(after);
@@ -18,9 +19,9 @@ const sourceDirectories = [priorDirectory ?? '../mossgate-remaster-artifacts/zon
   candidateDirectory ?? '../mossgate-remaster-artifacts/zone-' + candidate.slice(0, 7)];
 const round = number.padStart(2, '0');
 const coverage = [];
-let bundle, bundleSha256, captureEffects;
+let bundle, bundleSha256, captureEffects, condition;
 const modes = boundary ? [['boundary-desktop', 84, 72], ['boundary-portrait', 84, 72]] :
-  [['overview', 528, 5], ['dense-desktop', 400, 72], ['dense-portrait', 400, 72]];
+  [['overview', 528, 5], ...(overview ? [] : [['dense-desktop', 400, 72], ['dense-portrait', 400, 72]])];
 for (const [mode, origins, frames] of modes) {
   const files = sourceDirectories.map(dir => readFileSync(join(dir, mode, 'index.json')));
   const hashes = files.map(file => createHash('sha256').update(file).digest('hex'));
@@ -34,7 +35,9 @@ for (const [mode, origins, frames] of modes) {
     assert.equal(new Set(index.records.map(row => row.id)).size, origins);
   }
   assert.equal(prior.hour, next.hour);
-  assert.equal(prior.condition ?? 'clear', next.condition ?? 'clear');
+  condition ??= next.condition ?? 'clear';
+  assert.equal(prior.condition ?? 'clear', condition);
+  assert.equal(next.condition ?? 'clear', condition);
   assert.deepEqual(prior.environment.viewport, next.environment.viewport);
   assert.equal(prior.environment.quality, next.environment.quality);
   assert.deepEqual(prior.environment.startup, next.environment.startup);
@@ -72,9 +75,10 @@ for (const [mode, origins, frames] of modes) {
     predecessorIndexSHA256: hashes[0], candidateIndexSHA256: hashes[1] });
 }
 const matchedSpatialViews = coverage.reduce((n, mode) => n + mode.matchedPoses, 0);
-const output = 'docs/look/gauntlet/reviews/round-' + round + (boundary ? '-boundary-coverage.json' : '-spatial-coverage.json');
-const record = { candidate, predecessor, bundle, bundleSha256, captureEffects, sourceDirectories,
-  checks: 'Full index, unique origins, capture time, viewport, quality, bundle and predecessor lock verified. Every recorded camera transform matches its predecessor exactly.',
+const coverageName = boundary ? 'boundary' : overview ? condition + '-overview' : 'spatial';
+const output = 'docs/look/gauntlet/reviews/round-' + round + '-' + coverageName + '-coverage.json';
+const record = { candidate, predecessor, bundle, bundleSha256, captureEffects, condition, sourceDirectories,
+  checks: 'Full index, unique origins, capture time, sky condition, viewport, quality, bundle and predecessor lock verified. Every recorded camera transform matches its predecessor exactly.',
   matchedSpatialViews, coverage, artVerdict: 'Open. See round-' + round + '.md for calibrated judgments.' };
 writeFileSync(output, JSON.stringify(record, null, 2) + '\n');
 console.log(matchedSpatialViews + ' camera views verified in ' + output);

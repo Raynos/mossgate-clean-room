@@ -1,0 +1,205 @@
+{
+  "round": 138,
+  "productionCommit": "e68c5c05",
+  "scope": "Does the dock-side construction look like worn built wood and stone with a clear walk direction and an unobscured player and keeper silhouette? Pay particular attention to the departing stair and character.",
+  "builds": {
+    "prior": {
+      "head": "e8e33acca4dccb1d21de1bc02274b95411c77c5e",
+      "bundle": "index-l67NUFx6.js",
+      "bundleSha256": "27ea609c568032154a8276997ff526e05df806ea12e9852fe652dd359bb05bcb",
+      "sourceSha256": "3581fc389c576afe9b55ebfded21af257715e384a6f2220173de549bf907c512",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:18:55.617Z"
+    },
+    "candidate": {
+      "head": "f562780b1c98cd57a5778dfa2a9d1cdb4913ea92",
+      "bundle": "index-xOYvpOYJ.js",
+      "bundleSha256": "0b044d4b0f753b4939edeaf8185f964db92531cd104b21a933600fd8a82fc43a",
+      "sourceSha256": "c4a6993b4ba64534309b6c0df7ab34ad6adc69b134055e4e642b2b8769ff3a85",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:30:42.448Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "checks-lift-approach-d",
+      "target": "14-market.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "6d0d8c0ba973145ed5f15b72bab786d6046e73673cc3cb79fbd2a61c8223cc73",
+        "candidate": "f1576451a6270851654b6082ddc0955043d7ccad5086317cb2c20ab72adfc6c4"
+      }
+    },
+    {
+      "name": "checks-brake-walk-d",
+      "target": "14-market.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "c192c11785a141a9dc306197abc53f576a30534895c89daa7025b7ba1fe8ab46",
+        "candidate": "9dbb8f0f6b59ca61f7fb49808b8a5085eaade8b2b609112b512641bf28d7e94f"
+      }
+    },
+    {
+      "name": "checks-lift-keeper-d",
+      "target": "14-market.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "dc3047f1f01273c389900a2312da9de0c69593443bcce9a61b44c6db1793371d",
+        "candidate": "12429da1591b7532e500886c4e638360375d733c2140ca80fac54242a3cda772"
+      }
+    },
+    {
+      "name": "checks-lift-depart-d",
+      "target": "14-market.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "788b7d5d6fe97667315160aa7db5a36c0933b18da6b80329d8842c948ba84804",
+        "candidate": "a30a6754a399da54236854c426527e2e74ea3463ff9270300d2ff652e91c27af"
+      }
+    }
+  ],
+  "seedCommitment": "round-138-market-dock-clearance-seed.json",
+  "witnessed": false,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "f88d9be012c51abf0bab4be7c5e3a870f8e378d4a48975dd999028db5de50c3e",
+  "codex": {
+    "session": "01a24cd7-c533-7e03-ab27-3f433c2f3ed1",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "checks-brake-walk-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "checks-lift-depart-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "diagonal timber overlaps the player silhouette"
+          ],
+          "candidate": [
+            "diagonal timber overlaps the player silhouette"
+          ]
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "checks-lift-keeper-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "keeper silhouette largely hidden by barrel"
+          ],
+          "candidate": [
+            "keeper silhouette largely hidden by barrel"
+          ]
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "checks-lift-approach-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

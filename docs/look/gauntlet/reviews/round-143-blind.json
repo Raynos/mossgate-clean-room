@@ -1,0 +1,197 @@
+{
+  "round": 143,
+  "productionCommit": null,
+  "scope": "Does the upper trail look worn into the hill and remain clear to follow from in both directions, with physically grounded stone and a clear tower approach?",
+  "builds": {
+    "prior": {
+      "head": "cdd0fcdc50997338bea17ccc744cdf21c28a5fcf",
+      "bundle": "index-BCoLHap8.js",
+      "bundleSha256": "ab03ad2b41594da13b60246b98d4dd918101eb54af594467635ef0ce1a6565f1",
+      "sourceSha256": "9c64b97280bbd0dc8eed9fef1d2ef937d80d18623a0931c89c9e18aa326f9cd7",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:34:31.253Z"
+    },
+    "candidate": {
+      "head": "1a5ed7c3c9ed11475d34f2a952245712a8ee9cbf",
+      "bundle": "index-BHmDP3cV.js",
+      "bundleSha256": "d9e55d84961fd932e0a1d51e4c358f510f8f2569f81dffe6df2547173b396688",
+      "sourceSha256": "335e0ed1b41638fe1f0e8dbefa57cb5ebdc9c31cca45c41ea9a6c415dcc6f959",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:34:51.987Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "checks-tor-climb-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "e231fea8a88967ebb07e9f08360b28928f68bc89cb2b25b9f17e73c25a1ff179",
+        "candidate": "4ae6ac24ce5dbe5bb339ae41be3a51a4add472a70fe1f34ebe839d6a4ce524f6"
+      }
+    },
+    {
+      "name": "checks-tor-descent-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "3d219cbb96517c1e0780811428319233a3875bc87e9266d74447f55ec2d2c8a2",
+        "candidate": "2dcd765238a00b6e25b7a6acffa899b24812d29aa8a94ed2d05f9da6a051bdb8"
+      }
+    },
+    {
+      "name": "checks-tor-turn-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "b329cc1d153e131642038b28692b9ecec33a3ac76192165c9bb0ce952bc7a612",
+        "candidate": "7d03d9d3762f6ec1955b8ba8f0b3083068f1a5ed0588bff7a13691cfb9646917"
+      }
+    },
+    {
+      "name": "checks-tor-causeway-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "e814060b6946231a0d972b615b2b11b31a87b7ae39ebc3aa89ac0188c3308997",
+        "candidate": "94d826c3f36584d987bd13dcfb71092c2b3b4d56ac453ed97b2349031d7fd09b"
+      }
+    }
+  ],
+  "seedCommitment": "round-143-sedge-tor-switchback-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "ea6b1451c0f2ceb891d661182023d189f19837856461b6098c78db59e1f6e02c",
+  "codex": {
+    "session": "01a24cdb-0f07-7340-83d8-f862632636ee",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "checks-tor-turn-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "prior",
+          "grounding": "prior",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "checks-tor-causeway-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "checks-tor-descent-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "prior",
+          "grounding": "prior",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "checks-tor-climb-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "tie",
+          "value": "prior",
+          "materials": "prior",
+          "grounding": "prior",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "no"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}
