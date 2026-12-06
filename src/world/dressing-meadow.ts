@@ -2,7 +2,7 @@
 // the meadow's small stories and the quarry road.
 import * as THREE from 'three';
 import { mulberry32 } from '../core/math';
-import { C, PropSet, barrel, basket, cottage, crate, fence, hayBale, lanternPost, stoneWall } from '../art/kit';
+import { C, PropSet, barrel, basket, cottage, crate, fence, hayBale, hewnStone, lanternPost, stoneWall } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
 import { RAILS, type Rail } from '../game/data/rigs';
 import { FLAG_COLS, GREENS, benchSeat, bunting, cairn, flowers, hayRick, hedge, leafBall, lowWall, pennant, reeds, rock, seat, strawButt, walkway, type Ground, type V3 } from './dressing-kit';
@@ -192,7 +192,45 @@ export function buildMill(ps: PropSet, H: Heights): void {
       const x = lip.x + lx * i * 0.62, z = lip.z + lz * i * 0.62;
       S.box(0.66, 0.6, 0.9, [x, ly - 0.42, z, 0, Math.atan2(lip.dx, lip.dz), 0], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.05, seed: 40 + i });
     }
-    for (const s of [-1, 1]) { const x = lip.x + lx * s * 3.3, z = lip.z + lz * s * 3.3; S.box(1.0, 1.8, 1.4, [x, g(x, z) + 0.5, z], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.08, seed: 50 + s }); ps.box(x, g(x, z) + 0.6, z, 0.5, 1.0, 0.7, -Math.atan2(lip.dz, lip.dx)); }
+    // The cheek walls turn water over the sill. Their downstream tails step
+    // into the banks; each footing reaches the streambed beneath its own stone.
+    const yaw = Math.atan2(lip.dx, lip.dz);
+    for (const side of [-1, 1]) {
+      const x = lip.x + lx * side * 3.3, z = lip.z + lz * side * 3.3, bed = g(x, z);
+      const head = bed + 1.4;
+      for (const [run, length, width, drop] of [[0, 1.42, 1.0, 0], [1.09, 0.76, 0.84, 0.48], [1.78, 0.62, 0.68, 0.94]]) {
+        const cx = x + lip.dx * run, cz = z + lip.dz * run;
+        const top = Math.min(head - drop, g(cx, cz) + 1.4 - 0.48 * run);
+        const toe = g(cx + lip.dx * length / 2, cz + lip.dz * length / 2) - 0.38;
+        const base = Math.min(toe, g(cx, cz) - 0.3, top - 0.52);
+        ps.at(cx, base, cz, yaw, 1, () => {
+          const h = top - base;
+          // Recessed mortar keeps the wet joints quiet under the coping. The
+          // transverse bond returns around the head; the next bed runs along it.
+          const body = h - 0.36, courses = Math.max(1, Math.min(4, Math.round(body / 0.43)));
+          S.box(width - 0.024, body, length - 0.024, [0, body / 2, 0],
+            { color: 0x67716a, colorTop: 0x888979, plain: true });
+          for (let row = 0; row < courses; row++) {
+            const y = row * body / courses, depth = body / courses - 0.018;
+            const across = (row + (side > 0 ? 1 : 0)) % 2 === 0;
+            const span = across ? width : length;
+            const joint = span * (row % 2 ? 0.42 : 0.56);
+            for (const [lo, hi] of [[0, joint], [joint, span]]) {
+              const center = (lo + hi - span) / 2, size = hi - lo - 0.018;
+              const wet = base + y + depth * 0.45 < ly + 0.12;
+              const shade = wet ? 0x58665f : lo === 0 ? 0x78796c : 0x817e70;
+              const light = wet ? 0x8b9180 : lo === 0 ? 0xaaa68d : 0xb1a890;
+              hewnStone(S, across ? center : 0, y, across ? 0 : center,
+                across ? size : width, depth, across ? length : size, shade, light);
+            }
+          }
+          // The broad drip cap keeps the three descending levels legible.
+          hewnStone(S, 0, body, 0, width + 0.13, 0.36, length + 0.01,
+            run === 0 ? 0x918e80 : 0x858878, run === 0 ? 0xbdb59b : 0xaea68c);
+        });
+      }
+      ps.box(x, bed + 0.6, z, 0.5, 1.0, 0.7, -Math.atan2(lip.dz, lip.dx));
+    }
     // white water down the chute (self-lit pale strips, no collider)
     for (let s = 18; s < 46; s += 2.2) {
       const p = streamAt(s);
