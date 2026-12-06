@@ -997,7 +997,10 @@ export function oldGate(ps: PropSet, seed: number): void {
 }
 
 /** One tapered course with a deep, splayed lantern opening on either face. */
-function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: number, tier: number, warm: boolean): void {
+function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: number, tier: number, id: string): void {
+  const limestone = id === 'beacon_bog' || id === 'beacon_downs';
+  const warm = id === 'beacon_bog';
+  const wornEdges: number[] = [];
   const sides = 12, stone: number[] = [], lights: number[] = [], ashlar = [[], [], [], []] as number[][];
   type Point = [number, number, number];
   const quad = (out: number[], a: Point, b: Point, c: Point, d: Point) => out.push(...a, ...b, ...d, ...b, ...c, ...d);
@@ -1015,14 +1018,36 @@ function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: n
     // the deep courses, rather than a repeating grid, carry its weight.
     const block = (left: number, bottom: number, right: number, top: number, n: number) => {
       const tone = (face * 9 + tier * 5 + n) % 4, out = ashlar[tone];
-      const relief = -.048 - tone * .012;
+      const relief = limestone ? -.073 - tone * .016 : -.048 - tone * .012;
       const outer = [point(left,bottom), point(right,bottom), point(right,top), point(left,top)];
       const inner = [point(left+.012,bottom+.009,relief), point(right-.010,bottom+.013,relief),
         point(right-.014,top-.007,relief), point(left+.009,top-.011,relief)];
       quad(out,inner[0],inner[1],inner[2],inner[3]);
-      for (let k=0;k<4;k++) quad(out,outer[k],outer[(k+1)%4],inner[(k+1)%4],inner[k]);
+      for (let k=0;k<4;k++) {
+        const worn = limestone && k === 2 && (face + tier + n) % 4 !== 0;
+        quad(worn ? wornEdges : out,outer[k],outer[(k+1)%4],inner[(k+1)%4],inner[k]);
+      }
     };
-    if (windowFace) {
+    if (limestone) {
+      // Each four-metre drum has three beds. Long stretchers cross the
+      // middle of one face and the cut ends turn into the next face.
+      const bed1 = 0.285, bed2 = 0.667;
+      for (const [row, [bottom, top]] of [[0.016, bed1], [bed1+.014, bed2], [bed2+.014,.982]].entries()) {
+        if (windowFace && row === 1) {
+          block(.008,bottom,.337,top,row);
+          block(.664,bottom,.992,top,row+1);
+          continue;
+        }
+        const bond = face + row + tier;
+        if (bond % 3 === 0) {
+          block(.008,bottom,.992,top,bond);
+        } else {
+          const seam = .48 + .21 * Math.sin(face*2.21 + tier*1.67 + row*2.83);
+          block(.008,bottom,seam-.012,top,bond);
+          block(seam+.012,bottom,.992,top,bond+1);
+        }
+      }
+    } else if (windowFace) {
       block(.008,.02,.337,.975,0); block(.664,.02,.993,.975,1);
       block(.346,.02,.655,.284,2); block(.346,.672,.655,.975,0);
     } else if ((face + tier * 3) % 4 === 0) {
@@ -1052,11 +1077,12 @@ function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: n
     geo.computeVertexNormals();
     return geo;
   };
-  ps.stone.add(mesh(stone), {color: warm ? 0x514941 : 0x393841, colorTop: warm ? 0x77695a : 0x4e4d57, plain: true});
-  const blocks = warm ? [0x756859,0x7f7162,0x736657,0x7b6959] : [0x51515a,0x595761,0x53535b,0x5d5961];
-  const litStone = warm ? [0x96836e,0x9a8a72,0x90806d,0x998571] : [0x686770,0x6c6871,0x666771,0x706b73];
+  ps.stone.add(mesh(stone), {color: limestone ? 0x686456 : 0x393841, colorTop: limestone ? 0x8e8b78 : 0x4e4d57, plain: true});
+  const blocks = warm ? [0xa99c79,0xb7aa88,0x938971,0xa29d81] : limestone ? [0xa4a591,0xb6b3a1,0x939789,0xafa599] : [0x51515a,0x595761,0x53535b,0x5d5961];
+  const litStone = warm ? [0xc2b394,0xd1c3a0,0xb8ae92,0xbeb89b] : limestone ? [0xc0bfaa,0xccc7b2,0xb1b5a6,0xc1b9a7] : [0x686770,0x6c6871,0x666771,0x706b73];
   for (let i = 0; i < ashlar.length; i++) ps.stone.add(mesh(ashlar[i]),
     {color: blocks[i], colorTop: litStone[i], speckle: .085, seed: tier * 17 + i, flat: true, plain: true});
+  if (wornEdges.length) ps.stone.add(mesh(wornEdges), {color: warm ? 0xc1ad88 : 0xc1bdab, colorTop: warm ? 0xd6c7a3 : 0xd0cbb7, flat:true, plain:true});
   if (lights.length) ps.glowG.add(mesh(lights), {color: 0xe59243, colorTop: 0xffd584});
 }
 
@@ -1066,7 +1092,7 @@ export function beaconTower(ps: PropSet, id: string, h = 34, seed = 1): void {
   const tiers = Math.round(h / 4.15), warm = id === 'beacon_bog';
   for (let i = 0; i < tiers; i++) {
     const rad = 4.6 - i / tiers * 1.7, y = i * h / tiers;
-    beaconCourse(ps, y, h / tiers, rad, rad - 1.7 / tiers, i, warm);
+    beaconCourse(ps, y, h / tiers, rad, rad - 1.7 / tiers, i, id);
     if (!i) continue;
     // Dressed sills expose bare cut stone beneath the upper drum.
     W.lathe([[rad-.03,-.22],[rad+.10,-.20],[rad+.235,-.085],[rad+.235,.026],
