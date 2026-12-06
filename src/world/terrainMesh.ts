@@ -513,9 +513,9 @@ void main() {
   // into another, even when the atmospheric bands are close in value.
   vec3 faceNormal = normalize(cross(dFdx(vWp), dFdy(vWp)));
   if (dot(faceNormal, N) < 0.0) faceNormal = -faceNormal;
-  vec3 ridgeNormal = normalize(mix(N, faceNormal, 0.15));
+  vec3 ridgeNormal = normalize(mix(N, faceNormal, 0.24));
   float ridgeFace = dot(ridgeNormal, normalize(vec3(uSunDir.x, 0.34, uSunDir.z)));
-  float sunPlane = smoothstep(0.05, 0.41, ridgeFace + (fieldWash - 0.5) * 0.16);
+  float sunPlane = smoothstep(0.06, 0.37, ridgeFace + (fieldWash - 0.5) * 0.14);
   float halfTone = smoothstep(-0.24, 0.13, ridgeFace);
   vec3 wooded = mix(vec3(0.026, 0.080, 0.077), vec3(0.067, 0.164, 0.112), halfTone);
   wooded = mix(wooded, vec3(0.217, 0.290, 0.108), sunPlane);
@@ -725,7 +725,7 @@ function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
     const fold = ridged(x * 0.0022, z * 0.0022, 4, 611);
     const far = 182 + fbm(x * 0.003, z * 0.003, 4, 601) * 59
       + foothill * (20 + fold * 48) + middle * (52 + fold * 111)
-      + range * (146 + fold * 178);
+      + range * (91 + fold * 134);
     const t = smoothstep(0, 140, out);
     return edge + (far - edge) * t;
   };

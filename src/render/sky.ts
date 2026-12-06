@@ -19,6 +19,7 @@ void main() {
 const skyFrag = /* glsl */ `${LOOK_DEFINES}
 uniform vec3 uZenith; uniform vec3 uHorizon; uniform vec3 uHorizonSun; uniform vec3 uSunDisk; uniform vec3 uTrueSun;
 uniform vec3 uCloudLit; uniform vec3 uCloudShade; uniform vec3 uFogColor; uniform vec3 uFogSun; uniform vec3 uMoonDir;
+uniform vec3 uCamPos;
 uniform float uTime; uniform float uCover; uniform float uStars; uniform float uVeil; uniform float uCave;
 uniform sampler2D uNoiseTex;
 varying vec3 vDir;
@@ -26,7 +27,7 @@ varying vec3 vDir;
 float hash13(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 #ifdef LOOK_CEL
 // Overlapping billows share a level base. Periodic cells keep the skyline continuous across north.
-vec3 cloudBank(vec3 behind, vec3 d, float count, float base, float seed) {
+vec3 cloudBank(vec3 behind, vec3 d, float count, float base, float seed, float lowBank) {
   float angle = atan(d.z, d.x) / 6.2831853 + 0.5;
   float u = angle * count + uTime * 0.0009;
   float height = (d.y - base) * count / 6.2831853;
@@ -41,7 +42,8 @@ vec3 cloudBank(vec3 behind, vec3 d, float count, float base, float seed) {
     vec3 key = vec3(mod(cell, count), seed, 0.27);
     float size = hash13(key), offset = hash13(key + 3.4);
     float radius = 0.13 + 0.39 * size;
-    float level = height - 0.13*sin(cell * 1.7 + seed);
+    float drift = lowBank * (hash13(key + 12.7) - 0.5);
+    float level = height - 0.13*sin(mod(cell,count) * 1.7 + seed) - drift * 0.19;
     // Let the wind carry the bright tops beyond a narrower shaded base.
     float x = u - cell - 0.22 - 0.54 * offset - level * (0.26+0.42*offset);
     float bulb = radius - length(vec2(x * (0.79+0.18*offset), level - radius * 0.43));
@@ -49,8 +51,15 @@ vec3 cloudBank(vec3 behind, vec3 d, float count, float base, float seed) {
     float cap = radius * 0.48 - length(vec2((x - radius * 0.14), level - radius * (0.83 + 0.24 * offset)));
     float tail = radius * 0.50 - length(vec2((x - radius * 1.03) * 0.61, level - radius * 0.16));
     float coverage = smoothstep(0.16, 0.66, uCover + size * 0.67);
+    // Mountain cloud fields have open air between groups, a fraying
+    // underside and small rising heads where the moisture meets a ridge.
+    coverage *= mix(1.0, smoothstep(0.02, 0.40, hash13(key + 6.1)), lowBank);
+    float updraft = radius * 0.30 - length(vec2((x + radius * 0.31) * 0.86, level - radius * (1.08 + 0.36 * offset)));
+    cap = max(cap, updraft - (1.0 - lowBank));
     float shape = max(max(bulb, shoulder), max(cap, tail)) - (1.0 - coverage) * 0.43;
-    field = max(field, min(shape, height * 1.4 + radius * 0.17));
+    float margin = height * 1.4 + radius * 0.17;
+    margin += lowBank * (grain.y * 0.22 + 0.10 * sin(x * 15.0 + seed) - drift * 0.34);
+    field = max(field, min(shape, margin));
     top = max(top, smoothstep(radius * 0.30, radius * 1.45, level + x * dot(uTrueSun.xz, vec2(-d.z, d.x)) * 0.5) * smoothstep(-0.05, 0.06, shape));
   }
   float outline = texture2D(uNoiseTex, uv * 0.93 + vec2(d.y * 2.3, seed)).b - 0.5;
@@ -60,6 +69,18 @@ vec3 cloudBank(vec3 behind, vec3 d, float count, float base, float seed) {
   vec3 luminous = mix(uCloudShade,penumbra,smoothstep(0.12,0.26,billow));
   luminous = mix(luminous,uCloudLit,smoothstep(0.42,0.53,billow));
   return mix(behind, luminous, edge * (1.0 - 0.40 * uVeil));
+}
+// A low bank hangs at a fixed altitude around the distant ranges. Its base
+// drops below eye level as the player climbs. Crossing the map also changes
+// which opening in the bank lies over any one mountain.
+vec3 mountainClouds(vec3 behind, vec3 ray, float radius, float altitude, float count, float seed) {
+  float horizontal = dot(ray.xz,ray.xz);
+  float along = dot(uCamPos.xz,ray.xz);
+  float discriminant = along * along + horizontal * (radius * radius - dot(uCamPos.xz,uCamPos.xz));
+  float distanceToBank = (sqrt(max(0.0,discriminant)) - along) / max(horizontal,0.001);
+  vec3 samplePoint = uCamPos + ray * distanceToBank;
+  vec3 fromBank = normalize(vec3(samplePoint.x, samplePoint.y - altitude, samplePoint.z));
+  return cloudBank(behind, fromBank, count, 0.0, seed, 1.0);
 }
 #endif
 void main() {
@@ -87,8 +108,13 @@ void main() {
 #ifdef LOOK_CEL
   float day = 1.0 - uStars;
   float clear = day * (1.0-smoothstep(0.55,0.90,uCover)) * (1.0-uVeil);
-  float blueAboveRidge = smoothstep(0.01,0.23,h);
-  col = mix(col,uZenith * vec3(0.78,0.93,1.05),blueAboveRidge * clear * 0.72);
+  float aboveValley = max(0.0, uCamPos.y - 215.0) / 1600.0;
+  float ridgeSky = smoothstep(-0.06,0.15,h + aboveValley);
+  float blueAboveRidge = mix(smoothstep(0.01,0.23,h), ridgeSky, smoothstep(0.01,0.11,aboveValley));
+  col = mix(col,uZenith * vec3(0.78,0.93,1.05),blueAboveRidge * clear * 0.87);
+  // Above the humid valley the blue openings have less white inscatter.
+  float summitAir = smoothstep(0.06, 0.15, aboveValley) * smoothstep(-0.06, 0.10, h + aboveValley);
+  col *= mix(vec3(1.0), vec3(0.43, 0.78, 1.0), summitAir * clear);
   col *= mix(vec3(1.0), vec3(0.85, 0.91, 1.01), smoothstep(0.01, 0.56, h) * day);
   float sy = dot(col, vec3(0.30, 0.59, 0.11));
   col = mix(col, vec3(1.04, 1.0, 0.92) * max(sy, 0.23), uVeil * day * 0.89);
@@ -110,6 +136,13 @@ void main() {
     col = mix(col, vec3(1.08, 1.0, 0.87) * max(sy2 * 1.7, 0.3) + col * 0.12, uVeil * 0.94 * day);
   }
 #endif
+#ifdef LOOK_CEL
+  if (h > -0.30 && h < 0.26 && clear > 0.01) {
+    vec3 banks = mountainClouds(col, d, 1720.0, 274.0, 53.0, 18.7);
+    banks = mountainClouds(banks, d, 1310.0, 379.0, 35.0, 82.6);
+    col = mix(col, banks, clear * 0.91);
+  }
+#endif
   // clouds: two drifting layers, lit on the side that faces the sun
   if (h > -0.02) {
     vec2 p = d.xz / (h + 0.16);
@@ -129,10 +162,10 @@ void main() {
     float fade = smoothstep(-0.02, 0.2, h);
 #ifdef LOOK_CEL
     // A broad, shadowed overcast replaces the banks in rain. Keep a sky light behind it.
-    col = cloudBank(col, d, 39.0, 0.046, 12.6);
-    col = cloudBank(col, d, 46.0, 0.107, 34.8);
-    col = cloudBank(col, d, 33.0, 0.151, 5.8);
-    col = cloudBank(col, d, 29.0, 0.264, 18.4);
+    col = cloudBank(col, d, 39.0, 0.046, 12.6, 0.0);
+    col = cloudBank(col, d, 46.0, 0.107, 34.8, 0.0);
+    col = cloudBank(col, d, 33.0, 0.151, 5.8, 0.0);
+    col = cloudBank(col, d, 29.0, 0.264, 18.4, 0.0);
     float cover = smoothstep(0.53, 0.89, uCover);
     col = mix(col, cc, cover * smoothstep(cov - 0.10, cov + 0.08, dens) * 0.93);
 #elif defined(LOOK_INK)
@@ -162,7 +195,14 @@ void main() {
 #else
   col = mix(col, mix(uFogColor, uFogSun, sw * 0.75), uVeil * (1.0 - smoothstep(0.0, 0.42, h)) );
 #endif
-  col = mix(col, uFogColor, smoothstep(0.03, -0.1, h));
+#ifdef LOOK_CEL
+  // Seen from a summit, the optically thick valley air and its horizon
+  // both sit below the eye. Keep light and cloud shape above that layer.
+  float hazeHeight = h + aboveValley * clear;
+  col = mix(col, uFogColor, 1.0 - smoothstep(-0.10, 0.03, hazeHeight));
+#else
+  col = mix(col, uFogColor, 1.0 - smoothstep(-0.10, 0.03, h));
+#endif
   col = mix(col, vec3(0.0), uCave);
   gl_FragColor = vec4(col, 1.0);
 }
@@ -222,7 +262,7 @@ export class Sky {
       uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uHorizonSun: { value: new THREE.Color() },
       uSunDisk: { value: new THREE.Color() }, uTrueSun: { value: this.trueSun }, uMoonDir: { value: this.moon },
       uCloudLit: { value: new THREE.Color() }, uCloudShade: { value: new THREE.Color() }, uFogColor: G.uFogColor, uFogSun: G.uFogSun,
-      uTime: G.uTime, uCover: { value: 0.4 }, uStars: { value: 0 }, uVeil: { value: 0 }, uCave: { value: 0 }, uNoiseTex: G.uNoiseTex,
+      uTime: G.uTime, uCamPos: G.uCamPos, uCover: { value: 0.4 }, uStars: { value: 0 }, uVeil: { value: 0 }, uCave: { value: 0 }, uNoiseTex: G.uNoiseTex,
     };
     const geo = new THREE.IcosahedronGeometry(1, 4);
     const mat = new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: skyVert, fragmentShader: skyFrag, side: THREE.BackSide, depthWrite: false, depthTest: true });
