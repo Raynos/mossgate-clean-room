@@ -8,7 +8,108 @@ type Point = [number, number, number];
 type Surface = (x: number, angle: number, side: number, offset: number) => Point;
 type Paint = [number, number];
 
-export function roofGarden(leaf: Geo, length: number, seed: number, surface: Surface) {
+// A wrapping pigment tile for the short grass and sedum carpeting the sod.
+// Strokes grow together in small fans and settle into the mip levels at distance.
+export function turfPigment(): THREE.DataTexture {
+  const n=128, pixels=new Uint8Array(n*n*4), rng=mulberry32(818531);
+  for(let i=3;i<pixels.length;i+=4) pixels[i]=255;
+  for(let clump=0;clump<120;clump++) {
+    const x=rng()*n,y=rng()*n,base=rng()*6.28;
+    const tone=.42+.56*rng();
+    for(let k=0;k<5;k++) {
+      const turn=base+(k-2)*.36, dx=Math.cos(turn), dy=Math.sin(turn);
+      const reach=2.9+4*rng(),width=.8+1.3*rng();
+      for(let ix=Math.floor(x-reach-2);ix<Math.ceil(x+reach+2);ix++)
+        for(let iy=Math.floor(y-reach-2);iy<Math.ceil(y+reach+2);iy++) {
+          const px=ix+.5-x,py=iy+.5-y,t=(dx*px+dy*py)/reach;
+          if(t<=0 || t>=1) continue;
+          const cross=-dy*px+dx*py-.42*t*t;
+          const cov=Math.min(1,Math.max(0,(Math.sin(t*Math.PI)**.74*width-Math.abs(cross))));
+          const i=4*((iy+n)%n*n+(ix+n)%n);
+          pixels[i]=Math.max(pixels[i],Math.round(255*cov*tone));
+          pixels[i+1]=Math.max(pixels[i+1],Math.round(255*cov*(.35+.6*t)));
+        }
+    }
+  }
+  const tex=new THREE.DataTexture(pixels,n,n);
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.generateMipmaps=true;
+  tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;
+  tex.needsUpdate=true;
+  return tex;
+}
+
+/** Root-bound sheets of sod overlap across the pitch. Their broad backs meet
+ * at the ridge and the lower, scalloped tongues roll back underneath. */
+export function roofShoulders(leaf: Geo, length: number, seed: number, surface: Surface): void {
+  const rand = mulberry32(seed*127+18019);
+  const positions: number[] = [], indices: number[] = [], colors: number[] = [];
+  const color = new THREE.Color();
+  const count = Math.max(2, Math.round(length/3.7));
+  const rows = [[.024,.08],[0,.28],[.040,.47],[.12,.57],[.29,.61],
+    [.50,.59],[.71,.48],[.87,.39],[1,.12]];
+  for (const side of [-1,1]) {
+    const pitch=length/count;
+    for (let layer=0;layer<2;layer++) for (let bank=0;bank<count;bank++) {
+      const centre=(bank+.5+.13*(layer-.5))*pitch-length/2;
+      const width=pitch*(.62+.14*rand()), lean=(rand()-.5)*pitch*.84;
+      const fall=.32+rand()*.36, phase=rand()*Math.PI*2, thickness=.82+rand()*.55;
+      const base=positions.length/3, cols=Math.ceil(width*7);
+      for (let i=0;i<=cols;i++) {
+        const u=2*i/cols-1, shoulder=Math.pow(Math.max(0,1-u*u),.57);
+        const scallop=.07*Math.sin(2.1*Math.PI*u+phase)+.045*Math.cos(3.2*Math.PI*u-.5*phase);
+        const lip=(layer ? 1.40 : .80)-fall*shoulder+.22*u+scallop*shoulder;
+        const summit=(layer ? 1.79 : 1.32)+.13*Math.sin(2.8*u+phase);
+        const gathered=shoulder*(.83+.17*Math.cos(3.3*u+phase));
+        for(let j=0;j<rows.length;j++) {
+          const [v,height]=rows[j], angle=lip+(summit-lip)*v;
+          const x=Math.max(-length*.488,Math.min(length*.488,
+            centre+width*u+lean*(1-v)*shoulder));
+          const offset=(layer ? .25 : .09)+gathered*height*thickness*(layer ? 1.04 : .84);
+          positions.push(...surface(x,angle,side,offset));
+          // The rolled return exposes roots before the dense moss turns
+          // into brighter new growth. Broken dark patches follow the slope.
+          const fleck=Math.sin(x*4.7+v*9+phase)*.34+Math.cos(x*2.2-v*13)*.22;
+          const patch=Math.sin(u*3.5+v*8.5+phase)+fleck+.28*Math.sin(x*5.8-v*2.1);
+          const rich=bank%3===1?0x6c9349:bank%3===2?0x78934a:0x689043;
+          const moss=layer ? (bank%3===1?0x8da94d:0xa4af56) : (bank%3===2?0x718d4a:0x74934e);
+          const dye=j===0 ? 0x35432c : j===1 ? 0x496236 : j===2 ? rich : moss;
+          color.setHex(dye);
+          const wash=.90+.14*patch+.065*Math.sin(u*8.5-v*3.7);
+          colors.push(color.r*wash,color.g*wash,color.b*wash);
+          if (!i || !j) continue;
+          const k=base+i*rows.length+j, n=rows.length;
+          if(side===1) indices.push(k-n-1,k-1,k,k-n-1,k,k-n);
+          else indices.push(k-n-1,k,k-1,k-n-1,k-n,k);
+        }
+      }
+      // Short fibres hang downward from the cut turf in uneven groups.
+      for(let i=0;i<cols;i++) {
+        const u=2*(i+.5)/cols-1;
+        if(Math.abs(u)>.91 || Math.sin(5*u+phase)<-.74) continue;
+        const e=base+i*rows.length+2, f=e+rows.length;
+        const size=.075+.12*rand(), tip=positions.length/3;
+        for(const t of [.23,.76,.4]) {
+          const x=positions[e*3]*(1-t)+positions[f*3]*t;
+          const y=positions[e*3+1]*(1-t)+positions[f*3+1]*t;
+          const z=positions[e*3+2]*(1-t)+positions[f*3+2]*t;
+          const low=positions.length/3===tip+2;
+          positions.push(x+(low?size*.19:0),y-(low?size:.01),z+side*(low?.02:.005));
+          color.setHex(low?0x546c38:0x70893b);colors.push(color.r,color.g,color.b);
+        }
+        if(side===1) indices.push(tip,tip+2,tip+1);else indices.push(tip,tip+1,tip+2);
+      }
+    }
+  }
+  const mesh=new THREE.BufferGeometry();
+  mesh.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  mesh.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  mesh.setIndex(indices);mesh.computeVertexNormals();
+  leaf.add(mesh,{painted:true});
+  mesh.dispose();
+}
+
+export function roofGarden(leaf: Geo, sod: Geo, length: number, seed: number, surface: Surface) {
+  roofShoulders(sod,length,seed,surface);
   const rng = mulberry32(seed + 21811);
   const fern: Paint = [0x28452f, 0x688642], moss: Paint = [0x476631, 0x96a941];
   const sedum: Paint = [0x648136, 0xb1b54a], sprout: Paint = [0x365936, 0x729844];

@@ -1,3 +1,4 @@
+import { roofShoulders } from '../art/roof-garden';
 // The land under the hills: root halls, the Lantern Market, drowned places,
 // glowworm caves, barrow roads, and the Long Stair down to the Cold Hearth.
 //
@@ -750,6 +751,12 @@ export class Under {
           });
         }
       }
+      roofShoulders(ps.turf,L+1.5,47,(x,angle,side,offset)=>{
+        const pitch=.62, rise=hw*1.32+.7;
+        const along=rise*(.5-angle/Math.PI*2);
+        return [xc+x,wall+1.1-along*Math.sin(pitch)+offset*Math.cos(pitch),
+          zc+side*(hw*.5+.14+along*Math.cos(pitch)+offset*Math.sin(pitch))];
+      });
       W.cyl(0.19, 0.19, L + 1.9, 6, [x1 + 0.95, wall + 2.66, zc, 0, 0, Math.PI / 2], beam);
       // a lantern on a bracket over the door, and one hung inside over the stair
       W.box(0.7, 0.08, 0.08, [x0 - 0.6, 3.72, zc + 1.9], { color: C.iron });

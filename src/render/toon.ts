@@ -129,6 +129,9 @@ void main() {
 
 const frag = /* glsl */ `
 ${UNIFORMS}
+#ifdef ROOF_TURF
+uniform sampler2D uTurfPigment;
+#endif
 uniform vec3 uTint;
 uniform float uRim;
 uniform float uEmissive;
@@ -229,6 +232,16 @@ void main() {
     vec3 pigment = mix(vec3(0.46,0.65,0.79),vec3(1.11,1.10,0.88),rim);
     albedo *= mix(vec3(1.0),pigment,leaf*daylight);
     albedo += vec3(0.097,0.10,0.018)*leaf*rim*daylight*smoothstep(0.50,0.73,fleck);
+  #endif
+  #ifdef ROOF_TURF
+    vec2 sodUv = vWp.xz + vec2(.36,-.65)*vWp.y;
+    float soil = texture2D(uNoiseTex,sodUv*.077).g;
+    vec2 grass = texture2D(uTurfPigment,sodUv*.33).rg;
+    float sunward = dot(N,uSunDir);
+    float meadow = smoothstep(.12,.40, N.y*.56 + sunward*.27 + (soil-.5)*1.7);
+    float blades = smoothstep(.13,.62,grass.r);
+    albedo *= mix(vec3(.47,.72,.73),vec3(1.22,1.12,.73),meadow);
+    albedo += blades*mix(vec3(.025,.048,.022),vec3(.11,.12,.028),meadow);
   #endif
   #if defined(ANCIENT_CROWN)
     // Shoots turn into the sky together on each outer shoulder. The finer
@@ -465,6 +478,15 @@ void main() {
     albedo = mix(albedo, uMossCol * (0.8 + mn * 0.45), mossy);
   #endif
   vec3 col = shade(albedo, N, vWp, pl, sh, uRim, uEmissive + lit * 1.6);
+  #ifdef ROOF_TURF
+    float skyBounce = (.25+.75*max(N.y,0.0))*pl.wake*(1.0-uLamp.y);
+    col += albedo*uSkyColor*(.23+.17*blades)*skyBounce;
+    // A moist upper mat keeps some green skylight along the turning ridge.
+    // Its cut and the deeper roof shadow still receive the village evening light.
+    float mossBack = smoothstep(.15,.76,N.y)*skyBounce;
+    col += vec3(.011,.038,.009)*mossBack*(.55+.45*meadow);
+    col += uSunColor*vec3(.09,.073,.009)*blades*meadow*sh;
+  #endif
   #if defined(TREE) && defined(LOOK_CEL)
     // The light-facing rim of each leaf spray catches the sun. A broader
     // middle value joins it to the cool underside of the same branch.

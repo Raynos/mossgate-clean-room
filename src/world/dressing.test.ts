@@ -319,7 +319,7 @@ describe('the dressing as a whole', () => {
   });
   it('stays under its triangle budget', () => {
     let tris = 0;
-    for (const g of [ps.stone, ps.wood, ps.leaf, ps.oldOak, ps.glowG]) { const b = g.build(); tris += (b.index ? b.index.count : b.getAttribute('position').count) / 3; }
+    for (const g of [ps.stone, ps.wood, ps.leaf, ps.oldOak, ps.turf, ps.glowG]) { const b = g.build(); tris += (b.index ? b.index.count : b.getAttribute('position').count) / 3; }
     console.info(`dressing: ${tris} triangles, ${cols.length} colliders, ${ps.spots.size} spots`);
     expect(tris).toBeLessThan(450_000);
   });

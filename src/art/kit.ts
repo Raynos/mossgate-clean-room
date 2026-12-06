@@ -6,7 +6,7 @@ import { mulberry32, type Rng } from '../core/math';
 import { castShadow } from '../render/engine';
 import { glow, toon } from '../render/toon';
 import { Geo } from './geo';
-import { roofGarden } from './roof-garden';
+import { roofGarden, turfPigment } from './roof-garden';
 import { innDoorBay } from './inn-portal';
 
 /** A colour made lighter or darker by a factor (sRGB hex in and out). */
@@ -41,6 +41,7 @@ export class PropSet {
   readonly stone = new Geo();
   readonly wood = new Geo();
   readonly oldOak = new Geo();
+  readonly turf = new Geo();
   readonly leaf = new Geo();
   readonly glowG = new Geo();
   /** Painted as leaf is, but casts no shadow: for what hangs in the air (a ring over a tarn would lay a dark ring on it). */
@@ -50,7 +51,7 @@ export class PropSet {
   private m = new THREE.Matrix4();
   private yaw = 0;
   private stack: { m: THREE.Matrix4; yaw: number }[] = [];
-  private geos = [this.stone, this.wood, this.leaf, this.glowG, this.air, this.oldOak];
+  private geos = [this.stone, this.wood, this.leaf, this.glowG, this.air, this.oldOak, this.turf];
 
   /** Run `fn` with everything placed at (x,y,z), turned by ry, scaled by s. */
   at(x: number, y: number, z: number, ry: number, s: number, fn: () => void): void {
@@ -113,11 +114,20 @@ export class PropSet {
       }
       add(this.oldOak, oldOakMaterial, true);
     }
+    if (this.turf.vertexCount) {
+      if (!turfMaterial) {
+        turfMaterial=toon({vertexColors:true,rim:.10});
+        turfMaterial.defines.ROOF_TURF='';
+        turfMaterial.uniforms.uTurfPigment={value:turfPigment()};
+      }
+      add(this.turf,turfMaterial,true);
+    }
     add(this.glowG, m.glow, false);
     add(this.air, m.leaf, false);
     return g;
   }
 }
+let turfMaterial: THREE.ShaderMaterial | undefined;
 let oldOakMaterial: THREE.ShaderMaterial | undefined;
 const _up = new THREE.Vector3(0, 1, 0);
 
@@ -597,7 +607,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
         0.10, 0.095, 4, { color: C.timber, colorTop: C.timberLight });
     }
   }
-  roofGarden(L,len,roofSeed,(x,angle,side,offset) => [
+  roofGarden(L,ps.turf,len,roofSeed,(x,angle,side,offset) => [
     x, base+h-0.05 + turfProfile(angle)*profileHeight + roofSag(x,len,roofSeed)
       + eaveLift(x,angle,len,roofSeed) + offset*Math.sin(angle),
     side*(half+offset)*Math.cos(Math.max(0,angle)),
