@@ -255,7 +255,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   // walls
   if (!o.open) W.box(w, h, d, [0, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, plain: true, speckle: 0.03 });
   else {
-    W.box(w, h, 0.25, [0, base + h / 2, -d / 2 + 0.12], { color: C.plasterShade, colorTop: wall, plain: true });
+    W.box(w, h, 0.25, [0, base + h / 2, -d / 2 + 0.12], { color: 0xa58e70, colorTop: 0xcdbd9c, plain: true });
     W.box(0.25, h, d, [-w / 2 + 0.12, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, plain: true });
     W.box(0.25, h, d, [w / 2 - 0.12, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, plain: true });
   }
@@ -270,6 +270,34 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     W.box(w, 0.14, 0.1, [0, base + h * 0.52, d / 2 + 0.02], { color: C.timber });
     W.box(0.14, h * 0.75, 0.1, [w * 0.28, base + h * 0.6, d / 2 + 0.02, 0, 0, 0.5], { color: C.timber });
     W.box(0.14, h * 0.75, 0.1, [-w * 0.34, base + h * 0.6, d / 2 + 0.02, 0, 0, -0.5], { color: C.timber });
+  }
+  if (o.open) {
+    // The open manger has a braced rear wall. Rails and uprights face the
+    // lane on the back of the barn, with slatted vents under the eaves.
+    const rear = -d / 2 - 0.08, panel = w / 3;
+    W.box(w, 0.17, 0.19, [0, base + h * 0.35, rear], { color: C.timber, colorTop: C.timberLight });
+    for (const side of [-1, 1]) {
+      W.box(0.19, h, 0.20, [side * panel / 2, base + h / 2, rear], { color: C.timber });
+      W.limb(side * (w / 2 - 0.12), base + 0.14, rear, side * (panel / 2 + 0.08), base + h - 0.14, rear,
+        0.11, 0.09, 4, { color: C.timber, colorTop: C.timberLight });
+    }
+    const inner = -d / 2 + 0.29;
+    // The kickboards protect the limewash inside the stall. Frame them at
+    // the same stud positions as the rails on the lane side.
+    for (let board = 0; board < 3; board++) {
+      W.box(w - 0.26, 0.19, 0.12, [0, base + 0.12 + board * 0.21, inner],
+        { color: board % 2 ? 0x72583f : 0x806449, colorTop: 0x927958 });
+    }
+    for (const side of [-1, 1]) {
+      W.box(0.17, h, 0.17, [side * panel / 2, base + h / 2, inner], { color: C.timber });
+      W.limb(side * (w / 2 - 0.22), base + 0.73, inner, side * (panel / 2 + 0.09), base + h - 0.12, inner,
+        0.10, 0.08, 4, { color: C.timber, colorTop: C.timberLight });
+    }
+    W.box(1.42, 0.69, 0.12, [0, base + h * 0.70, rear - 0.035], { color: 0x46392c });
+    for (let slat = 0; slat < 3; slat++) {
+      W.box(1.27, 0.08, 0.14, [0, base + h * 0.70 + (slat - 1) * 0.16, rear - 0.105, 0.15, 0, 0],
+        { color: C.plank, colorTop: C.plankLight });
+    }
   }
   // the end walls are framed like the front: corner posts, a rail at shoulder height and a pair of braces under it,
   // with a small shuttered loft hatch in the gable, so a cottage seen end-on is not a blank slab of plaster
@@ -331,18 +359,18 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     W.box(0.1, 0.14, gz * 1.5, [sx * (w / 2 + 0.03), base + h + rise * 0.4, 0], { color: C.timber });
   }
   // the turf roof, thick, with a plank fascia
-  const half = d / 2 + 1.04, len = w + 1.78;
+  const half = d / 2 + 0.98, len = w + 1.78;
   const roofSeed = o.seed ?? 1, roofRng = mulberry32(8100 + roofSeed);
   const sod = [[0x486d35, 0x89a545], [0x526e32, 0xb1b451], [0x3e6943, 0x819d4e], [0x536e36, 0xa2ab46]][Math.abs(roofSeed) % 4];
-  L.add(archRoof(len, half, rise + 0.35, 12, 0.25, false, o.seed ?? 1), { color: sod[0], colorTop: sod[1] }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
+  L.add(archRoof(len, half, rise + 0.35, 14, 0.14, false, o.seed ?? 1), { color: sod[0], colorTop: sod[1] }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
   // the underside: dark boards, for anyone standing in a doorway looking up
-  W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 12, 0.25, true, o.seed ?? 1), { color: C.timber, colorTop: C.plank }, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
+  W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 14, 0.14, true, o.seed ?? 1), { color: C.timber, colorTop: C.plank }, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
   for (const sx of [-1, 1]) {
     // The roof projects past the limewash. A bent bargeboard follows the curve;
     // daylight under the overhang separates the end wall from the turf.
     for (let j = 0; j < 14; j++) {
-      const a = -0.24 + j*(Math.PI+0.48)/14, b = -0.24 + (j+1)*(Math.PI+0.48)/14;
-      const x = sx*(len/2-0.075);
+      const a = -0.17 + j*(Math.PI+0.34)/14, b = -0.17 + (j+1)*(Math.PI+0.34)/14;
+      const x = sx*(len/2+0.025);
       W.limb(x, base+h-0.14+turfProfile(a)*(rise+0.35), Math.cos(a)*half,
         x, base+h-0.14+turfProfile(b)*(rise+0.35), Math.cos(b)*half, 0.20, 0.20, 5,
         {color: j%4 === 0 ? 0x5c4230 : 0x503927, colorTop:0x856749});
@@ -367,28 +395,39 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   for (const side of [-1, 1]) {
     for (let course = 0; course < 3; course++) {
       const pos: number[] = [], idx: number[] = [];
+      const green: number[] = [], straw: number[] = [];
       const columns = Math.ceil(len * 3.8);
       for (let col = 0; col <= columns; col++) {
         const u = col / columns;
-        const x = (u - 0.5) * (len + 0.28);
+        const x = (u - 0.5) * (len - 0.19);
         const phase = roofSeed + side * 4.7 + course * 2.9;
         const wave = 0.12 * Math.sin(x * 0.95 + phase) + 0.07 * Math.sin(x * 2.1 - phase)
           + 0.053 * Math.cos(x * 5.2 + phase);
-        const lip = -0.22 + course * 0.56 + wave;
-        const top = course === 2 ? Math.PI / 2 + 0.018 : lip + 0.83;
-        const bulge = 0.30 + 0.11 * Math.cos(x * 1.3 + phase);
+        // Sod is cut back above the tie beam and held by a timber curb.
+        // At the gables it thins onto the bargeboards instead of hiding them.
+        const lip = course === 0 ? -0.035 + wave * 0.42 : -0.18 + course * 0.56 + wave;
+        const top = course === 2 ? Math.PI / 2 + 0.018 : 0.76 + course * 0.56 + wave * 0.18;
+        const edgeRoll = 1 - 0.75 * Math.pow(Math.abs(2 * u - 1), 7);
+        const bulge = (0.25 + 0.085 * Math.cos(x * 1.3 + phase)) * edgeRoll;
         const rows = [[lip + 0.02, 0.01], [lip, bulge * 0.7], [lip + 0.10, bulge],
           [lip * 0.6 + top * 0.4, bulge * 0.88], [lip * 0.26 + top * 0.74, bulge * 0.56], [top, 0.065]];
         for (let row = 0; row < rows.length; row++) {
           const [angle, depth] = rows[row];
-          const end = (Math.pow(Math.abs(2 * u - 1), 10)) * (0.1 * Math.cos(angle * 6 + phase));
+          const end = (Math.pow(Math.abs(2 * u - 1), 10)) * (0.065 * Math.cos(angle * 6 + phase));
           pos.push(x + Math.sign(x) * end, base + h - 0.05 + turfProfile(angle) * profileHeight
             + roofSag(x, len, roofSeed) + depth * Math.sin(angle),
             side * (half + depth) * Math.cos(angle));
           if (col === 0 || row === 0) continue;
           const k = col * rows.length + row, n = rows.length;
-          if (side === 1) idx.push(k-n-1,k-1,k, k-n-1,k,k-n);
-          else idx.push(k-n-1,k,k-1, k-n-1,k-n,k);
+          const quad = side === 1
+            ? [k - n - 1, k - 1, k, k - n - 1, k, k - n]
+            : [k - n - 1, k, k - 1, k - n - 1, k - n, k];
+          idx.push(...quad);
+          // Grass dries in connected sweeps on the sunny banks of the turf.
+          // Use the same skin and normals for both coats, with no second layer.
+          const field = Math.sin(x * 0.67 + row * 0.59 + course * 1.6 + side)
+            + 0.52 * Math.cos(x * 1.25 - row * 0.51 + roofSeed);
+          (field > 0.81 ? straw : green).push(...quad);
         }
       }
       const turf = new THREE.BufferGeometry();
@@ -396,12 +435,31 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       turf.setIndex(idx);
       turf.computeVertexNormals();
       const colors = [[0x425331,0x829244],[0x566b31,0xa0a749],[0x74863c,0xbcaf59]][course];
-      L.add(turf, {color:colors[0],colorTop:colors[1],speckle:0.035,seed:roofSeed+course});
+      if (green.length) {
+        turf.setIndex(green);
+        L.add(turf, { color: colors[0], colorTop: colors[1], speckle: 0.035, seed: roofSeed + course });
+      }
+      if (straw.length) {
+        const dry = [[0x666538, 0x969b52], [0x6b7840, 0xb6af61], [0x929148, 0xc5b76a]][course];
+        turf.setIndex(straw);
+        L.add(turf, { color: dry[0], colorTop: dry[1], speckle: 0.05, seed: roofSeed + course });
+      }
     }
-    for (let bay = 0; bay < Math.ceil(len/1.5); bay++) {
-      const x = (bay + 0.5) * len / Math.ceil(len/1.5) - len/2;
-      const lip = base + h - 0.05 - 0.24 * profileHeight + roofSag(x,len,roofSeed);
-      W.limb(x,base+h-0.12,side*(d/2-0.12), x,lip-0.07,side*(half+0.08),0.12,0.09,4,{color:C.timber,colorTop:C.timberLight});
+    // A continuous hewn curb keeps the soil on the roof. The rafter ends
+    // beneath it project past the fascia, exposing end grain along the eave.
+    const bays = Math.ceil(len / 1.5), span = len / bays;
+    const eaveY = (x: number) => base + h - 0.05 - 0.13 * profileHeight + roofSag(x, len, roofSeed);
+    for (let bay = 0; bay < bays; bay++) {
+      const left = -len / 2 + bay * span, right = left + span, x = (left + right) / 2;
+      W.limb(left, eaveY(left), side * (half + 0.01), right, eaveY(right), side * (half + 0.01),
+        0.14, 0.14, 5, { color: 0x614930, colorTop: 0x896a48 });
+      W.limb(x, base + h - 0.05, side * (d / 2 - 0.12), x, eaveY(x) - 0.10, side * (half + 0.16),
+        0.135, 0.115, 4, { color: C.timber, colorTop: C.timberLight });
+    }
+    for (const end of [-1, 1]) {
+      const x = end * w * 0.42;
+      W.limb(x, base + h - 0.63, side * (d / 2 + 0.04), x, eaveY(x) - 0.08, side * (half - 0.09),
+        0.10, 0.095, 4, { color: C.timber, colorTop: C.timberLight });
     }
   }
   // Sprouting sedum and wind-bent blades soften the cut edges of the sod.
@@ -424,7 +482,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   if (!o.open && w >= 4) {
     const dormers = w >= 9 ? [[-0.25, 1], [0.22, 1], [-0.12, -1]] : [[0.12, 1], [-0.24, -1]];
     for (const [fraction, side] of dormers) {
-      const x = fraction*w, z = side*half*0.86, y = base+h+rise*0.34+roofSag(x,len,roofSeed);
+      const x = fraction*w, z = side*(half*0.91 + 0.08), y = base+h+rise*0.40+roofSag(x,len,roofSeed);
       ps.at(x, y, z, side === 1 ? 0 : Math.PI, 1, () => {
         W.box(1.24,0.86,0.92,[0,0.34,-0.37],{color:C.plasterShade,colorTop:wall,plain:true});
         W.add(gableFan(0.72,0.54),{color:C.plasterWarm,plain:true},new THREE.Matrix4().makeRotationY(-Math.PI/2).setPosition(0,0.75,0.11));
@@ -433,7 +491,8 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
           W.limb(side*0.84,0.69,0.21,0,1.37,0.21,0.095,0.075,4,{color:C.timber,colorTop:C.timberLight});
           L.box(1.08,0.18,1.58,[side*0.43,1.03,-0.47,0,0,-side*0.65],{color:0x4b7232,colorTop:0x93b84b});
         }
-        W.box(0.68,0.65,0.10,[0,0.45,0.14],{color:C.timber});
+        W.box(1.32,0.13,0.46,[0,-0.02,0.08],{color:C.timber,colorTop:C.plankLight});
+        W.box(0.77,0.70,0.16,[0,0.45,0.12],{color:C.timber});
         Gl.box(0.44,0.43,0.03,[0,0.46,0.20],{color:C.glowWarm});
         W.box(0.055,0.45,0.07,[0,0.46,0.22],{color:C.timber});
       });
