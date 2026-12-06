@@ -188,36 +188,49 @@ function tarnBoulder(seed: number): THREE.BufferGeometry {
   return g.build();
 }
 
-function buildBush(seed: number, berries: boolean, detail = 1): THREE.BufferGeometry {
+function buildBush(seed: number, berries: boolean, detail = 1, spreading = false): THREE.BufferGeometry {
   const g = new Geo();
   const r = mulberry32(seed);
   // The interior holds its shape from across the field. In reach of the
   // player, forked woody stems carry overlapping pairs of folded leaves.
   for (let i = 0; i < 5; i++) {
     const a = i * 2.40, spread = i ? 0.34 : 0;
-    leafShelf(g, Math.cos(a) * spread, i ? 0.33 : 0.53, Math.sin(a) * spread,
-      i ? 0.46 : 0.55, 0.82, a, seed + i, 0x244d3c, 0x567c39, false);
+    const y = (i ? 0.33 : 0.53) * (spreading ? 0.72 : 1);
+    const radius = (i ? 0.46 : 0.55) * (spreading ? 0.82 : 1);
+    leafShelf(g, Math.cos(a) * spread, y, Math.sin(a) * spread, radius,
+      spreading ? 0.66 : 0.82, a, seed + i, 0x244d3c, 0x567c39, false);
   }
   const blade = foldedLeaf(detail > 0);
 
   for (let stem = 0; stem < 13; stem++) {
     const bearing = stem * 2.40 + r() * 0.35, upper = stem % 3 === 0;
-    const reach = (upper ? 0.38 : 0.83) + r() * 0.16;
-    const height = (upper ? 0.83 : 0.49) + r() * 0.18;
+    // The shrubs at the western bend have spreading laterals and a few
+    // taller leaders. Their leaf pairs taper together towards each twig tip.
+    const lateral = spreading && stem % 4 !== 0;
+    const reach = (upper ? 0.38 : 0.83) + r() * 0.16 + (lateral ? 0.10 : 0);
+    const height = ((upper ? 0.83 : 0.49) + r() * 0.18) * (lateral ? 0.68 : 1);
     const dx = Math.cos(bearing), dz = Math.sin(bearing);
-    if (detail) g.sweep([[dx * 0.10, 0.07, dz * 0.10, 0.031],
-      [dx * reach * 0.52, height * 0.52 + 0.12, dz * reach * 0.52, 0.024],
-      [dx * reach, height, dz * reach, 0.013]], 4, { color: 0x62462f, colorTop: 0x8c703e });
+    const root = spreading ? 0 : 0.10, baseY = spreading ? -0.045 : 0.07;
+    if (detail) g.sweep([[dx * root, baseY, dz * root, spreading ? 0.025 : 0.031],
+      [dx * reach * 0.52, height * 0.52 + 0.12, dz * reach * 0.52, spreading ? 0.013 : 0.024],
+      [dx * reach, height, dz * reach, spreading ? 0.0025 : 0.013]], 4, { color: 0x62462f, colorTop: 0x8c703e });
     const pairs = detail ? 4 : 2;
     for (let j = 0; j < pairs; j++) {
-      const t = 0.40 + j * 0.50 / (pairs - 1);
-      const y = height * t + Math.sin(t * Math.PI) * 0.12;
+      const t = 0.40 + j * (spreading ? 0.60 : 0.50) / (pairs - 1);
+      const bend = t < 0.52 ? t / 0.52 : (1 - t) / 0.48;
+      const y = spreading ? height * t + 0.12 * bend + baseY * Math.max(0, 1 - t / 0.52)
+        : height * t + Math.sin(t * Math.PI) * 0.12;
       const size = (detail ? 0.32 : 0.39) + (1 - t) * 0.12 + r() * 0.055;
-      for (const side of [-1, 1]) {
-        const angle = bearing + side * (0.61 + (1 - t) * 0.76);
+      const terminal = spreading && j === pairs - 1;
+      for (const side of terminal ? [0] : [-1, 1]) {
+        const angle = bearing + side * (spreading ? 0.28 + (1 - t) * 0.70 : 0.61 + (1 - t) * 0.76);
+        const length = spreading ? size * (1.06 - 0.29 * t) : size;
+        const width = spreading ? size * (0.80 - 0.33 * t) : size;
+        const tilt = terminal ? (upper ? 0.42 : 0.22) : spreading ? 0.37 - 0.52 * t : 0.68 - t * 0.41;
         g.push().move(dx * reach * t, y, dz * reach * t)
           .rot(side * (0.32 + 0.27 * Math.sin(stem + j)), -angle,
-            0.68 - t * 0.41 + 0.25 * Math.sin(stem * 1.7 + j * 1.3)).scale(size);
+            tilt + 0.25 * Math.sin(stem * 1.7 + j * 1.3))
+          .scale(length, spreading ? length * 0.65 : length, width);
         g.add(blade, { color: upper ? 0x4e783b : 0x315a3d,
           colorTop: tone(0x7aa243, 0xb0bc58, upper ? 0.64 : 0.18 + 0.24 * t), sway: [0.19, 0.5] });
         g.pop();
@@ -706,12 +719,17 @@ export function buildFlora(H: Heights): Flora {
     if (roadDist(x,z) > 3.8) tree('oak', x, z, scale);
   }
   field.add('grove-scrub', 21, H.h(21,-28)-0.08, -28, 1.0, 1.05, 1.35, 1.0);
+  if (LOOK === 'cel') field.define('west-verge-bush', {
+    geo: buildBush(5, false, 1, true), far: buildBush(5, false, 0, true),
+    lodAt: 52, mat: low, maxDist: 190, shadow: true,
+  });
   for (let i = 0; i < 33; i++) {
     const a = Math.PI + 0.10 + i * 0.046, radius = 33.5 + groveDice()*5.1;
     const x = Math.cos(a)*radius, z = Math.sin(a)*radius;
     if (roadDist(x,z) < 2.2) continue;
     const wide = 1.45 + groveDice()*0.89;
-    field.add('bush', x, H.h(x,z)-0.1, z, groveDice()*6.28, wide, wide*(0.9+groveDice()*0.6), wide, 0.69+groveDice()*0.21);
+    const kind = LOOK === 'cel' && ((i >= 1 && i <= 3) || i === 6) ? 'west-verge-bush' : 'bush';
+    field.add(kind, x, H.h(x,z)-0.1, z, groveDice()*6.28, wide, wide*(0.9+groveDice()*0.6), wide, 0.69+groveDice()*0.21);
   }
   for (const moved of movedTrunks) {
     moved.trunk.x = moved.x;
