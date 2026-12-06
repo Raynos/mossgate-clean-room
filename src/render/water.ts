@@ -1,6 +1,7 @@
 // Ponds, the tarn, the bog and the mill stream.
 import * as THREE from 'three';
 import { G } from './globals';
+import { westernCloud } from './western-cloud';
 import type { Engine } from './engine';
 import { LOOK } from './look';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from './glsl';
@@ -34,6 +35,9 @@ varying vec3 vFlow;
 ${COMMON}
 ${LIGHTING}
 ${FOG}
+#ifdef LOOK_CEL
+${westernCloud}
+#endif
 vec2 groundUv(vec2 xz) { return (xz + 250.0) / 500.0 * (${(GRID_N - 1).toFixed(1)} / ${GRID_N.toFixed(1)}) + 0.5 / ${GRID_N.toFixed(1)}; }
 void main() {
   float ground = texture2D(uGroundTex, groundUv(vWp.xz)).r;
@@ -133,14 +137,22 @@ void main() {
         float sky = step(0.99999, texture2D(uReflectionDepth,clamp(projected,0.0,1.0)).r);
         openSky = mix(openSky,sky,reflection);
         vec3 coolBank = bankAndSky * vec3(0.46,0.68,0.82);
-        vec3 reflectionColor = mix(coolBank,bankAndSky,sky);
+        // A lit window keeps its warmth through the rain. Shade the
+        // non-emissive foliage and stone while retaining that local contrast.
+        float warmLight = smoothstep(0.025,0.16,bankAndSky.r-bankAndSky.b)
+          * smoothstep(0.11,0.42,bankAndSky.r);
+        vec3 reflectionColor = mix(coolBank,bankAndSky,max(sky,warmLight));
         float mirror = (0.44+0.42*fres+0.08*shelf) * (1.0-0.55*uFog.w);
-        clearWater = mix(clearWater,reflectionColor,mirror*reflection);
+        float wetWindow = warmLight*(1.0-sky)*uFog.w;
+        reflectionColor += wetWindow*bankAndSky*vec3(.72,.31,.02);
+        float windowFilm = wetWindow*.49;
+        clearWater = mix(clearWater,reflectionColor,min(0.96,mirror+windowFilm)*reflection);
       } else {
         clearWater = mix(clearWater,bankAndSky*vec3(0.76,0.92,0.99),film*reflection);
       }
     }
-    if (hollowWater) {
+    float sunset = westernEvening(uSunDir)*(1.0-uFog.w)*(1.0-uLamp.y);
+    if (hollowWater && sunset>0.001) {
       // A broad bank of warm sunset clouds reflects at a much greater angle
       // than the sun's disk. Short capillary crests break the sky bank into
       // strokes across the true solar bearing; the disk keeps its own glint.
@@ -151,17 +163,20 @@ void main() {
       float swell = sin(phase) + 0.34*sin(phase*1.87+b.g*4.2);
       vec2 tilt = solar * (swell*0.016) + rip*(0.08+0.16*uFog.w);
       vec3 waveRay = reflect(-V,normalize(vec3(tilt.x,1.0,tilt.y)));
-      float facing = dot(normalize(waveRay.xz),solar);
-      float skyBank = smoothstep(0.56,0.80,facing) *
-        (1.0-smoothstep(0.375,0.477,waveRay.y));
-      float sunset = lowSun * (1.0-uFog.w) * pl.wake;
-      float crest = smoothstep(-0.16,0.72,swell) * smoothstep(0.29,0.62,a.r+b.r*0.22);
-      vec3 violet = mix(clearWater,clearWater*vec3(0.70,0.54,0.93),0.88*sunset);
-      vec3 warmSky = uFogSun*vec3(2.28,1.28,0.52) + uSunColor*0.62;
-      float afterglow = smoothstep(0.05,0.60,skyBank);
-      clearWater = mix(violet,warmSky,openSky*sunset*afterglow*(0.12+0.73*crest));
-      float hotCrest = smoothstep(0.46,0.78,skyBank) * smoothstep(0.22,0.74,crest);
-      clearWater += openSky*sunset*hotCrest*uFogSun*vec3(1.87,1.48,0.34);
+      // A thinning edge of the western cloud bank catches the low sun. Its
+      // angular extent is fixed in the sky. Capillary waves broaden the image
+      // toward the observer without fragmenting the bright centre.
+      vec3 planeRay = reflect(-V,vec3(0.0,1.0,0.0));
+      vec3 skyRay = normalize(mix(planeRay,waveRay,0.16));
+      vec3 cloud = westernCloudUV(skyRay,uSunDir);
+      float trailSide = cloud.x + dot(tilt,crosswind)*0.68;
+      float trail = exp(-trailSide*trailSide*860.0)
+        * smoothstep(-0.014,0.019,cloud.y)*(1.0-smoothstep(0.05,0.15,cloud.y))*cloud.z;
+      float crest = smoothstep(0.02,0.73,swell);
+      vec3 violet = clearWater*vec3(0.68,0.51,0.97);
+      vec3 reflected = westernRadiance(violet,cloud,crest,uSunColor,uFogSun);
+      reflected += vec3(.55,.23,.25)*trail*(.05+.50*crest);
+      clearWater = mix(clearWater,mix(violet,reflected,openSky),sunset*pl.wake);
     }
     vec3 lamps = pointLights(vWp, N) + texture2D(uLampTex, vWp.xz / 500.0 + 0.5).rgb * 2.0 * uLamp.x;
     // The open water returns a broad blue sky wash between the reflected banks.

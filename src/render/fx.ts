@@ -5,7 +5,7 @@ import { G } from './globals';
 import { COMMON, UNIFORMS } from './glsl';
 import { veilBlend } from './look';
 
-export const enum Shape { Soft = 0, Spark = 1, Leaf = 2, Ring = 3, Star = 4, Puff = 5, Drop = 6, /** a brush stroke with a dry end and an ink edge */ Stroke = 7, /** a blot of paint or ink */ Blot = 8, /** short strokes flying out from a blow */ Burst = 9, /** a drawn five-point star */ Mark = 10 }
+export const enum Shape { Soft = 0, Spark = 1, Leaf = 2, Ring = 3, Star = 4, Puff = 5, Drop = 6, /** a brush stroke with a dry end and an ink edge */ Stroke = 7, /** a blot of paint or ink */ Blot = 8, /** short strokes flying out from a blow */ Burst = 9, /** a drawn five-point star */ Mark = 10, Rain = 11 }
 
 export interface EmitOpts {
   x: number; y: number; z: number;
@@ -47,12 +47,21 @@ varying float vShape;
 varying float vLit;
 varying vec3 vWp;
 varying float vSeed;
+// Rain uses a physical, camera-facing depth even off axis. A drop can cross
+// the near plane while its Euclidean distance from the camera looks safe.
+float rainSpan(vec3 viewCentre, vec3 viewAxis, float halfSpan) {
+  vec4 a = projectionMatrix * vec4(viewCentre - viewAxis * halfSpan, 1.0);
+  vec4 b = projectionMatrix * vec4(viewCentre + viewAxis * halfSpan, 1.0);
+  float aspect = projectionMatrix[1][1] / projectionMatrix[0][0];
+  return length((a.xy / a.w - b.xy / b.w) * vec2(aspect, 1.0)) * 0.5;
+}
 void main() {
   vUv = position.xy;
   vCol = aCol;
   vShape = aMisc.y;
   vSeed = aMisc.x;
   vLit = aMisc.w;
+  vWp = aPos.xyz;
   vec3 camR = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
   vec3 camU = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
   float c = cos(aMisc.x), s = sin(aMisc.x);
@@ -63,7 +72,26 @@ void main() {
     // stretch along the screen-space velocity
     vec3 vdir = normalize(aVel + vec3(0.0, 0.0001, 0.0));
     vec3 side = normalize(cross(vdir, cameraPosition - aPos.xyz));
-    off = side * position.x * aPos.w * 0.35 + vdir * position.y * aPos.w * (1.0 + aMisc.z * length(aVel) * 0.12);
+    float stretch = 1.0 + aMisc.z * length(aVel) * 0.12;
+    off = side * position.x * aPos.w * 0.35 + vdir * position.y * aPos.w * stretch;
+    if (vShape > 10.5) {
+      float halfWidth = aPos.w * 0.175;
+      float halfLength = aPos.w * stretch * 0.5;
+      vec3 viewCentre = (viewMatrix * vec4(aPos.xyz, 1.0)).xyz;
+      vec3 viewSide = mat3(viewMatrix) * side;
+      vec3 viewDir = mat3(viewMatrix) * vdir;
+      float nearest = -viewCentre.z - abs(viewSide.z) * halfWidth - abs(viewDir.z) * halfLength;
+      vCol.a *= smoothstep(0.65, 2.0, nearest);
+      if (nearest <= 0.65) {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+        return;
+      }
+      // Both spans are fractions of frame height. Shorten along the physical
+      // fall direction and thin across it, preserving the wind angle.
+      halfWidth *= min(1.0, 0.008 / max(rainSpan(viewCentre, viewSide, halfWidth), 0.0001));
+      halfLength *= min(1.0, 0.14 / max(rainSpan(viewCentre, viewDir, halfLength), 0.0001));
+      off = side * position.x * 2.0 * halfWidth + vdir * position.y * 2.0 * halfLength;
+    }
   }
   vec3 wp = aPos.xyz + off;
   vWp = wp;
@@ -92,7 +120,7 @@ void main() {
   else if (vShape < 3.5) a = smoothstep(0.12, 0.0, abs(d - 0.82)); // ring
   else if (vShape < 4.5) a = smoothstep(0.5, 0.0, abs(vUv.x) * abs(vUv.y) * 60.0 + d * 0.5) ; // star
   else if (vShape < 5.5) { float n = texture2D(uNoiseTex, vUv * 0.35 + vCol.rg).r; a = smoothstep(1.0, 0.15, d + (n - 0.5) * 0.6); a *= a; } // puff
-  else if (vShape < 6.5) a = smoothstep(1.0, 0.6, abs(vUv.x) * 6.0) * smoothstep(1.0, 0.0, abs(vUv.y) * 2.0); // drop
+  else if (vShape < 6.5 || vShape > 10.5) a = smoothstep(1.0, 0.6, abs(vUv.x) * 6.0) * smoothstep(1.0, 0.0, abs(vUv.y) * 2.0); // drop
   else if (vShape < 7.5) {
     // stroke: a loaded brush dragged fast, full in its belly and breaking into dry streaks toward its head
     float y = clamp(vUv.y + 0.5, 0.0, 1.0);

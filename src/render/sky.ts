@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { clamp, lerp, sat, smoothstep } from '../core/math';
 import { airAt, plainAir, type Air } from './air';
 import { G } from './globals';
+import { westernCloud } from './western-cloud';
 import { LOOK, LOOK_DEFINES } from './look';
 
 /** The haze of the plain day (globals.ts uFog.x); a country's air thickens or thins it. */
@@ -88,6 +89,9 @@ vec3 mountainClouds(vec3 behind, vec3 ray, float radius, float altitude, float c
   float opacity;
   return cloudBank(behind, fromBank, count, 0.0, seed, 1.0, opacity);
 }
+#endif
+#ifdef LOOK_CEL
+${westernCloud}
 #endif
 void main() {
   vec3 d = normalize(vDir);
@@ -197,6 +201,11 @@ void main() {
     col = mix(col, cc, m * fade * 0.94);
 #endif
   }
+#ifdef LOOK_CEL
+  float evening = westernEvening(uTrueSun)*(1.0-smoothstep(.54,.86,uCover))*(1.0-uVeil);
+  if (evening>0.001)
+    col = mix(col,westernRadiance(col,westernCloudUV(d,uTrueSun),1.0,uSunDisk,uFogSun),evening);
+#endif
   // the veil of mist over unwoken land eats the lower sky
   float sw = sat(sd); sw *= sw;
 #ifdef LOOK_INK
