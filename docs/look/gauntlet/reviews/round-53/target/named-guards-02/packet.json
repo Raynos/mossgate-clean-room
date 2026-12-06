@@ -1,0 +1,251 @@
+{
+  "seedCommitment": {
+    "sha256": "e36c385370a5988e2e9fa746a34b1b83785da0111b0d9da1a213d3cc5f466a67",
+    "createdAt": "2026-12-06T08:34:31.224Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "9e0e9f710c5662185ac28e429b0ce563afc2b0ef"
+    }
+  },
+  "keyCommitment": "15bbc8d97deb8717b3275643a17a7a9c9547007bd6853c69915c96fe9ef2f1ca",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "reachable/hollow-ashby-road-dusk@d",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/hollow-ashby-road-dusk@p",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/hollow-ashby-road-dusk@p",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "73169f424864b2c88505359ed375eedd8c1a5f33",
+        "bundle": "index-DkPHHmUQ.js",
+        "bundleSha256": "bda21886c39dcf80bc8c268103aaaa20c98fc37ffe284a34986ab136b7e5844e",
+        "sourceSha256": "50a5348fe65755925afc6082ba2a9c3ad11b9cc172a5ddef9ef92bafc501fe1d",
+        "toolingSha256": "8762a0264a9a4afd0d134699399e51eb13ae6a8a0f3e44251bc0d97a768bd0a0",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "features/day-dusk",
+          "zone/hollow-inn",
+          "reachable/hollow-inn-approach",
+          "zone/hollow-stable",
+          "features/day-dawn",
+          "reachable/hollow-east-gate",
+          "reachable/hollow-ashby-road-dusk"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T08:46:54.348Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "4f17b034c0403d919b656099e7e976e47594e1c62f278b6d5412809142e8a8af"
+        },
+        "url": "http://127.0.0.1:53258",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T08:49:04.374Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "41bebd565447a40251795c8c52fc40ecc5051adf",
+        "bundle": "index-D3N8Eql1.js",
+        "bundleSha256": "bd24ee2cd50f3b8c8fcd138553d55c4440397b806712b0991c4c9626404a476e",
+        "sourceSha256": "72d726ed3d8dfbf8d7eff2ee405b2ae1745ec31ff59e911f27c154c4454acfac",
+        "toolingSha256": "8762a0264a9a4afd0d134699399e51eb13ae6a8a0f3e44251bc0d97a768bd0a0",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "features/day-dusk",
+          "zone/hollow-inn",
+          "reachable/hollow-inn-approach",
+          "zone/hollow-stable",
+          "features/day-dawn",
+          "reachable/hollow-east-gate",
+          "reachable/hollow-ashby-road-dusk"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T08:46:54.348Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "4f17b034c0403d919b656099e7e976e47594e1c62f278b6d5412809142e8a8af"
+        },
+        "url": "http://127.0.0.1:53259",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T08:49:04.355Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "reachable/hollow-ashby-road-dusk@d": {
+      "prior": {
+        "sha256": "efd5aaebed831369740dd214f601796b28e3c94734f6b1d753dcbbf488c33d26",
+        "raw": "{\n  \"id\": \"reachable/hollow-ashby-road-dusk\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 18.60025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    -0.861642042737507,\n    238.86048794010088,\n    -29.03727738336384\n  ],\n  \"orientation\": [\n    0.0017926566570433424,\n    0.9977543725441788,\n    0.059937204265604775,\n    -0.029841749209878293\n  ],\n  \"calls\": 760,\n  \"triangles\": 3527329,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/hollow-ashby-road-dusk\",\n    \"target\": \"day-dusk\",\n    \"start\": [\n      0.20000000298023224,\n      236.1553204345703,\n      -31.399999618530273\n    ],\n    \"stop\": [\n      0.2,\n      -22\n    ],\n    \"keyReleasedAt\": [\n      0.1999925822019577,\n      236.1374981689453,\n      -23.325239181518555\n    ],\n    \"walkFrames\": 89,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      0.1999925822019577,\n      236.1353924560547,\n      -23.018016815185547\n    ],\n    \"postKeyupDrift\": 0.3072223663330078,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": -26,\n      \"samples\": 1\n    },\n    \"sightline\": [\n      2,\n      7\n    ],\n    \"headingError\": -0.00009251844532864872,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-DkPHHmUQ.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "6d30f18db840f7b66b97c9bd3211c364ca3e88858865c52874869b7acfcd6fb3",
+        "raw": "{\n  \"id\": \"reachable/hollow-ashby-road-dusk\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 18.60025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    -0.861642042737507,\n    238.86048794010088,\n    -29.03727738336384\n  ],\n  \"orientation\": [\n    0.0017926566570433424,\n    0.9977543725441788,\n    0.059937204265604775,\n    -0.029841749209878293\n  ],\n  \"calls\": 766,\n  \"triangles\": 3577406,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/hollow-ashby-road-dusk\",\n    \"target\": \"day-dusk\",\n    \"start\": [\n      0.20000000298023224,\n      236.1553204345703,\n      -31.399999618530273\n    ],\n    \"stop\": [\n      0.2,\n      -22\n    ],\n    \"keyReleasedAt\": [\n      0.1999925822019577,\n      236.1374981689453,\n      -23.325239181518555\n    ],\n    \"walkFrames\": 89,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      0.1999925822019577,\n      236.1353924560547,\n      -23.018016815185547\n    ],\n    \"postKeyupDrift\": 0.3072223663330078,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": -26,\n      \"samples\": 1\n    },\n    \"sightline\": [\n      2,\n      7\n    ],\n    \"headingError\": -0.00009251844532864872,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-D3N8Eql1.js\"\n}"
+      }
+    },
+    "reachable/hollow-ashby-road-dusk@p": {
+      "prior": {
+        "sha256": "e02e8d84f8f429e1363e09cccb025e7c95c93188eb21cf43d4225dda070e9071",
+        "raw": "{\n  \"id\": \"reachable/hollow-ashby-road-dusk\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 18.60025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    -0.6558054767586903,\n    240.58304662053172,\n    -28.936547051017804\n  ],\n  \"orientation\": [\n    0.0017954293036022795,\n    0.9977529910205027,\n    0.05993712127457107,\n    -0.02988790451961613\n  ],\n  \"calls\": 452,\n  \"triangles\": 2479664,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/hollow-ashby-road-dusk\",\n    \"target\": \"day-dusk\",\n    \"start\": [\n      0.20000000298023224,\n      236.1553204345703,\n      -31.399999618530273\n    ],\n    \"stop\": [\n      0.2,\n      -22\n    ],\n    \"keyReleasedAt\": [\n      0.1999925822019577,\n      236.1374981689453,\n      -23.325239181518555\n    ],\n    \"walkFrames\": 89,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      0.1999925822019577,\n      236.1353924560547,\n      -23.018016815185547\n    ],\n    \"postKeyupDrift\": 0.3072223663330078,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": -9.260304775008505,\n      \"samples\": 3\n    },\n    \"sightline\": [\n      2,\n      7\n    ],\n    \"headingError\": -1.734723475976807e-16,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-DkPHHmUQ.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "3e8b08a087c1a34212baa37fb6cca724efe65d55f87d4a4904d0954616bd0ba7",
+        "raw": "{\n  \"id\": \"reachable/hollow-ashby-road-dusk\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 18.60025641025641,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    -0.6558054767586903,\n    240.58304662053172,\n    -28.936547051017804\n  ],\n  \"orientation\": [\n    0.0017954293036022795,\n    0.9977529910205027,\n    0.05993712127457107,\n    -0.02988790451961613\n  ],\n  \"calls\": 455,\n  \"triangles\": 2509951,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/hollow-ashby-road-dusk\",\n    \"target\": \"day-dusk\",\n    \"start\": [\n      0.20000000298023224,\n      236.1553204345703,\n      -31.399999618530273\n    ],\n    \"stop\": [\n      0.2,\n      -22\n    ],\n    \"keyReleasedAt\": [\n      0.1999925822019577,\n      236.1374981689453,\n      -23.325239181518555\n    ],\n    \"walkFrames\": 89,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      0.1999925822019577,\n      236.1353924560547,\n      -23.018016815185547\n    ],\n    \"postKeyupDrift\": 0.3072223663330078,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": -9.260304775008505,\n      \"samples\": 3\n    },\n    \"sightline\": [\n      2,\n      7\n    ],\n    \"headingError\": -1.734723475976807e-16,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-D3N8Eql1.js\"\n}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "f29f9ab9a5b9de7c71864f93ccac194868da90706071ed3997f6a63951740a4c"
+      },
+      {
+        "id": "02",
+        "sha256": "132a37e5148a0833a535c298b17faa33420ce56201ebd28f2916380a955e6e87"
+      },
+      {
+        "id": "03",
+        "sha256": "f7842d96604a9b15b60094bda3684de6f6ecfcaa70563dcf114ab46791664b8f"
+      },
+      {
+        "id": "04",
+        "sha256": "f29f9ab9a5b9de7c71864f93ccac194868da90706071ed3997f6a63951740a4c"
+      },
+      {
+        "id": "05",
+        "sha256": "f7842d96604a9b15b60094bda3684de6f6ecfcaa70563dcf114ab46791664b8f"
+      },
+      {
+        "id": "06",
+        "sha256": "132a37e5148a0833a535c298b17faa33420ce56201ebd28f2916380a955e6e87"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "09",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "12",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "13",
+        "sha256": "f29f9ab9a5b9de7c71864f93ccac194868da90706071ed3997f6a63951740a4c"
+      },
+      {
+        "id": "14",
+        "sha256": "07f93286069528651e11ff445ea8229e3c18cabb2f2897cf3bf81048af8d7069"
+      },
+      {
+        "id": "15",
+        "sha256": "ecd2e9a92eee04cc83f5886a60ae677760750ffad923c11d0381a1254afbdc39"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "f29f9ab9a5b9de7c71864f93ccac194868da90706071ed3997f6a63951740a4c"
+      },
+      {
+        "id": "02",
+        "sha256": "132a37e5148a0833a535c298b17faa33420ce56201ebd28f2916380a955e6e87"
+      },
+      {
+        "id": "03",
+        "sha256": "f7842d96604a9b15b60094bda3684de6f6ecfcaa70563dcf114ab46791664b8f"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "09",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "10",
+        "sha256": "f29f9ab9a5b9de7c71864f93ccac194868da90706071ed3997f6a63951740a4c"
+      },
+      {
+        "id": "11",
+        "sha256": "07f93286069528651e11ff445ea8229e3c18cabb2f2897cf3bf81048af8d7069"
+      },
+      {
+        "id": "12",
+        "sha256": "ecd2e9a92eee04cc83f5886a60ae677760750ffad923c11d0381a1254afbdc39"
+      },
+      {
+        "id": "13",
+        "sha256": "f29f9ab9a5b9de7c71864f93ccac194868da90706071ed3997f6a63951740a4c"
+      },
+      {
+        "id": "14",
+        "sha256": "132a37e5148a0833a535c298b17faa33420ce56201ebd28f2916380a955e6e87"
+      },
+      {
+        "id": "15",
+        "sha256": "f7842d96604a9b15b60094bda3684de6f6ecfcaa70563dcf114ab46791664b8f"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}
