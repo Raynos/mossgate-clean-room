@@ -55,6 +55,10 @@ const REACHABLE_ROUTES = [
     start: [-217, -235], stop: [-211, -237], toward: [-206, -230], pitch: 0.22, dry: true, walkLimit: 300 },
   { id: 'reachable/nw-ridge-wall-east', hour: 9.5, target: '10-high-beacon',
     start: [-190, -242], stop: [-188, -236], toward: [-190, -226], pitch: 0.32, dry: true, walkLimit: 300 },
+  { id: 'reachable/bog-willow-near', hour: 8, target: '08-bog-tor', willow: 'near',
+    start: [243.2, 243], stop: [239.5, 237.3], toward: [235.11168, 227.21914], pitch: 0.41, dry: true, walkLimit: 260 },
+  { id: 'reachable/bog-willow-far-turn', hour: 8, target: '08-bog-tor', willow: 'far',
+    start: [244.65, 87.6], stop: [246.7, 86.4], toward: [235.11168, 227.21914], pitch: -0.04, dry: true, walkLimit: 110 },
 ];
 
 async function checkMarketMerchant(M, g, id, key, pointer) {
@@ -256,6 +260,42 @@ async function reachableRoute(M, A, route) {
     ...(retreat ? { retreat: retreat.controls } : {}),
     ...(route.beatenBoss ? { priorBossDefeat: route.beatenBoss } : {}) };
   if (route.camp) await witnessFieldEncounter(M, g, route, encounterSeed);
+  if (route.willow) M.reachable.willow = observeRimWillow(g, route);
+}
+
+function observeRimWillow(g, { toward, willow }) {
+  const camera = g.engine.camera;
+  const part = g.player.pos.clone();
+  const matrix = camera.matrixWorld.clone();
+  const draw = g.world.flora.field.cells.flatMap(cell => {
+    if (cell.near.name !== 'willow1') return [];
+    const mesh = cell.far?.visible ? cell.far : cell.near;
+    for (let index = 0; index < mesh.count; index++) {
+      mesh.getMatrixAt(index, matrix);
+      part.setFromMatrixPosition(matrix);
+      if (Math.hypot(part.x - toward[0], part.z - toward[1]) < 0.02) return [{ mesh, index, far: mesh === cell.far }];
+    }
+    return [];
+  });
+  if (draw.length !== 1 || !draw[0].mesh.visible || draw[0].far !== (willow === 'far')) {
+    throw Error('Wrong willow or draw-detail level: ' + willow);
+  }
+  const { mesh, index } = draw[0];
+  mesh.getMatrixAt(index, matrix);
+  const points = [[0, 1.75, 0], [0.3, 4.4, 0]].map(local => {
+    const world = part.fromArray(local).applyMatrix4(matrix).applyMatrix4(mesh.matrixWorld).clone();
+    const screen = part.copy(world).project(camera).toArray();
+    const clearance = Array.from({ length: 40 }, (_, i) => {
+      const v = part.copy(camera.position).lerp(world, (i + 1) / 41);
+      return v.y - g.world.H.h(v.x, v.z);
+    });
+    return { world: world.toArray(), screen, minimumGroundClearance: Math.min(...clearance) };
+  });
+  if (points.some(point => point.screen.some(v => Math.abs(v) >= 1) || point.minimumGroundClearance <= 0)) {
+    throw Error('Willow is outside the native lens or below the terrain horizon: ' + JSON.stringify(points));
+  }
+  return { model: mesh.name, instance: index, lod: willow, vertices: mesh.geometry.getAttribute('position').count,
+    trunk: points[0], crown: points[1] };
 }
 
 function restartNativeCamps(g) {
