@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { clamp, damp, easeInOutCubic, lerp } from '../core/math';
 import type { Engine } from '../render/engine';
+import { FallFraming } from './fallframing';
 import { fightDepth, freeCone } from './fightshot';
 import { bodyShown, layoutOf, tiltFor, TRAVEL, type Layout } from './framing';
 import type { Physics } from './physics';
@@ -46,6 +47,7 @@ export class CameraRig {
   private t = 0;
   private first = true;
   private landDip = 0;
+  private fallFraming = new FallFraming();
   // scripted shots
   private cine = 0; private cineWant = 0; private cineRate = 1;
   private cinePos = new THREE.Vector3(); private cineLook = new THREE.Vector3(); private cineFov = 50;
@@ -98,6 +100,14 @@ export class CameraRig {
 
   /** Point the camera straight at something (used after respawn and when a talk begins). */
   face(yaw: number, pitch = -0.2): void { this.yaw = yaw; this.pitch = pitch; }
+
+  frameFall(dt: number, boss: THREE.Object3D | null, hero: THREE.Object3D, manual: boolean): void {
+    if (manual || this.inCine || this.wantFP || this.fp > 0.01 || this.lookIdle < 0.5 || this.engine.width >= this.engine.height) {
+      this.fallFraming.clear();
+      return;
+    }
+    this.fallFraming.update(this.engine.camera, this.engine.width, this.engine.height, dt, boss, hero);
+  }
 
   update(dt: number, feet: THREE.Vector3, o: { height: number; lookX: number; lookY: number; speed: number; grounded: boolean; mounted: boolean; sprint: number; under: boolean }): void {
     this.t += dt;
@@ -383,6 +393,7 @@ export class CameraRig {
     }
     cam.updateMatrixWorld();
     this.engine.setFov(fov);
+    this.fallFraming.resetProjection(cam);
   }
 }
 /** the lens as a ball: a little over the near plane's reach */

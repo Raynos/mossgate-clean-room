@@ -95,6 +95,8 @@ function decalGeo(): THREE.BufferGeometry {
 
 export class Foes implements GameSystem {
   readonly combat: CombatWorld;
+  /** The nearest visible boss fall this frame, after applying its animated pose. */
+  fallingBoss: THREE.Group | null = null;
   /** The answer this fight is asking for right now, for the hints-once tips (combat/lessons.ts). */
   lesson: Lesson | null = null;
   private lessonT = 0;
@@ -387,6 +389,8 @@ export class Foes implements GameSystem {
     let boss: Enemy | null = null, bossD = 1e9;
     const next = this.combat.nextStriker();
     const camPos = g.engine.camera.position;
+    this.fallingBoss = null;
+    let fallDistance = 26;
     for (const e of this.combat.enemies) {
       const v = this.view(e), c = v.c, a = c.anim;
       // a creature on the other layer (the caves below, the land above) is as good as far away
@@ -451,7 +455,10 @@ export class Foes implements GameSystem {
         if (e.shielded && Math.random() < dt * 8) fx.sparks(e.x + (Math.random() - 0.5) * e.radius * 2, e.y + Math.random() * e.height, e.z + (Math.random() - 0.5) * e.radius * 2, 1, 0x9fb4ff, 1, 0.14);
         if (fam === 'wisp' && !dead) g.world.lights.add(e.x, e.y + 0.6, e.z, 5, 0.3, 0.8, 0.65);
       }
-      if (dead) continue;
+      if (dead) {
+        if (bossFall && dist < fallDistance) { this.fallingBoss = c.group; fallDistance = dist; }
+        continue;
+      }
       // name and health over its head
       const big = e.tier === 'elite' || e.tier === 'boss';
       if (big && e.aggro && dist < bossD) { boss = e; bossD = dist; }
