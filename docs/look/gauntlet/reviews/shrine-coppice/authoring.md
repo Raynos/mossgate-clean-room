@@ -53,3 +53,7 @@ Build `d4a74736` matched all 13 named camera locks and replayed the exact rainy 
 The 16 newly selected rain views matched lens, footing, weather and the held-leaf action. Calibrated Codex preferred the new grove in nine views, tied four and preferred the previous spacing in three. The remaining losses are a portrait shelter view, a portrait western entry and a desktop western return. Those three scenes remain open. All views remain short of the painting. Claude’s separate review is pending.
 
 [Matched game receipts](west-gap-integrated-native.json) · [Blind diagnostic judgments](west-gap-independent-review.json)
+
+The first dry full-zone replay also showed changes in the silhouettes of distant flames. Changing the number of meshes built at startup moved subsequent random draws, including flame phases. The survey now derives each flame's phase from its placement and the survey seed. The normal game and the native wet action captures still use their original effects.
+
+The strongest remote desktop tile sheets fell from 10.83% and 7.69% of decoded pixels differing by more than eight RGB codes to 1.88% and 2.17%. Their remaining differences above 24 codes were under 0.04%. A third distant sheet became byte-identical. The sheet nearest the western grove retained its large material and silhouette change. The corrected full-zone survey is running on both frozen builds.

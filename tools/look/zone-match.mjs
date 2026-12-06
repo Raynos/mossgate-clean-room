@@ -18,7 +18,7 @@ const sourceDirectories = [priorDirectory ?? '../mossgate-remaster-artifacts/zon
   candidateDirectory ?? '../mossgate-remaster-artifacts/zone-' + candidate.slice(0, 7)];
 const round = number.padStart(2, '0');
 const coverage = [];
-let bundle, bundleSha256;
+let bundle, bundleSha256, captureEffects;
 const modes = boundary ? [['boundary-desktop', 84, 72], ['boundary-portrait', 84, 72]] :
   [['overview', 528, 5], ['dense-desktop', 400, 72], ['dense-portrait', 400, 72]];
 for (const [mode, origins, frames] of modes) {
@@ -40,8 +40,10 @@ for (const [mode, origins, frames] of modes) {
   assert.equal(next.poseLockSha256, hashes[0]);
   bundle ??= basename(next.environment.bundle);
   bundleSha256 ??= next.environment.bundleSha256;
+  captureEffects ??= next.environment.startup.effects ?? 'engine-startup';
   assert.equal(basename(next.environment.bundle), bundle);
   assert.equal(next.environment.bundleSha256, bundleSha256);
+  assert.equal(next.environment.startup.effects ?? 'engine-startup', captureEffects);
   for (const row of next.records) {
     assert.equal(row.poses.length, frames);
     assert.deepEqual(row.poses, existing.get(row.id), mode + '/' + row.id);
@@ -70,7 +72,7 @@ for (const [mode, origins, frames] of modes) {
 }
 const matchedSpatialViews = coverage.reduce((n, mode) => n + mode.matchedPoses, 0);
 const output = 'docs/look/gauntlet/reviews/round-' + round + (boundary ? '-boundary-coverage.json' : '-spatial-coverage.json');
-const record = { candidate, predecessor, bundle, bundleSha256, sourceDirectories,
+const record = { candidate, predecessor, bundle, bundleSha256, captureEffects, sourceDirectories,
   checks: 'Full index, unique origins, capture time, viewport, quality, bundle and predecessor lock verified. Every recorded camera transform matches its predecessor exactly.',
   matchedSpatialViews, coverage, artVerdict: 'Open. See round-' + round + '.md for calibrated judgments.' };
 writeFileSync(output, JSON.stringify(record, null, 2) + '\n');

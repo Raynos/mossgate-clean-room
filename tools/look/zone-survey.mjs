@@ -61,8 +61,17 @@ function prepare() {
   g.world.map.baseWake=1; g.world.map.dirty=true;
   for(const fire of g.world.fires.all()) g.world.fires.light(fire.id,true);
   g.world.map.update();
+  const startup=window.__spatialBoot();
+  // Constructing new art can consume random numbers before a flame exists.
+  // Key the survey's flame shapes and light flicker to position and survey seed.
+  for (const flame of g.world.flames.list) {
+    let key = startup.seed;
+    const placement = [flame.x, flame.y, flame.z, flame.size].map(value => value.toFixed(4)).join('/');
+    for (let i = 0; i < placement.length; i++) key = Math.imul(key ^ placement.charCodeAt(i), 16777619);
+    flame.phase = (key >>> 0) / 4294967296 * 10;
+  }
   const r=g.engine.renderer;
-  return {bundle:new URL(document.querySelector('script[type="module"][src]').src).pathname,quality:g.engine.quality.name, startup:window.__spatialBoot(),
+  return {bundle:new URL(document.querySelector('script[type="module"][src]').src).pathname,quality:g.engine.quality.name, startup:{...startup, effects:'flame-placement-v1'},
     viewport:[innerWidth,innerHeight],renderer:r.getContext().getParameter(r.getContext().VERSION)};
 }
 
