@@ -72,13 +72,21 @@ function faceDepth(x: number, y: number) {
 // The iris, pupil, reflections and upper lash share one eyelid surface. Each
 // texel uses the same aperture as the mesh; mip levels keep the shapes together
 // when the face occupies only a few screen pixels.
-const eyeHalfWidth = 0.045;
+const eyeInner = -0.051, eyeOuter = 0.063;
+const eyeColumns = 22;
+// The last two columns taper from the outer corner of the eye to the lash tip.
+const lashCorner = (eyeColumns - 2) / eyeColumns;
 
 function aperture(t: number) {
-  const arch = Math.max(0, Math.sin(Math.PI * t)), corner = -0.005 + 0.016 * t;
-  const bottom = corner - 0.044 * arch ** 0.58 * (1.02 - 0.07 * t);
-  const lash = corner + 0.052 * arch ** 0.67 * (1.08 - 0.12 * t);
-  const thickness = 0.002 + 0.009 * arch ** 0.64 + 0.002 * t;
+  if (t > lashCorner) {
+    const tip = (t - lashCorner) / (1 - lashCorner), lash = 0.017 + 0.003 * tip;
+    return {bottom: lash, lash, top: lash + 0.006 * (1 - tip)};
+  }
+  const u = t / lashCorner, arch = Math.max(0, Math.sin(Math.PI * u));
+  const corner = -0.005 + 0.022 * u;
+  const bottom = corner - 0.043 * arch ** 0.78;
+  const lash = corner + 0.047 * arch ** 0.72;
+  const thickness = 0.001 + 0.005 * u * u + (0.011 + 0.008 * u) * arch ** 0.66;
   return {bottom, lash, top: lash + thickness};
 }
 
@@ -93,9 +101,9 @@ function paintedEyes(): THREE.DataTexture {
   const ellipse = (x: number, y: number, w: number, h: number) => Math.hypot(x / w, y / h);
   for (let j = 0; j < size; j++) for (let i = 0; i < size * 2; i++) {
     const side = i < size ? -1 : 1, t = (i % size) / (size - 1), v = j / (size - 1);
-    const {bottom, lash, top} = aperture(t), x = (2 * t - 1) * eyeHalfWidth, y = blend(bottom, top, v);
+    const {bottom, lash, top} = aperture(t), x = blend(eyeInner, eyeOuter, t), y = blend(bottom, top, v);
     c.copy(sclera).lerp(shade, 0.67 * mask(y - lash, -0.018, 0));
-    const dx = x + 0.002, iris = ellipse(dx, y - 0.006, 0.033, 0.057);
+    const dx = x + 0.002, iris = ellipse(dx, y - 0.0085, 0.033, 0.049);
     if (iris < 1) {
       c.copy(upper).lerp(amber, 0.82 * (1 - mask(y, -0.032, 0.010)))
         .lerp(rim, mask(iris, 0.88, 1) * 0.89);
@@ -220,10 +228,10 @@ export function lamplighterFace(g: Geo, hy: number, skin: number,
     }, 0.0034, head, 0xffffff, (u, v) => coral.clone().lerp(pigment(0xf3a089), 0.24 * (1 - v) + 0.10 * u));
 
     const eye = s > 0 ? bones.eyeL : bones.eyeR;
-    const cx = s * 0.095, halfW = eyeHalfWidth;
-    patch(g, 22, 8, (u, v) => {
+    const cx = s * 0.095;
+    patch(g, eyeColumns, 8, (u, v) => {
       const t = s > 0 ? u : 1 - u, {bottom, top} = aperture(t);
-      const x = cx + (2 * u - 1) * halfW, y = blend(bottom, top, v);
+      const x = cx + s * blend(eyeInner, eyeOuter, t), y = blend(bottom, top, v);
       return point(x, hy + y, faceDepth(x, y) + 0.003);
     }, {bone: eye}, (u, v) => {
       const t = s > 0 ? u : 1 - u;
@@ -237,7 +245,7 @@ export function lamplighterFace(g: Geo, hy: number, skin: number,
       const y = 0.059 + 0.013 * Math.min(1, t * 3.1) - 0.014 * Math.max(0, (t - 0.64) / 0.36);
       return [y, y + (0.019 - 0.007 * t) * arch ** 0.44];
     }, 0.005, brow, 0x503329);
-    strip(cx - halfW, cx + halfW, (_, u) => {
+    strip(cx - 0.052, cx + 0.052, (_, u) => {
       const arc = Math.sin(Math.PI * u), y = -0.008 - arc * 0.009;
       return [y, y + 0.0055 * arc];
     }, -0.017, lids, 0x644039);
