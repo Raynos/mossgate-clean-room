@@ -6,6 +6,7 @@ import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { drawHeldOutPoses, rankBySeed, sha256, targetLockPath, verifyBlindReceipt, verifySeedWitness } from './gauntlet-evidence.mjs';
+import { renderReviewPanel, reviewInvocation } from './gauntlet-review-runtime.mjs';
 
 const inputPath = process.argv[2];
 if (inputPath === 'precommit') {
@@ -119,14 +120,12 @@ for (const reviewer of reviewers) {
       const input = isAbsolute(scene[role]) ? scene[role] : join(sourceDir, scene[role]);
       const id = String(panels.length + 1).padStart(2, '0');
       const name = id + '.jpg';
-      const alignment = (scene.nativeComparison || scene.spatialComparison || scene.compositionChanged || scene.hudComparison) && role !== 'target' ? [] :
-        ['-resize', dimensions, '-gravity', 'center', '-background', '#181818', '-extent', dimensions];
-      const args = [input, '-auto-orient', '-colorspace', 'sRGB', '-strip', ...alignment, '-sampling-factor', '4:4:4', '-quality', '92', join(cwd, name)];
-      const conversion = spawnSync('magick', args, { encoding: 'utf8' });
-      if (conversion.status !== 0) throw Error(conversion.stderr || conversion.error);
+      const panelDimensions = (scene.nativeComparison || scene.spatialComparison || scene.compositionChanged || scene.hudComparison) && role !== 'target'
+        ? 'native gameplay' : dimensions;
+      renderReviewPanel(input, join(cwd, name), panelDimensions);
       const bytes = await readFile(join(cwd, name));
       const sourceSha256 = sha256(await readFile(input));
-      const entry = { scene: scene.name, kind: scene.kind, group: index + 1, role, id, name, input, sha256: sha256(bytes), sourceSha256, bytes, lens: scene.lens, dimensions: alignment.length ? dimensions : 'native gameplay', closureQuestion: scene.closureQuestion };
+      const entry = { scene: scene.name, kind: scene.kind, group: index + 1, role, id, name, input, sha256: sha256(bytes), sourceSha256, bytes, lens: scene.lens, dimensions: panelDimensions, closureQuestion: scene.closureQuestion };
       panels.push(entry);
       entries.push(entry);
     }
@@ -190,26 +189,11 @@ const packetPath = join(receivedDir, 'packet.json');
 const packetBytes = JSON.stringify(packet, null, 2) + '\n';
 await writeFile(packetPath, packetBytes, { flag: 'wx', mode: 0o600 });
 await writeFile(join(receivedDir, 'key.commitment'), keyCommitment + '\n', { flag: 'wx', mode: 0o600 });
-const { claude, codex } = packets;
-const claudePayload = JSON.stringify({
-  type: 'user',
-  message: {
-    role: 'user',
-    content: [
-      { type: 'text', text: claude.prompt },
-      ...claude.panels.map(panel => ({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: panel.bytes.toString('base64') } })),
-    ],
-  },
-  session_id: '',
-  parent_tool_use_id: null,
-}) + '\n';
-
-const claudeArgs = ['--print', '--model', 'claude-opus-5-5', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--restricted', '--safe-mode', '--strict-mcp-config', '--no-chrome', '--tools', '', '--disable-slash-commands', '--no-session-persistence', '--system-prompt', 'Review the provided images independently. Use only the prompt and attached pixels.'];
-const codexArgs = ['exec', '--ephemeral', '--ignore-user-config', '--ignore-rules', '--skip-git-repo-check', '--sandbox', 'read-only', '--model', 'gpt-6.2-astra', '--disable', 'shell_tool', '--disable', 'unified_exec', '-c', 'approval_policy="never"', '-c', 'web_search="disabled"', '--color', 'never', '--image', codex.panels.map(panel => panel.name).join(','), '--', codex.prompt];
-const outcomes = await Promise.allSettled([
-  run('claude', claudeArgs, claude.cwd, claudePayload, 'claude'),
-  run('codex', codexArgs, codex.cwd, '', 'codex'),
-]);
+const outcomes = await Promise.allSettled(reviewers.map(reviewer => {
+  const { prompt, panels, cwd } = packets[reviewer];
+  const { args, stdin } = reviewInvocation(reviewer, prompt, panels);
+  return run(reviewer, args, cwd, stdin, reviewer);
+}));
 let complete = true;
 for (const [index, outcome] of outcomes.entries()) {
   const reviewer = reviewers[index];

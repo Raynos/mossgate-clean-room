@@ -396,7 +396,15 @@ function verifyReplacement(roundRoot, replacementRoot, reviewer) {
       !(Date.parse(original.sealedAt) < Date.parse(seal.sealedAt))) throw Error('Replacement is not linked to the original packet');
   const panels = JSON.parse(readEvidence(roundRoot, 'key.json'))[reviewer];
   const order = JSON.parse(checkedFile(replacementRoot, seal.order));
-  checkedFile(replacementRoot, seal.prompt);
+  const prompt = checkedFile(replacementRoot, seal.prompt).toString();
+  if (seal.protocol === 'original-prompt-order') {
+    const packet = JSON.parse(readEvidence(roundRoot, 'packet.json'));
+    const originalOrder = panels.map(({ id, sha256: imageSha256 }) => ({ id, imageSha256 }));
+    if (seal.exit?.code !== 0 || prompt !== packet.prompts[reviewer] + '\n' ||
+        JSON.stringify(order) !== JSON.stringify(originalOrder)) {
+      throw Error('Replacement changed the committed prompt or order, or did not return a verdict');
+    }
+  }
   if (order.length !== panels.length || new Set(order.map(panel => panel.id)).size !== panels.length ||
       order.some(({ id, imageSha256 }) => panels.find(panel => panel.id === id)?.sha256 !== imageSha256)) {
     throw Error('Replacement changed the blinded image inputs');
