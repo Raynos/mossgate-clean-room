@@ -431,6 +431,7 @@ export class UnderHill implements GameSystem {
     const d = Math.hypot(p.x - WHEEL.x, p.z - WHEEL.z);
     if (d > 90 || p.y > 170) { if (this.wheelLoop) { this.wheelLoop.stop(); this.wheelLoop = null; } return; }
     w.rotation.x -= dt * 0.3;
+    g.world.caves.millWheelAngle.value = w.rotation.x;
     if (!this.wheelLoop) this.wheelLoop = g.audio.loop('waterwheel', { volume: 0, x: WHEEL.x, y: WHEEL.y, z: WHEEL.z });
     this.wheelLoop.set({ volume: clamp(1.1 - d / 60, 0, 0.9) });
     const part = g.world.particles, water = 120.5;

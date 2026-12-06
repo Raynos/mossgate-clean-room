@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { fbm, ridged } from '../core/math';
 import type { FireId, PoiId, ZoneId } from '../data/roster';
 import { C, PropSet } from '../art/kit';
+import { WHEEL } from './mill';
 import { FIRES } from '../data/roster';
 import { castShadow } from '../render/engine';
 import { G } from '../render/globals';
@@ -187,6 +188,7 @@ const WALL = 3.2; // how far the floor climbs and the roof drops to meet at a wa
 const SKY_MIN = 0.05; // how far under the turf a mouth's floor lies before the land is cut away over it
 
 export class Under {
+  readonly millWheelAngle = { value: 0 };
   /** zone index + 1 per grid sample (0: solid rock) */
   readonly zone = new Uint8Array(GRID_N * GRID_N);
   /** 1 where the floor is a stair */
@@ -483,13 +485,14 @@ export class Under {
     g.setAttribute('aDepth', new THREE.Float32BufferAttribute(dep, 1));
     g.setIndex(idx);
     const mat = new THREE.ShaderMaterial({
-      uniforms: { ...G },
+      uniforms: { ...G, uMillWheelAngle: this.millWheelAngle },
       vertexShader: /* glsl */ `
         attribute float aDepth; varying vec3 vWp; varying float vDepth;
         void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vWp = wp.xyz; vDepth = aDepth; gl_Position = projectionMatrix * viewMatrix * wp; }`,
       fragmentShader: /* glsl */ `
         ${UNIFORMS}
         varying vec3 vWp; varying float vDepth;
+        uniform float uMillWheelAngle;
         ${COMMON}
         ${LIGHTING}
         ${FOG}
@@ -523,6 +526,44 @@ export class Under {
             col = mix(body * vec3(.62,1.28,1.22), ref*.65 + reflected*vec3(.26,.58,.61), fres*.68);
             col += lacing * (.10 + light * .62) * mix(.54,.17,dz);
             col += pts * glint * .54;
+            // In the wheel pool light enters along the flume and breaks up
+            // across the moving water. Keep the other cave pools in shade.
+            vec2 millDelta = (vWp.xz - vec2(195.,214.)) / vec2(22.,24.);
+            float mill = 1. - smoothstep(.68,1.13,dot(millDelta,millDelta));
+            if (mill > .001) {
+              vec3 tint = mix(vec3(.012,.098,.105),vec3(.028,.25,.21),1.-dz);
+              float moving = sin(vWp.x*.64 + vWp.z*.25 + rip.y*.69 + uTime*.62);
+              float crossing = sin(vWp.z*.81 - vWp.x*.31 + rip.x*.91 - uTime*.47);
+              float rill = 1.-smoothstep(.035,.23,abs(moving+crossing*.78));
+              float poolLight = clamp(.22+dot(pl.caveLight+pts,vec3(.28,.43,.29)),0.,1.);
+              vec3 water = body*vec3(.42,.91,.85) + tint*(.16+.47*poolLight);
+              water = mix(water,ref*vec3(.26,.54,.52),fres*.38);
+              float rippleLight = smoothstep(.26,.67,a.b + moving*.12);
+              water += vec3(.10,.37,.29)*rill*poolLight*(.23+.77*rippleLight);
+              // Reflect the two window bays in their real wall plane. Their
+              // broken amber highlights track the viewer from either quay.
+              vec3 ray = reflect(-V,normalize(vec3(rip.x*.19,1.,rip.y*.22)));
+              if (ray.x>.06) {
+                // Reflect the rotating spokes and the two timber rings in
+                // the same axle plane as the real wheel, independently of FPS.
+                float hit = (${(WHEEL.x-WHEEL.width/2).toFixed(2)}-vWp.x)/ray.x;
+                vec2 face = vWp.yz + ray.yz*hit - vec2(${WHEEL.y.toFixed(2)},${WHEEL.z.toFixed(2)});
+                float radius = length(face);
+                float across = abs(sin((atan(face.y,face.x)-uMillWheelAngle)*5.))*radius*.2;
+                float spokes = 1.-smoothstep(.26,.64,across);
+                float felloe = 1.-smoothstep(.32,.81,min(abs(radius-${(WHEEL.r-0.13).toFixed(2)}),abs(radius-${(WHEEL.r*0.79).toFixed(2)})));
+                float silhouette = max(max(felloe,spokes),1.-smoothstep(1.1,1.5,radius))
+                  * (1.-smoothstep(${WHEEL.r.toFixed(2)},${(WHEEL.r+0.50).toFixed(2)},radius))*step(0.,hit);
+                water = mix(water,water*vec3(.43,.51,.53)+vec3(.021,.008,.003),silhouette*(.33+.62*fres));
+                float span = (210.8-vWp.x)/ray.x;
+                vec2 wall = vWp.yz + ray.yz * span;
+                float zOff = min(abs(wall.y-200.),abs(wall.y-224.));
+                float yOff = min(abs(wall.x-125.1),abs(wall.x-131.6));
+                float pane = (1.-smoothstep(.72,1.52,zOff))*(1.-smoothstep(.72,1.65,yOff));
+                water += vec3(.48,.22,.065)*pane*fres*(.28+.72*rill)*step(0.,span);
+              }
+              col = mix(col,water,mill);
+            }
           #endif
           float edge = vDepth + (a.r - 0.5) * 0.12;
           float foam = 1.0 - smoothstep(0.04, 0.14, edge);
