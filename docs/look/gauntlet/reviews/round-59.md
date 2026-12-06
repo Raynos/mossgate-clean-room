@@ -1,0 +1,7 @@
+# Round 59 wet shelter hillside copse
+
+The actual portrait shelter gained a rooted dark tree behind the hedge and open space beneath its crown for Opus. Codex still found the crowns too centered over the umbrella and failed the local feature. Both failed desktop. The dark crowns sit directly above the held leaf and the bases disappear behind the wall. Both preferred the earlier desktop outline. The players' input, grounded stop, wet state and exact active frame 200 match.
+
+On a separate focused check, both reviewers failed the new hillside strip in the original wide wet views. A trunk rises behind the lantern on desktop. In portrait the added trunks visibly cross the strip, while the crop prevented Codex from confirming its full extent in the earlier frame. The initial general guard packet remains sealed and passed non-loss on the same original views under its broader question. These findings leave SH-05 open.
+
+All eight general named guards and the two real west-walk guards passed strict paired non-loss. One of two active shelter views passed strict non-loss, and both focused original-wide checks lost readability. Eleven of twelve new wet literal poses passed strict non-loss. Codex saw a dark crown cover the upper path bend in concealed cell-09-08. All eight packets calibrated after one allowed Opus replacement. No counted iteration credit. [Registration](round-59-registration.json) · [Concealed origin lock](round-59-holdout.json) · [Sealed evidence](round-59/capture-summary.json)
