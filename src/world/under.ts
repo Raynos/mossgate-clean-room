@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { fbm, ridged } from '../core/math';
 import type { FireId, PoiId, ZoneId } from '../data/roster';
 import { C, PropSet } from '../art/kit';
+import { lastRestStand } from './last-rest';
 import { WHEEL } from './mill';
 import { FIRES } from '../data/roster';
 import { castShadow } from '../render/engine';
@@ -642,7 +643,8 @@ export class Under {
         } else if (kind === 'brazier') {
           // a barrow brazier: an iron bowl on three legs over a carved kerb, a ring of old offerings round its foot
           S.cyl(0.78, 0.9, 0.22, 7, [0, 0.0, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.05, flat: true });
-          for (let i = 0; i < 3; i++) { const a = (i / 3) * 6.283 + 0.4; W.limb(Math.cos(a) * 0.6, 0.2, Math.sin(a) * 0.6, Math.cos(a) * 0.3, 1.02, Math.sin(a) * 0.3, 0.05, 0.04, 4, { color: C.iron }); }
+          if (id === 'hush_rest') lastRestStand(ps, H);
+          else for (let i = 0; i < 3; i++) { const a = (i / 3) * 6.283 + 0.4; W.limb(Math.cos(a) * 0.6, 0.2, Math.sin(a) * 0.6, Math.cos(a) * 0.3, 1.02, Math.sin(a) * 0.3, 0.05, 0.04, 4, { color: C.iron }); }
           W.lathe([[0, 0.96], [0.3, 0.98], [0.52, 1.12], [0.6, 1.32], [0.54, 1.34], [0.44, 1.16], [0, 1.1]], 9, [0, 0, 0], { color: C.iron, colorTop: 0x5a5560, flat: true });
           W.cyl(0.4, 0.4, 0.05, 8, [0, 1.14, 0], { color: C.coal });
           for (let i = 0; i < 5; i++) { const a = i * 1.37 + 0.3; S.ico(0.1 + (i % 2) * 0.05, 0, [Math.cos(a) * 0.72, 0.26, Math.sin(a) * 0.72], { color: [0xb8b09a, 0x9a947e, 0xcfc6a8][i % 3], lumpy: 0.02, seed: i }); }
