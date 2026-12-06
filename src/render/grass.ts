@@ -252,17 +252,33 @@ void main() {
   vec3 headC = vec3(0.0, aKind.y, 0.0);
   // Small gaps between drooping cups disappear under minification. Ease
   // two folded bells into the intervals and broaden their lips at that range.
+  // Open cornflower cups need air between them at eye height. The pink
+  // foxgloves and gold marsh spikes have broader racemes of their own.
+  float yellowness = biome.r / max(biome.g, 0.01);
+  float row = biome.g < 0.33 ? 3.0 : (biome.a < 0.85 ? 2.0 : (yellowness > 0.6 ? 1.0 : 0.0));
   float remote = smoothstep(1.2, 3.4, cameraDistance / max(size * projectionMatrix[1][1], 0.2));
+  float closeCornflower = 0.0;
+  if (aKind.x > 1.5 && row == 1.0) {
+    // Axial depth gives the same projected width at the edge of a wide lens.
+    float eyeDepth = -(viewMatrix * vec4(base.x, gt.r, base.y, 1.0)).z;
+    float lipFraction = 0.058 * size * projectionMatrix[1][1] / max(eyeDepth, 0.05);
+    closeCornflower = smoothstep(0.006, 0.017, lipFraction);
+    remote *= 1.0 - closeCornflower;
+  }
   if (aKind.x > 1.5 && t > 0.9) {
-    p = headC + (p-headC)*mix(1.0,1.40,remote);
-    if (aPart.x > 1.5) p = mix(headC,p,remote);
+    vec3 bell = (p - headC) * mix(vec3(1.0), vec3(0.82, 0.89, 0.82), closeCornflower);
+    p = headC + bell * mix(1.0, 1.40, remote);
+    if (aPart.x > 1.5) p = mix(headC, p, remote);
   }
   p = mix(p, headC + (p - headC) * headScale, step(0.5, t));
   p.xz = vec2(ca * p.x - sa * p.z, sa * p.x + ca * p.z);
   p *= size;
   float gust = texture2D(uNoiseTex, base * 0.012 - uWind.xy * uTime * 0.055).r;
   float bend = ((gust - 0.35) * 1.2 + sin(uTime * 2.3 + seed * 30.0) * 0.15) * uWind.z;
-  p.xz += uWind.xy * bend * t * 0.22 * size;
+  // A hanging bell and the section of stalk it joins must bend together.
+  float sway = t;
+  sway = mix(sway, 0.5 * clamp(position.y / 0.82, 0.0, 1.0), closeCornflower);
+  p.xz += uWind.xy * bend * sway * 0.22 * size;
   p.xz += vec2(ca, sa) * (1.0 - open) * t * 0.09;
   vec2 away = base - uPlayer.xz;
   float pd = length(away);
@@ -273,9 +289,10 @@ void main() {
   // which flower: palette by biome zone-ish hash
   float zoneSel = aKind.x;
   // pick a row of the palette from the ground's own colour: thicket (3), thin country (2), downs (1), meadow (0)
-  float yel = biome.r / max(biome.g, 0.01);
-  float row = biome.g < 0.33 ? 3.0 : (biome.a < 0.85 ? 2.0 : (yel > 0.6 ? 1.0 : 0.0));
   vec3 petal = uPalette[int(row * 3.0 + zoneSel)];
+  // Close cornflowers carry a little warm violet through the blue body.
+  // The lighter rim still separates from the throat and the green stem.
+  petal = mix(petal, vec3(0.205, 0.235, 0.64), closeCornflower * 0.68);
   vec3 stem = biome.rgb * 0.85;
   vec3 centre = vec3(1.0, 0.72, 0.12);
   vec3 albedo = mix(stem, petal, aPart.y);
