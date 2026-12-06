@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "seedCommitment": "round-17-seed.json",
+  "discoveryCommit": "4bd21ee8c0944e6a08faf783ac706d82498e73c5",
+  "discovery": [
+    {
+      "source": "golden/06-meadow-awake-d",
+      "frame": "round-17-before/golden-06-meadow-awake-d.jpg",
+      "receipt": "round-17-before/golden-06-meadow-awake-d.json",
+      "sha256": "de4676b26702bb781439352ea7a9520ec75714748171ea4793aef0c43444f83a",
+      "position": [
+        -0.9764310306396755,
+        261.8547302246094,
+        17.226910856609713
+      ],
+      "fov": 48
+    },
+    {
+      "source": "reachable/meadow-fork-d",
+      "frame": "round-17-before/reachable-meadow-fork-d.jpg",
+      "receipt": "round-17-before/reachable-meadow-fork-d.json",
+      "sha256": "8ff4a35d1f00371f7e31a258ed8e5479bdb19690e42c3c520bd59a65b50963b3",
+      "position": [
+        13.250591866879132,
+        245.49069942172994,
+        86.82931564506978
+      ],
+      "fov": 56.005894076205365
+    },
+    {
+      "source": "reachable/meadow-fork-p",
+      "frame": "round-17-before/reachable-meadow-fork-p.jpg",
+      "receipt": "round-17-before/reachable-meadow-fork-p.json",
+      "sha256": "733298495a52b91e5da973b1f0bdd19b6fa45f926511adfc2921c3602cb82143",
+      "position": [
+        13.121756063580557,
+        246.2508670751381,
+        86.99357442541415
+      ],
+      "fov": 78.87387196814802
+    },
+    {
+      "source": "reachable/meadow-fork-rain-d",
+      "frame": "round-17-before/reachable-meadow-fork-rain-d.jpg",
+      "receipt": "round-17-before/reachable-meadow-fork-rain-d.json",
+      "sha256": "00cd3822791c57206c3c7d4c2cc91589c906be84b37cb9a83b1e1b7243954bfa",
+      "position": [
+        13.25059177795232,
+        245.49069984325004,
+        86.82931549517932
+      ],
+      "fov": 56.005894076205365
+    },
+    {
+      "source": "reachable/meadow-fork-rain-p",
+      "frame": "round-17-before/reachable-meadow-fork-rain-p.jpg",
+      "receipt": "round-17-before/reachable-meadow-fork-rain-p.json",
+      "sha256": "0e1632a4961afafe15c9e698c2673d10e4cb00390a8bdbbbfccea1b3122694af",
+      "position": [
+        13.121756063372594,
+        246.25086707600894,
+        86.99357442498815
+      ],
+      "fov": 78.87387196814802
+    }
+  ],
+  "immediatePredecessor": "Re-capture all five registered game cameras on the immutable R16 predecessor before comparing the trial.",
+  "defect": {
+    "id": "M-04-road-verge",
+    "scope": "Open-country dirt roads form a smooth ribbon. The junction in the meadow vista and ordinary sunny and wet approaches lack visible groups of partly embedded stones and discontinuous living turf shoulders.",
+    "binary": "On the near fork in the golden desktop and in both native sunny and rainy walk layouts, the two sides of the path each include a group of visible stones bedded into the dirt or verge. The dirt/turf boundary is interrupted by a vegetated or stony intrusion with open earth between groups, and the central travel lane remains visibly continuous. Evaluate each image separately. Floating stones, an unbroken line of evenly spaced kerbs, or foliage filling the travel lane fails the view."
+  },
+  "target": "docs/look/targets/approved/meadow-awake-target.png",
+  "targetSha256": "f1fd883782bb8b124e96a12e93dff679de41c84fda8a039902bde8588f75aa32",
+  "controls": [
+    "Use existing collision, grade and navigation paths and the same native walk inputs, camera, state and weather. Ground all authored relief.",
+    "Include both ordinary directions through village and pond, an upland pass, marsh ford, quarry and ridge. The walkable footprint, ford depth, entrances, bridge decks, and route signs stay legible.",
+    "Survey the entire zone and repeat a seeded concealed cohort. Preserve the cleared Old Hush camera control and distant foliage silhouettes.",
+    "Measure actual frame time, triangle and draw submission at fork desktop and portrait. Document source scattering and collisions independently of the blind art scores."
+  ]
+}
