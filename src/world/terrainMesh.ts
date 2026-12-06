@@ -650,6 +650,23 @@ void main() {
   slateFace *= mix(1.0,.68+.25*upward+.14*rim+.19*panel*(.35+.65*upward),outcrop);
   slateFace += uSkyColor * vec3(0.10,0.16,0.205) * skyReturn * bedFace;
   col = mix(col, slateFace, marshCliff * 0.91);
+  // A single weathered tongue of granite shows in the cut below Sedge Tor.
+  // The clay-filled shear pinches out towards the crest and never crosses the path.
+  vec2 torFace = vWp.xz - vec2(213.8,215.3);
+  if (abs(torFace.x)<8.0 && abs(torFace.y)<3.8 && rockAmt>0.05) {
+    float bank = (1.0-smoothstep(0.46,1.0,length(torFace/vec2(8.0,3.8))))
+      * rockAmt * (1.0-smoothstep(0.08,0.42,road)) * smoothstep(0.18,0.41,slope);
+    float rockHeight = vWp.y-281.7+0.43*torFace.x;
+    float offset = rockHeight-0.34*torFace.x-0.16*abs(torFace.x+0.72)
+      + (r2-0.5)*0.87 + (r1-0.5)*0.14;
+    float stain = (1.0-smoothstep(0.08,1.18,abs(offset-0.22))) * (0.48+0.52*r3);
+    float fissure = (1.0-smoothstep(0.025,0.14+fwidth(offset),abs(offset)))
+      * smoothstep(0.16,0.57,r2+0.12*torFace.x);
+    vec3 mineral = col * mix(vec3(0.74,0.82,0.91),vec3(0.97,0.98,1.0),r3);
+    mineral *= mix(vec3(1.0),vec3(1.12,0.84,0.66),stain);
+    mineral *= 1.0-0.46*fissure;
+    col = mix(col,mineral,bank);
+  }
   // The measured horizon darkens screened recesses most. An upward-facing
   // shelf retains its ambient light all the way down to the marsh edge.
   float screened = vMarsh.x * smoothstep(0.03,0.34,vMarsh.y) * pl.wake * (1.0-uLamp.x);
