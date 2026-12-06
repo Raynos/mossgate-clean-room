@@ -744,7 +744,7 @@ function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
   geo.setIndex(idx);
   geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, mat);
-  m.add(foothillWoods(pos, idx));
+  m.add(foothillWoods(pos, idx, segs));
   m.name = 'far-country';
   m.matrixAutoUpdate = false;
   m.frustumCulled = false;
@@ -757,13 +757,19 @@ function uplandOak(near: boolean): THREE.BufferGeometry {
   const model = new Geo();
   const bark = { color: 0x483b39, colorTop: 0x77664a };
   if (near) {
-    model.limb(0, -0.18, 0, 0.025, 0.64, 0, 0.078, 0.043, 5, bark);
-    model.limb(0.02, 0.43, 0, -0.22, 0.79, 0.045, 0.045, 0.021, 4, bark);
-    model.limb(0.025, 0.54, 0, 0.14, 0.89, -0.06, 0.040, 0.018, 4, bark);
+    model.limb(0, -0.18, 0, 0.014, 0.43, -0.025, 0.099, 0.057, 7, bark);
+    model.limb(0.014, 0.42, -0.025, 0.093, 0.91, -0.045, 0.058, 0.024, 6, bark);
+    model.limb(0.025, 0.38, -0.015, -0.22, 0.79, 0.045, 0.054, 0.020, 6, bark);
+    model.limb(0.04, 0.50, -0.025, 0.24, 0.85, -0.06, 0.045, 0.018, 6, bark);
+    model.limb(0.024,.42,-.014,-.045,.77,.19,.043,.017,5,bark);
+    for(let i=0;i<3;i++) {
+      const angle=i*Math.PI*2/3+.29;
+      model.limb(Math.cos(angle)*.16,-.115,Math.sin(angle)*.16,0,.106,0,.031,.070,5,bark);
+    }
   }
   if (!near) model.cyl(0.053, 0.10, 0.99, 4, [0, -0.17, 0], bark, true);
   const crown = (x: number, y: number, z: number, w: number, h: number, d: number, seed: number, upper: number) => {
-    model.ico(1, near && seed === 19 ? 1 : 0, [x, y, z, 0, seed * 0.71, 0, w, h, d], {
+    model.ico(1, near && (seed === 19 || seed === 11) ? 1 : 0, [x, y, z, 0, seed * 0.71, 0, w, h, d], {
       color: 0x254a46, colorTop: upper, lumpy: near ? 0.13 : 0.07, seed, speckle: 0.055,
     });
   };
@@ -786,7 +792,7 @@ function uplandOak(near: boolean): THREE.BufferGeometry {
   return model.build();
 }
 
-function foothillWoods(ground: number[], faces: number[]): THREE.Group {
+function foothillWoods(ground: number[], faces: number[], segments: number): THREE.Group {
   const woods = new THREE.Group();
   woods.name = 'foothill-woods';
   const dice = mulberry32(58112);
@@ -824,6 +830,45 @@ function foothillWoods(ground: number[], faces: number[]): THREE.Group {
       tree.scale.set(h * breadth * (near ? 1 : 1.48), h, h * (near ? 1 : 1.40));
       tree.updateMatrix();
       group.push(tree.matrix.clone());
+    }
+  }
+
+  // Self-seeded copses grow on the shoulders of the outer bank. The mature
+  // woods farther down these slopes can disappear behind the convex lip.
+  // Sample the rendered ground triangles so roots sit on the same surface
+  // seen by a traveller looking out from any side of the valley.
+  const shoulderFloor = (x: number, z: number): number | undefined => {
+    for (let i = 0; i < segments * 6 * 6; i += 3) {
+      a.fromArray(ground, faces[i] * 3);
+      b.fromArray(ground, faces[i + 1] * 3);
+      c.fromArray(ground, faces[i + 2] * 3);
+      const bx=b.x-a.x, bz=b.z-a.z, cx=c.x-a.x, cz=c.z-a.z;
+      const det=bx*cz-bz*cx;
+      const u=((x-a.x)*cz-(z-a.z)*cx)/det, v=(bx*(z-a.z)-bz*(x-a.x))/det;
+      if (u>=0 && v>=0 && u+v<=1) return a.y+u*(b.y-a.y)+v*(c.y-a.y);
+    }
+  };
+  const shoulderDice=mulberry32(62041);
+  for (const side of [-1,1]) for (const swap of [false,true]) {
+    // Corners wind round onto the adjoining slope. Mid-slope colonies
+    // alternate windward and sheltered shoulders along both axes.
+    const stands = swap ? [-172,-49,79,187] : [-254,-157,-78,42,154,254];
+    for (const site of stands) {
+      const jitter=shoulderDice();
+      for (let i=-1;i<=1;i++) {
+        const offset=7.2 + Math.cos(i*2.46+jitter)*.88;
+        const cross=side*(HALF+offset), along=site+i*(2.54+jitter*.31);
+        const x=swap?along:cross, z=swap?cross:along;
+        const y=shoulderFloor(x,z);
+        if(y===undefined)continue;
+        const sector=Math.min(sectors-1,Math.floor((Math.atan2(z,x)/(Math.PI*2)+.5)*sectors));
+        const h=2.50+shoulderDice()*.81+(i===0?.34:0);
+        tree.position.set(x,y,z);
+        tree.rotation.y=shoulderDice()*Math.PI*2;
+        tree.scale.set(h*.76,h,h*.73);
+        tree.updateMatrix();
+        belts[sector*2+1].push(tree.matrix.clone());
+      }
     }
   }
 
