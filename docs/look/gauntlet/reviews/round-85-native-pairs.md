@@ -15,6 +15,6 @@ The packet manifest and image keys remain with the sealed draw. This record incl
 
 The tool-free Codex Astra reviewer passed all five calibration packets. It preferred the updated player in all sixteen sealed gameplay frames and the new illustration in both menu frames. Dry portraits, chase, firelight and menu frames reached borderline parity. All four rain shelter frames fell short of parity. The reviewer called out the wet leaf rim, foliage light, moss texture and the shrine orb’s spill. Claude’s separate review is waiting on its account reset.
 
-The two earlier menu captures caught the panel during its entrance fade. Follow-up on both builds verified the settled paper is opaque and the illustration remains fully on screen at both layouts. The early captures remain archived as such.
+The two earlier menu captures caught the panel during its entrance fade. Follow-up on both builds verified the settled paper is opaque and the illustration remains fully on screen at both layouts. A separate calibrated Codex packet preferred the new illustration and passed the defined HUD comparison in both settled layouts. These menu results cover the printed illustration and interface in the measured frames.
 
-[Calibrated review summary](round-85-lamplighter/independent-diagnostic-summary.json)
+[Calibrated review summary](round-85-lamplighter/independent-diagnostic-summary.json) · [Settled Character menu review](round-85-lamplighter/character-sheet-settled.json)
