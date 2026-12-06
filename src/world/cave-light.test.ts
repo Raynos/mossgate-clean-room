@@ -41,4 +41,15 @@ describe('baked cave lighting heights', () => {
     expect(sample(map, 3, 1)[0]).toBe(0);
     expect(sample(map, 4, 4)[0]).toBe(0);
   });
+
+  it('preserves the diffuse room fill above the reach of a local fixture', () => {
+    const heights = new Heights();
+    heights.floor.fill(100);
+    const map = new CaveLightMap(heights, SIZE);
+    const room: CaveLight = { x: X, y: 100, z: Z, radius: 24, verticalReach: Infinity, r: 0, g: 0, b: 0.35 };
+    const fire: CaveLight = { ...room, y: 101, verticalReach: 4, r: 1, b: 0 };
+    map.update([room], [fire]);
+    expect(sample(map, 3, 0)).toEqual([127, 0, 44]);
+    expect(sample(map, 3, 10)).toEqual([0, 0, 44]);
+  });
 });

@@ -10,6 +10,7 @@ export interface CaveLight {
   y: number;
   z: number;
   radius: number;
+  /** Metres from the source. Existing diffuse room fill has no emitter height. */
   verticalReach: number;
   r: number;
   g: number;

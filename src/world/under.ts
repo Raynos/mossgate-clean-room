@@ -593,7 +593,7 @@ export class Under {
       const c = ZONE_GLOW[R.zone], k = R.id === 'sunken_mill' ? 0.3 : 1;
       out.push({
         x: R.x, y: this.H.floorAt(R.x, R.z) + 1, z: R.z, radius: Math.max(R.r, R.rz ?? 0) * 1.45 + 6,
-        verticalReach: 7, r: c[0] * k, g: c[1] * k, b: c[2] * k,
+        verticalReach: Infinity, r: c[0] * k, g: c[1] * k, b: c[2] * k,
       });
     }
     for (const T of TUNNELS) {
@@ -604,7 +604,7 @@ export class Under {
           const x = a[0] + ((b[0] - a[0]) * i) / n, z = a[1] + ((b[1] - a[1]) * i) / n;
           out.push({
             x, y: this.H.floorAt(x, z) + 1, z, radius: T.w * 2 + 9,
-            verticalReach: 5, r: c[0] * 0.5, g: c[1] * 0.5, b: c[2] * 0.5,
+            verticalReach: Infinity, r: c[0] * 0.5, g: c[1] * 0.5, b: c[2] * 0.5,
           });
         }
       }
