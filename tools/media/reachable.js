@@ -27,7 +27,41 @@ const REACHABLE_ROUTES = [
     start: [182, 228], stop: [188, 226], toward: [205, 212], target: '16-mill-wheel' },
   { id: 'reachable/sunken-mill-wheel-approach', hour: 9, spawnY: 121.3, beatenBoss: 'grindle',
     start: [191, 230], stop: [196, 224], toward: [206.5, 212], target: '16-mill-wheel' },
+  { id: 'reachable/lantern-market-stalls', hour: 9, spawnY: 'under', walkLimit: 350,
+    start: [-36.5, 5.5], stop: [-44.25, 24.85], toward: [-48, 41], target: '14-market',
+    merchant: 'glim' },
 ];
+
+async function checkMarketMerchant(M, g, id, key, pointer) {
+  const prompt = g.interact.current;
+  if (prompt?.id !== 'npc:' + id || prompt.shown?.sub !== 'Glim') {
+    throw Error('Lantern merchant is out of reach at ' + g.player.pos.toArray().join(', ') +
+      ': ' + (prompt?.id ?? 'no interaction'));
+  }
+  key('keydown', 'KeyE');
+  await M.frames(1);
+  key('keyup', 'KeyE');
+  const browse = () => [...g.windows.box.el.querySelectorAll('[data-t="opt"]')].find(row =>
+    row.querySelector('span')?.textContent === 'Browse lanterns' && row.getClientRects().length);
+  if (!await M.until(browse, 210)) throw Error('Glim dialogue did not offer Browse lanterns');
+  const row = browse(), bounds = row.getBoundingClientRect();
+  const tap = { pointerType: g.input.touch ? 'touch' : 'mouse', button: 0,
+    clientX: bounds.x + bounds.width / 2, clientY: bounds.y + bounds.height / 2 };
+  pointer(row, 'pointerdown', { ...tap, buttons: 1 });
+  pointer(row, 'pointerup', { ...tap, buttons: 0 });
+  if (!await M.until(() => g.windows.cur?.id === 'shop', 90)) throw Error('Lantern shop did not open');
+  const shop = g.windows.cur.el.textContent.trim();
+  if (!shop.includes('Glim')) throw Error('Wrong shop opened');
+  for (let back = 0; back < 2 && g.windows.isOpen; back++) {
+    key('keydown', 'Escape');
+    await M.frames(1);
+    key('keyup', 'Escape');
+    await M.frames(12);
+  }
+  if (g.windows.isOpen) throw Error('Could not close the lantern shop and dialogue');
+  await M.frames(36);
+  return { merchant: prompt.id, prompt: prompt.shown, interactionKey: 'KeyE', option: 'Browse lanterns', opened: true };
+}
 
 async function reachableRoute(M, A, route) {
   MS.late(A);
@@ -51,11 +85,40 @@ async function reachableRoute(M, A, route) {
   const walkStart = window.__media.frame;
   key('keydown', 'KeyW');
   let arrived;
-  try { arrived = await M.until(arrival, 150); } finally { key('keyup', 'KeyW'); }
+  let floorSamples = 0, invalidFloorSamples = 0, minimumCeiling = Infinity;
+  const clearArrival = () => {
+    if (route.merchant) {
+      const { x, y, z } = g.player.pos;
+      floorSamples++;
+      minimumCeiling = Math.min(minimumCeiling, g.world.H.ceilAt(x, z) - y);
+      if (!g.physics.fitsPlayer(x, y + 0.08, z) || !g.world.caves.isUnder(x, y, z)) invalidFloorSamples++;
+    }
+    return arrival();
+  };
+  try {
+    arrived = await M.until(clearArrival, route.walkLimit ?? 150);
+  } finally {
+    key('keyup', 'KeyW');
+    // The original touch build needs an ordinary centred stick release when
+    // switching from the physical keyboard back to touch.
+    if (route.merchant && g.input.touch) {
+      const stick = { pointerType: 'touch', clientX: innerWidth * 0.17, clientY: innerHeight * 0.70 };
+      pointer(g.ui, 'pointerdown', stick);
+      pointer(window, 'pointerup', stick);
+    }
+  }
   const walkFrames = window.__media.frame - walkStart;
   const keyReleasedAt = moved();
   await M.frames(18);
   if (!arrived || !g.player.grounded) throw Error('Road stop not reached: ' + route.id + ' at ' + moved().join(', '));
+  let market;
+  if (route.merchant) {
+    if (invalidFloorSamples || minimumCeiling < 1.8) {
+      throw Error('Invalid market clearance: ' + invalidFloorSamples + ' failed frames over ' + floorSamples);
+    }
+    market = { ...await checkMarketMerchant(M, g, route.merchant, key, pointer), floorSamples, minimumCeiling,
+      invalidFloorSamples, touchStickRelease: g.input.touch };
+  }
 
   const [lookX, lookZ] = toward;
   const targetYaw = Math.atan2(lookX - g.player.pos.x, lookZ - g.player.pos.z);
@@ -103,6 +166,7 @@ async function reachableRoute(M, A, route) {
   M.reachable = { route: route.id, target: route.target, start, stop, keyReleasedAt,
     player, postKeyupDrift, walkFrames, walkKey: 'KeyW',
     orbit, sightline: toward, headingError: error, grounded: g.player.grounded,
+    ...(market ? { market } : {}),
     ...(route.beatenBoss ? { priorBossDefeat: route.beatenBoss } : {}) };
 }
 
