@@ -734,9 +734,11 @@
     async (h) => { const [x, z] = [17.5, -4.3]; h[0] = (await reach('long_stair', x, land(x, z), z)).how; },
     async (h) => {
       if (WALK) {
-        const x = 153, z = -44;
-        const walked = await leg('through the well-house to the first deep stair brazier', { x, y: floor(x, z), z },
-          { near: 2, dy: 3, descent: 'longStair' });
+        const fire = entry('fire:deep_stair1');
+        if (!fire) { h[0] = 'First deep stair brazier is missing'; return; }
+        const { x, y, z } = fire;
+        const walked = await leg('through the well-house to the first deep stair brazier', { x, y, z },
+          { near: 1.5, dy: 2, descent: 'longStair' });
         if (!walked.ok) { h[0] = walked.why; return; }
       }
       h[0] = [(await light('deep_stair1')).how, (await light('deep_stair2')).how].join('; ');
