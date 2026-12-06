@@ -36,6 +36,8 @@ const focusTarget = site => site.surface === 'skyline'
 if (focusPath && (!Array.isArray(focus) || !focus.length || new Set(focus.map(site => site?.id)).size !== focus.length ||
     focus.some(site => !site || !/^[a-z][a-z-]*$/.test(site.id) || !point(site.footing) || !focusTarget(site)
       || !Number.isFinite(site.radius) || site.radius <= 0 || !['land', 'water', 'skyline'].includes(site.surface)
+      || (site.sameSideAsFooting !== undefined && (typeof site.sameSideAsFooting !== 'boolean' ||
+        (site.sameSideAsFooting && Math.hypot(site.footing[0] - site.target[0], site.footing[1] - site.target[1]) < 0.75)))
       || (site.aimHeight !== undefined && (!Number.isFinite(site.aimHeight) || site.aimHeight < 0.24 || site.aimHeight > 10))
       || (site.distanceRange !== undefined && (!Array.isArray(site.distanceRange) || site.distanceRange.length !== 2
         || !site.distanceRange.every(Number.isFinite) || site.distanceRange[0] < 2
@@ -159,12 +161,16 @@ function focusCells() {
       const radius = site.radius * Math.sqrt(sample(key + ':radius'));
       const x = site.footing[0] + Math.sin(angle) * radius;
       const z = site.footing[1] + Math.cos(angle) * radius;
+      const sideX = site.footing[0] - site.target[0];
+      const sideZ = site.footing[1] - site.target[1];
+      const sideMargin = ((x - site.target[0]) * sideX + (z - site.target[1]) * sideZ) / Math.hypot(sideX, sideZ);
       return {
-        x, z, heading: Math.atan2(site.target[0] - x, site.target[1] - z),
+        x, z, sideMargin, heading: Math.atan2(site.target[0] - x, site.target[1] - z),
         distance: underground ? 2.4 + 1.5 * sample(key + ':distance')
           : site.distanceRange ? 2.7 + 2.3 * sample(key + ':distance') : 4 + 3 * sample(key + ':distance'),
       };
-    }).filter(origin => point([origin.x, origin.z]) && isUnseen(origin));
+    }).filter(origin => point([origin.x, origin.z]) && isUnseen(origin) &&
+      (!site.sameSideAsFooting || origin.sideMargin >= 0.75));
     return { id, mode, stratum, focus: site, alternatives };
   };
   return focus.flatMap(site => site.distanceRange
