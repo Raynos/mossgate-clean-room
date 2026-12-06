@@ -71,26 +71,29 @@ const receivedDir = join(packetRoot, 'coordinator');
 await mkdir(receivedDir, { mode: 0o700 });
 console.log(packetRoot);
 
-function run(command, args, cwd, stdin, outputName) {
-  return new Promise((done, reject) => {
-    const child = spawn(command, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] });
-    const logs = ['stdout', 'stderr'].map(name => {
-      const stream = createWriteStream(join(receivedDir, outputName + '.' + name), { flags: 'wx', mode: 0o600 });
-      child[name].pipe(stream);
-      return new Promise((finish, fail) => {
-        stream.on('finish', finish);
-        stream.on('error', fail);
-      });
+async function run(reviewer, args, cwd, stdin) {
+  const child = spawn(reviewer, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] });
+  const exit = new Promise(done => {
+    let error;
+    const recordError = cause => { error ??= cause.message; };
+    child.on('error', recordError);
+    child.stdin.on('error', cause => {
+      if (cause.code !== 'EPIPE') recordError(cause);
     });
-    child.on('error', reject);
-    child.stdin.on('error', error => {
-      if (error.code !== 'EPIPE') reject(error);
+    child.on('close', (code, signal) => {
+      // A failed spawn reports a libuv error code in place of a process exit.
+      done({ code: code < 0 ? null : code, signal, ...(error ? { error } : {}) });
     });
-    child.on('close', code => {
-      Promise.all(logs).then(() => done({ code }), reject);
-    });
-    child.stdin.end(stdin);
   });
+  const logs = ['stdout', 'stderr'].map(name => new Promise((finish, fail) => {
+    const stream = createWriteStream(join(receivedDir, reviewer + '.' + name), { flags: 'wx', mode: 0o600 });
+    stream.on('finish', finish);
+    stream.on('error', fail);
+    child[name].pipe(stream);
+  }));
+  child.stdin.end(stdin);
+  const [outcome] = await Promise.all([exit, ...logs]);
+  return outcome;
 }
 
 const reviewers = ['claude', 'codex'];
@@ -174,6 +177,7 @@ const packet = {
   seedCommitment: commitment,
   keyCommitment,
   protocol: 'target-first-ab',
+  reviewExitsRequired: true,
   frozenAt: manifest.frozenAt,
   heldOutDraw: manifest.heldOutDraw ? JSON.parse(await readFile(resolve(sourceDir, manifest.heldOutDraw), 'utf8')) : null,
   scenePlan: scenes.map(({ name, kind }) => ({ name, kind })),
@@ -189,31 +193,27 @@ const packetPath = join(receivedDir, 'packet.json');
 const packetBytes = JSON.stringify(packet, null, 2) + '\n';
 await writeFile(packetPath, packetBytes, { flag: 'wx', mode: 0o600 });
 await writeFile(join(receivedDir, 'key.commitment'), keyCommitment + '\n', { flag: 'wx', mode: 0o600 });
-const outcomes = await Promise.allSettled(reviewers.map(reviewer => {
+const exits = Object.fromEntries(await Promise.all(reviewers.map(async reviewer => {
   const { prompt, panels, cwd } = packets[reviewer];
   const { args, stdin } = reviewInvocation(reviewer, prompt, panels);
-  return run(reviewer, args, cwd, stdin, reviewer);
-}));
-let complete = true;
-for (const [index, outcome] of outcomes.entries()) {
-  const reviewer = reviewers[index];
-  if (outcome.status === 'rejected' || outcome.value.code !== 0) {
-    console.error(reviewer, outcome.status === 'rejected' ? outcome.reason : outcome.value.code);
+  return [reviewer, await run(reviewer, args, cwd, stdin)];
+})));
+const logFiles = reviewers.flatMap(reviewer => [reviewer + '.stdout', reviewer + '.stderr']);
+const logs = Object.fromEntries(await Promise.all(logFiles.map(async name => [name, sha256(await readFile(join(receivedDir, name)))])));
+const seal = { sealedAt: new Date().toISOString(), packetSha256: sha256(packetBytes), keyCommitment, logs, exits };
+await writeFile(join(receivedDir, 'raw-seal.json'), JSON.stringify(seal, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+await writeFile(join(receivedDir, 'key.json'), keyBytes, { flag: 'wx', mode: 0o600 });
+const receipt = { version: 2, seed, revealedAt: new Date().toISOString(), packet: 'packet.json', seal: 'raw-seal.json', key: 'key.json' };
+await writeFile(join(receivedDir, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+const targetLock = JSON.parse(await readFile(targetLockPath, 'utf8'));
+const targetHashes = new Set(targetLock.files.map(file => file.sha256));
+const verdict = verifyBlindReceipt(receivedDir, receipt, {
+  candidateRevision: builds.candidate?.revision, targetHashes, witnessRoot: process.cwd(),
+});
+console.log(JSON.stringify(verdict, null, 2));
+for (const [reviewer, judge] of Object.entries(verdict.judges)) {
+  if (judge.transportError) {
+    console.error(reviewer, judge.transportError);
     process.exitCode = 1;
-    complete = false;
   }
-}
-if (complete) {
-  const logFiles = reviewers.flatMap(reviewer => [reviewer + '.stdout', reviewer + '.stderr']);
-  const logs = Object.fromEntries(await Promise.all(logFiles.map(async name => [name, sha256(await readFile(join(receivedDir, name)))])));
-  const seal = { sealedAt: new Date().toISOString(), packetSha256: sha256(packetBytes), keyCommitment, logs };
-  await writeFile(join(receivedDir, 'raw-seal.json'), JSON.stringify(seal, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
-  await writeFile(join(receivedDir, 'key.json'), keyBytes, { flag: 'wx', mode: 0o600 });
-  const receipt = { version: 2, seed, revealedAt: new Date().toISOString(), packet: 'packet.json', seal: 'raw-seal.json', key: 'key.json' };
-  await writeFile(join(receivedDir, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
-  const targetLock = JSON.parse(await readFile(targetLockPath, 'utf8'));
-  const targetHashes = new Set(targetLock.files.map(file => file.sha256));
-  console.log(JSON.stringify(verifyBlindReceipt(receivedDir, receipt, {
-    candidateRevision: builds.candidate?.revision, targetHashes, witnessRoot: process.cwd(),
-  }), null, 2));
 }

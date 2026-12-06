@@ -1,4 +1,22 @@
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+
+const runFile = promisify(execFile);
+
+export async function receiveBlindPacket(root, input, env = process.env) {
+  const { stdout } = await runFile(process.execPath, [join(root, 'tools/look/gauntlet-blind.mjs'), input],
+    { cwd: root, maxBuffer: 4 * 1024 * 1024, env }).catch(error => {
+    // The command prints its verified verdict after sealing, including on a
+    // reviewer failure. An earlier crash prints at most the transport path.
+    if (error.code !== 1 || error.stdout?.trim().split('\n', 2).length !== 2) throw error;
+    return error;
+  });
+  const coordinator = join(stdout.trimStart().split('\n', 1)[0], 'coordinator');
+  if (!existsSync(join(coordinator, 'receipt.json'))) throw Error('No sealed receipt');
+  return coordinator;
+}
 
 export function renderReviewPanel(input, destination, dimensions) {
   const alignment = dimensions === 'native gameplay' ? [] :

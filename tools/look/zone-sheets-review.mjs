@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { createServer } from 'vite';
 import { verifyBlindReceipt, verifyCameraTargets, verifyTargets } from './gauntlet-evidence.mjs';
+import { receiveBlindPacket } from './gauntlet-review-runtime.mjs';
 import { zoneHabitat } from './zone-habitat.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -175,16 +176,13 @@ async function run(directory, args) {
       }
       if (hash(readFileSync(packet.input)) !== packet.inputSha256) throw Error('Packet input changed: ' + packet.id);
       try {
-        const { stdout } = await runFile(process.execPath, [join(root, 'tools/look/gauntlet-blind.mjs'), packet.input],
-          { cwd: root, maxBuffer: 4 * 1024 * 1024 });
-        const coordinator = join(stdout.trimStart().split('\n', 1)[0], 'coordinator');
-        if (!existsSync(join(coordinator, 'receipt.json'))) throw Error('No sealed receipt');
+        const coordinator = await receiveBlindPacket(root, packet.input);
         const saved = join(directory, 'sealed', packet.id);
         mkdirSync(saved, { recursive: true });
         for (const file of ['packet.json', 'key.json', 'key.commitment', 'raw-seal.json', 'claude.stdout', 'claude.stderr', 'codex.stdout', 'codex.stderr', 'receipt.json']) {
           cpSync(join(coordinator, file), join(saved, file));
         }
-        console.log(packet.id + ': ' + packet.cells.length + ' independent paired cell observations sealed');
+        console.log(packet.id + ': ' + packet.cells.length + ' cell views archived for independent review');
       } catch (error) {
         save(join(directory, 'sealed', packet.id + '-error.json'), { packet: packet.id, error: error.stderr ?? error.message });
         console.error(packet.id + ' remains pending: ' + error.message);
