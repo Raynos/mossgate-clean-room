@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "discoveryCommit": "e91e1850071660a295874cc3ea26ecf223688673",
+  "seedCommitment": "round-33-seed.json",
+  "defect": {
+    "id": "H-07-road",
+    "scope": "The R27 reviewers confirmed the directional light improvement but Claude picked the earlier lane hue at the dawn overlook and both east-gate layouts. The exposed dirt is intense pumpkin orange. The approved dirt road is a dusty pink tan in first light.",
+    "binary": "In the locked dawn overlook and actual East Gate approach the exposed packed lane reads dusty warm pink-tan alongside the green verge, while shaded lengths remain cooler with their original continuous attached cast boundary. A uniformly desaturated scene, cool mud in the sun, a softened or moved shadow, or changes to timber/moss roof colour fail.",
+    "protection": [
+      "Preserve the full mapped R27 shadow shape from roofs to adjacent ground, the visible warm roof/cool eave difference, reflected pond and all actors.",
+      "Protect the Pond East normal walk in both layouts and the exact noon, dusk, night and wet controls. Colour is a real road material response driven by first light and direct illumination."
+    ],
+    "review": "../round-27.md"
+  },
+  "targets": [
+    {
+      "path": "docs/look/targets/approved/village-dawn-target.png",
+      "sha256": "2ede8eb043fbdfb0154b074305b7b56b2c6c597f83eb8d2716cd24d4e18dbb63"
+    },
+    {
+      "path": "docs/look/targets/approved/day-dawn.webp",
+      "sha256": "10ed46cebce493f394b6e85878c16a09fef8e9992c8a7c389af89c3c4575ba21"
+    }
+  ],
+  "required": [
+    {
+      "id": "features/day-dawn-d",
+      "frame": "../mossgate-remaster-artifacts/round-33/discovery/features/day-dawn-d.jpg",
+      "frameSha256": "a6b24024b7e2a536908d1ce1a2c961d093650b43bf255c95db7ff4e195f6d995",
+      "receipt": "../mossgate-remaster-artifacts/round-33/discovery/features/day-dawn-d.json",
+      "receiptSha256": "82fab31f70520a0d782850798b497355cf3f510cb9c0614498df12f9bc0b50c8",
+      "pose": {
+        "position": [
+          30.930082309287847,
+          267.3855089116373,
+          -49.41332520213684
+        ],
+        "orientation": [
+          -0.06693816450128824,
+          0.932902152369803,
+          0.24111812621257364,
+          0.2589882341897501
+        ],
+        "fov": 48
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "lens",
+      "bundle": "index-Cmp5Tp0c.js"
+    },
+    {
+      "id": "features/day-dawn-p",
+      "frame": "../mossgate-remaster-artifacts/round-33/discovery/features/day-dawn-p.jpg",
+      "frameSha256": "138688abe4006af91ec598bfc9a9862f22486a592bbb6364178b74d2732af01d",
+      "receipt": "../mossgate-remaster-artifacts/round-33/discovery/features/day-dawn-p.json",
+      "receiptSha256": "e1b1cddc0246f9ceee52085cf0955fe768bc99d3e23a6cbe756812557118960b",
+      "pose": {
+        "position": [
+          30.93008230928785,
+          267.3855089116373,
+          -49.41332520213684
+        ],
+        "orientation": [
+          -0.06693816450128824,
+          0.932902152369803,
+          0.24111812621257364,
+          0.2589882341897501
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "lens",
+      "bundle": "index-Cmp5Tp0c.js"
+    },
+    {
+      "id": "reachable/hollow-east-gate-d",
+      "frame": "../mossgate-remaster-artifacts/round-33/discovery/reachable/hollow-east-gate-d.jpg",
+      "frameSha256": "f20aeebe9385f117b75e620e69fecffdcf38305905428b9fbdcf6ed12da058d4",
+      "receipt": "../mossgate-remaster-artifacts/round-33/discovery/reachable/hollow-east-gate-d.json",
+      "receiptSha256": "ead946d79b911288f446dacee68828f0b91cdff98af7617a9a677bbc53cd45f8",
+      "pose": {
+        "position": [
+          22.234078854806338,
+          238.56107778800003,
+          3.3211108321812373
+        ],
+        "orientation": [
+          -0.039497975253542233,
+          0.7510563602976894,
+          0.04511753565895902,
+          0.6575094383986594
+        ],
+        "fov": 56
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-Cmp5Tp0c.js"
+    },
+    {
+      "id": "reachable/hollow-east-gate-p",
+      "frame": "../mossgate-remaster-artifacts/round-33/discovery/reachable/hollow-east-gate-p.jpg",
+      "frameSha256": "780c6243c5291796868c6cc1d8bd8fc71581465105ef4e7e83f2c27afa2a7223",
+      "receipt": "../mossgate-remaster-artifacts/round-33/discovery/reachable/hollow-east-gate-p.json",
+      "receiptSha256": "557cb6d352514a933b63472f124c69988210265f5bf29dacff762299670eb2bf",
+      "pose": {
+        "position": [
+          22.148183215469942,
+          240.2835169584664,
+          3.5320439311518568
+        ],
+        "orientation": [
+          -0.039489350309655495,
+          0.7511820295836156,
+          0.04512508487735158,
+          0.6573658618741721
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-Cmp5Tp0c.js"
+    }
+  ],
+  "guards": [
+    {
+      "id": "reachable/hollow-pond-east-d",
+      "frame": "../mossgate-remaster-artifacts/round-33/discovery/reachable/hollow-pond-east-d.jpg",
+      "frameSha256": "02a1712e7a7f6bd9a8aeb016ce7fedb8fe00fb9ba21ff9e5b86a8682ac7c9e5e",
+      "receipt": "../mossgate-remaster-artifacts/round-33/discovery/reachable/hollow-pond-east-d.json",
+      "receiptSha256": "b905f046d1abb089dc10b53345c10ba9680fc76a65851b02d52f9d466b97c49c",
+      "pose": {
+        "position": [
+          17.023591845184647,
+          238.59993077140948,
+          9.888368763677672
+        ],
+        "orientation": [
+          -0.054029081235638154,
+          0.4329861884105496,
+          0.026010391267716183,
+          0.8994038462073849
+        ],
+        "fov": 56
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-Cmp5Tp0c.js"
+    },
+    {
+      "id": "reachable/hollow-pond-east-p",
+      "frame": "../mossgate-remaster-artifacts/round-33/discovery/reachable/hollow-pond-east-p.jpg",
+      "frameSha256": "9912bfd50848c1cf321257371570ec5584cbc12f7c674d040b4449c831130f30",
+      "receipt": "../mossgate-remaster-artifacts/round-33/discovery/reachable/hollow-pond-east-p.json",
+      "receiptSha256": "c82e7e31fe239b502c96d1b9a6e549e966783c3a581a157c3cb9ac92fdb5d576",
+      "pose": {
+        "position": [
+          16.80920567775806,
+          240.32274468688036,
+          9.977564721014314
+        ],
+        "orientation": [
+          -0.05403658512357726,
+          0.4327266183793096,
+          0.02599479834984804,
+          0.89952876089258
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-Cmp5Tp0c.js"
+    }
+  ],
+  "immediatePredecessor": "Verify the same lane colour on R32 at the exact cameras, then replay dawn, wet dawn, noon, dusk and night in both layouts on prior and candidate."
+}
