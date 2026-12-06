@@ -547,6 +547,17 @@ export function buildMeadowDressing(ps: PropSet, H: Heights): void {
   const r = mulberry32(6060);
   // signposts at the junctions
   for (const id of ['east_quarry', 'mill_lane', 'south_fork', 'north_fork', 'ford']) { const p = postById(id); put(p.x, p.z, 0, () => forkPost(ps, id)); }
+  // Paired edge stones mark each side of the meadow landing. The lower
+  // stones slope into the water and leave the middle of the ford open.
+  for (const [x, z, width, depth, height, turn] of [
+    [82,120.25,0.64,0.43,1.03,-0.52], [83.2,121.1,0.60,0.37,0.63,-0.76],
+    [86.5,114.5,0.63,0.42,1.03,-0.60], [87.9,114.65,0.57,0.39,0.73,-0.83],
+  ]) {
+    put(x, z, turn, () => ps.stone.loft([
+      [-0.72,width*0.84,depth*0.90,0,0], [0.04,width,depth,0,0],
+      [height*0.78,width*0.91,depth*0.86,0.04,0], [height,width*0.65,depth*0.63,0.09,0.03],
+    ], 6, {color:0x454e49,colorTop:0xa49e83,plain:true,flat:true}));
+  }
   // farm things
   put(64, 15, 2.6, () => hayCart(ps, 605), 0.05, 1.4);
   put(26, 69, 0.3, () => beehives(ps, 3, 606), 0.05, 1.5);
