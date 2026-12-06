@@ -23,6 +23,24 @@ export function supportAt(x, z, underground) {
   return { floor, kind: slope > 0.46 ? 'steep' : 'walkable' };
 }
 
+export function dryCameraClearance(origin, eye, support) {
+  const game = window.__mg;
+  const { x, y, z } = origin;
+  const [eyeX, eyeY, eyeZ] = eye;
+  if (support.kind !== 'walkable') return support.kind;
+  if (Math.abs(support.floor - y) > 0.02) return 'ground height changed';
+  if (game.world.waterAt(x, z, y + 1) > y + 0.02) return 'wet origin';
+  if (Math.max(Math.abs(eyeX), Math.abs(eyeZ)) >= 248.5 || eyeY < game.world.H.h(eyeX, eyeZ) + 0.3) {
+    return 'camera terrain or boundary';
+  }
+  const focusY = y + 1.2;
+  const offset = [eyeX - x, eyeY - focusY, eyeZ - z];
+  const length = Math.hypot(...offset);
+  const [dx, dy, dz] = offset.map(value => value / length);
+  if (game.physics.sweep(x, focusY, z, dx, dy, dz, length, 0.28) < length - 0.03) return 'camera sphere sweep';
+  return null;
+}
+
 export function seedBoot(seed, maxTicks) {
   window.__mossgateLifeSeed = seed >>> 0;
   let randomState = seed;

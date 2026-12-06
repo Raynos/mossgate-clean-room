@@ -42,6 +42,11 @@ for (const [pose, frames] of Object.entries(retakes.entries)) {
     unavailable.push({ pose, problem: 'Frozen lens intersects terrain; requires a second safe-pose retake' });
     continue;
   }
+  if (frames.prior.clearanceFailure || frames.candidate.clearanceFailure) {
+    unavailable.push({ pose, problem: 'Frozen dry-ground or camera clearance changed',
+      prior: frames.prior.clearanceFailure, candidate: frames.candidate.clearanceFailure });
+    continue;
+  }
   const zone = zoneHabitat(entry, zoneAt);
   const weather = read(frames.candidate.receipt).overcast > 0.3 ? 'rain' : 'clear';
   const variants = registry.variants[zone];

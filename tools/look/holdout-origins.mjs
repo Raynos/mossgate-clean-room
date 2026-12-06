@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { verifySeedWitness } from './gauntlet-evidence.mjs';
 import { browserUrlAsync, closeSession, connect } from '../media/cdp.mjs';
-import { seedBoot, startupTicks, supportAt } from './spatial-boot.mjs';
+import { dryCameraClearance, seedBoot, startupTicks, supportAt } from './spatial-boot.mjs';
 
 const [url, bundleSha256, commit, commitmentPath, destination] = process.argv.slice(2);
 if (!url || !/^[a-f0-9]{64}$/.test(bundleSha256 ?? '') || !/^[a-f0-9]{40}$/.test(commit ?? '') ||
@@ -42,40 +42,29 @@ const cells = Array.from({ length: 400 }, (_, index) => {
   return { id, mode, alternatives };
 });
 
-function screenCells(cells) {
+function screenCells(cells, supportAt, cameraClearance) {
   const game = window.__mg;
   const camera = game.engine.camera;
-  const height = game.world.H;
   const rejected = {};
   const reject = reason => { rejected[reason] = (rejected[reason] ?? 0) + 1; };
   const admitted = [];
   for (const cell of cells) {
     for (const point of cell.alternatives) {
       const { x, z, heading, distance } = point;
-      const support = window.__holdoutSupport(x, z, false);
-      if (support.kind !== 'walkable') { reject(support.kind); continue; }
-      if (game.world.waterAt(x, z, support.floor + 1) > support.floor + 0.02) { reject('wet origin'); continue; }
-
+      const support = supportAt(x, z, false);
       const focusY = support.floor + 1.2;
       const eyeX = x - Math.sin(heading) * distance;
       const eyeY = support.floor + 2.5;
       const eyeZ = z - Math.cos(heading) * distance;
-      if (Math.max(Math.abs(eyeX), Math.abs(eyeZ)) >= 248.5 || eyeY < height.h(eyeX, eyeZ) + 0.3) {
-        reject('camera terrain or boundary');
-        continue;
-      }
-      const deltaX = eyeX - x, deltaY = eyeY - focusY, deltaZ = eyeZ - z;
-      const length = Math.hypot(deltaX, deltaY, deltaZ);
-      if (game.physics.sweep(x, focusY, z, deltaX / length, deltaY / length, deltaZ / length, length, 0.28) < length - 0.03) {
-        reject('camera sphere sweep');
-        continue;
-      }
+      const reason = cameraClearance({x, y: support.floor, z}, [eyeX, eyeY, eyeZ], support);
+      if (reason) { reject(reason); continue; }
 
       camera.position.set(eyeX, eyeY, eyeZ);
       camera.lookAt(x, focusY, z);
       admitted.push({ id: cell.id, mode: cell.mode, x, z, floor: support.floor, layer: 'surface',
         poses: [{ position: camera.position.toArray(), quaternion: camera.quaternion.toArray(),
-          fov: cell.mode === 'dense-desktop' ? 56 : 79.01955844940153, heading, pitch: Math.atan2(-deltaY, distance), mode: 'boom' }] });
+          fov: cell.mode === 'dense-desktop' ? 56 : 79.01955844940153, heading,
+          pitch: Math.atan2(focusY - eyeY, distance), mode: 'boom' }] });
       break;
     }
   }
@@ -90,8 +79,7 @@ try {
   await page.initScript('(' + seedBoot + ')(381725,' + startupTicks + ')');
   await page.open(new URL('/?title=0&look=cel', url).href);
   await page.eval('new Promise(resolve=>{const t=setInterval(()=>{if(window.__spatialBoot?.().ticks===' + startupTicks + '){clearInterval(t);resolve(true)}},100)})', 60000);
-  await page.eval('window.__holdoutSupport=(' + supportAt + ');true');
-  result = await page.eval('(' + screenCells + ')(' + JSON.stringify(cells) + ')', 60000);
+  result = await page.eval(`(${screenCells})(${JSON.stringify(cells)}, (${supportAt}), (${dryCameraClearance}))`, 60000);
 } finally {
   page.close();
   await closeSession(session);
@@ -109,7 +97,7 @@ for (const [mode, viewport] of modes) {
   mkdirSync(local);
   const records = result.admitted.filter(cell => cell.mode === mode).map(({ mode: _, ...record }) => record);
   const file = join(local, 'index.json');
-  save(file, { hour: 8, environment: { viewport }, records });
+  save(file, { hour: 8, dryGroundScreen: true, environment: { viewport }, records });
   sourceIndexes[mode] = hash(readFileSync(file));
   sourceDirectories[mode] = local;
 }

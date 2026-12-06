@@ -4,7 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { preview } from 'vite';
-import { seedBoot, startupTicks } from './spatial-boot.mjs';
+import { dryCameraClearance, seedBoot, startupTicks, supportAt } from './spatial-boot.mjs';
 import { browserUrlAsync, closeSession, connect } from '../media/cdp.mjs';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -76,6 +76,7 @@ const jobs = selection.map(request => {
     pose = { ...basePose, position: [eyeX + dollyMeters * forwardX / horizontal, eyeY, eyeZ + dollyMeters * forwardZ / horizontal] };
   }
   return { id: id + '@' + frame, stem: id.replace('/', '-') + '-' + frame, entry, site: { x: site.x, y: site.floor, z: site.z },
+    dryGroundScreen: indexes.get(entry.mode).dryGroundScreen === true,
     pose, basePose, hour: mode.hour, overcast, width: mode.viewport[0] * multiplier, height: mode.viewport[1] * multiplier };
 });
 
@@ -92,9 +93,11 @@ function prepare() {
     tier: g.engine.quality.name, startup: window.__spatialBoot?.() ?? 'unfixed application boot' };
 }
 
-function render(job) {
+function render(job, supportAt, cameraClearance) {
   const g = window.__mg, engine = g.engine, world = g.world, camera = engine.camera;
   const underground = job.entry.layer === 'under';
+  const clearanceFailure = job.dryGroundScreen ?
+    cameraClearance(job.site, job.pose.position, supportAt(job.site.x, job.site.z, underground)) : null;
   const [x, y, z] = job.pose.position;
   const subject = engine.shadowFocus;
   subject.set(job.site.x, job.site.y, job.site.z);
@@ -118,6 +121,7 @@ function render(job) {
   const waterHeight = world.waterAt(subject.x, subject.z, subject.y + 1);
   const wetOrigin = waterHeight > subject.y + 0.1;
   return { buffer: engine.renderer.domElement.toDataURL('image/jpeg', 0.92).split(',')[1], inTerrain,
+    ...(job.dryGroundScreen ? { clearanceFailure } : {}),
     wetOrigin, waterHeight: wetOrigin ? waterHeight : null,
     position: camera.position.toArray(), orientation: camera.quaternion.toArray(),
     scale: engine.dynScale, hour: job.hour, overcast: world.sky.overcast, underground,
@@ -170,7 +174,7 @@ await Promise.all(['prior', 'candidate'].map(async role => {
         }
         viewport = next;
       }
-      const { buffer, ...state } = await page.eval('(' + render + ')(' + JSON.stringify(job) + ')', 60000);
+      const { buffer, ...state } = await page.eval(`(${render})(${JSON.stringify(job)}, (${supportAt}), (${dryCameraClearance}))`, 60000);
       const picture = Buffer.from(buffer, 'base64');
       if (picture[0] !== 0xff || picture[1] !== 0xd8) throw Error('Renderer did not return a JPEG');
       const suffix = '-' + role + (job.repeat ? '-repeat' : '');
@@ -189,7 +193,8 @@ await Promise.all(['prior', 'candidate'].map(async role => {
         const repeatSha256 = hash(picture);
         (repeatControls[job.id] ??= {})[role] = { firstSha256, repeatSha256, match: firstSha256 === repeatSha256, image, receipt };
       } else {
-        (results[job.id] ??= {})[role] = { image, receipt, inTerrain: state.inTerrain, wetOrigin: state.wetOrigin };
+        (results[job.id] ??= {})[role] = { image, receipt, inTerrain: state.inTerrain, wetOrigin: state.wetOrigin,
+          ...(job.dryGroundScreen ? { clearanceFailure: state.clearanceFailure } : {}) };
       }
     }
   } finally {
