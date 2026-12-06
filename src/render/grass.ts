@@ -243,13 +243,20 @@ void main() {
   // (and shut again after lamp time, each at its own minute, as the far drifts on the hills are)
   open *= 1.0 - 0.8 * smoothstep(0.3, 0.9, uLamp.x + (seed - 0.5) * 0.25);
 
-  float t = aPart.x;
+  float t = min(1.0, aPart.x);
   float ang = seed * 6.2831;
   float ca = cos(ang), sa = sin(ang);
   vec3 p = position;
   // the head shrinks to a bud
   float headScale = mix(0.42, 1.0, open);
   vec3 headC = vec3(0.0, aKind.y, 0.0);
+  // Small gaps between drooping cups disappear under minification. Ease
+  // two folded bells into the intervals and broaden their lips at that range.
+  float remote = smoothstep(1.2, 3.4, cameraDistance / max(size * projectionMatrix[1][1], 0.2));
+  if (aKind.x > 1.5 && t > 0.9) {
+    p = headC + (p-headC)*mix(1.0,1.40,remote);
+    if (aPart.x > 1.5) p = mix(headC,p,remote);
+  }
   p = mix(p, headC + (p - headC) * headScale, step(0.5, t));
   p.xz = vec2(ca * p.x - sa * p.z, sa * p.x + ca * p.z);
   p *= size;
@@ -538,18 +545,34 @@ function flowerGeometry(species: number): THREE.BufferGeometry {
       const point = (along: number, across: number, lift: number, tone: number) =>
         v(dx * along + sx * across + nx * lift, y + dy * along + ny * lift,
           dz * along + sz * across + nz * lift, 1, 1, 0, 2, y, tone);
-      const neck = point(0, 0, 0, 0.76), sides = 6;
-      for (let j = 0; j < sides; j++) {
+      const sides = 5;
+      // A narrow shoulder and flared rim give the hanging sleeve two planes.
+      const shoulder = point(0.014*k, 0.019*k, 0, .74);
+      for (let j = 1; j < sides; j++) {
         const b = j * Math.PI * 2 / sides;
-        const lift = Math.sin(b), curl = j % 2 ? 0.94 : 1.06;
-        point((0.103 - lift * 0.016) * k * curl, Math.cos(b) * 0.049 * k,
-          lift * 0.051 * k, 0.95 + lift * 0.17);
+        point(.014*k, Math.cos(b)*.019*k, Math.sin(b)*.019*k, .70+.18*Math.sin(b));
       }
-      const throat = point(0.049 * k, 0, 0, 0.39);
       for (let j = 0; j < sides; j++) {
-        const left = neck + 1 + j, right = neck + 1 + (j + 1) % sides;
-        idx.push(neck, left, right, throat, right, left);
+        const b = j * Math.PI * 2 / sides, lift = Math.sin(b);
+        point((.118-lift*.028)*k, Math.cos(b)*.058*k, lift*.059*k, .87+lift*.31);
       }
+      const throat = point(.074*k, 0, 0, .38);
+      for (let j = 0; j < sides; j++) {
+        const n = (j+1)%sides, left = shoulder+j, right = shoulder+n;
+        idx.push(left,left+sides,right+sides,left,right+sides,right,throat,right+sides,left+sides);
+      }
+    }
+    // Folded cups occupy the gaps in the four close bells as their projected
+    // footprint shrinks. The neck remains attached to the central stalk.
+    for (const i of [0.5, 1.5]) {
+      const u = i / (bells - 1), y = foot + (top - foot)*u, k = 1 - u*0.52;
+      const a = i*2.4 + 0.64, dx = Math.cos(a), dz = Math.sin(a);
+      const neck = v(0,y,0,2,1,0,2,y,0.64);
+      v((dx*.085-dz*.050)*k,y-.10*k,(dz*.085+dx*.050)*k,2,1,0,2,y,.74);
+      v(dx*.13*k,y-.082*k,dz*.13*k,2,1,0,2,y,1.15);
+      v((dx*.085+dz*.050)*k,y-.10*k,(dz*.085-dx*.050)*k,2,1,0,2,y,.90);
+      v(dx*.10*k,y-.15*k,dz*.10*k,2,1,0,2,y,.48);
+      idx.push(neck,neck+1,neck+2,neck,neck+2,neck+3,neck+1,neck+4,neck+2,neck+2,neck+4,neck+3);
     }
     // two shut buds above the last bell
     for (let i = 0; i < 2; i++) {

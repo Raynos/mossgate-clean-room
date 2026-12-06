@@ -358,6 +358,14 @@ export function buildFlora(H: Heights): Flora {
   field.define('toadstool', { geo: buildToadstool(9), mat: toon({ vertexColors: true }), maxDist: 80 });
   field.define('heather', { geo: buildHeather(10), mat: low, maxDist: 150 });
   const petals = toon({vertexColors:true,wind:0.13,side:THREE.DoubleSide});
+  // Widen the gaps' bordering petals according to the projected scale of
+  // this plant, even when its cell still draws the detailed foreground mesh.
+  petals.vertexShader = 'attribute vec3 aHeadSpread;\n' + petals.vertexShader.replace(
+    'wp = instanceMatrix * wp;',
+    `vec4 plantEye = viewMatrix * modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.);
+     float range = -plantEye.z / max(length(instanceMatrix[0].xyz) * projectionMatrix[1][1], .1);
+     wp.xyz += aHeadSpread * smoothstep(1.6, 6.0, range);
+     wp = instanceMatrix * wp;`);
   field.define('oxeye', { geo: fieldFlowers(false), far: distantFieldFlowers(false), lodAt: 15, mat: petals, maxDist: 125 });
   field.define('vetch', { geo: fieldFlowers(true), far: distantFieldFlowers(true), lodAt: 15, mat: petals, maxDist: 120 });
   field.define('field-slate', { geo: fieldStone(), mat: rock, shadow: true, maxDist: 140 });
