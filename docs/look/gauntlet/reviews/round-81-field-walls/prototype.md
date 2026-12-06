@@ -10,6 +10,10 @@ These comparisons record the authoring prototype. The blind and hardware checks 
 
 ## Integrated build
 
-The wall source is in playable build `19368b26`. All 18 registered integrated camera and route receipts match the R80 comparison. The full source suite recorded 894 passes and one skip. The paired overview covers 528 origins and 2,640 camera views per build. The dense and boundary captures and independent visual review are underway.
+The wall source is in playable build `19368b26`. All 18 registered integrated camera and route receipts match the R80 comparison. The full source suite recorded 894 passes and one skip.
 
 [Integrated dawn and stile comparison](integrated-dawn-and-walk.webp) · [Integrated receipts](integrated-receipts.json)
+
+The two builds have 72,336 exactly matched camera poses across the 500 × 500 m zone. That covers 2,640 overview views, 57,600 dense desktop and portrait views, and 12,096 boundary desktop and portrait views. The comparison report includes every sheet and queues 1,343 changed origin and layout combinations for independent visual inspection. The report and source sheets are in the sibling artifacts directory under `round-81-current-zone-comparison`, `current-pair-7b56c1e` and `current-pair-19368b2`.
+
+[Spatial coverage](../round-81-spatial-coverage.json) · [Perimeter and corner coverage](../round-81-boundary-coverage.json)
