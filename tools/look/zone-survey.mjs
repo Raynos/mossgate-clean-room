@@ -1,6 +1,6 @@
 // Walkable-origin and aerial coverage independent of the handpicked media cameras.
 // node tools/look/zone-survey.mjs <frozen local URL> <new output directory> [iteration]
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createServer } from 'vite';
@@ -53,52 +53,76 @@ function prepare() {
     viewport:[innerWidth,innerHeight],renderer:r.getContext().getParameter(r.getContext().VERSION)};
 }
 
-// Keep the physical lattice independent of which cells a render worker owns.
+// The lower hemisphere of the real player capsule rests above a sloped
+// triangle. Its lowest point can be higher than the height directly below its
+// centre. Probe with that same radius before asking whether the body fits.
+function supportAt(x,z,underground) {
+  const g=window.__mg, H=g.world.H, ph=g.physics;
+  const ground=underground?H.floorAt(x,z):H.h(x,z);
+  const hole=underground?!H.caveOpen(x,z):H.isHole(x,z);
+  const water=g.world.waterAt(x,z,ground+1);
+  if(hole) return {floor:ground,kind:'opening'};
+  const start=ground+1.65, radius=ph.capsuleR;
+  const fall=ph.sweep(x,start,z,0,-1,0,3.3,radius);
+  const floor=start-fall-radius;
+  if(fall<=0.001||fall>=3.3) return {floor:ground,kind:'no clear ground'};
+  if(Number.isFinite(water)&&water>floor+0.5) return {floor,kind:'water'};
+  if(underground && H.ceilAt(x,z)-floor<1.8) return {floor,kind:'low ceiling'};
+  if(!ph.fitsPlayer(x,floor,z)) return {floor,kind:'occupied'};
+  const height=(px,pz)=>underground?H.floorAt(px,pz):H.h(px,pz);
+  const slope=Math.hypot(height(x+.4,z)-ground,height(x,z+.4)-ground);
+  return {floor,kind:slope>.46?'steep':'walkable'};
+}
+
 function probeLattice() {
-  const g = window.__mg, H = g.world.H, ph = g.physics, records = [];
-  for (let z = -250; z <= 250; z += 5) for (let x = -250; x <= 250; x += 5) {
-    const terrain = H.h(x,z);
-    const drop = ph.raycast(x,terrain+3,z,0,-1,0,6);
-    const feet = terrain+3-drop;
-    const water = g.world.waterAt(x,z,feet+1);
-    const kind = H.isHole(x,z) ? 'opening' : drop>=6 ? 'no contact' : Number.isFinite(water) && water>feet+0.5 ? 'water' :
-      Math.hypot(H.h(x+0.4,z)-terrain,H.h(x,z+0.4)-terrain)>0.38 ? 'steep' :
-      ph.fitsPlayer(x,feet,z) ? 'walkable' : 'occupied';
-    records.push([x,z,Number(feet.toFixed(3)),kind]);
+  const records=[];
+  for(let z=-250;z<=250;z+=5) for(let x=-250;x<=250;x+=5) {
+    const {floor,kind}=window.__surveySupport(x,z,false);
+    records.push([x,z,Number(floor.toFixed(3)),kind]);
   }
   return records;
 }
 
-function record(site, hour, iteration, mode) {
+function record(site, hour, iteration, mode, lock) {
   const g=window.__mg, e=g.engine, w=g.world, H=w.H, cam=e.camera;
   const underground=site.layer==='under';
   w.sky.tod=hour/24;
   w.sky.cave=underground?1:0;
   let x=site.x, z=site.z;
   const surface=(x,z)=>underground?H.floorAt(x,z):H.h(x,z);
+  // Choose an origin from the cell's surveyed 5 m lattice. Missing walkable
+  // terrain remains an explicit result for cliff, water and shaft diagnostics.
+  let support=window.__surveySupport(x,z,underground);
+  const anchors = site.id.startsWith('cell-') ?
+    (window.__surveyAnchors[site.id] || []) : [];
+  let ox=x, oz=z;
+  if(support.kind!=='walkable' && anchors.length) {
+    const best=anchors.reduce((a,b)=>(a[0]-x)**2+(a[1]-z)**2 <= (b[0]-x)**2+(b[1]-z)**2 ? a:b);
+    ox=x=best[0]; oz=z=best[1]; support=window.__surveySupport(x,z,underground);
+  }
   const candidate=(px,pz)=>{
-    if (site.id.startsWith('cell-') && (Math.abs(px-site.cx)>12.45||Math.abs(pz-site.cz)>12.45)) return false;
-    if (underground ? !H.caveOpen(px,pz)||H.ceilAt(px,pz)-H.floorAt(px,pz)<2.1 : H.isHole(px,pz)) return false;
-    const floor=surface(px,pz);
-    if (Math.hypot(surface(px+.4,pz)-floor,surface(px,pz+.4)-floor)>.38) return false;
-    return g.physics.fitsPlayer(px,floor,pz) && [[1,0],[-1,0],[0,1],[0,-1]].every(([dx,dz])=>g.physics.raycast(px,floor+1.35,pz,dx,0,dz,0.42)>.40);
+    if(site.id.startsWith('cell-') && (Math.abs(px-site.cx)>12.49||Math.abs(pz-site.cz)>12.49)) return false;
+    const test=window.__surveySupport(px,pz,underground);
+    if(test.kind!=='walkable')return false;
+    support=test;return true;
   };
   let found=candidate(x,z);
-  for (const radius of [0.5,1,1.5,2,2.5,3]) {
+  for(const radius of [.5,1,1.5,2,2.5,3]) {
     if(found)break;
     for(let k=0;k<12;k++) {
-      const a=k*Math.PI/6, px=site.x+Math.cos(a)*radius,pz=site.z+Math.sin(a)*radius;
+      const a=k*Math.PI/6, px=ox+Math.cos(a)*radius, pz=oz+Math.sin(a)*radius;
       if(candidate(px,pz)){x=px;z=pz;found=true;break;}
     }
   }
-  const floor=surface(x,z), water=w.waterAt(x,z,floor+1);
+  const floor=support.floor, water=w.waterAt(x,z,floor+1);
+  const currentOrigin={x,z,floor,kind:support.kind,walkable:found};
   const eye=Math.max(floor+1.55,Number.isFinite(water)?water+.68:-Infinity);
   const roof=underground?H.ceilAt(x,z):Infinity;
   const viewY=Math.min(eye,roof-.25);
   const uniforms=w.grass.uniforms;
   const subject=e.shadowFocus;
-  subject.set(x,floor,z);
-  uniforms.uPlayer.value.set(x,floor,z,1);
+  subject.set(lock?.x??x,lock?.floor??floor,lock?.z??z);
+  uniforms.uPlayer.value.set(subject.x,subject.y,subject.z,1);
   const canvas=e.renderer.domElement, sheet=document.createElement('canvas');
   const dense = mode !== 'overview';
   const wide = innerWidth, high = innerHeight;
@@ -119,7 +143,10 @@ function record(site, hour, iteration, mode) {
     const pitch=dense ? [-20,0,10][Math.floor(k/headings)%3]*Math.PI/180 : -Math.atan(0.1);
     const follow=dense && k>=36;
     cam.up.set(0,aerial?0:1,aerial?-1:0);
-    if (follow) {
+    if (lock) {
+      const p=lock.poses[k];
+      cam.position.fromArray(p.position); cam.quaternion.fromArray(p.quaternion); cam.fov=p.fov;
+    } else if (follow) {
       g.cam.face(yaw,pitch);
       g.cam.first=true;
       g.cam.update(1/60,feet,playerCam);
@@ -139,8 +166,13 @@ function record(site, hour, iteration, mode) {
     poses.push({position:cam.position.toArray(),quaternion:cam.quaternion.toArray(),fov:cam.fov,heading:yaw,pitch,mode:aerial?'aerial':follow?'boom':'eye'});
   }
   cam.up.set(0,1,0);
-  return {image:sheet.toDataURL('image/webp',.82).split(',')[1],x,z,floor,eye:viewY,origin:found?'clearance-checked':'inaccessible diagnostic',
-    moved:Math.hypot(x-site.x,z-site.z),poses};
+  // Keep the current terrain result alongside the exact old viewpoint used to
+  // compare the artwork. A tree or flooded floor can invalidate old footing.
+  const footing=lock?window.__surveySupport(lock.x,lock.z,underground):support;
+  return {image:sheet.toDataURL('image/webp',.82).split(',')[1],x:subject.x,z:subject.z,floor:subject.y,eye:lock?.eye??viewY,
+    origin:footing.kind==='walkable'?'clearance-checked':'inaccessible diagnostic',currentOrigin,
+    anchor:lock?.anchor??[ox,oz],groundKind:footing.kind,footingDelta:footing.floor-subject.y,
+    moved:lock?.moved??Math.hypot(x-ox,z-oz),offsetFromCentre:Math.hypot(subject.x-site.x,subject.z-site.z),poses};
 }
 
 const session='mossgate-zone-survey-'+process.pid;
@@ -160,21 +192,43 @@ try {
   const response=await fetch(asset);
   if(!response.ok) throw Error('Bundle unavailable: '+asset);
   environment.bundleSha256=createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
+  await page.eval('window.__surveySupport=('+supportAt+');true');
   const lattice=await page.eval('('+probeLattice+')()');
   writeFileSync(join(out,'lattice.json'),JSON.stringify(lattice));
+  const anchors={};
+  for(const [x,z,,kind] of lattice) {
+    if(kind!=='walkable') continue;
+    const cx=Math.floor((x+250)/25), cz=Math.floor((z+250)/25);
+    if(x%25===0||z%25===0||cx>=20||cz>=20) continue;
+    const id='cell-'+String(cz).padStart(2,'0')+'-'+String(cx).padStart(2,'0');
+    (anchors[id]??=[]).push([x,z]);
+  }
+  await page.eval('window.__surveyAnchors='+JSON.stringify(anchors)+';true');
   const shard=Number(process.env.SURVEY_SHARD??0), shards=Number(process.env.SURVEY_SHARDS??1);
   if(!Number.isInteger(shards)||shards<1||!Number.isInteger(shard)||shard<0||shard>=shards) throw Error('Invalid shard');
   const records=[];
   const registered=mode==='overview'?sites:sites.filter(s=>s.id.startsWith('cell-'));
+  const lockPath=process.env.SURVEY_POSE_LOCK;
+  let lockHash, locked=new Map();
+  if(lockPath){
+    const bytes=readFileSync(lockPath), lock=JSON.parse(bytes);
+    if(lock.mode!==mode || lock.iteration!==iteration || lock.hour!==hour || !lock.complete ||
+        lock.records.length!==registered.length || String(lock.environment.viewport)!==String(viewport) ||
+        lock.environment.quality!==environment.quality) throw Error('Survey lock has different coverage, state or viewport');
+    locked=new Map(lock.records.map(r=>[r.id,r]));
+    for(const site of registered) if(locked.get(site.id)?.poses.length!==lock.framesPerOrigin) throw Error('Incomplete pose lock for '+site.id);
+    lockHash=createHash('sha256').update(bytes).digest('hex');
+  }
   const shardSites=registered.filter((_,i)=>i%shards===shard);
   const seen=process.env.SURVEY_LIMIT?shardSites.slice(0,Number(process.env.SURVEY_LIMIT)):shardSites;
   for(const site of seen) {
-    const result=await page.eval('('+record+')('+JSON.stringify(site)+','+hour+','+iteration+','+JSON.stringify(mode)+')');
+    const args=[site,hour,iteration,mode,locked.get(site.id)??null];
+    const result=await page.eval('('+record+')(...'+JSON.stringify(args)+')');
     const {image,...state}=result;
     writeFileSync(join(out,site.id+'.webp'),Buffer.from(image,'base64'));
     records.push({...site,...state});
     if(records.length%50===0) console.log(records.length+' / '+seen.length+' origins');
   }
-  writeFileSync(join(out,'index.json'),JSON.stringify({iteration,hour,environment,mode,shard,shards,registered:registered.length,expected:shardSites.length,complete:records.length===shardSites.length,framesPerOrigin:mode==='overview'?5:72,records}));
+  writeFileSync(join(out,'index.json'),JSON.stringify({iteration,hour,environment,mode,shard,shards,poseLockSha256:lockHash,registered:registered.length,expected:shardSites.length,complete:records.length===shardSites.length,framesPerOrigin:mode==='overview'?5:72,records}));
   console.log('Captured '+records.length+' origins and '+records.length*(mode==='overview'?5:72)+' views; awaiting inspection.');
 } finally { page?.close(); await closeSession(session); }
