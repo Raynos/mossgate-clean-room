@@ -87,8 +87,8 @@ void main() {
 #ifdef LOOK_CEL
   float day = 1.0 - uStars;
   float clear = day * (1.0-smoothstep(0.55,0.90,uCover)) * (1.0-uVeil);
-  float blueAboveRidge = smoothstep(0.015,0.31,h);
-  col = mix(col,uZenith * vec3(0.90,0.98,1.06),blueAboveRidge * clear * 0.58);
+  float blueAboveRidge = smoothstep(0.01,0.23,h);
+  col = mix(col,uZenith * vec3(0.78,0.93,1.05),blueAboveRidge * clear * 0.72);
   col *= mix(vec3(1.0), vec3(0.85, 0.91, 1.01), smoothstep(0.01, 0.56, h) * day);
   float sy = dot(col, vec3(0.30, 0.59, 0.11));
   col = mix(col, vec3(1.04, 1.0, 0.92) * max(sy, 0.23), uVeil * day * 0.89);
@@ -131,8 +131,8 @@ void main() {
     // A broad, shadowed overcast replaces the banks in rain. Keep a sky light behind it.
     col = cloudBank(col, d, 39.0, 0.046, 12.6);
     col = cloudBank(col, d, 46.0, 0.107, 34.8);
-    col = cloudBank(col, d, 25.0, 0.151, 5.8);
-    col = cloudBank(col, d, 17.0, 0.300, 18.4);
+    col = cloudBank(col, d, 33.0, 0.151, 5.8);
+    col = cloudBank(col, d, 29.0, 0.264, 18.4);
     float cover = smoothstep(0.53, 0.89, uCover);
     col = mix(col, cc, cover * smoothstep(cov - 0.10, cov + 0.08, dens) * 0.93);
 #elif defined(LOOK_INK)
@@ -237,7 +237,12 @@ export class Sky {
     if (this.running) this.tod = (this.tod + dt / this.dayLength) % 1;
     const th = (this.tod - 0.25) * Math.PI * 2;
     // the sun rises in the east (+x), swings through the south (+z) and sets in the west
-    this.trueSun.set(Math.cos(th), Math.sin(th) * 0.86, Math.sin(th) * 0.42 + 0.22).normalize();
+    const arc = Math.sin(th);
+    // Once the coloured light of sunrise has passed, the higher summer
+    // arc reaches into the meadow and throws individual tree shadows across
+    // it. The disk, terrain shadows and reflections all follow this direction.
+    const lift = LOOK === 'cel' ? 0.45 * (1 - arc) * smoothstep(0.12, 0.37, arc) : 0;
+    this.trueSun.set(Math.cos(th), arc * 0.86 + lift, arc * 0.42 + 0.22).normalize();
     this.moon.set(-Math.cos(th) * 0.9, -Math.sin(th) * 0.8 + 0.25, -0.35).normalize();
     const e = (this.elevation = this.trueSun.y);
 

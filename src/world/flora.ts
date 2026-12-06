@@ -287,6 +287,14 @@ export function buildFlora(H: Heights): Flora {
   field.define('oxeye', { geo: fieldFlowers(false), far: distantFieldFlowers(false), lodAt: 38, mat: petals, maxDist: 125 });
   field.define('vetch', { geo: fieldFlowers(true), far: distantFieldFlowers(true), lodAt: 42, mat: petals, maxDist: 120 });
   field.define('field-slate', { geo: fieldStone(), mat: rock, shadow: true, maxDist: 140 });
+  const bankNormal = new THREE.Vector3();
+  const stoneOnBank = (x: number, z: number, bearing: number, width: number, height: number, depth: number) => {
+    H.normal(x, z, bankNormal);
+    // Bed the broad lower face into the hillside so the downhill side cannot
+    // appear perched on a corner. Yaw remains free within the tangent plane.
+    const tilt = Math.acos(Math.min(1, bankNormal.y));
+    field.add('field-slate', x, H.h(x, z) - 0.13, z, bearing, width, height, depth, 1, tilt, Math.atan2(-bankNormal.x, bankNormal.z));
+  };
 
   const r = mulberry32(20240);
   const tree = (kind: TreeKind, x: number, z: number, scale: number) => {
@@ -379,13 +387,16 @@ export function buildFlora(H: Heights): Flora {
         const along = (meadowDice() - 0.5) * 7, across = (meadowDice() - 0.5) * 2.8;
         const x = centerX + along * cos - across * sin, z = centerZ + along * sin + across * cos;
         if (H.isHole(x, z) || H.slope(x, z) > 0.27 || roadDist(x, z) < 0.7 || waterAt(H, x, z) > -1e8 || inClearing(x, z)) continue;
+        const nearTrunk = trunks.some(t => (t.x - x) ** 2 + (t.z - z) ** 2 < (t.r + 0.95) ** 2);
         if (j === 0 && stony) {
           const width = 0.85 + meadowDice() * 0.88;
-          field.add('field-slate', x, H.h(x, z) - 0.12, z, bearing, width, 0.63 + meadowDice() * 0.31, width * 0.86);
+          const height = 0.63 + meadowDice() * 0.31;
+          if (!nearTrunk) stoneOnBank(x, z, bearing, width, height, width * 0.86);
           continue;
         }
         const s = 0.95 + meadowDice() * 0.8;
-        field.add(kind, x, H.h(x, z) - 0.045, z, meadowDice() * 6.28, s, s * (0.8 + meadowDice() * 0.4), s);
+        const yaw = meadowDice() * 6.28, height = s * (0.8 + meadowDice() * 0.4);
+        if (!nearTrunk) field.add(kind, x, H.h(x, z) - 0.045, z, yaw, s, height, s);
       }
     }
   // Banks at the meadow entrance, the Downs lane and the woodland edge. Low
@@ -393,7 +404,7 @@ export function buildFlora(H: Heights): Flora {
   // its base rather than floating at the height of the middle of the patch.
   const bankDice = mulberry32(82091);
   for (const [cx, cz, span, heading] of [
-    [35, 40, 6.3, 0.71], [-7, 65, 5.2, -0.48], [19, 71, 4.0, 1.15],
+    [34, 43, 6.3, 0.71], [-7, 65, 5.2, -0.48], [19, 71, 4.0, 1.15],
     [54, 85, 5.7, 2.53], [-21, 77, 5.1, 0.48], [-122, -106, 5.8, 1.84],
     [84, -86, 6.6, -0.66], [96, -59, 5.4, 2.41], [-89, 78, 4.3, 0.14],
   ]) {
@@ -406,7 +417,7 @@ export function buildFlora(H: Heights): Flora {
       const y = H.h(x, z);
       if (j === 0 || j === 10) {
         const w = j === 0 ? 1.72 : 0.86;
-        field.add('field-slate', x, y - 0.08, z, heading, w, 0.97, w * 0.82);
+        stoneOnBank(x, z, heading, w, 0.97, w * 0.82);
       } else {
         const scale = 1.1 + 0.70 * bankDice();
         const kind = j % 5 === 0 ? 'fern' : across + 0.25 * along < 0 ? 'vetch' : 'oxeye';
@@ -521,6 +532,12 @@ export function buildFlora(H: Heights): Flora {
   for (const moved of movedBirches) {
     moved.trunk.x = moved.x;
     moved.trunk.z = moved.z;
+  }
+  // A mature field oak stands at the heel of the bank on the way out of
+  // the Hollow. Both paths skirt its roots and its silhouette frames the fork.
+  if (!inClearing(41.4, 38.9) && roadDist(41.4, 38.9) > 6 &&
+      !trunks.some(t => Math.hypot(t.x - 41.4, t.z - 38.9) < 4)) {
+    tree('oak', 41.4, 38.9, 1.21);
   }
   field.build();
   field.group.name = 'flora';
