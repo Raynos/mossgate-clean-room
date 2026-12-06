@@ -83,20 +83,25 @@ export function verifyCameraTargets(root, lock) {
   const reachable = readEvidence(root, 'tools/media/reachable.js');
   const trailer = readEvidence(root, 'tools/media/trailer/shots.js');
   const cuts = JSON.parse(readEvidence(root, 'tools/media/trailer/cuts.json'));
-  const stillIds = new Function(shots + '\nreturn MEDIA_SHOTS.map(({ id }) => id);')();
-  const motionIds = new Function(shots + '\n' + clips + '\nreturn MEDIA_CLIPS.map(({ id }) => id);')();
-  const reachableIds = new Function(shots + '\n' + reachable + '\nreturn MEDIA_REACHABLE.map(({ id }) => id);')();
+  const stills = new Function(shots + '\nreturn MEDIA_SHOTS;')();
+  const motion = new Function(shots + '\n' + clips + '\nreturn MEDIA_CLIPS;')();
+  const poses = new Function(shots + '\n' + reachable + '\nreturn MEDIA_REACHABLE;')();
   const trailerIds = new Function('const window = { TRAILER: { shots: [] } };\n' + trailer +
     '\nreturn window.TRAILER.shots.map(({ name }) => "trailer/" + name);')();
-  const expected = [...stillIds, ...motionIds, ...reachableIds, ...trailerIds];
-  if (Object.values(cuts.edits).some(edit => edit.shots.some(shot => shot.card))) expected.push('trailer/card');
+  const expected = new Map([
+    ...stills.map(({ id, views = ['d', 'l', 'p'] }) => [id, views]),
+    ...motion.map(({ id, views = ['p'] }) => [id, views]),
+    ...poses.map(({ id, views }) => [id, views]),
+    ...trailerIds.map(id => [id, ['l', 'p']]),
+  ]);
+  if (Object.values(cuts.edits).some(edit => edit.shots.some(shot => shot.card))) expected.set('trailer/card', ['l', 'p']);
   const ids = new Set(registry.entries.map(row => row.camera));
-  if (registry.version !== 1 || ids.size !== registry.entries.length || ids.size !== expected.length ||
-      expected.some(id => !ids.has(id))) throw Error('Camera registry must cover all catalogue entries and registered reachable poses');
+  if (registry.version !== 1 || ids.size !== registry.entries.length || ids.size !== expected.size ||
+      [...expected.keys()].some(id => !ids.has(id))) throw Error('Camera registry must cover all catalogue entries and registered reachable poses');
   const validTargets = list => list.length > 0 && new Set(list).size === list.length && list.every(id => targets.has(id));
   for (const row of registry.entries) {
     if (!registry.precedence[row.type] || !validTargets([row.primary, ...row.secondary]) ||
-        !row.layouts.length || row.layouts.some(layout => !['d', 'l', 'p'].includes(layout))) {
+        JSON.stringify([...row.layouts].sort()) !== JSON.stringify([...expected.get(row.camera)].sort())) {
       throw Error('Invalid camera-to-target assignment: ' + row.camera);
     }
   }
@@ -216,6 +221,10 @@ export function verifyBlindReceipt(root, receipt, { candidateRevision, targetHas
       sha256(packetBytes) !== seal.packetSha256 || sha256(keyBytes) !== packet.keyCommitment ||
       seal.keyCommitment !== packet.keyCommitment ||
       !(Date.parse(seal.sealedAt) <= Date.parse(receipt.revealedAt))) throw Error('Invalid blind packet commitment chain');
+  const scenes = packet.scenePlan.filter(scene => scene.kind === 'real');
+  if (scenes.length < 1 || scenes.length > 4 || packet.scenePlan.length !== scenes.length + 3) {
+    throw Error('Packet must have one to four real groups and three calibration groups');
+  }
   const contents = panels => panels.map(({ scene, kind, role, sha256, sourceSha256 }) =>
     JSON.stringify([scene, kind, role, sha256, sourceSha256])).sort();
   if (JSON.stringify(contents(key.claude)) !== JSON.stringify(contents(key.codex))) {

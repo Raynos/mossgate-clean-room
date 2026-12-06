@@ -54,7 +54,9 @@ if (!inputPath) {
 }
 
 const manifest = JSON.parse(await readFile(inputPath, 'utf8'));
-if (!Array.isArray(manifest.scenes) || manifest.scenes.length === 0) throw Error('Manifest has no scenes.');
+if (!Array.isArray(manifest.scenes) || manifest.scenes.length === 0 || manifest.scenes.length > 4) {
+  throw Error('A blind packet must contain one to four review scenes.');
+}
 const sourceDir = dirname(resolve(inputPath));
 const seed = (await readFile(resolve(sourceDir, manifest.seedFile), 'utf8')).trim();
 const commitment = JSON.parse(await readFile(resolve(sourceDir, manifest.seedCommitment), 'utf8'));
