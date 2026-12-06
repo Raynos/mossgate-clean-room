@@ -337,11 +337,12 @@ function foldedBrim(g: Geo, hy: number, color: number, head: number, underfoldCo
       const rearGather = Math.max(0, Math.cos(a + 1.69 - t * 0.35)) ** 10;
       const temple = Math.max(0, Math.cos(a - 0.51 - t * 0.46)) ** 14;
       const pinch = Math.max(0, Math.cos(a - 2.34 + t * 0.32)) ** 12;
-      const roll = Math.sin(Math.PI * t), breadth = 1 + (0.13 * temple - 0.13 * pinch - 0.09 * rearGather) * roll;
+      const roll = Math.sin(Math.PI * t), breadth = 1 + (0.13 * temple - 0.065 * pinch - 0.09 * rearGather) * roll;
+      const forehead = Math.max(0, Math.cos(a - 1.96)) ** 4;
       welt.push(x * rx * breadth + 0.005, hy + height + 0.072 * x + 0.015 * z
         + (0.009 - t * 0.017) * Math.cos(3 * a)
         + 0.035 * temple * (1 - t) - 0.025 * rearGather * (1 - t) + 0.022 * pinch * t,
-        z * rz * breadth + 0.002);
+        z * rz * breadth + 0.002 + 0.013 * forehead * (0.30 + 0.70 * roll));
       const turned = row === 0 ? 0.82 : row === 1 ? 0.43 : 0.09;
       const c = gold.clone().lerp(underfold, Math.min(1, turned + roll * (0.55 * pinch + 0.46 * rearGather)));
       colors.push(...c.toArray());
@@ -372,7 +373,9 @@ function foldedBrim(g: Geo, hy: number, color: number, head: number, underfoldCo
 }
 
 export function foldedCap(g: Geo, hy: number, color: number, head: number, hat: number, underfoldColor: number): void {
-  foldedBrim(g, hy, color, head, underfoldColor);
+  const gold = pigment(color).multiply(pigment(0xffeedc));
+  const underside = pigment(underfoldColor).lerp(gold, 0.28);
+  foldedBrim(g, hy, gold.getHex(), head, underside.getHex());
   // inner x/y, outer x/y, centre z, front-to-back radius
   const rings = [
     [-0.182, 0.146, 0.190, 0.263, -0.009, 0.178],
@@ -395,30 +398,32 @@ export function foldedCap(g: Geo, hy: number, color: number, head: number, hat: 
     [-0.326, 0.236, -0.332, 0.236, -0.110, 0.003],
   ];
   const sides = 22, positions: number[] = [], colors: number[] = [], indices: number[] = [];
-  const gold = pigment(color), ochre = gold.clone().multiply(pigment(0xb78c73));
-  const edge = gold.clone().lerp(pigment(0xffe99e), 0.39);
+  const ochre = gold.clone().multiply(pigment(0xad7855));
+  const light = gold.clone().lerp(pigment(0xffce74), 0.36);
   for (const [i, [ix, iy, ox, oy, cz, depth]] of rings.entries()) {
     const t = i / 10;
     for (let j = 0; j < sides; j++) {
-      // Put adjacent columns on the lip and in the hollow of a diagonal fold.
-      // It stays continuous as the crown narrows, even with just 22 sides.
+      // The cloth compresses on the inside of the bend. Wider front and back
+      // panels meet there, then spread out into the round neck of the pom.
       const step = Math.min(j, sides - j), regular = step * 2 * Math.PI / sides;
-      const crease = Math.acos(0.78 - 1.44 * Math.min(t, 0.8));
-      const angle = step < 4 ? step / 4 * (crease - 0.18) :
-        step < 6 ? crease - 0.18 + (step - 4) * 0.18 :
-        blend(crease + 0.18, Math.PI, (step - 6) / 5);
-      const a = blend(angle, regular, THREE.MathUtils.smoothstep(t, 0.62, 0.96));
+      const crease = 1.89 + 0.54 * THREE.MathUtils.smoothstep(t, 0.03, 0.51);
+      const lip = crease - 0.18, valley = crease + 0.10;
+      const sewn = step <= 6 ? step / 6 * lip : step <= 8 ? blend(lip, valley, (step - 6) / 2) :
+        blend(valley, Math.PI, (step - 8) / 3);
+      const a = blend(sewn, regular, THREE.MathUtils.smoothstep(t, 0.50, 0.93));
       const cross = Math.cos(a), z = Math.sin(a) * (j > sides / 2 ? -1 : 1);
-      const gather = Math.exp(-(((t - 0.27) / 0.22) ** 2));
-      const tuck = Math.exp(-(((a - crease) / 0.11) ** 2)) * gather;
-      const ridge = Math.exp(-(((a - crease + 0.18) / 0.20) ** 2)) * gather;
-      const hem = gaussian((cross + 0.72 - 0.48 * t) / 0.24, (t - 0.54) / 0.19);
+      const load = THREE.MathUtils.smoothstep(t, 0.06, 0.34) * (1 - THREE.MathUtils.smoothstep(t, 0.44, 0.71));
+      const tucked = load * THREE.MathUtils.smoothstep(a, lip, valley)
+        * (1 - THREE.MathUtils.smoothstep(a, valley, valley + 0.66));
+      const raised = load * Math.max(0, 1 - Math.abs(a - lip) / 0.44);
+      // A second, shallow dart runs out near the lifted eave.
+      const dart = gaussian((a - 0.46 - 0.88 * t) / 0.29, (t - 0.19) / 0.16);
       const k = (1 + cross) / 2;
       positions.push(blend(ix, ox, k), hy + blend(iy, oy, k),
-        cz + depth * z * (1 - 0.29 * tuck - 0.29 * hem + 0.085 * ridge));
-      const underside = Math.max(0, -cross) * Math.exp(-((t - 0.68) ** 2) / 0.13);
-      const tone = gold.clone().lerp(ochre, Math.min(1, 0.78 * tuck + 0.55 * hem + 0.71 * underside))
-        .lerp(edge, 0.56 * ridge + (i >= 12 ? 0.35 : 0));
+        cz + depth * z * (1 - 0.26 * tucked + 0.06 * raised - 0.13 * dart));
+      const shade = Math.max(0, -cross) * Math.exp(-((t - 0.64) ** 2) / 0.15);
+      const tone = gold.clone().lerp(ochre, Math.min(1, 0.93 * tucked + 0.81 * shade + 0.42 * dart))
+        .lerp(light, 0.45 * raised + (i >= 12 ? 0.35 : 0));
       colors.push(...tone.toArray());
       if (i) {
         const lo = (i - 1) * sides + j, next = (i - 1) * sides + (j + 1) % sides;
