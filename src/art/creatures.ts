@@ -104,8 +104,9 @@ export function plate(g: Geo, pts: [number, number][], thick: number, at: Placem
 /** Four-legged gait. legs = [FL, FR, BL, BR]. run 0 = trot, 1 = bound. */
 export function gait(rig: Rig, legs: number[], ph: number, amp: number, run: number): void {
   const a = Math.sin(ph), b = Math.sin(ph + Math.PI);
-  const f = Math.sin(ph), k = Math.sin(ph + 2.2);
-  const fl = a + (f - a) * run, fr = b + (f - b) * run, bl = b + (k - b) * run, br = a + (k - a) * run;
+  // A leading forefoot lands before its partner; the hind pair follows through in sequence.
+  const fl = a, fr = b + (Math.sin(ph - 0.54) - b) * run;
+  const bl = b + (Math.sin(ph + 2.25) - b) * run, br = a + (Math.sin(ph + 1.74) - a) * run;
   rig.r(legs[0], -fl * amp); rig.r(legs[1], -fr * amp); rig.r(legs[2], -bl * amp); rig.r(legs[3], -br * amp);
 }
 

@@ -585,6 +585,18 @@ export function buildWeapon(id: WeaponId, tier = 0): WeaponModel {
   const metal = [0x8f959c, 0xa9b0b8, 0xc2c9d2, 0xd8c070, 0xe8d48a, 0xfff0b0][Math.min(5, tier)];
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const X = Math.PI / 2;
+  // Raised leather seams catch a narrow side light when the hand turns.
+  const wrapGrip = (mesh: Geo, start: number, end: number, radius: number, vertical = false) => {
+    const seam: [number, number, number, number][] = [];
+    const steps = 30;
+    for (let i = 0; i <= steps; i++) {
+      const angle = i * Math.PI / 3, along = start + (end - start) * i / steps;
+      const x = radius * Math.cos(angle), y = radius * Math.sin(angle);
+      seam.push(vertical ? [x, along, 0.05 + y, 0.005] : [x, y, along, 0.005]);
+    }
+    mesh.sweep(seam, 4, { color: 0x744b34, colorTop: 0xd19b65 });
+  };
+  if (id !== 'billhooks' && id !== 'longbow') wrapGrip(g, -0.105, 0.075, id === 'greatsword' ? 0.03 : 0.033);
   switch (id) {
     case 'staff': {
       g.sweep([[0, 0, -0.55, 0.033], [0, 0, 0.24, 0.028], [0.008, -0.012, 0.81, 0.027], [0, 0.016, 1.1, 0.033],
@@ -622,6 +634,7 @@ export function buildWeapon(id: WeaponId, tier = 0): WeaponModel {
     }
     case 'billhooks': {
       const one = (gg: Geo) => {
+        wrapGrip(gg, -0.105, 0.074, 0.027);
         gg.limb(0, 0, -0.12, 0, 0, 0.2, 0.026, 0.028, 6, { color: 0x6a4a2c });
         forgedPlate(gg, [[-0.025, 0.2], [-0.055, 0.367], [-0.043, 0.572], [-0.02, 0.681], [0.019, 0.749],
           [0.103, 0.765], [0.182, 0.719], [0.207, 0.633], [0.182, 0.574], [0.144, 0.638], [0.105, 0.653],
@@ -639,7 +652,11 @@ export function buildWeapon(id: WeaponId, tier = 0): WeaponModel {
         g.sweep([[0, 0, 0.584, 0.021], [0.043 * side, 0.013, 0.653, 0.016], [0.069 * side, 0.072, 0.755, 0.012],
           [0.043 * side, 0.114, 0.845, 0.018]], 5, { color: 0x805431, colorTop: 0xe0b36b });
       }
-      g.sphere(0.07, [0, 0.12, 0.84, 0, 0, 0, 1, 0.55, 1], { color: 0x6a4428, colorTop: 0x8a5a34 }, 6, 4);
+      g.sphere(0.07, [0, 0.12, 0.84, 0, 0, 0, 1, 0.55, 1], { color: 0x6a4428, colorTop: 0x8a5a34 }, 8, 5);
+      for (const side of [-1, 1]) {
+        g.sweep([[side * 0.046, 0.116, 0.797, 0.008], [side * 0.063, 0.132, 0.833, 0.009],
+          [side * 0.05, 0.137, 0.877, 0.006]], 4, { color: 0xe0b488 });
+      }
       g.ico(0.045, 0, [0, 0.15, 0.84], { color: 0x8f8d80 });
       g.cyl(0.03, 0.03, 0.12, 6, [0, 0, -0.05, X, 0, 0], { color: 0xc9493a });
       return { group: wrap(g), off: null, tip: V(0, 0.14, 0.86), base: V(0, 0, 0.3), ember: V(0, 0.17, 0.84), style: 'sling' };
@@ -650,10 +667,15 @@ export function buildWeapon(id: WeaponId, tier = 0): WeaponModel {
         g.sweep([[0, 0, 0.05, 0.031], [0, side * 0.145, 0.055, 0.034], [0, side * 0.302, 0.034, 0.041],
           [0, side * 0.476, -0.032, 0.038], [0, side * 0.611, -0.156, 0.029], [0, side * 0.66, -0.273, 0.019],
           [0, side * 0.693, -0.378, 0.016], [0, side * 0.712, -0.412, 0.012]], 7, { color: 0x714b2c, colorTop: 0xb68a52 }, 0.63);
+        // A narrow sapwood lamination follows the back of each bent limb into its horn nock.
+        g.sweep([[0, side * 0.135, 0.074, 0.011], [0, side * 0.301, 0.06, 0.015],
+          [0, side * 0.474, -0.012, 0.013], [0, side * 0.617, -0.145, 0.009],
+          [0, side * 0.685, -0.345, 0.006]], 5, { color: 0xb18a53, colorTop: 0xefcd84 });
         g.sweep([[0, side * 0.681, -0.345, 0.018], [0, side * 0.696, -0.383, 0.019],
           [0, side * 0.712, -0.412, 0.014], [0, side * 0.741, -0.418, 0.007]], 6, { color: 0xc7a66e, colorTop: 0xf6e2a7 });
       }
       g.cyl(0.036, 0.036, 0.16, 6, [0, -0.08, 0.05], { color: 0xc9493a });
+      wrapGrip(g, -0.075, 0.075, 0.036, true);
       const ty = 0.712, tz = -0.412;
       g.limb(0, ty, tz, 0, -ty, tz, 0.006, 0.006, 3, { color: 0xf2ead8 });
       const arrow = new Geo();
@@ -666,6 +688,13 @@ export function buildWeapon(id: WeaponId, tier = 0): WeaponModel {
       // a brass kettle that puffs cinders out of its spout
       g.sphere(0.17, [0, 0.02, 0.2, 0, 0, 0, 1, 0.85, 1.1], { color: shade(0xd0a444, 0.75), colorTop: 0xf0cf6a }, 9, 7);
       g.cyl(0.07, 0.09, 0.05, 8, [0, 0.14, 0.2], { color: 0xd0a444 });
+      // Rolled seams and peened rivets run around the two halves of the copper vessel.
+      g.cyl(0.174, 0.173, 0.013, 14, [0, 0.026, 0.2, 0, 0, 0, 1, 1, 1.1], { color: 0x82602f, colorTop: 0xe8bf65 });
+      for (let i = 0; i < 8; i++) {
+        const angle = i * Math.PI / 4;
+        g.ico(0.011, 0, [Math.sin(angle) * 0.168, 0.051, 0.2 + Math.cos(angle) * 0.185],
+          { color: 0xb98546, colorTop: 0xf8d585 });
+      }
       g.ico(0.035, 0, [0, 0.21, 0.2], { color: 0x3c3f45 });
       g.sweep([[0, -0.041, 0.326, 0.064], [0, -0.022, 0.409, 0.064], [0, 0.032, 0.466, 0.047],
         [0, 0.083, 0.521, 0.033], [0, 0.095, 0.597, 0.035], [0, 0.107, 0.642, 0.045]],

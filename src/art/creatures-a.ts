@@ -124,7 +124,8 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
         }
       }
       // the face
-      g.cone(0.21, 0.38, 8, [0, 0.36, 0.4, H, 0, 0], { color: 0xe9d7ae, colorTop: 0xc9a67a, bone: HEAD });
+      g.sweep([[0, 0.365, 0.362, 0.185], [0, 0.374, 0.467, 0.205], [0, 0.363, 0.596, 0.148],
+        [0, 0.35, 0.719, 0.071], [0, 0.365, 0.785, 0.042]], 9, { color: 0xbe936a, colorTop: 0xead5ac, bone: HEAD }, 0.9);
       g.ico(0.055, 1, [0, 0.365, 0.79], { color: 0x2a1c16, bone: HEAD });
       eyes(g, 0.12, 0.45, 0.52, 0.045, HEAD);
       for (const s of [1, -1]) g.ico(0.07, 1, [0.17 * s, 0.55, 0.4, 0, 0, 0, 1, 1, 0.5], { color: 0xb98a62, bone: HEAD });
@@ -188,23 +189,42 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       g.cyl(0.2, 0.21, 0.05, 9, [0, 0.7, 0], { color: shadeHex(hat, 0.7), bone: BODY });
       g.lathe([[0.42, 0.14], [0.4, 0.2], [0.3, 0.36]], 9, [0, 0, 0], { color: shadeHex(robe, 0.66), colorTop: shadeHex(robeTop, 0.72), bone: HEM });
       g.cyl(0.16, 0.2, 0.07, 9, [0, 1.07, 0], { color: deep ? 0x6a5a9a : 0x8f9cc4, bone: CHEST });
-      g.sphere(0.17, [0, 1.22, 0.01], { color: 0x171a26, bone: HEAD }, 9, 7);
-      eyes(g, 0.07, 1.215, 0.15, 0.04, HEAD, eye, 2.4);
+      g.sphere(old ? 0.205 : 0.17, [0, 1.22, 0.01], { color: 0x171a26, bone: HEAD }, 9, 7);
+      eyes(g, old ? 0.097 : 0.07, old ? 1.239 : 1.215, old ? 0.19 : 0.15, old ? 0.044 : 0.04, HEAD, eye, old ? 1.35 : 2.4);
       // the hat: a snuffer bell with its crooked handle
-      g.loft([[1.254, 0.325, 0.309, -0.005, -0.02], [1.321, 0.262, 0.252, 0.006, -0.034],
-        [1.431, 0.206, 0.201, 0.012, -0.056], [1.638, old ? 0.151 : 0.122, 0.13, 0.019, -0.068],
-        [1.802, 0.071, 0.062, -0.014, -0.08], [1.862, 0.027, 0.03, -0.002, -0.084]], 10,
+      const lift = old ? 0.118 : 0;
+      g.loft([[1.254 + lift, 0.325, 0.309, -0.005, -0.02], [1.321 + lift, 0.262, 0.252, 0.006, -0.034],
+        [1.431 + lift, 0.206, 0.201, 0.012, -0.056], [1.638 + lift, old ? 0.151 : 0.122, 0.13, 0.019, -0.068],
+        [1.802 + lift, 0.071, 0.062, -0.014, -0.08], [1.862 + lift, 0.027, 0.03, -0.002, -0.084]], 10,
         { color: hat, colorTop: hatTop, bone: HEAD }, 0.012);
-      g.cyl(0.33, 0.33, 0.045, 9, [0, 1.235, -0.02, -0.1, 0, 0], { color: shadeHex(hat, 0.8), bone: HEAD });
+      g.cyl(0.33, 0.33, 0.045, 9, [0, 1.235 + lift, -0.02, -0.1, 0, 0], { color: shadeHex(hat, 0.8), bone: HEAD });
       // the inside of the bell catches what light there is: a warm rim under the brim
-      g.cyl(0.3, 0.26, 0.03, 9, [0, 1.205, -0.02, -0.1, 0, 0], { color: deep ? 0x9a8ad0 : 0xf0b04a, bone: HEAD, glow: 0.35 });
-      g.limb(0, 1.83, -0.08, 0, 1.95, -0.2, 0.025, 0.022, 5, { color: shadeHex(hat, 0.8), bone: HEAD });
-      g.limb(0, 1.95, -0.2, 0, 1.88, -0.34, 0.022, 0.02, 5, { color: shadeHex(hat, 0.8), bone: HEAD });
-      g.ico(0.04, 0, [0, 1.87, -0.36], { color: hatTop, bone: HEAD });
+      g.cyl(0.3, 0.26, 0.03, 9, [0, 1.205 + lift, -0.02, -0.1, 0, 0], { color: deep ? 0x9a8ad0 : 0xf0b04a, bone: HEAD, glow: 0.35 });
+      g.limb(0, 1.83 + lift, -0.08, 0, 1.95 + lift, -0.2, 0.025, 0.022, 5, { color: shadeHex(hat, 0.8), bone: HEAD });
+      g.limb(0, 1.95 + lift, -0.2, 0, 1.88 + lift, -0.34, 0.022, 0.02, 5, { color: shadeHex(hat, 0.8), bone: HEAD });
+      g.ico(0.04, 0, [0, 1.87 + lift, -0.36], { color: hatTop, bone: HEAD });
       if (old) {
+        // Raised brows and a hooked nose emerge below the brass hat brim.
+        for (const side of [-1, 1]) {
+          g.sweep([[side * 0.024, 1.233, 0.192, 0.022], [side * 0.078, 1.252, 0.186, 0.034],
+            [side * 0.139, 1.242, 0.146, 0.027], [side * 0.196, 1.209, 0.089, 0.008]], 6,
+            { color: 0x6c7890, colorTop: 0xb0c3d2, bone: HEAD }, 0.57);
+        }
+        g.sweep([[0, 1.224, 0.153, 0.038], [0, 1.187, 0.203, 0.047],
+          [0, 1.151, 0.238, 0.032], [0, 1.132, 0.215, 0.009]], 6, { color: 0x586375, colorTop: 0x9eabc4, bone: HEAD });
         // a crown of candle stubs he has put out, and a long beard of cold smoke
-        for (let i = 0; i < 9; i++) { const th = (i / 9) * TAU; const x = Math.sin(th) * 0.3, z = Math.cos(th) * 0.3 - 0.02; g.cyl(0.035, 0.04, 0.1 + (i % 3) * 0.035, 6, [x, 1.26, z], { color: 0xf1e7cc, bone: HEAD }); g.cyl(0.008, 0.008, 0.04, 4, [x, 1.36 + (i % 3) * 0.035, z], { color: 0x1a1612, bone: HEAD }); }
-        for (let i = 0; i < 5; i++) g.cone(0.07 - i * 0.008, 0.34 - Math.abs(i - 2) * 0.07, 5, [(i - 2) * 0.055, 1.14, 0.13, Math.PI - 0.15, 0, 0], { color: 0xb9c4dc, colorTop: 0x7c88a8, bone: HEAD });
+        for (let i = 0; i < 9; i++) { const th = (i / 9) * TAU; const x = Math.sin(th) * 0.3, z = Math.cos(th) * 0.3 - 0.02; g.cyl(0.035, 0.04, 0.1 + (i % 3) * 0.035, 6, [x, 1.26 + lift, z], { color: 0xf1e7cc, bone: HEAD }); g.cyl(0.008, 0.008, 0.04, 4, [x, 1.36 + lift + (i % 3) * 0.035, z], { color: 0x1a1612, bone: HEAD }); }
+        for (let k = -2; k <= 2; k++) {
+          const spread = k * 0.054, tip = 0.735 + Math.abs(k) * 0.088;
+          g.sweep([[spread, 1.153, 0.152, 0.041], [spread * 1.13, 1.09, 0.217, 0.062],
+            [spread * 1.27, tip + 0.12, 0.284, 0.045], [spread * 0.91, tip, 0.312, 0.005]], 6,
+            { color: 0x73839d, colorTop: 0xc1cee1, bone: HEAD }, 0.64);
+        }
+        for (const side of [-1, 1]) {
+          g.sweep([[side * 0.104, 1.057, 0.093, 0.033], [side * 0.236, 0.974, 0.142, 0.037],
+            [side * 0.311, 0.855, 0.179, 0.025], [side * 0.345, 0.688, 0.178, 0.013]], 5,
+            { color: 0x544569, colorTop: 0x998bb2, bone: CHEST }, 0.51);
+        }
       }
       if (cap) { g.box(0.2, 0.07, 0.02, [0, 1.42, 0.25, -0.4, 0, 0], { color: 0xd8443a, bone: HEAD }); g.cone(0.04, 0.3, 4, [0.12, 1.5, -0.1, -0.6, 0, -0.4], { color: 0xd8443a, bone: HEAD }); }
       if (deep) for (const s of [1, -1]) g.cone(0.05, 0.5, 4, [0.16 * s, 1.0, -0.14, Math.PI - 0.5, 0, 0], { color: 0x6a5a9a, bone: CHEST });
@@ -294,7 +314,15 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       g.ico(0.17, 1, [0, 0.84, 0.62, 0, 0, 0, 0.95, 0.88, 1.05], { color: bark, bone: HEAD });
       g.limb(0, 0.83, 0.68, 0, 0.79, 0.99, 0.11, 0.07, 6, { color: shadeHex(bark, 1.12), bone: HEAD });
       g.ico(0.045, 0, [0, 0.815, 1.0], { color: 0x1c1410, bone: HEAD });
-      g.box(0.13, 0.045, 0.3, [0, 0.72, 0.82], { color: belly, bone: JAW });
+      g.sweep([[0, 0.748, 0.655, 0.094], [0, 0.714, 0.785, 0.087],
+        [0, 0.718, 0.947, 0.064], [0, 0.739, 0.991, 0.038]], 7,
+        { color: shadeHex(belly, 0.72), colorTop: belly, bone: JAW }, 0.56);
+      for (const side of [-1, 1]) {
+        // A cheek separates the eye socket from the long muzzle in profile.
+        g.sweep([[side * 0.095, 0.878, 0.68, 0.043], [side * 0.164, 0.824, 0.661, 0.083],
+          [side * 0.147, 0.757, 0.601, 0.066], [side * 0.147, 0.714, 0.527, 0.011]], 6,
+          { color: shadeHex(bark, 0.75), colorTop: belly, bone: HEAD }, 0.69);
+      }
       for (const s of [1, -1]) { g.cone(0.018, 0.05, 4, [0.045 * s, 0.74, 0.93], { color: 0xfff6dc, bone: JAW }); g.cone(0.018, 0.05, 4, [0.05 * s, 0.775, 0.95, Math.PI, 0, 0], { color: 0xfff6dc, bone: HEAD }); }
       eyes(g, 0.1, 0.89, 0.72, 0.034, HEAD, eye, 1.8);
       // a heavy brow, drawn down toward the nose
@@ -378,6 +406,9 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       // the lid of the mouth, hinged at the back
       g.ico(0.52, 2, [0, 0.74, 0.22, 0, 0, 0, 1.08, 0.42, 0.98], { color: skin, colorTop: top, lumpy: 0.035, bone: HEAD });
       for (const s of [1, -1]) {
+        g.sweep([[0.145 * s, 0.683, 0.715, 0.025], [0.336 * s, 0.67, 0.598, 0.034],
+          [0.491 * s, 0.675, 0.409, 0.04], [0.528 * s, 0.715, 0.229, 0.018]], 6,
+          { color: shadeHex(skin, 0.62), colorTop: belly, bone: HEAD }, 0.7);
         g.ico(0.18, 1, [0.3 * s, 0.98, 0.34], { color: top, bone: HEAD });
         g.ico(0.125, 1, [0.33 * s, 1.0, 0.42], { color: 0xf4d24a, bone: HEAD, glow: 0.25 });
         g.box(0.11, 0.035, 0.03, [0.345 * s, 1.0, 0.535, 0, 0.25 * s, 0], { color: 0x1a1612, bone: HEAD });

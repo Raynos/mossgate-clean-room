@@ -42,7 +42,7 @@ function buildBoar(g: Geo, saddled: boolean): void {
   g.ico(0.33, 2, [0, 0.8, 0.7, 0, 0, 0, 1, 0.98, 1.05], { color: coat, colorTop: dark, bone: HEAD });
   g.limb(0, 0.72, 0.82, 0, 0.64, 1.16, 0.24, 0.165, 8, { color: shadeHex(coat, 1.08), bone: HEAD });
   g.cyl(0.165, 0.15, 0.07, 8, [0, 0.635, 1.18, Math.PI / 2 - 0.22, 0, 0], { color: pink, colorTop: shadeHex(pink, 1.1), bone: HEAD });
-  for (const s of [1, -1]) g.ico(0.03, 0, [0.06 * s, 0.645, 1.215, 0, 0, 0, 1, 1.4, 0.5], { color: 0x6a3a34, bone: HEAD });
+  for (const s of [1, -1]) g.ico(0.03, 0, [0.064 * s, 0.669, 1.251, -0.22, 0, 0, 1, 1.38, 0.59], { color: 0x6a3a34, bone: HEAD });
   // tusks: up and round from the jaw
   for (const s of [1, -1]) {
     g.sweep([[0.155 * s, 0.597, 0.979, 0.051], [0.216 * s, 0.603, 1.033, 0.056], [0.268 * s, 0.657, 1.078, 0.045],
@@ -67,18 +67,38 @@ function buildBoar(g: Geo, saddled: boolean): void {
     const k = z < 0 ? -0.05 : 0.02;
     g.limb(0.25 * sx, 0.56, z, 0.25 * sx, 0.27, z + k, 0.135, 0.085, 6, { color: coat, colorTop: dark, bone: i });
     g.limb(0.25 * sx, 0.27, z + k, 0.25 * sx, 0.07, z + 0.01, 0.08, 0.07, 6, { color: dark, bone: i });
-    g.ico(0.085, 0, [0.25 * sx, 0.05, z + 0.04, 0, 0, 0, 1, 0.62, 1.25], { color: hoof, bone: i });
+    for (const toe of [-1, 1]) {
+      g.sweep([[0.25 * sx + toe * 0.023, 0.091, z + 0.017, 0.043],
+        [0.25 * sx + toe * 0.037, 0.049, z + 0.057, 0.052],
+        [0.25 * sx + toe * 0.043, 0.027, z + 0.123, 0.026]], 6, { color: hoof, colorTop: 0x554338, bone: i });
+    }
   }
   if (saddled) {
     // a woven girth blanket in the lamplighter's colours, a little saddle, a bedroll and a lantern
-    g.cyl(0.5, 0.5, 0.56, 12, [0, 0.79, -0.08, Math.PI / 2, 0, 0, 1, 1, 1], { color: 0x2c7470, colorTop: 0x3a8f88, bone: HIPS, bone2: CHEST }, true);
-    for (const z of [-0.36, 0.2]) g.cyl(0.512, 0.512, 0.05, 12, [0, 0.79, z, Math.PI / 2, 0, 0], { color: 0xf0b23a, bone: z < 0 ? HIPS : CHEST }, true);
+    // The cloth lies over the back and ends high on each flank, exposing belly and forelegs.
+    const selvage = [-0.405, -0.371, -0.325, 0.129, 0.174, 0.204];
+    for (let band = 0; band < selvage.length - 1; band++) {
+      const cloth = new THREE.BufferGeometry(), verts: number[] = [], indices: number[] = [];
+      for (let j = 0; j <= 12; j++) {
+        const angle = (j / 6 - 1) * 1.8, drop = Math.max(0, Math.abs(angle) - 1.14);
+        for (const z of [selvage[band], selvage[band + 1]]) {
+          verts.push(Math.sin(angle) * (0.48 - 0.035 * Math.abs(z)), 0.802 + Math.cos(angle) * 0.49 - drop * 0.052,
+            z - drop * (z < -0.2 ? 0.151 : 0.034));
+        }
+        if (j < 12) { const n = j * 2; indices.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); }
+      }
+      cloth.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+      cloth.setIndex(indices); cloth.computeVertexNormals();
+      const stripe = band === 1 || band === 3;
+      g.add(cloth, { color: stripe ? 0xbb823c : 0x286367, colorTop: stripe ? 0xf1c25f : 0x408287, bone: HIPS, bone2: CHEST });
+      cloth.dispose();
+    }
     g.sphere(0.24, [0, 1.25, -0.08, 0, 0, 0, 1.05, 0.34, 1.35], { color: 0x6a4428, colorTop: 0x8a5a34, bone: HIPS, bone2: CHEST }, 8, 5);
     g.ico(0.07, 0, [0, 1.33, 0.22, 0, 0, 0, 1, 1.2, 0.8], { color: 0x8a5a34, bone: CHEST });
-    g.cyl(0.1, 0.1, 0.46, 7, [0, 1.27, -0.5, 0, 0, Math.PI / 2], { color: 0xc9493a, colorTop: 0xe0705a, bone: HIPS });
+    g.cyl(0.1, 0.1, 0.46, 7, [0.23, 1.27, -0.5, 0, 0, Math.PI / 2], { color: 0xc9493a, colorTop: 0xe0705a, bone: HIPS });
     for (const s of [1, -1]) g.cyl(0.105, 0.105, 0.04, 7, [0.15 * s, 1.27, -0.5, 0, 0, Math.PI / 2], { color: 0xf2ead8, bone: HIPS });
     g.limb(-0.44, 1.02, -0.3, -0.5, 0.86, -0.3, 0.012, 0.012, 4, { color: 0x3c3f45, bone: HIPS });
-    g.cyl(0.055, 0.065, 0.12, 6, [-0.5, 0.79, -0.3], { color: 0xffd98a, bone: HIPS, glow: 1.1 });
+    g.cyl(0.055, 0.065, 0.12, 6, [-0.5, 0.74, -0.3], { color: 0xffd98a, bone: HIPS, glow: 1.1 });
     g.cone(0.08, 0.06, 6, [-0.5, 0.88, -0.3], { color: 0x3c3f45, bone: HIPS });
     g.cyl(0.07, 0.07, 0.02, 6, [-0.5, 0.725, -0.3], { color: 0x3c3f45, bone: HIPS });
   }

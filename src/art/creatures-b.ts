@@ -44,7 +44,12 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       g.ico(0.3, 1, [0, 2.2, 0.3, 0, 0, 0, 1.05, 0.9, 1], { color: light, lumpy: 0.04, bone: HEAD, seed: 6 });
       g.box(0.4, 0.1, 0.08, [0, 2.24, 0.56], { color: 0x26221e, bone: HEAD });
       eyes(g, 0.11, 2.24, 0.58, 0.05, HEAD, eye, 2.2);
-      g.box(0.34, 0.1, 0.2, [0, 2.02, 0.48], { color: dark, bone: HEAD });
+      g.loft([[1.973, 0.119, 0.09, -0.019, 0.446], [2.02, 0.197, 0.119, -0.014, 0.476],
+        [2.101, 0.175, 0.122, 0.013, 0.473]], 7, { color: dark, colorTop: light, bone: HEAD }, 0.012);
+      for (const side of [-1, 1]) {
+        g.sweep([[0.016 * side, 2.286, 0.578, 0.048], [0.132 * side, 2.319, 0.565, 0.064],
+          [0.245 * side, 2.292, 0.513, 0.038]], 5, { color: dark, colorTop: light, bone: HEAD }, 0.7);
+      }
       if (v.rare) for (const [x, y, z, r, rx, rz] of [[0.3, 2.3, -0.4, 0.13, -0.5, -0.3], [-0.2, 2.4, -0.42, 0.16, -0.4, 0.3], [0.0, 2.05, -0.62, 0.12, -1.0, 0], [-0.5, 1.9, -0.45, 0.1, -0.8, 0.5]] as const) g.cone(r, r * 3.6, 5, [x, y, z, rx, 0, rz], { color: 0x9a5ad8, colorTop: 0xe6c0ff, bone: CHEST, glow: 0.9 });
       if (jack) {
         // a pick, a barrow wheel and half a rail stuck in the heap
@@ -169,7 +174,10 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       g.ico(0.22, 2, [0, 0.3, 0, 0, 0, 0, 0.95, 0.92, 1.55], { color: body, colorTop: shadeHex(body, 1.15), bone: BODY });
       g.sphere(0.19, [0, 0.26, 0.14, 0, 0, 0, 0.95, 0.9, 1.1], { color: chest, bone: BODY });
       g.ico(0.155, 1, [0, 0.45, 0.3], { color: body, bone: HEAD });
-      g.cone(0.065, 0.24, 5, [0, 0.43, 0.4, H + 0.15, 0, 0], { color: beak, colorTop: 0xc97a1c, bone: HEAD });
+      g.sweep([[0, 0.445, 0.384, 0.057], [0, 0.453, 0.432, 0.073], [0, 0.448, 0.516, 0.054],
+        [0, 0.415, 0.604, 0.026], [0, 0.39, 0.623, 0.006]], 6, { color: 0xa16a27, colorTop: beak, bone: HEAD }, 0.72);
+      g.sweep([[0, 0.407, 0.401, 0.047], [0, 0.397, 0.497, 0.04], [0, 0.406, 0.592, 0.011]], 6,
+        { color: 0x745023, colorTop: 0xd79535, bone: HEAD }, 0.71);
       eyes(g, 0.1, 0.48, 0.38, 0.035, HEAD, eye, storm ? 2.2 : 0.5);
       for (const s of [1, -1]) g.ico(0.014, 0, [0.105 * s, 0.48, 0.412], { color: 0x12141c, bone: HEAD });
       for (let i = 0; i < 3; i++) g.cone(0.03, 0.16 + i * 0.03, 4, [(i - 1) * 0.04, 0.56, 0.2, -1.0 - i * 0.1, 0, (1 - i) * 0.2], { color: storm ? 0xfff07a : body, bone: HEAD, glow: storm ? 1.2 : undefined });
@@ -233,7 +241,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
         // the horn: a ridged spiral, out, back, down and round
         const curl: [number, number, number, number][] = [[0.14 * s, 1.4, 0.72, 0.136]];
         for (let i = 0; i <= 13; i++) {
-          const th = (i / 13) * (bell ? 5.49 : 5.26), rad = 0.362 - i * 0.012;
+          const th = (i / 13) * (bell ? 5.67 : 5.26), rad = (bell ? 0.424 : 0.362) - i * 0.012;
           curl.push([(0.186 + i * 0.028) * s, 1.32 + Math.cos(th) * rad * 0.84, 0.658 - Math.sin(th) * rad,
             0.134 - i * 0.0094]);
         }
@@ -245,6 +253,11 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
         }
       }
       if (bell) {
+        for (const side of [-1, 1]) {
+          g.sweep([[0.09 * side, 1.4, 0.715, 0.076], [0.143 * side, 1.367, 0.879, 0.065],
+            [0.104 * side, 1.29, 0.961, 0.045], [0.055 * side, 1.192, 1.038, 0.012]], 6,
+            { color: woolS, colorTop: wool, bone: HEAD }, 0.57);
+        }
         g.cyl(0.25, 0.27, 0.07, 9, [0, 1.02, 0.62, 0.9, 0, 0], { color: 0xd8443a, bone: CHEST });
         g.cone(0.17, 0.26, 8, [0, 0.72, 0.74], { color: 0xc9a04a, colorTop: 0xffe07a, bone: CHEST });
         g.cyl(0.19, 0.19, 0.03, 8, [0, 0.72, 0.74], { color: 0x9a7a34, bone: CHEST });
