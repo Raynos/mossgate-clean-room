@@ -160,6 +160,15 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number): THREE.BufferGeomet
   return g.build();
 }
 
+// The tarn and its glacial banks share water-rounded grey stone.
+function tarnBoulder(seed: number): THREE.BufferGeometry {
+  const g = new Geo();
+  const r = mulberry32(seed);
+  g.ico(1, 1, [0, 0.35, 0, r(), r() * 6, r(), 1, 0.68 + r() * 0.2, 0.85 + r() * 0.3], { color: 0x77766c, colorTop: 0x9d9b8c, lumpy: 0.2, flat: true, seed, speckle: 0.05 });
+  if (r() > 0.4) g.ico(0.55, 1, [0.8, 0.1, 0.35, r(), r() * 6, r(), 1, 0.7, 1], { color: 0x6f6e66, colorTop: 0x94927f, lumpy: 0.12, flat: true, seed: seed + 1 });
+  return g.build();
+}
+
 function buildBush(seed: number, berries: boolean, detail = 1): THREE.BufferGeometry {
   const g = new Geo();
   const r = mulberry32(seed);
@@ -348,6 +357,7 @@ export function buildFlora(H: Heights): Flora {
   fieldstone.defines.FIELD_BOULDER = '';
   for (let v = 0; v < 3; v++) {
     const seed = 40 + v;
+    field.define(`tarnBoulder${v}`, { geo: tarnBoulder(seed), mat: rock, maxDist: 330, shadow: true });
     field.define(`boulder${v}`, { geo: fieldBoulder(seed), far: fieldBoulder(seed, true), lodAt: 38, mat: fieldstone, maxDist: 330, shadow: true });
   }
   const farBush = buildBush(5, false, 0);
@@ -435,7 +445,10 @@ export function buildFlora(H: Heights): Flora {
     const rocky = zone === 'quarry' ? 0.07 : zone === 'ridge' ? 0.075 : zone === 'downs' ? 0.022 : zone === 'bog' ? 0.012 : zone === 'thicket' ? 0.03 : 0.012;
     if (!onRoad && !wet && !clear && roll > 1 - rocky && slope < 0.55) {
       const s = 0.5 + size * size * 2.6;
-      field.add(`boulder${Math.floor(roll2 * 3)}`, x, h - 0.25 * s, z, r() * 6.28, s, s * (0.7 + r() * 0.5), s, 0.9 + r() * 0.2, (r() - 0.5) * 0.4, r() * 6.28);
+      // The glacial bowl includes the banks above the 22 m water disc.
+      const inTarnBowl = zone === 'ridge' && Math.hypot(x - P.tarn[0], z - P.tarn[1]) < 44;
+      const kind = inTarnBowl ? 'tarnBoulder' : 'boulder';
+      field.add(`${kind}${Math.floor(roll2 * 3)}`, x, h - 0.25 * s, z, r() * 6.28, s, s * (0.7 + r() * 0.5), s, 0.9 + r() * 0.2, (r() - 0.5) * 0.4, r() * 6.28);
       continue;
     }
 
