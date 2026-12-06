@@ -664,19 +664,23 @@ void main() {
     gl_FragColor = vec4(applyFog(col, vWp, pl), 1.0);
     return;
   }
-  float farLayer = smoothstep(145.0, 760.0, offMap);
+  float farLayer = smoothstep(130.0, 690.0, offMap);
   // The broad folds share the lighting of the playable hills. Retain some of
   // the geometric face at a distance to describe where one shoulder turns
   // into another, even when the atmospheric bands are close in value.
   if (dot(faceNormal, N) < 0.0) faceNormal = -faceNormal;
-  vec3 ridgeNormal = normalize(mix(N, faceNormal, 0.15));
+  vec3 ridgeNormal = normalize(mix(N, faceNormal, 0.13 + 0.10 * farLayer));
   float ridgeFace = dot(ridgeNormal, normalize(vec3(uSunDir.x, 0.34, uSunDir.z)));
   float sunPlane = smoothstep(0.05, 0.41, ridgeFace + (fieldWash - 0.5) * 0.16);
   float halfTone = smoothstep(-0.24, 0.13, ridgeFace);
   vec3 wooded = mix(vec3(0.026, 0.080, 0.077), vec3(0.067, 0.164, 0.112), halfTone);
   wooded = mix(wooded, vec3(0.217, 0.290, 0.108), sunPlane);
-  vec3 distant = mix(vec3(0.066, 0.121, 0.202), vec3(0.124, 0.227, 0.298), halfTone);
-  distant = mix(distant, vec3(0.222, 0.320, 0.293), sunPlane);
+  // Grey-blue shadow planes and lighter slate spurs stay legible across
+  // a valley. Let the sun exchange the two faces as it crosses the divide.
+  float crease = smoothstep(-0.22,-0.04,ridgeFace);
+  float shoulderLight = smoothstep(0.18,0.38,ridgeFace + (fieldWash-.5)*.05);
+  vec3 distant = mix(vec3(.067,.128,.258),vec3(.125,.204,.368),crease);
+  distant = mix(distant,vec3(.205,.282,.398),shoulderLight);
   // Tree belts follow the gullies and thin where the bare shoulders round
   // into sunlight. Their broken margins give scale to the outer ranges.
   vec2 contour = vWp.xz * 0.0013 + N.xz * 0.052;
@@ -685,8 +689,18 @@ void main() {
   float belt = smoothstep(0.46, 0.55, grove - 0.14 * N.y + 0.095);
   wooded *= mix(vec3(1.30, 1.24, 0.93), vec3(0.57, 0.78, 0.92), belt);
   distant *= mix(vec3(1.13, 1.12, 1.01), vec3(0.78, 0.89, 1.0), belt);
+  // Interlocking tree lines follow drainage seams. In the upper range
+  // the exposed edge of each tilted rock bed catches light above the grove.
+  vec2 strike = vec2(dot(vWp.xz,vec2(.82,-.57)),dot(vWp.xz,vec2(.57,.82)));
+  vec2 beds = vec2(strike.x*.0034, vWp.y*.016 + strike.x*.0038 - strike.y*.0025);
+  float breakUp = texture2D(uNoiseTex, vWp.xz*.0053).g;
+  float strata = texture2D(uNoiseTex,beds+vec2(.14*breakUp,.22*breakUp)).r;
+  float woodLine = smoothstep(.44,.56,strata + .28*(breakUp-.5) - .12*ridgeNormal.y);
+  float shelfEdge = smoothstep(.56,.69,strata) * (1.0-smoothstep(.73,.82,strata));
+  float flanks = smoothstep(140.,455.,offMap);
+  distant *= 1.0 + flanks * (.12 - .30*woodLine + .13*shelfEdge);
   vec3 ridgeLight = mix(wooded, distant, farLayer) * (uSkyColor * 0.76 + uSunColor * 0.43);
-  vec3 highCountry = mix(ridgeLight, lookHazeCol(uFogColor, 0.0), 0.04 + 0.20 * farLayer);
+  vec3 highCountry = mix(ridgeLight, lookHazeCol(uFogColor, 0.0), 0.035 + 0.13 * farLayer);
   col = mix(applyFog(col, vWp, pl), highCountry, foothills);
 #else
   col = applyFog(col, vWp, pl);
@@ -896,7 +910,20 @@ function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
     const middle = crest(386 + 78 * Math.sin(5 * angle + 0.8), 170);
     const range = crest(765 + 145 * Math.sin(3 * angle - 0.6), 305);
     const fold = ridged(x * 0.0022, z * 0.0022, 4, 611);
-    const far = 182 + fbm(x * 0.003, z * 0.003, 4, 601) * 59
+    // Spur crests divide the inner mountain face into rock ribs and steep
+    // drainage basins. Each spur follows a bent line from the high divide
+    // down to its foot; the two flanks erode at different angles.
+    const spill = angle * 13 + .98 * Math.sin(angle * 7 - .5) + .62 * Math.sin(angle * 4 + 1.6);
+    const channel = spill + out * .0029 + .43 * Math.sin(spill * 2 + out * .0041);
+    const phase = channel / Math.PI;
+    const across = phase - Math.floor(phase);
+    const spine = Math.min(across / .36, (1 - across) / .64);
+    const incision = (spine - .92) * (18 * middle + 42 * range);
+    // The southern catchment cuts a broad saddle between the upland and
+    // the eastern divide. Tributaries drain the pass down to the floodplain.
+    const catchment = smoothstep(.38,.94,Math.sin(angle+.12));
+    const erosion = (incision - catchment * (18 * middle + 26 * range)) * smoothstep(245,465,out);
+    const far = 182 + erosion + fbm(x * 0.003, z * 0.003, 4, 601) * 59
       + foothill * (20 + fold * 48) + middle * (52 + fold * 111)
       + range * (146 + fold * 178);
     const t = smoothstep(0, 140, out);
@@ -951,9 +978,38 @@ function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
     }
     if (r < 6) shoulderIndices = idx.length;
   }
+  // A far ridge cell can span more than forty metres. Recover the smaller
+  // shoulder between its corners while keeping the forest belt and the exact
+  // playable rim intact. Shared edge samples keep adjacent triangles joined.
+  const detailed: number[] = [];
+  const midpoint = new Map<number, number>();
+  const originalVertices = pos.length / 3;
+  const divideEdge = (a: number, b: number): number => {
+    const ax = pos[3 * a], az = pos[3 * a + 2];
+    const bx = pos[3 * b], bz = pos[3 * b + 2];
+    const nearEnd = Math.min(Math.max(Math.abs(ax), Math.abs(az)), Math.max(Math.abs(bx), Math.abs(bz)));
+    if (nearEnd < HALF + 478) return -1;
+    const key = Math.min(a, b) * originalVertices + Math.max(a, b);
+    const previous = midpoint.get(key);
+    if (previous !== undefined) return previous;
+    const x = (ax + bx) / 2, z = (az + bz) / 2;
+    const id = pos.length / 3;
+    pos.push(x, hAt(x, z), z);
+    midpoint.set(key, id);
+    return id;
+  };
+  for (let k = 0; k < idx.length; k += 3) {
+    const a = idx[k], b = idx[k + 1], c = idx[k + 2];
+    const ab = divideEdge(a, b), bc = divideEdge(b, c), ca = divideEdge(c, a);
+    if (ab >= 0 && bc >= 0 && ca >= 0) detailed.push(a,ab,ca, ab,b,bc, ca,bc,c, ab,bc,ca);
+    else if (ab >= 0) detailed.push(a,ab,c, ab,b,c);
+    else if (bc >= 0) detailed.push(b,bc,a, bc,c,a);
+    else if (ca >= 0) detailed.push(c,ca,b, ca,a,b);
+    else detailed.push(a,b,c);
+  }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setIndex(idx);
+  geo.setIndex(detailed);
   geo.computeVertexNormals();
   const normals = geo.getAttribute('normal');
   const rimNormal = new THREE.Vector3();
