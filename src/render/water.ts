@@ -177,9 +177,13 @@ void main() {
           vec2 slope = 0.72*swell + 0.18*rip;
           vec3 ray = reflect(-V,normalize(vec3(slope.x,1.0,slope.y)));
           float coverage;
-          vec3 cloud = upperCloudBanks(bankAndSky,ray,0.13,coverage);
-          vec3 radiance = cloud*mix(vec3(1.0),uSunColor/max(uSunColor.r,0.01),0.53);
-          reflectionColor = mix(reflectionColor,radiance,clearMorning*(1.0-fres)*coverage*(0.57+0.29*uDawn));
+          vec3 cloud = upperCloudBanks(bankAndSky,ray,0.19,coverage);
+          // Short ripples facing the cloud interrupt its image across the
+          // broader swell. The opposite facets keep the planar sky beneath.
+          float facet = smoothstep(-0.07,0.13,dot(rip,ray.xz));
+          float filmCoverage = coverage * mix(0.08,1.0,facet);
+          vec3 radiance = cloud*mix(vec3(1.0),uSunColor/max(uSunColor.r,0.01),0.39);
+          reflectionColor = mix(reflectionColor,radiance,clearMorning*(1.0-fres)*filmCoverage*(0.50+0.19*uDawn));
         }
         float mirror = (0.44+0.42*fres+0.08*shelf) * (1.0-0.55*uFog.w);
         float wetWindow = warmLight*(1.0-sky)*uFog.w;
