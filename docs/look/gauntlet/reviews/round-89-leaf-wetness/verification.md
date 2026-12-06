@@ -1,0 +1,9 @@
+# A wet edge and clear drops on the shelter leaf
+
+Build `38d78822` turns the physical edge of the leaf down into the shade. It catches short green-gold highlights along the folds. Shallow pools rest on the upper surface. Small translucent drops hang from the low points. A full droplet volume on the upper surface was discarded after it became visible through the underside.
+
+The water uses an analytic sky reflection and a clear body with a darker rim. From the wide gameplay camera the drops read as pinpoints. The near samples reached 191/255 at the 95th percentile without near-white clipping. The brightest measured highlights on the approved painting reached 238/255. The raised leaf adds 89 triangles and one draw.
+
+The signed rain views, waiting-spirit views and ordinary rain approach matched all eight registered camera and route comparisons against the immediate predecessor. Seven authoring pairs also matched the action and camera. Keyboard interaction raised the leaf, held it with zero measured hand drift and returned control. The full source suite passed 895 tests with one skip. The separate sealed native review is underway.
+
+[Approved painting and shelter details](shelter-and-reference.jpg) · [Oblique, upper and wide native views](shelter-angles.jpg) · [Authoring geometry and timing](authoring-verification.json) · [Sealed leaf visibility](../round-89-leaf-wetness-holdout.json)
