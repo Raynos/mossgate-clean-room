@@ -334,6 +334,29 @@ void main() {
   albedo = rock;
 #endif
 #ifdef LOOK_CEL
+  // Rain exposes the stone under the turf on the western woodland escarpment.
+  // Its beds dip gently across the hill. Sample both vertical projections:
+  // the old leaned ground projection folds where its axis parallels the face.
+  float westBank = 1.0 - smoothstep(.69,1.0,length((vWp.xz-vec2(-79.0,-25.0))/vec2(76.0,63.0)));
+  float wetFace = westBank * smoothstep(.17,.39,slope) * uFog.w
+    * (1.0-road) * (1.0-mask.g) * (1.0-uLamp.x);
+  if (wetFace > .001) {
+    float strike = dot(vWp.xz,vec2(.78,-.63));
+    vec2 acrossBeds = vec2(strike*.085, vWp.y*.28 + strike*.033);
+    float dip = texture2D(uNoiseTex,vWp.xz*.038).g;
+    float strata = texture2D(uNoiseTex,acrossBeds+vec2(.07*dip,.19*dip)).r;
+    float seam = fract(acrossBeds.y + .25*dip + .12*strata);
+    float rough = mix(texture2D(uNoiseTex,vWp.zy*.19).b,
+                      texture2D(uNoiseTex,vWp.xy*.19).g,abs(N.z)/(abs(N.x)+abs(N.z)+.001));
+    float ledge = smoothstep(.58,.78,seam)*(1.0-smoothstep(.86,.99,seam));
+    float pocket = smoothstep(.26,.68,strata+.19*(rough-.5));
+    vec3 shale = mix(vec3(.055,.103,.109),vec3(.153,.206,.186),pocket);
+    vec3 moss = mix(vec3(.051,.126,.096),vec3(.121,.200,.125),rough);
+    float rooted = smoothstep(.48,.83,N.y+.30*(dip-.5));
+    vec3 wetBed = mix(shale,moss,rooted*.81);
+    wetBed *= .83+.22*rough+.23*ledge*(.25+.75*pocket);
+    albedo = mix(albedo, wetBed, wetFace*.965);
+  }
   float offMap = max(abs(vWp.x), abs(vWp.z)) - ${HALF.toFixed(1)};
   // Map textures only describe the playable square. The ridges have their own
   // upland grass, blue schist faces and sundried scree rather than extruded roads.
@@ -595,7 +618,7 @@ void main() {
     smoothstep(-0.39,0.63,aspect+(block-0.5)*0.38+(bedding-0.5)*0.24));
   cliffTint *= 0.88 + 0.20 * block - 0.20 * lip - 0.16 * split;
   vec3 cliffLit = cliffTint * (uSkyColor * 0.74 + uSunColor * (0.25+0.38*smoothstep(-0.35,0.50,aspect)));
-  col = mix(col, cliffLit, cliffWeight);
+  col = mix(col, cliffLit, cliffWeight*(1.0-wetFace*.83));
   // The Sedgemere cut exposes blue-grey slate below the grassy lip. Its
   // shadow planes hold together across the water even from the upper tor.
   float marshCliff = vMarsh.x * smoothstep(0.17, 0.43, slope) * (1.0-road) * pl.wake
