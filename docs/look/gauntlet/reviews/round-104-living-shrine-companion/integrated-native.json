@@ -1,0 +1,392 @@
+{
+  "builds": [
+    {
+      "url": "http://127.0.0.1:5496/",
+      "commit": "1af7f1d23efd1bbeed558b816c3f489ece0bea5c",
+      "checkout": "/tmp/mg-frozen-1af7f1d",
+      "asset": "index-CaM2wOxI.js",
+      "sha256": "f6d25da5bebbee2bff1f056a17d1f75908d27df4049babdac7fa1c7922829d63"
+    },
+    {
+      "url": "http://127.0.0.1:5505/",
+      "commit": "faccc466bf10bbc800c57af385489551a2e4973e",
+      "checkout": "/tmp/mg-frozen-faccc46",
+      "asset": "index-EPNwA_or.js",
+      "sha256": "5d5b0458c2d59a9c127b6854da12dbc0e6546b8bdf79aa6ecedd5644e04c41ac"
+    }
+  ],
+  "runtimeSourceFiles": [
+    "src/art/shrine-garden.ts",
+    "src/game/happenings.ts"
+  ],
+  "characterPlateUnchangedSha256": "0743c5ad6c67e16b464099752f1edda50b0c831fde15009537420bd371f6fa33",
+  "shrineBranch": "Only Happenings.updateRain chooses the shrine-only mesh. Long drift chooses its own unchanged legacy mesh. The walking hill keeps the default legacy passengers.",
+  "exactCameraAndActorState": 16,
+  "separateControls": 4,
+  "sealedPriorRepeatMatches": 16,
+  "nativeGeometry": {
+    "prior": {
+      "role": "shrine",
+      "vertexCount": 1843,
+      "triangles": 2840,
+      "arrays": {
+        "aSmooth": "a4f5350dc35c91c734a53660469787f59c1058194866e1942d88d84bc8e974af",
+        "color": "0e217ad3a6ab7ce787605f65b3e7dba82002697d6f393fbab756b39c03d6a1f5",
+        "normal": "3e721d118f1c3b32cce8fef962d0c96fb261453d6cd5fc2bf1991b3204c645f0",
+        "position": "6135ff0cdbf9e473012f1d74febff81c99488f5979be16433757ed5174f30d0b",
+        "index": "44dd64555a2965e261ff8d76356e7156fcd204c6680a52bb42e4ff317d25aa93"
+      },
+      "bounds": [
+        [
+          -0.43047812581062317,
+          0.004999999888241291,
+          -0.35418498516082764
+        ],
+        [
+          0.43326425552368164,
+          1.0723650455474854,
+          0.36291635036468506
+        ]
+      ],
+      "isSameShrineGeometry": true
+    },
+    "candidate": {
+      "role": "shrine",
+      "vertexCount": 1868,
+      "triangles": 2788,
+      "arrays": {
+        "aSmooth": "e044314875247ad95e14c5404fabd3c4adef40121b0de3bbcf0a1aebf7fce027",
+        "color": "e777a770ff06106d770e33a771edab2dd6220281f9940df9b84a3b06e1a04b84",
+        "normal": "a25e6c8fc48e1730b9c61bad09aab1b6eb044c9a76b56d8ee114103463ad5510",
+        "position": "736edd61c3e4b480344adc9d0dc82105d4af63c364166fd5f9cc913c09d31d48",
+        "index": "07e3ed103f66bd9ace6e6848659084b1f56088d12431877c6a594ab3fb3da7aa"
+      },
+      "bounds": [
+        [
+          -0.3868420422077179,
+          0.004999999888241291,
+          -0.342676043510437
+        ],
+        [
+          0.3884103298187256,
+          1.0723650455474854,
+          0.3513105809688568
+        ]
+      ],
+      "isSameShrineGeometry": true
+    }
+  },
+  "continuousBodyAndBib": {
+    "prior": {
+      "redesign": false,
+      "bodyDimensionsMetres": [
+        0.8100108802318573,
+        0.7699999762699008,
+        0.7083699703216553
+      ],
+      "bodyBoundsMetres": [
+        [
+          -0.40696457028388977,
+          0.004999999888241291,
+          -0.35418498516082764
+        ],
+        [
+          0.40304630994796753,
+          0.7749999761581421,
+          0.35418498516082764
+        ]
+      ],
+      "bodyTriangles": 672,
+      "bibTriangles": 216,
+      "creamBoundaryEdges": 48,
+      "coincidentBodyBibEdges": 0,
+      "unmatchedCreamBoundaryEdges": 48,
+      "weldedSurfaceBoundaryEdges": 48,
+      "weldedSurfaceEdgesWithManyFaces": 0,
+      "mixedTriangles": 0,
+      "degenerateTriangles": 0
+    },
+    "candidate": {
+      "redesign": true,
+      "bodyDimensionsMetres": [
+        0.7315475046634674,
+        0.7699999762699008,
+        0.6841832995414734
+      ],
+      "bodyBoundsMetres": [
+        [
+          -0.3678693175315857,
+          0.004999999888241291,
+          -0.342676043510437
+        ],
+        [
+          0.3636781871318817,
+          0.7749999761581421,
+          0.3415072560310364
+        ]
+      ],
+      "bodyTriangles": 692,
+      "bibTriangles": 144,
+      "creamBoundaryEdges": 44,
+      "coincidentBodyBibEdges": 44,
+      "unmatchedCreamBoundaryEdges": 0,
+      "weldedSurfaceBoundaryEdges": 0,
+      "weldedSurfaceEdgesWithManyFaces": 0,
+      "mixedTriangles": 0,
+      "degenerateTriangles": 0
+    }
+  },
+  "faceSurfaceProximityMetres": {
+    "prior": {
+      "bib": {
+        "minimum": 0.001613720132695647,
+        "median": 0.004780321572759945,
+        "p90": 0.00802450447332972,
+        "maximum": 0.009236139840586693
+      },
+      "eyes": {
+        "minimum": 0.00015521201349004784,
+        "median": 0.028702968210780732,
+        "p90": 0.047033223585935285,
+        "maximum": 0.057227457765471806
+      },
+      "cheeks": {
+        "minimum": 0.00031052264016844704,
+        "median": 0.008623987178034025,
+        "p90": 0.019883987419095694,
+        "maximum": 0.02696631831546536
+      },
+      "mouth": {
+        "minimum": 0.003987473984076682,
+        "median": 0.014065017942020759,
+        "p90": 0.020541827774340018,
+        "maximum": 0.020606241015883476
+      }
+    },
+    "candidate": {
+      "eyes": {
+        "minimum": 7.476794019014737e-05,
+        "median": 0.016928434374425528,
+        "p90": 0.026887173446448216,
+        "maximum": 0.03321589840708834
+      },
+      "cheeks": {
+        "minimum": 0.0001542214895136913,
+        "median": 0.006840023034511908,
+        "p90": 0.014906074319489348,
+        "maximum": 0.021466860690655024
+      },
+      "mouth": {
+        "minimum": 0.00019778395860986446,
+        "median": 0.005140639756293177,
+        "p90": 0.01318230136520911,
+        "maximum": 0.01320197496695575
+      }
+    }
+  },
+  "rendererCounterDeltaRange": {
+    "calls": [
+      0,
+      1
+    ],
+    "triangles": [
+      -98,
+      184
+    ],
+    "points": [
+      0,
+      0
+    ],
+    "lines": [
+      0,
+      0
+    ]
+  },
+  "candidateFramesBelowOriginalOpticalFloor": [],
+  "wetAndHopLeafSocketOffsetMetres": [
+    0,
+    0
+  ],
+  "liftedHopMetres": [
+    0.2784661,
+    0.28
+  ],
+  "guards": [
+    {
+      "id": "native-wet-desktop",
+      "layout": "desktop",
+      "prior": "/private/tmp/mossgate-r104-companion-paired/r97/native-wet-desktop.jpg",
+      "candidate": "/private/tmp/mossgate-r104-companion-paired/r104/native-wet-desktop.jpg",
+      "priorArchiveByteExact": true,
+      "imagesByteIdentical": false,
+      "receipts": {
+        "prior": "/private/tmp/mossgate-r104-companion-paired/packet-inputs/receipts/native-wet-desktop-prior.json",
+        "candidate": "/private/tmp/mossgate-r104-companion-paired/packet-inputs/receipts/native-wet-desktop-candidate.json"
+      },
+      "rendererDelta": {
+        "calls": 0,
+        "triangles": -14,
+        "points": 0,
+        "lines": 0
+      }
+    },
+    {
+      "id": "native-wet-portrait",
+      "layout": "portrait",
+      "prior": "/private/tmp/mossgate-r104-companion-paired/r97/native-wet-portrait.jpg",
+      "candidate": "/private/tmp/mossgate-r104-companion-paired/r104/native-wet-portrait.jpg",
+      "priorArchiveByteExact": true,
+      "imagesByteIdentical": false,
+      "receipts": {
+        "prior": "/private/tmp/mossgate-r104-companion-paired/packet-inputs/receipts/native-wet-portrait-prior.json",
+        "candidate": "/private/tmp/mossgate-r104-companion-paired/packet-inputs/receipts/native-wet-portrait-candidate.json"
+      },
+      "rendererDelta": {
+        "calls": 0,
+        "triangles": -62,
+        "points": 0,
+        "lines": 0
+      }
+    },
+    {
+      "id": "walking-hill-passengers",
+      "layout": "desktop",
+      "prior": "/private/tmp/mossgate-r104-companion-paired/r97/walking-hill-passengers.jpg",
+      "candidate": "/private/tmp/mossgate-r104-companion-paired/r104/walking-hill-passengers.jpg",
+      "priorArchiveByteExact": true,
+      "imagesByteIdentical": true,
+      "geometryPrior": {
+        "role": "hill",
+        "vertexCount": 8481,
+        "triangles": 11744,
+        "arrays": {
+          "aSmooth": "6ecd8423f5839f921640eefea2d165241df65db83378cb094cb7e747038071cc",
+          "aSway": "4e1d3fa2056ce2b7d7381b35b2fe1d5eeb0639e5b90a8c404200d6f373c10345",
+          "color": "5fd0be69ec4c34577f7346c5048ef351b2d8ef41334639944c0652cf1ff90f47",
+          "normal": "6bdcc8acdfbce2660e53f9d6a0271d31e95bb64a0a5a0188ad0f4bb18ab03f6e",
+          "position": "6ec64377e88470dd036ffc0ba7b32610beace7c7a7b2dcd3db0b06d37de6546b",
+          "index": "f64de52448f0d4447f1553717c352f9e4a7de08d0038d86de4453cd524763adf"
+        },
+        "bounds": [
+          [
+            -12.387663841247559,
+            -7.640614986419678,
+            -24.021100997924805
+          ],
+          [
+            12.80241584777832,
+            16.445512771606445,
+            17.465740203857422
+          ]
+        ],
+        "isSameShrineGeometry": false
+      },
+      "geometryCandidate": {
+        "role": "hill",
+        "vertexCount": 8481,
+        "triangles": 11744,
+        "arrays": {
+          "aSmooth": "6ecd8423f5839f921640eefea2d165241df65db83378cb094cb7e747038071cc",
+          "aSway": "4e1d3fa2056ce2b7d7381b35b2fe1d5eeb0639e5b90a8c404200d6f373c10345",
+          "color": "5fd0be69ec4c34577f7346c5048ef351b2d8ef41334639944c0652cf1ff90f47",
+          "normal": "6bdcc8acdfbce2660e53f9d6a0271d31e95bb64a0a5a0188ad0f4bb18ab03f6e",
+          "position": "6ec64377e88470dd036ffc0ba7b32610beace7c7a7b2dcd3db0b06d37de6546b",
+          "index": "f64de52448f0d4447f1553717c352f9e4a7de08d0038d86de4453cd524763adf"
+        },
+        "bounds": [
+          [
+            -12.387663841247559,
+            -7.640614986419678,
+            -24.021100997924805
+          ],
+          [
+            12.80241584777832,
+            16.445512771606445,
+            17.465740203857422
+          ]
+        ],
+        "isSameShrineGeometry": false
+      },
+      "receipts": {
+        "prior": "/private/tmp/mossgate-r104-companion-paired/packet-inputs/receipts/walking-hill-passengers-prior.json",
+        "candidate": "/private/tmp/mossgate-r104-companion-paired/packet-inputs/receipts/walking-hill-passengers-candidate.json"
+      },
+      "rendererDelta": {
+        "calls": 0,
+        "triangles": -16,
+        "points": 0,
+        "lines": 0
+      }
+    },
+    {
+      "id": "long-drift-companion",
+      "layout": "desktop",
+      "prior": "/private/tmp/mossgate-r104-companion-paired/r97/long-drift-companion.jpg",
+      "candidate": "/private/tmp/mossgate-r104-companion-paired/r104/long-drift-companion.jpg",
+      "priorArchiveByteExact": true,
+      "imagesByteIdentical": false,
+      "geometryPrior": {
+        "role": "0",
+        "vertexCount": 1843,
+        "triangles": 2840,
+        "arrays": {
+          "aSmooth": "a4f5350dc35c91c734a53660469787f59c1058194866e1942d88d84bc8e974af",
+          "color": "0e217ad3a6ab7ce787605f65b3e7dba82002697d6f393fbab756b39c03d6a1f5",
+          "normal": "3e721d118f1c3b32cce8fef962d0c96fb261453d6cd5fc2bf1991b3204c645f0",
+          "position": "6135ff0cdbf9e473012f1d74febff81c99488f5979be16433757ed5174f30d0b",
+          "index": "44dd64555a2965e261ff8d76356e7156fcd204c6680a52bb42e4ff317d25aa93"
+        },
+        "bounds": [
+          [
+            -0.43047812581062317,
+            0.004999999888241291,
+            -0.35418498516082764
+          ],
+          [
+            0.43326425552368164,
+            1.0723650455474854,
+            0.36291635036468506
+          ]
+        ],
+        "isSameShrineGeometry": true
+      },
+      "geometryCandidate": {
+        "role": "0",
+        "vertexCount": 1843,
+        "triangles": 2840,
+        "arrays": {
+          "aSmooth": "a4f5350dc35c91c734a53660469787f59c1058194866e1942d88d84bc8e974af",
+          "color": "0e217ad3a6ab7ce787605f65b3e7dba82002697d6f393fbab756b39c03d6a1f5",
+          "normal": "3e721d118f1c3b32cce8fef962d0c96fb261453d6cd5fc2bf1991b3204c645f0",
+          "position": "6135ff0cdbf9e473012f1d74febff81c99488f5979be16433757ed5174f30d0b",
+          "index": "44dd64555a2965e261ff8d76356e7156fcd204c6680a52bb42e4ff317d25aa93"
+        },
+        "bounds": [
+          [
+            -0.43047812581062317,
+            0.004999999888241291,
+            -0.35418498516082764
+          ],
+          [
+            0.43326425552368164,
+            1.0723650455474854,
+            0.36291635036468506
+          ]
+        ],
+        "isSameShrineGeometry": false
+      },
+      "receipts": {
+        "prior": "/private/tmp/mossgate-r104-companion-paired/packet-inputs/receipts/long-drift-companion-prior.json",
+        "candidate": "/private/tmp/mossgate-r104-companion-paired/packet-inputs/receipts/long-drift-companion-candidate.json"
+      },
+      "rendererDelta": {
+        "calls": 0,
+        "triangles": 6,
+        "points": 0,
+        "lines": 0
+      }
+    }
+  ],
+  "rawNativeSha256": "4d76488e6f13e526338fe409b161f648dddd059f2e2a56b2defca578d5e00080",
+  "driftPixelDiagnosticSha256": "be311c110ec4ab090dd270dbcd8eb884272a7d22f4762c2ea3a28e7aede7800d"
+}
