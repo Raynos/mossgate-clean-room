@@ -141,12 +141,12 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w, vec3 wp) {
     float radius = max(abs(wp.x),abs(wp.z));
     float yard = 1.0-smoothstep(39.0,107.0,radius);
     if (dawn > 0.001) {
-      // Open sky supplies a common violet-blue to cast shade across moss,
-      // timber and road. Keep some local pigment and the darkest contact cuts.
+      // Blue skylight lifts the cast plane while moss, flowers and wood
+      // retain their own pigments in the shade.
       float pigment = lkLuma(a);
-      vec3 skylit = mix(a, vec3(pigment), 0.64) * vec3(0.58,0.53,0.90);
+      vec3 skylit = mix(a, vec3(pigment), 0.30) * vec3(0.58,0.64,0.84);
       float skyView = 0.55 + 0.45 * up;
-      painted = mix(painted, skylit*skyView, dawn*yard*(1.0-band)*0.82);
+      painted = mix(painted, skylit*skyView, dawn*yard*(1.0-band)*0.70);
 
       // Air between the settlement and the next ridge catches blue skylight.
       // The sunlit side keeps its value while its yellow-green recedes.
