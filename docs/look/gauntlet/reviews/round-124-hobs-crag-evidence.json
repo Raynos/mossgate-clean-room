@@ -1,0 +1,68 @@
+{
+  "candidate": "9b780b0ca2172adbf40758fc8fe5b2d336901f45",
+  "model": "gpt-6.2-astra",
+  "session": "01a24cc6-ac73-7c92-8416-4033009f1667",
+  "calibration": {
+    "tie": true,
+    "parity": true,
+    "duplicate": true
+  },
+  "votes": [
+    {
+      "scene": "zone-crag-saddle-return-d",
+      "kind": "real",
+      "votes": {
+        "overall": "prior",
+        "silhouette": "prior",
+        "value": "tie",
+        "materials": "prior",
+        "grounding": "prior",
+        "readability": "prior"
+      },
+      "parity": {
+        "prior": "borderline",
+        "candidate": "fail"
+      },
+      "blockers": {
+        "prior": [],
+        "candidate": [
+          "Large green slabs obscure the slope and part of the rope-side view."
+        ]
+      },
+      "feature": {
+        "prior": "no",
+        "candidate": "no"
+      }
+    },
+    {
+      "scene": "reachable-crag-start-d",
+      "kind": "real",
+      "votes": {
+        "overall": "candidate",
+        "silhouette": "candidate",
+        "value": "tie",
+        "materials": "candidate",
+        "grounding": "candidate",
+        "readability": "tie"
+      },
+      "parity": {
+        "prior": "fail",
+        "candidate": "borderline"
+      },
+      "blockers": {
+        "prior": [
+          "The lit brazier appears suspended above its stone support."
+        ],
+        "candidate": []
+      },
+      "feature": {
+        "prior": "no",
+        "candidate": "no"
+      }
+    }
+  ],
+  "packetSha256": "36bd1dcaf54d856795d56fa2352e90df93a99cf9703085ee99ab04ca1fa096ca",
+  "rawVoteSha256": "63c7dc2da1b7bab7c013166e089effea90e8841b16718e880d2ad157d99cbf7c",
+  "disposition": "isolated",
+  "claude": "deferred due to account rate limit"
+}
