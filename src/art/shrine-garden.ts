@@ -337,8 +337,7 @@ function spiritGirth(y: number): number {
   return 1-.20*y-.042*y*y;
 }
 
-export function mossSpirit(g: Geo, scale = 1): void {
-  g.push().scale(scale);
+function mossCoat(g: Geo): void {
   // The cream belly shares the body's curved silhouette and has three soft points.
   const body = new THREE.SphereGeometry(1, 24, 15);
   const pos = body.getAttribute('position');
@@ -386,13 +385,76 @@ export function mossSpirit(g: Geo, scale = 1): void {
   bib.computeVertexNormals();
   g.add(bib, { color: 0xd0bd88, colorTop: 0xf9e4b0 });
   bib.dispose();
+}
+
+const shrineGirth = (y: number) => 1 - 0.12 * y - 0.025 * y * y;
+
+// Give each colour its own edge vertices on the same surface. Both sides of
+// the bib therefore share the body's silhouette and bend around the flanks.
+function shrineCoat(g: Geo): void {
+  // Longitude (one step is 1/32 turn) and latitude of the bib border.
+  const bibEdge = [[-6, -.61], [-5.55, -.31], [-4.93, -.36], [-4.05, -.14], [-3.74, -.13],
+    [-2.95, -.20], [-2.03, .015], [-1.76, .012], [-.74, -.142], [.10, .035], [.39, .038],
+    [1.45, -.127], [1.73, -.125], [2.67, .012], [2.91, .009], [3.95, -.183],
+    [4.65, -.106], [5.48, -.30], [6, -.57]];
+  const back = Array.from({length: 21}, (_, i) => [6 + i, THREE.MathUtils.lerp(-.57, -.61, i / 20)]);
+  const positions: number[] = [], normals: number[] = [], colors: number[] = [], indices: number[] = [];
+  const sun = new THREE.Color(0xc2cf67), moss = new THREE.Color(0x73993d), flank = new THREE.Color(0x577c46);
+  const cream = new THREE.Color(0xffe7ab), shade = new THREE.Color(0xc7ac78);
+  function panel(edge: number[][], first: number, last: number, bib = false) {
+    const base = positions.length / 3, width = edge.length;
+    for (let row = first; row <= last; row++) for (let col = 0; col < width; col++) {
+      const [step, crest] = edge[col];
+      const angle = step * Math.PI / 16, side = Math.sin(angle), front = Math.cos(angle);
+      const heel = -1.13 + 0.32 * Math.abs(side) ** 3;
+      const lat = row <= 2 ? THREE.MathUtils.lerp(-Math.PI / 2, heel, row / 2) :
+        row <= 6 ? THREE.MathUtils.lerp(heel, crest, (row - 2) / 4) : THREE.MathUtils.lerp(crest, Math.PI / 2, (row - 6) / 6);
+      const y = Math.sin(lat), r = Math.cos(lat), girth = shrineGirth(y);
+      positions.push(0.366 * girth * r * side + 0.012 * y, 0.39 + 0.385 * y, 0.343 * girth * r * front);
+      // Surface normal from the longitude and the slope of the pear profile.
+      const slope = (-0.12 - 0.05 * y) * r * r - girth * y;
+      const n = new THREE.Vector3(r * side / 0.366, -(slope + r * side * 0.012 / 0.366) / 0.385, r * front / 0.343).normalize();
+      normals.push(n.x, n.y, n.z);
+      const light = THREE.MathUtils.smoothstep(0.73 * y + 0.27 * r * front, -0.52, 0.68);
+      const c = bib ? shade.clone().lerp(cream, 0.20 + 0.80 * THREE.MathUtils.smoothstep(y + 0.16 * r * front, -0.79, -0.43)) :
+        moss.clone().lerp(sun, light).lerp(flank, 0.52 * THREE.MathUtils.smoothstep(-y - 0.28 * r * front, 0.23, 0.95));
+      colors.push(c.r, c.g, c.b);
+      if (row < last && col + 1 < width) {
+        const a = base + (row - first) * width + col;
+        if (row !== 0) indices.push(a, a + 1, a + width);
+        if (row !== 11) indices.push(a + 1, a + width + 1, a + width);
+      }
+    }
+  }
+  panel(bibEdge, 0, 2);
+  panel(bibEdge, 2, 6, true);
+  panel(bibEdge, 6, 12);
+  panel(back, 0, 12);
+  const body = new THREE.BufferGeometry();
+  body.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  body.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  body.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  body.setIndex(indices);
+  g.add(body, {painted: true});
+  body.dispose();
+}
+
+export function mossSpirit(g: Geo, scale = 1, shrine = false): void {
+  g.push().scale(scale);
+  if (shrine) shrineCoat(g); else mossCoat(g);
+  function faceDepth(x: number, height: number): number {
+    const y = (height - 0.39) / 0.385, girth = shrineGirth(y);
+    return 0.343 * girth * Math.sqrt(1 - y * y - ((x - 0.012 * y) / (0.366 * girth)) ** 2);
+  }
   for (const side of [-1, 1]) {
-    g.sphere(1, [side * 0.147, 0.482, 0.317, 0, side * 0.28, 0, 0.043, 0.046, 0.031], { color: 0x33231f }, 10, 7);
-    g.sphere(0.012, [side * 0.147 - 0.011, 0.498, 0.34], { color: 0xfff4d9 }, 6, 4);
-    g.sphere(1, [side * 0.249, 0.397, 0.269, 0, side * 0.57, 0, 0.049, 0.034, 0.023], { color: 0xf18680 }, 9, 5);
+    const eyeX = side * (shrine ? 0.139 : 0.147), eyeZ = shrine ? faceDepth(eyeX, 0.482) - 0.002 : 0.317;
+    const cheekX = side * (shrine ? 0.231 : 0.249), cheekZ = shrine ? faceDepth(cheekX, 0.397) : 0.269;
+    g.sphere(1, [eyeX, 0.482, eyeZ, 0, side * 0.28, 0, 0.043, 0.046, 0.031], { color: 0x33231f }, 10, 7);
+    g.sphere(0.012, [eyeX - 0.011, 0.498, shrine ? eyeZ + 0.028 : 0.34], { color: 0xfff4d9 }, 6, 4);
+    g.sphere(1, [cheekX, 0.397, cheekZ, 0, side * 0.57, 0, 0.049, shrine ? 0.030 : 0.034, shrine ? 0.013 : 0.023], { color: 0xf18680 }, 9, 5);
     g.sphere(1, [side * 0.169, 0.057, 0.056, 0, side * 0.17, 0, 0.088, 0.05, 0.102], { color: 0x648448 }, 9, 5);
-    g.sphere(1, [side*.365,.316,.150,0,side*.38,side*.25,.067,.105,.065], { color: 0x739342, colorTop: 0xb2c957 }, 9, 6);
-    g.limb(0, 0.416, 0.354, side * 0.029, 0.433, 0.350, 0.009, 0.006, 5, { color: 0x524733 });
+    g.sphere(1, [side*(shrine ? .328 : .365),.316,.150,0,side*.38,side*.25,shrine ? .058 : .067,shrine ? .094 : .105,.065], { color: 0x739342, colorTop: 0xb2c957 }, 9, 6);
+    g.limb(0, 0.416, shrine ? faceDepth(0, 0.416) + 0.003 : 0.354, side * 0.029, 0.433, shrine ? faceDepth(side * 0.029, 0.433) + 0.003 : 0.350, 0.009, 0.006, 5, { color: 0x524733 });
   }
   g.sweep([[.013,.751,-.003,.037],[.025,.80,.003,.023],[.029,.874,.006,.016],
     [.044,.935,.010,.013],[.063,.995,.013,.012],[.074,1.024,.014,.011]],
