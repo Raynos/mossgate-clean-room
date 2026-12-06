@@ -6,6 +6,7 @@ import { C, PropSet, barrel, basket, bench, crate, hewnStone, stall } from '../a
 import { mulberry32, type Rng } from '../core/math';
 import { BOUNCERS, SWINGS, ZIPLINES } from '../game/data/rigs';
 import { G } from '../render/globals';
+import { landingShrine } from './stair-landings';
 import { drownedLandings } from './drowned-landing';
 import { crossingAt, crossingStone, type CrossingStone } from './glowworm-crossings';
 import { caveEaves, caveFlagstones } from './cave-stone';
@@ -1223,10 +1224,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       // the shrine: the whole stair cut in one stone, well at the top and hearth at the foot, and a lamp set where you stand
       const sd = R.r - 2.3;
       on(shrineA, sd, face(shrineA), () => {
-        S.box(5.6, 0.36, 2.6, [0, 0.02, 0.7], rock);
-        S.box(4.4, 5.2, 0.9, [0, 2.4, -0.3, 0.03, 0, 0], { ...rock, colorTop: 0x9a96b0, seed: 6300 + here });
-        S.box(5.3, 0.62, 1.25, [0, 5.15, -0.3, 0, 0, 0.02], { ...rock, seed: 6310 + here });
-        for (const q of [-1, 1]) S.box(0.7, 3.4, 0.8, [q * 2.6, 1.6, 0.0, 0, 0, q * -0.03], { ...rock, seed: 6320 + here });
+        landingShrine(ps, here === 1);
         const P: [number, number][] = [[-1.5, 4.5], [1.35, 3.5], [-1.35, 2.35], [1.0, 1.25]], zf = 0.19;
         for (let k = 0; k < 3; k++) {
           const a = P[k], b = P[k + 1], n = 11;
