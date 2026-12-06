@@ -49,9 +49,11 @@ for (const [pose, frames] of Object.entries(retakes.entries)) {
     continue;
   }
   const zone = zoneHabitat(entry, zoneAt);
-  const weather = read(frames.candidate.receipt).overcast > 0.3 ? 'rain' : 'clear';
+  const { hour, overcast } = read(frames.candidate.receipt);
+  const conditions = overcast > 0.3 ? 'rain'
+    : hour >= 17.5 && hour < 20 ? 'dusk' : 'clear';
   const variants = registry.variants[zone];
-  const target = locked.get((variants?.[weather] ?? variants?.clear)?.[0]);
+  const target = locked.get((variants?.[conditions] ?? variants?.clear)?.[0]);
   if (!target) {
     unavailable.push({ pose, problem: 'No locked target for habitat ' + zone });
     continue;
