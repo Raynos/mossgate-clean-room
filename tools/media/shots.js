@@ -410,6 +410,7 @@ const MEDIA_SHOTS = [
     what: 'The cel lamplighter holding still on the bank in the morning.' },
 
   { id: 'cast/character-sheet-plate', hour: 9.5, hud: false, views: ['d'], title: 'The Character sheet plate',
+    single: 'The landscape plate is printed in every Character menu layout.',
     where: 'The south bank of the Hollow pond while the yard still sleeps.',
     why: 'The Character sheet prints the real lamplighter on the sleeping landscape.',
     async setup(M, A) {
