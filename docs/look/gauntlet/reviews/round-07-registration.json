@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "priorCommit": "d461d962727515d185a726ae0aebf3d841a42932",
+  "seedCommitment": "round-07-seed.json",
+  "heldOutPool": "round-07-holdout.json",
+  "defects": [
+    {
+      "id": "H-02",
+      "check": "Compare cottage entrances, walls, eaves, turf and planted gardens from nearby and ordinary street approaches in daytime and low light. Flag unexpectedly empty or obstructed layouts."
+    },
+    {
+      "id": "H-01",
+      "check": "Preserve readable blue and reflected material response, open transition from planted bank to walkway and night lights along routes."
+    },
+    {
+      "id": "M-01",
+      "check": "Keep the east fork and beacon distinct in both wide staged views and normal follow camera layouts."
+    },
+    {
+      "id": "M-02",
+      "check": "Inspect flower patch rhythm, path wear, contact and ground height variation under normal walking cameras. Observe oversized or detached shrubs at both near and middle distance."
+    },
+    {
+      "id": "S-02",
+      "check": "Recheck proven clipping as separate fixed-pose stress cases. Fresh headings are drawn from a separate held-out pool and require independent scoring."
+    }
+  ],
+  "chunks": [
+    {
+      "id": "village-day-night",
+      "units": [
+        "features/day-noon@d",
+        "features/day-night@d",
+        "features/day-dusk@d",
+        "zone/hollow-night@p"
+      ]
+    },
+    {
+      "id": "cottages-and-gardens",
+      "units": [
+        "zone/hollow-yard@d",
+        "zone/hollow-inn@d",
+        "zone/hollow-pedlar@p",
+        "zone/hollow-stable@p"
+      ]
+    },
+    {
+      "id": "village-walk-pond",
+      "units": [
+        "reachable/hollow-pond-east@d",
+        "reachable/hollow-pond-east@p",
+        "reachable/hollow-east-gate@d",
+        "reachable/hollow-east-gate@p"
+      ]
+    },
+    {
+      "id": "village-walk-ashby",
+      "units": [
+        "reachable/hollow-ashby-road@d",
+        "reachable/hollow-ashby-road@p",
+        "zone/hollow-gate@d",
+        "zone/hollow-pond@d"
+      ]
+    },
+    {
+      "id": "east-fork-wide",
+      "units": [
+        "golden/06-meadow-awake@d",
+        "zone/meadow-awake@d",
+        "zone/meadow-ford@d",
+        "zone/meadow-millpond@p"
+      ]
+    },
+    {
+      "id": "shrubs-under-walk-camera",
+      "units": [
+        "reachable/meadow-fork@d",
+        "reachable/meadow-fork@p",
+        "reachable/meadow-east-branch@d",
+        "reachable/meadow-east-branch@p"
+      ]
+    },
+    {
+      "id": "warm-and-wet-gardens",
+      "units": [
+        "features/day-dawn@d",
+        "zone/hollow-rain@d",
+        "features/wet-spirit@d",
+        "features/rain-at-the-shrine@p"
+      ]
+    }
+  ]
+}
