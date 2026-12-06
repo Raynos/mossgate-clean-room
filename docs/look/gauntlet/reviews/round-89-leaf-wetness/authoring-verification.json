@@ -1,0 +1,171 @@
+{
+  "base": "502cd3558c48dd1a1c3971343b4ea41005c94ab4",
+  "candidate": "9325d9ab375c8a1a767667e7b9e9c671194cf253",
+  "material": "One additional blended mesh with procedural sky reflection, no additional textures or render targets. No scene-colour refraction.",
+  "tests": {
+    "passed": 895,
+    "skipped": 1
+  },
+  "frames": {
+    "check/leaf-high-d.json": {
+      "cameraDelta": 0.0,
+      "sceneDraws": [
+        320,
+        321
+      ],
+      "sceneTriangles": [
+        2605871,
+        2605968
+      ],
+      "leafTriangles": [
+        5574,
+        5663
+      ],
+      "gripErrorM": 0,
+      "visible": true,
+      "action": 1,
+      "actionTime": 3.5333333333333456,
+      "trustedInput": null
+    },
+    "check/leaf-oblique-d.json": {
+      "cameraDelta": 0.0,
+      "sceneDraws": [
+        326,
+        327
+      ],
+      "sceneTriangles": [
+        2578742,
+        2578817
+      ],
+      "leafTriangles": [
+        5574,
+        5663
+      ],
+      "gripErrorM": 0,
+      "visible": true,
+      "action": 1,
+      "actionTime": 3.533333333333345,
+      "trustedInput": null
+    },
+    "check/leaf-wide-d.json": {
+      "cameraDelta": 0.0,
+      "sceneDraws": [
+        454,
+        455
+      ],
+      "sceneTriangles": [
+        3005620,
+        3005721
+      ],
+      "leafTriangles": [
+        5574,
+        5663
+      ],
+      "gripErrorM": 0,
+      "visible": true,
+      "action": 1,
+      "actionTime": 3.533333333333345,
+      "trustedInput": null
+    },
+    "check/share-leaf-d.json": {
+      "cameraDelta": 0.0,
+      "sceneDraws": [
+        486,
+        487
+      ],
+      "sceneTriangles": [
+        3650914,
+        3650093
+      ],
+      "leafTriangles": [
+        5574,
+        5663
+      ],
+      "gripErrorM": 0,
+      "visible": true,
+      "action": 1,
+      "actionTime": 3.450000000000012,
+      "trustedInput": {
+        "trusted": true,
+        "ended": true,
+        "hidden": true,
+        "free": true
+      }
+    },
+    "features/rain-at-the-shrine-d.json": {
+      "cameraDelta": 0.0,
+      "sceneDraws": [
+        335,
+        336
+      ],
+      "sceneTriangles": [
+        2697906,
+        2697997
+      ],
+      "leafTriangles": [
+        5574,
+        5663
+      ],
+      "gripErrorM": 0,
+      "visible": true,
+      "action": 1,
+      "actionTime": 3.5333333333333448,
+      "trustedInput": null
+    },
+    "features/rain-at-the-shrine-p.json": {
+      "cameraDelta": 0.0,
+      "sceneDraws": [
+        332,
+        333
+      ],
+      "sceneTriangles": [
+        2592722,
+        2592765
+      ],
+      "leafTriangles": [
+        5574,
+        5663
+      ],
+      "gripErrorM": 0,
+      "visible": true,
+      "action": 1,
+      "actionTime": 3.5333333333333448,
+      "trustedInput": null
+    },
+    "features/wet-spirit-d.json": {
+      "cameraDelta": 0.0,
+      "sceneDraws": [
+        437,
+        437
+      ],
+      "sceneTriangles": [
+        3025418,
+        3025418
+      ],
+      "leafTriangles": [
+        0,
+        0
+      ],
+      "gripErrorM": null,
+      "visible": false,
+      "action": null,
+      "actionTime": -1,
+      "trustedInput": null
+    }
+  },
+  "desktopDropBounds": {
+    "sRGBLuma95Before": 139,
+    "sRGBLuma95After": 191,
+    "sRGBLuma99Before": 172,
+    "sRGBLuma99After": 198,
+    "pixels": 2544,
+    "candidateRGB245OrAbove": 0,
+    "paintingSelectedTipBounds": {
+      "pixels": 643,
+      "luma95": 238,
+      "luma99": 251,
+      "nearWhite": 1
+    },
+    "note": "Bounding rectangles include the surrounding leaf and background. Game rectangles are identical before and after. Painting boxes sample its two rightmost drops at a different scale."
+  }
+}
