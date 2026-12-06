@@ -244,6 +244,30 @@ function gableFan(half: number, rise: number, seg = 12, profile = turfProfile): 
   return g;
 }
 
+/** A curved oak verge sawn to the roof profile, with an exposed lower edge. */
+function stableVerge(wood: Geo, x: number, y: number, side: number, half: number, rise: number): void {
+  const outline = new THREE.Shape();
+  for (let edge = 0; edge < 2; edge++) {
+    for (let i = 0; i <= 24; i++) {
+      const t = (edge ? 24 - i : i) / 24;
+      const a = -.17 + t * (Math.PI + .34);
+      const z = Math.cos(a) * (half + (edge ? -.16 : .09));
+      const height = turfProfile(a) * rise + (edge ? -.22 : .08);
+      if (!edge && !i) outline.moveTo(z, height);
+      else outline.lineTo(z, height);
+    }
+  }
+  outline.closePath();
+  const verge = new THREE.ExtrudeGeometry(outline, { depth: .22, bevelEnabled: false });
+  const at = new THREE.Matrix4().makeRotationY(side * Math.PI / 2).setPosition(x, y, 0);
+  wood.add(verge, { color: 0x815b3c, colorTop: 0xb39771, flat: true }, at);
+  for (const a of [.27, .89, 1.51, 2.18, 2.83]) {
+    const z = Math.cos(a) * (half - .035), height = y + turfProfile(a) * rise - .075;
+    wood.cyl(.04, .04, .03, 6, [x + side * .225, height, z, 0, 0, Math.PI / 2],
+      { color: 0x514232 });
+  }
+}
+
 export interface CottageOpts {
   w?: number; d?: number; h?: number; rise?: number;
   wall?: number; doorColor?: number; shutter?: number;
@@ -271,16 +295,42 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   // walls
   if (!o.open && !inn) W.box(w, h, d, [0, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, plain: true, speckle: 0.03 });
   else if (o.open) {
-    W.box(w, h, 0.25, [0, base + h / 2, -d / 2 + 0.12], { color: 0xa58e70, colorTop: 0xcdbd9c, plain: true });
-    // The stock pen stays closed below the hayloft. Cleft boards fill the
-    // structural posts only up to their tie, leaving the loft above open.
+    // A low kick wall contains the boars. Above the rail the open bays admit
+    // daylight from the side, including when the far gable is out of view.
+    const penHeight = h * .52;
+    W.box(w, penHeight, .25, [0, base + penHeight / 2, -d / 2 + .12],
+      { color: 0xa58e70, colorTop: 0xcdbd9c, plain: true });
+    W.box(w, .13, .34, [0, base + penHeight, -d / 2 + .12], { color: C.plankLight });
     for (const end of [-1, 1]) {
-      const bays = Math.ceil(d / 0.30), width = d / bays;
+      const bays = Math.ceil(d / .30), width = d / bays;
       for (let bay = 0; bay < bays; bay++) {
-        W.box(0.18, h - 0.06, width - 0.011,
-          [end * (w / 2 - 0.11), base + h / 2, -d / 2 + (bay + 0.5) * width],
-          { color: bay % 3 === 0 ? 0x73634b : 0x827259, colorTop: 0x9b8463 });
+        W.box(.18, penHeight, width - .011,
+          [end * (w / 2 - .11), base + penHeight / 2, -d / 2 + (bay + .5) * width],
+          { color: bay % 3 === 0 ? 0x715b43 : 0x836a4e, colorTop: 0xab8e65 });
       }
+      W.box(.27, .13, d + .12, [end * (w / 2 - .10), base + penHeight, 0],
+        { color: C.timber, colorTop: C.timberLight });
+      // A linen windbreak hangs from the end rail. Its gathered outer hem
+      // leaves the inner half of the bay open to the working stock pen.
+      const railX = end * (w / 2 - .25);
+      const railY = base + h - .11;
+      const railZ = -d * .22;
+      W.limb(railX, railY, railZ - d * .23, railX, railY, railZ + d * .23,
+        .05, .05, 6, { color: C.timberLight });
+      const cloth = new THREE.PlaneGeometry(d * .42, 1, 12, 6);
+      const points = cloth.getAttribute('position');
+      for (let i = 0; i < points.count; i++) {
+        const across = points.getX(i) / (d * .42) + .5, down = .5 - points.getY(i);
+        const fold = Math.cos(across * Math.PI * 8 + down * 1.2);
+        const hem = .53 + .81 * (1 - across) + .13 * Math.sin(across * Math.PI * 2);
+        const width = (.42 - .12 * down) * d;
+        points.setXYZ(i, railX + end * (.044 + .075 * fold * (.55 + down)),
+          railY - down * hem - .055 * (1 - fold) * (1 - down), railZ + width * (across - .5) - .18 * down);
+      }
+      // Both sides of the narrow linen folds can be seen through open bays.
+      const faces = Array.from(cloth.index!.array);
+      cloth.setIndex(faces.concat([...faces].reverse()));
+      W.add(cloth, { color: 0xd9bc8b, colorTop: 0xf6e7c5, flat: true, plain: true });
       W.box(0.22, 0.14, d, [end * (w / 2 - 0.04), base + h * 0.40, 0], { color: C.timber });
     }
   }
@@ -318,9 +368,9 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       W.limb(side * (w / 2 - 0.22), base + 0.73, inner, side * (panel / 2 + 0.09), base + h - 0.12, inner,
         0.10, 0.08, 4, { color: C.timber, colorTop: C.timberLight });
     }
-    W.box(1.42, 0.69, 0.12, [0, base + h * 0.70, rear - 0.035], { color: 0x46392c });
+    W.box(1.42, 0.69, 0.12, [0, base + h * 0.29, rear - 0.035], { color: 0x46392c });
     for (let slat = 0; slat < 3; slat++) {
-      W.box(1.27, 0.08, 0.14, [0, base + h * 0.70 + (slat - 1) * 0.16, rear - 0.105, 0.15, 0, 0],
+      W.box(1.27, 0.08, 0.14, [0, base + h * 0.29 + (slat - 1) * 0.16, rear - 0.105, 0.15, 0, 0],
         { color: C.plank, colorTop: C.plankLight });
     }
   }
@@ -377,22 +427,24 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     const partitionTop = (a: number) => turfProfile(a) * (rise + .3) +
       roofSag(x, len, roofSeed) + eaveLift(x, a, len, roofSeed) - .015;
     W.add(gableFan(half - .07, 1, 22, partitionTop),
-      { color: 0x8e7961, colorTop: 0xb59d7c, plain: true },
+      { color: wall, colorTop: C.plasterWarm, plain: true },
       new THREE.Matrix4().compose(new THREE.Vector3(x, base + h, 0),
         new THREE.Quaternion().setFromAxisAngle(_up, side > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
     W.box(recess + .18, .15, d + .16,
       [side * (w / 2 - recess * .5), base + h - .03, 0], { color: C.plank });
+    W.box(.12, .12, d * .79, [x + side * .065, base + h + rise * .39, 0], { color: C.timber });
     W.box(.16, rise * .87, .14, [x + side * .052, base + h + rise * .435, 0], { color: C.timber });
   }
   // the turf roof, thick, with a plank fascia
   const sod = [[0x486d35, 0x89a545], [0x526e32, 0xb1b451], [0x3e6943, 0x819d4e], [0x536e36, 0xa2ab46]][Math.abs(roofSeed) % 4];
   L.add(archRoof(len, half, rise + 0.35, 14, 0.14, false, o.seed ?? 1), { color: sod[0], colorTop: sod[1] }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
   // the underside: dark boards, for anyone standing in a doorway looking up
-  W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 14, 0.14, true, o.seed ?? 1), { color: C.timber, colorTop: C.plank }, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
+  W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 14, 0.14, true, o.seed ?? 1), { color: o.open ? 0x35302c : C.timber, colorTop: o.open ? 0x67533e : C.plank }, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
   for (const sx of [-1, 1]) {
     // The roof projects past the limewash. A bent bargeboard follows the curve;
     // daylight under the overhang separates the end wall from the turf.
-    for (let j = 0; j < 14; j++) {
+    if (o.open) stableVerge(W, sx * (len / 2 - .07), base + h - .07, sx, half, rise + .35);
+    else for (let j = 0; j < 14; j++) {
       const a = -0.17 + j*(Math.PI+0.34)/14, b = -0.17 + (j+1)*(Math.PI+0.34)/14;
       const x = sx*(len/2+0.025);
       W.limb(x, base+h-0.14+turfProfile(a)*(rise+0.35), Math.cos(a)*half,
