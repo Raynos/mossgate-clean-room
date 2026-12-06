@@ -1,0 +1,36 @@
+{
+  "candidate": "4ad60b2d774f49c84ed831e748615c10f597ee09",
+  "predecessor": "f08bd88ed1b78609892b3dfeefe25794eca4562e",
+  "bundle": "index-CyY13Kzz.js",
+  "bundleSha256": "be2f9f9dbd597745c575e082d0ecf77530acaddf49d6b2c49dcbc0ddffce9679",
+  "sourceDirectories": [
+    "../mossgate-remaster-artifacts/zone-f08bd88",
+    "../mossgate-remaster-artifacts/zone-4ad60b2"
+  ],
+  "checks": "Compare every source record by origin ID, then require exact equality of each stored camera pose including position, quaternion, field of view and orientation metadata.",
+  "matchedSpatialViews": 60240,
+  "coverage": [
+    {
+      "mode": "overview",
+      "origins": 528,
+      "matchedPoses": 2640,
+      "predecessorIndexSHA256": "305ca9b99da91ab61d350cf7e05778d20cfc59b81c7f274c659644df03bbb248",
+      "candidateIndexSHA256": "209944bcceb4b9e7dd9570bf81b20832ff02015c229eb3f21be7b092d488ef3e"
+    },
+    {
+      "mode": "dense-desktop",
+      "origins": 400,
+      "matchedPoses": 28800,
+      "predecessorIndexSHA256": "e06e9d8499e94e23346ce9b493f56a3f6b328746dcbbc72416d719356bf5439a",
+      "candidateIndexSHA256": "9c61437c996a3f47ca748376464e4cdff1eb0d125384188e3f4f510461d00fc6"
+    },
+    {
+      "mode": "dense-portrait",
+      "origins": 400,
+      "matchedPoses": 28800,
+      "predecessorIndexSHA256": "e9314d2f1df0fc7c9816ed511e913054497708d6bd8091d0337796000c9c31be",
+      "candidateIndexSHA256": "02d2466e21925fc7b6d020ba9a10ad5ff68bb7e2671ee84647e3daba2ed188aa"
+    }
+  ],
+  "artVerdict": "Open. See round-08.md for calibrated judgments."
+}
