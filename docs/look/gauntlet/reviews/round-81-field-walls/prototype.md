@@ -17,3 +17,7 @@ The wall source is in playable build `19368b26`. All 18 registered integrated ca
 The two builds have 72,336 exactly matched camera poses across the 500 × 500 m zone. That covers 2,640 overview views, 57,600 dense desktop and portrait views, and 12,096 boundary desktop and portrait views. The comparison report includes every sheet and queues 1,343 changed origin and layout combinations for independent visual inspection. The report and source sheets are in the sibling artifacts directory under `round-81-current-zone-comparison`, `current-pair-7b56c1e` and `current-pair-19368b2`.
 
 [Spatial coverage](../round-81-spatial-coverage.json) · [Perimeter and corner coverage](../round-81-boundary-coverage.json)
+
+Thirty-two calibrated Codex packets now cover 128 overview and perimeter sheets, including all four corners on desktop and portrait. They report reading 2,784 paired tiles. The first native follow-up reproduced four steep overview cameras pixel for pixel. Eight further portrait perimeter retakes all passed geometric clearance. Both frames in each pair looked down at nearby grass and foliage with the same orientation. Four were pixel-identical. These checks keep the flagged views traceable while the paired Claude review remains pending.
+
+[Independent diagnostic coverage and native retakes](spatial-diagnostic-review.json)

@@ -23,3 +23,11 @@ The low-detail model keeps all seven sprays, three leaf tiers, branch heights an
 Across the pond, the fuller distant model submits 9,076 more triangles than the first coppice version. The close bank walk differed by six triangles on desktop across the full frame. These are renderer counts. Device frame times remain unmeasured.
 
 [Matched desktop, portrait and bank walk](geometry-cost.webp) · [Camera and geometry receipts](geometry-cost.json)
+
+## Integrated game
+
+The two geometry variants shipped together in `5bfba648`. Thirteen signed pairs match the exact camera and ordinary path controls. The desktop shelter adds 45,638 triangles and two draws. Portrait adds 45,630 triangles and two draws. The western lane return differs by four submitted triangles and keeps the same draw count.
+
+Sixteen separate sealed native views replayed at 09:30 in full rain, 3.5 seconds into the held-leaf action. Both builds used identical timing and camera transforms. All four repeated pictures were byte-identical to their original takes. The full suite passed 895 tests with one skip. Independent visual review remains open.
+
+[Matched shelter and painting](integrated-shelter.webp) · [Integrated game measurements](integrated-native.json) · [Sealed camera and weather receipt](../round-87-shrine-grove-holdout.json)
