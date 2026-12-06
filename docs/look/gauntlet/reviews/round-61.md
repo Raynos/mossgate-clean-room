@@ -1,0 +1,9 @@
+# R61 Long Stair mushroom support
+
+Claude Opus 5.5 and GPT-6.2 Astra independently calibrated on all five packets. Both saw the detached luminous plates disappear in the four ordinary desktop and portrait takes and the original signed close view. Both preferred R61 overall in all five. The four ordinary views had zero candidate blockers and retained the actual walking and chase-camera state.
+
+In the signed close view, Opus still read the stems as suspended. Astra saw no remaining candidate blocker. Rays intersected the visible cave triangles at all four feet of this cluster, and each repaired stem extended 0.100 m into its triangle. The difference between the rendered impression and the physical measurements remains open. Neither reviewer found approved-art parity in the signed view, and the ordinary views also fell short.
+
+Ten of twelve concealed cave scenes had unanimous non-loss on every criterion. Opus favored the older image for grounding at `dense-desktop/tunnel-stair_2-1-4@0` and `dense-desktop/tunnel-market_drowned-3-4@0`. The older purple and cyan pools made the clusters read as attached in those dark views. Astra did not record a grounding loss in either. Both compared the original fixed transforms. The R61 work closes the visible floating plate defect on the five registered native views. The visual grounding and parity results leave the loop uncounted.
+
+The shared archive holds the raw sealed reviewer sessions under `round-61/sealed-reviews/`, exact images under `round-61/hidden-pair/`, and route evidence under `round-61/ordinary-r60/` and `round-61/ordinary-r61/`. The verified archive summary SHA-256 is `6f5d315b3abe64cd865770c3fe61884acb30fb96480b6373e338eeee8b66a544`. [Registration](round-61-registration.json) · [Immediate baseline](round-61-immediate-before.json) · [Seal summary](round-61/capture-summary.json) · [Physical measurements](../deep-stair-fungus.md)
