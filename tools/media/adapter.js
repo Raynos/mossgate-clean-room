@@ -444,6 +444,11 @@ window.MEDIA_ADAPTER = {
     if (item.hud === false) this.trailer.hud(false);
   },
 
+  beforeStill() {
+    const hud = this.g?.hud;
+    if (hud && hud.layer.style.visibility !== 'hidden') hud.redrawMinimap?.();
+  },
+
   // ============================================================== trailer
   trailer: {
     canvas() { return document.getElementById('game'); },

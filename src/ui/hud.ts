@@ -72,6 +72,7 @@ export class Hud {
   /** where the tracked quest wants the player to go */
   waypoint: { x: number; y: number; z: number; label: string } | null = null;
   readonly mapArt: HTMLCanvasElement;
+  private readonly refreshMapArt: () => void;
   /** the chart of the land under the hills */
   readonly mapArtUnder: HTMLCanvasElement;
   /** quick-slot item ids and counts, set by the game */
@@ -134,7 +135,9 @@ export class Hud {
     const ui = g.ui;
     this.layer = el('hud');
     ui.appendChild(this.layer);
-    this.mapArt = paintZoneMap(g.world.H, g.world.maps);
+    const map = paintZoneMap(g.world.H, g.world.maps);
+    this.mapArt = map.canvas;
+    this.refreshMapArt = map.refresh;
     this.mapArtUnder = paintUnderMap(g.world.H, g.world.caves);
     for (const f of g.sim.state.flags) if (f.startsWith('tip:')) this.tipsDone.add(f.slice(4) as TipId);
     this.build();
@@ -853,6 +856,12 @@ export class Hud {
     e.style.transform = `translate(${((sx * 0.5 + 0.5) * this.w).toFixed(1)}px,${((-sy * 0.5 + 0.5) * this.h).toFixed(1)}px)`;
     (e.firstElementChild as HTMLElement).style.transform = `rotate(${rot.toFixed(0)}deg)`;
     this.wayTxt.textContent = `${Math.round(dist)} m`;
+  }
+
+  /** Synchronize the painted base and the visible HUD without advancing the game. */
+  redrawMinimap(): void {
+    if (!this.g.world.under) this.refreshMapArt();
+    this.drawMinimap();
   }
 
   private drawMinimap(): void {

@@ -300,6 +300,7 @@ async function take(P, job, v, wk, reframe) {
       })()`);
     }
     if (HIDE_HUD && ADAPTER.trailer?.hud) await P.eval('MEDIA.A.trailer.hud(false)');
+    await P.eval('MEDIA.A?.beforeStill?.()');
     writeFileSync(join(OUT, name + '.jpg'), await P.shot(w, h, scale, 80));
     if (RECEIPTS && ADAPTER.receipt) {
       const state = await P.eval('MEDIA.A.receipt()');

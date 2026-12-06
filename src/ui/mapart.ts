@@ -26,7 +26,7 @@ export const ZONE_LABELS: { id: ZoneId; x: number; z: number }[] = [];
 /** World (x,z) → map pixel. */
 export const mapX = (x: number): number => ((x + 250) / 500) * MAP_PX;
 
-export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
+export function paintZoneMap(H: Heights, maps: Maps): { canvas: HTMLCanvasElement; refresh: () => void } {
   const N = MAP_PX, n = GRID;
   const mk = (size: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
     const c = document.createElement('canvas');
@@ -451,13 +451,14 @@ export function paintZoneMap(H: Heights, maps: Maps): HTMLCanvasElement {
     ctx.drawImage(tmp, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
   };
-  compose();
-  // the page repaints as fires are lit (the world's wake map counts its own redraws)
-  setInterval(() => {
+  const refresh = (): void => {
     const v = G.uWorldTex.value?.version ?? 0;
     if (v !== seen) { seen = v; compose(); }
-  }, 500);
-  return page;
+  };
+  refresh();
+  // The wake map advances as fires are lit.
+  setInterval(refresh, 500);
+  return { canvas: page, refresh };
 }
 
 const UNDER_INK: Record<UnderZone, [number, number, number]> = {
