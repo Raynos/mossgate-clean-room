@@ -24,6 +24,7 @@ ${UNIFORMS}
 uniform sampler2D uGroundTex;
 #ifdef LOOK_CEL
 uniform sampler2D uReflection;
+uniform sampler2D uReflectionDepth;
 uniform mat4 uReflectedCamera;
 uniform float uReflectHeight;
 #endif
@@ -115,6 +116,8 @@ void main() {
     clearWater += skyRef * (0.11 + glimmer * 0.33 + 0.16 * fres) * (1.0 - 0.65 * inkBank);
     clearWater = mix(clearWater, skyRef, (0.18 + 0.53 * lowSun) * (1.0 - inkBank * 0.78)
                          * (0.62 + 0.28 * ribbons) * (1.0 - weed) * (1.0 - uFog.w * 0.45));
+    bool hollowWater = abs(vWp.y-${POND_Y.toFixed(2)})<0.025 && speed<0.1 && murk<0.1;
+    float openSky = 1.0-inkBank;
     if (abs(vWp.y-uReflectHeight)<0.025 && speed<0.1) {
       // Disturb a reflected point in metres. Its wobble then shrinks into the
       // distance along with the projected tree, even when the lake is cropped.
@@ -124,7 +127,41 @@ void main() {
       float reflection = smoothstep(0.0,0.045,border) * step(0.01,clip.w);
       vec3 bankAndSky = texture2D(uReflection,clamp(projected,0.0,1.0)).rgb;
       float film = (0.14 + 0.41*fres + 0.11*shelf) * (1.0-0.77*weed);
-      clearWater = mix(clearWater,bankAndSky*vec3(0.76,0.92,0.99),film*reflection);
+      if (hollowWater) {
+        // The sky dome draws at the far depth. The same planar pass therefore
+        // identifies the actual mirrored reed, hill or building in front of it.
+        float sky = step(0.99999, texture2D(uReflectionDepth,clamp(projected,0.0,1.0)).r);
+        openSky = mix(openSky,sky,reflection);
+        vec3 coolBank = bankAndSky * vec3(0.46,0.68,0.82);
+        vec3 reflectionColor = mix(coolBank,bankAndSky,sky);
+        float mirror = (0.44+0.42*fres+0.08*shelf) * (1.0-0.55*uFog.w);
+        clearWater = mix(clearWater,reflectionColor,mirror*reflection);
+      } else {
+        clearWater = mix(clearWater,bankAndSky*vec3(0.76,0.92,0.99),film*reflection);
+      }
+    }
+    if (hollowWater) {
+      // A broad bank of warm sunset clouds reflects at a much greater angle
+      // than the sun's disk. Short capillary crests break the sky bank into
+      // strokes across the true solar bearing; the disk keeps its own glint.
+      vec2 solar = normalize(uSunDir.xz);
+      vec2 crosswind = vec2(-solar.y,solar.x);
+      float phase = dot(vWp.xz,solar)*4.9 + uTime*0.53 + 6.6*a.g + b.r*2.9
+        + sin(dot(vWp.xz,crosswind)*1.4+uTime*0.18)*0.65;
+      float swell = sin(phase) + 0.34*sin(phase*1.87+b.g*4.2);
+      vec2 tilt = solar * (swell*0.016) + rip*(0.08+0.16*uFog.w);
+      vec3 waveRay = reflect(-V,normalize(vec3(tilt.x,1.0,tilt.y)));
+      float facing = dot(normalize(waveRay.xz),solar);
+      float skyBank = smoothstep(0.56,0.80,facing) *
+        (1.0-smoothstep(0.375,0.477,waveRay.y));
+      float sunset = lowSun * (1.0-uFog.w) * pl.wake;
+      float crest = smoothstep(-0.16,0.72,swell) * smoothstep(0.29,0.62,a.r+b.r*0.22);
+      vec3 violet = mix(clearWater,clearWater*vec3(0.70,0.54,0.93),0.88*sunset);
+      vec3 warmSky = uFogSun*vec3(2.28,1.28,0.52) + uSunColor*0.62;
+      float afterglow = smoothstep(0.05,0.60,skyBank);
+      clearWater = mix(violet,warmSky,openSky*sunset*afterglow*(0.12+0.73*crest));
+      float hotCrest = smoothstep(0.46,0.78,skyBank) * smoothstep(0.22,0.74,crest);
+      clearWater += openSky*sunset*hotCrest*uFogSun*vec3(1.87,1.48,0.34);
     }
     vec3 lamps = pointLights(vWp, N) + texture2D(uLampTex, vWp.xz / 500.0 + 0.5).rgb * 2.0 * uLamp.x;
     // The open water returns a broad blue sky wash between the reflected banks.
@@ -374,7 +411,7 @@ export function buildWater(H: Heights, groundTex: THREE.Texture): THREE.Mesh {
   const m = new THREE.ShaderMaterial({
     uniforms: {
       ...G, uGroundTex: { value: groundTex },
-      uReflection: {value:null}, uReflectedCamera: {value:new THREE.Matrix4()}, uReflectHeight: {value:-1e5},
+      uReflection: {value:null}, uReflectionDepth: {value:null}, uReflectedCamera: {value:new THREE.Matrix4()}, uReflectHeight: {value:-1e5},
       uShallow: { value: hex(0x58c2b4) }, uDeep: { value: hex(0x1d5f86) },
       uBogShallow: { value: hex(0x6f7b45) }, uBogDeep: { value: hex(0x2f4a3a) }, uWeed: { value: hex(0x7fae3c) },
     },
@@ -408,6 +445,8 @@ export function prepareLakeReflection(engine: Engine, water: THREE.Mesh, banks: 
   const mirror = new THREE.PerspectiveCamera();
   mirror.layers.set(REFLECTION_LAYER);
   const target = new THREE.WebGLRenderTarget(288, 288, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  target.depthTexture = new THREE.DepthTexture(288,288,THREE.UnsignedShortType);
+  waterUniforms.uReflectionDepth.value = target.depthTexture;
   const surfaces = [
     new THREE.Sphere(new THREE.Vector3(P.pond[0], POND_Y, P.pond[1]), 12.5),
     new THREE.Sphere(new THREE.Vector3(P.millpond[0], MILLPOND_Y, P.millpond[1]), 27),
