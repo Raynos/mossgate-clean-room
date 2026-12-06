@@ -28,6 +28,8 @@ export const G = {
   uNoiseTex: { value: null as THREE.Texture | null },
   /** rgb: lamp and fire light lying on the surface (x2), world/lampmap.ts */
   uLampTex: { value: null as THREE.Texture | null },
+  /** World position and irradiance of the strongest fixed lamp at each point of wet ground. */
+  uWetLampTex: { value: null as THREE.Texture | null },
   /** x: how much lamps count now (1 by night, little by day) */
   uLamp: { value: new THREE.Vector4(0, 0, 0, 0) },
   uLightPos: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector4(0, -999, 0, 1)) },

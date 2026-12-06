@@ -2,6 +2,7 @@
 // lays a pool of its own colour on the ground, for one texture read and no draws. Redrawn when a fire changes.
 import * as THREE from 'three';
 import { G } from '../render/globals';
+import { LOOK } from '../render/look';
 import { smoothstep } from '../core/math';
 import type { Heights } from './heights';
 import { HALF } from './layout';
@@ -35,16 +36,27 @@ export class LampMap {
   private acc = new Float32Array(LAMP_N * LAMP_N * 3);
   private base: Float32Array | null = null;
   private sig = '';
+  private wetSources?: THREE.DataTexture;
 
-  constructor(private H: Heights) {
+  constructor(private H: Heights, wetReflections = LOOK === 'cel') {
     this.tex = new THREE.DataTexture(this.data, LAMP_N, LAMP_N, THREE.RGBAFormat, THREE.UnsignedByteType);
     this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter;
     this.tex.needsUpdate = true;
     G.uLampTex.value = this.tex;
+    if (wetReflections) {
+      const data = new Uint16Array(LAMP_N * LAMP_N * 4);
+      this.wetSources = new THREE.DataTexture(data, LAMP_N, LAMP_N, THREE.RGBAFormat, THREE.HalfFloatType);
+      // World positions belong to individual windows. Interpolating across
+      // two windows would put a phantom light halfway between the buildings.
+      this.wetSources.minFilter = this.wetSources.magFilter = THREE.NearestFilter;
+    }
+    G.uWetLampTex.value = this.wetSources ?? null;
   }
 
-  private lay(out: Float32Array, L: LampSource): void {
+  private lay(out: Float32Array, L: LampSource, wet?: Uint16Array): void {
     const n = LAMP_N, H = this.H;
+    const half = THREE.DataUtils.toHalfFloat;
+    const px = wet ? half(L.x) : 0, py = wet ? half(L.y) : 0, pz = wet ? half(L.z) : 0;
     const i0 = Math.max(0, Math.floor(((L.x - L.reach + HALF) / 500) * n)), i1 = Math.min(n - 1, Math.ceil(((L.x + L.reach + HALF) / 500) * n));
     const j0 = Math.max(0, Math.floor(((L.z - L.reach + HALF) / 500) * n)), j1 = Math.min(n - 1, Math.ceil(((L.z + L.reach + HALF) / 500) * n));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
@@ -61,6 +73,13 @@ export class LampMap {
       if (e <= 0) continue;
       const k = (j * n + i) * 3;
       out[k] += L.r * e; out[k + 1] += L.g * e; out[k + 2] += L.b * e;
+      if (wet) {
+        const w = (j * n + i) * 4;
+        const strength = half((L.r * 0.299 + L.g * 0.587 + L.b * 0.114) * e);
+        if (strength > wet[w + 3]) {
+          wet[w] = px; wet[w + 1] = py; wet[w + 2] = pz; wet[w + 3] = strength;
+        }
+      }
     }
   }
 
@@ -70,7 +89,9 @@ export class LampMap {
     this.sig = sig;
     if (!this.base) {
       this.base = new Float32Array(LAMP_N * LAMP_N * 3);
-      for (const L of this.fixed) this.lay(this.base, L);
+      const wet = this.wetSources?.image.data as Uint16Array | undefined;
+      for (const L of this.fixed) this.lay(this.base, L, wet);
+      if (this.wetSources) this.wetSources.needsUpdate = true;
     }
     const a = this.acc, d = this.data;
     a.set(this.base);

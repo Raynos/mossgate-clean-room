@@ -26,6 +26,7 @@ const frag = /* glsl */ `
 ${UNIFORMS}
 uniform sampler2D uBiomeTex;
 uniform sampler2D uEarthTex;
+uniform sampler2D uWetLampTex;
 uniform sampler2D uMaskTex;
 uniform vec3 uRockA; uniform vec3 uRockB; uniform vec3 uRockC; uniform vec3 uRockMoss;
 uniform vec3 uDirtA; uniform vec3 uDirtB; uniform vec3 uMud; uniform vec3 uCobble;
@@ -36,6 +37,14 @@ ${COMMON}
 ${LIGHTING}
 ${GROVE_LIGHT}
 ${FOG}
+#ifdef LOOK_CEL
+float wetLampGlint(vec2 tap, vec3 point, vec3 reflected) {
+  vec4 lamp = texture2D(uWetLampTex, tap);
+  vec3 toLamp = lamp.xyz - point;
+  float align = dot(reflected, toLamp / max(length(toLamp), 0.01));
+  return smoothstep(0.66, 0.96, align) * min(lamp.w * 5.0, 1.5);
+}
+#endif
 void main() {
   vec3 N = normalize(vN);
   vec2 uv = clamp(worldUv(vWp), 0.002, 0.998);
@@ -429,6 +438,33 @@ void main() {
   float yardRoad = (1.0-smoothstep(33.0,57.0,length(vWp.xz))) * road * pl.wake * (1.0-uFog.w) *
     smoothstep(-0.03,0.14,uSunDir.y) * (1.0-rockAmt);
   col += dirt * vec3(0.19,0.105,0.041) * yardRoad;
+  // Water settles in wheel tracks and along the compacted edge. The rough
+  // film reflects the sky and the actual lantern/window facing this ground.
+  float wetRoad = uFog.w * road * (1.0 - rockAmt) * smoothstep(0.70,0.97,N.y);
+  if (wetRoad > 0.015) {
+    float film = wetRoad * (0.24 + 0.76*smoothstep(0.30,0.64,0.50*n2 + 0.38*n3 + 0.30*wheelWear));
+    vec2 waves = texture2D(uNoiseTex,vWp.xz*0.73+uTime*vec2(0.018,0.01)).rg - 0.5;
+    vec3 surfaceN = normalize(N + vec3(waves.x,0.0,waves.y)*0.10);
+    vec3 viewDir = normalize(uCamPos-vWp), reflected = reflect(-viewDir,surfaceN);
+    float grazing = pow(1.0-clamp(dot(surfaceN,viewDir),0.0,1.0),2.0);
+    vec3 skyWash = mix(uFogColor,uSkyColor,smoothstep(0.0,0.70,reflected.y));
+    col = mix(col,col*vec3(0.65,0.73,0.79)+skyWash*(0.035+0.28*grazing),film);
+    // Interpolate the resulting radiance, never the position of two lamps.
+    vec2 lampSize = vec2(textureSize(uWetLampTex,0));
+    vec2 lattice = uv*lampSize - 0.5, f = fract(lattice), tap = floor(lattice) + 0.5;
+    float low = mix(wetLampGlint(tap/lampSize,vWp,reflected),
+                    wetLampGlint((tap+vec2(1.0,0.0))/lampSize,vWp,reflected),f.x);
+    float high = mix(wetLampGlint((tap+vec2(0.0,1.0))/lampSize,vWp,reflected),
+                     wetLampGlint((tap+vec2(1.0,1.0))/lampSize,vWp,reflected),f.x);
+    // Wind breaks a reflected window into short bright strokes. The crests
+    // cross the track in world space, even when the player turns to look back.
+    vec2 wind = normalize(uWind.xy + vec2(0.0001,0.0));
+    vec2 sheet = vec2(dot(vWp.xz,vec2(-wind.y,wind.x)),dot(vWp.xz,wind));
+    float crest = texture2D(uNoiseTex,sheet*vec2(0.15,0.86)+vec2(0.0,uTime*0.018)).g;
+    float stroke = smoothstep(0.49,0.62,crest+0.14*(waves.x+waves.y));
+    float shimmer = mix(1.0,mix(0.33,1.68,stroke),1.0-smoothstep(17.0,53.0,gdCel));
+    col += vec3(1.0,0.56,0.19)*film*mix(low,high,f.y)*uLamp.x*shimmer;
+  }
   // Larger facets stay legible along sheer quarries and river cuts. Project
   // the bedding onto an upright face so its strata turn the corner with it.
   vec2 faceUV = abs(N.x) > abs(N.z) ? vWp.zy : vWp.xy;
