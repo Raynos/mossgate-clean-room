@@ -1,0 +1,279 @@
+{
+  "seedCommitment": {
+    "sha256": "ae7531c90e78e919f24ecbd6bc57da3e5fc0fb79f2d2a898516b3794e54ad359",
+    "createdAt": "2026-12-06T10:26:03.463Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "63cced0dc1d21f696b4aaccfbef17457a9061e5d"
+    }
+  },
+  "keyCommitment": "8c7f005934fed6191e1c61c182044cb106eb259c5c3f765209359375996acfd6",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "cave-light-fixed/barrow-cut-opening",
+      "kind": "real"
+    },
+    {
+      "name": "cave-light-fixed/downs-outside-above-hall",
+      "kind": "real"
+    },
+    {
+      "name": "cave-light-fixed/crossroads-raised-lamps",
+      "kind": "real"
+    },
+    {
+      "name": "cave-light-fixed/barrow-cut-opening",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "992f759e73956e903a93197765e0cfebf63cf8f8",
+        "bundle": "index-D5beYhPh.js",
+        "bundleSha256": "596f8cea9c17147388564c06cb6cd6fc06cc59d4e86aa05ace7e7d9a0be131de",
+        "sourceSha256": "05f853e1918f14f0f9826147996bb441ea5e4c329a4d9c4947d82d9a8b1588fc",
+        "toolingSha256": "8fdb016b800f04dad430f4a7182ddbfc3511d48774901465228e1b11eb73c931",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "reachable/kings-hall-torch-stop",
+          "reachable/kings-hall-torch-reverse"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T10:48:04.434Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "f8aeeef20a54801624b6aa016a46ba752a34cfecf9bce104b6488498420e705f"
+        },
+        "url": "http://127.0.0.1:60082",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T10:48:40.549Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "877bb2ce8eab3c9fb4fc7fdfd6f2108f3fd626c0",
+        "bundle": "index-96CDLjQa.js",
+        "bundleSha256": "3ce869b2077b72dfe66adbf9f7ceae125ee8fcc1f3b494728c5c9f1c726a922c",
+        "sourceSha256": "705305cf8e47fb7683708ad56e7ef000a5d0ce31d3c610443c07fd8c979dc554",
+        "toolingSha256": "8fdb016b800f04dad430f4a7182ddbfc3511d48774901465228e1b11eb73c931",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "reachable/kings-hall-torch-stop",
+          "reachable/kings-hall-torch-reverse"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T10:48:04.434Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "f8aeeef20a54801624b6aa016a46ba752a34cfecf9bce104b6488498420e705f"
+        },
+        "url": "http://127.0.0.1:60083",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T10:48:40.871Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "cave-light-fixed/barrow-cut-opening": {
+      "prior": {
+        "sha256": "b6fc01aaa84b124b78faff40fb55e7d308710a384537a4832c5c78f2a503dffc",
+        "raw": "{\n  \"provenance\": {\n    \"revision\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n    \"bundle\": \"index-D5beYhPh.js\",\n    \"bundleSha256\": \"596f8cea9c17147388564c06cb6cd6fc06cc59d4e86aa05ace7e7d9a0be131de\",\n    \"registry\": \"docs/look/gauntlet/reviews/round-76-controls.json\",\n    \"registrySha256\": \"4353d24761514ebc9107307f8ad6ecb62dbde7d013353ab33fee9f332485611f\"\n  },\n  \"control\": {\n    \"name\": \"barrow-cut-opening\",\n    \"site\": \"barrow-mouth\",\n    \"selector\": \"barrow-cut-opening\",\n    \"seed\": 681711,\n    \"focus\": [\n      -184,\n      294.91889892578126,\n      177\n    ],\n    \"position\": [\n      -184,\n      296.91889892578126,\n      177\n    ],\n    \"orientation\": [\n      -0.15214534082390838,\n      -0.3774586141068678,\n      -0.06302066362113977,\n      0.9112657054113528\n    ],\n    \"fov\": 65,\n    \"hour\": 9.5,\n    \"width\": 1500,\n    \"height\": 900,\n    \"lit\": false,\n    \"enclosed\": false\n  },\n  \"bundle\": \"index-D5beYhPh.js\",\n  \"startup\": {\n    \"seed\": 681711,\n    \"ticks\": 24\n  },\n  \"position\": [\n    -184,\n    296.91889892578126,\n    177\n  ],\n  \"orientation\": [\n    -0.15214534082390838,\n    -0.3774586141068678,\n    -0.06302066362113977,\n    0.9112657054113528\n  ],\n  \"fov\": 65,\n  \"hour\": 9.5,\n  \"width\": 1500,\n  \"height\": 900,\n  \"enclosed\": false,\n  \"shadows\": true,\n  \"programs\": 49,\n  \"aperture\": true,\n  \"floor\": 295.2188989257813,\n  \"ceiling\": 300.2376843261718,\n  \"eye\": 296.91889892578126,\n  \"triangles\": 3117019,\n  \"imageSha256\": \"6a843d8f66558a9d6375d3d11ac44035f48bb319efefe0a0d8c935aa9e733bde\",\n  \"id\": \"barrow-cut-opening\",\n  \"view\": \"d\",\n  \"originalReceipt\": \"/Users/jakeverbaten/projects/game-demos/mossgate-remaster-artifacts/round-76/public-engineering/prior/fixed/barrow-cut-opening.json\",\n  \"originalReceiptSha256\": \"bb964aa2881a7e47f8d95fa7fc41733b8138b78cde99cbb61466702c263aafcb\"\n}\n"
+      },
+      "candidate": {
+        "sha256": "ed92b0089ee0c409f4a978585cfd1b146762d152fcc9170fbe4f3deb401601d7",
+        "raw": "{\n  \"provenance\": {\n    \"revision\": \"877bb2ce8eab3c9fb4fc7fdfd6f2108f3fd626c0\",\n    \"bundle\": \"index-96CDLjQa.js\",\n    \"bundleSha256\": \"3ce869b2077b72dfe66adbf9f7ceae125ee8fcc1f3b494728c5c9f1c726a922c\",\n    \"registry\": \"docs/look/gauntlet/reviews/round-76-controls.json\",\n    \"registrySha256\": \"9eb68f2808627422479bc1b6e5ce0426fb9b7de22aed1056643c21a3c7802fd5\"\n  },\n  \"control\": {\n    \"name\": \"barrow-cut-opening\",\n    \"site\": \"barrow-mouth\",\n    \"selector\": \"barrow-cut-opening\",\n    \"seed\": 681711,\n    \"focus\": [\n      -184,\n      294.91889892578126,\n      177\n    ],\n    \"position\": [\n      -184,\n      296.91889892578126,\n      177\n    ],\n    \"orientation\": [\n      -0.15214534082390838,\n      -0.3774586141068678,\n      -0.06302066362113977,\n      0.9112657054113528\n    ],\n    \"fov\": 65,\n    \"hour\": 9.5,\n    \"width\": 1500,\n    \"height\": 900,\n    \"lit\": false,\n    \"enclosed\": false\n  },\n  \"bundle\": \"index-96CDLjQa.js\",\n  \"startup\": {\n    \"seed\": 681711,\n    \"ticks\": 24\n  },\n  \"position\": [\n    -184,\n    296.91889892578126,\n    177\n  ],\n  \"orientation\": [\n    -0.15214534082390838,\n    -0.3774586141068678,\n    -0.06302066362113977,\n    0.9112657054113528\n  ],\n  \"fov\": 65,\n  \"hour\": 9.5,\n  \"width\": 1500,\n  \"height\": 900,\n  \"enclosed\": false,\n  \"shadows\": true,\n  \"programs\": 49,\n  \"aperture\": true,\n  \"floor\": 295.2188989257813,\n  \"ceiling\": 300.2376843261718,\n  \"eye\": 296.91889892578126,\n  \"triangles\": 3117019,\n  \"imageSha256\": \"e386c76ad1064c194e21504d8f52ec66ebd1852e23198442c4b00472618c31c9\",\n  \"id\": \"barrow-cut-opening\",\n  \"view\": \"d\",\n  \"originalReceipt\": \"/Users/jakeverbaten/projects/game-demos/mossgate-remaster-artifacts/round-76/public-engineering/candidate/fixed/barrow-cut-opening.json\",\n  \"originalReceiptSha256\": \"55c9004ddde21a611d16a9e51886c0839b9279851f49e0d9604b7393d5c9af9f\"\n}\n"
+      }
+    },
+    "cave-light-fixed/downs-outside-above-hall": {
+      "prior": {
+        "sha256": "cc4f6eb0e8c4b229e1e7fa4f802c5a00ab21342e4863ff549ea5f379254384d4",
+        "raw": "{\n  \"provenance\": {\n    \"revision\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n    \"bundle\": \"index-D5beYhPh.js\",\n    \"bundleSha256\": \"596f8cea9c17147388564c06cb6cd6fc06cc59d4e86aa05ace7e7d9a0be131de\",\n    \"registry\": \"docs/look/gauntlet/reviews/round-76-controls.json\",\n    \"registrySha256\": \"4353d24761514ebc9107307f8ad6ecb62dbde7d013353ab33fee9f332485611f\"\n  },\n  \"control\": {\n    \"name\": \"downs-outside-above-hall\",\n    \"site\": \"downs-outside\",\n    \"selector\": \"downs-outside-above-hall\",\n    \"seed\": 681711,\n    \"focus\": [\n      -140,\n      275.9583923339844,\n      120\n    ],\n    \"position\": [\n      -140,\n      277.9583923339844,\n      120\n    ],\n    \"orientation\": [\n      0.06265125771466754,\n      0.86313588689202,\n      -0.11065404860595693,\n      0.48869923490118855\n    ],\n    \"fov\": 65,\n    \"hour\": 9.5,\n    \"width\": 1500,\n    \"height\": 900,\n    \"lit\": false,\n    \"enclosed\": false\n  },\n  \"bundle\": \"index-D5beYhPh.js\",\n  \"startup\": {\n    \"seed\": 681711,\n    \"ticks\": 24\n  },\n  \"position\": [\n    -140,\n    277.9583923339844,\n    120\n  ],\n  \"orientation\": [\n    0.06265125771466754,\n    0.86313588689202,\n    -0.11065404860595693,\n    0.48869923490118855\n  ],\n  \"fov\": 65,\n  \"hour\": 9.5,\n  \"width\": 1500,\n  \"height\": 900,\n  \"enclosed\": false,\n  \"shadows\": true,\n  \"programs\": 44,\n  \"aperture\": false,\n  \"floor\": 258.0641235351562,\n  \"ceiling\": 272.14624023437506,\n  \"eye\": 277.9583923339844,\n  \"triangles\": 1912193,\n  \"imageSha256\": \"27e2120f9d0eb9b9a4bd56b61e2236bba6f46783eac2e0029b3a5cd1b5a4856a\",\n  \"id\": \"downs-outside-above-hall\",\n  \"view\": \"d\",\n  \"originalReceipt\": \"/Users/jakeverbaten/projects/game-demos/mossgate-remaster-artifacts/round-76/public-engineering/prior/fixed/downs-outside-above-hall.json\",\n  \"originalReceiptSha256\": \"d9f48812f44f2b8e7271e8071606d6c1ce39457a243ae88e7d65f42b9bae2e5c\"\n}\n"
+      },
+      "candidate": {
+        "sha256": "390e04c2b5517d6a72ac865245ad282a578f9d78a5afaa6dfdbf56a7519ce421",
+        "raw": "{\n  \"provenance\": {\n    \"revision\": \"877bb2ce8eab3c9fb4fc7fdfd6f2108f3fd626c0\",\n    \"bundle\": \"index-96CDLjQa.js\",\n    \"bundleSha256\": \"3ce869b2077b72dfe66adbf9f7ceae125ee8fcc1f3b494728c5c9f1c726a922c\",\n    \"registry\": \"docs/look/gauntlet/reviews/round-76-controls.json\",\n    \"registrySha256\": \"9eb68f2808627422479bc1b6e5ce0426fb9b7de22aed1056643c21a3c7802fd5\"\n  },\n  \"control\": {\n    \"name\": \"downs-outside-above-hall\",\n    \"site\": \"downs-outside\",\n    \"selector\": \"downs-outside-above-hall\",\n    \"seed\": 681711,\n    \"focus\": [\n      -140,\n      275.9583923339844,\n      120\n    ],\n    \"position\": [\n      -140,\n      277.9583923339844,\n      120\n    ],\n    \"orientation\": [\n      0.06265125771466754,\n      0.86313588689202,\n      -0.11065404860595693,\n      0.48869923490118855\n    ],\n    \"fov\": 65,\n    \"hour\": 9.5,\n    \"width\": 1500,\n    \"height\": 900,\n    \"lit\": false,\n    \"enclosed\": false\n  },\n  \"bundle\": \"index-96CDLjQa.js\",\n  \"startup\": {\n    \"seed\": 681711,\n    \"ticks\": 24\n  },\n  \"position\": [\n    -140,\n    277.9583923339844,\n    120\n  ],\n  \"orientation\": [\n    0.06265125771466754,\n    0.86313588689202,\n    -0.11065404860595693,\n    0.48869923490118855\n  ],\n  \"fov\": 65,\n  \"hour\": 9.5,\n  \"width\": 1500,\n  \"height\": 900,\n  \"enclosed\": false,\n  \"shadows\": true,\n  \"programs\": 44,\n  \"aperture\": false,\n  \"floor\": 258.0641235351562,\n  \"ceiling\": 272.14624023437506,\n  \"eye\": 277.9583923339844,\n  \"triangles\": 1912193,\n  \"imageSha256\": \"27e2120f9d0eb9b9a4bd56b61e2236bba6f46783eac2e0029b3a5cd1b5a4856a\",\n  \"id\": \"downs-outside-above-hall\",\n  \"view\": \"d\",\n  \"originalReceipt\": \"/Users/jakeverbaten/projects/game-demos/mossgate-remaster-artifacts/round-76/public-engineering/candidate/fixed/downs-outside-above-hall.json\",\n  \"originalReceiptSha256\": \"43516068709313ba3436849e32cc5f1274a4d0d4645c458e66f706c755239826\"\n}\n"
+      }
+    },
+    "cave-light-fixed/crossroads-raised-lamps": {
+      "prior": {
+        "sha256": "999d9c1a2a5e18938df7025330ec8aa59414b262bea131ef0b9633cd8212a43a",
+        "raw": "{\n  \"provenance\": {\n    \"revision\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n    \"bundle\": \"index-D5beYhPh.js\",\n    \"bundleSha256\": \"596f8cea9c17147388564c06cb6cd6fc06cc59d4e86aa05ace7e7d9a0be131de\",\n    \"registry\": \"docs/look/gauntlet/reviews/round-76-controls.json\",\n    \"registrySha256\": \"9eb68f2808627422479bc1b6e5ce0426fb9b7de22aed1056643c21a3c7802fd5\"\n  },\n  \"control\": {\n    \"name\": \"crossroads-raised-lamps\",\n    \"site\": \"crossroads-raised-lamps\",\n    \"selector\": \"crossroads-raised-lamps\",\n    \"seed\": 767601,\n    \"focus\": [\n      -203.5,\n      262.0423530273437,\n      110.9\n    ],\n    \"position\": [\n      -203.5,\n      263.6923530273437,\n      110.9\n    ],\n    \"orientation\": [\n      0.1546993879243892,\n      -0.49229915766563526,\n      0.08939925850990141,\n      0.8518904925607547\n    ],\n    \"fov\": 65,\n    \"hour\": 8,\n    \"width\": 1500,\n    \"height\": 900,\n    \"lit\": true,\n    \"enclosed\": true\n  },\n  \"bundle\": \"index-D5beYhPh.js\",\n  \"startup\": {\n    \"seed\": 767601,\n    \"ticks\": 24\n  },\n  \"position\": [\n    -203.5,\n    263.6923530273437,\n    110.9\n  ],\n  \"orientation\": [\n    0.1546993879243892,\n    -0.49229915766563526,\n    0.08939925850990141,\n    0.8518904925607547\n  ],\n  \"fov\": 65,\n  \"hour\": 8,\n  \"width\": 1500,\n  \"height\": 900,\n  \"enclosed\": true,\n  \"shadows\": false,\n  \"programs\": 50,\n  \"aperture\": false,\n  \"floor\": 262.0423530273437,\n  \"ceiling\": 269.80951049804685,\n  \"eye\": 263.6923530273437,\n  \"triangles\": 2006811,\n  \"imageSha256\": \"70f19dce8fad0bf5e010e348bdb0240868f6db4a42422b84db3abcd5fcabae97\",\n  \"id\": \"crossroads-raised-lamps\",\n  \"view\": \"d\",\n  \"originalReceipt\": \"/Users/jakeverbaten/projects/game-demos/mossgate-remaster-artifacts/round-76/public-engineering/prior/fixed/crossroads-raised-lamps.json\",\n  \"originalReceiptSha256\": \"3718902a0e76037ec09849af8ccea24b4eb6bda0116625746a5c10a81e35735c\"\n}\n"
+      },
+      "candidate": {
+        "sha256": "68d7155503ab8899b20c629ccf06a151ae167e766d1302d4466d1b824b1f9e1d",
+        "raw": "{\n  \"provenance\": {\n    \"revision\": \"877bb2ce8eab3c9fb4fc7fdfd6f2108f3fd626c0\",\n    \"bundle\": \"index-96CDLjQa.js\",\n    \"bundleSha256\": \"3ce869b2077b72dfe66adbf9f7ceae125ee8fcc1f3b494728c5c9f1c726a922c\",\n    \"registry\": \"docs/look/gauntlet/reviews/round-76-controls.json\",\n    \"registrySha256\": \"9eb68f2808627422479bc1b6e5ce0426fb9b7de22aed1056643c21a3c7802fd5\"\n  },\n  \"control\": {\n    \"name\": \"crossroads-raised-lamps\",\n    \"site\": \"crossroads-raised-lamps\",\n    \"selector\": \"crossroads-raised-lamps\",\n    \"seed\": 767601,\n    \"focus\": [\n      -203.5,\n      262.0423530273437,\n      110.9\n    ],\n    \"position\": [\n      -203.5,\n      263.6923530273437,\n      110.9\n    ],\n    \"orientation\": [\n      0.1546993879243892,\n      -0.49229915766563526,\n      0.08939925850990141,\n      0.8518904925607547\n    ],\n    \"fov\": 65,\n    \"hour\": 8,\n    \"width\": 1500,\n    \"height\": 900,\n    \"lit\": true,\n    \"enclosed\": true\n  },\n  \"bundle\": \"index-96CDLjQa.js\",\n  \"startup\": {\n    \"seed\": 767601,\n    \"ticks\": 24\n  },\n  \"position\": [\n    -203.5,\n    263.6923530273437,\n    110.9\n  ],\n  \"orientation\": [\n    0.1546993879243892,\n    -0.49229915766563526,\n    0.08939925850990141,\n    0.8518904925607547\n  ],\n  \"fov\": 65,\n  \"hour\": 8,\n  \"width\": 1500,\n  \"height\": 900,\n  \"enclosed\": true,\n  \"shadows\": false,\n  \"programs\": 50,\n  \"aperture\": false,\n  \"floor\": 262.0423530273437,\n  \"ceiling\": 269.80951049804685,\n  \"eye\": 263.6923530273437,\n  \"triangles\": 2006811,\n  \"imageSha256\": \"3e9f919cca7b0ef510c685861f45124e115452b176cda3562ca7da2ce2a07f9b\",\n  \"id\": \"crossroads-raised-lamps\",\n  \"view\": \"d\",\n  \"originalReceipt\": \"/Users/jakeverbaten/projects/game-demos/mossgate-remaster-artifacts/round-76/public-engineering/candidate/fixed/crossroads-raised-lamps.json\",\n  \"originalReceiptSha256\": \"e0cbd937fe5169eaaf62d010d9be6d41c3e13e1664883e776afaaa30134788ab\"\n}\n"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "02",
+        "sha256": "046dfa4c33b6569b742801a9ad2fe62abd1ae9fa7ae8c51253cfd6ad5122091b"
+      },
+      {
+        "id": "03",
+        "sha256": "45bfcd613fd5aa846ec9f59ac30a1e99b6f395628bd9dec2b5b665b32e21f280"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "09",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "10",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "11",
+        "sha256": "a9b24d5ad218c1832221a95c4585d8fd6e16e613975c439ab4e8c11d36aa7846"
+      },
+      {
+        "id": "12",
+        "sha256": "a9b24d5ad218c1832221a95c4585d8fd6e16e613975c439ab4e8c11d36aa7846"
+      },
+      {
+        "id": "13",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "14",
+        "sha256": "b780f7470de006d3c2c0e77aa424c936932853b0eff1fc28994f2c38380c811b"
+      },
+      {
+        "id": "15",
+        "sha256": "564fd5f7ffcba25ae8aee5c352c42c80a30a38a0208dee4789eee546d3a12ba6"
+      },
+      {
+        "id": "16",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "17",
+        "sha256": "b780f7470de006d3c2c0e77aa424c936932853b0eff1fc28994f2c38380c811b"
+      },
+      {
+        "id": "18",
+        "sha256": "564fd5f7ffcba25ae8aee5c352c42c80a30a38a0208dee4789eee546d3a12ba6"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "a3867f06a7e758a960320d16af1a82c689690ca1721064ce77f107231a76c19a"
+      },
+      {
+        "id": "02",
+        "sha256": "a9b24d5ad218c1832221a95c4585d8fd6e16e613975c439ab4e8c11d36aa7846"
+      },
+      {
+        "id": "03",
+        "sha256": "a9b24d5ad218c1832221a95c4585d8fd6e16e613975c439ab4e8c11d36aa7846"
+      },
+      {
+        "id": "04",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "05",
+        "sha256": "b780f7470de006d3c2c0e77aa424c936932853b0eff1fc28994f2c38380c811b"
+      },
+      {
+        "id": "06",
+        "sha256": "564fd5f7ffcba25ae8aee5c352c42c80a30a38a0208dee4789eee546d3a12ba6"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "09",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "10",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "11",
+        "sha256": "45bfcd613fd5aa846ec9f59ac30a1e99b6f395628bd9dec2b5b665b32e21f280"
+      },
+      {
+        "id": "12",
+        "sha256": "046dfa4c33b6569b742801a9ad2fe62abd1ae9fa7ae8c51253cfd6ad5122091b"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "15",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "16",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "17",
+        "sha256": "b780f7470de006d3c2c0e77aa424c936932853b0eff1fc28994f2c38380c811b"
+      },
+      {
+        "id": "18",
+        "sha256": "564fd5f7ffcba25ae8aee5c352c42c80a30a38a0208dee4789eee546d3a12ba6"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18.\nGroup 1: TARGET / reference 01. A is 02. B is 03. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Are the actual suspended lights still visibly attached and clearly lit while the upper cavern has natural dark relief? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Is the true opening and surrounding surface readable under daylight without incorrectly lighting the enclosed rock? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Is the true opening and surrounding surface readable under daylight without incorrectly lighting the enclosed rock? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 6: TARGET / reference 16. A is 17. B is 18. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Is the true opening and surrounding surface readable under daylight without incorrectly lighting the enclosed rock? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18.\nGroup 1: TARGET / reference 01. A is 02. B is 03. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Is the true opening and surrounding surface readable under daylight without incorrectly lighting the enclosed rock? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Is the true opening and surrounding surface readable under daylight without incorrectly lighting the enclosed rock? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Are the actual suspended lights still visibly attached and clearly lit while the upper cavern has natural dark relief? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 6: TARGET / reference 16. A is 17. B is 18. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Is the true opening and surrounding surface readable under daylight without incorrectly lighting the enclosed rock? In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}

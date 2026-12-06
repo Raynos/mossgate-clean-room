@@ -1,0 +1,318 @@
+{
+  "seedCommitment": {
+    "sha256": "ae7531c90e78e919f24ecbd6bc57da3e5fc0fb79f2d2a898516b3794e54ad359",
+    "createdAt": "2026-12-06T10:26:03.463Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "63cced0dc1d21f696b4aaccfbef17457a9061e5d"
+    }
+  },
+  "keyCommitment": "5fdfe4006cdae7fcedd39c61df1a78cf74fd24993dee5d778523dd69f1423fda",
+  "protocol": "target-first-ab",
+  "frozenAt": "2026-12-06T10:48:40.871Z",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "dense-portrait/focus-kings-hall-upper-column-6@0",
+      "kind": "real"
+    },
+    {
+      "name": "dense-portrait/focus-crossroads-raised-light-3@0",
+      "kind": "real"
+    },
+    {
+      "name": "dense-desktop/focus-kings-hall-upper-column-6@0",
+      "kind": "real"
+    },
+    {
+      "name": "dense-desktop/focus-crossroads-raised-light-15@0",
+      "kind": "real"
+    },
+    {
+      "name": "dense-portrait/focus-kings-hall-upper-column-6@0",
+      "kind": "duplicate"
+    },
+    {
+      "name": "village-dawn calibration",
+      "kind": "parity-control"
+    },
+    {
+      "name": "village-dawn calibration",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "992f759e73956e903a93197765e0cfebf63cf8f8",
+        "bundle": "index-D5beYhPh.js",
+        "bundleSha256": "596f8cea9c17147388564c06cb6cd6fc06cc59d4e86aa05ace7e7d9a0be131de",
+        "sourceSha256": "05f853e1918f14f0f9826147996bb441ea5e4c329a4d9c4947d82d9a8b1588fc",
+        "toolingSha256": "8fdb016b800f04dad430f4a7182ddbfc3511d48774901465228e1b11eb73c931",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "reachable/kings-hall-torch-stop",
+          "reachable/kings-hall-torch-reverse"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T10:48:04.434Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "f8aeeef20a54801624b6aa016a46ba752a34cfecf9bce104b6488498420e705f"
+        },
+        "url": "http://127.0.0.1:60082",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T10:48:40.549Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "877bb2ce8eab3c9fb4fc7fdfd6f2108f3fd626c0",
+        "bundle": "index-96CDLjQa.js",
+        "bundleSha256": "3ce869b2077b72dfe66adbf9f7ceae125ee8fcc1f3b494728c5c9f1c726a922c",
+        "sourceSha256": "705305cf8e47fb7683708ad56e7ef000a5d0ce31d3c610443c07fd8c979dc554",
+        "toolingSha256": "8fdb016b800f04dad430f4a7182ddbfc3511d48774901465228e1b11eb73c931",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "reachable/kings-hall-torch-stop",
+          "reachable/kings-hall-torch-reverse"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T10:48:04.434Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "f8aeeef20a54801624b6aa016a46ba752a34cfecf9bce104b6488498420e705f"
+        },
+        "url": "http://127.0.0.1:60083",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T10:48:40.871Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "dense-portrait/focus-kings-hall-upper-column-6@0": {
+      "prior": {
+        "sha256": "8736642c867db053aa0ba5a621bcfe849218cbbd8971bd0abf6d173d2b31546c",
+        "raw": "{\n  \"id\": \"spatial/dense-portrait/focus-kings-hall-upper-column-6@0\",\n  \"view\": \"p\",\n  \"width\": 400,\n  \"height\": 872,\n  \"hud\": false,\n  \"cameraClass\": \"frozen spatial lens\",\n  \"origin\": \"focus-kings-hall-upper-column-6\",\n  \"frame\": \"0\",\n  \"sourceRevision\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSource\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSha256\": \"06be90bcc02894de7b80f0b3301d33988b94dfb22880d029dfb076c8d84c3ec7\",\n  \"imageSha256\": \"c4636bbf0f00e85b769f738902d4d23a0604d59b94cc3b5dd6daed110343bef6\",\n  \"bundle\": \"index-D5beYhPh.js\",\n  \"tier\": \"high\",\n  \"startup\": {\n    \"seed\": 3262894045,\n    \"ticks\": 24\n  },\n  \"inTerrain\": false,\n  \"clearanceFailure\": null,\n  \"wetOrigin\": false,\n  \"waterHeight\": null,\n  \"position\": [\n    -143.51006402420347,\n    259.9553749491763,\n    131.02818161165308\n  ],\n  \"orientation\": [\n    0.14219843850142402,\n    -0.7406522274577563,\n    0.16575175826609365,\n    0.635405568657782\n  ],\n  \"scale\": 1,\n  \"hour\": 8,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 79.01955844940153,\n  \"story\": {\n    \"survey\": \"fully awake, all fires lit\"\n  }\n}\n"
+      },
+      "candidate": {
+        "sha256": "35f01a5cdfd8b05e35474f5036f5a75a07b7b7ace7328900b148ddc4e667b7d2",
+        "raw": "{\n  \"id\": \"spatial/dense-portrait/focus-kings-hall-upper-column-6@0\",\n  \"view\": \"p\",\n  \"width\": 400,\n  \"height\": 872,\n  \"hud\": false,\n  \"cameraClass\": \"frozen spatial lens\",\n  \"origin\": \"focus-kings-hall-upper-column-6\",\n  \"frame\": \"0\",\n  \"sourceRevision\": \"877bb2ce8eab3c9fb4fc7fdfd6f2108f3fd626c0\",\n  \"poseSource\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSha256\": \"06be90bcc02894de7b80f0b3301d33988b94dfb22880d029dfb076c8d84c3ec7\",\n  \"imageSha256\": \"7f10d96327846d9fab64dc8406e6f994edd29555b52e8a74a151f3c130421279\",\n  \"bundle\": \"index-96CDLjQa.js\",\n  \"tier\": \"high\",\n  \"startup\": {\n    \"seed\": 3262894045,\n    \"ticks\": 24\n  },\n  \"inTerrain\": false,\n  \"clearanceFailure\": null,\n  \"wetOrigin\": false,\n  \"waterHeight\": null,\n  \"position\": [\n    -143.51006402420347,\n    259.9553749491763,\n    131.02818161165308\n  ],\n  \"orientation\": [\n    0.14219843850142402,\n    -0.7406522274577563,\n    0.16575175826609365,\n    0.635405568657782\n  ],\n  \"scale\": 1,\n  \"hour\": 8,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 79.01955844940153,\n  \"story\": {\n    \"survey\": \"fully awake, all fires lit\"\n  }\n}\n"
+      }
+    },
+    "dense-portrait/focus-crossroads-raised-light-3@0": {
+      "prior": {
+        "sha256": "81569a422bf941e1f9097c9a1ac4d8aec294c58eb398183435d6b43ddb6c1638",
+        "raw": "{\n  \"id\": \"spatial/dense-portrait/focus-crossroads-raised-light-3@0\",\n  \"view\": \"p\",\n  \"width\": 400,\n  \"height\": 872,\n  \"hud\": false,\n  \"cameraClass\": \"frozen spatial lens\",\n  \"origin\": \"focus-crossroads-raised-light-3\",\n  \"frame\": \"0\",\n  \"sourceRevision\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSource\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSha256\": \"690ef5d56e38b47dfe3d19a1217699ad105d7d3dfec6ca86b31d7fe15e69e0bd\",\n  \"imageSha256\": \"d2e089e8269c31c4c78facdfdabc765f0b1ef449cac77bae9a2ef5183912124a\",\n  \"bundle\": \"index-D5beYhPh.js\",\n  \"tier\": \"high\",\n  \"startup\": {\n    \"seed\": 3917870580,\n    \"ticks\": 24\n  },\n  \"inTerrain\": false,\n  \"clearanceFailure\": null,\n  \"wetOrigin\": false,\n  \"waterHeight\": null,\n  \"position\": [\n    -191.65395590980913,\n    263.90218069320656,\n    106.11282575839942\n  ],\n  \"orientation\": [\n    0.05599654347669826,\n    0.9433003950458515,\n    -0.21184678950496016,\n    0.24933850404910154\n  ],\n  \"scale\": 1,\n  \"hour\": 8,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 79.01955844940153,\n  \"story\": {\n    \"survey\": \"fully awake, all fires lit\"\n  }\n}\n"
+      },
+      "candidate": {
+        "sha256": "4d0e1d8af10db4d33f78420c2813aad393d96dfdde525962948928a2262b5a52",
+        "raw": "{\n  \"id\": \"spatial/dense-portrait/focus-crossroads-raised-light-3@0\",\n  \"view\": \"p\",\n  \"width\": 400,\n  \"height\": 872,\n  \"hud\": false,\n  \"cameraClass\": \"frozen spatial lens\",\n  \"origin\": \"focus-crossroads-raised-light-3\",\n  \"frame\": \"0\",\n  \"sourceRevision\": \"877bb2ce8eab3c9fb4fc7fdfd6f2108f3fd626c0\",\n  \"poseSource\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSha256\": \"690ef5d56e38b47dfe3d19a1217699ad105d7d3dfec6ca86b31d7fe15e69e0bd\",\n  \"imageSha256\": \"c4b00fe7b0286b687d87392f7f3690022a1bf5108e7b8ce091bdab2ad2c1be98\",\n  \"bundle\": \"index-96CDLjQa.js\",\n  \"tier\": \"high\",\n  \"startup\": {\n    \"seed\": 3917870580,\n    \"ticks\": 24\n  },\n  \"inTerrain\": false,\n  \"clearanceFailure\": null,\n  \"wetOrigin\": false,\n  \"waterHeight\": null,\n  \"position\": [\n    -191.65395590980913,\n    263.90218069320656,\n    106.11282575839942\n  ],\n  \"orientation\": [\n    0.05599654347669826,\n    0.9433003950458515,\n    -0.21184678950496016,\n    0.24933850404910154\n  ],\n  \"scale\": 1,\n  \"hour\": 8,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 79.01955844940153,\n  \"story\": {\n    \"survey\": \"fully awake, all fires lit\"\n  }\n}\n"
+      }
+    },
+    "dense-desktop/focus-kings-hall-upper-column-6@0": {
+      "prior": {
+        "sha256": "c2407b93511fcdb5eb34004c8415785fab3b7e72950ac9d14cb1ea639b40b7cf",
+        "raw": "{\n  \"id\": \"spatial/dense-desktop/focus-kings-hall-upper-column-6@0\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 896,\n  \"hud\": false,\n  \"cameraClass\": \"frozen spatial lens\",\n  \"origin\": \"focus-kings-hall-upper-column-6\",\n  \"frame\": \"0\",\n  \"sourceRevision\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSource\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSha256\": \"ae21bbdeb674256a52f388d2bf58ca7bfc5d190371cd2d782d97be4c4ba79783\",\n  \"imageSha256\": \"e7eb1537598891e9af28d2adc0414294e80bca401585166f7e120dca9da09bb4\",\n  \"bundle\": \"index-D5beYhPh.js\",\n  \"tier\": \"high\",\n  \"startup\": {\n    \"seed\": 1628971625,\n    \"ticks\": 24\n  },\n  \"inTerrain\": false,\n  \"clearanceFailure\": null,\n  \"wetOrigin\": false,\n  \"waterHeight\": null,\n  \"position\": [\n    -142.5614087287096,\n    259.91355051925876,\n    125.19308055243962\n  ],\n  \"orientation\": [\n    -0.09348717509147558,\n    0.8673505242009644,\n    -0.1781204311326186,\n    -0.45523216963968854\n  ],\n  \"scale\": 1,\n  \"hour\": 8,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"story\": {\n    \"survey\": \"fully awake, all fires lit\"\n  }\n}\n"
+      },
+      "candidate": {
+        "sha256": "9b4a840750135b65f5cd7163de29f7611a8d57970515410ee7d950c90d514656",
+        "raw": "{\n  \"id\": \"spatial/dense-desktop/focus-kings-hall-upper-column-6@0\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 896,\n  \"hud\": false,\n  \"cameraClass\": \"frozen spatial lens\",\n  \"origin\": \"focus-kings-hall-upper-column-6\",\n  \"frame\": \"0\",\n  \"sourceRevision\": \"877bb2ce8eab3c9fb4fc7fdfd6f2108f3fd626c0\",\n  \"poseSource\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSha256\": \"ae21bbdeb674256a52f388d2bf58ca7bfc5d190371cd2d782d97be4c4ba79783\",\n  \"imageSha256\": \"b7d07099260690d6d0f3d5a7e8b71f897a4e757c5a8715da5f83756c411474fd\",\n  \"bundle\": \"index-96CDLjQa.js\",\n  \"tier\": \"high\",\n  \"startup\": {\n    \"seed\": 1628971625,\n    \"ticks\": 24\n  },\n  \"inTerrain\": false,\n  \"clearanceFailure\": null,\n  \"wetOrigin\": false,\n  \"waterHeight\": null,\n  \"position\": [\n    -142.5614087287096,\n    259.91355051925876,\n    125.19308055243962\n  ],\n  \"orientation\": [\n    -0.09348717509147558,\n    0.8673505242009644,\n    -0.1781204311326186,\n    -0.45523216963968854\n  ],\n  \"scale\": 1,\n  \"hour\": 8,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"story\": {\n    \"survey\": \"fully awake, all fires lit\"\n  }\n}\n"
+      }
+    },
+    "dense-desktop/focus-crossroads-raised-light-15@0": {
+      "prior": {
+        "sha256": "bc42fcb2d9db9a0f0039b8e7e8c79f20dcbc19acbbdceef7d3e9eeb20a804b7d",
+        "raw": "{\n  \"id\": \"spatial/dense-desktop/focus-crossroads-raised-light-15@0\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 896,\n  \"hud\": false,\n  \"cameraClass\": \"frozen spatial lens\",\n  \"origin\": \"focus-crossroads-raised-light-15\",\n  \"frame\": \"0\",\n  \"sourceRevision\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSource\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSha256\": \"d27a5436871310b00cb7f45a0827e71786258283a4ef6f845472e832a81f739e\",\n  \"imageSha256\": \"40923f658d4d5891d55de51b09693f79f1ef1f3b8819bf03871a7a5ac7a0633b\",\n  \"bundle\": \"index-D5beYhPh.js\",\n  \"tier\": \"high\",\n  \"startup\": {\n    \"seed\": 1871233054,\n    \"ticks\": 24\n  },\n  \"inTerrain\": false,\n  \"clearanceFailure\": null,\n  \"wetOrigin\": false,\n  \"waterHeight\": null,\n  \"position\": [\n    -193.27188995980094,\n    263.9646139057634,\n    115.67027864527478\n  ],\n  \"orientation\": [\n    0.3156761245548716,\n    0.20651899872886773,\n    -0.07059923421947448,\n    0.9234252734670341\n  ],\n  \"scale\": 1,\n  \"hour\": 8,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"story\": {\n    \"survey\": \"fully awake, all fires lit\"\n  }\n}\n"
+      },
+      "candidate": {
+        "sha256": "010359696683149443fe9d133de0be24e0230a1aebe575f6e168c75bc8e41f00",
+        "raw": "{\n  \"id\": \"spatial/dense-desktop/focus-crossroads-raised-light-15@0\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 896,\n  \"hud\": false,\n  \"cameraClass\": \"frozen spatial lens\",\n  \"origin\": \"focus-crossroads-raised-light-15\",\n  \"frame\": \"0\",\n  \"sourceRevision\": \"877bb2ce8eab3c9fb4fc7fdfd6f2108f3fd626c0\",\n  \"poseSource\": \"992f759e73956e903a93197765e0cfebf63cf8f8\",\n  \"poseSha256\": \"d27a5436871310b00cb7f45a0827e71786258283a4ef6f845472e832a81f739e\",\n  \"imageSha256\": \"6dd9447c5fdc5843839c373a1a5f6e2cfe5a0b8101c7398a062bc48eae12d3c2\",\n  \"bundle\": \"index-96CDLjQa.js\",\n  \"tier\": \"high\",\n  \"startup\": {\n    \"seed\": 1871233054,\n    \"ticks\": 24\n  },\n  \"inTerrain\": false,\n  \"clearanceFailure\": null,\n  \"wetOrigin\": false,\n  \"waterHeight\": null,\n  \"position\": [\n    -193.27188995980094,\n    263.9646139057634,\n    115.67027864527478\n  ],\n  \"orientation\": [\n    0.3156761245548716,\n    0.20651899872886773,\n    -0.07059923421947448,\n    0.9234252734670341\n  ],\n  \"scale\": 1,\n  \"hour\": 8,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"story\": {\n    \"survey\": \"fully awake, all fires lit\"\n  }\n}\n"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "83121a3a9f79a1c1bf82786f3dc27b90c2ebe50beba2cf33ea97f8e366514107"
+      },
+      {
+        "id": "02",
+        "sha256": "477f1dc4bee14f940c433b0d57d2637d9b942686dcff934dc2375757286e8e2e"
+      },
+      {
+        "id": "03",
+        "sha256": "19746cadce2bd46ee8a439b3b7a5989e9c9da48dba0c4a561c79711957cb6bd3"
+      },
+      {
+        "id": "04",
+        "sha256": "83121a3a9f79a1c1bf82786f3dc27b90c2ebe50beba2cf33ea97f8e366514107"
+      },
+      {
+        "id": "05",
+        "sha256": "5b172c3baa91404f472360f79c10d972f6732df0aa48feb4a5ed757f1782e4f9"
+      },
+      {
+        "id": "06",
+        "sha256": "af8e33179da166457d7784023ac0892a6cefc5cb32ba1167a051f8b550228514"
+      },
+      {
+        "id": "07",
+        "sha256": "15edaa464a4005b53e98e9e47baa16bbaa680e544c30810d7c753a764d33c087"
+      },
+      {
+        "id": "08",
+        "sha256": "f0c78b8d4dc6d898ce4628e0e3bd97c4150a465ead3741d7cd57faa66b23af63"
+      },
+      {
+        "id": "09",
+        "sha256": "f0c78b8d4dc6d898ce4628e0e3bd97c4150a465ead3741d7cd57faa66b23af63"
+      },
+      {
+        "id": "10",
+        "sha256": "15edaa464a4005b53e98e9e47baa16bbaa680e544c30810d7c753a764d33c087"
+      },
+      {
+        "id": "11",
+        "sha256": "15edaa464a4005b53e98e9e47baa16bbaa680e544c30810d7c753a764d33c087"
+      },
+      {
+        "id": "12",
+        "sha256": "f0c78b8d4dc6d898ce4628e0e3bd97c4150a465ead3741d7cd57faa66b23af63"
+      },
+      {
+        "id": "13",
+        "sha256": "83121a3a9f79a1c1bf82786f3dc27b90c2ebe50beba2cf33ea97f8e366514107"
+      },
+      {
+        "id": "14",
+        "sha256": "44c28eab1b3a338a719e8aee442f7cc6bbcb742ff7bcd9f10e1564811e21adef"
+      },
+      {
+        "id": "15",
+        "sha256": "9619c045d1cb691ebe81959d798cfdc6e9fc18d17d7f42590c653625efe4a823"
+      },
+      {
+        "id": "16",
+        "sha256": "83121a3a9f79a1c1bf82786f3dc27b90c2ebe50beba2cf33ea97f8e366514107"
+      },
+      {
+        "id": "17",
+        "sha256": "af8e33179da166457d7784023ac0892a6cefc5cb32ba1167a051f8b550228514"
+      },
+      {
+        "id": "18",
+        "sha256": "5b172c3baa91404f472360f79c10d972f6732df0aa48feb4a5ed757f1782e4f9"
+      },
+      {
+        "id": "19",
+        "sha256": "83121a3a9f79a1c1bf82786f3dc27b90c2ebe50beba2cf33ea97f8e366514107"
+      },
+      {
+        "id": "20",
+        "sha256": "3f3d2029decce041c7a6392c35914c5a99d2261f813669e1891bc0177ba6649e"
+      },
+      {
+        "id": "21",
+        "sha256": "feda1063a18c4e3bd5a9441345da50224f937ecaffd6f5c008daf6c8bdc91a0f"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "83121a3a9f79a1c1bf82786f3dc27b90c2ebe50beba2cf33ea97f8e366514107"
+      },
+      {
+        "id": "02",
+        "sha256": "44c28eab1b3a338a719e8aee442f7cc6bbcb742ff7bcd9f10e1564811e21adef"
+      },
+      {
+        "id": "03",
+        "sha256": "9619c045d1cb691ebe81959d798cfdc6e9fc18d17d7f42590c653625efe4a823"
+      },
+      {
+        "id": "04",
+        "sha256": "83121a3a9f79a1c1bf82786f3dc27b90c2ebe50beba2cf33ea97f8e366514107"
+      },
+      {
+        "id": "05",
+        "sha256": "af8e33179da166457d7784023ac0892a6cefc5cb32ba1167a051f8b550228514"
+      },
+      {
+        "id": "06",
+        "sha256": "5b172c3baa91404f472360f79c10d972f6732df0aa48feb4a5ed757f1782e4f9"
+      },
+      {
+        "id": "07",
+        "sha256": "83121a3a9f79a1c1bf82786f3dc27b90c2ebe50beba2cf33ea97f8e366514107"
+      },
+      {
+        "id": "08",
+        "sha256": "af8e33179da166457d7784023ac0892a6cefc5cb32ba1167a051f8b550228514"
+      },
+      {
+        "id": "09",
+        "sha256": "5b172c3baa91404f472360f79c10d972f6732df0aa48feb4a5ed757f1782e4f9"
+      },
+      {
+        "id": "10",
+        "sha256": "83121a3a9f79a1c1bf82786f3dc27b90c2ebe50beba2cf33ea97f8e366514107"
+      },
+      {
+        "id": "11",
+        "sha256": "19746cadce2bd46ee8a439b3b7a5989e9c9da48dba0c4a561c79711957cb6bd3"
+      },
+      {
+        "id": "12",
+        "sha256": "477f1dc4bee14f940c433b0d57d2637d9b942686dcff934dc2375757286e8e2e"
+      },
+      {
+        "id": "13",
+        "sha256": "15edaa464a4005b53e98e9e47baa16bbaa680e544c30810d7c753a764d33c087"
+      },
+      {
+        "id": "14",
+        "sha256": "15edaa464a4005b53e98e9e47baa16bbaa680e544c30810d7c753a764d33c087"
+      },
+      {
+        "id": "15",
+        "sha256": "f0c78b8d4dc6d898ce4628e0e3bd97c4150a465ead3741d7cd57faa66b23af63"
+      },
+      {
+        "id": "16",
+        "sha256": "15edaa464a4005b53e98e9e47baa16bbaa680e544c30810d7c753a764d33c087"
+      },
+      {
+        "id": "17",
+        "sha256": "f0c78b8d4dc6d898ce4628e0e3bd97c4150a465ead3741d7cd57faa66b23af63"
+      },
+      {
+        "id": "18",
+        "sha256": "f0c78b8d4dc6d898ce4628e0e3bd97c4150a465ead3741d7cd57faa66b23af63"
+      },
+      {
+        "id": "19",
+        "sha256": "83121a3a9f79a1c1bf82786f3dc27b90c2ebe50beba2cf33ea97f8e366514107"
+      },
+      {
+        "id": "20",
+        "sha256": "3f3d2029decce041c7a6392c35914c5a99d2261f813669e1891bc0177ba6649e"
+      },
+      {
+        "id": "21",
+        "sha256": "feda1063a18c4e3bd5a9441345da50224f937ecaffd6f5c008daf6c8bdc91a0f"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Do the actual lamps and floor fire stay distinct from cooler enclosed stone farther up, with no floating direct-daylight wedge? Mark unreadable when the required surface is obscured. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Do the actual lamps and floor fire stay distinct from cooler enclosed stone farther up, with no floating direct-daylight wedge? Mark unreadable when the required surface is obscured. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 5: TARGET / reference 13. A is 14. B is 15. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Do the actual lamps and floor fire stay distinct from cooler enclosed stone farther up, with no floating direct-daylight wedge? Mark unreadable when the required surface is obscured. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 6: TARGET / reference 16. A is 17. B is 18. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Do the actual lamps and floor fire stay distinct from cooler enclosed stone farther up, with no floating direct-daylight wedge? Mark unreadable when the required surface is obscured. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 7: TARGET / reference 19. A is 20. B is 21. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Do the actual lamps and floor fire stay distinct from cooler enclosed stone farther up, with no floating direct-daylight wedge? Mark unreadable when the required surface is obscured. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Do the actual lamps and floor fire stay distinct from cooler enclosed stone farther up, with no floating direct-daylight wedge? Mark unreadable when the required surface is obscured. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Do the actual lamps and floor fire stay distinct from cooler enclosed stone farther up, with no floating direct-daylight wedge? Mark unreadable when the required surface is obscured. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 3: TARGET / reference 07. A is 08. B is 09. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Do the actual lamps and floor fire stay distinct from cooler enclosed stone farther up, with no floating direct-daylight wedge? Mark unreadable when the required surface is obscured. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Do the actual lamps and floor fire stay distinct from cooler enclosed stone farther up, with no floating direct-daylight wedge? Mark unreadable when the required surface is obscured. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 6: TARGET / reference 16. A is 17. B is 18. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 7: TARGET / reference 19. A is 20. B is 21. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Do the actual lamps and floor fire stay distinct from cooler enclosed stone farther up, with no floating direct-daylight wedge? Mark unreadable when the required surface is obscured. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}

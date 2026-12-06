@@ -1,0 +1,317 @@
+{
+  "seedCommitment": {
+    "sha256": "ae7531c90e78e919f24ecbd6bc57da3e5fc0fb79f2d2a898516b3794e54ad359",
+    "createdAt": "2026-12-06T10:26:03.463Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "63cced0dc1d21f696b4aaccfbef17457a9061e5d"
+    }
+  },
+  "keyCommitment": "cd1bd3583135b4e68bc26a710439231e76506e40ec793ab4ed7b6d56affffa4b",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "cave-light-named/reachable/kings-hall-torch-stop-d",
+      "kind": "real"
+    },
+    {
+      "name": "cave-light-named/reachable/kings-hall-torch-stop-p",
+      "kind": "real"
+    },
+    {
+      "name": "cave-light-named/reachable/kings-hall-torch-reverse-d",
+      "kind": "real"
+    },
+    {
+      "name": "cave-light-named/reachable/kings-hall-torch-reverse-p",
+      "kind": "real"
+    },
+    {
+      "name": "cave-light-named/reachable/kings-hall-torch-stop-d",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "992f759e73956e903a93197765e0cfebf63cf8f8",
+        "bundle": "index-D5beYhPh.js",
+        "bundleSha256": "596f8cea9c17147388564c06cb6cd6fc06cc59d4e86aa05ace7e7d9a0be131de",
+        "sourceSha256": "05f853e1918f14f0f9826147996bb441ea5e4c329a4d9c4947d82d9a8b1588fc",
+        "toolingSha256": "8fdb016b800f04dad430f4a7182ddbfc3511d48774901465228e1b11eb73c931",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "reachable/kings-hall-torch-stop",
+          "reachable/kings-hall-torch-reverse"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T10:48:04.434Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "f8aeeef20a54801624b6aa016a46ba752a34cfecf9bce104b6488498420e705f"
+        },
+        "url": "http://127.0.0.1:60082",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T10:48:40.549Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "877bb2ce8eab3c9fb4fc7fdfd6f2108f3fd626c0",
+        "bundle": "index-96CDLjQa.js",
+        "bundleSha256": "3ce869b2077b72dfe66adbf9f7ceae125ee8fcc1f3b494728c5c9f1c726a922c",
+        "sourceSha256": "705305cf8e47fb7683708ad56e7ef000a5d0ce31d3c610443c07fd8c979dc554",
+        "toolingSha256": "8fdb016b800f04dad430f4a7182ddbfc3511d48774901465228e1b11eb73c931",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "reachable/kings-hall-torch-stop",
+          "reachable/kings-hall-torch-reverse"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T10:48:04.434Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "f8aeeef20a54801624b6aa016a46ba752a34cfecf9bce104b6488498420e705f"
+        },
+        "url": "http://127.0.0.1:60083",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T10:48:40.871Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "cave-light-named/reachable/kings-hall-torch-stop-d": {
+      "prior": {
+        "sha256": "04545579dd7d1bcd7f2dd3b7efa3a99563bbd083edfa99778e79a56d613f8bef",
+        "raw": "{\n  \"id\": \"reachable/kings-hall-torch-stop\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 8.000256410256409,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56.005350013941545,\n  \"position\": [\n    -139.39008851271754,\n    259.87693229028866,\n    119.24770438700783\n  ],\n  \"orientation\": [\n    -0.0073592297332215435,\n    0.7074581704746357,\n    0.007367349099504516,\n    0.7066784989892229\n  ],\n  \"calls\": 156,\n  \"triangles\": 461811,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/kings-hall-torch-stop\",\n    \"target\": \"17-cold-hearth\",\n    \"start\": [\n      -175.98867797851562,\n      261.05169799804685,\n      115.67599487304688\n    ],\n    \"stop\": [\n      -144,\n      120\n    ],\n    \"keyReleasedAt\": [\n      -145.24148559570312,\n      258.07000854492185,\n      119.90059661865234\n    ],\n    \"walkFrames\": 155,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -144.6302947998047,\n      258.0855419921875,\n      119.95343017578125\n    ],\n    \"grounded\": true,\n    \"legs\": [\n      {\n        \"controls\": {\n          \"start\": [\n            -175.98867797851562,\n            261.05169799804685,\n            115.67599487304688\n          ],\n          \"stop\": [\n            -172.5,\n            116.7\n          ],\n          \"keyReleasedAt\": [\n            -173.6782684326172,\n            260.664765625,\n            116.17388153076172\n          ],\n          \"walkFrames\": 29,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 29,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -173.3806915283203,\n            260.52765014648435,\n            116.25039672851562\n          ],\n          \"stop\": [\n            -161,\n            118\n          ],\n          \"keyReleasedAt\": [\n            -162.26380920410156,\n            259.0093090820312,\n            118.39122772216797\n          ],\n          \"walkFrames\": 220,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 220,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -161.65602111816406,\n            258.9756787109375,\n            118.47767639160156\n          ],\n          \"stop\": [\n            -144,\n            120\n          ],\n          \"keyReleasedAt\": [\n            -145.24148559570312,\n            258.07000854492185,\n            119.90059661865234\n          ],\n          \"walkFrames\": 155,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 155,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      }\n    ],\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 1328,\n      \"samples\": 37,\n      \"verticalPixels\": -97\n    },\n    \"sightline\": [\n      -168,\n      120\n    ],\n    \"headingError\": -0.0008900588630946782,\n    \"targetPitch\": -0.02,\n    \"pitchError\": -0.0008263806431650783,\n    \"torch\": {\n      \"lightPrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Light the brazier\"\n      },\n      \"flamePrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Take the flame\"\n      },\n      \"carriedAtStart\": 90,\n      \"carriedAtStop\": 81.18333333333383\n    },\n    \"camera\": {\n      \"cave\": true,\n      \"shadows\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_great_barrow\",\n    \"level\": 16,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"hollow_shrine\",\n      \"meadow_ford\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-D5beYhPh.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "037fdc6454b07034d0d50ef88fe60163db8a4a98c08e47cde4d39ea72e4199ae",
+        "raw": "{\n  \"id\": \"reachable/kings-hall-torch-stop\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 8.000256410256409,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56.005350013941545,\n  \"position\": [\n    -139.39008851271754,\n    259.87693229028866,\n    119.24770438700783\n  ],\n  \"orientation\": [\n    -0.0073592297332215435,\n    0.7074581704746357,\n    0.007367349099504516,\n    0.7066784989892229\n  ],\n  \"calls\": 156,\n  \"triangles\": 461817,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/kings-hall-torch-stop\",\n    \"target\": \"17-cold-hearth\",\n    \"start\": [\n      -175.98867797851562,\n      261.05169799804685,\n      115.67599487304688\n    ],\n    \"stop\": [\n      -144,\n      120\n    ],\n    \"keyReleasedAt\": [\n      -145.24148559570312,\n      258.07000854492185,\n      119.90059661865234\n    ],\n    \"walkFrames\": 155,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -144.6302947998047,\n      258.0855419921875,\n      119.95343017578125\n    ],\n    \"grounded\": true,\n    \"legs\": [\n      {\n        \"controls\": {\n          \"start\": [\n            -175.98867797851562,\n            261.05169799804685,\n            115.67599487304688\n          ],\n          \"stop\": [\n            -172.5,\n            116.7\n          ],\n          \"keyReleasedAt\": [\n            -173.6782684326172,\n            260.664765625,\n            116.17388153076172\n          ],\n          \"walkFrames\": 29,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 29,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -173.3806915283203,\n            260.52765014648435,\n            116.25039672851562\n          ],\n          \"stop\": [\n            -161,\n            118\n          ],\n          \"keyReleasedAt\": [\n            -162.26380920410156,\n            259.0093090820312,\n            118.39122772216797\n          ],\n          \"walkFrames\": 220,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 220,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -161.65602111816406,\n            258.9756787109375,\n            118.47767639160156\n          ],\n          \"stop\": [\n            -144,\n            120\n          ],\n          \"keyReleasedAt\": [\n            -145.24148559570312,\n            258.07000854492185,\n            119.90059661865234\n          ],\n          \"walkFrames\": 155,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 155,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      }\n    ],\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 1328,\n      \"samples\": 37,\n      \"verticalPixels\": -97\n    },\n    \"sightline\": [\n      -168,\n      120\n    ],\n    \"headingError\": -0.0008900588630946782,\n    \"targetPitch\": -0.02,\n    \"pitchError\": -0.0008263806431650783,\n    \"torch\": {\n      \"lightPrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Light the brazier\"\n      },\n      \"flamePrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Take the flame\"\n      },\n      \"carriedAtStart\": 90,\n      \"carriedAtStop\": 81.18333333333383\n    },\n    \"camera\": {\n      \"cave\": true,\n      \"shadows\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_great_barrow\",\n    \"level\": 16,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"hollow_shrine\",\n      \"meadow_ford\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-96CDLjQa.js\"\n}"
+      }
+    },
+    "cave-light-named/reachable/kings-hall-torch-stop-p": {
+      "prior": {
+        "sha256": "51d5dbfbf7c69e46155f81d7613ba1e1ece84ac4cf2543437fd1dbc785839626",
+        "raw": "{\n  \"id\": \"reachable/kings-hall-torch-stop\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 8.000256410256409,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.87379210865494,\n  \"position\": [\n    -139.2993590655141,\n    261.3577526332079,\n    119.44010162229128\n  ],\n  \"orientation\": [\n    -0.007063556979816435,\n    0.7078099275142067,\n    0.007078335221222457,\n    0.7063321526347377\n  ],\n  \"calls\": 135,\n  \"triangles\": 379113,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/kings-hall-torch-stop\",\n    \"target\": \"17-cold-hearth\",\n    \"start\": [\n      -175.98867797851562,\n      261.05169799804685,\n      115.67599487304688\n    ],\n    \"stop\": [\n      -144,\n      120\n    ],\n    \"keyReleasedAt\": [\n      -145.24110412597656,\n      258.0700390625,\n      119.89803314208984\n    ],\n    \"walkFrames\": 155,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -144.6299285888672,\n      258.0855419921875,\n      119.95115661621094\n    ],\n    \"grounded\": true,\n    \"legs\": [\n      {\n        \"controls\": {\n          \"start\": [\n            -175.98867797851562,\n            261.05169799804685,\n            115.67599487304688\n          ],\n          \"stop\": [\n            -172.5,\n            116.7\n          ],\n          \"keyReleasedAt\": [\n            -173.6782684326172,\n            260.664765625,\n            116.17388153076172\n          ],\n          \"walkFrames\": 29,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 29,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -173.3806915283203,\n            260.52765014648435,\n            116.25039672851562\n          ],\n          \"stop\": [\n            -161,\n            118\n          ],\n          \"keyReleasedAt\": [\n            -162.26284790039062,\n            259.0096142578125,\n            118.38239288330078\n          ],\n          \"walkFrames\": 220,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 220,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -161.6549835205078,\n            258.9758312988281,\n            118.4682846069336\n          ],\n          \"stop\": [\n            -144,\n            120\n          ],\n          \"keyReleasedAt\": [\n            -145.24110412597656,\n            258.0700390625,\n            119.89803314208984\n          ],\n          \"walkFrames\": 155,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 155,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      }\n    ],\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 472.0347566164636,\n      \"samples\": 122,\n      \"verticalPixels\": -42.22457622227273\n    },\n    \"sightline\": [\n      -168,\n      120\n    ],\n    \"headingError\": -4.440892098500626e-16,\n    \"targetPitch\": -0.02,\n    \"pitchError\": -1.0408340855860843e-16,\n    \"torch\": {\n      \"lightPrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Light the brazier\"\n      },\n      \"flamePrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Take the flame\"\n      },\n      \"carriedAtStart\": 90,\n      \"carriedAtStop\": 79.68333333333392\n    },\n    \"camera\": {\n      \"cave\": true,\n      \"shadows\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_great_barrow\",\n    \"level\": 16,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"hollow_shrine\",\n      \"meadow_ford\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-D5beYhPh.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "0cee7be477fe7cc4122d67e9f4bcfbc90313f861015b6bc418f4ff58fa913108",
+        "raw": "{\n  \"id\": \"reachable/kings-hall-torch-stop\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 8.000256410256409,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.87379210865494,\n  \"position\": [\n    -139.2993590655141,\n    261.3577526332079,\n    119.44010162229128\n  ],\n  \"orientation\": [\n    -0.007063556979816435,\n    0.7078099275142067,\n    0.007078335221222457,\n    0.7063321526347377\n  ],\n  \"calls\": 135,\n  \"triangles\": 379127,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/kings-hall-torch-stop\",\n    \"target\": \"17-cold-hearth\",\n    \"start\": [\n      -175.98867797851562,\n      261.05169799804685,\n      115.67599487304688\n    ],\n    \"stop\": [\n      -144,\n      120\n    ],\n    \"keyReleasedAt\": [\n      -145.24110412597656,\n      258.0700390625,\n      119.89803314208984\n    ],\n    \"walkFrames\": 155,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      -144.6299285888672,\n      258.0855419921875,\n      119.95115661621094\n    ],\n    \"grounded\": true,\n    \"legs\": [\n      {\n        \"controls\": {\n          \"start\": [\n            -175.98867797851562,\n            261.05169799804685,\n            115.67599487304688\n          ],\n          \"stop\": [\n            -172.5,\n            116.7\n          ],\n          \"keyReleasedAt\": [\n            -173.6782684326172,\n            260.664765625,\n            116.17388153076172\n          ],\n          \"walkFrames\": 29,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 29,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -173.3806915283203,\n            260.52765014648435,\n            116.25039672851562\n          ],\n          \"stop\": [\n            -161,\n            118\n          ],\n          \"keyReleasedAt\": [\n            -162.26284790039062,\n            259.0096142578125,\n            118.38239288330078\n          ],\n          \"walkFrames\": 220,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 220,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -161.6549835205078,\n            258.9758312988281,\n            118.4682846069336\n          ],\n          \"stop\": [\n            -144,\n            120\n          ],\n          \"keyReleasedAt\": [\n            -145.24110412597656,\n            258.0700390625,\n            119.89803314208984\n          ],\n          \"walkFrames\": 155,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 155,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      }\n    ],\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 472.0347566164636,\n      \"samples\": 122,\n      \"verticalPixels\": -42.22457622227273\n    },\n    \"sightline\": [\n      -168,\n      120\n    ],\n    \"headingError\": -4.440892098500626e-16,\n    \"targetPitch\": -0.02,\n    \"pitchError\": -1.0408340855860843e-16,\n    \"torch\": {\n      \"lightPrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Light the brazier\"\n      },\n      \"flamePrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Take the flame\"\n      },\n      \"carriedAtStart\": 90,\n      \"carriedAtStop\": 79.68333333333392\n    },\n    \"camera\": {\n      \"cave\": true,\n      \"shadows\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_great_barrow\",\n    \"level\": 16,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"hollow_shrine\",\n      \"meadow_ford\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-96CDLjQa.js\"\n}"
+      }
+    },
+    "cave-light-named/reachable/kings-hall-torch-reverse-d": {
+      "prior": {
+        "sha256": "5e0b9604a2782e562f103e85b7df59e0c7d73f87cd60bc6eb94a622cb415af7f",
+        "raw": "{\n  \"id\": \"reachable/kings-hall-torch-reverse\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 8.000256410256409,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56.005350013941545,\n  \"position\": [\n    -136.4233976032455,\n    259.8946694785253,\n    119.24466303755666\n  ],\n  \"orientation\": [\n    -0.007359092752352655,\n    0.7074581719026917,\n    0.007367211967505973,\n    0.706678500415705\n  ],\n  \"calls\": 162,\n  \"triangles\": 440119,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/kings-hall-torch-reverse\",\n    \"target\": \"17-cold-hearth\",\n    \"start\": [\n      -175.98867797851562,\n      261.05169799804685,\n      115.67599487304688\n    ],\n    \"stop\": [\n      -140.63030274183302,\n      119.94545921827792\n    ],\n    \"keyReleasedAt\": [\n      -141.9708709716797,\n      258.1058056640625,\n      119.95074462890625\n    ],\n    \"walkFrames\": 32,\n    \"walkKey\": \"KeyS\",\n    \"player\": [\n      -141.66366577148438,\n      258.105927734375,\n      119.95043182373047\n    ],\n    \"grounded\": true,\n    \"legs\": [\n      {\n        \"controls\": {\n          \"start\": [\n            -175.98867797851562,\n            261.05169799804685,\n            115.67599487304688\n          ],\n          \"stop\": [\n            -172.5,\n            116.7\n          ],\n          \"keyReleasedAt\": [\n            -173.6782684326172,\n            260.664765625,\n            116.17388153076172\n          ],\n          \"walkFrames\": 29,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 29,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -173.3806915283203,\n            260.52765014648435,\n            116.25039672851562\n          ],\n          \"stop\": [\n            -161,\n            118\n          ],\n          \"keyReleasedAt\": [\n            -162.26380920410156,\n            259.0093090820312,\n            118.39122772216797\n          ],\n          \"walkFrames\": 220,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 220,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -161.65602111816406,\n            258.9756787109375,\n            118.47767639160156\n          ],\n          \"stop\": [\n            -144,\n            120\n          ],\n          \"keyReleasedAt\": [\n            -145.24148559570312,\n            258.07000854492185,\n            119.90059661865234\n          ],\n          \"walkFrames\": 155,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 155,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -144.6302947998047,\n            258.0855419921875,\n            119.95343017578125\n          ],\n          \"stop\": [\n            -140.63030274183302,\n            119.94545921827792\n          ],\n          \"keyReleasedAt\": [\n            -141.9708709716797,\n            258.1058056640625,\n            119.95074462890625\n          ],\n          \"walkFrames\": 32,\n          \"walkKey\": \"KeyS\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 32,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      }\n    ],\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 1328,\n      \"samples\": 37,\n      \"verticalPixels\": -97\n    },\n    \"sightline\": [\n      -168,\n      120\n    ],\n    \"headingError\": -0.0008900588630946782,\n    \"targetPitch\": -0.02,\n    \"pitchError\": -0.0008263806431650783,\n    \"torch\": {\n      \"lightPrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Light the brazier\"\n      },\n      \"flamePrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Take the flame\"\n      },\n      \"carriedAtStart\": 90,\n      \"carriedAtStop\": 80.35000000000055\n    },\n    \"camera\": {\n      \"cave\": true,\n      \"shadows\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_great_barrow\",\n    \"level\": 16,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"hollow_shrine\",\n      \"meadow_ford\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-D5beYhPh.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "3684b188a705d1b665439fabbdcc443530ce5b2ff21fda288ed7c59eb0c83afa",
+        "raw": "{\n  \"id\": \"reachable/kings-hall-torch-reverse\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 8.000256410256409,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56.005350013941545,\n  \"position\": [\n    -136.4233976032455,\n    259.8946694785253,\n    119.24466303755666\n  ],\n  \"orientation\": [\n    -0.007359092752352655,\n    0.7074581719026917,\n    0.007367211967505973,\n    0.706678500415705\n  ],\n  \"calls\": 162,\n  \"triangles\": 440113,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/kings-hall-torch-reverse\",\n    \"target\": \"17-cold-hearth\",\n    \"start\": [\n      -175.98867797851562,\n      261.05169799804685,\n      115.67599487304688\n    ],\n    \"stop\": [\n      -140.63030274183302,\n      119.94545921827792\n    ],\n    \"keyReleasedAt\": [\n      -141.9708709716797,\n      258.1058056640625,\n      119.95074462890625\n    ],\n    \"walkFrames\": 32,\n    \"walkKey\": \"KeyS\",\n    \"player\": [\n      -141.66366577148438,\n      258.105927734375,\n      119.95043182373047\n    ],\n    \"grounded\": true,\n    \"legs\": [\n      {\n        \"controls\": {\n          \"start\": [\n            -175.98867797851562,\n            261.05169799804685,\n            115.67599487304688\n          ],\n          \"stop\": [\n            -172.5,\n            116.7\n          ],\n          \"keyReleasedAt\": [\n            -173.6782684326172,\n            260.664765625,\n            116.17388153076172\n          ],\n          \"walkFrames\": 29,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 29,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -173.3806915283203,\n            260.52765014648435,\n            116.25039672851562\n          ],\n          \"stop\": [\n            -161,\n            118\n          ],\n          \"keyReleasedAt\": [\n            -162.26380920410156,\n            259.0093090820312,\n            118.39122772216797\n          ],\n          \"walkFrames\": 220,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 220,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -161.65602111816406,\n            258.9756787109375,\n            118.47767639160156\n          ],\n          \"stop\": [\n            -144,\n            120\n          ],\n          \"keyReleasedAt\": [\n            -145.24148559570312,\n            258.07000854492185,\n            119.90059661865234\n          ],\n          \"walkFrames\": 155,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 155,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -144.6302947998047,\n            258.0855419921875,\n            119.95343017578125\n          ],\n          \"stop\": [\n            -140.63030274183302,\n            119.94545921827792\n          ],\n          \"keyReleasedAt\": [\n            -141.9708709716797,\n            258.1058056640625,\n            119.95074462890625\n          ],\n          \"walkFrames\": 32,\n          \"walkKey\": \"KeyS\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 32,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": false\n        }\n      }\n    ],\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 1328,\n      \"samples\": 37,\n      \"verticalPixels\": -97\n    },\n    \"sightline\": [\n      -168,\n      120\n    ],\n    \"headingError\": -0.0008900588630946782,\n    \"targetPitch\": -0.02,\n    \"pitchError\": -0.0008263806431650783,\n    \"torch\": {\n      \"lightPrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Light the brazier\"\n      },\n      \"flamePrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Take the flame\"\n      },\n      \"carriedAtStart\": 90,\n      \"carriedAtStop\": 80.35000000000055\n    },\n    \"camera\": {\n      \"cave\": true,\n      \"shadows\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_great_barrow\",\n    \"level\": 16,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"hollow_shrine\",\n      \"meadow_ford\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-96CDLjQa.js\"\n}"
+      }
+    },
+    "cave-light-named/reachable/kings-hall-torch-reverse-p": {
+      "prior": {
+        "sha256": "66ceca8c0d33100131e8b76a77d92c9159382b57d3b998d20333db5300873104",
+        "raw": "{\n  \"id\": \"reachable/kings-hall-torch-reverse\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 8.000256410256409,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.87379210865494,\n  \"position\": [\n    -136.3329745669291,\n    261.3777829514708,\n    119.43407260216534\n  ],\n  \"orientation\": [\n    -0.007063556979816435,\n    0.7078099275142067,\n    0.007078335221222457,\n    0.7063321526347377\n  ],\n  \"calls\": 136,\n  \"triangles\": 379287,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/kings-hall-torch-reverse\",\n    \"target\": \"17-cold-hearth\",\n    \"start\": [\n      -175.98867797851562,\n      261.05169799804685,\n      115.67599487304688\n    ],\n    \"stop\": [\n      -140.62993732501516,\n      119.94279664567357\n    ],\n    \"keyReleasedAt\": [\n      -141.97071838378906,\n      258.105927734375,\n      119.94583129882812\n    ],\n    \"walkFrames\": 32,\n    \"walkKey\": \"KeyS\",\n    \"player\": [\n      -141.6634979248047,\n      258.1059887695312,\n      119.94519805908203\n    ],\n    \"grounded\": true,\n    \"legs\": [\n      {\n        \"controls\": {\n          \"start\": [\n            -175.98867797851562,\n            261.05169799804685,\n            115.67599487304688\n          ],\n          \"stop\": [\n            -172.5,\n            116.7\n          ],\n          \"keyReleasedAt\": [\n            -173.6782684326172,\n            260.664765625,\n            116.17388153076172\n          ],\n          \"walkFrames\": 29,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 29,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -173.3806915283203,\n            260.52765014648435,\n            116.25039672851562\n          ],\n          \"stop\": [\n            -161,\n            118\n          ],\n          \"keyReleasedAt\": [\n            -162.26284790039062,\n            259.0096142578125,\n            118.38239288330078\n          ],\n          \"walkFrames\": 220,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 220,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -161.6549835205078,\n            258.9758312988281,\n            118.4682846069336\n          ],\n          \"stop\": [\n            -144,\n            120\n          ],\n          \"keyReleasedAt\": [\n            -145.24110412597656,\n            258.0700390625,\n            119.89803314208984\n          ],\n          \"walkFrames\": 155,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 155,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -144.6299285888672,\n            258.0855419921875,\n            119.95115661621094\n          ],\n          \"stop\": [\n            -140.62993732501516,\n            119.94279664567357\n          ],\n          \"keyReleasedAt\": [\n            -141.97071838378906,\n            258.105927734375,\n            119.94583129882812\n          ],\n          \"walkFrames\": 32,\n          \"walkKey\": \"KeyS\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 32,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      }\n    ],\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 472.0347566164636,\n      \"samples\": 122,\n      \"verticalPixels\": -42.22457622227273\n    },\n    \"sightline\": [\n      -168,\n      120\n    ],\n    \"headingError\": -4.440892098500626e-16,\n    \"targetPitch\": -0.02,\n    \"pitchError\": -1.0408340855860843e-16,\n    \"torch\": {\n      \"lightPrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Light the brazier\"\n      },\n      \"flamePrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Take the flame\"\n      },\n      \"carriedAtStart\": 90,\n      \"carriedAtStop\": 78.85000000000063\n    },\n    \"camera\": {\n      \"cave\": true,\n      \"shadows\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_great_barrow\",\n    \"level\": 16,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"hollow_shrine\",\n      \"meadow_ford\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-D5beYhPh.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "d01241695c36075b440a577ba58e3f1ac57f117deee011fc0e622b58340c4e98",
+        "raw": "{\n  \"id\": \"reachable/kings-hall-torch-reverse\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 8.000256410256409,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.87379210865494,\n  \"position\": [\n    -136.3329745669291,\n    261.3777829514708,\n    119.43407260216534\n  ],\n  \"orientation\": [\n    -0.007063556979816435,\n    0.7078099275142067,\n    0.007078335221222457,\n    0.7063321526347377\n  ],\n  \"calls\": 136,\n  \"triangles\": 379297,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/kings-hall-torch-reverse\",\n    \"target\": \"17-cold-hearth\",\n    \"start\": [\n      -175.98867797851562,\n      261.05169799804685,\n      115.67599487304688\n    ],\n    \"stop\": [\n      -140.62993732501516,\n      119.94279664567357\n    ],\n    \"keyReleasedAt\": [\n      -141.97071838378906,\n      258.105927734375,\n      119.94583129882812\n    ],\n    \"walkFrames\": 32,\n    \"walkKey\": \"KeyS\",\n    \"player\": [\n      -141.6634979248047,\n      258.1059887695312,\n      119.94519805908203\n    ],\n    \"grounded\": true,\n    \"legs\": [\n      {\n        \"controls\": {\n          \"start\": [\n            -175.98867797851562,\n            261.05169799804685,\n            115.67599487304688\n          ],\n          \"stop\": [\n            -172.5,\n            116.7\n          ],\n          \"keyReleasedAt\": [\n            -173.6782684326172,\n            260.664765625,\n            116.17388153076172\n          ],\n          \"walkFrames\": 29,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 29,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -173.3806915283203,\n            260.52765014648435,\n            116.25039672851562\n          ],\n          \"stop\": [\n            -161,\n            118\n          ],\n          \"keyReleasedAt\": [\n            -162.26284790039062,\n            259.0096142578125,\n            118.38239288330078\n          ],\n          \"walkFrames\": 220,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 220,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -161.6549835205078,\n            258.9758312988281,\n            118.4682846069336\n          ],\n          \"stop\": [\n            -144,\n            120\n          ],\n          \"keyReleasedAt\": [\n            -145.24110412597656,\n            258.0700390625,\n            119.89803314208984\n          ],\n          \"walkFrames\": 155,\n          \"walkKey\": \"KeyW\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 155,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      },\n      {\n        \"controls\": {\n          \"start\": [\n            -144.6299285888672,\n            258.0855419921875,\n            119.95115661621094\n          ],\n          \"stop\": [\n            -140.62993732501516,\n            119.94279664567357\n          ],\n          \"keyReleasedAt\": [\n            -141.97071838378906,\n            258.105927734375,\n            119.94583129882812\n          ],\n          \"walkFrames\": 32,\n          \"walkKey\": \"KeyS\"\n        },\n        \"clearance\": {\n          \"floorSamples\": 32,\n          \"invalidFloorSamples\": 0,\n          \"touchStickRelease\": true\n        }\n      }\n    ],\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 472.0347566164636,\n      \"samples\": 122,\n      \"verticalPixels\": -42.22457622227273\n    },\n    \"sightline\": [\n      -168,\n      120\n    ],\n    \"headingError\": -4.440892098500626e-16,\n    \"targetPitch\": -0.02,\n    \"pitchError\": -1.0408340855860843e-16,\n    \"torch\": {\n      \"lightPrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Light the brazier\"\n      },\n      \"flamePrompt\": {\n        \"id\": \"fire:barrow_gate\",\n        \"label\": \"Take the flame\"\n      },\n      \"carriedAtStart\": 90,\n      \"carriedAtStop\": 78.85000000000063\n    },\n    \"camera\": {\n      \"cave\": true,\n      \"shadows\": false\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_great_barrow\",\n    \"level\": 16,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"hollow_shrine\",\n      \"meadow_ford\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-96CDLjQa.js\"\n}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "02",
+        "sha256": "bd79ce37b587b7cb5cf3a3fd99ba472433a2812327e885543fff452543718400"
+      },
+      {
+        "id": "03",
+        "sha256": "d3ee8d694efc948957c643647dc16cfaec98f33619eb389aa7de4d40ceb6467f"
+      },
+      {
+        "id": "04",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "05",
+        "sha256": "127d2d2cc3d6d899a1cec2c64e487c96198617440e17ee0f09eb386b81fdbc4e"
+      },
+      {
+        "id": "06",
+        "sha256": "25c5323855b56bb2cdcc7ecc4c7f9d70acab742e19f404e5c3d04d1bb12d8e1f"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "09",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "12",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "13",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "14",
+        "sha256": "dab085ad80a760786d05b86c725e7714c0de6ee5c36b217ec47f7b43e40540f6"
+      },
+      {
+        "id": "15",
+        "sha256": "f8f3c3e1bf0f1bc0b24743c1f53ce98b0f2a192e46bf2c960ccab3ed95911b73"
+      },
+      {
+        "id": "16",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "17",
+        "sha256": "25c5323855b56bb2cdcc7ecc4c7f9d70acab742e19f404e5c3d04d1bb12d8e1f"
+      },
+      {
+        "id": "18",
+        "sha256": "127d2d2cc3d6d899a1cec2c64e487c96198617440e17ee0f09eb386b81fdbc4e"
+      },
+      {
+        "id": "19",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "20",
+        "sha256": "8d78dcf01f2faaf652ddbd1027ed7a8f5549a0e98b9f7d6af3342082d0482f15"
+      },
+      {
+        "id": "21",
+        "sha256": "c3cbefd7caed4ba9c2c00039838940b6ada491278fb26dcc11bd79693572adb7"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "02",
+        "sha256": "dab085ad80a760786d05b86c725e7714c0de6ee5c36b217ec47f7b43e40540f6"
+      },
+      {
+        "id": "03",
+        "sha256": "f8f3c3e1bf0f1bc0b24743c1f53ce98b0f2a192e46bf2c960ccab3ed95911b73"
+      },
+      {
+        "id": "04",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "05",
+        "sha256": "25c5323855b56bb2cdcc7ecc4c7f9d70acab742e19f404e5c3d04d1bb12d8e1f"
+      },
+      {
+        "id": "06",
+        "sha256": "127d2d2cc3d6d899a1cec2c64e487c96198617440e17ee0f09eb386b81fdbc4e"
+      },
+      {
+        "id": "07",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "08",
+        "sha256": "25c5323855b56bb2cdcc7ecc4c7f9d70acab742e19f404e5c3d04d1bb12d8e1f"
+      },
+      {
+        "id": "09",
+        "sha256": "127d2d2cc3d6d899a1cec2c64e487c96198617440e17ee0f09eb386b81fdbc4e"
+      },
+      {
+        "id": "10",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "11",
+        "sha256": "d3ee8d694efc948957c643647dc16cfaec98f33619eb389aa7de4d40ceb6467f"
+      },
+      {
+        "id": "12",
+        "sha256": "bd79ce37b587b7cb5cf3a3fd99ba472433a2812327e885543fff452543718400"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "15",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "16",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "17",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "18",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "19",
+        "sha256": "e730f913378500c2ea6f27d51442bd6ad8eccd044070d4701842fd6ae936e754"
+      },
+      {
+        "id": "20",
+        "sha256": "8d78dcf01f2faaf652ddbd1027ed7a8f5549a0e98b9f7d6af3342082d0482f15"
+      },
+      {
+        "id": "21",
+        "sha256": "c3cbefd7caed4ba9c2c00039838940b6ada491278fb26dcc11bd79693572adb7"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Do enclosed upper stone relief and floor fire remain separate, with local fire and torch response readable and no floating daylight wedge? Mark unreadable if the wall is hidden. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Do enclosed upper stone relief and floor fire remain separate, with local fire and torch response readable and no floating daylight wedge? Mark unreadable if the wall is hidden. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Do enclosed upper stone relief and floor fire remain separate, with local fire and torch response readable and no floating daylight wedge? Mark unreadable if the wall is hidden. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 6: TARGET / reference 16. A is 17. B is 18. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Do enclosed upper stone relief and floor fire remain separate, with local fire and torch response readable and no floating daylight wedge? Mark unreadable if the wall is hidden. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 7: TARGET / reference 19. A is 20. B is 21. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Do enclosed upper stone relief and floor fire remain separate, with local fire and torch response readable and no floating daylight wedge? Mark unreadable if the wall is hidden. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Do enclosed upper stone relief and floor fire remain separate, with local fire and torch response readable and no floating daylight wedge? Mark unreadable if the wall is hidden. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Do enclosed upper stone relief and floor fire remain separate, with local fire and torch response readable and no floating daylight wedge? Mark unreadable if the wall is hidden. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 3: TARGET / reference 07. A is 08. B is 09. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Do enclosed upper stone relief and floor fire remain separate, with local fire and torch response readable and no floating daylight wedge? Mark unreadable if the wall is hidden. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Do enclosed upper stone relief and floor fire remain separate, with local fire and torch response readable and no floating daylight wedge? Mark unreadable if the wall is hidden. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 6: TARGET / reference 16. A is 17. B is 18. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 7: TARGET / reference 19. A is 20. B is 21. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: Do enclosed upper stone relief and floor fire remain separate, with local fire and torch response readable and no floating daylight wedge? Mark unreadable if the wall is hidden. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}

@@ -1,0 +1,7 @@
+# Round 76 height-aware cave lighting
+
+Both reviewers passed the local light separation at the two previously adverse King Road cameras, which now pass strict scene non-loss. All four true torch views retained the flame and passed the local question. The desktop torch stop drew an adverse scene preference. The original Hall roof still splits on the combined local relief criterion. The fixed Crossroads lamps stay visibly attached and lit for both reviewers, with a separate prior scene preference.
+
+Eight matched room views lost strict non-loss, covering Market Hearth, Cold Hearth, Rootfall and the Mill in both layouts. Both reviewers still failed the local Root Lift daylight criterion. The Barrow opening split while retaining strict scene non-loss. Engineering receipts establish matched actual camera and state, torch traversal, functioning Market prompts and the measured emitter positions. [Physical lighting and geometry](round-76-physical-light.md)
+
+Seven of sixteen named views, six of seven fixed views and fourteen of sixteen new cave views passed strict paired non-loss. The two new adverse views include an upper Hall column and the Crossroads hanging lamps. All ten packets achieved dual calibration. The displaced cave-light boundary is better at the two disclosed corridor cameras, but the broader cave lighting criterion remains open. No counted iteration credit. [Public controls](round-76-controls.json) · [Concealed cave lock](round-76-holdout.json) · [Sealed evidence](round-76/capture-summary.json)
