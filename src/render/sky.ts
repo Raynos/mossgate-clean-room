@@ -109,11 +109,14 @@ void main() {
   float day = 1.0 - uStars;
   float clear = day * (1.0-smoothstep(0.55,0.90,uCover)) * (1.0-uVeil);
   float aboveValley = max(0.0, uCamPos.y - 215.0) / 1600.0;
+  // Humid air over the valley conceals the mountain banks. A climber rises
+  // through it continuously, while the distant terrain remains the same.
+  float highAir = smoothstep(0.042, 0.154, aboveValley) * smoothstep(0.06, 0.38, uTrueSun.y);
   float ridgeSky = smoothstep(-0.06,0.15,h + aboveValley);
-  float blueAboveRidge = mix(smoothstep(0.01,0.23,h), ridgeSky, smoothstep(0.01,0.11,aboveValley));
-  col = mix(col,uZenith * vec3(0.78,0.93,1.05),blueAboveRidge * clear * 0.87);
+  float blueAboveRidge = mix(smoothstep(0.01,0.23,h), ridgeSky, highAir);
+  col = mix(col,uZenith * vec3(0.78,0.93,1.05),blueAboveRidge * clear * mix(0.72,0.87,highAir));
   // Above the humid valley the blue openings have less white inscatter.
-  float summitAir = smoothstep(0.06, 0.15, aboveValley) * smoothstep(-0.06, 0.10, h + aboveValley);
+  float summitAir = highAir * smoothstep(-0.06, 0.10, h + aboveValley);
   col *= mix(vec3(1.0), vec3(0.43, 0.78, 1.0), summitAir * clear);
   col *= mix(vec3(1.0), vec3(0.85, 0.91, 1.01), smoothstep(0.01, 0.56, h) * day);
   float sy = dot(col, vec3(0.30, 0.59, 0.11));
@@ -137,10 +140,10 @@ void main() {
   }
 #endif
 #ifdef LOOK_CEL
-  if (h > -0.30 && h < 0.26 && clear > 0.01) {
+  if (h > -0.30 && h < 0.26 && clear * highAir > 0.01) {
     vec3 banks = mountainClouds(col, d, 1720.0, 274.0, 53.0, 18.7);
     banks = mountainClouds(banks, d, 1310.0, 379.0, 35.0, 82.6);
-    col = mix(col, banks, clear * 0.91);
+    col = mix(col, banks, clear * highAir * 0.91);
   }
 #endif
   // clouds: two drifting layers, lit on the side that faces the sun
@@ -198,7 +201,7 @@ void main() {
 #ifdef LOOK_CEL
   // Seen from a summit, the optically thick valley air and its horizon
   // both sit below the eye. Keep light and cloud shape above that layer.
-  float hazeHeight = h + aboveValley * clear;
+  float hazeHeight = h + aboveValley * clear * highAir;
   col = mix(col, uFogColor, 1.0 - smoothstep(-0.10, 0.03, hazeHeight));
 #else
   col = mix(col, uFogColor, 1.0 - smoothstep(-0.10, 0.03, h));
