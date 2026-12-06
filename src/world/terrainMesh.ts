@@ -778,7 +778,7 @@ function exposedRock(H: Heights, terrain: THREE.ShaderMaterial): THREE.Mesh {
 /** Scenery beyond the cube: hills rolling away into the haze. You can never go there. */
 function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
   const rings = 44, segs = 192;
-  const pos: number[] = [], nor: number[] = [], idx: number[] = [];
+  const pos: number[] = [], idx: number[] = [];
   const hAt = (x: number, z: number): number => {
     // distance outside the square
     const ex = Math.max(Math.abs(x) - HALF, 0), ez = Math.max(Math.abs(z) - HALF, 0);
@@ -797,31 +797,67 @@ function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
     const t = smoothstep(0, 140, out);
     return edge + (far - edge) * t;
   };
-  // rings of a "squircle" growing outward from the cube's edge
-  for (let r = 0; r <= rings; r++) {
-    const t = r / rings;
-    const out = t * t * 1500;
-    for (let s = 0; s <= segs; s++) {
-      const a = (s / segs) * Math.PI * 2;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      // point on the square boundary in direction a
-      const k = HALF / Math.max(Math.abs(ca), Math.abs(sa));
-      const x = ca * (k + out), z = sa * (k + out);
+  // Start at the east midpoint and trace the same grid edges used by the
+  // playable chunks. Sampling a second, coarser perimeter leaves sky holes
+  // wherever the two outlines interpolate a hillside differently.
+  const sideSteps = GRID_N - 1, rimSteps = sideSteps * 4;
+  const angles: number[] = [];
+  for (let i = 0; i < rimSteps; i++) {
+    const step = (i + sideSteps / 2) % rimSteps;
+    const side = Math.floor(step / sideSteps), along = step % sideSteps;
+    const gx = [sideSteps, sideSteps - along, 0, along][side];
+    const gz = [along, sideSteps, sideSteps - along, 0][side];
+    const x = -HALF + gx * CELL, z = -HALF + gz * CELL;
+    pos.push(x, H.surf[gz * GRID_N + gx], z);
+    angles.push((Math.atan2(z, x) + Math.PI * 2) % (Math.PI * 2));
+  }
+  angles.push(Math.PI * 2);
+  const firstRangeRing = 3;
+  for (let r = firstRangeRing; r <= rings; r++) {
+    const out = (r / rings) ** 2 * 1500;
+    for (let s = 0; s < segs; s++) {
+      const angle = s / segs * Math.PI * 2;
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      const radius = HALF / Math.max(Math.abs(ca), Math.abs(sa)) + out;
+      const x = ca * radius, z = sa * radius;
       pos.push(x, hAt(x, z), z);
-      nor.push(0, 1, 0);
     }
   }
-  for (let r = 0; r < rings; r++) for (let s = 0; s < segs; s++) {
-    const a = r * (segs + 1) + s, b = a + 1, c = a + segs + 1, d = c + 1;
-    idx.push(a, b, c, b, d, c);
+
+  // Stitch a detailed inner loop to a coarser outer loop by visiting each
+  // next azimuth in order. Wrapping both indices closes the final sector.
+  let inner = 0, outer = 0;
+  while (inner < rimSteps || outer < segs) {
+    const i = inner % rimSteps, o = rimSteps + outer % segs;
+    if (inner < rimSteps && (outer === segs || angles[inner + 1] <= (outer + 1) * Math.PI * 2 / segs)) {
+      idx.push(i, (inner + 1) % rimSteps, o);
+      inner++;
+    } else {
+      idx.push(i, rimSteps + (outer + 1) % segs, o);
+      outer++;
+    }
+  }
+  let shoulderIndices = idx.length;
+  for (let r = firstRangeRing; r < rings; r++) {
+    const start = rimSteps + (r - firstRangeRing) * segs;
+    for (let s = 0; s < segs; s++) {
+      const a = start + s, b = start + (s + 1) % segs;
+      idx.push(a, b, a + segs, b, b + segs, a + segs);
+    }
+    if (r < 6) shoulderIndices = idx.length;
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   geo.setIndex(idx);
   geo.computeVertexNormals();
+  const normals = geo.getAttribute('normal');
+  const rimNormal = new THREE.Vector3();
+  for (let i = 0; i < rimSteps; i++) {
+    H.normal(pos[3*i], pos[3*i+2], rimNormal);
+    normals.setXYZ(i, rimNormal.x, rimNormal.y, rimNormal.z);
+  }
   const m = new THREE.Mesh(geo, mat);
-  m.add(foothillWoods(pos, idx, segs));
+  m.add(foothillWoods(pos, idx, shoulderIndices));
   m.name = 'far-country';
   m.matrixAutoUpdate = false;
   m.frustumCulled = false;
@@ -869,7 +905,7 @@ function uplandOak(near: boolean): THREE.BufferGeometry {
   return model.build();
 }
 
-function foothillWoods(ground: number[], faces: number[], segments: number): THREE.Group {
+function foothillWoods(ground: number[], faces: number[], shoulderIndices: number): THREE.Group {
   const woods = new THREE.Group();
   woods.name = 'foothill-woods';
   const dice = mulberry32(58112);
@@ -915,7 +951,7 @@ function foothillWoods(ground: number[], faces: number[], segments: number): THR
   // Sample the rendered ground triangles so roots sit on the same surface
   // seen by a traveller looking out from any side of the valley.
   const shoulderFloor = (x: number, z: number): number | undefined => {
-    for (let i = 0; i < segments * 6 * 6; i += 3) {
+    for (let i = 0; i < shoulderIndices; i += 3) {
       a.fromArray(ground, faces[i] * 3);
       b.fromArray(ground, faces[i + 1] * 3);
       c.fromArray(ground, faces[i + 2] * 3);
