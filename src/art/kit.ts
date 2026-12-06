@@ -6,6 +6,7 @@ import { castShadow } from '../render/engine';
 import { glow, toon } from '../render/toon';
 import { Geo } from './geo';
 import { roofGarden } from './roof-garden';
+import { innDoorBay } from './inn-portal';
 
 /** A colour made lighter or darker by a factor (sRGB hex in and out). */
 function shadeHex(c: number, k: number): number {
@@ -259,14 +260,17 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   const wall = o.wall ?? C.plaster;
   const S = ps.stone, W = ps.wood, L = ps.leaf, Gl = ps.glowG;
   // footing of rough stones
-  S.box(w + 0.45, base + 0.2, d + 0.45, [0, base / 2 - 0.1, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.06, seed: o.seed });
+  const dx = o.doorX ?? -w * 0.12;
+  const inn = o.name === 'inn' && !o.open;
+  if (inn) innDoorBay(ps,w,d,h,base,dx,wall);
+  else S.box(w + 0.45, base + 0.2, d + 0.45, [0, base / 2 - 0.1, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.06, seed: o.seed });
   for (let i = 0; i < 10; i++) {
     const side = i % 2 ? 1 : -1, along = (r() - 0.5) * w;
     S.ico(0.22 + r() * 0.16, 0, [along, 0.12, side * (d / 2 + 0.28), r(), r(), r(), 1, 0.7, 1], { color: C.stone, flat: true, lumpy: 0.05, seed: i });
   }
   // walls
-  if (!o.open) W.box(w, h, d, [0, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, plain: true, speckle: 0.03 });
-  else {
+  if (!o.open && !inn) W.box(w, h, d, [0, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, plain: true, speckle: 0.03 });
+  else if (o.open) {
     W.box(w, h, 0.25, [0, base + h / 2, -d / 2 + 0.12], { color: 0xa58e70, colorTop: 0xcdbd9c, plain: true });
     W.box(0.25, h, d, [-w / 2 + 0.12, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, plain: true });
     W.box(0.25, h, d, [w / 2 - 0.12, base + h / 2, 0], { color: C.plasterShade, colorTop: wall, plain: true });
@@ -279,7 +283,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   W.box(0.26, 0.22, d + 0.3, [w / 2, base + h, 0], { color: C.timber });
   W.box(0.26, 0.22, d + 0.3, [-w / 2, base + h, 0], { color: C.timber });
   if (!o.open) {
-    W.box(w, 0.14, 0.1, [0, base + h * 0.52, d / 2 + 0.02], { color: C.timber });
+    if (!inn) W.box(w, 0.14, 0.1, [0, base + h * 0.52, d / 2 + 0.02], { color: C.timber });
     W.box(0.14, h * 0.75, 0.1, [w * 0.28, base + h * 0.6, d / 2 + 0.02, 0, 0, 0.5], { color: C.timber });
     W.box(0.14, h * 0.75, 0.1, [-w * 0.34, base + h * 0.6, d / 2 + 0.02, 0, 0, -0.5], { color: C.timber });
   }
@@ -522,26 +526,27 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     }
   }
   // door
-  const dx = o.doorX ?? -w * 0.12;
   if (!o.open) {
-    const dc = o.doorColor ?? 0x7d4a2a;
-    W.box(1.0, 1.55, 0.14, [dx, base + 0.78, d / 2 + 0.05], { color: dc, colorTop: dc });
-    W.cyl(0.5, 0.5, 0.14, 10, [dx, base + 1.55, d / 2 - 0.02, Math.PI / 2, 0, 0], { color: dc, flat: true });
-    W.box(1.34,0.11,0.43,[dx,base+0.02,d/2+0.18],{color:C.plankLight});
-    for (const side of [-1,1]) {
-      W.box(0.17,1.63,0.31,[dx+side*0.66,base+0.78,d/2+0.15],{color:C.timber,colorTop:C.timberLight});
-      W.limb(dx+side*0.66,base+1.5,d/2+0.20,dx+side*0.39,base+1.83,d/2+0.20,0.105,0.083,4,{color:C.timber});
+    if (!inn) {
+      const dc = o.doorColor ?? 0x7d4a2a;
+      W.box(1.0, 1.55, 0.14, [dx, base + 0.78, d / 2 + 0.05], { color: dc, colorTop: dc });
+      W.cyl(0.5, 0.5, 0.14, 10, [dx, base + 1.55, d / 2 - 0.02, Math.PI / 2, 0, 0], { color: dc, flat: true });
+      W.box(1.34,0.11,0.43,[dx,base+0.02,d/2+0.18],{color:C.plankLight});
+      for (const side of [-1,1]) {
+        W.box(0.17,1.63,0.31,[dx+side*0.66,base+0.78,d/2+0.15],{color:C.timber,colorTop:C.timberLight});
+        W.limb(dx+side*0.66,base+1.5,d/2+0.20,dx+side*0.39,base+1.83,d/2+0.20,0.105,0.083,4,{color:C.timber});
+      }
+      W.box(1.6,0.15,0.64,[dx,base+1.93,d/2+0.24],{color:C.timberLight});
+      for (const s of [-1, 1]) W.box(0.12, 1.6, 0.2, [dx + s * 0.58, base + 0.8, d / 2 + 0.06], { color: C.timber });
+      W.box(0.08, 1.4, 0.03, [dx - 0.25, base + 0.8, d / 2 + 0.13], { color: 0x5e351c });
+      W.box(0.08, 1.4, 0.03, [dx + 0.25, base + 0.8, d / 2 + 0.13], { color: 0x5e351c });
+      W.ico(0.06, 0, [dx + 0.32, base + 0.85, d / 2 + 0.16], { color: C.brass });
+      // the door stands a finger ajar: a slender warm edge down its jamb and a slip of light on the step, so by night
+      // the lit panes have a doorway beside them
+      Gl.box(0.04, 1.5, 0.03, [dx + 0.5, base + 0.8, d / 2 + 0.125], { color: C.glowWarm, colorTop: C.glowHot });
+      Gl.box(0.3, 0.012, 0.5, [dx + 0.42, 0.166, d / 2 + 0.5, 0, 0.25, 0], { color: C.glowWarm });
+      S.box(1.5, 0.16, 0.8, [dx, 0.08, d / 2 + 0.55], { color: C.stoneLight, lumpy: 0.03 });
     }
-    W.box(1.6,0.15,0.64,[dx,base+1.93,d/2+0.24],{color:C.timberLight});
-    for (const s of [-1, 1]) W.box(0.12, 1.6, 0.2, [dx + s * 0.58, base + 0.8, d / 2 + 0.06], { color: C.timber });
-    W.box(0.08, 1.4, 0.03, [dx - 0.25, base + 0.8, d / 2 + 0.13], { color: 0x5e351c });
-    W.box(0.08, 1.4, 0.03, [dx + 0.25, base + 0.8, d / 2 + 0.13], { color: 0x5e351c });
-    W.ico(0.06, 0, [dx + 0.32, base + 0.85, d / 2 + 0.16], { color: C.brass });
-    // the door stands a finger ajar: a slender warm edge down its jamb and a slip of light on the step, so by night
-    // the lit panes have a doorway beside them
-    Gl.box(0.04, 1.5, 0.03, [dx + 0.5, base + 0.8, d / 2 + 0.125], { color: C.glowWarm, colorTop: C.glowHot });
-    Gl.box(0.3, 0.012, 0.5, [dx + 0.42, 0.166, d / 2 + 0.5, 0, 0.25, 0], { color: C.glowWarm });
-    S.box(1.5, 0.16, 0.8, [dx, 0.08, d / 2 + 0.55], { color: C.stoneLight, lumpy: 0.03 });
     ps.spot(`door:${o.name ?? o.seed}`, dx, 0, d / 2 + 1.4, 0);
     // windows, lit from inside
     const nw = o.windows ?? 2;
@@ -564,7 +569,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     if (nw >= 1) win(dx + w * 0.38, d / 2 + 0.04, 0);
     if (nw >= 2) win(dx - w * 0.3 < -w / 2 + 0.9 ? w * 0.36 : dx - w * 0.3, d / 2 + 0.04, 0);
     if (nw >= 3) win(w * 0.1, -d / 2 - 0.04, Math.PI);
-    ps.box(0, base + h / 2, 0, w / 2 + 0.15, h / 2 + base, d / 2 + 0.15);
+    if (!inn) ps.box(0, base + h / 2, 0, w / 2 + 0.15, h / 2 + base, d / 2 + 0.15);
   } else {
     ps.box(0, base + h / 2, -d / 2 + 0.12, w / 2, h / 2 + base, 0.2);
     ps.box(-w / 2 + 0.12, base + h / 2, 0, 0.2, h / 2 + base, d / 2);
