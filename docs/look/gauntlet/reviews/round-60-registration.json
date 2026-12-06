@@ -1,0 +1,420 @@
+{
+  "version": 1,
+  "discoveryCommit": "1f2e6a68852f0ff533963b71bd944f120c32d354",
+  "seedCommitment": "round-60-seed.json",
+  "defect": {
+    "id": "H-14-stable-soil-light-and-ashby-shoulder",
+    "scope": "At the open Stable, 144 vertices in the new cut ends have zero length normals. The resulting rendered white strips bloom onto timber and bolts in the full Stable view, normal west walk, east loft, sunset and reachable portrait at cell-09-09@0. A same-camera GPU normal override removes the white streaks. In the sunset foreground the smaller Ashby roof lost its rounded uninterrupted shoulder outside the glazing and stack wells.",
+    "binary": "Across both Stable fronts, normal west approach and both east loft layouts, the pegged arch is timber with a supported turf join and no blown-out halo or glint at the recorded pixels. At sunset the near Ashby cottage retains its R53 rounded sod shoulder across the pitch with a distinguishable chimney and dormer.",
+    "protection": [
+      "Keep the R57 west loft join fully seated and the 105 Inn glazing rays clear. Preserve the other cottage profiles, real keeper services, colliders and cut-end soffit geometry. Retain roads, trim, flowers and sunset lighting; rerun the disclosed independent portrait optics."
+    ]
+  },
+  "targets": [
+    {
+      "path": "docs/look/targets/approved/day-dusk.webp",
+      "sha256": "0023160b8e4a10c70dbb0fa1d26e59e3c8dc9c04a312faba33dfbc9cf2ce3af2"
+    },
+    {
+      "path": "docs/look/targets/approved/hollow-inn.webp",
+      "sha256": "5440155a0f971c9868e73c10e571648511a46514f1c13bf3cb39f6c282682cab"
+    },
+    {
+      "path": "docs/look/targets/approved/hollow-stable.webp",
+      "sha256": "9deb2101492818c50001f5b50c0f801d5a8996bfa41aa1a7d6b6b33484689d9b"
+    },
+    {
+      "path": "docs/look/targets/approved/village-dawn-target.png",
+      "sha256": "2ede8eb043fbdfb0154b074305b7b56b2c6c597f83eb8d2716cd24d4e18dbb63"
+    }
+  ],
+  "required": [
+    {
+      "id": "zone/hollow-stable-d",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/zone/hollow-stable-d.jpg",
+      "frameSha256": "6df6be5e33dc1ee14ef9f17c63d5b5b52062c37c6182f99bca763fd76cfa8b49",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/zone/hollow-stable-d.json",
+      "receiptSha256": "f1726efe8062ccf62f7ca2df47a4b0c5018e5fa28bccec00fc0759f06dd68462",
+      "pose": {
+        "position": [
+          5.899999999999999,
+          240.8981457519531,
+          19.9
+        ],
+        "orientation": [
+          0.09241923061531399,
+          0.5019440734553164,
+          0.05405115453720081,
+          -0.8582478113160285
+        ],
+        "fov": 48
+      },
+      "hour": 8.400256410256413,
+      "cameraClass": "lens",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "zone/hollow-stable-p",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/zone/hollow-stable-p.jpg",
+      "frameSha256": "eaf0288cd49bf50048fe5fcf17f40fb756e40f3962429de5ab94d476a09b4bd2",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/zone/hollow-stable-p.json",
+      "receiptSha256": "e1d3c2a6d445aa16808ee19d03676cb04a639bb7480f37383dbd53fa716d7240",
+      "pose": {
+        "position": [
+          5.899999999999999,
+          240.8981457519531,
+          19.9
+        ],
+        "orientation": [
+          0.09241923061531399,
+          0.5019440734553164,
+          0.05405115453720081,
+          -0.8582478113160285
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 8.400256410256413,
+      "cameraClass": "lens",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "reachable/stable-west-approach-d",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/reachable/stable-west-approach-d.jpg",
+      "frameSha256": "ebce5b8d27acc26a4b043a492fd18030375c60214aa834daf8a01526e8965fe7",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/reachable/stable-west-approach-d.json",
+      "receiptSha256": "5f02a99b8de377a8b024472bc5629c1697d3873a8cc037e27cb5e65a8f029c8d",
+      "pose": {
+        "position": [
+          15.335290513108001,
+          240.1025935356186,
+          -0.1374941575132338
+        ],
+        "orientation": [
+          0.05212275910685021,
+          0.940687589409047,
+          0.16952653256624625,
+          -0.28922453538894466
+        ],
+        "fov": 56
+      },
+      "hour": 8.400256410256413,
+      "cameraClass": "reachable",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "reachable/stable-west-approach-p",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/reachable/stable-west-approach-p.jpg",
+      "frameSha256": "046bbcaefeef0004a46d6c22a1cee56ca970c931c614094e8fa0d6b01c0fe980",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/reachable/stable-west-approach-p.json",
+      "receiptSha256": "c6d5eb7cf107f785f8d12eefaed23d431b97bdc72e747314fea4dd785e834a07",
+      "pose": {
+        "position": [
+          15.554778123465521,
+          240.93009516159012,
+          -0.1807622533872726
+        ],
+        "orientation": [
+          0.03180568971848186,
+          0.9503584095260735,
+          0.10363637367168894,
+          -0.2916621223209923
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 8.400256410256413,
+      "cameraClass": "reachable",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "loft/stable-east-d",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/loft/stable-east-d.jpg",
+      "frameSha256": "771f9c191b03e968d2318f1392f07d283ae962d2006e40aa20ebc1f3db25766c",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/loft/stable-east-d.json",
+      "receiptSha256": "97144af0a24c48fae8cb751d11a38cac5bd76b96367b8773b4926ed115ad551c",
+      "pose": {
+        "position": [
+          18.404122095072523,
+          239.43095632324219,
+          20.80252330611492
+        ],
+        "orientation": [
+          0.04056864348058075,
+          0.3486372472758545,
+          0.01510667812804146,
+          -0.9362574663275032
+        ],
+        "fov": 48
+      },
+      "hour": 8.400256410256413,
+      "cameraClass": "lens",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "loft/stable-east-p",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/loft/stable-east-p.jpg",
+      "frameSha256": "196ae41d62862d2befccadcd46df180d6ae496eb855465f8e289454aba5bffaf",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/loft/stable-east-p.json",
+      "receiptSha256": "f5cf569ca2d848cf7f16fcd8986387bf1074c7a24a174e32fd1dea327550fc35",
+      "pose": {
+        "position": [
+          18.404122095072523,
+          239.43095632324219,
+          20.80252330611492
+        ],
+        "orientation": [
+          0.04056864348058075,
+          0.3486372472758545,
+          0.01510667812804146,
+          -0.9362574663275032
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 8.400256410256413,
+      "cameraClass": "lens",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "features/day-dusk-d",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/features/day-dusk-d.jpg",
+      "frameSha256": "2e0876e1a8bcb53803da849d24d4f696a8e9418e540fe88e1cb479ee14f468ad",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/features/day-dusk-d.json",
+      "receiptSha256": "c3f41ce5dbc76eea6d7199412312fdbeb5981bf290fb0f5dee37c1a6c0d7adf0",
+      "pose": {
+        "position": [
+          30.930082309287847,
+          267.3855089116373,
+          -49.41332520213684
+        ],
+        "orientation": [
+          -0.06693816450128824,
+          0.932902152369803,
+          0.24111812621257364,
+          0.2589882341897501
+        ],
+        "fov": 48
+      },
+      "hour": 18.60025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "features/day-dusk-p",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/features/day-dusk-p.jpg",
+      "frameSha256": "69d95443d3e0d7713779a5f137160ba8db33837b729de6cfa0aa2e3884c36f00",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/features/day-dusk-p.json",
+      "receiptSha256": "e611ac18736fa15867ba950d3f8ad19669d77b9b5ffe7a11ef8aaabebda1ae80",
+      "pose": {
+        "position": [
+          30.93008230928785,
+          267.3855089116373,
+          -49.41332520213684
+        ],
+        "orientation": [
+          -0.06693816450128824,
+          0.932902152369803,
+          0.24111812621257364,
+          0.2589882341897501
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 18.60025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-UEaaBvqY.js"
+    }
+  ],
+  "guards": [
+    {
+      "id": "loft/stable-west-d",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/loft/stable-west-d.jpg",
+      "frameSha256": "33104bf225fc8d903d82690a1886465ce2d6f4085cb9ad78fe7a2305f139e829",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/loft/stable-west-d.json",
+      "receiptSha256": "232340909a84de3a2130db8d91d5d0602a1297cb581246e0d8abcf9f7fb07cb2",
+      "pose": {
+        "position": [
+          22.255619651075122,
+          239.43095632324219,
+          1.176877671484041
+        ],
+        "orientation": [
+          0.007011414022078659,
+          0.9858716381367679,
+          0.04271845773585128,
+          -0.16181188633597673
+        ],
+        "fov": 48
+      },
+      "hour": 8.400256410256413,
+      "cameraClass": "lens",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "loft/stable-west-p",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/loft/stable-west-p.jpg",
+      "frameSha256": "0b59991a4723666d19360376bcdb022dd160409ec81e47e40cf101162c103a40",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/loft/stable-west-p.json",
+      "receiptSha256": "205c26a461711606636e2ed15ed763c7bc62126733139ec2c4f8b1c1daded484",
+      "pose": {
+        "position": [
+          22.255619651075122,
+          239.43095632324219,
+          1.176877671484041
+        ],
+        "orientation": [
+          0.007011414022078659,
+          0.9858716381367679,
+          0.04271845773585128,
+          -0.16181188633597673
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 8.400256410256413,
+      "cameraClass": "lens",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "zone/hollow-inn-d",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/zone/hollow-inn-d.jpg",
+      "frameSha256": "5222741d114de822707f65bbde946c1ed3de244ea1de83759a85b2d560f2a5f4",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/zone/hollow-inn-d.json",
+      "receiptSha256": "bcea94fd0dcb7d722befdf865142c6bebdccc1d06817000fa98ab5643eeb7fa2",
+      "pose": {
+        "position": [
+          -2.5,
+          239.90291809082032,
+          -5.600000000000001
+        ],
+        "orientation": [
+          -0.057339870891745165,
+          0.2812954831059191,
+          0.016840828243609378,
+          0.9577585170043621
+        ],
+        "fov": 48
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "lens",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "zone/hollow-inn-p",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/zone/hollow-inn-p.jpg",
+      "frameSha256": "2fe63546af5c982b00e8641cbc9c95e3b5cd88b30cba48073832c56270122a3b",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/zone/hollow-inn-p.json",
+      "receiptSha256": "486c1aaee4a1ffa1f120ee8cb54f38b936340a43b3d713e5acab2184651109d3",
+      "pose": {
+        "position": [
+          -2.5,
+          239.90291809082032,
+          -5.600000000000001
+        ],
+        "orientation": [
+          -0.057339870891745165,
+          0.2812954831059191,
+          0.016840828243609378,
+          0.9577585170043621
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "lens",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "reachable/hollow-inn-approach-d",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/reachable/hollow-inn-approach-d.jpg",
+      "frameSha256": "51d928935100e60f149421c31492399dcaa7e016b063f24863a29b181a3237d0",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/reachable/hollow-inn-approach-d.json",
+      "receiptSha256": "82603016f3282e493bde36cb4d9b9529bac1a43f0c8a47576abe274806bdf0f0",
+      "pose": {
+        "position": [
+          -1.7342338405936237,
+          238.73860061249968,
+          -6.271394023990244
+        ],
+        "orientation": [
+          -0.05668813232715328,
+          0.32541466117120277,
+          0.019548343314102917,
+          0.9436681706096505
+        ],
+        "fov": 56
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "reachable/hollow-inn-approach-p",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/reachable/hollow-inn-approach-p.jpg",
+      "frameSha256": "47f6a4e90ee0376c7893a42d6214db3717bf9e7b75683f49a275eaa7f2eddc3c",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/reachable/hollow-inn-approach-p.json",
+      "receiptSha256": "1fb6436a16e2ca55a6b77e57ed9ea9c712c260afb07ef9c981ea6f778f1dcc30",
+      "pose": {
+        "position": [
+          -1.9576600755368827,
+          240.4611098052546,
+          -6.240263037116393
+        ],
+        "orientation": [
+          -0.056680131594727706,
+          0.32580062887786787,
+          0.01957152920625323,
+          0.9435349851222895
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "reachable/hollow-east-gate-d",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/reachable/hollow-east-gate-d.jpg",
+      "frameSha256": "d3c84d88dc15d5e545eb888874a37aef014ee8fbdc96d685cc2f4cb299fe543b",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/reachable/hollow-east-gate-d.json",
+      "receiptSha256": "1e0b43a2facd91dc7a1dcf4fa4033852c49874d5996ee213038640953b051216",
+      "pose": {
+        "position": [
+          22.234078854806338,
+          238.56107778800003,
+          3.3211108321812373
+        ],
+        "orientation": [
+          -0.039497975253542233,
+          0.7510563602976894,
+          0.04511753565895902,
+          0.6575094383986594
+        ],
+        "fov": 56
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-UEaaBvqY.js"
+    },
+    {
+      "id": "reachable/hollow-east-gate-p",
+      "frame": "../mossgate-remaster-artifacts/round-60/discovery/reachable/hollow-east-gate-p.jpg",
+      "frameSha256": "bac951f5803ba7d110352b3500e5c18ca9459f023486a8a601eb61a2e9ee6c5f",
+      "receipt": "../mossgate-remaster-artifacts/round-60/discovery/reachable/hollow-east-gate-p.json",
+      "receiptSha256": "139ba0cafe46a4665fa58e2c8f9b708120ea5b4fad65a0c36538e8c59bc36f4a",
+      "pose": {
+        "position": [
+          22.148183215469942,
+          240.2835169584664,
+          3.5320439311518568
+        ],
+        "orientation": [
+          -0.039489350309655495,
+          0.7511820295836156,
+          0.04512508487735158,
+          0.6573658618741721
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-UEaaBvqY.js"
+    }
+  ],
+  "immediatePredecessor": "On official R59/R60 rerun the recorded source-ray sites, six native custom stable images, 105 direct pane probes, static sunset and signed native approaches. The R57 independently disclosed portrait is a supplementary carryover guard."
+}
