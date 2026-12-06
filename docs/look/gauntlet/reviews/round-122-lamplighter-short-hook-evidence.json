@@ -1,0 +1,322 @@
+{
+  "candidate": "d3db57db64183f1e41061604bae932bcd555bbea",
+  "predecessor": "9e67731e38c37fab8e6cb1ce581ef740a79b63c9",
+  "candidateDisposition": "isolated",
+  "claude": "deferred due to account rate limit",
+  "scopes": {
+    "historical": {
+      "model": "gpt-6.2-astra",
+      "session": "01a24cc4-1476-7663-b408-5e85f9716ba2",
+      "calibrated": true,
+      "calibration": {
+        "tie": true,
+        "parity": true,
+        "duplicate": true
+      },
+      "votes": [
+        {
+          "scene": "r98-run-portrait-0",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "no"
+          }
+        },
+        {
+          "scene": "r98-left-turn-portrait-1",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "no"
+          }
+        },
+        {
+          "scene": "r103-wet-three-quarter-portrait-2",
+          "kind": "real",
+          "votes": {
+            "overall": "tie",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "unreadable",
+            "candidate": "unreadable"
+          }
+        }
+      ],
+      "packetSha256": "0f6966a62203e05be685524b26e1e0974f004fb13f010010ca629acaa91c990a",
+      "rawVoteSha256": "e41c6c255aa701e22e948dc1a3e07533246b2852e8d8235078ce282dfb573e19"
+    },
+    "turning": {
+      "model": "gpt-6.2-astra",
+      "session": "01a24cc4-914c-7292-9adc-df5af696a84d",
+      "calibrated": true,
+      "calibration": {
+        "tie": true,
+        "parity": true,
+        "duplicate": true
+      },
+      "votes": [
+        {
+          "scene": "r108-left-turn-desktop-1",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "prior",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "no"
+          }
+        },
+        {
+          "scene": "r108-front-desktop-1",
+          "kind": "real",
+          "votes": {
+            "overall": "tie",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [
+              "foreground grass obscures the character silhouette"
+            ],
+            "candidate": [
+              "foreground grass obscures the character silhouette"
+            ]
+          },
+          "feature": {
+            "prior": "unreadable",
+            "candidate": "unreadable"
+          }
+        },
+        {
+          "scene": "r108-left-turn-portrait-0",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "prior",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [
+              "foreground masonry hides the forward arm and much of the lower silhouette"
+            ],
+            "candidate": [
+              "foreground masonry hides the forward arm and much of the lower silhouette"
+            ]
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "no"
+          }
+        },
+        {
+          "scene": "r108-front-portrait-3",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "prior",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "no"
+          }
+        }
+      ],
+      "packetSha256": "875bba789c23b63a34f44179d37997a3c466e260fcf00448c0ae41ce0717212c",
+      "rawVoteSha256": "97c8e5f8095bb209f7db421f065a8b65787315c52e494000df758c7880645ff0"
+    },
+    "motion": {
+      "model": "gpt-6.2-astra",
+      "session": "01a24cc5-04a1-7ff3-9010-4989f3fdd52f",
+      "calibrated": true,
+      "calibration": {
+        "tie": true,
+        "parity": true,
+        "duplicate": true
+      },
+      "votes": [
+        {
+          "scene": "r108-chase-desktop-3",
+          "kind": "real",
+          "votes": {
+            "overall": "tie",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "unreadable",
+            "candidate": "unreadable"
+          }
+        },
+        {
+          "scene": "r108-wet-desktop-0",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "candidate",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "no",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "r108-chase-portrait-2",
+          "kind": "real",
+          "votes": {
+            "overall": "tie",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "unreadable",
+            "candidate": "unreadable"
+          }
+        },
+        {
+          "scene": "r108-wet-portrait-9",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "candidate",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "no",
+            "candidate": "yes"
+          }
+        }
+      ],
+      "packetSha256": "d6589b8ecb5a1f709c65b2a82037e771fc213542987a61023fddad664c15843e",
+      "rawVoteSha256": "91a9fc469ff34b661d82e65a6aa963a4927923a886609f76461ddf8eef52f168"
+    }
+  }
+}
