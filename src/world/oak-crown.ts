@@ -4,15 +4,24 @@ import * as THREE from 'three';
 import { Geo } from '../art/geo';
 import { mulberry32 } from '../core/math';
 
-const boughs = [
-  // x, y, z, width, depth, height, major-axis rotation
-  [-2.03, 6.04, -1.04, 2.07, 1.63, 1.49, -0.54],
-  [1.99, 6.17, 0.79, 2.1, 1.51, 1.6, -0.36],
-  [0.4, 6.45, -2.03, 1.88, 1.61, 1.69, 0.38],
-  [-0.63, 5.75, 1.94, 1.9, 1.48, 1.42, 0.73],
-  [-1.22, 7.47, 0.52, 1.89, 1.71, 1.76, -0.8],
-  [1.12, 7.65, -0.54, 1.85, 1.58, 1.55, 0.61],
-  [0.13, 6.71, -0.03, 2.16, 1.89, 2.12, 0.23],
+// The spreading form carries a long low shoulder. The ascending form divides
+// higher, with a subordinate shelf sweeping out below its leaning leader.
+// x, y, z, width, depth, height, major-axis rotation
+const spreading = [
+  [-2.55, 5.55, 0.62, 2.18, 1.48, 1.32, 0.25],
+  [-1.53, 6.49, 0.18, 2.65, 1.95, 1.85, 0.34],
+  [-0.64, 6.18, -1.77, 2.24, 1.45, 1.58, -0.57],
+  [0.54, 6.72, 1.30, 2.15, 1.55, 1.80, -0.67],
+  [1.78, 6.09, -0.40, 1.63, 1.30, 1.30, 0.85],
+  [-0.68, 7.69, -0.29, 2.23, 1.68, 1.68, 0.37],
+];
+const ascending = [
+  [1.72, 5.45, 1.25, 2.04, 1.42, 1.37, -0.64],
+  [0.95, 6.28, 0.49, 2.57, 1.89, 1.84, -0.55],
+  [-1.40, 6.47, 1.16, 1.65, 1.39, 1.62, 0.43],
+  [-1.54, 7.42, -0.67, 2.30, 1.81, 1.91, -0.46],
+  [-0.18, 7.05, -1.67, 2.03, 1.46, 1.70, 0.62],
+  [-1.22, 8.29, -0.87, 1.67, 1.40, 1.25, -0.18],
 ];
 
 const cached = new Map<string, THREE.BufferGeometry>();
@@ -129,36 +138,91 @@ function shoot(variant: number): THREE.BufferGeometry {
   return geom;
 }
 
+// Sample the outside of the overlapping bough volumes from a point in the
+// heart of the tree. This makes one continuous shadowed lower crown, with
+// the shoulders of individual limbs still swelling through its surface.
+function crownSurface(banks: number[][], wide: boolean, near: boolean): THREE.BufferGeometry {
+  const origin = wide ? [-0.43, 6.52, 0.02] : [-0.22, 6.66, -0.05];
+  const sides = near ? 24 : 14, rings = near ? 12 : 7;
+  const points: number[] = [], faces: number[] = [];
+  for (let i = 0; i <= rings; i++) {
+    const latitude = Math.PI * (i / rings - 0.5);
+    for (let j = 0; j < sides; j++) {
+      const azimuth = 2 * Math.PI * j / sides;
+      const x = Math.cos(latitude) * Math.cos(azimuth), y = Math.sin(latitude);
+      const z = Math.cos(latitude) * Math.sin(azimuth);
+      let extent = 1;
+      for (const [cx, cy, cz, w, d, h, turn] of banks) {
+        const c = Math.cos(turn), t = Math.sin(turn);
+        const ox = origin[0] - cx, oz = origin[2] - cz;
+        const dx = (c*x-t*z)/w, dz = (t*x+c*z)/d, dy = y/(h*1.06);
+        const px = (c*ox-t*oz)/w, pz = (t*ox+c*oz)/d, py = (origin[1]-cy)/(h*1.06);
+        const aa = dx*dx+dy*dy+dz*dz, bb = dx*px+dy*py+dz*pz;
+        const disc = bb*bb-aa*(px*px+py*py+pz*pz-1);
+        if (disc > 0) extent = Math.max(extent, (Math.sqrt(disc)-bb)/aa);
+      }
+      const scallop = 0.09 * Math.cos(latitude) * Math.cos(7*azimuth + 2.8*latitude)
+        + 0.06 * Math.cos(latitude) * Math.sin(11*azimuth-4*latitude);
+      extent += scallop;
+      points.push(origin[0]+extent*x, origin[1]+extent*y, origin[2]+extent*z);
+      if (i < rings) {
+        const a=i*sides+j, b=i*sides+(j+1)%sides;
+        faces.push(a,a+sides,b, b,a+sides,b+sides);
+      }
+    }
+  }
+  const surface = new THREE.BufferGeometry();
+  surface.setAttribute('position', new THREE.Float32BufferAttribute(points,3));
+  surface.setIndex(faces);
+  surface.computeVertexNormals();
+  return surface;
+}
+
 export function oakCrown(g: Geo, seed: number, near: boolean): void {
   const random = mulberry32(seed * 7 + 1721);
+  const wide = seed % 2 === 1;
+  const boughs = wide ? spreading : ascending;
+  const bark = { color: 0x5c4630, colorTop: 0x7d6447, sway: [0, 0.15] as [number, number] };
+  const sides = near ? 6 : 4;
+  if (wide) {
+    g.sweep([[-0.08,2.53,0.08,0.39],[-0.69,3.51,0.32,0.34],[-1.65,4.03,0.44,0.26],
+      [-2.43,4.53,0.46,0.19],[-2.91,5.62,0.73,0.09]], sides, bark);
+    g.sweep([[-0.69,3.51,0.32,0.27],[-1.18,4.47,-0.24,0.21],[-1.10,5.38,-1.07,0.16],
+      [-0.65,6.28,-1.74,0.08]], sides, bark);
+    g.sweep([[0.17,3.45,-0.02,0.31],[0.89,4.43,0.05,0.25],[1.58,4.96,-0.15,0.18],
+      [1.86,6.16,-0.43,0.09]], sides, bark);
+    g.sweep([[0.89,4.43,0.05,0.18],[0.69,5.34,0.91,0.13],[0.54,6.52,1.32,0.08]], sides, bark);
+  } else {
+    g.sweep([[-0.09,2.60,0.08,0.38],[0.38,3.32,0.53,0.32],[1.37,3.88,0.94,0.24],
+      [1.94,4.41,1.28,0.18],[2.02,5.62,1.48,0.10]], sides, bark);
+    g.sweep([[0.18,3.47,-0.02,0.35],[-0.54,4.58,-0.32,0.30],[-1.35,5.44,-0.58,0.23],
+      [-1.58,6.48,-0.76,0.16],[-1.27,7.85,-0.87,0.08]], sides, bark);
+    g.sweep([[-0.54,4.58,-0.32,0.23],[-1.20,5.06,0.29,0.18],[-1.54,6.37,1.13,0.09]], sides, bark);
+    g.sweep([[0.42,5.40,-0.39,0.17],[0.30,6.00,-1.18,0.12],[-0.11,7.03,-1.68,0.07]], sides, bark);
+  }
+  g.add(crownSurface(boughs, wide, near), {
+    color: 0x214a44, colorTop: 0x89a34e, sway: [0.22, 0.54],
+  });
   for (const [i, [x, y, z, w, d, h, turn]] of boughs.entries()) {
     const phase = random() * Math.PI * 2;
     g.push().move(x, y, z).rot(0, turn, 0).scale(w, h, d);
-    g.push().scale(0.89, 0.75, 0.88);
-    g.add(spray((seed + i) % 8, near ? 14 : i === 6 ? 5 : 7), {
-      color: 0x204e48,
-      colorTop: i % 2 ? 0x658d45 : 0x658c42,
-      sway: [0.22, 0.54],
-    });
-    g.pop();
-
     // Stagger the outer groups above and below the limb, with shorter
     // sprays nesting in the grooves of the larger ones.
-    const count = near ? 7 : i === 6 ? 0 : 1;
+    const count = near ? 6 : 1;
     for (let j = 0; j < count; j++) {
       const angle = phase + j * 2.39996;
       const upper = (i + j) % 3 === 0 || (!near && j === 0);
-      const outer = upper ? 0.37 + 0.09 * Math.sin(angle) : 0.72 + 0.09 * Math.sin(angle * 3 + 0.3);
-      const spread = upper ? 0.42 : 0.34 + 0.085 * Math.sin(angle * 2 + 1.7);
-      const height = upper ? 0.57 + 0.06 * Math.cos(angle) : 0.15 + 0.17 * Math.sin(angle * 2 + 0.67);
+      const outer = upper ? 0.48 + 0.09 * Math.sin(angle) : 0.80 + 0.09 * Math.sin(angle * 3 + 0.3);
+      const spread = upper ? 0.57 : 0.49 + 0.085 * Math.sin(angle * 2 + 1.7);
+      const height = upper ? 0.76 + 0.06 * Math.cos(angle) : 0.24 + 0.28 * Math.sin(angle * 2 + 0.67);
       const bright = (j + i) % 4 !== 2;
       g.push()
         .move(Math.cos(angle) * outer, height, Math.sin(angle) * outer)
         .rot(0, -angle, 0)
         .scale(spread * 1.2, spread, spread * 1.07);
-      g.add(spray((seed + j * 3 + i) % 8, near ? 8 : 5), {
-        color: bright ? 0x376448 : 0x315c48,
-        colorTop: bright ? 0x99b84a : 0x7f9c46,
+      g.add(spray((seed + j * 3 + i) % 8, near ? 9 : 5), {
+        color: bright ? 0x356345 : 0x2a5441,
+        colorTop: bright ? 0x98b850 : 0x769649,
         sway: [0.32, 0.64],
       });
       if (near && (i + j) % 3 !== 1) {

@@ -80,12 +80,7 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number): THREE.BufferGeomet
         g.limb(Math.cos(a)*0.35, 0.5, Math.sin(a)*0.35, Math.cos(a)*1.15, -0.2, Math.sin(a)*1.15,
           0.3, 0.12, 5, {color:bark});
       }
-      g.sweep([[0.18,3.0,0,0.31],[0.67,4.0,0.29,0.25],[1.37,4.51,0.62,0.18],[2.07,5.54,0.87,0.13]],
-        5, {color:bark,colorTop:barkTop,sway:[0,0.15]});
-      g.limb(0.17,3.2,0,0.2,6.0,-1.2,0.3,0.18,5,{color:barkTop,sway:[0,0.15]});
     }
-    // Carry a visible fork up into the canopy even when the mesh changes LOD.
-    g.limb(-0.10,2.85,0.05,-1.62,5.65,-0.76,0.33,0.17,5,{color:barkTop,sway:[0,0.15]});
     oakCrown(g, seed, lod === 0);
   } else if (kind === 'birch') {
     g.cyl(0.11, 0.2, 5.2, seg, [0, 0, 0, 0.03, 0, 0.04], { color: 0xdedacb, colorTop: 0xf3f0e6 });
