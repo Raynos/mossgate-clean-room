@@ -1102,8 +1102,18 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       W.box(1.1, 0.5, 0.78, [0.1, 2.3, -0.05, -0.5, 0, 0], { color: 0x4a3626, colorTop: 0x7a5a3a });
       S.ico(0.48, 1, [0.1, 2.12, 0.05, 0, 0, 0, 0.85, 0.23, 0.6], { color: 0x936338, colorTop: 0xc39556, lumpy: 0.11, flat: true });
       for (const [sx, sz, sc] of [[-2.2, 0.4, 1], [2.4, 0.3, 0.85], [2.0, 0.9, 0.7]] as const) { W.ico(0.42 * sc, 1, [sx, 0.3 * sc, sz, 0, 0, 0, 1, 0.85, 1], { color: 0x9a8a62, colorTop: 0xc8b88a }); W.cone(0.14 * sc, 0.2 * sc, 5, [sx, 0.62 * sc, sz], { color: 0x8a7a52 }); }
-      S.ico(0.64, 1, [-0.4, 0.035, 1.1, 0, 0.4, 0, 1.2, 0.19, 0.8], { color: 0x8a663a, colorTop: 0xc39955, lumpy: 0.16, flat: true });
-      coins(-0.4, 0.06, 1.1, 16, 1.0);
+      // Set each small pile on the sloped floor in front of the coffers.
+      const base = fy(T.x - 6, T.z);
+      for (let i = 0; i < 16; i++) {
+        const angle = cr() * TAU, d = Math.sqrt(cr()), stacked = cr();
+        const x = -0.4 + Math.cos(angle) * d, z = 1.1 + Math.sin(angle) * d;
+        const height = fy(T.x - 6 + z, T.z - x) - base;
+        const turn = cr() * TAU, tint = cr();
+        for (let layer = 0; layer < 1 + Math.floor(stacked * (3 - 2 * d)); layer++) {
+          W.cyl(0.057, 0.057, 0.019, 8, [x + layer * 0.009, height + 0.007 + layer * 0.019, z, 0, turn, 0],
+            { color: tint > 0.5 ? 0xa67c42 : 0x937044, colorTop: 0xe0bd75 });
+        }
+      }
       ps.box(0.1, 0.9, 0, 2.0, 0.9, 0.5);
     });
     pool(T.x - 5, T.z, 7, 0xffc66e, 0.9);
