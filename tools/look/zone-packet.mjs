@@ -50,8 +50,10 @@ for (const [pose, frames] of Object.entries(retakes.entries)) {
   }
   const zone = zoneHabitat(entry, zoneAt);
   const { hour, overcast } = read(frames.candidate.receipt);
-  const conditions = overcast > 0.3 ? 'rain'
-    : hour >= 17.5 && hour < 20 ? 'dusk' : 'clear';
+  let conditions = 'clear';
+  if (overcast > 0.3) conditions = 'rain';
+  else if (hour >= 5.5 && hour < 7) conditions = 'dawn';
+  else if (hour >= 17.5 && hour < 20) conditions = 'dusk';
   const variants = registry.variants[zone];
   const target = locked.get((variants?.[conditions] ?? variants?.clear)?.[0]);
   if (!target) {
