@@ -1,0 +1,7 @@
+# Round 55 wet shrine hillside framing
+
+Both calibrated reviewers passed the exposed hillside strip above the garden in both original wide wet views. The normal east approach splits in both layouts. Opus passed neither candidate angle and preferred the old portrait framing. Codex passed both candidate angles. The two opposite west walks preserve route readability but the garden is outside the visible composition, and neither reviewer passed the local flank criterion there.
+
+The active shelter still holds the leaf and companion in the established grounded pose while the normal inputs, wet state and held frame match. At that exact camera the removed right-side tree leaves a pale open hillside and sun shafts. Opus preferred the old framing in both layouts and Codex preferred it in portrait. Codex found the candidate umbrella separated more clearly from the dark trunk on desktop. The close Shrine portrait also has a signed readability loss. The SH-04-shrine-hillside-opening condition remains open.
+
+Six of eight named and two of four actual angle and shelter comparisons passed strict paired non-loss. All twelve concealed wet offsets passed strict non-loss. Seven of seven review packets calibrated after one allowed Opus replacement. No counted iteration credit. [Registration](round-55-registration.json) · [Concealed origin lock](round-55-holdout.json) · [Sealed evidence](round-55/capture-summary.json)
