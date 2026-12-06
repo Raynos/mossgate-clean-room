@@ -1,0 +1,9 @@
+# Small fungi on the Long Stair
+
+On the exposed stair in the signed overview and from normal travel, the small blue and violet fungi showed detached horizontal plates and stem ends suspended beside the steps. The old geometry used one floor height for every plant in the cluster and drew the light pools as flat meshes. The terrain rises and falls more than a metre across the witnessed cluster.
+
+Each stem now samples its own cave floor and visible stair tread. A stem extends 10 cm into that support and retains its original height, cap shape and emission above it. The original ambient light pool colors the actual rock and steps. The cave audit records 1,245 unchanged cluster centres and 1,796 unchanged ambient pools. It found 1,167 elevated stem bases among 6,158 old emissions and zero among 6,129 repaired emissions. The 29 skipped plants lacked headroom for their original size. The cave floor, ceiling, openings and colliders have identical hashes across R60 and R61.
+
+Downward rays intersect the rendered cave triangles at all four feet of the blue cluster in signed `overview/tunnel-stair_2-1-2@3`. Three old stem bases floated 0.145, 0.259 and 0.514 m above those surfaces. The repaired four bases intersect the same triangles by 0.100 m. Geometry receipts and replay helpers are in `round-61/geometry-official/` in the shared artifact archive.
+
+The `reachable/deep-stair-fungus-approach` and `reachable/deep-stair-fungus-side` controls use 74 and 104 normal W ticks and a standard camera turn. All 356 sampled capsule checks passed on each official build. Both layouts reproduce the [original camera lock](benchmarks/deep-stair-fungus-camera-lock.json), with less than a micrometre of camera drift. The [exact R60 registration](reviews/round-61-immediate-before.json) links to the original and immediate-predecessor captures. The R61 raw captures are in `round-61/ordinary-r61/`.
