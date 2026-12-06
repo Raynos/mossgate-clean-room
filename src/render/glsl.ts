@@ -3,6 +3,8 @@
 // lies in the low ground and rolls back from lit fires.
 
 import { LOOK_DEFINES, LOOK_FOG, LOOK_FOG_CALL, LOOK_LIGHT, LOOK_SHADE_CALL, LOOK_SURFACE } from './look';
+import { CAVE_SHELL_EPSILON, CELL } from '../world/heights';
+import { HALF } from '../world/layout';
 
 export const UNIFORMS = /* glsl */ `${LOOK_DEFINES}
 uniform float uTime;
@@ -19,6 +21,8 @@ uniform vec4 uFog;
 uniform vec3 uCaveAmb;
 uniform vec3 uCaveFog;
 uniform vec3 uCamPos;
+uniform float uCameraCave;
+uniform highp sampler2D uCaveVolume;
 uniform highp sampler2DShadow uShadowMap;
 uniform mat4 uShadowMatrix;
 uniform vec4 uShadow;
@@ -50,7 +54,43 @@ float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 `;
 
-export const LIGHTING = /* glsl */ `
+export const CAVE_VOLUME = /* glsl */ `
+vec4 caveColumn(vec2 xz) {
+  if (any(greaterThanEqual(abs(xz), vec2(${HALF}.0)))) return vec4(0.0);
+  vec2 grid = (xz + ${HALF}.0) / ${CELL};
+  ivec2 cell = ivec2(grid);
+  vec2 f = fract(grid);
+  vec4 first = texelFetch(uCaveVolume, cell, 0);
+  if (first.a < 4.0) return vec4(0.0);
+  int cut = int(first.a) - 4;
+  vec3 b = texelFetch(uCaveVolume, cell + ivec2(1, 0), 0).rgb;
+  vec3 c = texelFetch(uCaveVolume, cell + ivec2(0, 1), 0).rgb;
+  if (f.x + f.y <= 1.0) {
+    return vec4(first.rgb + (b - first.rgb) * f.x + (c - first.rgb) * f.y, float(cut & 1));
+  }
+  vec3 d = texelFetch(uCaveVolume, cell + ivec2(1, 1), 0).rgb;
+  return vec4(d + (c - d) * (1.0 - f.x) + (b - d) * (1.0 - f.y), float((cut >> 1) & 1));
+}
+
+float caveLightMask(vec3 wp, bool shell) {
+  vec4 column = caveColumn(wp.xz);
+  float top = mix(min(column.y, column.z), column.z, column.w);
+  if (!shell && (column.y - column.x <= 0.6 || wp.y < column.x - ${CAVE_SHELL_EPSILON}
+      || wp.y >= column.z || wp.y > top + ${CAVE_SHELL_EPSILON})) return 0.0;
+  if (column.w < 0.5 || uSunDir.y < 0.03) return 1.0;
+  if (wp.y >= column.z) return 0.0;
+  // Only admit direct daylight while the ray can leave through the cut in the terrain.
+  for (int i = 1; i <= 24; i++) {
+    vec3 p = wp + uSunDir * (float(i) * ${CELL} * 0.4);
+    vec4 aperture = caveColumn(p.xz);
+    if (aperture.w < 0.5 || p.y < aperture.x - ${CAVE_SHELL_EPSILON}) return 1.0;
+    if (p.y >= aperture.z) return 0.0;
+  }
+  return 1.0;
+}
+`;
+
+export const LIGHTING = /* glsl */ `${CAVE_VOLUME}
 float sunShadow(vec3 wp, vec3 N) {
   vec4 sc = uShadowMatrix * vec4(wp + N * 0.12, 1.0);
   vec3 p = sc.xyz / sc.w;
@@ -86,11 +126,13 @@ Place placeAt(vec3 wp) {
   // hilltops stand clear of the mist sea and catch the first light
   float alt = smoothstep(262.0, 338.0, wp.y) * 0.9;
   p.wake = max(w.a, alt) * (1.0 - uFog.z);
-  float inMap = step(abs(wp.x), 250.0) * step(abs(wp.z), 250.0);
   #ifdef SURFACE
     p.under = 0.0;
+  #elif defined(CAVE_SHELL)
+    // The mesh includes the bank where floor and ceiling converge to a shared edge.
+    p.under = caveLightMask(wp, true);
   #else
-    p.under = step(wp.y, h.r - 9.0) * inMap;
+    p.under = caveLightMask(wp, false);
   #endif
   p.caveLight = w.rgb * 2.0;
   p.hollow = h.b;
@@ -171,7 +213,7 @@ vec3 applyFog(vec3 col, vec3 wp, Place pl) {${LOOK_FOG_CALL}
   float wd = distance(wp.xz, uWave.xy);
   float wf = smoothstep(uWave.z - 46.0, uWave.z, wd) * (1.0 - smoothstep(uWave.z, uWave.z + 7.0, wd)) * uWave.w * (1.0 - pl.under);
   col += (uFogSun * 0.5 + col * 0.6) * wf;
-  float camUnder = step(uCamPos.y, texture2D(uHeightTex, uCamPos.xz / 500.0 + 0.5).r - 9.0) * step(abs(uCamPos.x), 250.0) * step(abs(uCamPos.z), 250.0);
+  float camUnder = uCameraCave;
   float under = max(pl.under, camUnder);
   return mix(mix(col, fc, f), mix(col, ufc, uf), under);
 }

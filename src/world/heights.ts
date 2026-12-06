@@ -6,6 +6,7 @@ export const GRID_N = 321; // samples per side
 export const CELL = (HALF * 2) / (GRID_N - 1); // 1.5625 m
 /** The two halves of a cell in `hole`, as the land is drawn: A over corners (i,j), (i+1,j), (i,j+1); B the other. */
 export const HOLE_A = 1, HOLE_B = 2;
+export const CAVE_SHELL_EPSILON = 0.035;
 
 export class Heights {
   readonly n = GRID_N;
@@ -55,6 +56,24 @@ export class Heights {
 
   /** True if there is open cave at (x,z). */
   caveOpen(x: number, z: number): boolean { return this.ceilAt(x, z) - this.floorAt(x, z) > 0.6; }
+
+  /** The space inside the baked cave shell, including the shaft below an opening's rim. */
+  caveContains(x: number, y: number, z: number): boolean {
+    if (Math.abs(x) >= HALF || Math.abs(z) >= HALF) return false;
+    const floor = this.floorAt(x, z);
+    const ceiling = this.ceilAt(x, z);
+    const surface = this.h(x, z);
+    const top = this.isHole(x, z) ? surface : Math.min(ceiling, surface);
+    return ceiling - floor > 0.6 && y >= floor - CAVE_SHELL_EPSILON
+      && y <= top + CAVE_SHELL_EPSILON && y < surface;
+  }
+
+  /** This is the same cell coverage used by the cave mesh. */
+  caveCellOpen(i: number, j: number): boolean {
+    const a = j * this.n + i, b = a + this.n;
+    return this.ceil[a] - this.floor[a] > 0.6 || this.ceil[a + 1] - this.floor[a + 1] > 0.6
+      || this.ceil[b] - this.floor[b] > 0.6 || this.ceil[b + 1] - this.floor[b + 1] > 0.6;
+  }
 
   isHole(x: number, z: number): boolean {
     const n = this.n - 1;

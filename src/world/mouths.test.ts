@@ -99,4 +99,24 @@ describe('the mouths under the hills', () => {
       expect(U.isUnder(w.end[0], w.end[1] + 0.1, w.end[2]), `${off}: under on the stair`).toBe(true);
     }
   });
+
+  it('classifies the shallow King’s Hall roof and the ground above from the baked shell', () => {
+    const x = -140, z = 120;
+    const ceiling = H.ceilAt(x, z), surface = H.h(x, z), floor = H.floorAt(x, z);
+    expect(H.isHole(x, z)).toBe(false);
+    expect(surface - ceiling).toBeLessThan(9);
+    expect(U.isUnder(x, ceiling, z)).toBe(true);
+    expect(U.isUnder(x, floor, z)).toBe(true);
+    expect(U.isUnder(x, floor - 0.2, z)).toBe(false);
+    expect(U.isUnder(x, (ceiling + surface) / 2, z)).toBe(false);
+    expect(U.isUnder(x, surface, z)).toBe(false);
+  });
+
+  it('keeps the root shaft below the open rim in the cave and the air above it outside', () => {
+    const x = -36.5, z = 5.5;
+    const surface = H.h(x, z);
+    expect(H.isHole(x, z)).toBe(true);
+    expect(U.isUnder(x, surface - 0.5, z)).toBe(true);
+    expect(U.isUnder(x, surface + 0.5, z)).toBe(false);
+  });
 });

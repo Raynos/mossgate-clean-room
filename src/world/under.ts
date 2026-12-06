@@ -212,7 +212,7 @@ export class Under {
   }
   /** True when a body at this height is in the caves (not on the land above). */
   isUnder(x: number, y: number, z: number): boolean {
-    return y < this.H.h(x, z) - 3 && this.H.caveOpen(x, z) && y < this.H.ceilAt(x, z) + 1.5;
+    return this.H.caveContains(x, y, z);
   }
 
   private treadIx: TreadIndex | null = null;
@@ -345,7 +345,6 @@ export class Under {
     group.name = 'under';
     const mat = toon({ vertexColors: true, caveShell: true, mottle: 0.42, strata: 0.36, rim: 0.065 });
     const colliders: { verts: Float32Array; idx: Uint32Array }[] = [];
-    const open = (k: number) => H.ceil[k] - H.floor[k] > 0.6;
     const col = new THREE.Color(), col2 = new THREE.Color();
     const CH = 32;
     const colour = (k: number, x: number, z: number, y: number, roof: boolean, out: number[]): void => {
@@ -382,7 +381,7 @@ export class Under {
         };
         for (let j = cj; j < Math.min(m, cj + CH); j++) for (let i = ci; i < Math.min(m, ci + CH); i++) {
           const k = j * n + i, cut = H.hole[j * m + i], hole = cut !== 0;
-          if (!(open(k) || open(k + 1) || open(k + n) || open(k + n + 1))) continue;
+          if (!H.caveCellOpen(i, j)) continue;
           if (roof && hole) continue;
           const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
           // (in a cell the land is cut from, only the floor of the half that is cut: the other half is the land)

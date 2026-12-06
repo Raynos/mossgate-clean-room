@@ -131,6 +131,25 @@ export function shadeGroveFloor(maps: Maps, trunks: readonly { x: number; z: num
   return shade;
 }
 
+/** Unfiltered native mesh heights and aperture bits for world lighting. */
+export function buildCaveVolume(H: Heights): THREE.DataTexture {
+  const n = H.n;
+  const data = new Float32Array(n * n * 4);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const k = j * n + i;
+    const offset = k * 4;
+    data[offset] = H.floor[k];
+    data[offset + 1] = H.ceil[k];
+    data[offset + 2] = H.surf[k];
+    if (i < n - 1 && j < n - 1 && H.caveCellOpen(i, j)) {
+      data[offset + 3] = 4 + H.hole[j * (n - 1) + i];
+    }
+  }
+  const texture = new THREE.DataTexture(data, n, n, THREE.RGBAFormat, THREE.FloatType);
+  texture.needsUpdate = true;
+  return texture;
+}
+
 export function buildMaps(H: Heights): Maps {
   const n = MAP_N;
   // ---- heights, blurred heights, hollowness

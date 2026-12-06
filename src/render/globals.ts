@@ -21,6 +21,8 @@ export const G = {
   /** cave ambient colour (rgb) */
   uCaveAmb: { value: new THREE.Color(0.05, 0.08, 0.1) },
   uCaveFog: { value: new THREE.Color(0.01, 0.03, 0.04) },
+  uCameraCave: { value: 0 },
+  uCaveVolume: { value: null as THREE.DataTexture | null },
   uCamPos: { value: new THREE.Vector3() },
   uShadowMap: { value: null as THREE.Texture | null },
   uShadowMatrix: { value: new THREE.Matrix4() },

@@ -2,7 +2,7 @@
 // (additive glow and alpha-blended soft stuff) plus one batch of flame cards.
 import * as THREE from 'three';
 import { G } from './globals';
-import { COMMON, UNIFORMS } from './glsl';
+import { CAVE_VOLUME, COMMON, UNIFORMS } from './glsl';
 import { veilBlend } from './look';
 
 export const enum Shape { Soft = 0, Spark = 1, Leaf = 2, Ring = 3, Star = 4, Puff = 5, Drop = 6, /** a brush stroke with a dry end and an ink edge */ Stroke = 7, /** a blot of paint or ink */ Blot = 8, /** short strokes flying out from a blow */ Burst = 9, /** a drawn five-point star */ Mark = 10, Rain = 11 }
@@ -109,6 +109,7 @@ varying float vLit;
 varying vec3 vWp;
 varying float vSeed;
 ${COMMON}
+${CAVE_VOLUME}
 void main() {
   float d = length(vUv) * 2.0;
   float a = 0.0;
@@ -159,7 +160,7 @@ void main() {
   vec3 col = mix(min(vCol.rgb, vec3(0.085, 0.045, 0.062)), vCol.rgb, core);
   if (vLit > 0.5) {
     vec4 w = texture2D(uWorldTex, worldUv(vWp));
-    float under = step(vWp.y, texture2D(uHeightTex, worldUv(vWp)).r - 9.0);
+    float under = caveLightMask(vWp, false);
     vec3 light = mix(uSkyColor * 0.9 + uSunColor * 0.45 * mix(0.34, 1.0, w.a), uCaveAmb + w.rgb * 2.0, under);
     col *= light;
     float f = 1.0 - exp(-distance(vWp, uCamPos) * uFog.x * (1.0 + (1.0 - w.a) * 2.0));

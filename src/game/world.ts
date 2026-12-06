@@ -27,7 +27,7 @@ import { buildHollow } from '../world/hollow';
 import { buildLandmarks } from '../world/landmarks';
 import { Contact } from '../render/contact';
 import { LampMap, type LampSource } from '../world/lampmap';
-import { buildMaps, meadowShelter, shadeGroveFloor, WorldMap, type Maps } from '../world/maps';
+import { buildCaveVolume, buildMaps, meadowShelter, shadeGroveFloor, WorldMap, type Maps } from '../world/maps';
 import { LOOK } from '../render/look';
 import { GroveShadows } from '../world/grove-shadows';
 import { buildTerrain } from '../world/terrainMesh';
@@ -76,6 +76,7 @@ export class World {
     this.H.bakeSurface();
     this.caves = new Under(this.H);
     this.maps = buildMaps(this.H);
+    G.uCaveVolume.value = buildCaveVolume(this.H);
     this.map = new WorldMap();
     this.lamps = new LampMap(this.H);
     const scene = engine.scene;
@@ -174,10 +175,13 @@ export class World {
     // gusts come and go
     const t = G.uTime.value;
     G.uWind.value.z = 0.75 + 0.35 * Math.sin(t * 0.21) + 0.2 * Math.sin(t * 0.53 + 1.3) + this.sky.overcast * 0.5;
-    this.under = c.y < this.H.h(c.x, c.z) - 9 && Math.abs(c.x) < 250 && Math.abs(c.z) < 250;
-    this.sky.cave += ((this.under ? 1 : 0) - this.sky.cave) * Math.min(1, dt * 3);
+    this.under = this.caves.isUnder(c.x, c.y, c.z);
+    // A camera inside a cut still looks out through real open sky.
+    const enclosed = this.under && !this.H.isHole(c.x, c.z);
+    G.uCameraCave.value = enclosed ? 1 : 0;
+    this.sky.cave += (G.uCameraCave.value - this.sky.cave) * Math.min(1, dt * 3);
     this.sky.veil += ((1 - this.map.wakeAt(c.x, c.z)) * 0.9 - this.sky.veil) * Math.min(1, dt * 0.8);
-    this.engine.shadowsOn = !this.under;
+    this.engine.shadowsOn = !enclosed;
     // the eye adapts to a view full of sunlit ground, but only in daylight: by night a fire should glare
     this.engine.post.adapt = Math.min(1, Math.max(0, G.uSunDir.value.y * 4)) * (1 - this.sky.cave);
     // the caves only draw when you could see them: from below, or looking down a hole
