@@ -4,6 +4,7 @@
 const EAST_GATE_ROUTE = { start: [22.5, 3.7], stop: [15.3, 5.0], toward: [0, 7] };
 const POND_EAST_ROUTE = { hour: 6.4, start: [14.9, 6.5], stop: [10.8, 6.7], toward: [-9, -10] };
 const MEADOW_FORK_ROUTE = { hour: 7.5, start: [7.8, 73.5], stop: [9.8, 83.1], toward: [-204, -204] };
+const MEADOW_FORK_RETURN = { ...MEADOW_FORK_ROUTE, start: MEADOW_FORK_ROUTE.stop, stop: MEADOW_FORK_ROUTE.start };
 
 const REACHABLE_ROUTES = [
   { ...EAST_GATE_ROUTE, id: 'reachable/hollow-east-gate', hour: 6.4, target: 'village-dawn' },
@@ -14,6 +15,8 @@ const REACHABLE_ROUTES = [
   { id: 'reachable/hollow-inn-approach', hour: 8, start: [-3, -5], stop: [-6.5, -11.5], toward: [-11.5, -17.6], target: 'hollow-inn' },
   { ...MEADOW_FORK_ROUTE, id: 'reachable/meadow-fork', target: 'meadow-awake' },
   { ...MEADOW_FORK_ROUTE, id: 'reachable/meadow-fork-rain', weather: 'rain', target: 'meadow-awake' },
+  { ...MEADOW_FORK_RETURN, id: 'reachable/meadow-fork-return', target: 'meadow-awake' },
+  { ...MEADOW_FORK_RETURN, id: 'reachable/meadow-fork-return-rain', weather: 'rain', target: 'meadow-awake' },
   { id: 'reachable/meadow-east-branch', hour: 7.5, start: [16.7, 82.5], stop: [26.6, 79.7], toward: [-204, -204], target: 'meadow-awake' },
   { id: 'reachable/shrine-rain-approach', hour: 9.5, weather: 'rain', target: 'wet-spirit',
     points(A) {
