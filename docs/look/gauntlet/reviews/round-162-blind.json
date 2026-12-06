@@ -1,0 +1,123 @@
+{
+  "round": 162,
+  "productionCommit": null,
+  "scope": "With the view-dependent lighting synchronized, which portrait has the more readable but natural anime expression, including brows, cheeks and eyes at normal scale?",
+  "builds": {
+    "prior": {
+      "head": "2ad15948bbf90f327b201b0d04883e74cd4771e5",
+      "bundle": "index-AYQOFSIQ.js",
+      "bundleSha256": "da7d8d33aba9a83b5bd254e38023d6398384b062d9c6fe968c00a0fa0ae97e9c",
+      "sourceSha256": "608115c8c41aa68c226db7a6e925ae84386e6ffc6dd47ad46ff9d0fe03b421d4",
+      "toolingSha256": "de16f855956ab3e8844bfa21d5d5dccbaa5c8c22ba81defe40d2e666c4668627",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T20:17:14.654Z"
+    },
+    "candidate": {
+      "head": "8689e0a4db61f70b15655bb309619e72282a3056",
+      "bundle": "index-Cb1yk5tJ.js",
+      "bundleSha256": "1f2224ac0d11fc0cfdb683f8ff4901f3bb54509364fb3c349c46adad696f5d1e",
+      "sourceSha256": "4f21dfa09d787df2f11feff281a4706ae94f20d1ef03cd434389b928f2c62df2",
+      "toolingSha256": "de16f855956ab3e8844bfa21d5d5dccbaa5c8c22ba81defe40d2e666c4668627",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T20:17:34.625Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "r97-front-desktop-1",
+      "target": "hero-lamplighter.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "ad6e6c87064d5eb52871fc6758cac887c9a0e487be0a5289c968a904bfc711cc",
+        "candidate": "9a415d8cf217d16fd23783d8eb6d6f4b3420f41ec5061a503c35de329eaeeb72"
+      }
+    },
+    {
+      "name": "r97-wet-three-quarter-desktop-5",
+      "target": "rain-at-the-shrine.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "9824f847b4203669910bcf741651397213a676f99511d6112241e60502edf652",
+        "candidate": "138d1bd27ef10af0ff971a8419854297e9f9f4af5617afe2a81f4fa02a8632ff"
+      }
+    }
+  ],
+  "seedCommitment": "round-162-aligned-lamplighter-expression-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "74a6a01282ae44d5af79647986b5cddee66f0dc9433dd8f85d21b5d274512c1c",
+  "codex": {
+    "session": "01a24d01-6771-7b42-9f97-3c59779944a9",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "r97-wet-three-quarter-desktop-5",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "r97-front-desktop-1",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "yes"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}
