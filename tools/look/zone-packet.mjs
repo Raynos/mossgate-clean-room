@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 import { createServer } from 'vite';
 import { verifyBlindReceipt, verifyCameraTargets, verifyTargets } from './gauntlet-evidence.mjs';
 import { receiveBlindPacket } from './gauntlet-review-runtime.mjs';
-import { zoneHabitat } from './zone-habitat.mjs';
+import { visualCondition, zoneHabitat } from './zone-habitat.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -51,10 +51,7 @@ for (const [pose, frames] of Object.entries(retakes.entries)) {
   }
   const zone = zoneHabitat(entry, zoneAt);
   const { hour, overcast } = read(frames.candidate.receipt);
-  let conditions = 'clear';
-  if (overcast > 0.3) conditions = 'rain';
-  else if (hour >= 5.5 && hour < 7) conditions = 'dawn';
-  else if (hour >= 17.5 && hour < 20) conditions = 'dusk';
+  const conditions = visualCondition(hour, overcast);
   const variants = registry.variants[zone];
   const target = locked.get((variants?.[conditions] ?? variants?.clear)?.[0]);
   if (!target) {

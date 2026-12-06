@@ -23,3 +23,7 @@ Build `bf69d396` lights the exposed coping at 06:24 from the existing sky direct
 The calibrated Codex judge preferred the candidate in twelve of the sixteen sealed images, tied two and preferred the earlier version in two. The western Downs and one Meadow slope lost value and grounding votes. Seven comparisons gained the requested warm edge. The Downs loss also lost that feature. All sixteen remain below target parity and are awaiting Claude's separate verdict.
 
 [Integrated native survey](integrated-native.json) · [Independent diagnostic summary](independent-diagnostic-summary.json)
+
+The 06:24 survey covers 2,640 exact matching views in 528 sheets across the 500 × 500 m zone and the underground network. On surface sheets, about 16% of RGB pixels on average changed by more than eight code values in at least one channel. Underground that average was 0.23%. Four underground sheets crossed a 1% changed-pixel share and all stayed below 5%. These are image-change measurements. The raw sheets and review queue are in the sibling artifact directory under `round-84-dawn-overview-comparison` and `round-84-dawn-sheet-queue`.
+
+[Dawn spatial pixel measurements](zone-overview.json)

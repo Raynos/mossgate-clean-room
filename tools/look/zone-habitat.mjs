@@ -7,3 +7,10 @@ export function zoneHabitat(entry, zoneAt) {
   if (/barrow|crypt|king/.test(entry.origin)) return 'transition';
   return 'cave-roots';
 }
+
+export function visualCondition(hour, overcast = 0) {
+  if (overcast > 0.3) return 'rain';
+  if (hour >= 5.5 && hour < 7) return 'dawn';
+  if (hour >= 17.5 && hour < 20) return 'dusk';
+  return 'clear';
+}

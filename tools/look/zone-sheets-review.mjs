@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 import { createServer } from 'vite';
 import { verifyBlindReceipt, verifyCameraTargets, verifyTargets } from './gauntlet-evidence.mjs';
 import { receiveBlindPacket } from './gauntlet-review-runtime.mjs';
-import { zoneHabitat } from './zone-habitat.mjs';
+import { visualCondition, zoneHabitat } from './zone-habitat.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -63,6 +63,7 @@ async function plan(reportDir, output, commitment, seed, options) {
   for (const mode of report.modes) {
     const sources = Object.fromEntries(['prior', 'candidate'].map(role => [role, sourceMatrix(mode, role)]));
     const tiles = mode.mode === 'overview' ? 5 : 72;
+    const conditions = visualCondition(mode.hour, mode.overcast);
     for (const cell of mode.cells) {
       const id = 'sheet/' + mode.mode + '/' + cell.id;
       if (included.size && !included.has(cell.id)) continue;
@@ -71,7 +72,8 @@ async function plan(reportDir, output, commitment, seed, options) {
         continue;
       }
       const habitat = zoneHabitat({ ...cell, origin: cell.id }, zoneAt);
-      const target = targets.get(registry.variants[habitat]?.clear?.[0]);
+      const variants = registry.variants[habitat];
+      const target = targets.get((variants?.[conditions] ?? variants?.clear)?.[0]);
       if (!target || !cell.before || !cell.after || cell.retakes.length || cell.poseRows.length !== tiles) {
         blocked.push({ id, mode: mode.mode, origin: cell.id, tiles,
           problem: !target ? 'no approved habitat reference' : 'incomplete exact-pose sheet pair',
