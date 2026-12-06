@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "kind": "public-engineering-pair",
+  "prior": {
+    "revision": "07861689c7bafc885b4e91334ffacf12fc70265c",
+    "bundle": "index-DmLQLMQu.js",
+    "sha256": "f4451569351d56f6801c01bef7c4cd09c6440906f4ae19391150a294a380ff2d"
+  },
+  "candidate": {
+    "revision": "9eb5602fb94da64bcf556ef6d8a937f94db2c395",
+    "bundle": "index-La0_4jzf.js",
+    "sha256": "e06b6042dc33ad9980078437fa7bb68f92c770fde717fe8702c6c2db69247ccc"
+  },
+  "artifactRoot": "../mossgate-remaster-artifacts/round-71",
+  "literal": {
+    "selector": "overview/room-kings_hall@3",
+    "anchorPoseSha256": "f782a2fccf724fbd38797f58d8a223bf47e4c302ef0c53276f35d2e711fbf987",
+    "prior": "r70-exact/stock.png",
+    "candidate": "r71-exact/stock.png",
+    "receipt": "fixed-probe.json",
+    "question": "Does the visibly enclosed roof and upper wall remain free of the false direct daylight plane?"
+  },
+  "ordinary": {
+    "selectors": ["reachable/kings-hall-torch-stop", "reachable/kings-hall-torch-reverse"],
+    "layouts": ["d", "p"],
+    "lock": "docs/look/gauntlet/benchmarks/kings-hall-torch-camera-lock.json",
+    "lockSha256": "f8aeeef20a54801624b6aa016a46ba752a34cfecf9bce104b6488498420e705f",
+    "priorDirectory": "r70-ordinary",
+    "candidateDirectory": "r71-ordinary",
+    "question": "Do the carried flame, fire-lit gate and traversable room remain legible, without the false daylight wedge cutting through the upper wall?"
+  },
+  "apertureAndExterior": {
+    "selectors": ["root-lift-opening", "barrow-cut-opening", "downs-outside-above-hall"],
+    "layouts": ["d"],
+    "priorDirectory": "aperture-r70",
+    "candidateDirectory": "aperture-r71",
+    "receipt": "aperture-probe.json",
+    "question": "Are actual sky-open shafts and the sunlit exterior visible, with regular lighting and vegetation above the cave?"
+  },
+  "concealedProtocol": "docs/look/gauntlet/reviews/round-71-holdout-method.json"
+}
