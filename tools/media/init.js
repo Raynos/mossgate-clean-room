@@ -4,7 +4,7 @@
 //
 // Options: shoot.mjs puts `window.__MEDIA_OPTS = {...}` in front of this file.
 //   touch      (default true)  make the page believe it is a touch phone
-//   seed       (default 0x2f6e2b1) the first Math.random seed
+//   seed       (default 0x2f6e2b1) the initial Math.random and independent game-life seed
 //   fresh      (default true)  clear localStorage and sessionStorage
 //   virtualNow (default false) make performance.now() and Date.now() follow
 //                              the fixed clock too (timers still do not)
@@ -56,6 +56,7 @@
     try { sessionStorage.clear(); } catch (e) { /* storage unavailable */ }
   }
 
+  window.__mossgateLifeSeed = O.seed >>> 0;
   let s = O.seed | 0;
   Math.random = () => {
     s = (s + 0x6d2b79f5) | 0;

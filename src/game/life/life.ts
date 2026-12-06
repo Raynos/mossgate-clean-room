@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { attachLongbow, B, buildHuman, buildWeapon, MOVES, newAnim, poseHuman, type HumanAnim, type WeaponModel } from '../../art/human';
 import { Creature } from '../../art/bestiary';
 import type { Rig } from '../../art/rig';
-import { dampAngle } from '../../core/math';
+import { dampAngle, mulberry32, type Rng } from '../../core/math';
 import { BEACONS, ELITES, ENEMIES, FIRES, POIS, ZONES, type EliteId, type FireId, type NpcId, type PoiId, type ZoneId } from '../../data/roster';
 import { NPCS } from '../../data/roster';
 import { waterAt } from '../../render/water';
@@ -71,8 +71,9 @@ export class Life implements GameSystem {
   private lfgT = 150;
   private tipT = 100;
   private root = new THREE.Group();
+  private readonly random: Rng;
 
-  constructor(private g: Game) {
+  constructor(private g: Game, readonly seed: number) {
     const H = g.world.H;
     const dry = (x: number, z: number): boolean => waterAt(H, x, z) === -Infinity;
     const level = (x: number, z: number, rx: number, rz: number): boolean => {
@@ -81,8 +82,9 @@ export class Life implements GameSystem {
       return Math.abs(h - H.h(rx, rz)) < 4 && dry(x, z) && dry((x + rx) / 2, (z + rz) / 2);
     };
     const fires = [...g.world.fires.fires].map(([id, f]) => ({ id, x: f.pos.x, z: f.pos.z }));
-    this.sim = new Travellers(buildLifeMap({ fires, level, dry }), 20261203 + Math.floor(Math.random() * 1000));
-    this.director = new Director(Math.floor(Math.random() * 1e6));
+    this.sim = new Travellers(buildLifeMap({ fires, level, dry }), seed);
+    this.director = new Director(seed ^ 0x74616c6b);
+    this.random = mulberry32(seed ^ 0x616d6269);
     this.panel = new ChatPanel(g, (id) => this.ask(id));
     g.engine.scene.add(this.root);
     // the folk who speak on the channel, where they stand (Folk keeps g.locate live for those on rounds)
@@ -145,7 +147,7 @@ export class Life implements GameSystem {
     }
     // a group wanted for an elite the hero could take on
     if ((this.lfgT -= 2) <= 0) {
-      this.lfgT = 200 + Math.random() * 160;
+      this.lfgT = 200 + this.random() * 160;
       const lv = g.sim.level();
       const spot = ELITE_SPOTS.find((s) => !s.scripted && ELITES[s.elite as EliteId].level >= lv - 1 && ELITES[s.elite as EliteId].level <= lv + 3);
       if (spot) {
@@ -156,13 +158,13 @@ export class Life implements GameSystem {
     }
     // a secret not yet found, in the hero's own country
     if ((this.tipT -= 2) <= 0) {
-      this.tipT = 220 + Math.random() * 140;
+      this.tipT = 220 + this.random() * 140;
       const st = g.sim.state, zone = g.zone;
       const chests = CHESTS.filter((c) => c.zone === zone && !st.chests.includes(c.id)).map((c) => ({ id: c.id, hint: c.hint, x: c.x, z: c.z }));
       const shinies = COLLECTIBLE_SPOTS.filter((c) => zoneAt(c.x, c.z) === zone && !Object.values(st.collectibles).some((l) => l.includes(c.id))).map((c) => ({ id: c.id, hint: c.hint, x: c.x, z: c.z }));
       const pool = [...chests, ...shinies];
       if (pool.length && ZONES[zone].layer === 'over') {
-        const t = pool[Math.floor(Math.random() * pool.length)];
+        const t = pool[Math.floor(this.random() * pool.length)];
         d.heard({ topic: 'tip', x: t.x, z: t.z, vars: { hint: t.hint, zone: ZONES[zone].name }, once: 'tip:' + t.id }, now);
       }
     }

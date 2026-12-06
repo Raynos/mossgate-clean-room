@@ -113,7 +113,9 @@ export class Game implements PlayerHost {
   }
 
   /** `stage` is told before each step of the build, so the loading screen can say it and paint (src/ui/loading.ts). */
-  static async create(canvas: HTMLCanvasElement, ui: HTMLElement, stage: (id: 'world' | 'physics' | 'folk') => Promise<void> = async () => {}): Promise<Game> {
+  static async create(canvas: HTMLCanvasElement, ui: HTMLElement,
+    stage: (id: 'world' | 'physics' | 'folk') => Promise<void> = async () => {},
+    lifeSeed = crypto.getRandomValues(new Uint32Array(1))[0]): Promise<Game> {
     await stage('world');
     const g = new Game(canvas, ui);
     await stage('physics');
@@ -151,7 +153,7 @@ export class Game implements PlayerHost {
     g.hud.onMenu = (id) => win.open(id);
     g.systems.push({ update: (_dt, real) => win.update(real) });
     // the zone's other adventurers, the folk's talk and the zone channel (after the windows: its keys come second)
-    g.systems.push((g.life = new Life(g)));
+    g.systems.push((g.life = new Life(g, lifeSeed)));
     g.systems.push(new TalkCam(g), new FightCam(g));
     if (location.search.includes('zoo=')) void import('./zoo').then((m) => { g.zoo = m.buildZoo(g); });
     // fires that were burning when we last played

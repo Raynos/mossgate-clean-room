@@ -114,7 +114,7 @@ export class Travellers {
   private held = new Map<string, Traveller>();
   time = 0;
 
-  constructor(readonly map: LifeMap, seed = 20261203, defs: readonly AdvDef[] = ADVENTURERS) {
+  constructor(readonly map: LifeMap, readonly seed = 20261203, defs: readonly AdvDef[] = ADVENTURERS) {
     this.rng = mulberry32(seed);
     defs.forEach((def, i) => this.list.push({
       i, def, level: def.level, x: 0, z: 0, yaw: 0, speed: 0, mode: 'stand', errand: '', main: false, stand: null, foe: null, swings: 0, hurts: 0, cheer: 0, wins: 0, zone: 'hollow',
