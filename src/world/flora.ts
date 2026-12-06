@@ -7,6 +7,7 @@ import { InstanceField } from '../render/instances';
 import { toon } from '../render/toon';
 import { waterAt } from '../render/water';
 import { DRESSING_CLEARINGS } from './dressing-clearings';
+import { leafShelf } from './crown';
 import { Heights } from './heights';
 import { BOG_WATER_Y, P, roadDist, streamDist, zoneAt, type V2 } from './layout';
 
@@ -42,44 +43,19 @@ function tone(a: number, b: number, k: number): number {
   return (ch(16) << 16) | (ch(8) << 8) | ch(0);
 }
 
-/**
- * A crown: for each blob a cool dark heart, and standing proud of it a shell of small lobes, each one dark on its
- * underside and sunlit on top. The line pass draws every lobe where it overlaps the next, so the crown has a
- * scalloped, leafy edge and reads as masses of leaf with shade between them, not as a few smooth balls.
- * The far model keeps the plain blobs.
- */
+/** A crown grows in overlapping branches, with separate shadows under the outer sprays. */
 function canopy(g: Geo, r: Rng, blobs: [number, number, number, number][], bottom: number, top: number, detail: number, squash = 0.82): void {
-  const deep = tone(bottom, 0x16303a, 0.3), sunny = tone(top, 0xf6e870, 0.5);
-  for (const [x, y, z, rad] of blobs) {
-    if (detail === 0) {
-      // (far off a crown is still a mass of leaf with a broken edge: a lumpy ball with two lobes pushed out of it.
-      // A 20-face ball showed as a hexagon with ruled facets on every hillside past a hundred metres.)
-      const ry = r() * 6.28, sd = Math.floor(r() * 9999);
-      g.ico(rad, 1, [x, y, z, 0, ry, 0, 1, squash, 1], { color: bottom, colorTop: top, lumpy: rad * 0.14, sway: [0.25, 0.7], speckle: 0.07, seed: sd });
-      // (the lobes on a crown's first and biggest mass only: a far oak is four masses, and there are hundreds)
-      for (let i = 0; i < (blobs[0][3] === rad && blobs[0][1] === y ? 2 : 0); i++) {
-        const az = ry + 1.3 + i * 2.7, cr = rad * (0.52 - i * 0.1);
-        g.ico(cr, 0, [x + Math.cos(az) * rad * 0.62, y + rad * squash * (0.34 + i * 0.22), z + Math.sin(az) * rad * 0.62, 0.3, az, 0.2, 1, 0.78, 1], { color: tone(bottom, top, 0.55), colorTop: tone(top, sunny, 0.6), lumpy: cr * 0.16, sway: [0.25, 0.7], speckle: 0.07, seed: sd + 1 + i });
-      }
-      continue;
-    }
-    g.ico(rad * 0.84, 1, [x, y, z, 0, r() * 6.28, 0, 1, squash, 1], { color: deep, colorTop: bottom, lumpy: rad * 0.1, sway: [0.25, 0.7], speckle: 0.07, seed: Math.floor(r() * 9999) });
-    // two to four big masses that run into one another, low and wide: the crown's shape
-    const big = 3 + Math.round(r() * 1.2), turn = r() * 6.28;
-    for (let i = 0; i < big; i++) {
-      const az = turn + (i / big) * 6.28 + r() * 0.8, el = 0.02 + r() * 0.5;
-      const cr = rad * (0.58 + r() * 0.2), out = rad * (0.5 + r() * 0.12);
-      const px = x + Math.cos(el) * Math.cos(az) * out, py = y + Math.sin(el) * out * squash, pz = z + Math.cos(el) * Math.sin(az) * out;
-      g.ico(cr, 1, [px, py, pz, r() * 0.4, r() * 6.28, r() * 0.4, 1, 0.74, 1], { color: tone(deep, bottom, 0.75), colorTop: tone(top, sunny, 0.3), lumpy: cr * 0.12, sway: [0.25, 0.7], speckle: 0.07, seed: Math.floor(r() * 9999) });
-    }
-    // and a few small pale ones broken off toward the sky: the sunlit leaf
-    const small = Math.round(3 + rad);
-    for (let i = 0; i < small; i++) {
-      const az = i * 2.39996 + r() * 0.9, el = 0.7 + r() * 0.7;
-      const cr = rad * (0.24 + r() * 0.12), out = rad * (0.88 + r() * 0.08);
-      const px = x + Math.cos(el) * Math.cos(az) * out, py = y + Math.sin(el) * out * squash, pz = z + Math.cos(el) * Math.sin(az) * out;
-      // (80 faces each: a 20-face lobe has folds sharp enough for the pen to draw every facet)
-      g.ico(cr, 1, [px, py, pz, r() * 0.5, r() * 6.28, r() * 0.5, 1, 0.8, 1], { color: tone(bottom, top, 0.6), colorTop: tone(top, sunny, 0.9), lumpy: cr * 0.1, sway: [0.25, 0.7], speckle: 0.07, seed: Math.floor(r() * 9999) });
+  const deep = tone(bottom, 0x1b4653, 0.32);
+  const sun = tone(top, 0xf3df69, 0.28);
+  for (const [index, [x, y, z, rad]] of blobs.entries()) {
+    const seed = Math.floor(r() * 8000), yaw = r() * Math.PI * 2;
+    leafShelf(g, x, y, z, rad * 1.10, squash, yaw, seed, deep, top, detail > 0);
+    const branches = detail ? 3 : index === 0 ? 1 : 0;
+    for (let i = 0; i < branches; i++) {
+      const a = yaw + i * 2.22, h = i === 0 ? 0.48 : 0.1;
+      const out = rad * (i === 0 ? 0.26 : 0.69);
+      leafShelf(g, x + Math.cos(a) * out, y + rad * squash * h, z + Math.sin(a) * out,
+        rad * (i === 0 ? 0.65 : 0.51), squash * 0.84, a + 0.7, seed + 3 + i, bottom, sun, false);
     }
   }
 }
@@ -91,14 +67,21 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number): THREE.BufferGeomet
   const seg = lod === 0 ? 7 : 5;
   if (kind === 'oak') {
     const bark = 0x5c4630, barkTop = 0x7d6447;
-    g.cyl(0.42, 0.78, 3.4, seg, [0, 0, 0], { color: bark, colorTop: barkTop, speckle: 0.08 });
+    g.sweep([[0,-0.12,0,0.81],[0.08,1.12,0.13,0.55],[-0.12,2.48,0.08,0.45],
+      [0.22,3.64,-0.05,0.37],[0.46,5.61,-0.46,0.19]],
+      seg, {color:bark,colorTop:barkTop,speckle:0.06});
     if (lod === 0) {
-      // root flare
-      for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.28 + r(); g.limb(Math.cos(a) * 0.35, 0.5, Math.sin(a) * 0.35, Math.cos(a) * 1.15, -0.2, Math.sin(a) * 1.15, 0.3, 0.12, 5, { color: bark }); }
-      g.limb(0, 3.0, 0, 1.7, 5.2, 0.6, 0.34, 0.2, 5, { color: barkTop, sway: [0, 0.15] });
-      g.limb(0, 3.0, 0, -1.5, 5.4, -0.9, 0.34, 0.2, 5, { color: barkTop, sway: [0, 0.15] });
-      g.limb(0, 3.2, 0, 0.2, 6.0, -1.2, 0.3, 0.18, 5, { color: barkTop, sway: [0, 0.15] });
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI*2 + r();
+        g.limb(Math.cos(a)*0.35, 0.5, Math.sin(a)*0.35, Math.cos(a)*1.15, -0.2, Math.sin(a)*1.15,
+          0.3, 0.12, 5, {color:bark});
+      }
+      g.sweep([[0.18,3.0,0,0.31],[0.67,4.0,0.29,0.25],[1.37,4.51,0.62,0.18],[2.07,5.54,0.87,0.13]],
+        5, {color:bark,colorTop:barkTop,sway:[0,0.15]});
+      g.limb(0.17,3.2,0,0.2,6.0,-1.2,0.3,0.18,5,{color:barkTop,sway:[0,0.15]});
     }
+    // Carry a visible fork up into the canopy even when the mesh changes LOD.
+    g.limb(-0.10,2.85,0.05,-1.62,5.65,-0.76,0.33,0.17,5,{color:barkTop,sway:[0,0.15]});
     const blobs: [number, number, number, number][] = lod === 0
       ? [[0, 6.9, 0, 2.9], [2.4, 6.0, 0.8, 2.2], [-2.3, 6.2, -1.0, 2.3], [0.4, 6.0, -2.4, 2.1], [-0.6, 5.8, 2.3, 2.1], [1.5, 8.0, -0.6, 1.9], [-1.4, 8.1, 0.7, 1.8]]
       : [[0, 6.8, 0, 3.3], [2.2, 6.0, 0.4, 2.4], [-2.1, 6.2, -0.4, 2.5], [0, 8.0, 0, 2.2]];
@@ -116,7 +99,29 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number): THREE.BufferGeomet
     for (let i = 0; i < tiers; i++) {
       const t = i / (tiers - 1);
       const rad = 2.3 - t * 1.6, y = 1.5 + t * 5.2;
-      g.cone(rad, 2.6 - t * 0.7, lod === 0 ? 8 : 6, [0, y, 0, 0, r() * 3, 0], { color: 0x1c5142, colorTop: 0x55a06a, sway: [0.1 + t * 0.2, 0.3 + t * 0.4], lumpy: lod === 0 ? 0.12 : 0, speckle: 0.06, seed: i + 3 });
+      // Spruce boughs droop in the middle and curl upward at the outer tips.
+      // The radial notches break the silhouette on both LODs.
+      const steps = lod === 0 ? 14 : 10, phase = r()*Math.PI*2, high = 2.6 - t*0.7;
+      const points: number[] = [0, 0.05, 0], faces: number[] = [];
+      for (const [width, lift] of [[1,0.1],[0.58,0.36]]) {
+        for (let j = 0; j < steps; j++) {
+          const a = phase + j*Math.PI*2/steps, branch = j % 2 === 0;
+          const d = rad * width * (branch ? 1 : 0.68) * (1 + 0.20 * Math.cos(a - phase * 0.5));
+          points.push(Math.cos(a)*d, high*lift + (branch ? -0.19 : 0.16) + Math.sin(a * 2 + phase) * rad * 0.09, Math.sin(a)*d);
+        }
+      }
+      const top = points.length/3;
+      points.push(t * 0.26, high, -t * 0.18);
+      for (let j = 0; j < steps; j++) {
+        const k=(j+1)%steps, q=1+steps;
+        faces.push(0,1+j,1+k, 1+j,q+j,1+k, 1+k,q+j,q+k, q+j,top,q+k);
+      }
+      const boughs = new THREE.BufferGeometry();
+      boughs.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+      boughs.setIndex(faces); boughs.computeVertexNormals();
+      g.push().move(0,y,0);
+      g.add(boughs, {color:0x225344,colorTop:0x73a76b,sway:[0.1+t*0.2,0.3+t*0.4]});
+      g.pop();
     }
   } else if (kind === 'willow') {
     g.cyl(0.3, 0.55, 2.8, seg, [0, 0, 0, 0, 0, 0.12], { color: 0x4d4634, colorTop: 0x6e6549 });
@@ -125,7 +130,12 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number): THREE.BufferGeomet
     const n = lod === 0 ? 9 : 5;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 6.28 + r() * 0.4, rr = 2.0 + r() * 0.9;
-      g.cone(0.55, 3.0 + r() * 1.1, 5, [Math.cos(a) * rr + 0.3, 4.3, Math.sin(a) * rr, Math.PI, a, 0], { color: 0xbdd66a, colorTop: 0x5f9440, sway: [0.9, 0.2] });
+      const dx = Math.cos(a), dz = Math.sin(a), drop = 2.4 + r() * 1.4;
+      g.push().move(dx * rr + 0.3, 4.35, dz * rr).rot(0, -a, 0).scale(1, 1, 0.58);
+      g.sweep([[0,0,0,0.19],[0.31,-0.33,0,0.49],[0.38,-drop*0.52,0.09,0.36],
+        [0.16,-drop*0.82,0.14,0.19],[0.03,-drop,0.2,0.016]], 4,
+        { color: 0xa9bf5a, colorTop: 0x59833c, sway: [0.85, 0.16] });
+      g.pop();
     }
   } else if (kind === 'hawthorn') {
     // bent by a hundred years of west wind
@@ -168,16 +178,42 @@ function buildReeds(seed: number): THREE.BufferGeometry {
     g.limb(x, 0, z, x + lean, h, z + lean * 0.6, 0.03, 0.014, 3, { color: 0x5d7a36, colorTop: 0xa8b860, sway: [0, 0.8] });
     if (i % 3 === 0) g.cyl(0.05, 0.05, 0.3, 5, [x + lean * 0.92, h * 0.86, z + lean * 0.55], { color: 0x5b3d24, sway: [0.7, 0.8] });
   }
+  // Broad, keeled sedge blades fill the bank below the slender seed heads.
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4, len = 0.64 + r()*0.35, h = 0.64 + r()*0.50;
+    const dx = Math.cos(a), dz = Math.sin(a);
+    g.sweep([[dx*0.09,0,dz*0.09,0.04],[dx*0.29,h*0.52,dz*0.29,0.10],
+      [dx*len*0.78,h,dz*len*0.78,0.055],[dx*len,h*0.82,dz*len,0.008]], 3,
+      {color:0x446d46,colorTop:0x9fb451,sway:[0,0.55]}, 0.4);
+  }
   return g.build();
 }
 
 function buildFern(seed: number): THREE.BufferGeometry {
   const g = new Geo();
   const r = mulberry32(seed);
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * 6.28 + r() * 0.5;
-    g.cone(0.16, 1.0 + r() * 0.3, 3, [0, 0.05, 0, 0.95 + r() * 0.25, a, 0, 1, 1, 0.3], { color: 0x2e6b33, colorTop: 0x84b84a, sway: [0, 0.6] });
+  // A fern unrolls from its crown. Each frond has a raised midrib, opposing
+  // pinnae and a bending tip visible in silhouette beside the woodland path.
+  const pos: number[] = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (i + r()*0.45) * Math.PI/4;
+    const dx = Math.cos(a), dz = Math.sin(a), length = 0.68 + r()*0.51;
+    const at = (t: number, side = 0, lift = 0): [number,number,number] => [
+      dx*t*length - dz*side, 0.05 + Math.sin(t*2.1)*length*0.66 + lift, dz*t*length + dx*side,
+    ];
+    for (let j = 0; j < 6; j++) {
+      const t = j/6, v = (j+1)/6, wing = 0.15 * Math.sin(Math.PI*(t+0.09));
+      for (const side of [-1,1]) {
+        const base = at(t), edge = at(t+0.10, side*wing), tip = at(v);
+        if (side === 1) pos.push(...base,...edge,...tip);
+        else pos.push(...base,...tip,...edge);
+      }
+    }
   }
+  const fronds = new THREE.BufferGeometry();
+  fronds.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  fronds.computeVertexNormals();
+  g.add(fronds,{color:0x286947,colorTop:0x9ecb58,sway:[0,0.48]});
   return g.build();
 }
 
@@ -297,6 +333,42 @@ export function buildFlora(H: Heights): Flora {
       field.add(`hawthorn${v}`, x, y, z, turn, s, s * tall, s, tint, tilt, 0);
       trunks.push({ x, y, z, r: 0.2 * s, h: 3.2 * s * tall });
     }
+  }
+  // Three tiers of woodland above the shrine terrace, and field trees around the
+  // Hollow. Keeping the trunks in clumps leaves gaps for the sky and the roads.
+  const groveDice = mulberry32(29053);
+  const groves: [number, number, number, number, number][] = [
+    [-53, -37, 13, 9, 1.38], [-64, -56, 17, 13, 1.52], [-42, -75, 19, 12, 1.32],
+    [-83, -83, 25, 18, 1.42], [-107, -56, 20, 14, 1.30], [-24, -68, 14, 8, 1.20],
+    [-54, 19, 12, 7, 1.4], [43, 18, 13, 7, 1.27], [19, -48, 12, 8, 1.20],
+    [-22, 51, 14, 7, 1.32], [72, 43, 16, 9, 1.18], [58, -85, 20, 11, 1.28],
+  ];
+  for (const [cx, cz, radius, attempts, size] of groves) {
+    for (let i = 0; i < attempts; i++) {
+      const angle = i * 2.4 + groveDice(), spread = Math.sqrt(groveDice()) * radius;
+      const x = cx + Math.cos(angle) * spread, z = cz + Math.sin(angle) * spread;
+      if (inClearing(x, z, 1) || roadDist(x, z) < 5 || streamDist(x, z)[0] < 6 ||
+          H.slope(x, z) > 0.56 || waterAt(H, x, z) > -1e8 ||
+          trunks.some(t => Math.hypot(t.x - x, t.z - z) < 4.7)) continue;
+      const kind = groveDice() < 0.78 ? 'oak' : 'birch';
+      tree(kind, x, z, size * (0.80 + groveDice() * 0.46));
+    }
+  }
+  // The walls enclose a flat radius of 31.5 m. Between that and the outer
+  // woodland, hedges and smaller oak crowns stand immediately behind the shrine
+  // and shade the lane outside the cottages.
+  for (const [x,z,scale] of [
+    [-33,-12,0.96], [-30,-23,0.85], [-23,-29,1.12], [-15,-34,0.86],
+    [-33,14,1.12], [-24,27,0.94], [24,28,1.06], [33,14,1.02], [21,-28,0.92],
+  ]) {
+    if (roadDist(x,z) > 3.8) tree('oak', x, z, scale);
+  }
+  for (let i = 0; i < 33; i++) {
+    const a = Math.PI + 0.10 + i * 0.046, radius = 33.5 + groveDice()*5.1;
+    const x = Math.cos(a)*radius, z = Math.sin(a)*radius;
+    if (roadDist(x,z) < 2.2) continue;
+    const wide = 1.45 + groveDice()*0.89;
+    field.add('bush', x, H.h(x,z)-0.1, z, groveDice()*6.28, wide, wide*(0.9+groveDice()*0.6), wide, 0.69+groveDice()*0.21);
   }
   field.build();
   field.group.name = 'flora';

@@ -6,6 +6,7 @@ import { C, PropSet, barrel, basket, bench, crate, stall } from '../art/kit';
 import { mulberry32, type Rng } from '../core/math';
 import { BOUNCERS, SWINGS, ZIPLINES } from '../game/data/rigs';
 import { G } from '../render/globals';
+import { caveEaves, caveFlagstones } from './cave-stone';
 import { UPDRAFT_FOOT } from '../game/updraftride';
 import { ventKerb, windColumn, windRibbons } from './dressing-props';
 import type { Heights } from './heights';
@@ -87,11 +88,38 @@ function toadstool(ps: PropSet, h: number, r: number, hue: keyof typeof HUES, li
     g.setAttribute('normal', new THREE.Float32BufferAttribute(gn, 3));
     L.add(g, { color: lerpHex(0xd8c8a0, 0x2a1c26, 0.55), colorTop: lerpHex(c1, 0x2a1c26, 0.36) });
   }
-  L.lathe([[r * 0.93, h * 0.855], [r, h * 0.88], [r * 0.9, h * 0.955], [r * 0.6, h * 1.02], [r * 0.25, h * 1.05], [0, h * 1.055]], 10, [tx, 0, tz], { color: c0, colorTop: c1, glow: lit });
+  // Broad planes travel from the raised crown to a fluted, slightly rolled margin.
+  // Sample the same surface for the pale scales so they follow each cap's folds.
+  const capHeight = (u: number, angle: number) => {
+    const flute = 0.54 * Math.sin(angle * 5 + seed) + 0.32 * Math.cos(angle * 8 - seed);
+    return h * (1.071 - 0.18 * u * u - 0.023 * u ** 5)
+      + Math.min(0.24, r * 0.045) * (flute * u * u + 0.8 * Math.cos(angle - seed) * u);
+  };
+  const segments = 18, cap = new THREE.BufferGeometry();
+  const pos: number[] = [], ix: number[] = [];
+  const radii = [0, 0.32, 0.62, 0.84, 1, 0.965, 0.925];
+  for (let ring = 0; ring < radii.length; ring++) {
+    const u = radii[ring];
+    for (let j = 0; j < segments; j++) {
+      const a = TAU * j / segments;
+      const radial = r * u * (1 + (0.023 * Math.cos(a * 3 + seed) + 0.016 * Math.sin(a * 5)) * u);
+      const y = ring <= 4 ? capHeight(u, a) : capHeight(1, a) - r * (ring === 5 ? 0.03 : 0.055);
+      pos.push(tx + Math.cos(a) * radial, y, tz + Math.sin(a) * radial);
+      if (!ring) continue;
+      const b = ring * segments, next = (j + 1) % segments;
+      if (ring > 1) ix.push(b - segments + j, b - segments + next, b + next);
+      ix.push(b - segments + j, b + next, b + j);
+    }
+  }
+  cap.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  cap.setIndex(ix);
+  cap.computeVertexNormals();
+  L.add(cap, { color: c0, colorTop: c1, glow: lit });
+  cap.dispose();
   const n = Math.max(3, Math.round(r * 3.2));
   for (let i = 0; i < n; i++) {
     const a = seed + i * 2.4, d = r * (0.25 + 0.55 * ((i * 0.618) % 1));
-    const y = h * (1.05 - 0.19 * (d / r) * (d / r));
+    const y = capHeight(d / r, a) - 0.009 * r;
     L.ico(r * (0.07 + 0.05 * ((i * 0.37) % 1)), 0, [tx + Math.cos(a) * d, y, tz + Math.sin(a) * d, 0, 0, 0, 1, 0.4, 1], { color: sp, glow: lit * 1.2 + 0.2 });
   }
   ps.cyl(0, h * 0.4, 0, rs * 1.1, h * 0.42);
@@ -276,8 +304,15 @@ function shroomHouse(ps: PropSet, s: number, hue: keyof typeof HUES, seed: numbe
 
 /** A hanging lantern: a little glass gourd on a thread. */
 function hangLantern(ps: PropSet, x: number, y: number, z: number, col: number, s = 1): void {
-  ps.leaf.ico(0.17 * s, 1, [x, y, z, 0, 0, 0, 1, 1.25, 1], { color: col, glow: 1.5 });
-  ps.wood.cone(0.13 * s, 0.1 * s, 5, [x, y + 0.2 * s, z], { color: C.iron });
+  ps.at(x, y, z, 0, s, () => {
+    ps.leaf.lathe([[.045,-.23],[.13,-.17],[.17,.07],[.095,.19]],8,[0,0,0],{color:col,glow:.82});
+    ps.wood.lathe([[.05,-.27],[.12,-.22],[.14,-.17]],8,[0,0,0],{color:C.iron});
+    ps.wood.lathe([[.20,.14],[.15,.20],[.045,.27]],8,[0,0,0],{color:C.iron,colorTop:C.plank});
+    for(let k=0;k<4;k++){
+      const a=k*Math.PI*.5;
+      ps.wood.limb(Math.cos(a)*.12,-.18,Math.sin(a)*.12,Math.cos(a)*.16,.15,Math.sin(a)*.16,.016,.012,4,{color:C.iron});
+    }
+  });
 }
 
 /** A string of lanterns sagging between two points. */
@@ -339,6 +374,10 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     }
     return best;
   };
+  for (const room of ROOMS) {
+    caveFlagstones(set(room.zone), H, room);
+    caveEaves(set(room.zone), H, room, axis);
+  }
   const free = (x: number, z: number, pad = 0): boolean => {
     for (const k of keep) if (Math.hypot(x - k[0], z - k[1]) < k[2] + pad) return false;
     return axis(x, z) > 0.66;

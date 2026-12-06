@@ -1,9 +1,10 @@
 // Mossgate Hollow itself: the walled yard round the pond, and everyone's place in it.
 import { mulberry32 } from '../core/math';
 import { plate } from '../art/creatures';
-import { PropSet, C, barrel, basket, bench, brazier, cottage, crate, fence, hayBale, kiln, lanternPost, menhir, pedlarCart, signPost, stall, stoneWall, woodPile } from '../art/kit';
+import { PropSet, C, barrel, basket, bench, brazier, cottage, crate, fence, hewnStone, hayBale, kiln, lanternPost, menhir, pedlarCart, signPost, stall, stoneWall, woodPile } from '../art/kit';
 import type { NpcId } from '../data/roster';
 import { reeds } from './dressing-kit';
+import { leafShelf } from './crown';
 import { forkPost } from './dressing-props';
 import { postById } from './posts';
 import { Heights } from './heights';
@@ -126,12 +127,39 @@ export function buildHollow(H: Heights): PropSet {
   // ---- the moss shrine, with its brazier
   put(-31, -18, face(-31, -18), 1, () => {
     const S = ps.stone, L = ps.leaf;
-    S.cyl(2.6, 2.9, 0.4, 9, [0, -0.1, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.07, flat: true });
-    for (const s of [-1, 1]) S.box(0.6, 2.4, 0.6, [s * 1.3, 1.4, -0.9], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.08, seed: s + 5 });
-    S.box(3.6, 0.5, 1.0, [0, 2.75, -0.9], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.08 });
-    L.ico(1.0, 1, [0, 3.1, -0.9, 0, 0, 0, 1.9, 0.5, 0.7], { color: C.turf, colorTop: C.turfLight, lumpy: 0.12, sway: [0.1, 0.3] });
-    S.box(1.1, 0.9, 0.9, [0, 0.7, -0.9], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.06 });
-    ps.glowG.ico(0.16, 1, [0, 1.35, -0.9], { color: 0xbfffb0 });
+    hewnStone(S, 0, -0.14, -0.68, 3.76, 0.36, 1.95, 0x676c62, 0xb2aa91);
+    // Stone piers, joints and a cap with bearing at both ends.
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 4; k++) {
+        const width = 0.70 + ((k + side + 2) % 3) * 0.05;
+        hewnStone(S, side * 1.46, 0.21 + k*0.51, -0.9, width, 0.525, 0.92, 0x88897a, 0xc5bca1, side*(k%2)*0.035);
+      }
+      hewnStone(S, side*1.46, 2.23, -0.9, 1.02, 0.20, 1.08, 0x7b8070, 0xc6bea0);
+    }
+    hewnStone(S, 0, 2.40, -0.9, 4.05, 0.49, 1.27, 0x818777, 0xc7c1a6);
+    const moss = mulberry32(612);
+    for (let i = 0; i < 8; i++) {
+      const x = (i-3.5)*0.49 + (moss()-0.5)*0.18;
+      const spread = 0.43 + moss()*0.14;
+      for (const edge of [-1,1]) {
+        leafShelf(L, x, 2.94 + moss()*0.05, -0.9 + edge*0.27, spread, 0.28, moss()*6,
+          i*4+edge, 0x657d36, 0xaac353, false, [0.01,0.08]);
+      }
+      // Water draws moss down only at joints. Stagger the front edge, so
+      // stretches of weathered lintel remain visible between the dense pads.
+      if (i === 1 || i === 4 || i === 6) {
+        const drop = 0.24 + moss()*0.19;
+        for (let strand = 0; strand < 3; strand++) {
+          const px = x + (strand-1)*0.1, bottom = 2.87 - drop * (strand === 1 ? 1 : 0.65);
+          L.sweep([[px,2.94,-0.44,0.13],[px+0.06,2.79,-0.27,0.10],[px+0.02,bottom,-0.23,0.035]],
+            5, {color:0x61823c,colorTop:0xa8c157,sway:[0.13,0.01]}, 0.6);
+        }
+      }
+    }
+    hewnStone(S, 0, 0.22, -0.84, 1.47, 0.54, 0.90, 0x73796d, 0xa6a991);
+    hewnStone(S, 0, 0.74, -0.84, 1.70, 0.15, 1.02, 0x878b7d, 0xd1ccb0);
+    S.lathe([[0.05,0],[0.20,0.04],[0.28,0.12],[0.27,0.16],[0.16,0.13]], 10, [0,0.89,-0.84], {color:0x817c68,colorTop:0xc4b99b});
+    ps.glowG.ico(0.245, 1, [0, 1.32, -0.84, 0, 0.4, 0, 1, 1.08, 1], {color:0xb8ef8a,colorTop:0xedffb4});
     for (let i = 0; i < 5; i++) { const a = -0.6 + i * 0.3; S.ico(0.22, 0, [Math.sin(a) * 2.2, 0.38, Math.cos(a) * 2.2], { color: C.stoneLight, flat: true, lumpy: 0.05, seed: i }); }
     ps.box(0, 1.4, -0.9, 1.9, 1.6, 0.6);
     ps.spot('poi:shrine', 0, 0, 2.6);

@@ -5,6 +5,7 @@
 // what the eye sees.
 import * as THREE from 'three';
 import { mulberry32, type Rng } from '../core/math';
+import { leafShelf } from './crown';
 import { C, PropSet } from '../art/kit';
 
 export type Ground = (x: number, z: number) => number;
@@ -214,10 +215,10 @@ export function bigTrunk(ps: PropSet, x: number, y0: number, z: number, h: numbe
     const ex = x + Math.cos(a) * (3 + r() * 2), ez = z + Math.sin(a) * (3 + r() * 2), ey = top + 1 + r() * 2;
     W.limb(x + lean * 0.8, y, z, ex, ey, ez, r1 * 0.55, r1 * 0.25, 6, { color: BARK, colorTop: BARK_TOP });
     const gc = GREENS[Math.floor(r() * GREENS.length)];
-    L.ico(2.6 + r() * 1.4, 1, [ex, ey + 1.2, ez, 0, r() * 6, 0, 1, 0.72, 1], { color: gc[0], colorTop: gc[1], lumpy: 0.35, speckle: 0.07, sway: [0.05, 0.25], seed: seed * 13 + i });
+    leafShelf(L, ex, ey + 1.52, ez, 2.6 + r()*1.4, 0.74, r()*6, seed*13+i, gc[0], gc[1], true, [0.05,0.25]);
   }
   const gc = GREENS[Math.floor(r() * GREENS.length)];
-  L.ico(3.6, 1, [x + lean, top + 3.2, z, 0, r() * 6, 0, 1, 0.7, 1], { color: gc[0], colorTop: gc[1], lumpy: 0.4, speckle: 0.07, sway: [0.05, 0.2], seed: seed * 7 });
+  leafShelf(L, x + lean, top + 3.2, z, 3.7, 0.76, r()*6, seed*7, gc[0], gc[1], true, [0.05,0.2]);
 }
 
 /** A pennant pole: a tall post with a swallow-tailed flag. */
@@ -404,7 +405,7 @@ export function flowers(ps: PropSet, x: number, y: number, z: number, seed: numb
 
 /** A lumpy leaf mass. */
 export function leafBall(ps: PropSet, x: number, y: number, z: number, rad: number, col: [number, number], seed: number, squash = 0.78, sway = 0.2): void {
-  ps.leaf.ico(rad, 1, [x, y, z, 0, (seed * 1.7) % 6.28, 0, 1, squash, 1], { color: col[0], colorTop: col[1], lumpy: rad * 0.14, speckle: 0.07, sway: [sway * 0.3, sway], seed });
+  leafShelf(ps.leaf, x, y, z, rad, squash, seed * 1.7, seed, col[0], col[1], rad > 1, [sway*0.3,sway]);
 }
 
 /** A wooden post with a rag flag tied at the top. */

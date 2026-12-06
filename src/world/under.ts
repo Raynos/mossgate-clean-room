@@ -510,8 +510,19 @@ export class Under {
           vec3 col = mix(body, ref, fres * 0.75);
           float glint = step(0.9, texture2D(uNoiseTex, vWp.xz * 0.7 + rip * 0.5 + uTime * 0.015).a * (0.7 + 0.3 * a.r));
           col += (pl.caveLight + pts) * glint * 0.5;
+          #ifdef LOOK_CEL
+            // Caustic cells stretch into ribbons on the tiles and fade below deep water.
+            vec2 flow = vWp.xz * vec2(.51,.73) + rip * .44;
+            float bend = sin(flow.x + sin(flow.y * 1.6 + uTime*.53)) +
+                         cos(flow.y + sin(flow.x * .88 - uTime*.42));
+            float lacing = (1.0-smoothstep(.035,.115,abs(bend))) * calm;
+            vec3 reflected = texture2D(uWorldTex, worldUv(vWp) + V.xz*.026 + rip*.005).rgb;
+            col = mix(body * vec3(.62,1.28,1.22), ref*.65 + reflected*vec3(.26,.58,.61), fres*.68);
+            col += lacing * (.10 + light * .62) * mix(.54,.17,dz);
+            col += pts * glint * .54;
+          #endif
           float edge = vDepth + (a.r - 0.5) * 0.12;
-          float foam = smoothstep(0.14, 0.04, edge);
+          float foam = 1.0 - smoothstep(0.04, 0.14, edge);
           col = mix(col, (vec3(0.5, 0.95, 0.85) * 0.3 + light * 0.3), foam * 0.7);
           float alpha = max(mix(0.5, 0.93, dz), max(foam, fres * 0.8)) * smoothstep(-0.03, 0.03, vDepth);
           col = applyFog(col, vWp, pl);

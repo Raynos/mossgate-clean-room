@@ -158,21 +158,61 @@ export const C = {
   glowWarm: 0xffc66e, glowHot: 0xffe6a8, coal: 0x2a2523,
 };
 
+/** A dressed block with clipped corners and a narrower top catching the sun. */
+export function hewnStone(g: Geo, x: number, y: number, z: number, w: number, h: number, d: number, shade: number, light: number, yaw = 0): void {
+  const cut = Math.min(w * 0.17, h * 0.18, d * 0.19);
+  const pos: number[] = [], idx: number[] = [];
+  for (const [lift, inset] of [[0, cut * 0.38], [cut * 0.44, 0], [h - cut * 0.66, 0], [h, cut * 0.66]]) {
+    const a = w / 2 - inset, b = d / 2 - inset;
+    for (const [sx, sz] of [[a-cut,b],[a,b-cut],[a,-b+cut],[a-cut,-b],[-a+cut,-b],[-a,-b+cut],[-a,b-cut],[-a+cut,b]]) pos.push(sx,lift,sz);
+  }
+  for (let i=0; i<8; i++) {
+    const j=(i+1)%8;
+    for(let ring=0; ring<3; ring++) {
+      const a=ring*8;
+      idx.push(a+i,a+j,a+8+i, a+j,a+8+j,a+8+i);
+    }
+    if(i>0 && i<7) idx.push(0,i+1,i, 24,24+i,25+i);
+  }
+  const shape=new THREE.BufferGeometry();
+  shape.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  shape.setIndex(idx);
+  g.push().move(x,y,z).rot(0,yaw,0);
+  g.add(shape,{color:shade,colorTop:light,plain:true,flat:true});
+  g.pop();
+}
+
 // ---------------------------------------------------------------- roofs
 /** Half-ellipse turf roof, ridge along X. Returns geometry centred on the ridge line's midpoint at eave height. */
-function archRoof(len: number, half: number, rise: number, seg = 9, droop = 0.25, inside = false): THREE.BufferGeometry {
+function roofSag(x: number, length: number, seed: number): number {
+  const t = 2 * x / length;
+  return -(0.19 + 0.012 * (seed % 9)) * (1 - t*t) * (1 + 0.27 * Math.sin(t*4 + seed));
+}
+
+/** Bent rafters make a rising pitch above the eave and meet at a defined ridge. */
+function turfProfile(a: number): number {
+  const rounded = Math.sin(a);
+  if (rounded < 0) return rounded;
+  const pitched = 1 - Math.abs(Math.cos(a)) ** 1.12;
+  return rounded * 0.48 + pitched * 0.52;
+}
+
+function archRoof(len: number, half: number, rise: number, seg = 9, droop = 0.25, inside = false, seed?: number): THREE.BufferGeometry {
   const pos: number[] = [], idx: number[] = [];
-  const a0 = -droop, a1 = Math.PI + droop;
-  for (let e = 0; e < 2; e++) {
-    const x = (e ? 1 : -1) * len / 2;
+  const a0 = -droop, a1 = Math.PI + droop, n = seg + 1;
+  const bays = seed === undefined ? 1 : Math.max(4, Math.ceil(len / 1.4));
+  for (let e = 0; e <= bays; e++) {
+    const x = (e / bays - 0.5) * len;
+    const sag = seed === undefined ? 0 : roofSag(x, len, seed);
     for (let i = 0; i <= seg; i++) {
       const a = a0 + ((a1 - a0) * i) / seg;
-      pos.push(x, Math.sin(a) * rise, Math.cos(a) * half);
+      pos.push(x, (seed === undefined ? Math.sin(a) : turfProfile(a)) * rise + sag, Math.cos(a) * half);
+      if (i === seg || e === bays) continue;
+      const k = e*n+i;
+      if (inside) idx.push(k, k+1, k+n, k+1, k+n+1, k+n);
+      else idx.push(k, k+n, k+1, k+1, k+n, k+n+1);
     }
   }
-  const n = seg + 1;
-  // wound to face the sky, or the room below
-  for (let i = 0; i < seg; i++) { if (inside) idx.push(i, i + 1, n + i, i + 1, n + i + 1, n + i); else idx.push(i, n + i, i + 1, i + 1, n + i, n + i + 1); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
@@ -180,10 +220,10 @@ function archRoof(len: number, half: number, rise: number, seg = 9, droop = 0.25
   return g;
 }
 /** Flat half-ellipse (a gable end) in the YZ plane facing +X. */
-function gableFan(half: number, rise: number, seg = 9): THREE.BufferGeometry {
+function gableFan(half: number, rise: number, seg = 12): THREE.BufferGeometry {
   const pos: number[] = [0, 0, 0], idx: number[] = [];
-  for (let i = 0; i <= seg; i++) { const a = (Math.PI * i) / seg; pos.push(0, Math.sin(a) * rise, Math.cos(a) * half); }
-  for (let i = 1; i <= seg; i++) idx.push(0, i, i + 1);
+  for (let i = 0; i <= seg; i++) { const a = (Math.PI * i) / seg; pos.push(0, turfProfile(a) * rise, Math.cos(a) * half); }
+  for (let i = 1; i <= seg; i++) idx.push(0, i + 1, i);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setIndex(idx);
@@ -253,62 +293,70 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   }
   // the turf roof, thick, with a plank fascia
   const half = d / 2 + 0.75, len = w + 1.1;
-  L.add(archRoof(len, half, rise + 0.35), { color: C.roofMoss, colorTop: C.roofStraw, lumpy: 0.09, speckle: 0.08, seed: o.seed }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
+  const roofSeed = o.seed ?? 1, roofRng = mulberry32(8100 + roofSeed);
+  const sod = [[0x486d35, 0x89a545], [0x526e32, 0xb1b451], [0x3e6943, 0x819d4e], [0x536e36, 0xa2ab46]][Math.abs(roofSeed) % 4];
+  L.add(archRoof(len, half, rise + 0.35, 12, 0.25, false, o.seed ?? 1), { color: sod[0], colorTop: sod[1] }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
   // the underside: dark boards, for anyone standing in a doorway looking up
-  W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 9, 0.25, true), { color: C.timber, colorTop: C.plank }, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
+  W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 12, 0.25, true, o.seed ?? 1), { color: C.timber, colorTop: C.plank }, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
   for (const sx of [-1, 1]) {
     W.add(gableFan(half, rise + 0.35), { color: 0x5b4028, colorTop: 0x7c5a3a }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (len / 2), base + h - 0.05, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
     W.add(gableFan(half - 0.3, rise + 0.02), { color: wall, colorTop: C.plasterWarm, plain: true }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (len / 2 + 0.02), base + h - 0.02, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
-  }
-  // the turf is laid in sods: darker and lighter patches hugging the curve, so a sunlit roof is never one flat green
-  const sods = Math.round(len * 2.6);
-  for (let i = 0; i < sods; i++) {
-    const x0 = (r() - 0.5) * len * 0.88, a0 = 0.3 + r() * (Math.PI - 0.6);
-    const dark = i % 3 !== 0;
-    // moss gathers: the dark sods draw together into mats low on the roof, two or three to a side, and the straw
-    // keeps the crown, so the roof reads as a few big shapes and not as a scatter of spots
-    const mat = Math.round(x0 / 1.9) * 1.9;
-    const x = dark ? mat + (x0 - mat) * 0.55 : x0;
-    const a = dark ? (a0 < Math.PI / 2 ? 0.26 + (a0 - 0.3) * 0.5 : Math.PI - 0.26 - (Math.PI - 0.3 - a0) * 0.5) : Math.PI / 2 + (a0 - Math.PI / 2) * 0.62;
-    const rr = rise + 0.35, y = base + h - 0.05 + Math.sin(a) * rr, z = Math.cos(a) * half;
-    const rx = Math.atan2(Math.cos(a) / half, Math.sin(a) / rr);
-    const k = dark ? 1.3 : 0.9;
-    L.ico(1, 1, [x, y - 0.02, z, rx, 0, 0, (0.5 + r() * 0.65) * k, 0.06, (0.34 + r() * 0.38) * k], { color: dark ? 0x35704e : 0xb39a52, colorTop: dark ? 0x4f9160 : 0xdcc47c, lumpy: 0.12, seed: (o.seed ?? 1) + i });
-  }
-  // the thatch under the turf hangs out past the eave in a ragged straw fringe, front and back
-  for (const sz of [-1, 1]) {
-    const n = Math.round(len * 3.4), ea = -0.2, rr = rise + 0.35;
-    const ey = base + h - 0.05 + Math.sin(ea) * rr, ez = Math.cos(ea) * half;
-    for (let i = 0; i < n; i++) {
-      const q = Math.sin((i + 1) * 12.9898 + (o.seed ?? 1) * 7.233 + sz * 3.1) * 43758.5453, f = q - Math.floor(q);
-      if (f < 0.16) continue;
-      const x = -len / 2 + 0.12 + ((i + f * 0.6) / n) * (len - 0.24);
-      L.cone(0.1 + f * 0.05, 0.2 + f * 0.34, 4, [x, ey + 0.08, sz * (ez - 0.03), sz * (Math.PI - 0.42 - f * 0.3), 0, (f - 0.5) * 0.3], { color: 0xdcc47c, colorTop: f > 0.6 ? 0xa88e4c : 0xc4aa5e, flat: true });
+    // The gable is the front seen by anyone coming round the yard wall. Its
+    // tie beam and diagonal braces stand proud of the limewashed end board.
+    const end = sx * (len/2 + 0.075), eave = base + h;
+    W.box(0.15, 0.22, half*1.91, [end, eave+0.03, 0], {color:C.timber,colorTop:C.timberLight});
+    W.limb(end, eave+0.09, 0, end, eave+rise*0.95, 0, 0.13, 0.095, 4, {color:C.timber});
+    for (const side of [-1,1]) {
+      W.limb(end, eave+0.10, side*half*0.70, end, eave+rise*0.64, side*half*0.18, 0.10, 0.08, 4, {color:C.timber});
+      W.limb(end, eave+0.12, side*half*0.48, end, eave+rise*0.55, side*half*0.48, 0.078, 0.067, 4, {color:C.timberLight});
     }
   }
-  // a stroke of weathered straw along the crown, broken in a place or two, and tufts of bright moss low on the eave:
-  // in shade the mats alone read as dark plates, and the roof needs its lightest and its greenest notes to hold a shape
-  {
-    const rr = rise + 0.35, n = Math.round(len * 1.5), m = Math.round(len * 1.1);
-    for (let i = 0; i < n; i++) {
-      const q = Math.sin((i + 1) * 78.233 + (o.seed ?? 1) * 3.71) * 43758.5453, f = q - Math.floor(q);
-      if (f < 0.14) continue;
-      const x = -len / 2 + 0.5 + (i / (n - 1)) * (len - 1.0), a = Math.PI / 2 + (f - 0.5) * 0.18;
-      L.ico(1, 1, [x, base + h - 0.04 + Math.sin(a) * rr, Math.cos(a) * half, 0, 0, 0, 0.42 + f * 0.2, 0.07, 0.2 + f * 0.12], { color: 0xcdb568, colorTop: 0xf0dc98, lumpy: 0.1, seed: (o.seed ?? 1) + 400 + i });
-    }
-    for (const sz of [-1, 1]) for (let i = 0; i < m; i++) {
-      const q = Math.sin((i + 1) * 39.346 + (o.seed ?? 1) * 5.13 + sz * 1.7) * 43758.5453, f = q - Math.floor(q);
-      if (f < 0.35) continue;
-      const x = -len / 2 + 0.4 + f * 0.5 + (i / m) * (len - 0.9), a0 = 0.1 + f * 0.14, a = sz > 0 ? a0 : Math.PI - a0;
-      L.ico(1, 1, [x, base + h - 0.04 + Math.sin(a) * rr, Math.cos(a) * half * 1.01, Math.atan2(Math.cos(a) / half, Math.sin(a) / rr), 0, 0, 0.3 + f * 0.3, 0.07, 0.2 + f * 0.16], { color: 0x5f9a44, colorTop: 0x9fd060, lumpy: 0.14, seed: (o.seed ?? 1) + 600 + i });
+  // Each bay between the rafters carries a bed of earth. Cut its turf edge
+  // against the sky. All plants sample the same roof profile as the mesh.
+  const bays = Math.max(3, Math.round(len / 1.45));
+  for (let i = 0; i < bays; i++) {
+    const x = len * ((i + 0.5) / bays - 0.5);
+    for (const side of [-1, 1]) {
+      const lip = base + h - 0.05 - 0.24 * (rise + 0.35) + roofSag(x, len, roofSeed);
+      const depth = 0.19 + roofRng() * 0.17;
+      L.ico(1, 0, [x, lip + 0.07, side * (half * 0.98), 0.1, 0, side * 0.09,
+        len / bays * (0.63 + roofRng() * 0.19), depth, 0.30], {color:0x40682e,colorTop:0xa1c14c});
+      const az = 0.48 + roofRng() * 0.68;
+      const a = side === 1 ? az : Math.PI - az;
+      const py = base + h - 0.05 + turfProfile(a)*(rise+0.35) + roofSag(x, len, roofSeed);
+      const pitch = Math.atan2((turfProfile(a+0.01) - turfProfile(a-0.01)) * (rise + 0.35), 0.02 * Math.sin(a) * half);
+      L.ico(1, 0, [x, py + 0.03, Math.cos(a) * half, pitch, 0, 0, len / bays * 0.66, 0.07, 0.55],
+        {color:side === 1 ? 0x648c36 : 0x5b8536,colorTop:0xadca57});
+      if ((i + side + roofSeed) % 3 === 0) {
+        for (let stem = 0; stem < 3; stem++) {
+          const px = x + (stem - 1) * 0.13, qy = py + 0.14 + stem * 0.045, pz = Math.cos(a) * half;
+          L.limb(px, py, pz, px + 0.05, qy, pz + 0.04, 0.025, 0.013, 3, {color:0x597b32,sway:[0,0.3]});
+          L.ico(0.09, 0, [px + 0.05, qy, pz + 0.04, 0, stem, 0, 1, 0.5, 1], {color:0xf3e8a2,colorTop:0xfff1cc,sway:[0.25,0.35]});
+        }
+      }
+      // Exposed rafter tails carry the fascia above the wall.
+      W.limb(x, base + h - 0.12, side * (d/2 - 0.12), x, lip - 0.07, side * (half + 0.08), 0.12, 0.09, 4, {color:C.timber,colorTop:C.timberLight});
     }
   }
-  // long grass and flowers along the ridge
-  for (let i = 0; i < 16; i++) {
-    const x = (r() - 0.5) * len * 0.92, a = Math.PI / 2 + (r() - 0.5) * 1.5;
-    const y = base + h + Math.sin(a) * (rise + 0.3), z = Math.cos(a) * half;
-    L.cone(0.16, 0.42 + r() * 0.3, 4, [x, y - 0.05, z, (r() - 0.5) * 0.5, r() * 6, 0], { color: C.turf, colorTop: 0xb6d660, sway: [0, 0.9] });
-    if (i % 3 === 0) L.ico(0.07, 0, [x + 0.15, y + 0.28, z + 0.05], { color: [0xffffff, 0xffd93b, 0xf58fc0][i % 3 === 0 ? Math.floor(r() * 3) : 0], sway: [0.6, 0.6] });
+  // Gabled dormers mark occupied rooms from across the pond. They face into
+  // the yard, and the long inn has a pair with separate eaves.
+  if (!o.open && w >= 4) {
+    const dormers = w >= 9 ? [[-0.25, 1], [0.22, 1], [-0.12, -1]] : [[0.12, 1], [-0.24, -1]];
+    for (const [fraction, side] of dormers) {
+      const x = fraction*w, z = side*half*0.86, y = base+h+rise*0.34+roofSag(x,len,roofSeed);
+      ps.at(x, y, z, side === 1 ? 0 : Math.PI, 1, () => {
+        W.box(1.24,0.86,0.92,[0,0.34,-0.37],{color:C.plasterShade,colorTop:wall,plain:true});
+        W.add(gableFan(0.72,0.54),{color:C.plasterWarm,plain:true},new THREE.Matrix4().makeRotationY(-Math.PI/2).setPosition(0,0.75,0.11));
+        for (const side of [-1,1]) {
+          W.box(0.12,0.94,0.20,[side*0.56,0.38,0.11],{color:C.timber});
+          W.limb(side*0.84,0.69,0.21,0,1.37,0.21,0.095,0.075,4,{color:C.timber,colorTop:C.timberLight});
+          L.box(1.08,0.18,1.58,[side*0.43,1.03,-0.47,0,0,-side*0.65],{color:0x4b7232,colorTop:0x93b84b});
+        }
+        W.box(0.68,0.65,0.10,[0,0.45,0.14],{color:C.timber});
+        Gl.box(0.44,0.43,0.03,[0,0.46,0.20],{color:C.glowWarm});
+        W.box(0.055,0.45,0.07,[0,0.46,0.22],{color:C.timber});
+      });
+    }
   }
   // door
   const dx = o.doorX ?? -w * 0.12;
@@ -316,7 +364,12 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     const dc = o.doorColor ?? 0x7d4a2a;
     W.box(1.0, 1.55, 0.14, [dx, base + 0.78, d / 2 + 0.05], { color: dc, colorTop: dc });
     W.cyl(0.5, 0.5, 0.14, 10, [dx, base + 1.55, d / 2 - 0.02, Math.PI / 2, 0, 0], { color: dc, flat: true });
-    W.box(1.24, 0.12, 0.2, [dx, base + 0.02, d / 2 + 0.12], { color: C.timber });
+    W.box(1.34,0.11,0.43,[dx,base+0.02,d/2+0.18],{color:C.plankLight});
+    for (const side of [-1,1]) {
+      W.box(0.17,1.63,0.31,[dx+side*0.66,base+0.78,d/2+0.15],{color:C.timber,colorTop:C.timberLight});
+      W.limb(dx+side*0.66,base+1.5,d/2+0.20,dx+side*0.39,base+1.83,d/2+0.20,0.105,0.083,4,{color:C.timber});
+    }
+    W.box(1.6,0.15,0.64,[dx,base+1.93,d/2+0.24],{color:C.timberLight});
     for (const s of [-1, 1]) W.box(0.12, 1.6, 0.2, [dx + s * 0.58, base + 0.8, d / 2 + 0.06], { color: C.timber });
     W.box(0.08, 1.4, 0.03, [dx - 0.25, base + 0.8, d / 2 + 0.13], { color: 0x5e351c });
     W.box(0.08, 1.4, 0.03, [dx + 0.25, base + 0.8, d / 2 + 0.13], { color: 0x5e351c });
@@ -373,14 +426,24 @@ export function stoneWall(ps: PropSet, ax: number, az: number, bx: number, bz: n
     const t = (i + 0.5) / n;
     const x = ax + (bx - ax) * t, z = az + (bz - az) * t;
     const y = ground(x, z);
-    const hh = height * (0.85 + r() * 0.3);
-    ps.stone.box(len / n + 0.12, hh, 0.62 + r() * 0.14, [x, y + hh / 2 - 0.12, z, 0, ry + (r() - 0.5) * 0.08, (r() - 0.5) * 0.04], { color: C.stoneDark, colorTop: r() > 0.5 ? C.stone : C.stoneLight, lumpy: 0.09, seed: i * 7 + Math.floor(ax * 3), speckle: 0.06 });
-    // cope stones on edge along the top
-    for (let k = 0; k < 2; k++) {
-      const tt = (i + 0.25 + k * 0.5) / n;
-      const cx = ax + (bx - ax) * tt, cz = az + (bz - az) * tt;
-      ps.stone.box(0.34, 0.34 + r() * 0.12, 0.66, [cx, y + hh + 0.02, cz, 0, ry + (r() - 0.5) * 0.3, 0.2 + (r() - 0.5) * 0.3], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.05, seed: i + k });
+    // Keep the caller's seed stream stable for props placed after this wall.
+    const rolls = Array.from({ length: 11 }, () => r());
+    const hh = height * (0.85 + rolls[0] * 0.3);
+    const width = len / n, depth = 0.65 + rolls[1]*0.11, split = 0.42 + rolls[2]*0.17;
+    const rock = i % 4 === 0 ? 0x959681 : 0x85877b;
+    ps.stone.push().move(x, y, z).rot(0, ry, 0);
+    // A continuous footing holds the wall together as it steps up the hill.
+    ps.stone.box(width + 0.07, hh*0.57, depth, [0, hh*0.27 - 0.12, 0],
+      {color: C.stoneDark, colorTop: rock, plain: true});
+    for (const [start, end] of [[0, split], [split, 1]]) {
+      const cx = width * ((start+end)/2 - 0.5);
+      ps.stone.box(width*(end-start)-0.025, hh*0.45, depth - 0.06, [cx, hh*0.75 - 0.12, 0, 0, (rolls[start === 0 ? 3 : 4]-0.5)*0.05, 0],
+        {color: rock, colorTop: C.stoneLight, plain: true});
     }
+    hewnStone(ps.stone, 0, hh*0.97 - 0.12, 0, width*0.99, 0.23 + rolls[5]*0.07, depth+0.09, C.stone, C.stoneLight);
+    ps.stone.pop();
+    if (rolls[6] < 0.41) ps.leaf.ico(1, 0, [x, y+hh+0.13, z, 0, ry, 0, width*(0.23+rolls[7]*0.15), 0.10, depth*0.42],
+      {color: 0x658039, colorTop: 0xa2b756});
   }
   if (collide) {
     const mx = (ax + bx) / 2, mz = (az + bz) / 2;
@@ -392,7 +455,12 @@ export function stoneWall(ps: PropSet, ax: number, az: number, bx: number, bz: n
 export function menhir(ps: PropSet, h: number, seed: number, lean = 0.1): void {
   const r = mulberry32(seed);
   const w = h * (0.26 + r() * 0.1);
-  ps.stone.cyl(w * 0.62, w, h, 6, [0, -0.3, 0, (r() - 0.5) * lean * 2, r() * 6, (r() - 0.5) * lean * 2, 1, 1, 0.62], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: h * 0.035, flat: true, seed, speckle: 0.05, megalith: true });
+  ps.stone.push().move(0, -0.3, 0).rot((r() - 0.5) * lean * 2, r() * 6, (r() - 0.5) * lean * 2).scale(1, 1, 0.62);
+  const cleft = (r() - 0.5) * w * 0.54;
+  ps.stone.sweep([[0,0,0,w],[-cleft*0.18,h*0.29,0,w*0.95],[cleft*0.23,h*0.72,0,w*0.81],
+    [cleft,h*0.93,w*0.05,w*0.53],[cleft+w*0.18,h,w*0.08,w*0.23]], 6,
+    { color: C.stoneDark, colorTop: C.stoneLight, flat: true, seed, speckle: 0.05, megalith: true });
+  ps.stone.pop();
   ps.cyl(0, h / 2, 0, w * 0.8, h / 2);
 }
 
@@ -405,6 +473,11 @@ export function brazier(ps: PropSet, id: string, scale = 1): void {
     for (let i = 0; i < 3; i++) { const a = (i / 3) * 6.283 + 0.5; W.limb(Math.cos(a) * 0.3, 0.55, Math.sin(a) * 0.3, Math.cos(a) * 0.42, 1.05, Math.sin(a) * 0.42, 0.045, 0.035, 4, { color: C.iron }); }
     // the bowl is blue-black iron, not a hole in the page: seen from below it still has a form
     W.lathe([[0.0, 0.98], [0.3, 1.0], [0.5, 1.12], [0.58, 1.3], [0.55, 1.33], [0.44, 1.18], [0.0, 1.12]], 9, [0, 0, 0], { color: 0x6a6f80, colorTop: 0x969bab, flat: true });
+    W.lathe([[0.53,1.23],[0.59,1.25],[0.60,1.29],[0.55,1.30]], 12, [0,0,0], {color:0x433f3e,colorTop:0xc09254,flat:true});
+    for (let i=0; i<3; i++) {
+      const a = i*Math.PI*2/3 + 0.5;
+      W.limb(Math.cos(a)*0.43,1.06,Math.sin(a)*0.43,Math.cos(a)*0.64,1.44,Math.sin(a)*0.64,0.056,0.027,4,{color:0x51483d,colorTop:0xc29456});
+    }
     W.cyl(0.4, 0.4, 0.06, 8, [0, 1.17, 0], { color: C.coal });
     for (let i = 0; i < 5; i++) { const a = i * 1.3; W.limb(Math.cos(a) * 0.3, 1.2, Math.sin(a) * 0.3, -Math.cos(a) * 0.2, 1.3, -Math.sin(a) * 0.25, 0.05, 0.05, 4, { color: 0x4a3423 }); }
     ps.cyl(0, 0.6, 0, 0.55, 0.7);
@@ -492,6 +565,13 @@ export function pedlarCart(ps: PropSet): void {
   // barrel roof in stripes
   for (let i = 0; i < 6; i++) {
     W.add(archRoof(0.52, 0.98, 0.72, 7, 0.1), { color: i % 2 ? C.clothGold : C.cloth }, new THREE.Matrix4().makeTranslation(-1.3 + i * 0.52, 2.2, 0));
+  }
+  // The striped hood ends in stitched scallops. Each front panel turns into a
+  // pointed hanging tab, keeping the cart's identity visible over the wares.
+  for (let i=0; i<6; i++) {
+    const x = -1.3 + i*0.52, color = i%2 ? C.clothGold : C.cloth;
+    L.box(0.52,0.20,0.06,[x,2.10,0.98],{color,colorTop:shadeHex(color,1.13),plain:true,sway:[0.28,0.04]});
+    L.cone(0.29,0.17,3,[x,2.02,0.98,Math.PI,Math.PI/2,0,1,1,0.13],{color,plain:true,sway:[0.28,0.16]});
   }
   // spoked wheels you can see through: a worn pale felloe, eight spokes, a brass-capped hub, an axle under the bed
   for (const e of [-1, 1]) W.limb(e * 0.95, 0.52, -1.0, e * 0.95, 0.52, 1.0, 0.05, 0.05, 5, { color: C.timber });
@@ -614,18 +694,53 @@ export function oldGate(ps: PropSet, seed: number): void {
   for (const s of [-1, 1]) W.box(0.25, 5.4, 2.6, [s * 2.75, 2.7, 1.9, 0, s * 0.35, 0], { color: C.timber, colorTop: C.timberLight });
 }
 
+/** One tapered course with a deep, splayed lantern opening on either face. */
+function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: number, tier: number): void {
+  const sides = 12, stone: number[] = [], lights: number[] = [];
+  type Point = [number, number, number];
+  const quad = (out: number[], a: Point, b: Point, c: Point, d: Point) => out.push(...a, ...b, ...d, ...b, ...c, ...d);
+  for (let face = 0; face < sides; face++) {
+    const a = (face - 0.5) * Math.PI * 2 / sides, b = a + Math.PI * 2 / sides;
+    const point = (u: number, v: number, depth = 0): Point => {
+      const radius = lower + (upper - lower) * v - depth;
+      return [(Math.sin(a) * (1-u) + Math.sin(b) * u) * radius, y + h*v,
+        (Math.cos(a) * (1-u) + Math.cos(b) * u) * radius];
+    };
+    const panel = (x0: number, y0: number, x1: number, y1: number) =>
+      quad(stone, point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1));
+    if (tier < 2 || tier % 2 || (face + tier * 2) % 6 !== 0) {
+      panel(0, 0, 1, 1);
+      continue;
+    }
+    panel(0, 0, 1, 0.20); panel(0, 0.75, 1, 1);
+    panel(0, 0.20, 0.29, 0.75); panel(0.71, 0.20, 1, 0.75);
+    const jamb = [point(0.29,0.20), point(0.71,0.20), point(0.71,0.75), point(0.29,0.75)];
+    const glass = [point(0.33,0.24,0.4), point(0.67,0.24,0.4), point(0.67,0.72,0.4), point(0.33,0.72,0.4)];
+    for (let j = 0; j < 4; j++) {
+      const k = (j + 1) % 4;
+      quad(stone, jamb[j], jamb[k], glass[k], glass[j]);
+    }
+    quad(lights, glass[0], glass[1], glass[2], glass[3]);
+  }
+  const mesh = (verts: number[]) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    geo.computeVertexNormals();
+    return geo;
+  };
+  ps.stone.add(mesh(stone), {color: tier % 2 ? 0x686e71 : 0x73797b, colorTop: 0x9d9a8f, built: true});
+  if (lights.length) ps.glowG.add(mesh(lights), {color: 0xe59243, colorTop: 0xffd584});
+}
+
 /** A stone beacon tower. The fire basket sits at `fire:<id>`. */
 export function beaconTower(ps: PropSet, id: string, h = 34, seed = 1): void {
   const S = ps.stone, W = ps.wood;
-  const r = mulberry32(seed);
   const tiers = Math.round(h / 3.4);
   for (let i = 0; i < tiers; i++) {
-    const t = i / tiers, rad = 4.6 - t * 1.7, y = i * (h / tiers);
-    // (laid in courses like every other built wall: as plain drums the tower was a blank prism with a door stuck on)
-    S.cyl(rad - 0.12, rad, h / tiers + 0.1, 9, [0, y, 0, 0, r() * 0.5, 0], { color: i % 2 ? C.stoneDark : C.stone, colorTop: i % 2 ? C.stone : C.stoneLight, lumpy: 0.07, flat: true, built: true, seed: seed * 20 + i, speckle: 0.06 });
-    // a string course where one drum sits on the next
-    if (i > 0) S.cyl(rad + 0.14, rad + 0.2, 0.32, 9, [0, y - 0.16, 0, 0, r() * 0.5, 0], { color: C.stoneLight, colorTop: C.stoneLight, lumpy: 0.05, flat: true, seed: seed * 20 + i + 50 });
-    if (i > 0 && i % 2 === 0) { const a = i * 1.9; ps.glowG.box(0.5, 1.0, 0.12, [Math.cos(a) * (rad - 0.1), y + 1.5, Math.sin(a) * (rad - 0.1), 0, -a + Math.PI / 2, 0], { color: 0x30343c, colorTop: 0x30343c }); }
+    const rad = 4.6 - i / tiers * 1.7, y = i * h / tiers;
+    beaconCourse(ps, y, h / tiers, rad, rad - 1.7 / tiers, i);
+    if (i > 0) S.cyl(rad + 0.14, rad + 0.20, 0.30, 12, [0, y - 0.15, 0, 0, Math.PI / 12, 0],
+      {color: 0x77796f, colorTop: 0xb4ac93, flat: true, seed: seed * 20 + i});
   }
   // a battered foot of big blocks
   S.cyl(4.75, 5.15, 1.1, 9, [0, -0.2, 0, 0, 0.17, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.08, flat: true, built: true, seed: seed * 20 + 90 });
@@ -645,6 +760,11 @@ export function beaconTower(ps: PropSet, id: string, h = 34, seed = 1): void {
   for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.283 + 0.4; W.limb(Math.cos(a) * 1.6, h + 0.6, Math.sin(a) * 1.6, Math.cos(a) * 0.9, h + 3.0, Math.sin(a) * 0.9, 0.12, 0.09, 5, { color: C.iron }); }
   W.lathe([[0.0, 2.7], [0.8, 2.75], [1.4, 3.1], [1.6, 3.7], [1.5, 3.75], [1.2, 3.3], [0.0, 3.1]], 10, [0, h, 0], { color: 0x2d2f35, colorTop: 0x55585f, flat: true });
   for (let i = 0; i < 7; i++) { const a = i * 0.9; W.limb(Math.cos(a) * 0.9, h + 3.3, Math.sin(a) * 0.9, -Math.cos(a) * 0.7, h + 3.7, -Math.sin(a) * 0.8, 0.13, 0.13, 5, { color: 0x4a3423 }); }
+  // Flared iron fingers frame the flame against the sky.
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
+    W.limb(c*1.41, h+3.35, s*1.41, c*1.81, h+4.31, s*1.81, 0.13, 0.05, 5, {color: C.iron, colorTop: 0xb3a075});
+  }
   ps.cyl(0, h / 2, 0, 4.4, h / 2);
   ps.spot(`fire:${id}`, 0, h + 3.7, 0);
   ps.spot(`beaconfoot:${id}`, 0, 0, 6.2);

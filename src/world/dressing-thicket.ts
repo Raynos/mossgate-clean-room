@@ -1,3 +1,4 @@
+import { leafShelf } from './crown';
 // The Oldoak Thicket: the Great Oak over the way down, the Canopy Walk through
 // the crowns of the old oaks, and the woodland's small stories.
 import * as THREE from 'three';
@@ -52,20 +53,23 @@ export function buildGreatOak(ps: PropSet, H: Heights): void {
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2 + r() * 0.2, d = 15 + r() * 3.5;
     const rad = 5.4 + r() * 2;
-    L.ico(rad, 2, [tx + Math.cos(a) * d, y0 + 24 + r() * 4, tz + Math.sin(a) * d, 0, r() * 6, 0, 1, 0.66, 1], { color: leafCol(k)[0], colorTop: leafCol(k)[1], lumpy: rad * 0.12, speckle: 0.08, sway: [0.02, 0.1], seed: 80 + k });
+    leafShelf(L, tx + Math.cos(a)*d, y0 + 24 + r()*4, tz + Math.sin(a)*d, rad, 0.73, r()*6,
+      k, leafCol(k)[0], leafCol(k)[1], true, [0.02,0.10]);
     k++;
   }
   // middle ring, higher
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.3 + r() * 0.3, d = 8 + r() * 3;
     const rad = 6.4 + r() * 1.8;
-    L.ico(rad, 2, [tx + Math.cos(a) * d, y0 + 31 + r() * 3, tz + Math.sin(a) * d, 0, r() * 6, 0, 1, 0.7, 1], { color: leafCol(k)[0], colorTop: leafCol(k)[1], lumpy: rad * 0.12, speckle: 0.08, sway: [0.02, 0.08], seed: 80 + k });
+    leafShelf(L, tx + Math.cos(a)*d, y0 + 31 + r()*3, tz + Math.sin(a)*d, rad, 0.79, r()*6,
+      k, leafCol(k)[0], leafCol(k)[1], true, [0.02,0.08]);
     k++;
   }
   // the crown
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2;
-    L.ico(6.5, 2, [tx + Math.cos(a) * 3, y0 + 36 + i, tz + Math.sin(a) * 3, 0, r() * 6, 0, 1, 0.62, 1], { color: GREENS[3][0], colorTop: i === 1 ? GOLDEN[1] : GREENS[3][1], lumpy: 0.8, speckle: 0.08, sway: [0.02, 0.08], seed: 120 + i });
+    leafShelf(L, tx + Math.cos(a)*3, y0 + 36 + i, tz + Math.sin(a)*3, 6.5, 0.7, r()*6,
+      120+i, GREENS[3][0], i === 1 ? GOLDEN[1] : GREENS[3][1], true, [0.02,0.08]);
   }
   // a few low hanging fronds and golden flecks under the canopy
   for (let i = 0; i < 10; i++) {

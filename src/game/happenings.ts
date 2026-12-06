@@ -7,6 +7,7 @@
 // It also tells the music and the ambience where you are and what is going on.
 import * as THREE from 'three';
 import { Geo } from '../art/geo';
+import { mossSpirit, shelterLeaf, shrinePlanting, shrinePuddles } from '../art/shrine-garden';
 import { Boar } from '../art/mounts';
 import { clamp, damp, dampAngle, lerp, mulberry32 } from '../core/math';
 import { Shape } from '../render/fx';
@@ -27,27 +28,15 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3
 const _q = new THREE.Quaternion();
 
 // ---------------------------------------------------------------- a little spirit
-/** A moss spirit the size of a cabbage: round, two bright eyes, a sprout on its head. */
-function spiritInto(g: Geo, s = 1): void {
-  g.push().scale(s);
-  g.sphere(0.34, [0, 0.34, 0, 0, 0, 0, 1, 1.06, 1], { color: 0x5f9e45, colorTop: 0xb9e486 }, 14, 10);
-  g.sphere(0.24, [0, 0.25, 0.165, 0, 0, 0, 1, 0.95, 0.78], { color: 0xdff2bd, colorTop: 0xeef9d4 }, 12, 8);
-  for (const sx of [-1, 1]) {
-    g.sphere(0.052, [sx * 0.115, 0.43, 0.292], { color: 0x16140f });
-    g.sphere(0.018, [sx * 0.115 + 0.018, 0.452, 0.335], { color: 0xffffff, glow: 0.6 });
-    g.sphere(0.05, [sx * 0.2, 0.33, 0.25, 0, 0, 0, 1, 0.6, 0.5], { color: 0xf0a090 });
-    g.sphere(0.085, [sx * 0.14, 0.05, 0.06, 0, 0, 0, 1, 0.6, 1.3], { color: 0x3f7a34 });
-    g.sphere(0.07, [sx * 0.33, 0.3, 0.02, 0, 0, 0, 0.8, 1.2, 0.8], { color: 0x5f9e45 });
-    g.sphere(0.1, [sx * 0.11, 0.86, 0, 0, 0, sx * -0.6, 1.5, 0.22, 0.8], { color: 0x7cc247, colorTop: 0xc8f07a, glow: 0.2 });
-  }
-  g.cyl(0.018, 0.024, 0.2, 5, [0, 0.68, 0], { color: 0x6aa83e });
-  g.pop();
-}
 let spiritGeo: THREE.BufferGeometry | null = null;
 let spiritMat: THREE.Material | null = null;
 function makeSpirit(): THREE.Mesh {
-  if (!spiritGeo) { const g = new Geo(); spiritInto(g); spiritGeo = g.build({ smooth: true }); }
-  spiritMat ??= toon({ vertexColors: true, rim: 0.55 });
+  if (!spiritGeo) { const g = new Geo(); mossSpirit(g); spiritGeo = g.build({ smooth: true }); }
+  if (!spiritMat) {
+    const mat = toon({ vertexColors: true, rim: 0.32, side: THREE.DoubleSide });
+    mat.defines.ALIVE = '';
+    spiritMat = mat;
+  }
   const m = new THREE.Mesh(spiritGeo, spiritMat);
   m.castShadow = true;
   return m;
@@ -85,7 +74,7 @@ function buildHillBody(): { body: THREE.BufferGeometry; head: THREE.BufferGeomet
   }
   // a wayside lantern on a crooked post, and three small passengers
   { const x = -1.5, z = 8.5, y = top(x, z) - 0.3; g.cyl(0.07, 0.09, 2.6, 5, [x, y, z, 0, 0, 0.04], { color: 0x4f3826 }); g.box(0.7, 0.07, 0.07, [x + 0.2, y + 2.55, z], { color: 0x4f3826 }); g.cyl(0.14, 0.16, 0.34, 6, [x + 0.5, y + 2.1, z], { color: 0xffc66e, glow: 1.6 }); }
-  for (const [x, z, ry] of [[3.4, 9.5, 0.4], [-4.2, 8.2, -0.5], [1.2, 12.2, 0.1]] as [number, number, number][]) { g.push().move(x, top(x, z) - 0.25, z).rot(0, ry, 0); spiritInto(g, 1.5); g.pop(); }
+  for (const [x, z, ry] of [[3.4, 9.5, 0.4], [-4.2, 8.2, -0.5], [1.2, 12.2, 0.1]] as [number, number, number][]) { g.push().move(x, top(x, z) - 0.25, z).rot(0, ry, 0); mossSpirit(g, 1.5); g.pop(); }
   for (let i = 0; i < 40; i++) {
     const a = r() * TAU, d = Math.sqrt(r()) * 0.92, x = Math.cos(a) * d * 12, z = Math.sin(a) * d * 16.5;
     g.cone(0.14, 0.5 + r() * 0.5, 4, [x, top(x, z) - 0.1, z, 0, r() * 6, 0], { color: 0x4f9038, colorTop: [0xb4dc66, 0xf2e27a, 0xf0a8c8][i % 3], sway: [0.2, 1] });
@@ -133,6 +122,8 @@ export class Happenings implements GameSystem {
   private shrine = new THREE.Vector3(); private spiritHome = new THREE.Vector3();
   private spirit: THREE.Mesh | null = null; private spiritIn = 0;
   private leaf: THREE.Mesh | null = null;
+  private garden: THREE.Mesh;
+  private puddles: THREE.Mesh;
   /** a fresh walk gives the hero back from a wonder once its beat has played */
   private skip = new SkipGate();
   private shelterT = -1; private shelterAt = new THREE.Vector3(); private shelterYaw = 0;
@@ -169,6 +160,10 @@ export class Happenings implements GameSystem {
     this.shrine.set(s ? s.x : -24, s ? s.y : H.h(-24, -20), s ? s.z : -20);
     // the small one waits a few steps out from the shrine, on open moss
     { const a = Math.atan2(-this.shrine.x, -this.shrine.z) - 1.25, x = this.shrine.x + Math.sin(a) * 3.6, z = this.shrine.z + Math.cos(a) * 3.6; this.spiritHome.set(x, H.h(x, z), z); }
+    this.garden = shrinePlanting(H, this.spiritHome);
+    this.puddles = shrinePuddles(H, this.spiritHome);
+    this.puddles.visible = false;
+    g.engine.scene.add(this.garden, this.puddles);
     g.interact.add({
       id: 'happening:rain', x: this.spiritHome.x, y: this.spiritHome.y, z: this.spiritHome.z, radius: 3, priority: 2.5, reachY: 3,
       prompt: () => (this.rainOn && this.shelterT < 0 && this.spiritIn > 0.9 && !g.player.override ? { label: 'Share your leaf', sub: 'Someone small is getting wet', icon: 'talk' } : null),
@@ -239,6 +234,9 @@ export class Happenings implements GameSystem {
     }
     this.rain = damp(this.rain, this.rainOn ? 1 : 0, this.rainOn ? 0.35 : 0.5, dt);
     w.sky.overcast = this.rain;
+    const nearGarden = !w.under && p.distanceToSquared(this.spiritHome) < 70 * 70;
+    this.garden.visible = nearGarden;
+    this.puddles.visible = nearGarden && this.rain > .025;
     if (this.rain > 0.02 && !w.under) {
       // (a shower, not a few drops: at 420 a second a phone's narrow frame held three or four streaks. One in three
       // falls close to the lens and is drawn fatter, so there is rain in front of the hero as well as behind)
@@ -295,12 +293,7 @@ export class Happenings implements GameSystem {
       p.grounded = true;
     };
     if (!this.leaf) {
-      const lg = new Geo();
-      lg.cyl(0.035, 0.05, 2.5, 6, [0, 0, 0, 0, 0, 0.05], { color: 0x5a8a3a, colorTop: 0x7cb04a });
-      lg.sphere(1, [0.25, 2.5, 0, 0.12, 0, -0.2, 1.5, 0.09, 1.15], { color: 0x4f9a3c, colorTop: 0x8fd055, lumpy: 0.05 }, 12, 6);
-      lg.box(2.7, 0.03, 0.05, [0.25, 2.6, 0, 0.12, 0, -0.2], { color: 0xb8e07a });
-      this.leaf = new THREE.Mesh(lg.build({ smooth: true }), toon({ vertexColors: true, rim: 0.4, wind: 0.05, side: THREE.DoubleSide }));
-      this.leaf.castShadow = true;
+      this.leaf = shelterLeaf();
       g.engine.scene.add(this.leaf);
     }
     const mx = (this.shelterAt.x + this.spiritHome.x) / 2, mz = (this.shelterAt.z + this.spiritHome.z) / 2;

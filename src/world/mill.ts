@@ -46,14 +46,43 @@ export function buildSunkenMill(H: Heights): { ps: PropSet; wheel: THREE.Group }
   // ---- the mill house: a tall drowned wall on the east side, the axle running into it
   {
     const x = WHEEL.x + WHEEL.width / 2 + 2.6, z0 = 196, z1 = 228, base = H.floorAt(x - 2, 212) - 1, top = WHEEL.y + 15;
-    S.box(2.4, top - base, z1 - z0, [x, (top + base) / 2, (z0 + z1) / 2], { ...wall, seed: 5 });
+    // A deep masonry wall with genuine openings; the reveal catches the water light.
+    const sill = [{ y: WHEEL.y + 1.5 }, { y: WHEEL.y + 8 }];
+    const windows = [200, 224];
+    const stoneBand = (lo: number, hi: number, from: number, to: number) => {
+      if (hi <= lo || to <= from) return;
+      S.box(2.4, hi - lo, to - from, [x, (lo + hi) / 2, (from + to) / 2], { ...wall, seed: Math.round(lo + from) });
+    };
+    let bottom = base;
+    for (const { y } of sill) {
+      stoneBand(bottom, y - 1.4, z0, z1);
+      let start = z0;
+      for (const z of windows) {
+        stoneBand(y - 1.4, y + 1.55, start, z - 1.12);
+        start = z + 1.12;
+        S.box(0.3, 2.85, 2.14, [x + 0.87, y, z], { color: 0x46341f, colorTop: 0xdd9946, glow: 0.28 });
+        for (const side of [-1, 1]) {
+          for (let j = 0; j < 3; j++) S.box(1.36, 0.61, 0.34, [x - 0.85, y - 1.13 + j * 0.62, z + side * 1.06], wet);
+        }
+        for (let j = 0; j < 7; j++) {
+          const angle = (j + 0.5) * Math.PI / 7;
+          S.box(1.38, 0.44, 0.57, [x - 0.85, y + 0.3 + 1.11 * Math.sin(angle), z + 1.11 * Math.cos(angle), angle, 0, 0], { ...wall, seed: j });
+        }
+        W.box(0.25, 2.65, 0.14, [x + 0.18, y - 0.04, z], { color: 0x392f26 });
+        S.box(1.1, 0.4, 2.75, [x - 1.12, y - 1.53, z], { color: 0x607366, colorTop: 0x9da98c });
+      }
+      stoneBand(y - 1.4, y + 1.55, start, z1);
+      bottom = y + 1.55;
+    }
+    stoneBand(bottom, top, z0, z1);
     ps.box(x, (top + base) / 2, (z0 + z1) / 2, 1.2, (top - base) / 2, (z1 - z0) / 2);
-    // buttresses, a broken top, dark windows
-    for (const z of [198, 205.5, 218.5, 226]) { S.box(1.6, top - base - 4, 1.8, [x - 1.6, (top + base) / 2 - 2, z, 0, 0, 0.05], { ...wet, seed: Math.round(z) }); }
-    for (let i = 0; i < 7; i++) S.box(2.5, 1.2 + (i % 3) * 1.1, 3.2, [x, top + 0.4 + (i % 3) * 0.5, z0 + 2.4 + i * 4.5], { ...wall, seed: 30 + i });
-    for (const [z, y] of [[200, WHEEL.y + 8], [224, WHEEL.y + 8], [200, WHEEL.y + 1.5], [224, WHEEL.y + 1.5]] as const) {
-      S.box(0.5, 2.6, 1.7, [x - 1.25, y, z], { color: 0x10181a, colorTop: 0x1a2628 });
-      S.box(0.7, 0.4, 2.3, [x - 1.3, y - 1.5, z], { color: 0x5e7068, colorTop: 0x8a9a8e });
+    for (const z of [198, 205.5, 218.5, 226]) S.box(1.6, top - base - 4, 1.8, [x - 1.6, (top + base) / 2 - 2, z, 0, 0, 0.05], { ...wet, seed: Math.round(z) });
+    for (let i = 0; i < 7; i++) {
+      const crest = top + 0.4 + (i % 3) * 0.5, z = z0 + 2.4 + i * 4.5;
+      const h = 1.2 + (i % 3) * 1.1;
+      S.box(2.5, h, 3.2, [x, crest, z], { ...wall, seed: 30 + i });
+      ps.leaf.ico(1, 0, [x - 0.3, crest + h / 2, z, 0, i, 0, 1.3, 0.38, 1.8], { color: 0x516539, colorTop: 0x93a948, lumpy: 0.1 });
+      ps.leaf.sweep([[x - 1.27, crest + h / 2, z, 0.29], [x - 1.38, crest - 0.5, z + 0.23, 0.24], [x - 1.32, crest - 1.7 - i % 3, z + 0.09, 0.04]], 5, { color: 0x465c34, colorTop: 0x819348 });
     }
     // the bearing block the axle sits in, and the launder that still spills on the wheel
     S.box(2.2, 3.2, 3.2, [x - 1.9, WHEEL.y - 0.4, WHEEL.z], { color: 0x3a4644, colorTop: 0x6c7c74, lumpy: 0.05 });
@@ -102,7 +131,9 @@ export function buildSunkenMill(H: Heights): { ps: PropSet; wheel: THREE.Group }
       g.box(0.34, 0.62, len, [x, Math.cos(am) * R * Math.cos(Math.PI / N), Math.sin(am) * R * Math.cos(Math.PI / N), am, 0, 0], { ...dark, seed: i });
       g.box(0.3, 0.4, len * 0.82, [x, Math.cos(am) * R * 0.8, Math.sin(am) * R * 0.8, am, 0, 0], { ...dark, seed: i + 40 });
       if (i % 2 === 0) g.box(0.26, R - 1.0, 0.36, [x, Math.cos(a0) * (R / 2 + 0.5), Math.sin(a0) * (R / 2 + 0.5), a0, 0, 0], { ...dark, seed: i + 80 });
-      void a1;
+      // Iron nail heads pull each stave to the rim. A diagonal knee ties the spoke to its neighbour.
+      g.cyl(0.17, 0.2, 0.16, 6, [x + s * 0.17, Math.cos(a0) * R, Math.sin(a0) * R, 0, 0, -s * Math.PI / 2], { color: 0x826842, colorTop: 0xb7a273 });
+      if (i % 2 === 0) g.limb(x, Math.cos(a0) * R * 0.53, Math.sin(a0) * R * 0.53, x, Math.cos(a1) * R * 0.81, Math.sin(a1) * R * 0.81, 0.16, 0.15, 5, dark);
     }
     // iron straps
     g.cyl(1.5, 1.5, 0.12, 12, [x - 0.06, 0, 0, 0, 0, -Math.PI / 2], { color: C.iron });
