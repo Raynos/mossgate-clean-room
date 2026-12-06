@@ -7,6 +7,7 @@ import { mulberry32, type Rng } from '../core/math';
 import { BOUNCERS, SWINGS, ZIPLINES } from '../game/data/rigs';
 import { G } from '../render/globals';
 import { landingShrine } from './stair-landings';
+import { marketLiftDock } from './market-lift-dock';
 import { drownedLandings } from './drowned-landing';
 import { crossingAt, crossingStone, type CrossingStone } from './glowworm-crossings';
 import { caveEaves, caveFlagstones } from './cave-stone';
@@ -766,6 +767,8 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     // the root lift's foot: a ring of roots and its keeper's post
     {
       const [lx, lz] = LIFT_FOOT, y = fl(lx, lz);
+      marketLiftDock(ps, H, lx, lz);
+
       for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.3; ps.wood.limb(lx + Math.cos(a) * 3.3, y - 0.4, lz + Math.sin(a) * 3.3, lx + Math.cos(a + 0.4) * 2.9, y + 2.2 + (i % 2), lz + Math.sin(a + 0.4) * 2.9, 0.3, 0.14, 5, { color: 0x4a3626, colorTop: 0x7a5a3a }); if (i !== 2 && i !== 3) ps.cyl(lx + Math.cos(a) * 3.2, y + 1, lz + Math.sin(a) * 3.2, 0.3, 1.2); }
       ps.spot('npc:burdock', UNDER_NPCS.burdock[0], fl(UNDER_NPCS.burdock[0], UNDER_NPCS.burdock[1]), UNDER_NPCS.burdock[1], UNDER_NPCS.burdock[2]);
       ps.spot('lift:bottom', lx, y, lz);
