@@ -67,7 +67,7 @@ export function writeSheets(root, run, manifest) {
         cards.push(`<section><h2>${name}</h2><p>${summary.captured}/${rows.length} captured with camera data; ${summary.reviewed} reviewed</p>
           ${pages.map(page => `<a href="sheets/${href(page)}"><img class="sheet" src="sheets/${href(page)}" alt="${esc(page)}"></a>`).join('')}
           <ul>${rows.map(frame => `<li>${frame.image ? `<a href="${href(frame.image)}">${esc(frame.stem)}</a>` : esc(frame.stem)}
-            · ${esc(frame.state)} · ${frame.review ? esc(frame.review.verdict + ' — ' + frame.review.note) : 'unreviewed'}</li>`).join('')}</ul></section>`);
+            · ${esc(frame.state)}${frame.routeChecks ? ' · ' + esc(frame.routeChecks.control) : ''} · ${frame.review ? esc(frame.review.verdict + ' — ' + frame.review.note) : 'unreviewed'}</li>`).join('')}</ul></section>`);
       }
     }
   } finally {

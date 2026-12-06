@@ -30,6 +30,7 @@ async function reachableRoute(M, A, route) {
   let arrived;
   try { arrived = await M.until(arrival, 150); } finally { key('keyup', 'KeyW'); }
   const walkFrames = window.__media.frame - walkStart;
+  const keyReleasedAt = moved();
   await M.frames(18);
   if (!arrived || !g.player.grounded) throw Error('Road stop not reached: ' + route.id + ' at ' + moved().join(', '));
 
@@ -74,7 +75,10 @@ async function reachableRoute(M, A, route) {
   await M.frames(26);
   const error = Math.atan2(Math.sin(g.cam.yaw - targetYaw), Math.cos(g.cam.yaw - targetYaw));
   if (Math.abs(error) > 0.04 || g.cam.inCine || M.hold) throw Error('Gameplay orbit missed the target heading: ' + error);
-  M.reachable = { route: route.id, target: route.target, start, player: moved(), walkFrames, walkKey: 'KeyW',
+  const player = moved();
+  const postKeyupDrift = Math.hypot(player[0] - keyReleasedAt[0], player[2] - keyReleasedAt[2]);
+  M.reachable = { route: route.id, target: route.target, start, stop: route.stop, keyReleasedAt,
+    player, postKeyupDrift, walkFrames, walkKey: 'KeyW',
     orbit, sightline: route.toward, headingError: error, grounded: g.player.grounded };
 }
 

@@ -1,0 +1,154 @@
+#!/usr/bin/env node
+// Render explicitly frozen spatial poses at native image size in two builds.
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { preview } from 'vite';
+import { browserUrlAsync, closeSession, connect } from '../media/cdp.mjs';
+
+const read = path => JSON.parse(readFileSync(path, 'utf8'));
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const [directory, destination, ...selection] = process.argv.slice(2);
+if (!directory || !destination || !selection.length) {
+  throw Error('Usage: zone-retake.mjs <report directory or route build pair JSON> <new output> <origin[@frame] or route stem> ...');
+}
+const output = resolve(destination);
+const routeMode = directory.endsWith('.json');
+const routePair = routeMode ? read(resolve(directory)) : null;
+const cleanRuns = routePair?.game;
+const report = routeMode ? {
+  cleanRuns, revisions: Object.fromEntries(['prior', 'candidate'].map(role => [role, read(join(cleanRuns[role], 'revision.json'))])),
+  modes: [],
+} : read(join(directory, 'zone-report.json'));
+const queue = routeMode ? { entries: [] } : read(join(directory, 'queue.json'));
+const poseRun = routePair?.poseRun ?? cleanRuns?.prior;
+if (routeMode && read(join(poseRun, 'revision.json')).bundleSha256 !== report.revisions.prior.bundleSha256) {
+  throw Error('Route pose run and predecessor game must use the same production bundle');
+}
+mkdirSync(output, { recursive: false });
+const indexes = new Map(report.modes.map(mode => {
+  const bytes = readFileSync(join(mode.priorIndex, 'index.json'));
+  if (hash(bytes) !== mode.priorSha256) throw Error('Predecessor survey index changed for ' + mode.mode);
+  return [mode.mode, JSON.parse(bytes)];
+}));
+const overcast = Number(process.env.ZONE_RETAKE_OVERCAST ?? 0);
+if (!Number.isFinite(overcast) || overcast < 0 || overcast > 1) throw Error('ZONE_RETAKE_OVERCAST must be 0–1');
+
+const jobs = selection.map(request => {
+  if (routeMode) {
+    if (!/^reachable\/[a-z-]+-[dp]$/.test(request)) throw Error('A route stress retake needs an exact prior capture stem');
+    const control = read(join(poseRun, 'captures', request + '.json'));
+    if (control.cameraClass !== 'reachable' || control.bundle !== report.revisions.prior.bundle) {
+      throw Error('Route control does not belong to the predecessor run: ' + request);
+    }
+    const [x, y, z] = control.route.player;
+    return { id: request, stem: request.replace('/', '-'), entry: { origin: control.id, layer: control.underground ? 'under' : 'surface' },
+      site: { x, y, z }, pose: { position: control.position, quaternion: control.orientation, fov: control.fov },
+      hour: control.hour, overcast: control.overcast, width: control.width, height: control.height, view: control.view };
+  }
+  const [id, explicit] = request.split('@');
+  const [modeName, origin] = id.split('/');
+  const mode = report.modes.find(mode => mode.mode === modeName);
+  const cell = mode?.cells.find(cell => cell.id === origin);
+  const entry = queue.entries.find(row => row.id === id) ??
+    (cell && explicit !== undefined ? { id, mode: modeName, origin, layer: cell.layer } : null);
+  if (!entry) throw Error('Use a queued origin or specify an exact registered frame: ' + id);
+  const site = indexes.get(entry.mode).records.find(record => record.id === entry.origin);
+  const frame = explicit === undefined ? entry.representative ?? entry.retakes[0] : Number(explicit);
+  if (!site?.poses[frame] || !Number.isInteger(frame)) throw Error('Invalid frame: ' + request);
+  const multiplier = entry.mode === 'dense-desktop' ? 8 : entry.mode === 'dense-portrait' ? 4 : 5;
+  return { id: id + '@' + frame, stem: id.replace('/', '-') + '-' + frame, entry, site: { x: site.x, y: site.floor, z: site.z },
+    pose: site.poses[frame], hour: mode.hour, overcast, width: mode.viewport[0] * multiplier, height: mode.viewport[1] * multiplier };
+});
+
+function prepare() {
+  const g = window.__mg;
+  g.frame = () => {};
+  g.engine.governor = () => {};
+  g.world.sky.running = false;
+  g.world.map.baseWake = 1;
+  g.world.map.dirty = true;
+  for (const fire of g.world.fires.all()) g.world.fires.light(fire.id, true);
+  g.world.map.update();
+  return { bundle: new URL(document.querySelector('script[type="module"][src]').src).pathname.split('/').pop(),
+    tier: g.engine.quality.name };
+}
+
+function render(job) {
+  const g = window.__mg, engine = g.engine, world = g.world, camera = engine.camera;
+  const underground = job.entry.layer === 'under';
+  const [x, y, z] = job.pose.position;
+  const subject = engine.shadowFocus;
+  subject.set(job.site.x, job.site.y, job.site.z);
+  world.sky.tod = job.hour / 24;
+  world.sky.overcast = job.overcast;
+  world.sky.cave = underground ? 1 : 0;
+  world.grass.uniforms.uPlayer.value.set(subject.x, subject.y, subject.z, 1);
+  camera.position.set(x, y, z);
+  camera.quaternion.fromArray(job.pose.quaternion);
+  camera.fov = job.pose.fov;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+  world.grass.uniforms.uCamPos.value.copy(camera.position);
+  for (let i = 0; i < 3; i++) {
+    world.update(1 / 60, camera, subject);
+    world.endLights();
+    engine.render(1 / 60);
+  }
+  const H = world.H;
+  const inTerrain = underground ? !H.caveOpen(x, z) || H.floorAt(x, z) > y || H.ceilAt(x, z) < y : H.h(x, z) > y;
+  const waterHeight = world.waterAt(subject.x, subject.z, subject.y + 1);
+  const wetOrigin = waterHeight > subject.y + 0.1;
+  return { buffer: engine.renderer.domElement.toDataURL('image/jpeg', 0.92).split(',')[1], inTerrain,
+    wetOrigin, waterHeight: wetOrigin ? waterHeight : null,
+    position: camera.position.toArray(), orientation: camera.quaternion.toArray(),
+    scale: engine.dynScale, hour: job.hour, overcast: world.sky.overcast, underground,
+    fov: camera.fov, story: { survey: 'fully awake, all fires lit' } };
+}
+
+const results = {};
+for (const role of ['prior', 'candidate']) {
+  const run = report.cleanRuns[role];
+  const revision = report.revisions[role];
+  const dist = join(run, revision.source, 'dist');
+  if (hash(readFileSync(join(dist, 'assets', revision.bundle))) !== revision.bundleSha256) throw Error('Frozen game bundle changed for ' + role);
+  const server = await preview({ configFile: false, root: join(run, revision.source),
+    build: { outDir: dist }, preview: { host: '127.0.0.1', port: 0, strictPort: true } });
+  const address = 'http://127.0.0.1:' + server.httpServer.address().port + '/?title=0&look=cel';
+  const session = 'zone-retake-' + randomUUID();
+  let page;
+  try {
+    page = await connect(await browserUrlAsync(session));
+    let viewport = '';
+    let identity;
+    for (const job of jobs) {
+      const next = job.width + 'x' + job.height;
+      if (viewport !== next) {
+        await page.viewport(job.width, job.height, 1);
+        await page.open(address);
+        await page.eval('new Promise(resolve=>{const id=setInterval(()=>{if(window.__mg?.time>.3){clearInterval(id);resolve(true)}},100)})', 60000);
+        identity = await page.eval('(' + prepare + ')()');
+        if (identity.bundle !== revision.bundle) throw Error('Browser loaded a different game bundle');
+        viewport = next;
+      }
+      const { buffer, ...state } = await page.eval('(' + render + ')(' + JSON.stringify(job) + ')', 60000);
+      const picture = Buffer.from(buffer, 'base64');
+      if (picture[0] !== 0xff || picture[1] !== 0xd8) throw Error('Renderer did not return a JPEG');
+      const image = join(output, job.stem + '-' + role + '.jpg');
+      const receipt = join(output, job.stem + '-' + role + '.json');
+      const view = job.view ?? (job.entry.mode === 'dense-portrait' ? 'p' : 'd');
+      writeFileSync(image, picture);
+      writeFileSync(receipt, JSON.stringify({ id: (routeMode ? 'route-stress/' : 'spatial/') + job.id, view, width: job.width, height: job.height, hud: false,
+        cameraClass: routeMode ? 'frozen route stress lens' : 'frozen spatial lens', origin: job.entry.origin, frame: job.id.split('@').at(-1),
+        imageSha256: hash(picture), sourceRevision: revision.head, poseSource: report.revisions.prior.head,
+        poseSha256: hash(JSON.stringify(job.pose)), ...identity, ...state }, null, 2) + '\n');
+      (results[job.id] ??= {})[role] = { image, receipt, inTerrain: state.inTerrain, wetOrigin: state.wetOrigin };
+    }
+  } finally {
+    page?.close();
+    await closeSession(session);
+    await server.close();
+  }
+}
+writeFileSync(join(output, 'retakes.json'), JSON.stringify({ cleanRuns: report.cleanRuns, entries: results }, null, 2) + '\n');
+console.log(jobs.length + ' spatial poses retaken in both builds; visual inspection pending');

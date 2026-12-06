@@ -1,0 +1,479 @@
+{
+  "gameReports": [
+    {
+      "role": "prior",
+      "revision": "ada3555df2828b971e2dcb8e052a5ae03d404353",
+      "bundleSha256": "ccf6ac0f7210f8117a9d7fa26243d64badbec8a80c0c59aa88e28a7eaf09a56a"
+    },
+    {
+      "role": "candidate",
+      "revision": "24017070d8e06a4cfa36f2dda5aa3864b9bf606c",
+      "bundleSha256": "c1ddae97b13a8cdeb92070a2cd72ba0a2afb39914e4705b3b41da1d3bcc710f9"
+    }
+  ],
+  "epsilon": {
+    "positionMetres": 0.01,
+    "rotationDegrees": 0.05,
+    "fovDegrees": 0.005
+  },
+  "modes": [
+    {
+      "mode": "dense-desktop",
+      "origins": 400,
+      "views": 28800,
+      "affectedOrigins": 400,
+      "exactViews": 5594,
+      "retakeViews": 23206,
+      "inaccessibleOrigins": 102,
+      "identicalSheets": 0
+    },
+    {
+      "mode": "dense-portrait",
+      "origins": 400,
+      "views": 28800,
+      "affectedOrigins": 400,
+      "exactViews": 5553,
+      "retakeViews": 23247,
+      "inaccessibleOrigins": 102,
+      "identicalSheets": 0
+    },
+    {
+      "mode": "overview",
+      "origins": 528,
+      "views": 2640,
+      "affectedOrigins": 528,
+      "exactViews": 1145,
+      "retakeViews": 1495,
+      "inaccessibleOrigins": 114,
+      "identicalSheets": 0
+    }
+  ],
+  "inspectedOrigins": 7,
+  "inspectedViews": 8,
+  "queuedOrigins": 1328,
+  "regressions": 5,
+  "missingExactViews": 47946,
+  "completedSpatialApproval": false,
+  "observations": [
+    {
+      "pose": "dense-desktop/cell-00-00@11",
+      "packet": "exact-predecessor-retakes",
+      "matched": true,
+      "calibrated": true,
+      "retainsPriorPose": true,
+      "status": "regression flagged",
+      "observations": [
+        {
+          "scene": "dense-desktop/cell-00-00@11",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "prior",
+            "materials": "prior",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [
+              "missing silhouette",
+              "camera pressed against terrain"
+            ],
+            "candidate": [
+              "missing silhouette",
+              "camera pressed against terrain"
+            ]
+          }
+        },
+        {
+          "scene": "dense-desktop/cell-00-00@11",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        }
+      ]
+    },
+    {
+      "pose": "dense-desktop/cell-10-10@12",
+      "packet": "native-pilot",
+      "matched": true,
+      "calibrated": true,
+      "retainsPriorPose": false,
+      "status": "no loss in inspected view",
+      "observations": [
+        {
+          "scene": "dense-desktop/cell-10-10@12",
+          "kind": "real",
+          "votes": {
+            "overall": "tie",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        },
+        {
+          "scene": "dense-desktop/cell-10-10@12",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        }
+      ]
+    },
+    {
+      "pose": "dense-desktop/cell-11-14@12",
+      "packet": "wet-origins",
+      "matched": true,
+      "calibrated": true,
+      "retainsPriorPose": true,
+      "status": "no loss in inspected view",
+      "observations": [
+        {
+          "scene": "dense-desktop/cell-11-14@12",
+          "kind": "real",
+          "votes": {
+            "overall": "tie",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        },
+        {
+          "scene": "dense-desktop/cell-11-14@12",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        }
+      ]
+    },
+    {
+      "pose": "dense-portrait/cell-13-10@48",
+      "packet": "native-pilot",
+      "matched": true,
+      "calibrated": true,
+      "retainsPriorPose": false,
+      "status": "regression flagged",
+      "observations": [
+        {
+          "scene": "dense-portrait/cell-13-10@48",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "prior",
+            "materials": "prior",
+            "grounding": "candidate",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [
+              "missing tower silhouette"
+            ],
+            "candidate": [
+              "missing tower silhouette"
+            ]
+          }
+        },
+        {
+          "scene": "dense-portrait/cell-13-10@48",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        }
+      ]
+    },
+    {
+      "pose": "dense-portrait/cell-13-10@49",
+      "packet": "exact-predecessor-retakes",
+      "matched": true,
+      "calibrated": true,
+      "retainsPriorPose": true,
+      "status": "regression flagged",
+      "observations": [
+        {
+          "scene": "dense-portrait/cell-13-10@49",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [
+              "missing silhouette"
+            ],
+            "candidate": [
+              "missing silhouette"
+            ]
+          }
+        },
+        {
+          "scene": "dense-portrait/cell-13-10@49",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        }
+      ]
+    },
+    {
+      "pose": "dense-portrait/cell-14-17@12",
+      "packet": "wet-origins",
+      "matched": true,
+      "calibrated": true,
+      "retainsPriorPose": true,
+      "status": "no loss in inspected view",
+      "observations": [
+        {
+          "scene": "dense-portrait/cell-14-17@12",
+          "kind": "real",
+          "votes": {
+            "overall": "tie",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        },
+        {
+          "scene": "dense-portrait/cell-14-17@12",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        }
+      ]
+    },
+    {
+      "pose": "overview/room-drowned_steps@2",
+      "packet": "wet-origins",
+      "matched": true,
+      "calibrated": true,
+      "retainsPriorPose": true,
+      "status": "regression flagged",
+      "observations": [
+        {
+          "scene": "overview/room-drowned_steps@2",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "prior",
+            "materials": "prior",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        },
+        {
+          "scene": "overview/room-drowned_steps@2",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        }
+      ]
+    },
+    {
+      "pose": "overview/room-sunken_mill@0",
+      "packet": "native-pilot",
+      "matched": true,
+      "calibrated": true,
+      "retainsPriorPose": false,
+      "status": "regression flagged",
+      "observations": [
+        {
+          "scene": "overview/room-sunken_mill@0",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "prior",
+            "value": "tie",
+            "materials": "prior",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [
+              "missing waterwheel silhouette",
+              "camera grazing water surface"
+            ],
+            "candidate": [
+              "missing waterwheel silhouette",
+              "camera grazing water surface"
+            ]
+          }
+        },
+        {
+          "scene": "overview/room-sunken_mill@0",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          }
+        }
+      ]
+    }
+  ]
+}

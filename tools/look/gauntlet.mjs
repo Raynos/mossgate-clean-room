@@ -184,8 +184,17 @@ const stillFrames = stills.flatMap(item => (item.views ?? layouts).map(layout =>
   const name = (item.views ?? layouts).length > 1 ? item.id + '-' + layout : item.id;
   return evidence(item.id, layout, name, selected(item.id, 'stills'), item.detail);
 }));
-const reachableFrames = reachable.flatMap(item => item.views.map(layout =>
-  evidence(item.id, layout, item.id + '-' + layout, selected(item.id, 'reachable/'))));
+const reachableFrames = reachable.flatMap(item => item.views.map(layout => {
+  const frame = evidence(item.id, layout, item.id + '-' + layout, selected(item.id, 'reachable/'));
+  const route = frame.camera?.route;
+  if (!route?.player) return frame;
+  const [x, , z] = route.player;
+  const goal = route.stop ?? item.stop;
+  const stopError = Math.hypot(x - goal[0], z - goal[1]);
+  const postKeyupDrift = route.postKeyupDrift ?? null;
+  return { ...frame, routeChecks: { requestedStop: goal, finalPosition: route.player, stopError, postKeyupDrift,
+    control: stopError <= 2.5 && (postKeyupDrift === null || postKeyupDrift <= 1.5) ? 'at intended stop' : 'drift stress view' } };
+}));
 const motionFrames = clips.flatMap(item => {
   const views = item.views ?? ['p'];
   return views.flatMap(layout => Array.from({length: 5}, (_, index) => {
@@ -223,7 +232,8 @@ const totals = Object.fromEntries(categories.concat('clips', 'reachable').map(ca
 const modules = productionModules(base);
 const cameraChecks = revision.cameraLock ? verifyCameras(run, revision.cameraLock, [...stillFrames, ...reachableFrames]) : null;
 const reviewablePoses = new Set(reachableFrames.filter(frame => frame.camera?.cameraClass === 'reachable'
-  && frame.camera.route?.grounded && cameraChecks?.some(camera => camera.stem === frame.stem && camera.pass))
+  && frame.camera.route?.grounded && frame.routeChecks.control === 'at intended stop'
+  && cameraChecks?.some(camera => camera.stem === frame.stem && camera.pass))
   .map(frame => frame.id + '@' + frame.layout));
 const receiptPath = process.env.LOOK_BLIND_RECEIPT;
 const poolPath = process.env.LOOK_HELD_OUT_POOL;
