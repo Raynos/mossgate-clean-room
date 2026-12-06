@@ -20,7 +20,15 @@ const targets = new Map(lock.files.map(file => [file.plate, file]));
 const targetHashes = new Set(lock.files.map(file => file.sha256));
 const [command, directory, ...args] = process.argv.slice(2);
 if (!['plan', 'run', 'audit', 'retake', 'retry-calibration'].includes(command) || !directory) {
-  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> | run <queue directory> [--mode=MODE] [--through=PACKET] [--limit=N] | audit <queue directory> | retake <queue directory> [--limit=N] | retry-calibration <queue directory> [--limit=N]');
+  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> [--exclude-origins=FILE] | run <queue directory> [--mode=MODE] [--through=PACKET] [--limit=N] [--exclude-origins=FILE] | audit <queue directory> | retake <queue directory> [--limit=N] | retry-calibration <queue directory> [--limit=N]');
+}
+
+function excludedOrigins(option) {
+  const ids = option ? read(resolve(option.slice('--exclude-origins='.length))) : [];
+  if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string' || !id.trim())) {
+    throw Error('Expected a JSON array of withheld origin IDs');
+  }
+  return new Set(ids);
 }
 
 function sourceMatrix(mode, role) {
@@ -31,9 +39,10 @@ function sourceMatrix(mode, role) {
   return { survey, records: new Map(survey.records.map(record => [record.id, record])) };
 }
 
-async function plan(reportDir, output, commitment, seed) {
+async function plan(reportDir, output, commitment, seed, options) {
   if (!output || !commitment || !seed) throw Error('A report, output, written commitment and private seed file are required');
   const report = read(join(reportDir, 'zone-report.json'));
+  const excluded = excludedOrigins(options.find(arg => arg.startsWith('--exclude-origins=')));
   mkdirSync(output);
   mkdirSync(join(output, 'proofs'));
   mkdirSync(join(output, 'inputs'));
@@ -48,6 +57,10 @@ async function plan(reportDir, output, commitment, seed) {
     const tiles = mode.mode === 'overview' ? 5 : 72;
     for (const cell of mode.cells) {
       const id = 'sheet/' + mode.mode + '/' + cell.id;
+      if (excluded.has(cell.id)) {
+        blocked.push({ id, mode: mode.mode, origin: cell.id, tiles, problem: 'withheld for a later blind review' });
+        continue;
+      }
       const habitat = zoneHabitat({ ...cell, origin: cell.id }, zoneAt);
       const target = targets.get(registry.variants[habitat]?.clear?.[0]);
       if (!target || !cell.before || !cell.after || cell.retakes.length || cell.poseRows.length !== tiles) {
@@ -94,7 +107,8 @@ async function plan(reportDir, output, commitment, seed) {
     }
   }
   save(join(output, 'sheet-queue.json'), { version: 1, report: reportDir, revisions: report.revisions, packets, blocked });
-  console.log(`${eligible.length} complete sheet pairs in ${packets.length} packets; ${blocked.length} cells await a matched sheet pair`);
+  const withheld = blocked.filter(cell => excluded.has(cell.origin)).length;
+  console.log(`${eligible.length} complete sheet pairs in ${packets.length} packets; ${withheld} withheld; ${blocked.length - withheld} blocked`);
 }
 
 const runFile = promisify(execFile);
@@ -108,12 +122,18 @@ async function run(directory, args, selected) {
   const packets = queue.packets.filter(packet => mode === undefined || packet.cells.every(cell => cell.mode === mode));
   if (mode !== undefined && !packets.length) throw Error('Unknown or empty review mode: ' + mode);
   const through = args.find(arg => arg.startsWith('--through='))?.slice('--through='.length);
+  const exclusion = args.find(arg => arg.startsWith('--exclude-origins='));
   const throughIndex = through === undefined ? packets.length - 1 : packets.findIndex(packet => packet.id === through);
   if (through !== undefined && throughIndex < 0) throw Error('Unknown final packet: ' + through);
   const pending = packets.slice(0, throughIndex + 1).filter(packet => (!selected || selected.has(packet.id)) &&
     !existsSync(join(directory, 'sealed', packet.id, 'receipt.json'))).slice(0, limit);
   await Promise.all(Array.from({ length: capacity }, async () => {
     for (let packet = pending.shift(); packet; packet = pending.shift()) {
+      const reserved = excludedOrigins(exclusion);
+      if (packet.cells.some(cell => reserved.has(cell.origin))) {
+        console.log(packet.id + ' remains pending because it includes a withheld origin');
+        continue;
+      }
       if (hash(readFileSync(packet.input)) !== packet.inputSha256) throw Error('Packet input changed: ' + packet.id);
       try {
         const { stdout } = await runFile(process.execPath, [join(root, 'tools/look/gauntlet-blind.mjs'), packet.input],
@@ -195,7 +215,15 @@ function audit(directory) {
     }
   }
   const whole = rows.filter(row => row.wholeCell);
+  const surfaceModes = ['dense-desktop', 'dense-portrait', 'overview'];
+  const reviewedSurface = new Map();
+  for (const row of whole) {
+    if (!surfaceModes.includes(row.mode) || !/^cell-\d{2}-\d{2}$/.test(row.origin)) continue;
+    reviewedSurface.set(row.origin, (reviewedSurface.get(row.origin) ?? 0) + 1);
+  }
   const stats = { cells: rows.length + queue.blocked.length, wholeCellsInspected: whole.length,
+    surfaceOriginsInspectedInEveryLayout: [...reviewedSurface.values()].filter(count => count === surfaceModes.length).length,
+    withheldRows: queue.blocked.filter(row => row.problem === 'withheld for a later blind review').length,
     entireCellsWithNoLoss: rows.filter(row => row.status === 'non-loss').length,
     pending: rows.filter(row => ['pending', 'unverified', 'incomplete visual review'].includes(row.status)).length + queue.blocked.length,
     exactPosesAwaitingNativeReview: rows.reduce((sum, row) => sum + (row.nativeRetakes?.length ?? 0), 0) };
@@ -253,7 +281,7 @@ async function retake(directory, args) {
   save(donePath, [...done, ...selection]);
 }
 
-if (command === 'plan') await plan(resolve(directory), args[0] && resolve(args[0]), args[1], args[2]);
+if (command === 'plan') await plan(resolve(directory), args[0] && resolve(args[0]), args[1], args[2], args.slice(3));
 else if (command === 'run') await run(resolve(directory), args);
 else if (command === 'retake') await retake(resolve(directory), args);
 else if (command === 'retry-calibration') await retryCalibration(resolve(directory), args);

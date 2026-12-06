@@ -12,7 +12,7 @@ const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const bytes = path => readFileSync(path);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const save = (path, data) => writeFileSync(path, JSON.stringify(data, null, 2) + '\n');
-const modes = ['dense-desktop', 'dense-portrait', 'overview'];
+const modes = ['dense-desktop', 'dense-portrait', 'overview', 'boundary-desktop', 'boundary-portrait'];
 const EPSILON = { positionMetres: 0.01, rotationDegrees: 0.05, fovDegrees: 0.005 };
 const escape = value => String(value).replace(/[&<>"']/g, item =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[item]);
