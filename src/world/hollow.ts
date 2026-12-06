@@ -327,10 +327,17 @@ export function buildHollow(H: Heights): PropSet {
   pondRevetment(ps,gh);
   for (let i = 0; i < 26; i++) {
     const a = (i / 26) * Math.PI * 2 + r() * 0.15;
-    const rr = wetBankRadius(gh,a) + (i%5===0 ? 1.12 : -.48) + r()*.42;
-    const x = P.pond[0] + Math.cos(a) * rr, z = P.pond[1] + (Math.sin(a) * rr) / 1.15;
-    if (Math.abs(a - 1.57) < 0.25) continue; // leave the jetty clear
-    ps.stone.ico(0.38 + r() * 0.42, 1, [x, gh(x, z) + 0.05, z, r(), r() * 6, r(), 1, 0.55, 1], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.1, flat: true, seed: i });
+    const offset = r() * .42;
+    if (Math.abs(a - 1.57) < .25) continue;
+    // Keep the original world-generator sequence for the jetty, reeds and beds.
+    const size = .38 + r() * .42, rx = r(), ry = r() * 6, rz = r();
+    const gap = i === 9 ? 2.22 : i === 18 ? 4.39 : i === 21 ? 5.16 : null;
+    if (gap === null) continue;
+    // Only three low foundation stones emerge, in actual missing coping bays.
+    const rr = wetBankRadius(gh, gap) + .04 + offset * .24;
+    const x = P.pond[0] + Math.cos(gap)*rr, z = P.pond[1] + Math.sin(gap)*rr/1.15;
+    ps.stone.ico(size * .70, 1, [x, gh(x,z) - .055, z, rx*.12, ry, rz*.12, 1,.43,.83],
+      {color:C.stoneDark, colorTop:C.stoneLight, lumpy:.08, flat:true, seed:i});
   }
   {
     const jx = P.pond[0], jz = P.pond[1] + 8.3;
@@ -348,9 +355,9 @@ export function buildHollow(H: Heights): PropSet {
   for (const [a0, a1] of [[2.5, 3.5], [4.5, 5.2], [0.2, 0.75]] as const) {
     const n = Math.round((a1 - a0) * 9);
     for (let i = 0; i < n; i++) {
-      const a = a0 + ((i + r() * 0.8) / n) * (a1 - a0), rr = 7.3 + r() * 0.9; // (the waterline is 8 m out)
+      const a = a0 + ((i + r() * 0.8) / n) * (a1 - a0), rr = (a0 < 1 ? 7.73 : 7.3) + r() * (a0 < 1 ? .50 : .9); // (the waterline is 8 m out)
       const x = P.pond[0] + Math.cos(a) * rr, z = P.pond[1] + (Math.sin(a) * rr) / 1.15;
-      reeds(ps, x, POND_Y, z, 0.7 + r() * 0.5, 300 + i + Math.round(a0 * 10));
+      reeds(ps, x, POND_Y, z, (0.7 + r() * 0.5) * (a0 < 1 ? .74 : 1), 300 + i + Math.round(a0 * 10));
       if (i % 3 === 1) ps.stone.ico(0.22 + r() * 0.2, 1, [x + r() - 0.5, POND_Y + 0.02, z + r() - 0.5, r(), r() * 6, r(), 1, 0.5, 1], { color: 0x4f5a5e, colorTop: 0x8f9a98, lumpy: 0.1, flat: true, seed: 70 + i });
     }
   }
@@ -358,7 +365,7 @@ export function buildHollow(H: Heights): PropSet {
   for (let i = 0; i < 14; i++) lilyRaft(ps,i,r(),r(),r(),r()*6);
 
   // (three knots of mossed stones sit half under the water off the west and south bank, with open water between,
-  // so the bank's pale shallows are a broken line; the jetty lays a few short dark strokes on the water at its foot;
+  // so the bank's pale shallows are a broken line; the jetty's reflected posts sit on open water;
   // and worn flat stones show through the earth along the edges of the yard's four roads, a few together and then none)
   {
     const q = mulberry32(4107);
@@ -374,8 +381,6 @@ export function buildHollow(H: Heights): PropSet {
         if (i % 2 === 0) ps.leaf.ico(s * 0.62, 0, [x + (q() - 0.5) * 0.1, POND_Y + s * 0.3, z + (q() - 0.5) * 0.1, 0, q() * 6, 0, 1, 0.3, 1], { color: 0x4f8a3e, colorTop: 0x8cc25a, flat: true });
       }
     }
-    const jx = P.pond[0], jz = P.pond[1] + 8.3 - 2.7;
-    for (const [w, dz, dx] of [[1.7, 0.1, 0], [1.25, 0.36, 0.12], [1.45, 0.62, -0.1], [0.7, 0.9, 0.2]] as const) ps.leaf.box(w, 0.012, 0.11, [jx + dx, POND_Y + 0.012, jz - dz], { color: 0x27455a, flat: true });
     for (let ri = 0; ri < 4; ri++) {
       const R = ROADS[ri], A = R.pts[0], B = R.pts[1], L = Math.min(30, Math.hypot(B[0] - A[0], B[1] - A[1]));
       const ux = (B[0] - A[0]) / Math.hypot(B[0] - A[0], B[1] - A[1]), uz = (B[1] - A[1]) / Math.hypot(B[0] - A[0], B[1] - A[1]);

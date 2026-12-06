@@ -37,7 +37,7 @@ export function pondRevetment(ps: PropSet, ground: Ground): void {
   for(let i=0;i<stones;i++){
     const a=limits[i]+.0028,b=limits[i+1]-.0028,m=(a+b)/2;
     // A worn gap leads onto the jetty. Two slumped intervals admit reeds.
-    if(Math.abs(m-Math.PI/2)<.155 || (m>2.17&&m<2.29) || (m>5.08&&m<5.22))continue;
+    if (Math.abs(m-Math.PI/2)<.155 || (m>2.17&&m<2.29) || (m>5.08&&m<5.22)) continue;
     const ra=wetBankRadius(ground,a), rb=wetBankRadius(ground,b);
     const sunk=.14*Math.max(0,Math.sin(m*3.2+1.0))**5;
     const top=POND_Y+.39+r()*.13-sunk, toe=POND_Y-.075-r()*.07;
@@ -52,9 +52,15 @@ export function pondRevetment(ps: PropSet, ground: Ground): void {
     const backA=row(a,ra,outer,toe),backB=row(b,rb,outer,toe);
     const crown=[0xb3a787,0xc7b99b,0xb2ab91,0xaa9b86,0x9e9e85][i%5];
     const heel=[0x5d665c,0x726e65,0x6a625d][i%3];
-    face(footA,footB,p,l,0x3f514e,heel);
-    face(l,p,pp,ll,heel,crown); face(ll,pp,q,o,crown);
-    face(o,q,backB,backA,heel); face(footB,backB,q,p,heel); face(backA,footA,l,o,heel);
+    // Keep the original pigment and planting sequence even across a washed-out bay.
+    // Judge clearance from the ends, including a resting plank's slight yaw.
+    const besideDeck = Math.sin(m) > 0 && Math.min(Math.abs(l[0]),Math.abs(p[0])) < 1.35;
+    const missing = [2.22, 4.39, 5.16].some(angle => a < angle + .065 && b > angle - .065);
+    if (!besideDeck && !missing) {
+      face(footA,footB,p,l,0x3f514e,heel);
+      face(l,p,pp,ll,heel,crown); face(ll,pp,q,o,crown);
+      face(o,q,backB,backA,heel); face(footB,backB,q,p,heel); face(backA,footA,l,o,heel);
+    }
     // A seam of damp leaf mould beds the stones into the higher ground.
     const end=(angle:number,rr:number,width:number):Point=>{
       const [x,z]=bankPoint(angle,rr+width);return [x,ground(x,z)+.018,z];
