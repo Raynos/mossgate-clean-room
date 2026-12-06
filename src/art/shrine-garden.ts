@@ -236,8 +236,68 @@ export function shelterSurface(a: number, t: number): [number, number, number] {
   ];
 }
 
+function shelterRunoff(): THREE.Mesh {
+  const water = new Geo(), pool = new THREE.SphereGeometry(1, 9, 3, 0, circle, 0, Math.PI / 2);
+  // A pool sits in the plane of the blade. Only its domed shoulder breaks
+  // the surface. At the rolled margin it feeds a heavier, vertical drop.
+  function poolAt(a: number, t: number, radius: number): void {
+    const p = new THREE.Vector3(...shelterSurface(a, t));
+    const tangent = new THREE.Vector3(...shelterSurface(a + .003, t)).sub(p).normalize();
+    const radial = new THREE.Vector3(...shelterSurface(a, t - .003)).sub(p).negate();
+    const normal = new THREE.Vector3().crossVectors(tangent, radial).normalize();
+    const across = new THREE.Vector3().crossVectors(tangent, normal);
+    const transform = new THREE.Matrix4().makeBasis(tangent, normal, across)
+      .scale(new THREE.Vector3(radius * 1.32, radius * .57, radius))
+      .setPosition(p.addScaledVector(normal, .001));
+    water.add(pool, {}, transform);
+  }
+  // Water gathers at separate low tips. Small shoulders beside the two
+  // fullest tips stay on the wet leaf while the lower lens hangs beneath it.
+  for (const [index, offset, size, length] of [
+    [0, 0, 1.04, .092], [2, 0, .68, .056], [4, 0, 1.02, .087],
+    [4, .17, .65, .047], [5, 0, .72, .079], [7, 0, .81, .088],
+  ]) {
+    const angle = ribDirection(shelterRibs[index], 1) + offset;
+    const [x, y, z] = shelterSurface(angle, 1);
+    water.lathe([[0, -length], [.018 * size, -length * .91], [.030 * size, -length * .69],
+      [.026 * size, -length * .45], [.010 * size, -length * .22], [.007 * size, .001]], 8,
+      [x, y, z], {});
+    poolAt(angle, .996, .029 * size);
+    if (index === 0) poolAt(angle + .078, .975, .017 * size);
+  }
+  for (const [a, t, r] of [[.62, .93, .035], [.67, .90, .015], [2.53, .96, .034], [4.10, .86, .028]]) poolAt(a, t, r);
+  pool.dispose();
+  const material = new THREE.ShaderMaterial({
+    uniforms: G, transparent: true, depthWrite: false,
+    vertexShader: `varying vec3 wp, wn;
+      void main() {
+        wp = (modelMatrix * vec4(position, 1.)).xyz;
+        wn = mat3(modelMatrix) * normal;
+        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.);
+      }`,
+    fragmentShader: `uniform vec3 uCamPos, uSkyColor, uSunColor, uSunDir;
+      varying vec3 wp, wn;
+      void main() {
+        vec3 N=normalize(wn), V=normalize(uCamPos-wp), R=reflect(-V,N);
+        float edge=1.-max(dot(N,V),0.);
+        vec3 opening=normalize(vec3(uSunDir.x*.66, .86, uSunDir.z*.66));
+        float cloud=smoothstep(.77,.94,dot(R,opening));
+        vec3 focus=normalize(vec3(-uSunDir.x*.69,-1.,-uSunDir.z*.69));
+        float lower=smoothstep(.50,.77,dot(N,focus))*smoothstep(.13,.43,dot(N,V));
+        float rim=smoothstep(.39,.78,edge)*(.23+.77*smoothstep(-.60,.36,R.y));
+        float reflection=max(max(cloud,.94*lower),.73*rim);
+        vec3 sky=uSkyColor*.85+uSunColor*.56;
+        vec3 tint=mix(vec3(.041,.078,.035),sky*vec3(.52,.65,.62),smoothstep(-.30,.55,R.y));
+        vec3 water=mix(tint,sky*vec3(.94,.98,.96),reflection);
+        gl_FragColor=vec4(water,.23+.24*edge+.49*reflection);
+      }`,
+  });
+  veilBlend(material, false);
+  return new THREE.Mesh(water.build({ smooth: true }), material);
+}
+
 export function shelterLeaf(): THREE.Mesh {
-  const rings = 14,
+  const rings = 13,
     sectors = 96;
   const positions: number[] = [],
     fields: number[] = [],
@@ -246,21 +306,30 @@ export function shelterLeaf(): THREE.Mesh {
   const deep = new THREE.Color(0x305427),
     fresh = new THREE.Color(0x7f9b39),
     pigment = new THREE.Color();
-  function bladePoint(a: number, t: number) {
+  function bladePoint(a: number, t: number, folded = false) {
     const p = shelterSurface(a, t),
       ridge = bladeRidge(a, t);
     const swale = 0.5 + 0.5 * Math.sin(3 * a + 0.4 + 2.2 * t);
+    // Turn the tissue back under its existing edge. Runoff and the game's
+    // splash sampler still meet the same top surface.
+    if (folded) {
+      const turn = .016 + .022 * swale;
+      p[0] -= Math.cos(a) * turn;
+      p[1] -= .008 + .009 * ridge;
+      p[2] -= Math.sin(a) * turn;
+    }
     positions.push(...p);
-    fields.push(t, ridge, swale);
+    fields.push(folded ? 1.07 : t, ridge, swale);
     pigment
       .copy(deep)
       .lerp(fresh, 0.2 + 0.35 * t + 0.12 * swale + 0.1 * Math.sin(Math.PI * t) - 0.14 * ridge * t);
     colors.push(pigment.r, pigment.g, pigment.b);
   }
   bladePoint(0, 0);
-  for (let ring = 1; ring <= rings; ring++)
+  for (let ring = 1; ring <= rings + 1; ring++)
     for (let s = 0; s < sectors; s++) {
-      bladePoint((circle * s) / sectors, ring / rings);
+      const t = ring < rings - 1 ? ring / (rings - 1) : ring === rings - 1 ? .966 : 1;
+      bladePoint((circle * s) / sectors, t, ring > rings);
       const a = 1 + (ring - 1) * sectors + s,
         b = 1 + (ring - 1) * sectors + ((s + 1) % sectors);
       if (ring === 1) indices.push(0, b, a);
@@ -300,14 +369,18 @@ export function shelterLeaf(): THREE.Mesh {
     float tissue=.32*leafField.z+.21*(1.-rib)+.20*fleck+.27*facing;
     float window=smoothstep(.793,.887,t+.25*(tissue-.48))*(.20+.80*facing);
     float reflected=smoothstep(.635,.669,t*.60+.32*tissue+.10*leafField.z);
-    float rim=smoothstep(.963,.997,t)*(.42+.58*facing);
+    // A sliver of thinner tissue turns into the sky at the lip. The
+    // broad green border stays in shade between these short wet shoulders.
+    float edgeLight=smoothstep(.38,.68,.39*leafField.z+.23*fleck+.35*facing+.20*rib);
+    float shoulder=smoothstep(.964,.997,t)*(1.-smoothstep(1.008,1.069,t));
+    float rim=shoulder*(.14+.86*edgeLight)*(.63+.37*facing);
     vec3 sky=uSkyColor*.54+uSunColor*.46;
     if(!gl_FrontFacing){
       // Thick cool tissue cuts most transmission. Small thin sectors can
       // glow near the edge without brightening the entire underside.
       col*=vec3(.59,.76,.65)*(.88+.21*leafField.z);
       col+=sky*vec3(.021,.040,.014)*(.53+.47*fleck);
-      col+=sky*vec3(.32,.33,.061)*window*(1.-.65*rib);
+      col+=sky*vec3(.25,.28,.054)*window*(1.-.65*rib);
       col+=sky*vec3(.062,.085,.031)*reflected;
     }else{
       col*=vec3(.86,.99,.82)*(.83+.26*tissue);
@@ -320,7 +393,9 @@ export function shelterLeaf(): THREE.Mesh {
       float wet=pow(max(0.,dot(reflect(-uSunDir,N),view)),30.);
       col+=sky*vec3(.18,.22,.19)*wet*smoothstep(.45,.74,fleck);
     }
-    col+=sky*vec3(.31,.31,.069)*rim;
+    col+=sky*vec3(.72,.61,.21)*rim;
+    float film=smoothstep(.987,.999,t)*(1.-smoothstep(1.002,1.039,t));
+    col+=sky*vec3(.31,.36,.23)*film*smoothstep(.41,.76,edgeLight*rib);
     gl_FragColor =`,
     );
   const bladeMesh = new THREE.Mesh(canopy, leafMaterial);
@@ -379,63 +454,12 @@ export function shelterLeaf(): THREE.Mesh {
       }
       frame.sweep(fork, 4, { color: 0x526e31, colorTop: 0x78883b }, 0.68);
     }
-    // Runoff collects on the tips. A bright shoulder and the darker lens of
-    // water below it make each hanging bead readable from either side.
-    if (i % 3 !== 1) {
-      const [x, y, z] = shelterSurface(ribDirection(rib, 1), 1);
-      const scale = 0.73 + 0.24 * Math.sin(i * 1.8);
-      frame.lathe(
-        [
-          [0.004, 0],
-          [0.021, 0.004],
-          [0.027, 0.021],
-          [0.025, 0.035],
-          [0.01, 0.057],
-          [0.004, 0.077],
-        ],
-        9,
-        [x, y - 0.073 * scale, z, 0, 0, 0, scale, scale, scale],
-        { color: 0x6e9181, colorTop: 0xcbe2c2 },
-      );
-      frame.sphere(
-        1,
-        [
-          x - 0.009 * scale,
-          y - 0.045 * scale,
-          z + 0.017 * scale,
-          0,
-          0,
-          0,
-          0.008 * scale,
-          0.014 * scale,
-          0.006 * scale,
-        ],
-        { color: 0xdcedce, colorTop: 0xf5f9df },
-        6,
-        4,
-      );
-    }
-  }
-  for (const [a, t, size] of [
-    [0.61, 0.77, 0.03],
-    [2.54, 0.91, 0.025],
-    [4.1, 0.73, 0.037],
-    [5.77, 0.88, 0.029],
-  ]) {
-    const [x, y, z] = shelterSurface(a, t);
-    frame.sphere(
-      1,
-      [x, y + 0.008, z, 0, a, 0, size, 0.4 * size, 0.78 * size],
-      { color: 0x769879, colorTop: 0xdce6bf },
-      8,
-      5,
-    );
   }
   const mesh = new THREE.Mesh(
     frame.build({ smooth: true }),
     toon({ vertexColors: true, side: THREE.DoubleSide }),
   );
-  mesh.add(bladeMesh);
+  mesh.add(bladeMesh, shelterRunoff());
   mesh.castShadow = true;
   return mesh;
 }
