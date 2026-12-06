@@ -191,12 +191,30 @@ export function buildSinkhole(ps: PropSet, H: Heights): void {
   // the warning post with its lantern and a skull-and-crossed-reeds board
   {
     const x = 148.5, z = 178.2, y = g(x, z);
-    W.limb(x, y - 0.5, z, x, y + 2.9, z, 0.1, 0.08, 5, { color: C.timber, colorTop: C.timberLight });
-    W.limb(x, y + 2.8, z, x - 0.8, y + 3.0, z + 0.1, 0.06, 0.05, 4, { color: C.timber });
+    const bark = { color: 0x594838, colorTop: 0x8d7551, flat: true };
+    W.sweep([[x,y-0.5,z,0.14],[x+0.07,y+0.9,z,0.13],[x+0.22,y+2.16,z+0.02,0.11],
+      [x+0.27,y+2.78,z+0.04,0.10],[x+0.38,y+3.16,z+0.07,0.055]], 6, bark);
+    W.limb(x + 0.27, y + 2.77, z + 0.04, x - 0.8, y + 3.0, z + 0.1, 0.085, 0.055, 5, bark);
     hangingLantern(ps, x - 0.75, y + 2.95, z + 0.1, 0.4, true);
-    W.box(0.9, 0.6, 0.06, [x, y + 1.7, z - 0.1, 0, 0.3, -0.12], { color: 0xd8c08a, colorTop: 0xe8d6a8 });
-    W.box(0.5, 0.08, 0.02, [x, y + 1.75, z - 0.06, 0, 0.3, 0.6], { color: C.cloth });
-    W.box(0.5, 0.08, 0.02, [x, y + 1.75, z - 0.06, 0, 0.3, -0.6], { color: C.cloth });
+    // Face the planked warning toward the boardwalk. Two turns of cord run
+    // through the planks and behind the pole, below the lantern bracket.
+    ps.at(x + 0.22, y + 2.18, z + 0.02, -2.64, 1, () => {
+      const paint = { color: 0x653c2f, plain: true }, timber = { color: 0xb39b73, colorTop: 0xd5bd91, flat: true };
+      for (const [offset, level, width] of [[0.02,-0.26,1.31],[-0.02,0,1.42],[0.025,0.26,1.37]]) {
+        W.box(width, 0.25, 0.105, [offset, level, 0.13], timber);
+      }
+      for (const level of [-0.24,0.24]) {
+        for (const side of [-1,1]) {
+          W.sweep([[side*0.44,level+0.035,0.195,0.026],[side*0.41,level-0.035,0.195,0.026],
+            [side*0.39,level-0.035,0.071,0.026],[side*0.09,level-0.06,-0.11,0.026],
+            [0,level-0.05,-0.135,0.024]], 4, { color: 0x766345, plain: true });
+        }
+      }
+      for (const side of [-1,1]) W.limb(-side*0.28,-0.28,0.195,side*0.28,-0.08,0.195,0.028,0.024,4,paint);
+      W.cyl(0.21,0.22,0.02,8,[0,0.12,0.19,Math.PI/2,0,0,1,1,0.82],paint);
+      W.box(0.20,0.12,0.02,[0,-0.042,0.202],paint);
+      for (const side of [-1,1]) W.cyl(0.053,0.058,0.012,6,[side*0.087,0.135,0.212,Math.PI/2,0,0],{color:0xd7be90,plain:true});
+    });
     ps.cyl(x, y + 1.2, z, 0.14, 1.4);
     ps.spot('lamp:sinkhole', x - 0.75, y + 2.4, z + 0.1);
   }
