@@ -26,7 +26,11 @@ const NORTHWEST_ROCK_POINT = [-188.43982876990202, 415.0292822505158, -237.13241
 const NORTHWEST_ROCK_ROUTE = { hour: 8, target: '10-high-beacon', start: [-190, -242], stop: [-188, -236],
   toward: [-188.4398, -237.1324], dry: true, walkLimit: 280 };
 
+const KINGS_HALL_ROUTE = { hour: 8, target: '17-cold-hearth', spawnY: 'under', dry: true, walkLimit: 480 };
+
 const REACHABLE_ROUTES = [
+  { ...KINGS_HALL_ROUTE, id: 'reachable/kings-hall-torch-stop', routeSetup: kingsHallTorchRoute, hud: true },
+  { ...KINGS_HALL_ROUTE, id: 'reachable/kings-hall-torch-reverse', routeSetup: kingsHallTorchRoute, hud: true, reverse: true },
   ...['shoulder', 'first-person', 'reverse'].map(ridge => ({ ...NORTHWEST_ROCK_ROUTE, id: 'reachable/nw-ridge-rock-' + ridge,
     ridge, pitch: ridge === 'shoulder' ? -0.23 : -0.30 })),
   ...EDGE_ROUTES,
@@ -502,7 +506,59 @@ async function witnessFieldEncounter(M, g, { camp, boulder }, seed) {
     boulder: { position, projectedCentre: screen.set(...position).project(camera).toArray() } };
 }
 
+async function kingsHallTorchRoute(M, A, route) {
+  A.story({ chapter: 'main_great_barrow', level: 16, step: 3,
+    fires: ['hollow_shrine', 'meadow_ford', 'barrow_step1', 'barrow_step2', 'barrow_step3', 'barrow_road1', 'barrow_road2'] });
+  A.clear();
+  const g = A.g;
+  if (!g.trials.saved.beaten.includes('sleeperking')) g.trials.saved.beaten.push('sleeperking');
+  const start = [-176, 115.8], gateway = [-172.5, 116.7];
+  A.place(...start, Math.atan2(gateway[0] - start[0], gateway[1] - start[1]), 'under');
+  await M.frames(18);
+  const first = await walkReachable(M, g, route, gateway);
+  await aimReachable(M, g, [-171.5, 116.3]);
+  const prompt = () => ({ id: g.interact.current?.id, label: g.interact.current?.shown?.label });
+  const press = async () => {
+    reachKeys('keydown', 'KeyE');
+    await M.frames(1);
+    reachKeys('keyup', 'KeyE');
+  };
+  const lightPrompt = prompt();
+  if (lightPrompt.id !== 'fire:barrow_gate' || g.world.fires.isLit('barrow_gate')) {
+    throw Error('The dark gate lantern is not the current interaction: ' + JSON.stringify(lightPrompt));
+  }
+  await press();
+  if (!await M.until(() => g.world.fires.isLit('barrow_gate'), 240)) throw Error('Actual E failed to light the gate');
+  await M.frames(30);
+  const flamePrompt = prompt();
+  if (flamePrompt.id !== 'fire:barrow_gate' || flamePrompt.label !== 'Take the flame') {
+    throw Error('The lantern did not offer its actual flame: ' + JSON.stringify(flamePrompt));
+  }
+  await press();
+  if (!await M.until(() => g.player.onFire, 240)) throw Error('Actual E failed to take the flame');
+  const carriedAtStart = g.player.flame;
+  const legs = [first];
+  for (const stop of [[-161, 118], [-144, 120]]) {
+    await aimReachable(M, g, stop);
+    legs.push(await walkReachable(M, g, route, stop));
+  }
+  const look = [-168, 120];
+  const aim = await aimReachable(M, g, look, false, -0.02);
+  if (route.reverse) {
+    const { x, z } = g.player.pos;
+    const dx = x - look[0], dz = z - look[1], distance = Math.hypot(dx, dz);
+    legs.push(await walkReachable(M, g, route, [x + 4*dx/distance,z + 4*dz/distance], 'KeyS'));
+  }
+  const final = g.player.pos.toArray();
+  const last = legs.at(-1).controls;
+  if (!g.player.grounded || g.world.caves.zoneAt(final[0], final[2]) !== 'barrowroads' || g.cam.inCine ||
+      !g.world.fires.isLit('barrow_gate')) throw Error('Chase camera or ground changed during the lantern walk');
+  M.reachable = { route: route.id, target: route.target, ...last, start: first.controls.start, player: final, grounded: g.player.grounded,
+    legs, ...aim, torch: { lightPrompt, flamePrompt, carriedAtStart, carriedAtStop: g.player.flame },
+    camera: { cave: g.world.under, shadows: g.engine.shadowsOn } };
+}
+
 const MEDIA_REACHABLE = REACHABLE_ROUTES.map(route => ({
-  ...route, title: route.id, views: ['p', 'd'], single: 'Linked desktop and portrait control views', hud: Boolean(route.camp),
-  async setup(M, A) { await reachableRoute(M, A, route); },
+  ...route, title: route.id, views: ['p', 'd'], single: 'Linked desktop and portrait control views', hud: route.hud ?? Boolean(route.camp),
+  async setup(M, A) { await (route.routeSetup ?? reachableRoute)(M, A, route); },
 }));
