@@ -257,12 +257,21 @@ void main() {
   float yellowness = biome.r / max(biome.g, 0.01);
   float row = biome.g < 0.33 ? 3.0 : (biome.a < 0.85 ? 2.0 : (yellowness > 0.6 ? 1.0 : 0.0));
   float remote = smoothstep(1.2, 3.4, cameraDistance / max(size * projectionMatrix[1][1], 0.2));
+  float sh = shadowAt(vec3(base.x, gt.r + 0.3, base.y));
+  #ifdef LOOK_CEL
+    sh = min(sh, groveLight(base, ht.a));
+  #endif
   float closeCornflower = 0.0;
   if (aKind.x > 1.5 && row == 1.0) {
     // Axial depth gives the same projected width at the edge of a wide lens.
     float eyeDepth = -(viewMatrix * vec4(base.x, gt.r, base.y, 1.0)).z;
     float lipFraction = 0.058 * size * projectionMatrix[1][1] / max(eyeDepth, 0.05);
-    closeCornflower = smoothstep(0.006, 0.017, lipFraction);
+    // In direct light the hanging cups open enough to survive the busy
+    // pale turf behind them. The large shaded heads still show air gaps.
+    float sunlight = smoothstep(0.15, 0.56, dot(gn, uSunDir))
+      * smoothstep(0.30, 0.86, sh) * (1.0 - uFog.w);
+    vec2 threshold = mix(vec2(0.006, 0.017), vec2(0.012, 0.024), sunlight);
+    closeCornflower = smoothstep(threshold.x, threshold.y, lipFraction);
     remote *= 1.0 - closeCornflower;
   }
   if (aKind.x > 1.5 && t > 0.9) {
@@ -298,10 +307,6 @@ void main() {
   vec3 albedo = mix(stem, petal, aPart.y);
   albedo = mix(albedo, centre, aPart.z);
   albedo = mix(albedo, dewy(albedo, wake) * 0.85, 1.0 - open);
-  float sh = shadowAt(vec3(base.x, gt.r + 0.3, base.y));
-  #ifdef LOOK_CEL
-    sh = min(sh, groveLight(base, ht.a));
-  #endif
   vec3 light = lightAt(wp, normalize(gn + vec3(0.0, 1.0, 0.0)), wake, sh);
   vCol = albedo * light * (1.0 + aPart.y * 0.15);${LOOK_FLOWER}
   // (a petal's own shade is deeper in hue as well as darker, as a second wash of the same pigment is)
