@@ -45,3 +45,11 @@ The signed shelter keeps a shaded background behind the cap. Mean luminance in t
 The frozen western frame submitted exactly 3,427,798 triangles in 537 calls in both builds. The signed desktop shelter changed by 14 fewer triangles and kept its draw count. Both ordinary wet routes reached the same stop and heading. The full static collider fingerprint (3,302 records), western corridor fingerprint (150 records), trunk and canopy footprints (388 each) and baked terrain matched. All 864 root cap samples stayed below the rendered terrain, with the shallowest at −0.275 m. The production build and 895 tests passed, with one skipped test.
 
 [Western portrait and tree detail](west-gap.webp) · [Shelter, wide and across-pond controls](west-gap-controls.webp) · [Authoring receipts](west-gap-receipts.json)
+
+## Independent review of the western gap
+
+Build `d4a74736` matched all 13 named camera locks and replayed the exact rainy portrait where the Round 87 reviewer lost sight of the low tree. The blind recheck preferred the new spacing and could see the trunk and the opening under its canopy. Both repeats matched the original replay bytes.
+
+The 16 newly selected rain views matched lens, footing, weather and the held-leaf action. Calibrated Codex preferred the new grove in nine views, tied four and preferred the previous spacing in three. The remaining losses are a portrait shelter view, a portrait western entry and a desktop western return. Those three scenes remain open. All views remain short of the painting. Claude’s separate review is pending.
+
+[Matched game receipts](west-gap-integrated-native.json) · [Blind diagnostic judgments](west-gap-independent-review.json)
