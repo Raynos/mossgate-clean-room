@@ -30,6 +30,12 @@ const NORTHWEST_ROCK_ROUTE = { hour: 8, target: '10-high-beacon', start: [-190, 
 const KINGS_HALL_ROUTE = { hour: 8, target: '17-cold-hearth', spawnY: 'under', dry: true, walkLimit: 480 };
 
 const REACHABLE_ROUTES = [
+  { id: 'reachable/hollow-stile-outward', hour: 6.4, target: 'village-dawn', dry: true, walkLimit: 260,
+    start: [14.8, 22.8], stop: [19.95, 30.74], toward: [16.6, 25.65], pitch: 0.21 },
+  { id: 'reachable/hollow-stile-inward', hour: 6.4, target: 'village-dawn', dry: true, walkLimit: 260,
+    start: [19.95, 30.74], stop: [14.8, 22.8], toward: [18.42, 26.83], pitch: 0.21 },
+  { id: 'reachable/hollow-yard-north', hour: 6.4, target: 'village-dawn', dry: true, walkLimit: 260,
+    start: [20, -33], stop: [13.1, -32.8], toward: [13.9, -28.1], pitch: 0.20 },
   { ...KINGS_HALL_ROUTE, id: 'reachable/kings-hall-torch-stop', routeSetup: kingsHallTorchRoute, hud: true },
   { ...KINGS_HALL_ROUTE, id: 'reachable/kings-hall-torch-reverse', routeSetup: kingsHallTorchRoute, hud: true, reverse: true },
   ...['shoulder', 'first-person', 'reverse'].map(ridge => ({ ...NORTHWEST_ROCK_ROUTE, id: 'reachable/nw-ridge-rock-' + ridge,
