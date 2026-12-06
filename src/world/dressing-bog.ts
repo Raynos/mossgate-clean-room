@@ -1,4 +1,5 @@
 // Sedgemere Bog: the Stepping Stones, the Sinkhole's rim, and the bog's small stories.
+import { BufferGeometry, Color, Float32BufferAttribute } from 'three';
 import { mulberry32 } from '../core/math';
 import { C, PropSet, cottage, lanternPost } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
@@ -34,18 +35,60 @@ export function steppingStones(H: Heights): { x: number; z: number; wet: boolean
   return out;
 }
 
+// Broad fractured slate treads. Their crowns stay level with the course colliders.
+function bogTread(ps: PropSet, x: number, z: number, bed: number, rad: number, angle: number, seed: number, moss: number | undefined): void {
+  const rand = mulberry32(seed);
+  const positions: number[] = [], colors: number[] = [];
+  const roots: V3[] = [], ledges: V3[] = [], crowns: V3[] = [];
+  const center: V3 = [x + rad * 0.09, STONE_TOP, z];
+  const top = new Color(0x97998a).lerp(new Color(0xb9af94), rand());
+  const facets = 8;
+  for (let k = 0; k < facets; k++) {
+    const a = angle + (k + (rand() - 0.5) * 0.52) * 2 * Math.PI / facets;
+    const dx = rad * Math.cos(a), dz = rad * Math.sin(a);
+    const shoulder = 0.95 + rand() * 0.12, cap = shoulder - 0.04 - rand() * 0.16;
+    roots.push([x + dx * 1.18, bed, z + dz * 1.18]);
+    ledges.push([x + dx * shoulder, STONE_TOP - 0.10 - rand() * 0.15, z + dz * shoulder]);
+    crowns.push([x + dx * cap, STONE_TOP, z + dz * cap]);
+  }
+  function face(a: V3, b: V3, c: V3, tint: Color) {
+    positions.push(...a, ...b, ...c);
+    for (let k = 0; k < 3; k++) colors.push(tint.r, tint.g, tint.b);
+  }
+  const wet = new Color(0x535f61), rim = new Color(0x85897c), mossTint = new Color(0x829253);
+  for (let k = 0; k < facets; k++) {
+    const n = (k + 1) % facets;
+    face(roots[k], ledges[k], roots[n], wet);
+    face(ledges[k], ledges[n], roots[n], wet);
+    const edge = rim.clone().multiplyScalar(0.88 + rand() * 0.24);
+    face(ledges[k], crowns[k], ledges[n], edge);
+    face(crowns[k], crowns[n], ledges[n], edge);
+    face(center, crowns[n], crowns[k], top);
+    if (moss !== undefined && (k + Math.floor(moss)) % facets < 3) {
+      const margin = (v: V3, t: number): V3 => [v[0] + (center[0] - v[0]) * t, STONE_TOP + 0.007, v[2] + (center[2] - v[2]) * t];
+      face(margin(crowns[k], 0.04), margin(crowns[k], 0.16 + rand() * 0.32), margin(crowns[n], 0.06), mossTint);
+    }
+  }
+  const geo = new BufferGeometry();
+  geo.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geo.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  ps.stone.add(geo, { painted: true, plain: true });
+  geo.dispose();
+}
+
 export function buildSteppingStones(ps: PropSet, H: Heights): void {
   const g: Ground = (x, z) => H.h(x, z);
   const r = mulberry32(8181);
-  const S = ps.stone, L = ps.leaf;
   const stones = steppingStones(H);
   stones.forEach((s, i) => {
     if (!s.wet) return;
     const bed = g(s.x, s.z) - 0.4;
     const h = STONE_TOP - bed;
     const rad = 0.82 + r() * 0.12;
-    S.cyl(rad, rad * 1.22, h, 8, [s.x, bed, s.z, (r() - 0.5) * 0.04, r() * 6, (r() - 0.5) * 0.04], { color: C.stoneDark, colorTop: C.stoneLight, flat: true, speckle: 0.06, seed: 8200 + i });
-    if (i % 3 === 0) L.cyl(rad * 0.7, rad * 0.75, 0.05, 7, [s.x + 0.1, STONE_TOP - 0.02, s.z - 0.05, 0, r() * 6, 0], { color: 0x4f8a3a, colorTop: 0x7db548, flat: true });
+    // Keep the original three orientation draws so the rest of the course keeps its layout.
+    const angle = r() * 0.04 + r() * 6 + r() * 0.04;
+    bogTread(ps, s.x, s.z, bed, rad, angle, 8200 + i, i % 3 === 0 ? r() * 6 : undefined);
     ps.cyl(s.x, (STONE_TOP + bed) / 2, s.z, rad, h / 2);
     // marker posts with rag flags beside every third stone, and reeds about
     if (i % 3 === 1) {
