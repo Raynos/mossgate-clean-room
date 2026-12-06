@@ -188,43 +188,10 @@ export function buildHollow(H: Heights): PropSet {
     hewnStone(S, 0, 2.40, -1.01, 4.05, 0.49, 1.05, 0x697064, 0xa5a389);
     // The long bearer carries fitted facing stones. Narrow joints give the
     // front a readable scale even when the moss cap is seen in silhouette.
-    const facing = [[-1.49,1.04,0x807d72],[-0.49,0.91,0x797b76],[0.53,1.10,0x888476],[1.55,0.90,0x77756b]];
-    for (const [x,width,col] of facing)
-      hewnStone(S, x, 2.41, -0.41, width, 0.47, 0.29, col, 0xb5ac95);
+    const facing = [[-1.49,1.04,0x80776c,0xb5a995],[-0.49,0.91,0x797470,0xad9f8c],[0.53,1.10,0x898174,0xbcae96],[1.55,0.90,0x797668,0xaca58e]];
+    for (const [x,width,col,top] of facing)
+      hewnStone(S, x, 2.41, -0.41, width, 0.47, 0.29, col, top);
     lintelMoss(L);
-    const moss = mulberry32(612);
-    for (let i = 0; i < 8; i++) {
-      const x = (i-3.5)*0.49 + (moss()-0.5)*0.18;
-      const spread = 0.27 + moss()*0.13;
-      for (const edge of [-1,1]) {
-        leafShelf(L, x, 2.94 + moss()*0.05, -0.9 + edge*0.27, spread, 0.28, moss()*6,
-          i*4+edge, 0x587138, 0xbccd54, true, [0.01,0.08]);
-      }
-      // Water draws moss down only at joints. Stagger the front edge, so
-      // stretches of weathered lintel remain visible between the dense pads.
-      if (i === 1 || i === 4 || i === 6) {
-        const drop = 0.24 + moss()*0.19;
-        for (let strand = 0; strand < 3; strand++) {
-          const px = x + (strand-1)*0.1, bottom = 2.87 - drop * (strand === 1 ? 1 : 0.65);
-          L.sweep([[px,2.94,-0.44,0.13],[px+0.06,2.79,-0.27,0.10],[px+0.02,bottom,-0.23,0.035]],
-            5, {color:0x61823c,colorTop:0xa8c157,sway:[0.13,0.01]}, 0.6);
-        }
-      }
-    }
-    // Stonecrop follows water over the exposed front lip. Small rosettes
-    // break up the slab's silhouette and retain some visible stone between mats.
-    for (let i = 0; i < 29; i++) {
-      const x = -1.92 + i * 0.136;
-      const density = Math.sin(x * 5.1) + 0.52 * Math.sin(x * 8.7 + 1);
-      if (density < -0.53) continue;
-      const reach = 0.10 + moss() * 0.14 + Math.max(0, density) * 0.07;
-      for (let j = 0; j < 5; j++) {
-        const angle = j * 2.4 + i, length = reach * (0.52 + moss() * 0.48);
-        L.sphere(1, [x + Math.sin(angle) * length * 0.51, 2.88 - Math.max(0, Math.cos(angle)) * length * 0.27,
-          -0.33 + Math.cos(angle) * length * 0.48, 0.53, angle, 0, 0.048, 0.035, length * 0.70],
-          { color: 0x607e37, colorTop: 0xb8c950 }, 5, 3);
-      }
-    }
     hewnStone(S, 0, 0.22, -0.84, 1.47, 0.54, 0.90, 0x73796d, 0xa6a991);
     hewnStone(S, 0, 0.74, -0.84, 1.70, 0.15, 1.02, 0x878b7d, 0xd1ccb0);
     S.lathe([[0.05,0],[0.20,0.04],[0.28,0.12],[0.27,0.16],[0.16,0.13]], 10, [0,0.89,-0.84], {color:0x817c68,colorTop:0xc4b99b});
