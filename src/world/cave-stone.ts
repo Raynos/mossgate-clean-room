@@ -59,7 +59,7 @@ export function caveFlagstones(ps: PropSet, H: Heights, room: Room): void {
   if (room.pit) return;
   const stone = rock[room.zone];
   const batches = stone.map(() => ({ position: [] as number[], index: [] as number[] }));
-  const span = room.zone === 'coldhearth' ? 3.7 : room.zone === 'market' ? 2.65 : 3.05;
+  const span = room.zone === 'coldhearth' ? 3.7 : room.zone === 'market' ? 1.78 : 3.05;
   const rz = room.rz ?? room.r;
   const built =
     room.zone === 'market' || room.zone === 'coldhearth' || room.zone === 'barrowroads' || room.zone === 'deep';

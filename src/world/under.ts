@@ -340,7 +340,7 @@ export class Under {
     const H = this.H, n = GRID_N, m = n - 1;
     const group = new THREE.Group();
     group.name = 'under';
-    const mat = toon({ vertexColors: true, flat: true, mottle: 0.6, strata: 0.55, rim: 0.1 });
+    const mat = toon({ vertexColors: true, caveShell: true, mottle: 0.42, strata: 0.36, rim: 0.065 });
     const colliders: { verts: Float32Array; idx: Uint32Array }[] = [];
     const open = (k: number) => H.ceil[k] - H.floor[k] > 0.6;
     const col = new THREE.Color(), col2 = new THREE.Color();
@@ -361,7 +361,7 @@ export class Under {
     };
     for (let cj = 0; cj < m; cj += CH) for (let ci = 0; ci < m; ci += CH) {
       for (const roof of [false, true]) {
-        const pos: number[] = [], colr: number[] = [], idx: number[] = [];
+        const pos: number[] = [], colr: number[] = [], paving: number[] = [], idx: number[] = [];
         const map = new Map<number, number>();
         const grid = roof ? H.ceil : H.floor;
         const vert = (i: number, j: number): number => {
@@ -372,6 +372,8 @@ export class Under {
             const x = -HALF + i * CELL, z = -HALF + j * CELL;
             pos.push(x, grid[k], z);
             colour(k, x, z, grid[k], roof, colr);
+            const zone = ZONES[this.zone[k] - 1];
+            paving.push(!roof && !this.stair[k] && (zone === 'market' || zone === 'barrowroads' || zone === 'deep') ? 1 : 0);
           }
           return v;
         };
@@ -391,6 +393,7 @@ export class Under {
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         geo.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+        geo.setAttribute('aPaving', new THREE.Float32BufferAttribute(paving, 1));
         geo.setIndex(idx);
         geo.computeVertexNormals();
         geo.computeBoundingBox(); geo.computeBoundingSphere();

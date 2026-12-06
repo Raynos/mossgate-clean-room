@@ -37,13 +37,21 @@ export interface ToonOpts {
   mossColor?: THREE.ColorRepresentation;
   /** Bands of darker and lighter rock across steep faces (0..1). */
   strata?: number;
+  /** Bedrock with mineral seams, or laid flags in excavated rooms. */
+  caveShell?: boolean;
 }
 
 const vert = /* glsl */ `
+#ifdef CAVE_SHELL
+attribute float aPaving;
+#endif
 ${VERT_COMMON}
 varying vec3 vWp;
 varying vec3 vN;
 varying vec3 vCol;
+#ifdef CAVE_SHELL
+varying float vPaving;
+#endif
 #ifdef WIND
 attribute float aSway;
 uniform float uWindAmt;
@@ -58,6 +66,9 @@ varying vec3 vRestN;
 #endif
 void main() {
   ${VERT_BODY}
+  #ifdef CAVE_SHELL
+    vPaving = aPaving;
+  #endif
   #ifdef HIDE
     vRest = position; vRestN = normal;
   #endif
@@ -97,6 +108,9 @@ uniform vec3 uMossCol;
 varying vec3 vWp;
 varying vec3 vN;
 varying vec3 vCol;
+#ifdef CAVE_SHELL
+varying float vPaving;
+#endif
 #if defined(GRAIN) || defined(COURSE)
 varying vec3 vGrain;
 #endif
@@ -160,6 +174,25 @@ void main() {
   float hot = max(max(albedo.r, albedo.g), albedo.b);
   float lit = max(0.0, hot - 1.2);
   albedo /= max(1.0, hot);
+  #ifdef CAVE_SHELL
+    // Calcite seams take the dip of the rock. Local colour comes through
+    // between the ridges and small fractured flakes catch the cave light.
+    vec2 uv = vec2(dot(vWp,vec3(0.71,0.23,0.66)), dot(vWp,vec3(-0.52,0.79,0.33)));
+    float strataWarp = texture2D(uNoiseTex, uv*0.038).r;
+    float mineral = texture2D(uNoiseTex, uv*vec2(0.046,0.115)+strataWarp*0.095).g;
+    float vein = (1.0-smoothstep(0.018,0.087,abs(mineral-0.52))) * smoothstep(0.44,0.65,strataWarp);
+    albedo *= mix(vec3(0.79,0.85,0.91),vec3(1.13,1.08,0.94),smoothstep(0.34,0.65,mineral));
+    albedo += vein * vec3(0.048,0.063,0.059);
+    // Worn setts follow the ground in the market, king's halls and landings.
+    vec2 paving = mat2(0.91,-0.42,0.42,0.91)*vWp.xz*vec2(0.68,1.03);
+    paving += (texture2D(uNoiseTex,vWp.xz*0.071).rg-0.5)*0.18;
+    paving.x += fract(sin(floor(paving.y)*34.83)*175.31);
+    vec2 margin = min(fract(paving),1.0-fract(paving));
+    float block = fract(sin(dot(floor(paving),vec2(53.21,97.35)))*639.8);
+    float mortar = 1.0-smoothstep(0.014,0.051,min(margin.x,margin.y));
+    float lay = vPaving * smoothstep(0.70,0.91,N.y);
+    albedo *= mix(1.0,0.84+block*0.30-mortar*0.35,lay);
+  #endif
   #ifdef MOTTLE
     float n = texture2D(uNoiseTex, vWp.xz * 0.09 + vWp.y * 0.05).r + texture2D(uNoiseTex, vWp.xy * 0.31 + vWp.z * 0.17).g * 0.5;
     albedo *= 1.0 + (n - 0.75) * uMottle;
@@ -363,6 +396,7 @@ export function toon(o: ToonOpts = {}): ToonMaterial {
   if (o.mottle) defines.MOTTLE = '';
   if (o.moss) defines.MOSS = '';
   if (o.strata) defines.STRATA = '';
+  if (o.caveShell) defines.CAVE_SHELL = '';
   if (o.grain && LOOK) defines.GRAIN = '';
   if (o.cracks && LOOK) defines.CRACKS = '';
   if (o.dabs && LOOK) defines.DABS = '';

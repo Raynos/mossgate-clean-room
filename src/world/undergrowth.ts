@@ -114,13 +114,16 @@ function toadstool(ps: PropSet, h: number, r: number, hue: keyof typeof HUES, li
   cap.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   cap.setIndex(ix);
   cap.computeVertexNormals();
-  L.add(cap, { color: c0, colorTop: c1, glow: lit });
+  // This is a rigid, walkable roof. Keep its upper skin and scales together
+  // through the near-camera foliage cutout used for brush and leaves.
+  W.add(cap, { color: c0, colorTop: c1, speckle: 0.11, seed, plain: true });
   cap.dispose();
   const n = Math.max(3, Math.round(r * 3.2));
   for (let i = 0; i < n; i++) {
     const a = seed + i * 2.4, d = r * (0.25 + 0.55 * ((i * 0.618) % 1));
     const y = capHeight(d / r, a) - 0.009 * r;
-    L.ico(r * (0.07 + 0.05 * ((i * 0.37) % 1)), 0, [tx + Math.cos(a) * d, y, tz + Math.sin(a) * d, 0, 0, 0, 1, 0.4, 1], { color: sp, glow: lit * 1.2 + 0.2 });
+    W.ico(r * (0.07 + 0.05 * ((i * 0.37) % 1)), 0, [tx + Math.cos(a)*d,y,tz + Math.sin(a)*d,0,0,0,1,0.34,1],
+      {color:sp, glow:lit*0.48, plain:true});
   }
   ps.cyl(0, h * 0.4, 0, rs * 1.1, h * 0.42);
   if (r >= 1.3) ps.cyl(tx, h * 0.94, tz, r * 0.92, h * 0.1);
@@ -279,14 +282,46 @@ function root(ps: PropSet, r: Rng, drop: number, thick: number, pillar: boolean)
 
 /** A root-folk house: a fat toadstool with a round door and warm windows. Door faces +z. */
 function shroomHouse(ps: PropSet, s: number, hue: keyof typeof HUES, seed: number): void {
-  const [c0, c1, sp] = HUES[hue], W = ps.wood, L = ps.leaf;
+  const [c0, c1, sp] = HUES[hue], W = ps.wood;
   ps.at(0, 0, 0, 0, s, () => {
     W.lathe([[0, -0.3], [2.5, -0.3], [2.25, 0.8], [1.95, 2.2], [2.05, 3.3], [0, 3.4]], 10, [0, 0, 0], { color: 0xcfc4a4, colorTop: 0xf4ecd4, lumpy: 0.07, seed });
-    L.lathe([[1.9, 3.1], [3.9, 3.0], [4.1, 3.3], [3.6, 4.3], [2.4, 5.2], [1.0, 5.7], [0, 5.8]], 12, [0, 0, 0], { color: c0, colorTop: c1, glow: 0.12, lumpy: 0.06, seed });
-    for (let i = 0; i < 9; i++) { const a = seed + i * 2.4, d = 1.2 + ((i * 0.618) % 1) * 2.2; L.ico(0.3 + ((i * 0.37) % 1) * 0.22, 0, [Math.cos(a) * d, 5.75 - d * d * 0.14, Math.sin(a) * d, 0, 0, 0, 1, 0.4, 1], { color: sp, glow: 0.35 }); }
+    // The cap forms both roof and eave. Folds radiate from its eccentric peak
+    // to a rolled lip; the lamellae below catch light from the doorway.
+    const roof = new THREE.BufferGeometry(), positions: number[] = [], indices: number[] = [];
+    const profile = [[1.86,3.16],[3.76,2.87],[4.14,3.08],[4.19,3.33],[3.70,4.34],[2.52,5.18],[1.14,5.70],[0.03,5.86]];
+    const sides = 28;
+    for (const [ring, [radius, height]] of profile.entries()) {
+      for (let j = 0; j < sides; j++) {
+        const angle = j * TAU / sides, wave = Math.cos(angle*5+seed)*0.12 + Math.sin(angle*3-seed)*0.12;
+        const width = radius * (0.97+0.11*wave), fold = wave * radius * 0.26;
+        positions.push(Math.cos(angle)*width+(4.2-radius)*0.09, height+fold, Math.sin(angle)*width*0.93);
+        if (!ring) continue;
+        const k = ring*sides+j, next = ring*sides+(j+1)%sides;
+        indices.push(k-sides,k,next-sides,next-sides,k,next);
+      }
+    }
+    roof.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    roof.setIndex(indices); roof.computeVertexNormals();
+    W.add(roof,{color:c0,colorTop:c1,speckle:0.09,seed,plain:true});
+    for (let j=0; j<sides; j++) {
+      const a=j*TAU/sides, dx=Math.cos(a), dz=Math.sin(a)*0.93;
+      const fall=(Math.cos(a*5+seed)+Math.sin(a*3-seed))*0.12;
+      W.sweep([[dx*2.0,3.15,dz*2.0,0.08],[dx*2.78,2.87+fall*0.6,dz*2.78,0.105],
+        [dx*3.84,2.93+fall,dz*3.84,0.032]],3,{color:lerpHex(c0,0x322538,0.58),colorTop:lerpHex(c1,0xf2d8aa,0.46)});
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = seed+i*2.4, d = 1.2+((i*0.618)%1)*2.1;
+      W.ico(0.21+((i*0.37)%1)*0.18,0,[Math.cos(a)*d+0.17,5.75-d*d*0.13,Math.sin(a)*d*0.93,0,a,0,1.25,0.37,0.83],
+        {color:sp,colorTop:lerpHex(sp,0xfff4d3,0.4)});
+    }
     // door, step, windows, a crooked chimney
     W.cyl(0.78, 0.78, 0.16, 10, [0, 1.05, 2.12, Math.PI / 2, 0, 0], { color: 0x6a3f24, colorTop: 0x9a6236 });
     W.cyl(0.92, 0.92, 0.1, 10, [0, 1.05, 2.06, Math.PI / 2, 0, 0], { color: 0x3c2a1c });
+    for (const side of [-1,1]) {
+      W.sweep([[side*1.06,0,2.10,0.18],[side*0.98,1.36,2.23,0.13],[side*0.69,1.99,2.16,0.105],[0,2.27,2.07,0.09]],
+        5,{color:0x593e30,colorTop:0x976c4d});
+      W.limb(side*0.24,0.42,2.28,side*0.24,1.69,2.28,0.024,0.018,4,{color:0x4d342b});
+    }
     ps.glowG.ico(0.07, 0, [0.45, 1.05, 2.3], { color: C.glowWarm });
     ps.stone.box(1.5, 0.22, 0.8, [0, -0.02, 2.5], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.04 });
     for (const sx of [-1, 1]) {
@@ -455,6 +490,38 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; scatter(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, T.w * 1.1 + 2, T.w * 1.1 + 2, T.zone, T.stairs ? 1.4 : 2.2); }
   }
 
+  // Long passages have different roof silhouettes. Root bundles follow the
+  // vaulted ceiling. In the drowned channels, calcite curtains rise from the
+  // wall; they leave the middle open to swimmers and the light at either end.
+  const eaveDice = mulberry32(72091);
+  for (const tunnel of TUNNELS) {
+    if (!['roothalls','drowned','glowworm'].includes(tunnel.zone)) continue;
+    const ps = set(tunnel.zone);
+    for (let i=1;i<tunnel.pts.length;i++) {
+      const a=tunnel.pts[i-1], b=tunnel.pts[i], dx=b[0]-a[0], dz=b[1]-a[1], len=Math.hypot(dx,dz);
+      for (let along=4;along<len;along+=10+eaveDice()*7) {
+        const dir=eaveDice()<0.5?-1:1, reach=tunnel.w*(0.60+eaveDice()*0.18);
+        const x=a[0]+dx*along/len-dz*reach*dir/len, z=a[1]+dz*along/len+dx*reach*dir/len;
+        const roof=H.ceilAt(x,z), head=roof-H.floorAt(x,z);
+        if(head<3.6 || H.isHole(x,z)) continue;
+        const drop=Math.min(head-2.7,1.15+eaveDice()*1.20);
+        ps.at(x,roof,z,Math.atan2(dx,dz),1,()=>{
+          if(tunnel.zone==='roothalls') {
+            root(ps,eaveDice,drop,0.19+eaveDice()*0.16,false);
+            return;
+          }
+          const colors=FLORA[tunnel.zone].rock;
+          for(let flute=0;flute<4;flute++) {
+            const offset=(flute-1.5)*0.38, length=drop*(0.50+eaveDice()*0.50);
+            ps.stone.sweep([[0,0.36,offset,0.40],[-dir*0.16,-length*0.38,offset,0.29],
+              [-dir*0.25,-length*0.78,offset+0.05,0.14],[-dir*0.29,-length,offset+0.06,0.02]],
+              5,{color:colors[1],colorTop:colors[0],flat:true},0.62);
+          }
+        });
+      }
+    }
+  }
+
   // ---- where the roots part: a great soft cap to land on, a ring of lesser ones
   {
     const ps = set('roothalls'), sx = -170, sz = -28, f = H.floorAt(sx, sz);
@@ -527,6 +594,44 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     ps.wood.limb(ex, pit.floor - 0.5, ez, lx, H.floorAt(lx, lz) + 7, lz, 0.3, 0.2, 6, { color: 0x4a3626, colorTop: 0x6e5236 });
     ZIPLINES.push({ id: 'swing_root', a: [ex, pit.floor + 0.2, ez], b: [lx, H.floorAt(lx, lz) + 0.3, lz], speed: 10, label: 'Climb the root' });
     for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, x = pit.x + Math.cos(a) * 9, z = pit.z + Math.sin(a) * 9; ps.at(x, pit.floor, z, a, 1, () => toadstool(ps, 2 + (i % 3), 2.2 + (i % 2) * 0.8, i % 2 ? 'blue' : 'violet', 0.6, i * 7, 0.08)); BOUNCERS.push({ x, y: pit.floor + (2 + (i % 3)) * 1.04, z, r: 2 + (i % 2) * 0.7, power: 12 }); }
+  }
+
+  // The flooded gallery of the Drowned Steps stands along the south wall of
+  // the basin. The raft sweeps north of it; the oldest broken bay opens onto
+  // the water and the tide line runs across the surviving piers.
+  {
+    const ps = set('drowned'), stone = ps.stone;
+    const deck = 123.83, z = 206.0, x0 = 136.5, span = 5.4;
+    for (let i = 0; i < 4; i++) {
+      const x = x0 + i*span, foot = H.floorAt(x,z)-0.42;
+      const top = i === 0 ? 121.64 : deck;
+      if (H.ceilAt(x,z) < top + 2.9) continue;
+      stone.lathe([[0.93,foot],[0.87,foot+0.52],[0.68,foot+0.68],[0.57,top-0.36],
+        [0.80,top-0.22],[0.89,top]],8,[x,0,z,0,0.21,0],{color:0x334e52,colorTop:0x899384,flat:true});
+      if (foot < 120.49) stone.lathe([[0.72,120.36],[0.73,120.48],[0.69,120.65]],8,
+        [x,0,z,0,0.21,0],{color:0x36554c,colorTop:0x78835e});
+      for (let j = 0; j < 3; j++) {
+        const a = 1.2 + j * 1.88 + i * 0.44, y = top - 0.19 - j * 0.29;
+        const lx = x + Math.cos(a)*0.65, lz = z + Math.sin(a)*0.65;
+        ps.leaf.ico(1,0,[lx,y,lz,0,-a,0,0.41,0.105,0.28],
+          {color:0x638d7d,colorTop:0x9ac8ae,glow:j===1?0.08:0});
+      }
+      if (i === 1 || i === 3) pool(x,z,8,0x86c9ac,0.55);
+      ps.cyl(x,(foot+top)/2,z,0.65,(top-foot)/2);
+    }
+    for (let spanIndex = 1; spanIndex < 3; spanIndex++) {
+      const x = x0 + (spanIndex+0.5)*span, radius = span/2;
+      for (let j = 0; j < 9; j++) {
+        const angle = (j+0.5)*Math.PI/9;
+        stone.box(1.03,0.70,j===4?1.42:1.20,[x+Math.cos(angle)*radius,deck+Math.sin(angle)*radius*0.84,z,
+          0,0,angle-Math.PI/2],{color:j%3?0x687770:0x5c6f6b,colorTop:0x9e9f88,lumpy:0.042,flat:true,seed:31+j});
+      }
+      for(let j = 0; j < 3; j++) {
+        const px = x+(j-1)*0.91;
+        ps.leaf.sweep([[px,deck+2.52,z+0.13,0.20],[px+0.13,deck+2.28,z+0.56,0.16],
+          [px+0.11,deck+1.92-j*0.09,z+0.61,0.054]],4,{color:0x7c9770,colorTop:0x476b53});
+      }
+    }
   }
 
   // ---- the Lantern Market
@@ -1189,7 +1294,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         float tw = 0.6 + 0.4 * sin(uTime * (0.8 + aSeed.y) + aSeed.x * 40.0);
         vTw = tw; vCol = color;
-        gl_PointSize = clamp(uScale * (0.1 + 0.07 * aSeed.y) * (0.7 + 0.5 * tw) * (1.0 + k * 0.7) / -mv.z, 2.5, 44.0);
+        gl_PointSize = clamp(uScale * (0.070 + 0.043 * aSeed.y) * (0.74 + 0.46 * tw) * (1.0 + k * 0.55) / -mv.z, 1.65, 21.0);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
@@ -1197,7 +1302,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       void main() {
         float d = length(gl_PointCoord - 0.5) * 2.0;
         float core = smoothstep(0.42, 0.0, d), halo = smoothstep(1.0, 0.0, d);
-        gl_FragColor = vec4(vCol * (core * 2.6 + halo * halo * 0.5) * vTw, 1.0);
+        gl_FragColor = vec4(vCol * (core * 2.35 + halo * halo * 0.32) * vTw, 1.0);
       }`,
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
   }));
