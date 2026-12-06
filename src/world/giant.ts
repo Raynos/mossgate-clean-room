@@ -341,9 +341,20 @@ function hand(ps: PropSet): void {
   const lines: [number, number, number, number][] = [[-24, 23.5, 9, 0.5], [-20, 27.5, 10, -0.35], [-17.5, 24, 6, 1.1]];
   for (const [x, z, l, ry] of lines) S.box(0.3, 0.06, l, [x, 46.52, z, 0, ry, 0], { color: HS.chisel });
   // fingers curling up at the far end: a kerb you can lean on
-  [-26.2, -22.7, -19.2, -15.8].forEach((fx, i) => {
-    S.limb(fx, 44.6, 32.4, fx, 47.2, 35.1, 1.7, 1.55, 7, warmStone(0.1, 52 + i));
-    S.ico(1, 1, [fx, 48.3, 35.4, 0, 0, 0, 1.6, 1.4, 1.5], warmStone(0.1, 56 + i));
+  // Each finger rises from the palm into a knuckle, then curls
+  // back toward the open hand. The shorter little finger leaves the bowl clear.
+  const fingers = [
+    [-26.2, -0.19, -0.47, 0.91], [-22.7, -0.06, 0.12, 0.99],
+    [-19.2, 0.07, 0.42, 1.02], [-15.8, 0.18, -0.12, 0.98],
+  ];
+  fingers.forEach(([x, splay, rise, width], i) => {
+    S.sweep([
+      [x, 44.45, 31.95, 1.48 * width], [x, 45.15, 33.52, 1.67 * width],
+      [x + splay, 46.36, 35.03, 1.46 * width], [x + splay, 47.30 + rise, 35.67, 1.50 * width],
+      [x + splay, 48.18 + rise, 35.72, 1.34 * width], [x + splay, 48.67 + rise, 35.26, 1.24 * width],
+      [x + splay * 1.25, 48.65 + rise, 34.55, 1.09 * width],
+      [x + splay * 1.25, 48.46 + rise, 34.15, 0.76 * width],
+    ], 8, { color: HS.mid, colorTop: HS.hi, flat: true, plain: true, speckle: 0.028, seed: 52 + i }, 0.84);
   });
   ps.box(-21, 45.5, 34.6, 7, 3, 1.3);
   // the thumb along the inner edge
