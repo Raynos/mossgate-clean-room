@@ -1,0 +1,353 @@
+{
+  "seedCommitment": {
+    "sha256": "353d5dbf35b70b1ec6e01044f3204774e86159606c10c0e4f0502c8bfba76603",
+    "createdAt": "2026-12-06T04:41:03.977Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "e912460c5e451d12489318019abf2a00adbb2cbe"
+    }
+  },
+  "keyCommitment": "61342104458056919851832ee2c392e7f7e0b4bef82e56c33b12ea244ff73fff",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "reachable/sunken-mill-west-quay@d",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/sunken-mill-west-quay@p",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/sunken-mill-wheel-approach@d",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/sunken-mill-wheel-approach@p",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/sunken-mill-wheel-approach@d",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "6756232fc4b7c83a3fc579580c18f59137947ebd",
+        "bundle": "index-B204W8Tn.js",
+        "bundleSha256": "02f7af5594cdf184f73d0b4e3912ca25e0334c72e587d289490fe4ef1dce0963",
+        "sourceSha256": "3f418b4eaebbfb69a8193d48e30d1c75a1c6e392b0d25883295f864a9b3285c9",
+        "toolingSha256": "94ac927fdf8067981f35551e05b7a2f539800d17f1b7558bbe8d0253791ed8a8",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "golden/16-mill-wheel",
+          "zone/under-mill",
+          "reachable/sunken-mill-west-quay",
+          "reachable/sunken-mill-wheel-approach",
+          "zone/under-drowned",
+          "hud/boss-mill",
+          "zone/meadow-millpond",
+          "zone/meadow-ford",
+          "features/course-millrace",
+          "golden/07-canopy",
+          "zone/thicket-canopy",
+          "zone/thicket-dell",
+          "features/course-canopy",
+          "golden/06-meadow-awake",
+          "zone/meadow-awake",
+          "zone/ridge-from-tarn",
+          "zone/ridge-crag",
+          "reachable/meadow-fork",
+          "reachable/meadow-east-branch"
+        ],
+        "look": "cel",
+        "workers": 3,
+        "startedAt": "2026-12-06T04:44:41.737Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "c8d1a18afc6bd818281043ebeaee23ccfe558e2e895ade462cbbe018a650b666"
+        },
+        "hud": "hidden",
+        "url": "http://127.0.0.1:54564",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T04:46:52.586Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "63f2eabcc6b3f7f9df0d4ae2a3bc68fe8abd2fd5",
+        "bundle": "index-fgFo0jM8.js",
+        "bundleSha256": "e2a9c8f736470d2ddb663411a8a4da429d3801960f9f9432a1c3e83535a0347d",
+        "sourceSha256": "5697ab4fed738742b78d5d01f65dc036c553cf2ed2c529671db2c50677332b01",
+        "toolingSha256": "94ac927fdf8067981f35551e05b7a2f539800d17f1b7558bbe8d0253791ed8a8",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "golden/16-mill-wheel",
+          "zone/under-mill",
+          "reachable/sunken-mill-west-quay",
+          "reachable/sunken-mill-wheel-approach",
+          "zone/under-drowned",
+          "hud/boss-mill",
+          "zone/meadow-millpond",
+          "zone/meadow-ford",
+          "features/course-millrace",
+          "golden/07-canopy",
+          "zone/thicket-canopy",
+          "zone/thicket-dell",
+          "features/course-canopy",
+          "golden/06-meadow-awake",
+          "zone/meadow-awake",
+          "zone/ridge-from-tarn",
+          "zone/ridge-crag",
+          "reachable/meadow-fork",
+          "reachable/meadow-east-branch"
+        ],
+        "look": "cel",
+        "workers": 3,
+        "startedAt": "2026-12-06T04:55:37.189Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "c8d1a18afc6bd818281043ebeaee23ccfe558e2e895ade462cbbe018a650b666"
+        },
+        "hud": "hidden",
+        "url": "http://127.0.0.1:57651",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T04:58:14.060Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "reachable/sunken-mill-west-quay@d": {
+      "prior": {
+        "sha256": "f969d2a098dd048ef2f0bc3eb03f2d7aa3e381588cb325cd20c225af869ffbad",
+        "raw": "{\n  \"id\": \"reachable/sunken-mill-west-quay\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"position\": [\n    183.4363642173384,\n    124.36380059469812,\n    230.1047869983325\n  ],\n  \"orientation\": [\n    0.1056307813786898,\n    0.43068981035975423,\n    0.05083968917009711,\n    -0.8948540390939151\n  ],\n  \"calls\": 61,\n  \"triangles\": 233037,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/sunken-mill-west-quay\",\n    \"target\": \"16-mill-wheel\",\n    \"start\": [\n      182,\n      121.3399365234375,\n      228\n    ],\n    \"stop\": [\n      188,\n      226\n    ],\n    \"keyReleasedAt\": [\n      186.77630615234375,\n      121.33982208251953,\n      226.40765380859375\n    ],\n    \"player\": [\n      187.06776428222656,\n      121.33930328369141,\n      226.3105010986328\n    ],\n    \"postKeyupDrift\": 0.3072238443342907,\n    \"walkFrames\": 57,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": -153,\n      \"samples\": 5\n    },\n    \"sightline\": [\n      205,\n      212\n    ],\n    \"headingError\": 0.0001106568986632972,\n    \"grounded\": true,\n    \"priorBossDefeat\": \"grindle\"\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-B204W8Tn.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "54f30b8133299a6d3feb49391af422fd33ee0ae9fc536686eeaf69d4e28670eb",
+        "raw": "{\n  \"id\": \"reachable/sunken-mill-west-quay\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"position\": [\n    183.4363642173384,\n    124.36380059469812,\n    230.1047869983325\n  ],\n  \"orientation\": [\n    0.1056307813786898,\n    0.43068981035975423,\n    0.05083968917009711,\n    -0.8948540390939151\n  ],\n  \"calls\": 62,\n  \"triangles\": 252911,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/sunken-mill-west-quay\",\n    \"target\": \"16-mill-wheel\",\n    \"start\": [\n      182,\n      121.3399365234375,\n      228\n    ],\n    \"stop\": [\n      188,\n      226\n    ],\n    \"keyReleasedAt\": [\n      186.77630615234375,\n      121.33982208251953,\n      226.40765380859375\n    ],\n    \"player\": [\n      187.06776428222656,\n      121.33930328369141,\n      226.3105010986328\n    ],\n    \"postKeyupDrift\": 0.3072238443342907,\n    \"walkFrames\": 57,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": -153,\n      \"samples\": 5\n    },\n    \"sightline\": [\n      205,\n      212\n    ],\n    \"headingError\": 0.0001106568986632972,\n    \"grounded\": true,\n    \"priorBossDefeat\": \"grindle\"\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-fgFo0jM8.js\"\n}"
+      }
+    },
+    "reachable/sunken-mill-west-quay@p": {
+      "prior": {
+        "sha256": "de671b248825bbbf7478b8d9b94cd15bb79b8eb8b19005acc3590dd038daeb8f",
+        "raw": "{\n  \"id\": \"reachable/sunken-mill-west-quay\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    183.43921424872576,\n    125.67171756155031,\n    229.84589798348438\n  ],\n  \"orientation\": [\n    0.08923226649310458,\n    0.4315977882125454,\n    0.04295322787058943,\n    -0.8966136135716654\n  ],\n  \"calls\": 53,\n  \"triangles\": 226971,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/sunken-mill-west-quay\",\n    \"target\": \"16-mill-wheel\",\n    \"start\": [\n      182,\n      121.3399365234375,\n      228\n    ],\n    \"stop\": [\n      188,\n      226\n    ],\n    \"keyReleasedAt\": [\n      186.77630615234375,\n      121.33982208251953,\n      226.40765380859375\n    ],\n    \"player\": [\n      187.06776428222656,\n      121.33930328369141,\n      226.3105010986328\n    ],\n    \"postKeyupDrift\": 0.3072238443342907,\n    \"walkFrames\": 57,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": -54.39204458720665,\n      \"samples\": 14\n    },\n    \"sightline\": [\n      205,\n      212\n    ],\n    \"headingError\": -4.440892098500626e-16,\n    \"grounded\": true,\n    \"priorBossDefeat\": \"grindle\"\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-B204W8Tn.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "2d7e66f1fe7c78c57e927dc40e9f30c74cea89f90c4b4ba8450b3435aefdbc40",
+        "raw": "{\n  \"id\": \"reachable/sunken-mill-west-quay\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    183.43921424872576,\n    125.67171756155031,\n    229.84589798348438\n  ],\n  \"orientation\": [\n    0.08923226649310458,\n    0.4315977882125454,\n    0.04295322787058943,\n    -0.8966136135716654\n  ],\n  \"calls\": 54,\n  \"triangles\": 246859,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/sunken-mill-west-quay\",\n    \"target\": \"16-mill-wheel\",\n    \"start\": [\n      182,\n      121.3399365234375,\n      228\n    ],\n    \"stop\": [\n      188,\n      226\n    ],\n    \"keyReleasedAt\": [\n      186.77630615234375,\n      121.33982208251953,\n      226.40765380859375\n    ],\n    \"player\": [\n      187.06776428222656,\n      121.33930328369141,\n      226.3105010986328\n    ],\n    \"postKeyupDrift\": 0.3072238443342907,\n    \"walkFrames\": 57,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": -54.39204458720665,\n      \"samples\": 14\n    },\n    \"sightline\": [\n      205,\n      212\n    ],\n    \"headingError\": -4.440892098500626e-16,\n    \"grounded\": true,\n    \"priorBossDefeat\": \"grindle\"\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-fgFo0jM8.js\"\n}"
+      }
+    },
+    "reachable/sunken-mill-wheel-approach@d": {
+      "prior": {
+        "sha256": "fe142375582884045168d45a8b871e6b14dbe3b9c90bcfdb68f62244310bd7d2",
+        "raw": "{\n  \"id\": \"reachable/sunken-mill-wheel-approach\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"position\": [\n    192.72628344991952,\n    125.67096881190149,\n    228.79952747516984\n  ],\n  \"orientation\": [\n    0.21797802680659606,\n    0.3415650830969684,\n    0.08176624312948598,\n    -0.9105674908116113\n  ],\n  \"calls\": 72,\n  \"triangles\": 246931,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/sunken-mill-wheel-approach\",\n    \"target\": \"16-mill-wheel\",\n    \"start\": [\n      191,\n      121.33998992919922,\n      230\n    ],\n    \"stop\": [\n      196,\n      224\n    ],\n    \"keyReleasedAt\": [\n      195.1964111328125,\n      121.34002807617188,\n      224.96435546875\n    ],\n    \"player\": [\n      195.39305114746094,\n      121.33991363525391,\n      224.72837829589844\n    ],\n    \"postKeyupDrift\": 0.30716855546744026,\n    \"walkFrames\": 73,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 10,\n      \"samples\": 1\n    },\n    \"sightline\": [\n      206.5,\n      212\n    ],\n    \"headingError\": -0.00026178456869807576,\n    \"grounded\": true,\n    \"priorBossDefeat\": \"grindle\"\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-B204W8Tn.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "e3ac2e957881a57f911bde7796f8aa2ed0ac36b0aff5279f574b8ab493a685a6",
+        "raw": "{\n  \"id\": \"reachable/sunken-mill-wheel-approach\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"position\": [\n    192.72628344991952,\n    125.67096881190149,\n    228.79952747516984\n  ],\n  \"orientation\": [\n    0.21797802680659606,\n    0.3415650830969684,\n    0.08176624312948598,\n    -0.9105674908116113\n  ],\n  \"calls\": 72,\n  \"triangles\": 266561,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/sunken-mill-wheel-approach\",\n    \"target\": \"16-mill-wheel\",\n    \"start\": [\n      191,\n      121.33998992919922,\n      230\n    ],\n    \"stop\": [\n      196,\n      224\n    ],\n    \"keyReleasedAt\": [\n      195.1964111328125,\n      121.34002807617188,\n      224.96435546875\n    ],\n    \"player\": [\n      195.39305114746094,\n      121.33991363525391,\n      224.72837829589844\n    ],\n    \"postKeyupDrift\": 0.30716855546744026,\n    \"walkFrames\": 73,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 10,\n      \"samples\": 1\n    },\n    \"sightline\": [\n      206.5,\n      212\n    ],\n    \"headingError\": -0.00026178456869807576,\n    \"grounded\": true,\n    \"priorBossDefeat\": \"grindle\"\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-fgFo0jM8.js\"\n}"
+      }
+    },
+    "reachable/sunken-mill-wheel-approach@p": {
+      "prior": {
+        "sha256": "803dda2f1444a1a7c272d11f57cc657b0e8e33bde3c9bdf46df7b217904a0dcd",
+        "raw": "{\n  \"id\": \"reachable/sunken-mill-wheel-approach\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    192.97916286840814,\n    127.04684398767645,\n    228.25512620600608\n  ],\n  \"orientation\": [\n    0.21111975068825212,\n    0.3420522094540332,\n    0.07916209851939515,\n    -0.9122291921633237\n  ],\n  \"calls\": 53,\n  \"triangles\": 222739,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/sunken-mill-wheel-approach\",\n    \"target\": \"16-mill-wheel\",\n    \"start\": [\n      191,\n      121.33998992919922,\n      230\n    ],\n    \"stop\": [\n      196,\n      224\n    ],\n    \"keyReleasedAt\": [\n      195.1964111328125,\n      121.34002807617188,\n      224.96435546875\n    ],\n    \"player\": [\n      195.39305114746094,\n      121.33991363525391,\n      224.72837829589844\n    ],\n    \"postKeyupDrift\": 0.30716855546744026,\n    \"walkFrames\": 73,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 3.5156779243782403,\n      \"samples\": 1\n    },\n    \"sightline\": [\n      206.5,\n      212\n    ],\n    \"headingError\": 0,\n    \"grounded\": true,\n    \"priorBossDefeat\": \"grindle\"\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-B204W8Tn.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "0ba790bf1a13940a2aad5e741fcff2744255b12eda2a8ad6052f22b6313e5bd1",
+        "raw": "{\n  \"id\": \"reachable/sunken-mill-wheel-approach\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    192.97916286840814,\n    127.04684398767645,\n    228.25512620600608\n  ],\n  \"orientation\": [\n    0.21111975068825212,\n    0.3420522094540332,\n    0.07916209851939515,\n    -0.9122291921633237\n  ],\n  \"calls\": 54,\n  \"triangles\": 242625,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/sunken-mill-wheel-approach\",\n    \"target\": \"16-mill-wheel\",\n    \"start\": [\n      191,\n      121.33998992919922,\n      230\n    ],\n    \"stop\": [\n      196,\n      224\n    ],\n    \"keyReleasedAt\": [\n      195.1964111328125,\n      121.34002807617188,\n      224.96435546875\n    ],\n    \"player\": [\n      195.39305114746094,\n      121.33991363525391,\n      224.72837829589844\n    ],\n    \"postKeyupDrift\": 0.30716855546744026,\n    \"walkFrames\": 73,\n    \"walkKey\": \"KeyW\",\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 3.5156779243782403,\n      \"samples\": 1\n    },\n    \"sightline\": [\n      206.5,\n      212\n    ],\n    \"headingError\": 0,\n    \"grounded\": true,\n    \"priorBossDefeat\": \"grindle\"\n  },\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-fgFo0jM8.js\"\n}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "02",
+        "sha256": "a8cdc7471d0adf0e8896fefc48a91b4cb2fda11ea15d68938054b52b101b50db"
+      },
+      {
+        "id": "03",
+        "sha256": "8f675236f40908da72ade7d198bce118997469928bf73c0c1fc4124dee5e27ca"
+      },
+      {
+        "id": "04",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "05",
+        "sha256": "435ea9c863ef2c7de2360e65a1c0e136912e2cae4d5239ecfce3ab95ab294d41"
+      },
+      {
+        "id": "06",
+        "sha256": "f519e975bdf3874e2908753969ffff7b353e6739d89b04c98f2a823821d33a73"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "09",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "10",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "11",
+        "sha256": "8f675236f40908da72ade7d198bce118997469928bf73c0c1fc4124dee5e27ca"
+      },
+      {
+        "id": "12",
+        "sha256": "a8cdc7471d0adf0e8896fefc48a91b4cb2fda11ea15d68938054b52b101b50db"
+      },
+      {
+        "id": "13",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "14",
+        "sha256": "e32de9428f206157dc442a5a688c776cfa02403a977bed0b412f42a4720386a2"
+      },
+      {
+        "id": "15",
+        "sha256": "e5946dbd513b3157a336023618e15bec18c18fc3c44421e27a17c7372fd22597"
+      },
+      {
+        "id": "16",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "17",
+        "sha256": "20a8b72e267345fcad54d7490c63b0c5096f279484b67c75329e431c0fdcbb08"
+      },
+      {
+        "id": "18",
+        "sha256": "967bee7863892725281cb3092f63672aa8a9677d1aa7954ea4ba228f3c1ab8c2"
+      },
+      {
+        "id": "19",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "20",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "21",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "02",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "03",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "04",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "05",
+        "sha256": "8f675236f40908da72ade7d198bce118997469928bf73c0c1fc4124dee5e27ca"
+      },
+      {
+        "id": "06",
+        "sha256": "a8cdc7471d0adf0e8896fefc48a91b4cb2fda11ea15d68938054b52b101b50db"
+      },
+      {
+        "id": "07",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "08",
+        "sha256": "967bee7863892725281cb3092f63672aa8a9677d1aa7954ea4ba228f3c1ab8c2"
+      },
+      {
+        "id": "09",
+        "sha256": "20a8b72e267345fcad54d7490c63b0c5096f279484b67c75329e431c0fdcbb08"
+      },
+      {
+        "id": "10",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "11",
+        "sha256": "e32de9428f206157dc442a5a688c776cfa02403a977bed0b412f42a4720386a2"
+      },
+      {
+        "id": "12",
+        "sha256": "e5946dbd513b3157a336023618e15bec18c18fc3c44421e27a17c7372fd22597"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "15",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "16",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "17",
+        "sha256": "8f675236f40908da72ade7d198bce118997469928bf73c0c1fc4124dee5e27ca"
+      },
+      {
+        "id": "18",
+        "sha256": "a8cdc7471d0adf0e8896fefc48a91b4cb2fda11ea15d68938054b52b101b50db"
+      },
+      {
+        "id": "19",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "20",
+        "sha256": "f519e975bdf3874e2908753969ffff7b353e6739d89b04c98f2a823821d33a73"
+      },
+      {
+        "id": "21",
+        "sha256": "435ea9c863ef2c7de2360e65a1c0e136912e2cae4d5239ecfce3ab95ab294d41"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 6: TARGET / reference 16. A is 17. B is 18. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 7: TARGET / reference 19. A is 20. B is 21. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 3: TARGET / reference 07. A is 08. B is 09. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 5: TARGET / reference 13. A is 14. B is 15. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 6: TARGET / reference 16. A is 17. B is 18. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 7: TARGET / reference 19. A is 20. B is 21. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}
