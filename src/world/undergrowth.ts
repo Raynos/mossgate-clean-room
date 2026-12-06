@@ -6,6 +6,7 @@ import { C, PropSet, barrel, basket, bench, crate, hewnStone, stall } from '../a
 import { mulberry32, type Rng } from '../core/math';
 import { BOUNCERS, SWINGS, ZIPLINES } from '../game/data/rigs';
 import { G } from '../render/globals';
+import { rootFloorStrata } from './root-floor';
 import { drownedLandings } from './drowned-landing';
 import { crossingAt, crossingStone, type CrossingStone } from './glowworm-crossings';
 import { caveEaves, caveFlagstones } from './cave-stone';
@@ -565,6 +566,8 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     const a = T.pts[q], b = T.pts[q + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(len / 12));
     for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; scatter(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, T.w * 1.1 + 2, T.w * 1.1 + 2, T.zone, T.stairs ? 1.4 : 2.2); }
   }
+
+  rootFloorStrata(set('roothalls'), H);
 
   // Long passages have different roof silhouettes. Root bundles follow the
   // vaulted ceiling. In the drowned channels, calcite curtains rise from the
