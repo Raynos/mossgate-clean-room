@@ -14,6 +14,39 @@ import { downsFlag } from './downs-stone';
 /** The walk-in trench the lead cuts: from `start`, `len` m along `dir`, `w` wide. */
 export const BARROW_TRENCH = { x: -182, z: 174, dx: -Math.SQRT1_2, dz: Math.SQRT1_2, w: 5, len: 10 } as const;
 
+// A single split slab spans the grave. Its bedding breaks out at the two
+// exposed ends, leaving a level soffit and a broad face for the central spiral.
+function burialLintel(ps: PropSet, y: number): void {
+  const vertices: number[] = [], indices: number[] = [];
+  // Along the span: width position, face setback, upper arris break, bed height.
+  const sections = [[-3.80,0.24,0.30,0.34],[-3.54,0.09,0.24,0.32],[-2.86,0,0.12,0.28],
+    [-1.43,0.015,0.09,0.32],[0.69,0,0.11,0.38],[2.26,0.02,0.14,0.45],
+    [3.37,0.06,0.31,0.47],[3.80,0.25,0.40,0.42]];
+  const corners = 10;
+  sections.forEach(([x, setback, chip, bed], i) => {
+    const front = -0.905 + setback, back = 0.80 - setback * 0.58;
+    const cleft = Math.min(1, Math.abs(x / 3.25) ** 2) * 0.145;
+    const ring = [[-0.045, front + 0.19],[-0.045, back - 0.11],[0.12,back],
+      [0.91,back],[1.15,back - chip],[1.15,front + chip],[1.15 - chip,front],
+      [bed + 0.12, front],[bed + 0.045, front + cleft],[bed,front + 0.04]];
+    ring.forEach(([height,z]) => vertices.push(x, y + height, z));
+    for (let j = 0; j < corners; j++) {
+      const next = (j + 1) % corners, a = i * corners + j, b = i * corners + next;
+      if (i) indices.push(a - corners, a, b - corners, b - corners, a, b);
+      if (j >= 1 && j < corners - 1) {
+        if (!i) indices.push(0, a, b);
+        else if (i === sections.length - 1) indices.push(i * corners, b, a);
+      }
+    }
+  });
+  const slab = new THREE.BufferGeometry();
+  slab.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  slab.setIndex(indices);
+  slab.computeVertexNormals();
+  ps.stone.add(slab, { color: 0x77756f, colorTop: 0xa79e86, flat: true, megalith: true });
+  slab.dispose();
+}
+
 export function buildBarrowDoor(ps: PropSet, H: Heights): void {
   const g: Ground = (x, z) => H.h(x, z);
   const r = mulberry32(2323);
@@ -45,7 +78,7 @@ export function buildBarrowDoor(ps: PropSet, H: Heights): void {
       S.box(1.5, 0.4, 1.3, [s * 2.65, capY - base - 0.1, 0], { color: 0x6e6f68, colorTop: 0x8f8d80, lumpy: 0.06, flat: true, megalith: true });
     }
     // the capstone, spanning the trench's mouth
-    S.box(7.6, 1.2, 1.7, [0, capY - base + 0.55, -0.05, 0.04, 0, 0.02], { ...stoneCol, seed: 2310 });
+    burialLintel(ps, capY - base);
     ps.box(0, capY - base + 0.55, -0.1, 3.8, 0.6, 0.75);
     // the sod on the capstone: ragged pads of the hill's own deep green, not one bright plank
     for (const [sx, sz, sw, sd, sr] of [[0.3, 0, 4.6, 1.15, 0.03], [-1.7, 0.12, 2.3, 1.35, 0.5], [1.9, -0.1, 2.5, 1.3, -0.4], [0.2, 0.2, 1.8, 1.45, 0.9], [2.9, 0.1, 1.2, 1.0, 0.2], [-2.6, -0.1, 1.1, 0.9, -0.7]] as [number, number, number, number, number][])
