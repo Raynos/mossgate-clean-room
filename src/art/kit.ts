@@ -1027,17 +1027,49 @@ export function basket(ps: PropSet, x: number, z: number, y = 0, s = 1): void {
   ps.wood.lathe([[0.0, 0], [0.22, 0], [0.32, 0.3], [0.3, 0.34], [0.26, 0.3], [0.0, 0.06]], 8, [x, y, z, 0, 0, 0, s], { color: 0xb08a4e, colorTop: 0xd9b775, flat: true });
 }
 
+// Cut a single through-stone from a face profile. The small bevel leaves a
+// narrow weathered joint that reads on the road and on the reverse face.
+function gateStone(ps: PropSet, outline: [number, number][], depth: number, color: number): void {
+  const profile = new THREE.Shape();
+  for (const [i, [x, y]] of outline.entries()) {
+    if (i === 0) profile.moveTo(x, y); else profile.lineTo(x, y);
+  }
+  profile.closePath();
+  const block = new THREE.ExtrudeGeometry(profile, {
+    depth: depth - 0.08, bevelEnabled: true, bevelSize: 0.035,
+    bevelThickness: 0.04, bevelSegments: 1, steps: 1,
+  });
+  block.translate(0, 0, -depth / 2 + 0.04);
+  ps.stone.add(block, { color, flat: true, megalith: true });
+  block.dispose();
+}
+
 /** One of the four old gates on the edge of the zone. Road runs through along Z. */
 export function oldGate(ps: PropSet, seed: number): void {
   const S = ps.stone, W = ps.wood;
   const r = mulberry32(seed);
+  // Ridge slate, sun-worn meadow sandstone, pale quarry stone, damp thicket grit.
+  const [body, pale, footing] = [
+    [0x87939a, 0xbec5c2, 0x697775], [0xb09d83, 0xd4bf9b, 0x948573],
+    [0xa5a8a4, 0xd7d2be, 0x8e938c], [0x909182, 0xb6b5a0, 0x717d5c],
+  ][(seed - 1) % 4];
+  const blockColor = new THREE.Color(), light = new THREE.Color(pale);
   for (const s of [-1, 1]) {
-    // a squat tower each side, built of big blocks
+    // Alternate the joint between the road and side faces, bonding adjacent
+    // courses across the pier instead of stacking seven single slabs.
     for (let i = 0; i < 7; i++) {
-      const y = i * 1.25, k = 1 - i * 0.035;
-      S.box(3.6 * k, 1.3, 3.6 * k, [s * 4.6, y + 0.5, 0, 0, (r() - 0.5) * 0.08, 0], { color: C.stoneDark, colorTop: i % 2 ? C.stone : C.stoneLight, lumpy: 0.12, seed: seed * 10 + i, speckle: 0.05 });
+      const width = 3.6 * (1 - i * 0.035), split = (r() - 0.5) * 0.48;
+      const alongX = i % 2 === 0;
+      for (const half of [-1, 1]) {
+        const length = width / 2 - half * split - 0.035;
+        const offset = half * width / 4 + split / 2;
+        const x = s * 4.6 + (alongX ? offset : 0), z = alongX ? 0 : offset;
+        const tint = blockColor.setHex(i < 2 ? footing : body).lerp(light, 0.06 + r() * 0.33).getHex();
+        S.box(alongX ? length : width, 1.23, alongX ? width : length,
+          [x, i * 1.25 + 0.5, z], { color: tint, colorTop: tint, lumpy: 0.035, flat: true, megalith: true, seed: i * 5 + seed });
+      }
     }
-    S.box(4.1, 0.5, 4.1, [s * 4.6, 9.0, 0], { color: C.stone, lumpy: 0.08 });
+    S.box(4.1, 0.5, 4.1, [s * 4.6, 9.0, 0], { color: body, colorTop: pale, lumpy: 0.055 });
     for (let c = 0; c < 4; c++) {
       const broken = (seed + c + s) % 4 === 0, x = s * 4.6 + (c % 2 ? 1.5 : -1.5), z = c < 2 ? 1.48 : -1.48;
       ps.at(x,9.22,z,0.16 * c,1,() => S.loft([[0,0.64,0.56,0,0],[0.23,0.64,0.53,0.03,0],
@@ -1054,14 +1086,28 @@ export function oldGate(ps: PropSet, seed: number): void {
       W.limb(0,0.5,0.57,0,0.71,0.62,0.035,0.035,5,{color:C.iron,plain:true});
     });
   }
-  // the arch
-  const seg = 9;
-  for (let i = 0; i <= seg; i++) {
-    const a = (Math.PI * i) / seg;
-    S.box(1.25, 1.1, 2.6, [Math.cos(a) * 3.1, 5.6 + Math.sin(a) * 2.5, 0, 0, 0, a - Math.PI / 2], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.1, seed: i + seed });
+  const blocks = 11;
+  const archPoint = (a: number, outer: boolean, key: boolean): [number, number] =>
+    [Math.cos(a) * (outer ? 3.56 : 2.66), 5.55 + Math.sin(a) * (outer ? (key ? 3.44 : 3.04) : 2.00)];
+  for (let i = 0; i < blocks; i++) {
+    const a = Math.PI * i / blocks + 0.014, b = Math.PI * (i + 1) / blocks - 0.014;
+    const key = i === (blocks - 1) / 2;
+    gateStone(ps, [archPoint(a, false, key), archPoint(a, true, key),
+      archPoint(b, true, key), archPoint(b, false, key)], key ? 3.03 : 2.68 + r() * 0.08,
+      key ? pale : blockColor.setHex(body).lerp(light, 0.10 + r() * 0.45).getHex());
   }
-  S.box(7.2, 1.3, 2.9, [0, 8.9, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.1 });
-  S.box(1.3, 1.5, 3.0, [0, 8.3, 0, 0, 0, 0], { color: C.stoneLight, lumpy: 0.08 });
+  // The spandrels bed onto the arch shoulders and meet the level cap course.
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      const a = (i + 0.12) * Math.PI / blocks, b = (i + 0.93) * Math.PI / blocks;
+      const [ax, ay] = archPoint(a, true, false), [bx, by] = archPoint(b, true, false);
+      gateStone(ps, [[side * ax, ay + 0.08], [side * bx, by + 0.08],
+        [side * bx, 8.64], [side * ax, 8.64]], 2.48, body);
+    }
+  }
+  for (const side of [-1, 1]) {
+    S.box(3.56, 0.86, 2.76, [side * 1.8, 9.11, 0], { color: body, colorTop: pale, flat: true, plain: true });
+  }
   // old oak doors, standing open
   for (const side of [-1, 1]) ps.at(side*2.75,0,1.9,side*0.35,1,() => {
     W.box(0.25,5.4,2.6,[0,2.7,0],{color:C.timber,colorTop:C.timberLight});
