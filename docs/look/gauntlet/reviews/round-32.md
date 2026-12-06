@@ -1,0 +1,7 @@
+# Round 32 open stable loft and recessed gables
+
+The physical stable loft is open in the official candidate. At each end, 151 of 195 rays pass through its opening, versus zero in the prior. All six tested buildings retain their contact and interaction hashes. Both official ordinary approaches reached the same grounded pose and camera after 35 W frames. Bryony's loaner and treat and Dunmow's full rest still work in both layouts. [Contact and game input receipts](round-32/physical-controls)
+
+Codex passed the candidate stable from both default views and both actual western approaches. Opus saw the new tie and fork but still read the area behind as plank infill and could not follow the soffit. The separate held views from both ends lacked a paired verdict after the allowed Opus replacement. Both reviewers passed the recessed cottage gables in the dawn desktop view. Opus could not resolve the detail at dawn in portrait. The full H-06 visual criterion remains open.
+
+Both noon guards lost material or value in at least one review. The two ordinary East Gate and both Inn guards passed strict non-loss. Seven of eight calibrated paired fresh positions held, and Codex preferred the prior value, materials and readability at desktop cell-07-09@0. Four fresh views remained unpaired after the permitted replacement. Seven of nine packets had paired calibrated verdicts. This round earns no counted credit. [Registration](round-32-registration.json) · [Concealed origin lock](round-32-holdout.json) · [Sealed evidence](round-32/capture-summary.json)
