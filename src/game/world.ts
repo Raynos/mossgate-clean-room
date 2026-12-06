@@ -1,6 +1,7 @@
 // Builds and owns the scenery: land, sky, water, plants, the Hollow, the fires.
 import * as THREE from 'three';
 import type { GameBus } from '../core/events';
+import { smoothstep } from '../core/math';
 import type { FireId } from '../data/roster';
 import type { Collider, PropSet, Spot } from '../art/kit';
 import { Engine } from '../render/engine';
@@ -176,7 +177,8 @@ export class World {
     const t = G.uTime.value;
     G.uWind.value.z = 0.75 + 0.35 * Math.sin(t * 0.21) + 0.2 * Math.sin(t * 0.53 + 1.3) + this.sky.overcast * 0.5;
     // Actors can occupy an open shaft while its camera still looks out through open sky.
-    this.under = this.caves.isUnder(c.x, c.y, c.z) && !this.H.isHole(c.x, c.z);
+    const inCut = this.H.isHole(c.x, c.z);
+    this.under = this.caves.isUnder(c.x, c.y, c.z) && !inCut;
     G.uCameraCave.value = this.under ? 1 : 0;
     this.sky.cave += (G.uCameraCave.value - this.sky.cave) * Math.min(1, dt * 3);
     this.sky.veil += ((1 - this.map.wakeAt(c.x, c.z)) * 0.9 - this.sky.veil) * Math.min(1, dt * 0.8);
@@ -190,11 +192,20 @@ export class World {
     // (and a mouth's own throat draws from as far off as the cut in the hill can be made out: with the caves away
     // the land's hole there showed the sky through the hill, a pale doorway on the Great Barrow from the Thornring)
     const throats: THREE.Vector3[] = [];
+    let viewOfOutside = inCut ? 1 : 0;
     MOUTH_XZ.forEach((m, i) => {
       const d2 = (c.x - m[0]) ** 2 + (c.z - m[1]) ** 2;
-      if (d2 < 50 * 50) hole = true;
+      if (d2 < 50 * 50) {
+        hole = true;
+        if (this.under && d2 < 17 * 17) {
+          const distance = Math.hypot(Math.sqrt(d2), c.y - this.H.h(m[0], m[1]));
+          viewOfOutside = Math.max(viewOfOutside, 1 - smoothstep(9, 17, distance));
+        }
+      }
       else if (d2 < 340 * 340) throats.push(_throats[i].set(m[0], this.H.h(m[0], m[1]), m[1]));
     });
+    // Opaque roof and bank geometry still occlude the sky while the camera crosses the cut.
+    this.sky.revealCaveSky(viewOfOutside);
     const near = this.under || c.y < surf - 2 || hole;
     const see = near || throats.length > 0;
     const atThroat = (sp: THREE.Sphere): boolean => { for (const q of throats) if (sp.distanceToPoint(q) < 22) return true; return false; };
