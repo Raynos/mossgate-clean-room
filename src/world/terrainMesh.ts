@@ -11,6 +11,7 @@ import { COMMON, FOG, GROVE_LIGHT, LIGHTING, UNIFORMS } from '../render/glsl';
 import { CELL, GRID_N, HOLE_A, HOLE_B, Heights } from './heights';
 import { BOG_WATER_Y, HALF, P, QUARRY_FLOOR_Y, ROADS, roadDist } from './layout';
 import type { Maps } from './maps';
+import { roadVerge } from './road-verge';
 
 const vert = /* glsl */ `
 varying vec3 vWp;
@@ -298,7 +299,15 @@ void main() {
   clayValue -= wheelWear*(0.07+0.24*worn) + shoulder*(0.07+0.11*roots);
   vec3 roadBed = (dirt*vec3(1.29,1.14,0.94)+vec3(0.035,0.022,0.013)) * clayValue;
   dirt = mix(dirt,roadBed,smoothstep(0.25,0.91,mask.r));
-  road *= 1.0-shoulder*roots*0.46;
+  // The roots spread at the same scale as the exposed stones. Break the
+  // earth margin into bites of turf while keeping the compacted crown clear.
+  float bedPatch = smoothstep(0.42,0.64,n1*0.44+n2*0.56);
+  vec3 trampled = mix(dirt * vec3(0.82,0.72,0.75), dirt * vec3(1.06,0.97,0.93), bedPatch);
+  dirt = mix(dirt,trampled,0.82*road);
+  float turfTongue = smoothstep(0.37,0.61,n2*0.65+n1*0.35+(n3-0.5)*0.22);
+  road = smoothstep(0.26,0.78, road + shoulder*(n2-0.5)*0.86);
+  road *= 1.0-shoulder*(0.29*roots+0.67*turfTongue);
+  dirt *= mix(vec3(1.0),vec3(0.83,0.79,0.84),shoulder*(1.0-turfTongue));
   road *= 1.0 - smoothstep(248.0, 260.0, max(abs(vWp.x), abs(vWp.z)));
 #endif
   // by night a road out of the lamps' reach is indigo, not brown: the warmth on it is the lamps' own
@@ -641,6 +650,7 @@ export function buildTerrain(H: Heights, maps: Maps, rootCover?: Float32Array): 
     group.add(mesh);
   }
   castShadow(group);
+  if (LOOK === 'cel') group.add(roadVerge(H, maps));
   group.add(exposedRock(H, mat));
   group.add(buildFarCountry(H, mat));
   return group;
