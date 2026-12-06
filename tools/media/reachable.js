@@ -3,6 +3,7 @@
 // and chase-camera collision after traveling the recorded segment.
 const EAST_GATE_ROUTE = { start: [22.5, 3.7], stop: [15.3, 5.0], toward: [0, 7] };
 const POND_EAST_ROUTE = { hour: 6.4, start: [14.9, 6.5], stop: [10.8, 6.7], toward: [-9, -10] };
+const POND_WEST_ROUTE = { start: [-14.7, 10.3], stop: [-10.1, 8.8], toward: [3, 7], pitch: 0.06, target: 'hollow-pond', walkLimit: 180 };
 const ASHBY_ROAD_ROUTE = { start: [0.2, -31.4], stop: [0.2, -22.0], toward: [2, 7] };
 const MEADOW_FORK_ROUTE = { hour: 7.5, start: [7.8, 73.5], stop: [9.8, 83.1], toward: [-204, -204] };
 const MEADOW_FORK_RETURN = { ...MEADOW_FORK_ROUTE, start: MEADOW_FORK_ROUTE.stop, stop: MEADOW_FORK_ROUTE.start };
@@ -44,12 +45,19 @@ const REACHABLE_ROUTES = [
     start: [167.5, 2.5], stop: [166.5, -6.0], toward: [163.4398, -6.35664], pitch: 0, target: '15-glowworms' },
   { ...EAST_GATE_ROUTE, id: 'reachable/hollow-east-gate', hour: 6.4, target: 'village-dawn' },
   { ...EAST_GATE_ROUTE, id: 'reachable/hollow-east-gate-night', hour: 21, target: '04-hollow-night' },
+  { ...POND_WEST_ROUTE, id: 'reachable/hollow-pond-west', hour: 8.4, dry: true },
+  { ...POND_WEST_ROUTE, id: 'reachable/hollow-pond-west-dusk', hour: 18.6, dry: true },
+  { ...POND_WEST_ROUTE, id: 'reachable/hollow-pond-west-rain', hour: 8.4, weather: 'rain' },
   { ...POND_EAST_ROUTE, id: 'reachable/hollow-pond-east', target: 'village-dawn' },
   { ...POND_EAST_ROUTE, id: 'reachable/hollow-pond-east-rain', weather: 'rain', target: 'hollow-rain' },
   { ...ASHBY_ROAD_ROUTE, id: 'reachable/hollow-ashby-road', hour: 6.4, target: 'village-dawn' },
   { ...ASHBY_ROAD_ROUTE, id: 'reachable/hollow-ashby-road-dusk', hour: 18.6, target: 'day-dusk', neutralTouchStop: true },
   { id: 'reachable/hollow-inn-approach', hour: 8, start: [-3, -5], stop: [-6.5, -11.5], toward: [-11.5, -17.6], target: 'hollow-inn' },
   { ...MEADOW_FORK_ROUTE, id: 'reachable/meadow-fork', target: 'meadow-awake' },
+  { ...MEADOW_FORK_ROUTE, id: 'reachable/meadow-south-ranges', toward: [472, 1011], pitch: -0.075,
+    dry: true, target: 'meadow-awake' },
+  { ...MEADOW_FORK_RETURN, id: 'reachable/meadow-south-ranges-return', toward: [161, 814], pitch: -0.075,
+    dry: true, target: 'meadow-awake' },
   { ...MEADOW_FORK_ROUTE, id: 'reachable/meadow-fork-noon', hour: 12, target: 'meadow-awake', neutralTouchStop: true },
   { id: 'reachable/canopy-first-deck', hour: 9.5, target: '07-canopy',
     start: [-118, 50], stop: [-120, 36], toward: [-136, 24], dry: true, deckRise: 8, walkLimit: 360 },
