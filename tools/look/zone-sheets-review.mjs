@@ -399,6 +399,8 @@ async function retake(directory, args) {
   const { stdout } = await runFile(process.execPath, [join(root, 'tools/look/zone-packet.mjs'), queue.report, output,
     committed.seedCommitment, committed.seedFile, '--run'], { cwd: root });
   console.log(stdout.trim());
+  const summary = await runFile(process.execPath, [join(root, 'tools/look/zone-report.mjs'), 'audit', queue.report, '--progress'], { cwd: root });
+  console.log(summary.stdout.trim());
   for (const pose of selection) done.add(pose);
   const pendingPath = donePath + '.pending';
   save(pendingPath, [...done]);

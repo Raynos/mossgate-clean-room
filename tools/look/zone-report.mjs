@@ -155,7 +155,7 @@ ${verdict ? `<p>${verdict.inspectedOrigins}/${verdict.queuedOrigins} origins rev
 ${rows}</html>`);
 }
 
-function audit(output) {
+function audit(output, progress = false) {
   const report = read(join(output, 'zone-report.json'));
   const queue = read(join(output, 'queue.json'));
   const assignmentsPath = join(output, 'packets.json');
@@ -254,10 +254,10 @@ function audit(output) {
   save(join(output, 'zone-verdict.json'), result);
   writeIndex(output, report, result);
   console.log(`${reviewed.length}/${rows.length} independently reviewed origin representatives; ${regressions.length} regression flags; ${sharedBlockers.length} shared blockers; ${result.missingExactViews} comparison views awaiting exact retakes`);
-  if (!result.complete || regressions.length || sharedBlockers.length) process.exitCode = 1;
+  if (!progress && (!result.complete || regressions.length || sharedBlockers.length)) process.exitCode = 1;
 }
 
 const [command, config, output] = process.argv.slice(2);
 if (command === 'compare' && config && output) makeReport(resolve(config), resolve(output));
-else if (command === 'audit' && config) audit(resolve(config));
-else throw Error('Usage: zone-report.mjs compare <inputs.json> <new output> | audit <output>');
+else if (command === 'audit' && config) audit(resolve(config), output === '--progress');
+else throw Error('Usage: zone-report.mjs compare <inputs.json> <new output> | audit <output> [--progress]');
