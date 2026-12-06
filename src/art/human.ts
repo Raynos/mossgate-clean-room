@@ -6,7 +6,7 @@ import { castShadow } from '../render/engine';
 import { glow, outlineMaterial, toon } from '../render/toon';
 import { Geo } from './geo';
 import { foldedCap, lamplighterFace, lamplighterFringe, lamplighterHairline } from './lamplighter-head';
-import { shoulderMantle } from './mantle';
+import { shoulderMantle, wrappedScarf } from './mantle';
 import { clip, play, Rig, type BoneDef, type Clip, type Key, type V3 } from './rig';
 
 export const enum B { Hips, Spine, Head, ArmL, ForeL, ArmR, ForeR, LegL, ShinL, LegR, ShinR, WeapR, WeapL, Cape, Hat, Lids, Mouth, Brow, Smile, EyeL, EyeR }
@@ -478,15 +478,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   }
   if (L.scarf !== undefined) {
     if (L.scarfBig) {
-      // Diagonal overlapping turns gather beside the jaw.
-      g.sweep([[-0.178, 1.076, 0.035, 0.029], [-0.134, 1.062, 0.141, 0.031],
-        [-0.036, 1.046, 0.18, 0.026], [0.084, 1.037, 0.169, 0.022],
-        [0.176, 1.041, 0.094, 0.010]], 8, { color: shade(L.scarf, 0.82), colorTop: tint(L.scarf, 1.13, 1.18, 1.12), bone: B.Spine });
-      // the hero's: a thick wrap that sits over the mantle and reads from behind at any size, with two tails that
-      // taper down the back outside the cloak
-      g.loft([[0.993, 0.159, 0.15, -0.019, 0.006], [1.024, 0.216, 0.185, -0.016, 0.008],
-        [1.072, 0.212, 0.181, 0.009, 0.012], [1.12, 0.161, 0.138, 0.013, 0.005]], 14,
-        { color: shade(L.scarf, 0.73), colorTop: L.scarf, bone: B.Spine }, 0.016);
+      wrappedScarf(g, L.scarf, B.Spine);
       g.sweep([[-0.13, 1.065, -0.103, 0.071], [-0.144, 1.0, -0.143, 0.063], [-0.207, 0.91, -0.208, 0.071],
         [-0.225, 0.818, -0.249, 0.059], [-0.247, 0.753, -0.263, 0.014]], 6, { color: shade(L.scarf, 0.81), colorTop: L.scarf, bone: B.Cape }, 0.32);
       g.sweep([[-0.12, 1.043, -0.137, 0.057], [-0.08, 0.944, -0.205, 0.052], [-0.068, 0.863, -0.239, 0.048],
@@ -498,9 +490,9 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     }
   }
   if (L.mantle !== undefined) {
-    shoulderMantle(g, L.mantle, trim, B.Spine);
-    // a brass clasp at the throat
-    g.ico(0.03, 0, [0, 1.03, 0.19], { color: 0xd0a444, bone: B.Spine });
+    shoulderMantle(g, L.mantle, trim, B.Spine, B.Cape);
+    // The brass fastener sits beside the tucked end of the wrap.
+    g.ico(0.022, 0, [-0.147, 1.024, 0.133], { color: 0xd0a444, bone: B.Spine });
   }
   if (L.satchel !== undefined) {
     const sc = L.satchel;
