@@ -24,6 +24,18 @@ const ascending = [
   [-1.22, 8.29, -0.87, 1.67, 1.40, 1.25, -0.18],
 ];
 
+// In crowded woods the crown breaks into light-seeking boughs.
+const woodland = [
+  // x, y, z, width, depth, height, major-axis rotation
+  [-2.03, 6.04, -1.04, 2.07, 1.63, 1.49, -0.54],
+  [1.99, 6.17, 0.79, 2.1, 1.51, 1.6, -0.36],
+  [0.4, 6.45, -2.03, 1.88, 1.61, 1.69, 0.38],
+  [-0.63, 5.75, 1.94, 1.9, 1.48, 1.42, 0.73],
+  [-1.22, 7.47, 0.52, 1.89, 1.71, 1.76, -0.8],
+  [1.12, 7.65, -0.54, 1.85, 1.58, 1.55, 0.61],
+  [0.13, 6.71, -0.03, 2.16, 1.89, 2.12, 0.23],
+];
+
 const cached = new Map<string, THREE.BufferGeometry>();
 
 // A spray is a folded, irregular cushion. Its long outer edge divides into
@@ -178,13 +190,19 @@ function crownSurface(banks: number[][], wide: boolean, near: boolean): THREE.Bu
   return surface;
 }
 
-export function oakCrown(g: Geo, seed: number, near: boolean): void {
+export function oakCrown(g: Geo, seed: number, near: boolean, sheltered = false): void {
   const random = mulberry32(seed * 7 + 1721);
   const wide = seed % 2 === 1;
-  const boughs = wide ? spreading : ascending;
+  const boughs = sheltered ? woodland : wide ? spreading : ascending;
   const bark = { color: 0x5c4630, colorTop: 0x7d6447, sway: [0, 0.15] as [number, number] };
   const sides = near ? 6 : 4;
-  if (wide) {
+  if (sheltered) {
+    g.limb(-.10,2.85,.05,-1.62,5.65,-.76,.33,.17,sides,bark);
+    if (near) {
+      g.sweep([[.18,3,0,.31],[.67,4,.29,.25],[1.37,4.51,.62,.18],[2.07,5.54,.87,.13]],5,bark);
+      g.limb(.17,3.2,0,.2,6,-1.2,.30,.18,5,bark);
+    }
+  } else if (wide) {
     g.sweep([[-0.08,2.53,0.08,0.39],[-0.69,3.51,0.32,0.34],[-1.65,4.03,0.44,0.26],
       [-2.43,4.53,0.46,0.19],[-2.91,5.62,0.73,0.09]], sides, bark);
     g.sweep([[-0.69,3.51,0.32,0.27],[-1.18,4.47,-0.24,0.21],[-1.10,5.38,-1.07,0.16],
@@ -200,12 +218,22 @@ export function oakCrown(g: Geo, seed: number, near: boolean): void {
     g.sweep([[-0.54,4.58,-0.32,0.23],[-1.20,5.06,0.29,0.18],[-1.54,6.37,1.13,0.09]], sides, bark);
     g.sweep([[0.42,5.40,-0.39,0.17],[0.30,6.00,-1.18,0.12],[-0.11,7.03,-1.68,0.07]], sides, bark);
   }
-  g.add(crownSurface(boughs, wide, near), {
+  if (!sheltered) g.add(crownSurface(boughs, wide, near), {
     color: 0x214a44, colorTop: 0x89a34e, sway: [0.22, 0.54],
   });
   for (const [i, [x, y, z, w, d, h, turn]] of boughs.entries()) {
     const phase = random() * Math.PI * 2;
     g.push().move(x, y, z).rot(0, turn, 0).scale(w, h, d);
+    if (sheltered) {
+      // Keep daylight between occupied branches instead of filling the
+      // heart with the single canopy of an open-grown pasture oak.
+      g.push().scale(.89,.75,.88);
+      g.add(spray((seed + i) % 8, near ? 14 : 7), {
+        color: 0x204e48, colorTop: 0x658d45, sway: [.22,.54],
+      });
+      g.pop();
+      g.scale(.80,.76,.80);
+    }
     // Stagger the outer groups above and below the limb, with shorter
     // sprays nesting in the grooves of the larger ones.
     const count = near ? 6 : 1;

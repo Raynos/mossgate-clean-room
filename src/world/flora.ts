@@ -64,7 +64,7 @@ function canopy(g: Geo, r: Rng, blobs: [number, number, number, number][], botto
   }
 }
 
-function buildTree(kind: TreeKind, lod: 0 | 1, seed: number): THREE.BufferGeometry {
+function buildTree(kind: TreeKind, lod: 0 | 1, seed: number, sheltered = false): THREE.BufferGeometry {
   const g = new Geo();
   const r = mulberry32(seed);
   const det = lod === 0 ? 1 : 0;
@@ -81,7 +81,7 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number): THREE.BufferGeomet
           0.3, 0.12, 5, {color:bark});
       }
     }
-    oakCrown(g, seed, lod === 0);
+    oakCrown(g, seed, lod === 0, sheltered);
   } else if (kind === 'birch') {
     g.cyl(0.11, 0.2, 5.2, seg, [0, 0, 0, 0.03, 0, 0.04], { color: 0xdedacb, colorTop: 0xf3f0e6 });
     if (lod === 0) for (let i = 0; i < 6; i++) g.box(0.26, 0.07, 0.26, [0.01 * i, 0.6 + i * 0.75 + r() * 0.3, 0.02 * i, 0, r() * 3, 0], { color: 0x3b382f });
@@ -346,6 +346,9 @@ export function buildFlora(H: Heights): Flora {
     for (let v = 0; v < 2; v++) {
       const seed = 100 + v * 7 + k.length;
       field.define(`${k}${v}`, { geo: buildTree(k, 0, seed), far: buildTree(k, 1, seed), mat: leaf, lodAt: 73, shadow: true });
+      if (k === 'oak') field.define(`woodlandOak${v}`, {
+        geo: buildTree(k, 0, seed, true), far: buildTree(k, 1, seed, true), mat: leaf, lodAt: 73, shadow: true,
+      });
     }
   }
   const fieldstone = toon({ vertexColors: true, moss: 0.36, mossColor: 0x788252, mottle: 0.40 });
@@ -401,7 +404,9 @@ export function buildFlora(H: Heights): Flora {
     const y = H.h(x, z) - 0.15;
     const v = r() < 0.5 ? 0 : 1;
     const sy = scale * (0.9 + r() * 0.25);
-    field.add(`${kind}${v}`, x, y, z, r() * 6.28, scale, sy, scale, 0.86 + r() * 0.28, (r() - 0.5) * 0.08, r() * 6.28);
+    const zone = zoneAt(x,z);
+    const model = kind === 'oak' && (zone === 'thicket' || zone === 'hollow') ? 'woodlandOak' : kind;
+    field.add(`${model}${v}`, x, y, z, r() * 6.28, scale, sy, scale, 0.86 + r() * 0.28, (r() - 0.5) * 0.08, r() * 6.28);
     const tr = kind === 'oak' ? 0.62 : kind === 'willow' ? 0.45 : kind === 'pine' ? 0.28 : 0.2;
     // Preserve the seeded clearance check used by subsequent groves. Publish
     // the collider at the planted root when all other placements are settled.
