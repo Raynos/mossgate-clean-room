@@ -8,7 +8,7 @@ import { Flames, Particles } from '../render/fx';
 import { G, LightPool } from '../render/globals';
 import { Grass } from '../render/grass';
 import { Sky } from '../render/sky';
-import { buildWater, waterAt } from '../render/water';
+import { buildWater, prepareLakeReflection, waterAt } from '../render/water';
 import { FireSystem } from '../world/fires';
 import { buildFlora, type TrunkCollider } from '../world/flora';
 import { Heights } from '../world/heights';
@@ -101,6 +101,8 @@ export class World {
     { const b = GIANT.braziers[4]; this.spots.set('beacontop:beacon_quarry', { x: b.x, y: GIANT.crown[1], z: b.z, ry: 0 }); }
     this.addProps(this.caves.buildProps(), 'underfires', true);
     this.surfaceGroups.push(this.addProps(this.caves.buildWellHouse(), 'wellhouse'));
+    prepareLakeReflection(engine, water, [this.sky.mesh,
+      ...this.surfaceGroups.filter(group => group !== water && group !== this.grass.group)]);
     const ug = buildUndergrowth(this.H, this.caves);
     for (const [zone, ps] of ug.sets) this.underGroups.push(this.addProps(ps, `under:${zone}`, true, 56));
     this.glowworms = ug.stars;

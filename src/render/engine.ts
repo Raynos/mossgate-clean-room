@@ -309,11 +309,14 @@ export class Engine {
     this.scene.overrideMaterial = prev;
   }
 
+  prepareSurfaceReflection?: (dt: number) => void;
+
   render(dtReal: number): void {
     const r = this.renderer;
     r.info.reset();
     this.governor(dtReal);
     this.renderShadow();
+    this.prepareSurfaceReflection?.(dtReal);
 
     r.setRenderTarget(this.rtScene);
     r.clear();

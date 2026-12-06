@@ -358,23 +358,51 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       W.limb(x, base + h - 0.12, side * (d/2 - 0.12), x, lip - 0.07, side * (half + 0.08), 0.12, 0.09, 4, {color:C.timber,colorTop:C.timberLight});
     }
   }
-  // Moss pillows and warm exposed thatch grow between sod courses. The patch
-  // follows the same curve as the roof, even where it curls under at the verge.
-  for (let j=0;j<Math.ceil(len*2.0);j++) {
-    const px=(roofRng()-0.5)*(len-1.08), a=roofRng()*Math.PI;
-    const rx=0.44+roofRng()*0.69, ra=0.14+roofRng()*0.29;
-    const verts:number[] = [], faces:number[] = [];
-    for (let k=-1;k<10;k++) {
-      const angle=k*Math.PI/5, edge=0.80+0.2*Math.sin(k*2.7+j);
-      const x= k<0 ? px : px+rx*edge*Math.cos(angle);
-      const t= k<0 ? a : a+ra*edge*Math.sin(angle);
-      const lift=k<0?0.10:0.04;
-      verts.push(x,base+h-0.05+turfProfile(t)*(rise+0.35)+roofSag(x,len,roofSeed)+lift,Math.cos(t)*(half+0.035));
-      if(k>=0) faces.push(0,k+1,1+(k+1)%10);
+  // The turf creeps downhill over exposed straw. Build each mat with a raised
+  // crown, a scalloped lip and a turned-down edge that casts a local shadow.
+  for (let j = 0; j < Math.ceil(len * 2.15); j++) {
+    const along = (roofRng() - 0.5) * (len - 1.35);
+    const across = roofRng() * Math.PI;
+    const spread = 0.46 + roofRng() * 0.66;
+    const fall = 0.14 + roofRng() * 0.30;
+    const turns = 14, phase = roofRng() * Math.PI;
+    const positions: number[] = [], indices: number[] = [];
+    const surface = (x: number, a: number, lift: number) => {
+      const dz = Math.cos(a), dy = Math.sin(a);
+      positions.push(x, base + h - 0.05 + turfProfile(a) * (rise + 0.35) + roofSag(x, len, roofSeed) + lift * dy,
+        dz * (half + lift));
+    };
+    surface(along, across, 0.19);
+    for (let ring = 0; ring < 3; ring++) {
+      for (let k = 0; k < turns; k++) {
+        const angle = k * Math.PI * 2 / turns;
+        const lip = 0.78 + 0.16 * Math.sin(3 * angle + phase) + 0.11 * Math.cos(5 * angle - phase);
+        const radius = (ring === 0 ? 0.59 : 1) * lip;
+        const x = along + spread * radius * Math.cos(angle);
+        const a = across + fall * radius * Math.sin(angle);
+        const lift = ring === 0 ? 0.16 + 0.045 * Math.sin(3 * angle) : ring === 1 ? 0.10 : 0.018;
+        surface(x, a, lift);
+        const here = 1 + ring * turns + k, next = 1 + ring * turns + (k + 1) % turns;
+        if (ring === 0) indices.push(0, here, next);
+        else indices.push(here - turns, here, next, here - turns, next, next - turns);
+      }
     }
-    const tuft=new THREE.BufferGeometry();
-    tuft.setAttribute('position',new THREE.Float32BufferAttribute(verts,3)); tuft.setIndex(faces); tuft.computeVertexNormals();
-    L.add(tuft,{color:j%4===1?0x826b37:0x4b692f,colorTop:j%4===1?0xb5a15e:0x75963e});
+    const mat = new THREE.BufferGeometry();
+    mat.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    mat.setIndex(indices); mat.computeVertexNormals();
+    L.add(mat, { color: j % 6 === 1 ? 0x766632 : 0x596632, colorTop: j % 6 === 1 ? 0xccab63 : 0x9bba52, speckle: 0.060, seed: j + roofSeed });
+    // Several reed stems peep out together where rain has lifted the sod.
+    if (j % 4 === 1) {
+      const side = across < Math.PI/2 ? 1 : -1;
+      for (let k = 0; k < 5; k++) {
+        const x = along + (k - 2) * 0.071, a = across - side * fall * 0.74;
+        const tip = a - side * (0.09 + 0.13 * roofRng());
+        const rootY = base + h - 0.01 + roofSag(x, len, roofSeed);
+        W.limb(x, rootY + turfProfile(a) * (rise + 0.35), Math.cos(a) * (half+0.05),
+          x + (k - 2) * 0.031, rootY + turfProfile(tip) * (rise + 0.35), Math.cos(tip) * (half+0.06),
+          0.038, 0.019, 3, {color: k%2 ? 0xab8c48 : 0x947840, colorTop: 0xd2b165});
+      }
+    }
   }
   // Sprouting sedum and wind-bent blades soften the cut edges of the sod.
   // Each tuft grows from one joint; the rest of the verge shows the dark wood.
@@ -517,6 +545,18 @@ export function menhir(ps: PropSet, h: number, seed: number, lean = 0.1): void {
   ps.stone.sweep([[0,0,0,w],[-cleft*0.18,h*0.29,0,w*0.95],[cleft*0.23,h*0.72,0,w*0.81],
     [cleft,h*0.93,w*0.05,w*0.53],[cleft+w*0.18,h,w*0.08,w*0.23]], 6,
     { color: C.stoneDark, colorTop: C.stoneLight, flat: true, seed, speckle: 0.05, megalith: true });
+  // A few waystones retain their weathered spiral boss on one broad face.
+  if (h > 2.8 && Math.abs(seed) % 3 === 2) {
+    const middle = h * 0.59, radius = w * 0.38, face = w * 0.91;
+    ps.stone.cyl(radius, radius * 1.22, w * 0.21, 9, [0,middle,face - w * 0.19,Math.PI/2,0,0],
+      {color:0x73796e,colorTop:0xbeb6a2,flat:true,plain:true});
+    const groove: [number,number,number,number][] = [];
+    for (let i = 0; i <= 15; i++) {
+      const t = i / 15, a = t * Math.PI * 2.64, d = radius * (0.12 + t * 0.74);
+      groove.push([Math.cos(a)*d,middle+Math.sin(a)*d,face+w*0.027,w*(0.021+0.012*t)]);
+    }
+    ps.stone.sweep(groove, 5, {color:0x525a54,colorTop:0x787d6e,plain:true}, 0.45);
+  }
   ps.stone.pop();
   ps.cyl(0, h / 2, 0, w * 0.8, h / 2);
 }
@@ -735,9 +775,21 @@ export function oldGate(ps: PropSet, seed: number): void {
       S.box(3.6 * k, 1.3, 3.6 * k, [s * 4.6, y + 0.5, 0, 0, (r() - 0.5) * 0.08, 0], { color: C.stoneDark, colorTop: i % 2 ? C.stone : C.stoneLight, lumpy: 0.12, seed: seed * 10 + i, speckle: 0.05 });
     }
     S.box(4.1, 0.5, 4.1, [s * 4.6, 9.0, 0], { color: C.stone, lumpy: 0.08 });
-    for (let c = 0; c < 4; c++) S.box(1.0, 0.9, 1.0, [s * 4.6 + (c % 2 ? 1.5 : -1.5), 9.7, c < 2 ? 1.5 : -1.5], { color: C.stoneLight, lumpy: 0.07 });
+    for (let c = 0; c < 4; c++) {
+      const broken = (seed + c + s) % 4 === 0, x = s * 4.6 + (c % 2 ? 1.5 : -1.5), z = c < 2 ? 1.48 : -1.48;
+      ps.at(x,9.22,z,0.16 * c,1,() => S.loft([[0,0.64,0.56,0,0],[0.23,0.64,0.53,0.03,0],
+        [broken ? 0.45 : 0.91,0.47,0.48,0.07,0],[broken ? 0.56 : 1.01,0.36,0.4,-0.02,0]], 6,
+        {color:0x99988a,colorTop:0xc8c0a6,plain:true,flat:true}));
+    }
     ps.box(s * 4.6, 4.5, 0, 1.85, 5.2, 1.85);
-    ps.glowG.box(0.5, 0.9, 0.1, [s * 4.6, 6.2, 1.82], { color: C.glowWarm, colorTop: C.glowHot });
+    ps.at(s * 4.6, 6.1, 1.72, 0, 1, () => {
+      W.limb(0,0.48,0,0,0.74,0.65,0.075,0.065,5,{color:C.iron,plain:true});
+      W.cyl(0.23,0.31,0.11,6,[0,-0.36,0.57],{color:C.iron,plain:true});
+      ps.glowG.cyl(0.18,0.21,0.48,6,[0,-0.27,0.57],{color:C.glowWarm,colorTop:C.glowHot});
+      for (const sx of [-1,1]) W.limb(sx*0.2,-0.3,0.66,sx*0.18,0.22,0.66,0.024,0.021,4,{color:C.iron,plain:true});
+      W.cone(0.33,0.31,6,[0,0.2,0.57],{color:0x4d514c,colorTop:0x8a806b,plain:true});
+      W.limb(0,0.5,0.57,0,0.71,0.62,0.035,0.035,5,{color:C.iron,plain:true});
+    });
   }
   // the arch
   const seg = 9;
@@ -748,12 +800,30 @@ export function oldGate(ps: PropSet, seed: number): void {
   S.box(7.2, 1.3, 2.9, [0, 8.9, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.1 });
   S.box(1.3, 1.5, 3.0, [0, 8.3, 0, 0, 0, 0], { color: C.stoneLight, lumpy: 0.08 });
   // old oak doors, standing open
-  for (const s of [-1, 1]) W.box(0.25, 5.4, 2.6, [s * 2.75, 2.7, 1.9, 0, s * 0.35, 0], { color: C.timber, colorTop: C.timberLight });
+  for (const side of [-1, 1]) ps.at(side*2.75,0,1.9,side*0.35,1,() => {
+    W.box(0.25,5.4,2.6,[0,2.7,0],{color:C.timber,colorTop:C.timberLight});
+    for (const y of [0.87,3.16,4.83]) {
+      for (const face of [-1,1]) {
+        W.box(0.05,0.15,2.25,[face*0.14,y,-0.06],{color:0x4c4941,colorTop:0x736952,plain:true});
+        for (const z of [-0.94,-0.2,0.72]) W.ico(0.073,0,[face*0.181,y,z],{color:0x9b8965,plain:true});
+      }
+    }
+    W.limb(-side*0.16,0.79,-1.13,-side*0.16,4.72,1.05,0.093,0.088,4,{color:0x5b4833,colorTop:0x8b6846});
+  });
+  // The split lintel bears a carved sun: shallow, chipped rays around a shadowed central boss.
+  for (const face of [-1,1]) ps.at(0,8.47,face*1.52,face>0?0:Math.PI,1,() => {
+    S.cyl(0.33,0.43,0.13,9,[0,0,0,Math.PI/2,0,0],{color:0x7f8275,colorTop:0xb9b398,plain:true,flat:true});
+    S.cyl(0.157,0.196,0.09,8,[0,0,0.12,Math.PI/2,0,0],{color:0xa39c80,colorTop:0xd4c8a6,plain:true,flat:true});
+    for (let k=0;k<7;k++) {
+      const a=k*Math.PI*2/7,dx=Math.cos(a),dy=Math.sin(a);
+      S.limb(dx*0.235,dy*0.235,0.131,dx*0.304,dy*0.304,0.13,0.025,0.037,4,{color:0x5e665e,plain:true});
+    }
+  });
 }
 
 /** One tapered course with a deep, splayed lantern opening on either face. */
 function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: number, tier: number): void {
-  const sides = 12, stone: number[] = [], lights: number[] = [];
+  const sides = 12, stone: number[] = [], lights: number[] = [], ashlar = [[], [], [], []] as number[][];
   type Point = [number, number, number];
   const quad = (out: number[], a: Point, b: Point, c: Point, d: Point) => out.push(...a, ...b, ...d, ...b, ...c, ...d);
   for (let face = 0; face < sides; face++) {
@@ -763,9 +833,29 @@ function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: n
       return [(Math.sin(a) * (1-u) + Math.sin(b) * u) * radius, y + h*v,
         (Math.cos(a) * (1-u) + Math.cos(b) * u) * radius];
     };
+    const windowFace = tier >= 2 && tier % 2 === 0 && (face + tier * 2) % 6 === 0;
     const panel = (x0: number, y0: number, x1: number, y1: number) =>
       quad(stone, point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1));
-    if (tier < 2 || tier % 2 || (face + tier * 2) % 6 !== 0) {
+    // Raised ashlar follows each tapered face, with staggered joints and broken bevels.
+    for (let row = 0; row < 3; row++) {
+      const edges = (tier + row) % 2 ? [0, 0.34, 1] : [0, 0.71, 1];
+      for (let block = 0; block < 2; block++) {
+        let left = edges[block] + 0.008, right = edges[block + 1] - 0.008;
+        const bottom = (row + 0.018) / 3, top = (row + 0.981) / 3;
+        if (windowFace && bottom < 0.75 && top > 0.20) {
+          if (block === 0) right = Math.min(right, 0.285);
+          else left = Math.max(left, 0.716);
+        }
+        const tone = (face * 7 + row * 3 + tier * 11 + block * 5) % 4;
+        const out = ashlar[tone], depth = -0.040 - tone * 0.008;
+        const outer = [point(left,bottom), point(right,bottom), point(right,top), point(left,top)];
+        const inner = [point(left + 0.014,bottom + 0.010,depth), point(right - 0.012,bottom + 0.009,depth),
+          point(right - 0.012,top - 0.010,depth), point(left + 0.014,top - 0.011,depth)];
+        quad(out, inner[0],inner[1],inner[2],inner[3]);
+        for (let k = 0; k < 4; k++) quad(out, outer[k],outer[(k+1)%4],inner[(k+1)%4],inner[k]);
+      }
+    }
+    if (!windowFace) {
       panel(0, 0, 1, 1);
       continue;
     }
@@ -785,7 +875,10 @@ function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: n
     geo.computeVertexNormals();
     return geo;
   };
-  ps.stone.add(mesh(stone), {color: tier % 2 ? 0x686e71 : 0x73797b, colorTop: 0x9d9a8f, built: true});
+  ps.stone.add(mesh(stone), {color: 0x656866, colorTop: 0x8a8a7b, plain: true});
+  const blocks = [0x97998c, 0xa7a494, 0x898e88, 0x9a9686];
+  for (let i = 0; i < ashlar.length; i++) ps.stone.add(mesh(ashlar[i]),
+    {color: blocks[i], colorTop: [0xb1ad9b, 0xbeb6a2, 0xa2a69a, 0xafa894][i], flat: true, plain: true});
   if (lights.length) ps.glowG.add(mesh(lights), {color: 0xe59243, colorTop: 0xffd584});
 }
 
@@ -796,11 +889,15 @@ export function beaconTower(ps: PropSet, id: string, h = 34, seed = 1): void {
   for (let i = 0; i < tiers; i++) {
     const rad = 4.6 - i / tiers * 1.7, y = i * h / tiers;
     beaconCourse(ps, y, h / tiers, rad, rad - 1.7 / tiers, i);
-    if (i > 0) S.cyl(rad + 0.14, rad + 0.20, 0.30, 12, [0, y - 0.15, 0, 0, Math.PI / 12, 0],
+    if (i > 0 && i % 3 === 0) S.cyl(rad + 0.21, rad + 0.24, 0.29, 12, [0, y - 0.15, 0, 0, Math.PI / 12, 0],
       {color: 0x77796f, colorTop: 0xb4ac93, flat: true, seed: seed * 20 + i});
   }
-  // a battered foot of big blocks
-  S.cyl(4.75, 5.15, 1.1, 9, [0, -0.2, 0, 0, 0.17, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.08, flat: true, built: true, seed: seed * 20 + 90 });
+  // The battered plinth stops on either side of the door. The threshold stays level with the step.
+  const foot = new THREE.LatheGeometry([new THREE.Vector2(4.65,-0.19),new THREE.Vector2(5.07,-0.17),
+    new THREE.Vector2(5.02,0.32),new THREE.Vector2(4.79,0.88),new THREE.Vector2(4.52,0.96)],
+    16,0.225,Math.PI*2-0.45);
+  S.add(foot,{color:0x7e8177,colorTop:0xb6b19b,flat:true,built:true});
+  foot.dispose();
   // the door: set back in a porch of dressed stone under a lintel with a keystone, iron straps, a worn step
   W.box(1.5, 2.6, 0.24, [0, 1.3, 4.42], { color: 0x4a3423, colorTop: C.timber });
   for (const y of [0.62, 1.95]) W.box(1.42, 0.1, 0.27, [0, y, 4.43], { color: C.iron, colorTop: C.iron, plain: true });
@@ -810,17 +907,53 @@ export function beaconTower(ps: PropSet, id: string, h = 34, seed = 1): void {
   S.box(0.6, 0.86, 1.02, [0, 3.26, 4.66, 0, 0, 0], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.04, plain: true });
   // (the step in the plain paint: the stone paint mosses whatever faces up, and a step is all top)
   ps.wood.box(2.7, 0.22, 1.3, [0, 0.05, 5.15], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.05, plain: true });
-  // gallery
-  S.cyl(4.3, 3.2, 0.9, 10, [0, h - 0.2, 0], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.1, flat: true });
-  for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.283; S.box(1.0, 1.1, 0.6, [Math.cos(a) * 3.95, h + 1.2, Math.sin(a) * 3.95, 0, -a + Math.PI / 2, 0], { color: i % 2 ? C.stone : C.stoneLight, lumpy: 0.08, seed: i }); }
-  // the fire basket on its iron tripod
-  for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.283 + 0.4; W.limb(Math.cos(a) * 1.6, h + 0.6, Math.sin(a) * 1.6, Math.cos(a) * 0.9, h + 3.0, Math.sin(a) * 0.9, 0.12, 0.09, 5, { color: C.iron }); }
+  // Stone corbels carry the projecting gallery. Its coping and parapet sit on the same radial axes.
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI / 5;
+    ps.at(Math.sin(a) * 2.92, h - 2.15, Math.cos(a) * 2.92, a, 1, () => {
+      S.loft([[0, 0.37, 0.27, 0, 0], [0.48, 0.41, 0.32, 0, 0.14],
+        [1.23, 0.53, 0.43, 0, 0.38], [1.77, 0.58, 0.48, 0, 0.54]], 8,
+        {color: 0x777b74, colorTop: 0xb7b09a, flat: true, plain: true});
+    });
+  }
+  S.lathe([[3.18,-0.48],[3.55,-0.34],[4.24,-0.03],[4.31,0.24],[4.14,0.35],[4.13,0.69],[0,0.69]],
+    10, [0,h,0], {color:0x797b71,colorTop:0xbdb59c,flat:true,plain:true});
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI / 5, high = (i + Math.abs(seed)) % 4 === 0 ? 0.82 : 1.18;
+    ps.at(Math.sin(a) * 3.78, h + 0.67, Math.cos(a) * 3.78, a, 1, () => {
+      S.loft([[0,0.67,0.36,0,0],[0.26,0.72,0.38,0,0],[high,0.56,0.32,0.05,0],
+        [high+0.12,0.5,0.29,0.03,0.02]], 6, {color:0x8d8a7b,colorTop:0xc1b9a1,flat:true,plain:true});
+    });
+  }
+  // Radial flagstones take the wear where the keeper walks around the basket.
+  const flagTones = [0xb9ac91, 0xa8a593, 0xb9b5a1, 0xa99a81];
+  for (let i=0;i<16;i++) {
+    const flag = new THREE.RingGeometry(1.23,3.87,3,1,i*Math.PI/8+0.009,Math.PI/8-0.018);
+    flag.rotateX(-Math.PI/2); flag.translate(0,h+0.705,0);
+    W.add(flag,{color:flagTones[(i*7)%4],plain:true}); flag.dispose();
+  }
+  // Four splayed legs stand in sockets and meet a single forged ring under the bowl.
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + 0.4, c = Math.cos(a), s = Math.sin(a);
+    S.cyl(0.29,0.37,0.21,7,[c*1.63,h+0.7,s*1.63],{color:0x7b7d73,colorTop:0xa7a38b,plain:true});
+    W.sweep([[c*1.63,h+0.84,s*1.63,0.17],[c*1.59,h+1.07,s*1.59,0.21],
+      [c*1.36,h+1.51,s*1.36,0.13],[c*1.06,h+2.1,s*1.06,0.12],
+      [c*0.91,h+2.87,s*0.91,0.17]],6,{color:0x484543,colorTop:0x86796b,plain:true});
+    W.limb(c*1.39,h+1.47,s*1.39,Math.cos(a+Math.PI/2)*1.39,h+1.47,Math.sin(a+Math.PI/2)*1.39,
+      0.059,0.059,5,{color:0x695744,colorTop:0x9d8162,plain:true});
+  }
   W.lathe([[0.0, 2.7], [0.8, 2.75], [1.4, 3.1], [1.6, 3.7], [1.5, 3.75], [1.2, 3.3], [0.0, 3.1]], 10, [0, h, 0], { color: 0x2d2f35, colorTop: 0x55585f, flat: true });
   for (let i = 0; i < 7; i++) { const a = i * 0.9; W.limb(Math.cos(a) * 0.9, h + 3.3, Math.sin(a) * 0.9, -Math.cos(a) * 0.7, h + 3.7, -Math.sin(a) * 0.8, 0.13, 0.13, 5, { color: 0x4a3423 }); }
-  // Flared iron fingers frame the flame against the sky.
-  for (let i = 0; i < 8; i++) {
-    const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
-    W.limb(c*1.41, h+3.35, s*1.41, c*1.81, h+4.31, s*1.81, 0.13, 0.05, 5, {color: C.iron, colorTop: 0xb3a075});
+  W.lathe([[1.45,3.38],[1.69,3.47],[1.71,3.62],[1.54,3.67]], 12, [0,h,0],
+    {color:0x4f4236,colorTop:0xc69a5a,flat:true,plain:true});
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3;
+    ps.at(0, h, 0, a, 1, () => {
+      W.sweep([[0,2.87,0.78,0.20],[0,3.13,1.22,0.23],[0,3.55,1.59,0.22],
+        [0,3.98,1.83,0.25],[0,4.58,1.92,0.16],[0,4.92,1.82,0.023]], 6,
+        {color:0x403a34,colorTop:0xad946e,flat:true,plain:true}, 0.61);
+      W.ico(0.128,0,[0,3.57,1.72],{color:0xba9054,plain:true});
+    });
   }
   ps.cyl(0, h / 2, 0, 4.4, h / 2);
   ps.spot(`fire:${id}`, 0, h + 3.7, 0);

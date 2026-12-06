@@ -252,13 +252,19 @@ export interface Flora { field: InstanceField; trunks: TrunkCollider[]; }
 export function buildFlora(H: Heights): Flora {
   const field = new InstanceField();
   const trunks: TrunkCollider[] = [];
-  const leaf = toon({ vertexColors: true, wind: 0.22, rim: 0.16, dabs: true, mottle: 0.22 });
   const rock = toon({ vertexColors: true, moss: 0.8, mossColor: 0x557f36, mottle: 0.5 });
   const low = toon({ vertexColors: true, wind: 0.1, noShadow: false });
 
-  const trees: TreeKind[] = ['oak', 'birch', 'pine', 'willow', 'hawthorn', 'apple'];
-  for (const k of trees) for (let v = 0; v < 2; v++) {
-    field.define(`${k}${v}`, { geo: buildTree(k, 0, 100 + v * 7 + k.length), far: buildTree(k, 1, 100 + v * 7 + k.length), mat: leaf, lodAt: 73, shadow: true });
+  const crowns: Record<TreeKind, [number, number]> = {
+    oak: [6.6, 3.6], birch: [5.6, 1.7], pine: [3.5, 1.9],
+    willow: [4.1, 2.7], hawthorn: [3.25, 1.8], apple: [3.4, 2.1],
+  };
+  for (const k of Object.keys(crowns) as TreeKind[]) {
+    const leaf = toon({ vertexColors: true, wind: 0.22, rim: 0.16, dabs: true, mottle: 0.22, treeCrown: crowns[k] });
+    for (let v = 0; v < 2; v++) {
+      const seed = 100 + v * 7 + k.length;
+      field.define(`${k}${v}`, { geo: buildTree(k, 0, seed), far: buildTree(k, 1, seed), mat: leaf, lodAt: 73, shadow: true });
+    }
   }
   for (let v = 0; v < 3; v++) field.define(`boulder${v}`, { geo: buildBoulder(40 + v), mat: rock, maxDist: 330, shadow: true });
   const farBush = buildBush(5, false, 0);
@@ -371,7 +377,7 @@ export function buildFlora(H: Heights): Flora {
   // Varying heights within each stand leaves the old roads readable from above.
   for (const [cx, cz, radius, height] of [
     [-85,42,19,1.54], [-67,79,13,1.32], [-122,68,24,1.62], [-173,138,15,1.28],
-    [34,79,14,1.36], [67,107,20,1.62], [112,32,17,1.52], [139,55,21,1.67],
+    [54,81,14,1.36], [67,107,20,1.62], [112,32,17,1.52], [139,55,21,1.67],
     [-61,-111,16,1.44], [-150,-51,18,1.3],
     [71,-129,15,1.60], [107,-71,24,1.35], [-22,118,18,1.51],
   ]) groves.push([cx, cz, radius, 17, height]);
@@ -399,7 +405,12 @@ export function buildFlora(H: Heights): Flora {
       const x = cx+Math.cos(a)*d, z = cz+Math.sin(a)*d;
       if (inClearing(x,z) || roadDist(x,z)<3.6 || waterAt(H,x,z)>-1e8 || H.slope(x,z)>0.65) continue;
       const size = 0.75+groveDice()*0.96;
-      field.add('grove-scrub',x,H.h(x,z)-0.05,z,a,size,size*(0.8+groveDice()*0.65),size,0.85+groveDice()*0.24);
+      const tall = size*(0.8+groveDice()*0.65), tint = 0.85+groveDice()*0.24;
+      // Meadows have an open, flowering verge. Keep the dense woody skirt
+      // inside woodland and leave the lanes readable at a walker's eye height.
+      const meadow = zoneAt(x,z) === 'meadow';
+      const plant = meadow && i%4 !== 0 ? (i%3 === 0 ? 'fern' : 'heather') : 'grove-scrub';
+      field.add(plant,x,H.h(x,z)-0.05,z,a,size,meadow ? tall*0.56 : tall,size,tint);
     }
   }
   // The walls enclose a flat radius of 31.5 m. Between that and the outer

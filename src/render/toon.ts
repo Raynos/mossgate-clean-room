@@ -13,6 +13,8 @@ export interface ToonOpts {
   emissive?: number;
   /** Sway in the wind. Needs an `aSway` float attribute (0 at the root, 1 at the tips). */
   wind?: number;
+  /** Crown centre height and radius of an instanced tree in its local model. */
+  treeCrown?: [number, number];
   side?: THREE.Side;
   transparent?: boolean;
   opacity?: number;
@@ -56,6 +58,9 @@ varying float vPaving;
 attribute float aSway;
 uniform float uWindAmt;
 #endif
+#ifdef TREE
+uniform vec2 uTreeCrown;
+#endif
 #if defined(GRAIN) || defined(COURSE)
 attribute vec3 aGrain;
 varying vec3 vGrain;
@@ -91,6 +96,25 @@ void main() {
     vCol *= instanceColor;
   #endif
   gl_Position = projectionMatrix * viewMatrix * wp;
+  #if defined(TREE) && defined(USE_INSTANCING)
+    // Make one visibility decision for the rooted tree. Cutting fragments from
+    // its bark left a floating crown above a stump when the camera turned.
+    vec3 ray = uPlayer.xyz + vec3(0.0, 1.0, 0.0) - cameraPosition;
+    float reach = length(ray);
+    if (reach < 15.0 && reach > 0.01) {
+      vec3 axis = ray / reach;
+      mat4 tree = modelMatrix * instanceMatrix;
+      vec3 crown = (tree * vec4(0.0, uTreeCrown.x, 0.0, 1.0)).xyz;
+      vec3 trunk = tree[3].xyz;
+      vec3 crownToRay = cameraPosition + axis * clamp(dot(crown-cameraPosition,axis),0.0,max(reach-0.8,0.0)) - crown;
+      float width = length(tree[0].xyz);
+      vec2 groundRay = ray.xz;
+      float t = clamp(dot(trunk.xz-cameraPosition.xz,groundRay)/max(dot(groundRay,groundRay),0.001),0.0,0.94);
+      vec3 trunkPoint = cameraPosition + ray*t - trunk;
+      bool behindBark = length(trunkPoint.xz) < 0.46*width && trunkPoint.y > -0.1 && trunkPoint.y < crown.y-trunk.y;
+      if (behindBark || length(crownToRay * vec3(1.0,1.6,1.0)) < uTreeCrown.y * width) gl_Position = vec4(2.0,2.0,2.0,1.0);
+    }
+  #endif
 }
 `;
 
@@ -122,7 +146,7 @@ ${COMMON}
 ${LIGHTING}
 ${FOG}
 void main() {
-  #ifdef WIND
+  #if defined(WIND) && !defined(TREE)
     // Foliage never blinds the camera, and it is never a veil. A clump of leaves whose middle lies within three
     // paces of the line from the lens to the hero is not drawn at all; every other clump is drawn whole. (The middle
     // is taken a pace and a half in under the leaf, which is near enough for a round clump, so the cut falls between
@@ -136,7 +160,7 @@ void main() {
     float wt = wl < 15.0 && vWp.y > uPlayer.y + 2.2 ? clamp(dot(mid, wH / max(wl, 0.001)), 0.0, max(wl - 0.8, 0.0)) : 0.0;
     if (length(mid - wH / max(wl, 0.001) * wt) < 3.0) discard;
   #endif
-  #ifndef ALIVE
+  #if !defined(ALIVE) && !defined(TREE)
   {
     // Whatever stands between the lens and the hero is cut away in the hero's own shape, hood to boots, with a
     // dithered rim: a brazier's bowl, a post or a cart never hides who you are playing. (The shape is measured
@@ -392,6 +416,7 @@ export function toon(o: ToonOpts = {}): ToonMaterial {
   const defines: Record<string, string> = {};
   if (o.flat) defines.FLAT = '';
   if (o.wind) defines.WIND = '';
+  if (o.treeCrown) defines.TREE = '';
   if (o.noShadow) defines.NO_SHADOW = '';
   if (o.mottle) defines.MOTTLE = '';
   if (o.moss) defines.MOSS = '';
@@ -405,6 +430,7 @@ export function toon(o: ToonOpts = {}): ToonMaterial {
   const m = new THREE.ShaderMaterial({
     uniforms: {
       ...G,
+      ...(o.treeCrown ? { uTreeCrown: { value: new THREE.Vector2(...o.treeCrown) } } : {}),
       uTint: { value: new THREE.Color(o.color ?? 0xffffff) },
       uRim: { value: o.rim ?? 0 },
       uEmissive: { value: o.emissive ?? 0 },

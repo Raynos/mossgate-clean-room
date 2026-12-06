@@ -98,6 +98,8 @@ export class Input {
   private since = new Map<Btn, number>();
   private keys = new Set<string>();
   private stickId = -1;
+  private stickX = 0;
+  private stickY = 0;
   private lookId = -1;
   private lookLast = { x: 0, y: 0, t: 0 };
   private fireIds = new Map<number, { x: number; y: number; t: number; btn: Btn }>();
@@ -241,7 +243,7 @@ export class Input {
       const m = Math.min(1, Math.hypot(dx, dy) / R), dead = 0.12;
       const mag = m < dead ? 0 : (m - dead) / (1 - dead);
       const a = Math.atan2(dy, dx);
-      this.moveX = Math.cos(a) * mag; this.moveY = -Math.sin(a) * mag;
+      this.stickX = Math.cos(a) * mag; this.stickY = -Math.sin(a) * mag;
       this.stick.x = this.stick.cx + Math.cos(a) * Math.min(d, R); this.stick.y = this.stick.cy + Math.sin(a) * Math.min(d, R);
     } else if (e.pointerId === this.lookId) {
       const now = performance.now();
@@ -255,7 +257,7 @@ export class Input {
       if (e.button === 2) { this.release('heavy'); this.release('swap'); this.dragging = false; }
       return;
     }
-    if (e.pointerId === this.stickId) { this.stickId = -1; this.stick.on = false; this.moveX = this.moveY = 0; }
+    if (e.pointerId === this.stickId) { this.stickId = -1; this.stick.on = false; this.stickX = this.stickY = 0; }
     if (e.pointerId === this.lookId) { this.lookId = -1; this.looking = this.fireIds.size > 0; }
   }
   /**
@@ -301,12 +303,15 @@ export class Input {
   /** Call at the start of each frame. */
   beginFrame(dt: number): void {
     this.now += dt;
-    if (!this.touch || this.keys.size) {
+    // A released key or centred gamepad must relinquish movement even after
+    // the player has used touch to look. A held touch stick owns its own axes.
+    if (this.stickId < 0 || this.keyMove) {
       const k = this.keys;
       const x = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
       const y = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
-      if (this.stickId < 0) { const m = Math.hypot(x, y) || 1; this.moveX = x / m; this.moveY = y / m; }
-    }
+      const m = Math.hypot(x, y) || 1;
+      this.moveX = x / m; this.moveY = y / m;
+    } else { this.moveX = this.stickX; this.moveY = this.stickY; }
     if (this.steer && this.stickId < 0 && !this.keyMove) { this.moveX = this.steer.x; this.moveY = this.steer.y; }
     const pad = navigator.getGamepads?.()[0];
     if (pad) {

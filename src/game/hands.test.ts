@@ -2,10 +2,44 @@ import { describe, expect, it, vi } from 'vitest';
 import { primaryRow, talkKey } from '../ui/win-dialogue';
 import { listKey, stepId } from '../ui/win-kit';
 import { cursorFree, isHostileNear, lockStep, pickOnScreen, pickRadius, sheatheOnEnter, showReturnHint, smartClick, stickToward, WalkWatch, wantLock } from './hands-rules';
-import { mouseDownAct, type MouseState } from './input';
+import { Input, mouseDownAct, type MouseState } from './input';
 import { Interact, type InteractHost } from './interact';
 
 const desk = { desktop: true, open: false, sheathed: false, alt: false };
+
+it('stops keyboard and gamepad movement after touch and restores a held thumbstick', () => {
+  const host = Object.assign(new EventTarget(), { innerWidth: 400, innerHeight: 870 });
+  const axes = [0, 0, 0, 0];
+  vi.stubGlobal('window', host);
+  vi.stubGlobal('document', new EventTarget());
+  vi.stubGlobal('navigator', { getGamepads: () => [{ axes, buttons: [] }] });
+  try {
+    const root = new EventTarget() as HTMLElement;
+    const input = new Input(root, root as HTMLCanvasElement);
+    const frame = () => { input.beginFrame(1/60); return [input.moveX, input.moveY]; };
+    const pointer = (name: string, x: number, y: number) => host.dispatchEvent(Object.assign(new Event(name), {
+      pointerType: 'touch', pointerId: 7, clientX: x, clientY: y,
+    }));
+    const key = (name: string) => host.dispatchEvent(Object.assign(new Event(name), { code: 'KeyW' }));
+    input.adoptStick(7, 40, 700);
+    pointer('pointermove', 92, 700);
+    expect(frame()[0]).toBeCloseTo(1);
+    key('keydown');
+    expect(frame()).toEqual([0, 1]);
+    key('keyup');
+    expect(frame()[0]).toBeCloseTo(1);
+    pointer('pointerup', 92, 700);
+    expect(frame()).toEqual([0, 0]);
+    key('keydown');
+    expect(frame()).toEqual([0, 1]);
+    key('keyup');
+    expect(frame()).toEqual([0, 0]);
+    axes[0] = 0.8;
+    expect(frame()[0]).toBe(0.8);
+    axes[0] = 0;
+    expect(frame()).toEqual([0, 0]);
+  } finally { vi.unstubAllGlobals(); }
+});
 
 describe('who owns the mouse', () => {
   it('gives the camera the mouse only on a desktop, nothing open, weapon out, no Alt', () => {

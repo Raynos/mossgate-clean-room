@@ -1,6 +1,8 @@
 // Ponds, the tarn, the bog and the mill stream.
 import * as THREE from 'three';
 import { G } from './globals';
+import type { Engine } from './engine';
+import { LOOK } from './look';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from './glsl';
 import { GRID_N, Heights } from '../world/heights';
 import { BOG_WATER_Y, MILLPOND_Y, P, POND_Y, STREAM, TARN_Y, WEIR_FOOT, roadDist, streamBed, streamDist } from '../world/layout';
@@ -20,6 +22,11 @@ const frag = /* glsl */ `
 #define SURFACE
 ${UNIFORMS}
 uniform sampler2D uGroundTex;
+#ifdef LOOK_CEL
+uniform sampler2D uReflection;
+uniform mat4 uReflectedCamera;
+uniform float uReflectHeight;
+#endif
 uniform vec3 uShallow; uniform vec3 uDeep; uniform vec3 uBogShallow; uniform vec3 uBogDeep; uniform vec3 uWeed;
 varying vec3 vWp;
 varying vec3 vFlow;
@@ -108,6 +115,16 @@ void main() {
     clearWater += skyRef * (0.11 + glimmer * 0.33 + 0.16 * fres) * (1.0 - 0.65 * inkBank);
     clearWater = mix(clearWater, skyRef, (0.18 + 0.53 * lowSun) * (1.0 - inkBank * 0.78)
                          * (0.62 + 0.28 * ribbons) * (1.0 - weed) * (1.0 - uFog.w * 0.45));
+    if (abs(vWp.y-uReflectHeight)<0.025 && speed<0.1) {
+      vec4 clip = uReflectedCamera * vec4(vWp,1.0);
+      vec2 projected = clip.xy / max(clip.w,0.01) * 0.5 + 0.5;
+      vec2 distorted = projected + rip * vec2(0.009,0.006) * calm;
+      float border = min(min(distorted.x,1.0-distorted.x),min(distorted.y,1.0-distorted.y));
+      float reflection = smoothstep(0.0,0.045,border) * step(0.01,clip.w);
+      vec3 bankAndSky = texture2D(uReflection,clamp(distorted,0.0,1.0)).rgb;
+      float film = (0.26 + 0.44*fres + 0.14*shelf) * (1.0-0.77*weed);
+      clearWater = mix(clearWater,bankAndSky*vec3(0.91,0.97,0.99),film*reflection);
+    }
     vec3 lamps = pointLights(vWp, N) + texture2D(uLampTex, vWp.xz / 500.0 + 0.5).rgb * 2.0 * uLamp.x;
     clearWater += lamps * (0.12 + glimmer * 0.84) + uSunColor * glint * sh * sunVis * 1.2;
     col = mix(clearWater, col, max(murk, smoothstep(0.5, 1.8, speed)));
@@ -350,6 +367,7 @@ export function buildWater(H: Heights, groundTex: THREE.Texture): THREE.Mesh {
   const m = new THREE.ShaderMaterial({
     uniforms: {
       ...G, uGroundTex: { value: groundTex },
+      uReflection: {value:null}, uReflectedCamera: {value:new THREE.Matrix4()}, uReflectHeight: {value:-1e5},
       uShallow: { value: hex(0x58c2b4) }, uDeep: { value: hex(0x1d5f86) },
       uBogShallow: { value: hex(0x6f7b45) }, uBogDeep: { value: hex(0x2f4a3a) }, uWeed: { value: hex(0x7fae3c) },
     },
@@ -365,6 +383,65 @@ export function buildWater(H: Heights, groundTex: THREE.Texture): THREE.Mesh {
   mesh.frustumCulled = false;
   mesh.renderOrder = 5;
   return mesh;
+}
+
+/** A small planar reflection of the actual roofs, trees and hills surrounding the nearest lake. */
+export function prepareLakeReflection(engine: Engine, water: THREE.Mesh, banks: THREE.Object3D[]): void {
+  if (LOOK !== 'cel') return;
+  const lakeLayer = 2;
+  for (const bank of banks) bank.traverse(object => object.layers.enable(lakeLayer));
+  const uniforms = (water.material as THREE.ShaderMaterial).uniforms;
+  const mirror = new THREE.PerspectiveCamera();
+  mirror.layers.set(lakeLayer);
+  const target = new THREE.WebGLRenderTarget(224, 224, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  const bounds = [
+    new THREE.Sphere(new THREE.Vector3(P.pond[0], POND_Y, P.pond[1]), 12.5),
+    new THREE.Sphere(new THREE.Vector3(P.millpond[0], MILLPOND_Y, P.millpond[1]), 27),
+    new THREE.Sphere(new THREE.Vector3(P.tarn[0], TARN_Y, P.tarn[1]), 22),
+  ];
+  const frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
+  const ahead = new THREE.Vector3(), up = new THREE.Vector3(), normal = new THREE.Vector3(0, 1, 0);
+  const plane = new THREE.Plane(), clip = new THREE.Vector4(), corner = new THREE.Vector4();
+  let elapsed = 1;
+  engine.prepareSurfaceReflection = dt => {
+    elapsed += dt;
+    const eye = engine.camera;
+    vp.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(vp);
+    let lake: THREE.Sphere | undefined, nearest = 88;
+    if (water.visible) for (const basin of bounds) {
+      const distance = basin.distanceToPoint(eye.position);
+      if (distance < nearest && eye.position.y > basin.center.y + 0.02 && frustum.intersectsSphere(basin)) {
+        nearest = distance; lake = basin;
+      }
+    }
+    if (!lake) { uniforms.uReflectHeight.value = -1e5; return; }
+    const height = lake.center.y;
+    if (uniforms.uReflectHeight.value === height && elapsed < (engine.quality.name === 'low' ? 0.40 : 0.20)) return;
+    elapsed = 0;
+    mirror.position.copy(eye.position); mirror.position.y = 2 * height - eye.position.y;
+    eye.getWorldDirection(ahead); ahead.y = -ahead.y;
+    up.set(0, 1, 0).applyQuaternion(eye.quaternion); up.y = -up.y;
+    mirror.up.copy(up); mirror.lookAt(ahead.add(mirror.position));
+    mirror.aspect = eye.aspect; mirror.fov = eye.fov; mirror.near = eye.near; mirror.far = 190;
+    mirror.updateProjectionMatrix(); mirror.updateMatrixWorld(true);
+    // Oblique near-plane clipping keeps submerged banks out of the reflected view.
+    plane.set(normal, -height - 0.018).applyMatrix4(mirror.matrixWorldInverse);
+    clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+    const projection = mirror.projectionMatrix.elements;
+    corner.set((Math.sign(clip.x) + projection[8]) / projection[0], (Math.sign(clip.y) + projection[9]) / projection[5],
+      -1, (1 + projection[10]) / projection[14]);
+    const denominator = clip.dot(corner);
+    if (Math.abs(denominator) < 1e-5) { uniforms.uReflectHeight.value = -1e5; return; }
+    clip.multiplyScalar(2 / denominator);
+    projection[2] = clip.x; projection[6] = clip.y; projection[10] = clip.z + 1; projection[14] = clip.w;
+    mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert();
+    engine.renderer.setRenderTarget(target);
+    engine.renderer.clear();
+    engine.renderer.render(engine.scene, mirror);
+    uniforms.uReflectedCamera.value.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse);
+    uniforms.uReflection.value = target.texture; uniforms.uReflectHeight.value = height;
+  };
 }
 
 /** Height of the water surface at (x,z) on the land above, or -Infinity where it is dry. */
