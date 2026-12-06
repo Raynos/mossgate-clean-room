@@ -796,6 +796,28 @@ export function buildFlora(H: Heights): Flora {
       }
     }
   }
+  // A broken seam of fieldstone follows the meadow shoulder below the trees.
+  // Flowers gather against its downhill face and thin out between exposures.
+  const shoulderDice = mulberry32(4973);
+  for (const [x, z, width, height, turn, variant] of [
+    [32.0, 43.7, 2.8, 2.4, -0.82, 1],
+    [27.6, 57.8, 2.1, 1.85, -0.49, 0],
+    [26.0, 60.2, 0.86, 0.68, -0.30, 2],
+  ]) {
+    field.add(`boulder${variant}`, x, H.h(x, z) - height * 0.18, z, turn, width, height, width * 0.83);
+    for (let j = 0; j < 17; j++) {
+      const along = (shoulderDice() - 0.5) * width * 3.8;
+      const skirt = width * (0.92 + shoulderDice() * 0.6) + Math.sin(along * 0.7) * 0.47;
+      const px = x - skirt - along * 0.27, pz = z + along;
+      const size = 1.1 + shoulderDice() * 0.85;
+      field.add(j % 7 === 0 || along > width * 0.65 ? 'oxeye' : 'vetch',
+        px, H.h(px, pz) - 0.05, pz, shoulderDice() * Math.PI * 2, size);
+    }
+  }
+  // A wind-bent thorn leans out from the older stand above the exposed seam.
+  // The lower oak sets its crown back from the downhill flower fringe.
+  tree('hawthorn', 37.9, 46.8, 1.43, false, shoulderDice);
+  tree('oak', 32.8, 61.4, 0.91, false, shoulderDice);
   field.build();
   field.group.name = 'flora';
   return { field, trunks, canopy };
