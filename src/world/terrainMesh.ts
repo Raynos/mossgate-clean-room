@@ -1007,6 +1007,24 @@ function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
     else if (ca >= 0) detailed.push(c,ca,b, ca,a,b);
     else detailed.push(a,b,c);
   }
+  // Adjacent angular sectors keep the original vertices and triangles. A draw
+  // can skip the sectors at either end that are entirely outside its camera.
+  const sectorCount = 24;
+  const sectors = Array.from({ length: sectorCount }, () => ({
+    faces: [] as number[],
+    bounds: new THREE.Box3(),
+  }));
+  const point = new THREE.Vector3();
+  for (let i = 0; i < detailed.length; i += 3) {
+    const a = detailed[i] * 3, b = detailed[i + 1] * 3, c = detailed[i + 2] * 3;
+    const angle = Math.atan2(pos[a + 2] + pos[b + 2] + pos[c + 2], pos[a] + pos[b] + pos[c]);
+    const sector = sectors[Math.min(sectorCount - 1, Math.floor((angle + Math.PI) * sectorCount / (2 * Math.PI)))];
+    sector.faces.push(detailed[i], detailed[i + 1], detailed[i + 2]);
+    sector.bounds.expandByPoint(point.fromArray(pos, a));
+    sector.bounds.expandByPoint(point.fromArray(pos, b));
+    sector.bounds.expandByPoint(point.fromArray(pos, c));
+  }
+  // Compute normals in the original order to preserve the exact lit planes.
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(detailed);
@@ -1022,6 +1040,26 @@ function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
   m.name = 'far-country';
   m.matrixAutoUpdate = false;
   m.frustumCulled = false;
+  const sorted: number[] = [];
+  const drawSectors = sectors.map(({ faces, bounds }) => {
+    const start = sorted.length;
+    sorted.push(...faces);
+    return { bounds, start, end: sorted.length };
+  });
+  geo.setIndex(sorted);
+  const length = sorted.length;
+  const frustum = new THREE.Frustum(), view = new THREE.Matrix4();
+  m.onBeforeRender = (_renderer, _scene, camera) => {
+    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    let first = length, end = 0;
+    for (const sector of drawSectors) {
+      if (frustum.intersectsBox(sector.bounds)) {
+        first = Math.min(first, sector.start);
+        end = sector.end;
+      }
+    }
+    geo.setDrawRange(first, Math.max(0, end - first));
+  };
   return m;
 }
 
