@@ -341,6 +341,11 @@ export class Sky {
     this.update(0);
   }
 
+  /** The sky can be visible beyond a cave mouth while cave lighting stays active. */
+  revealCaveSky(viewOfOutside: number): void {
+    this.u.uCave.value *= 1 - viewOfOutside;
+  }
+
   update(dt: number): void {
     if (this.running) this.tod = (this.tod + dt / this.dayLength) % 1;
     // The Hollow's summer dusk still has a low, warm sun at half past six.
