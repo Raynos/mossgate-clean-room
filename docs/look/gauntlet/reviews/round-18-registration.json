@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "seedCommitment": "round-18-seed.json",
+  "heldOutPool": "round-18-holdout.json",
+  "discoveryCommit": "c935209e311f2baa7b3b8c73e5d08b278c9de472",
+  "discoveryBundleSha256": "b0166afd7a136bf71214729f902909f8ecc56e42ef9346649e6e0602bf5418d9",
+  "immediatePredecessor": "Verify the same flush unarched Inn opening in all four native views on the frozen R17 successor.",
+  "defect": {
+    "id": "H-03",
+    "scope": "The Inn entrance reads as a flat rectangular slab with nearly flush jambs instead of a recessed, framed timber portal.",
+    "binary": "In every required view the Inn portal reads as a warm curved timber or oak-framed arch surrounding a recessed opening. Both substantial jambs, the depth/shadow line between the surround and door, and a clear grounded threshold remain independently traceable. A flat arch decal or painted curve over the original flush wall fails.",
+    "protection": [
+      "The ordinary grounded path still reaches the accessible doorway and existing nearby Inn interaction. Verify the same supported action at the threshold, with door and building colliders kept coherent.",
+      "Preserve the R16 living roof groups, facade windows, dormers and main walking clearance.",
+      "Stable and Yard maintain distinct opening forms and useful side-light depth; do not duplicate the Inn portal on unrelated openings."
+    ]
+  },
+  "required": [
+    {
+      "id": "zone/hollow-inn@d",
+      "image": "../mossgate-remaster-artifacts/round-16/r15-before/zone/hollow-inn-d.jpg",
+      "imageSha256": "08c6d6a9c844f4ffa499aff336cfcdce2f608664ca9d6dc19dc4b678893a550a",
+      "receipt": "../mossgate-remaster-artifacts/round-16/r15-before/zone/hollow-inn-d.json",
+      "receiptSha256": "4c25d4ecbb7e317f69550110e1cad6f900a16e8a60cdd0367dce0825580c4a63",
+      "cameraDelta": {
+        "positionMeters": 0,
+        "degrees": 0,
+        "fov": 0
+      },
+      "finding": "Rectangular near-flush door, no carved arch or visible jamb depth."
+    },
+    {
+      "id": "zone/hollow-inn@p",
+      "image": "../mossgate-remaster-artifacts/round-16/r15-before/zone/hollow-inn-p.jpg",
+      "imageSha256": "6e0057301c458d95ea489cefbdf70076804c15a312e0101adf5c856d9e410d1c",
+      "receipt": "../mossgate-remaster-artifacts/round-16/r15-before/zone/hollow-inn-p.json",
+      "receiptSha256": "e6ee4bf890ac1a09c1d6cc1e712f218aa0d7d262aa40d682c1efab39f34b1c86",
+      "cameraDelta": {
+        "positionMeters": 0,
+        "degrees": 0,
+        "fov": 0
+      },
+      "finding": "Rectangular near-flush door, no carved arch or visible jamb depth."
+    },
+    {
+      "id": "reachable/hollow-inn-approach@d",
+      "image": "../mossgate-remaster-artifacts/round-16/r15-before/reachable/hollow-inn-approach-d.jpg",
+      "imageSha256": "c312fcb169692aea6c139ae98b59321b0b69ddb9b150cedb98a859cc9e21ea05",
+      "receipt": "../mossgate-remaster-artifacts/round-16/r15-before/reachable/hollow-inn-approach-d.json",
+      "receiptSha256": "4e254c24d37c3e8a0f3667e44615fcb8187beaf64703fd44ea201f838792a13f",
+      "cameraDelta": {
+        "positionMeters": 0,
+        "degrees": 0,
+        "fov": 0
+      },
+      "finding": "Rectangular near-flush door, no carved arch or visible jamb depth."
+    },
+    {
+      "id": "reachable/hollow-inn-approach@p",
+      "image": "../mossgate-remaster-artifacts/round-16/r15-before/reachable/hollow-inn-approach-p.jpg",
+      "imageSha256": "10c7214016ee0cb04ba84e429ba1cb4748ef50898b53d5c2faba5847dcff179e",
+      "receipt": "../mossgate-remaster-artifacts/round-16/r15-before/reachable/hollow-inn-approach-p.json",
+      "receiptSha256": "8fa89c40980d248fd8a7b87c8b2bf39853156acb7b0adc02a756e9e87ac9c033",
+      "cameraDelta": {
+        "positionMeters": 0,
+        "degrees": 0,
+        "fov": 0
+      },
+      "finding": "Rectangular near-flush door, no carved arch or visible jamb depth."
+    }
+  ],
+  "targets": [
+    {
+      "plate": "hollow-inn",
+      "path": "docs/look/targets/approved/hollow-inn.webp",
+      "sha256": "5440155a0f971c9868e73c10e571648511a46514f1c13bf3cb39f6c282682cab"
+    },
+    {
+      "plate": "hollow-stable",
+      "path": "docs/look/targets/approved/hollow-stable.webp",
+      "sha256": "9deb2101492818c50001f5b50c0f801d5a8996bfa41aa1a7d6b6b33484689d9b"
+    },
+    {
+      "plate": "village-dawn",
+      "path": "docs/look/targets/approved/village-dawn-target.png",
+      "sha256": "2ede8eb043fbdfb0154b074305b7b56b2c6c597f83eb8d2716cd24d4e18dbb63"
+    }
+  ],
+  "chunks": [
+    {
+      "id": "recessed-inn-portal",
+      "units": [
+        "zone/hollow-inn@d",
+        "zone/hollow-inn@p",
+        "reachable/hollow-inn-approach@d",
+        "reachable/hollow-inn-approach@p"
+      ]
+    },
+    {
+      "id": "stable-and-yard-depth",
+      "units": [
+        "zone/hollow-stable@d",
+        "zone/hollow-stable@p",
+        "zone/hollow-yard@d",
+        "zone/hollow-yard@p"
+      ]
+    }
+  ],
+  "control": {
+    "doorAccess": "Use the standard walk control and extend the grounded approach toward the existing threshold; measure ground contact and confirm existing applicable interaction from reach. Keep framing and entrance geometry paired across builds."
+  }
+}
