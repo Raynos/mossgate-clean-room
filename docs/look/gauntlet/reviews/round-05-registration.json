@@ -3,6 +3,12 @@
   "priorCommit": "975e7927eece6aae74ad14d3f92cc5e5bbc15a18",
   "seedCommitment": "round-05-seed.json",
   "heldOutPool": "round-05-holdout.json",
+  "functionalHUD": {
+    "layouts": ["desktop", "portrait", "landscape-touch"],
+    "inputChecks": ["keyboard map open and close", "keyboard pause menu open and close", "touch map open and close", "portrait pause and return"],
+    "layoutStates": ["rest", "fight", "notification burst", "archery with elite", "millrace result with elite"],
+    "evidenceRule": "Use the rendered game state and real browser inputs. Keep overlap checks, focus and action reachability independent from the HUD-free art votes."
+  },
   "defects": [
     {
       "id": "H-01",
@@ -71,6 +77,70 @@
         "golden/14-market@d",
         "golden/14-market@p",
         "zone/under-market@d"
+      ]
+    }
+  ],
+  "chunks": [
+    {
+      "id": "pond",
+      "units": [
+        "zone/hollow-pond@d",
+        "features/day-dawn@d",
+        "reachable/hollow-pond-east@d",
+        "reachable/hollow-pond-east@p"
+      ]
+    },
+    {
+      "id": "roof",
+      "units": [
+        "zone/hollow-inn@d",
+        "zone/hollow-inn@p",
+        "zone/hollow-yard@d",
+        "zone/hollow-yard@p"
+      ]
+    },
+    {
+      "id": "meadow-lens",
+      "units": [
+        "golden/06-meadow-awake@d",
+        "zone/meadow-awake@d"
+      ]
+    },
+    {
+      "id": "meadow-road",
+      "units": [
+        "reachable/meadow-fork@d",
+        "reachable/meadow-fork@p",
+        "reachable/meadow-east-branch@d",
+        "reachable/meadow-east-branch@p"
+      ]
+    },
+    {
+      "id": "cave-and-canopy",
+      "units": [
+        "golden/07-canopy@d",
+        "golden/14-market@d",
+        "golden/14-market@p",
+        "zone/under-market@d"
+      ]
+    }
+  ],
+  "spatialRetakes": [
+    {
+      "id": "failed-holdouts",
+      "units": [
+        "dense-desktop/cell-04-12@32",
+        "dense-portrait/cell-09-03@66",
+        "dense-portrait/cell-16-05@39",
+        "dense-desktop/cell-08-10@54"
+      ]
+    },
+    {
+      "id": "persistent-clipping",
+      "units": [
+        "dense-desktop/cell-02-14@20",
+        "dense-desktop/cell-09-02@31",
+        "dense-portrait/cell-13-16@61"
       ]
     }
   ]
