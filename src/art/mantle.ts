@@ -40,17 +40,17 @@ export function shoulderMantle(g: Geo, wool: number, ivory: number, spine: numbe
   const lit = saffron.clone().lerp(new THREE.Color(0xffcc70), 0.52);
   const cream = new THREE.Color(ivory), shadow = cream.clone().multiply(new THREE.Color(0xc8a87d));
 
-  // The front lies over the right shoulder. The two edges share their
-  // neckline, then the underfold doubles back beneath the front at the hem.
+  // Two fabric faces meet at the dart. Give each its own column so the
+  // pressed fold can open out into one continuous binding at the hem.
   function clothAngle(a: number, d: number) {
     const column = Math.round(a * 72 / tau);
     if (column < 6 || column > 30) return a;
     const long = 1.43 - 0.42 * d, short = 2.02 + 0.39 * d;
-    const opening = THREE.MathUtils.smoothstep(d, 0.30, 0.92);
+    const pinch = THREE.MathUtils.smoothstep(d, 0.22, 0.64) * (1 - THREE.MathUtils.smoothstep(d, 0.74, 1));
     const marks = [[6, tau / 12], [10, long - 0.16], [12, long - 0.052],
       [13, long - 0.022], [14, long + 0.018], [16, long + 0.14],
-      [19, short - 0.19], [21, short - 0.046], [22, short - 0.014 + 0.070 * opening],
-      [23, short + 0.019 - 0.085 * opening], [25, short + 0.06], [28, short + 0.15], [30, tau * 30 / 72]];
+      [19, short - 0.19], [21, short - 0.085], [22, short - 0.035 + 0.025 * pinch],
+      [23, short + 0.024 - 0.021 * pinch], [25, short + 0.084], [28, short + 0.15], [30, tau * 30 / 72]];
     for (let i = 1; i < marks.length; i++) {
       if (column <= marks[i][0]) {
         const [lo, from] = marks[i - 1], [hi, to] = marks[i];
@@ -76,11 +76,13 @@ export function shoulderMantle(g: Geo, wool: number, ivory: number, spine: numbe
     const ridge = 0.85 * lobe(a, long - 0.19, 39) + 0.71 * lower * lobe(a, short - 0.19, 39)
       + 0.65 * lobe(a, 4.38 - 0.27 * d, 34);
     const lipRidge = lobe(a, long - 0.052, 2050) + 0.85 * lower * lobe(a, short - 0.055, 1850);
-    const frontPanel = THREE.MathUtils.smoothstep(column, 13, 21) * (column <= 22 ? 1 : 0);
-    const lap = column >= 23 ? 1 - THREE.MathUtils.smoothstep(column, 23, 28) : 0;
-    const drape = d * d * (0.018 * frontPanel - 0.014 * lap);
+    const frontPanel = column <= 22 ? THREE.MathUtils.smoothstep(column, 13, 21) : 0;
+    const press = THREE.MathUtils.smoothstep(d, 0.22, 0.68) * (1 - THREE.MathUtils.smoothstep(d, 0.76, 1));
+    const lap = column >= 23 ? press * (1 - THREE.MathUtils.smoothstep(column, 23, 29)) : 0;
+    const drape = 0.025 * press * frontPanel - 0.008 * lap;
     const crown = 0.68 * Math.sin(Math.PI * d * 0.5) + 0.32 * d;
-    const shoulder = 0.031 * Math.sin(Math.PI * d) * side ** 2;
+    const shoulder = Math.sin(Math.PI * d) * side ** 2;
+    const elbow = 0.034 * THREE.MathUtils.smoothstep(d, 0.35, 0.96) * lobe(a, 2.47, 5.5);
     const back = THREE.MathUtils.smoothstep(-front, -0.1, 0.65);
     const pleat = d * ((0.010 + 0.002 * back) * ridge + 0.013 * lipRidge - (0.022 + 0.013 * back) * fold
       + 0.005 * Math.cos(3 * a - d)) + drape;
@@ -89,11 +91,11 @@ export function shoulderMantle(g: Geo, wool: number, ivory: number, spine: numbe
     const grain = 0.50 * Math.sin(13 * a + Math.sin(a - 0.7) * 1.9)
       + 0.34 * Math.sin(19 * a - 0.5) + 0.16 * Math.sin(8 * a + 0.4);
     const edge = 0.004 * fold + 0.005 * Math.sin(5 * a + 0.25) + 0.0015 * grain;
-    const width = 0.029 + 0.003 * grain - 0.003 * fold + 0.002 * ridge;
+    const width = 0.035 + 0.002 * grain - 0.002 * fold + 0.0015 * ridge;
     return {
-      x: side * (0.151 + 0.202 * crown + shoulder + pleat) - 0.006 * d,
-      z: front * (0.132 + 0.123 * crown + pleat) - 0.018 * d,
-      y: 1.071 + d * (lip - 1.071) + edge * d ** 2 - drape * 0.62,
+      x: side * (0.151 + 0.202 * crown + 0.053 * shoulder + elbow + pleat) - 0.006 * d,
+      z: front * (0.132 + 0.123 * crown + elbow + pleat) - 0.018 * d,
+      y: 1.071 + d * (lip - 1.071) + edge * d ** 2 - drape * 0.32 + 0.015 * shoulder,
       side, front, width, fold, ridge, grain, lap, back,
       follow: 0.52 * THREE.MathUtils.smoothstep(-front, -0.04, 0.84) * d ** 1.4,
     };
@@ -103,7 +105,7 @@ export function shoulderMantle(g: Geo, wool: number, ivory: number, spine: numbe
   cloth(g, sides, bodyRows, mount, (a, row) => {
     const d = row / (bodyRows - 1), p = cut(a, d);
     const pigment = saffron.clone().lerp(ochre, Math.min(1, p.fold) * (0.23 + 0.31 * d + p.back * (0.09 + 0.33 * d)))
-      .lerp(lit, (0.26 + 0.28 * p.back) * p.ridge * d).lerp(underfold, 0.36 * p.lap * d);
+      .lerp(lit, (0.26 + 0.28 * p.back) * p.ridge * d).lerp(underfold, 0.42 * p.lap);
     return {x: p.x, y: p.y + p.width * d, z: p.z, color: pigment, follow: p.follow};
   });
   // The first row is the seam at the end of the gold. A soft lip turns
