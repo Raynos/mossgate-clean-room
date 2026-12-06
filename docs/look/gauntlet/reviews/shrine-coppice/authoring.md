@@ -59,3 +59,11 @@ The first dry full-zone replay also showed changes in the silhouettes of distant
 The strongest remote desktop tile sheets fell from 10.83% and 7.69% of decoded pixels differing by more than eight RGB codes to 1.88% and 2.17%. Their remaining differences above 24 codes were under 0.04%. A third distant sheet became byte-identical. The sheet nearest the western grove retained its large material and silhouette change.
 
 With flame phases fixed, the dry replay matched all **72,336** camera views from `38d78822` to `d4a74736`. All **10,201** ground probes matched, and **1,184 of 1,496** contact sheets were byte-identical. The seven sheets with more than one percent of pixels changing by over 24 RGB codes came from the surface within 28 metres of the shrine. [Spatial coverage](../round-91-spatial-coverage.json) · [Perimeter coverage](../round-91-boundary-coverage.json) · [Pixel deltas](../round-91-phase-locked-delta-summary.json)
+
+## Western depth follow-up
+
+Build `8366a738` adjusts three shrubs to expose forked branches, distant flowers and the hillside beside the held leaf. It matched sixteen fresh views and all seven historical controls in full rain. All four same-build repeats matched image bytes. The roof, routes, terrain contacts, colliders and render counts matched the immediate predecessor. An independent terrain probe checked all 12 stools in both detail levels. The shallowest sampled root cap remained 0.275 metres below the rendered ground.
+
+The three exact previously losing views all changed. In the shelter portrait, the visible changes are limited to an area at the left edge. In the western entry and return, the changes include the flowers and hillside beside the shelter. The local visual review remains open.
+
+[Native game evidence](west-depth-integrated-native.json) · [Root contact measurements](west-depth-root-contact.json)
