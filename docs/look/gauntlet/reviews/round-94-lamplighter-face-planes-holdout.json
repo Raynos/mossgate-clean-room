@@ -1,0 +1,169 @@
+{
+  "predecessor": {
+    "source": "246c6cd161db2a837e3414b6ac297b027996f663",
+    "bundle": "index-DRDm2xF9.js",
+    "bundleSha256": "68160b85f9da34b35a1e35c4060a1d0a4e6ed4f6264f1dea09ca3f417b2d8d2c"
+  },
+  "seedCommitment": "8712893ef5c3e6fcff421268bbbc19e78b3b82f74a85aa59fd5b6687e89209f1",
+  "seedWitness": {
+    "ref": "refs/mossgate/review-commitments",
+    "commit": "da0c3623e67176f9e3f1206a9aee5559aec77e5d"
+  },
+  "seedRecordSha256": "1599eb7e825bb87181f71515682804ebcdff3336017fd2b8e10420ec144fc3cd",
+  "methodRecordSha256": "6912111cfd46bafb03fe925038e93471fbed9406943b979a5e75b75b4d416f60",
+  "sealedDrawSha256": "5e6375245d41ed732a9c7aeb233c150fe61c7ff6e045207b62210ec5ccfddbb4",
+  "poolSha256": "70892f7073a91757593334b3a44db69724d396b36fdabc0e81e4aed9250b276a",
+  "geometrySha256": "0e324732e9d75390970aa1af26a873966d3659a8a316e3f73ddefb92259359f3",
+  "priorR85GeometrySha256": "c90e82b8e23aed97de0bc7e5ddb97fbf537ff1336979d666b88c059cd8e4dd23",
+  "nativeShrineFixtureSha256": "f78adfd97974a2f9810bda0adf25ac404471a92abfa77f0bfebcb92cfa61a144",
+  "eligibleCount": 40,
+  "eligibleCountsByStratum": {
+    "blink/desktop": 5,
+    "blink/portrait": 5,
+    "front/desktop": 5,
+    "front/portrait": 5,
+    "profile/desktop": 5,
+    "profile/portrait": 5,
+    "wet-three-quarter/desktop": 5,
+    "wet-three-quarter/portrait": 5
+  },
+  "drawCountsByStratum": {
+    "blink/desktop": 2,
+    "blink/portrait": 2,
+    "front/desktop": 2,
+    "front/portrait": 2,
+    "profile/desktop": 2,
+    "profile/portrait": 2,
+    "wet-three-quarter/desktop": 2,
+    "wet-three-quarter/portrait": 2
+  },
+  "optics": {
+    "front": "Clear gameplay view with first-hit triangles of both skinned eyes.",
+    "wet-three-quarter": "Actual 09:30 shrine rain, live overcast, held leaf and native animated grip.",
+    "profile": "Near profile in clear gameplay, with the near eye and real cheek geometry exposed.",
+    "blink": "Natural blink reached by stepping production gameplay. First-hit triangles confirm visible lids."
+  },
+  "geometryMethod": "Production terrain and capsule support, swept camera clearance, camera projection and first visible hits against the skinned body and opaque scene meshes. R85 camera footage was excluded by its archived camera positions.",
+  "selectedGeometry": {
+    "blink": {
+      "headHeightCssPixels": [
+        182.84,
+        286.32
+      ],
+      "absoluteHeadBearingDegrees": [
+        16.89,
+        33.68
+      ],
+      "visibleEyeTriangleHits": [
+        4,
+        5
+      ],
+      "visibleLidTriangleHits": [
+        4,
+        5
+      ],
+      "bothEyesVisible": 4
+    },
+    "front": {
+      "headHeightCssPixels": [
+        189.13,
+        251.59
+      ],
+      "absoluteHeadBearingDegrees": [
+        7.4,
+        15.1
+      ],
+      "visibleEyeTriangleHits": [
+        11,
+        12
+      ],
+      "visibleLidTriangleHits": [
+        0,
+        0
+      ],
+      "bothEyesVisible": 4
+    },
+    "profile": {
+      "headHeightCssPixels": [
+        163.17,
+        259.07
+      ],
+      "absoluteHeadBearingDegrees": [
+        68.72,
+        82.59
+      ],
+      "visibleEyeTriangleHits": [
+        4,
+        5
+      ],
+      "visibleLidTriangleHits": [
+        0,
+        0
+      ],
+      "bothEyesVisible": 1
+    },
+    "wet-three-quarter": {
+      "headHeightCssPixels": [
+        179.11,
+        294.15
+      ],
+      "absoluteHeadBearingDegrees": [
+        31.99,
+        51.53
+      ],
+      "visibleEyeTriangleHits": [
+        11,
+        11
+      ],
+      "visibleLidTriangleHits": [
+        0,
+        0
+      ],
+      "bothEyesVisible": 4
+    }
+  },
+  "separateControls": [
+    {
+      "kind": "native-blink-reference",
+      "layout": "desktop",
+      "imageSha256": "4d2e9a697e4d98713de28de33cc3309070f95644bc1d28667e43f3d0fe34d16c",
+      "nativeTick": 226,
+      "eyeOpenness": 0.015,
+      "visibleLidTriangleHits": 4
+    },
+    {
+      "kind": "native-blink-reference",
+      "layout": "portrait",
+      "imageSha256": "88e45f944dc9bda629a45d06870ddbf8a6b83940402b26d24874ad18f2d75186",
+      "nativeTick": 226,
+      "eyeOpenness": 0.015,
+      "visibleLidTriangleHits": 4
+    },
+    {
+      "kind": "native-moving-rear",
+      "layout": "desktop",
+      "imageSha256": "f8a0425d4cfb123effe8c357d39ab45ec51a3755f9b7a125db3cda6a1cadf325",
+      "trustedEventCount": 2,
+      "ticksAdvanced": 38,
+      "movedMetres": 2.65,
+      "speed": 5.7,
+      "grounded": true
+    },
+    {
+      "kind": "native-moving-rear",
+      "layout": "portrait",
+      "imageSha256": "8e8446b8eea8fa3abe52690bc2b2457fe618b2a42bfcaa3b51cff3f16a28dcad",
+      "trustedEventCount": 2,
+      "ticksAdvanced": 38,
+      "movedMetres": 2.65,
+      "speed": 5.7,
+      "grounded": true
+    }
+  ],
+  "replayScripts": {
+    "entrySha256": "7df021e26ee31b345447956ebf7fc4ab28df2261dd1370894cbdf95b96a30e3f",
+    "dryStageSha256": "369a0e96cbfa9442158d830e7a2c9167e99078dc91a3bc70fe5e934257debaa5",
+    "faceWitnessSha256": "b7ac7ee79104939158c63378df3f3b6e6f0cdb6cb02968d09132fb6c676cd073"
+  },
+  "candidateExposure": false
+}
