@@ -10,6 +10,12 @@ On the R74-based production prototype, the strongest formerly warm column sample
 
 The actual WebGL2 texture was 256×256×12 and 3 MiB. The tested Apple M5 Pro context reported a maximum 3D texture dimension of 2048 and 16 fragment texture units. Linked render programs passed in the Hall, Market, Cold Hearth and the open lift shaft. This is Mac Chrome evidence. Normal scene timing and phone emulation are tracked separately from physical handset performance.
 
+## Official R75 to R76 engineering pair
+
+R76 `877bb2ce8eab3c9fb4fc7fdfd6f2108f3fd626c0` matched all seven fixed and sixteen named R75 camera states. The two real torch routes match the original lock in both layouts. All four runs are grounded with zero invalid floor samples and 78.85–81.18 seconds of flame remaining. Both Market walks went 178 inputs with zero invalid floor samples and opened Glim’s Browse lanterns interaction using KeyE. The official atlas readback reproduced the RGB values above and recorded 9.7 ms for one all-active-fire rebake. The standard browser smoke walked 13.51 m with all 44 dry and 45 wet programs linked. Cave views linked 46 programs in the Hall, 46 in the Market, 47 in the Cold Hearth, and 49 in the lift aperture.
+
+The hashed capture manifests, exact photos, live receipts, browser readback and [paired gallery script](../../../../tools/look/cave-light-compare.mjs) are bound to the archive `../mossgate-remaster-artifacts/round-76/public-engineering/`. The rendered gallery is `paired/index.html` inside that archive. Independent material review supplies the visual verdict.
+
 ## Open-sky guard diagnosis
 
 The R71 root-lift and Barrow mouth losses have a different cause from the warm sealed columns. At the exact released opening poses, turning off the dynamic shadow map leaves the shaft’s sawtooth rim and the cut’s broad dark side. Removing only the aperture ray condition smooths the root-lift rim and lifts the Barrow side from the falsely dark band. Both ablations retain the physically visible blue sky through the lift gaps and the sunlit Downs past the cut. The cause is the binary ray mask at cut-wall pixels. The R76 height-dependent cave atlas does not change that ray mask. Raw ablation evidence is in `../mossgate-remaster-artifacts/round-76/aperture-ablation/` relative to the game repository.
