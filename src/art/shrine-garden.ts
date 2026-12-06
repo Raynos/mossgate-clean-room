@@ -7,32 +7,238 @@ import { G } from '../render/globals';
 import { veilBlend } from '../render/look';
 import type { Heights } from '../world/heights';
 
-/** Water spills off both edges of the shrine lintel. The moss follows those
- * edges around the stone instead of forming separate round bushes on top. */
+/** Moss hugs the crown and then overhangs in deeper cushions at the damp
+ * joints. Both faces have their own fringe where the water runs off. */
 export function lintelMoss(g: Geo): void {
-  const random = mulberry32(5621), positions: number[] = [], indices: number[] = [];
-  const n = 38;
+  const random = mulberry32(5621),
+    pos: number[] = [],
+    colors: number[] = [],
+    index: number[] = [];
+  const pigment = new THREE.Color(),
+    shade = new THREE.Color(0x334f29),
+    sun = new THREE.Color(0xb2c749);
+  const vertex = (x: number, y: number, z: number, light: number) => {
+    pos.push(x, y, z);
+    pigment.copy(shade).lerp(sun, THREE.MathUtils.clamp(light, 0, 1));
+    colors.push(pigment.r, pigment.g, pigment.b);
+  };
+  const hump = (x: number, center: number, width: number) => {
+    const d = (x - center) / width;
+    return Math.exp(-d * d);
+  };
+  function depth(x: number, front: boolean): number {
+    const u = front ? x : -x + 0.23;
+    const bank =
+      0.36 * hump(u, -1.99, 0.21) +
+      0.1 * hump(u, -1.35, 0.14) +
+      0.24 * hump(u, -0.78, 0.36) +
+      0.12 * hump(u, -0.58, 0.13) +
+      0.13 * hump(u, 0.13, 0.15) +
+      0.3 * hump(u, 0.92, 0.35) +
+      0.17 * hump(u, 1.12, 0.12) +
+      0.29 * hump(u, 2.02, 0.19);
+    const scallop = 0.5 + 0.5 * Math.cos(49 * u + 1.7 * Math.sin(11 * u));
+    return 0.047 + (front ? bank : 0.65 * bank) + (0.015 + 0.12 * bank) * scallop;
+  }
+  function crown(x: number, z: number): number {
+    return 2.978 + 0.027 * Math.sin(x * 3.4 + 2.7 * z) + 0.018 * Math.cos(8.5 * x - 4 * z);
+  }
+  const n = 100,
+    rows = 11;
+  let last = 0;
   for (let i = 0; i <= n; i++) {
-    const t = i / n, x = (t - 0.5) * 4.15;
-    const end = Math.min(1, Math.min(i, n - i) / 2);
-    const back = end * (0.09 + 0.14 * Math.sin(t * 21 + 0.4) ** 2 + random() * 0.06);
-    const front = end * (0.07 + 0.33 * Math.max(0, Math.cos(t * 23 - 1.0)) ** 3 + random() * 0.06);
-    const crown = 2.90 + end * (0.07 + 0.04 * Math.sin(t * 12) + random() * 0.025);
-    for (const [z,y] of [
-      [-1.55, 2.89-back], [-1.49, crown-0.025], [-1.19, crown+0.045],
-      [-0.77, crown+0.052], [-0.40, crown-0.017], [-0.258, crown-0.087],
-      [-0.252+random()*0.032, 2.89-front],
-    ]) positions.push(x, y, z);
-    if (i === 0) continue;
-    for (let row = 0; row < 6; row++) {
-      const p = (i - 1) * 7 + row;
-      indices.push(p, p + 1, p + 7, p + 1, p + 8, p + 7);
+    const first = pos.length / 3;
+    const x = (i / n - 0.5) * 4.12;
+    const back = depth(x, false),
+      front = depth(x, true);
+    const retreat = 0.055 * Math.max(0, 1 - (2.06 - Math.abs(x)) / 0.15);
+    const near = -0.242 - retreat + 0.005 * Math.sin(9 * x + 0.4),
+      far = -1.553 + retreat + 0.005 * Math.cos(12 * x);
+    for (const [row, [z, y, tone]] of [
+      [far + 0.008, 2.89 - back, 0.015],
+      [far - 0.012, 2.896 - back * 0.83 + 0.012 * Math.sin(x * 34), 0.08],
+      [far - 0.019, 2.9 - back * (0.51 + 0.11 * Math.sin(x * 24)), 0.48],
+      [far + 0.035, crown(x, far) - 0.035, 0.62],
+      [far + 0.19, crown(x, far + 0.19) + 0.015, 0.77],
+      [-0.91, crown(x, -0.91) + 0.042, 0.89],
+      [near - 0.18, crown(x, near - 0.18) + 0.02, 0.82],
+      [near - 0.017, crown(x, near) - 0.015, 0.72],
+      [near + 0.024, 2.9 - front * (0.5 + 0.13 * Math.cos(x * 24)), 0.58],
+      [near + 0.011, 2.896 - front * 0.8 + 0.013 * Math.cos(x * 37), 0.1],
+      [near + 0.001, 2.89 - front, 0.012],
+    ].entries()) {
+      const edge = row === 0 || row === rows - 1;
+      const value =
+        tone + 0.075 * Math.sin(7 * x + 4 * row) + 0.065 * Math.cos(13 * x - 2 * row) + (random() - 0.5) * 0.055;
+      vertex(x + (edge ? 0.012 * Math.sin(31 * x) : 0), y, z, value);
+      if (i > 0 && row > 0) {
+        const a = first + row,
+          b = last + row;
+        index.push(b - 1, b, a - 1, b, a, a - 1);
+      }
+    }
+    // The blanket also turns over the two short ends of the supporting stone.
+    if (i === 0 || i === n) {
+      const top = first,
+        bottom = pos.length / 3;
+      for (let row = 0; row < rows; row++) {
+        const at = (top + row) * 3,
+          z = pos[at + 2],
+          t = row / (rows - 1);
+        vertex(
+          x + Math.sign(x) * 0.009,
+          Math.min(pos[at + 1], 2.87 - 0.047 * Math.sin(t * Math.PI) ** 2 - 0.019 * Math.cos(t * 11 + x) ** 2),
+          z,
+          0.09 + 0.14 * Math.sin(t * 7),
+        );
+        if (row > 0) {
+          const a = top + row - 1,
+            b = bottom + row - 1;
+          if (i === 0) index.push(a, b, a + 1, a + 1, b, b + 1);
+          else index.push(a, a + 1, b, a + 1, b + 1, b);
+        }
+      }
+    }
+    last = first;
+  }
+  // A folded pointed leaflet with a midrib and two light planes. The same
+  // small shape forms upright shoots and the smaller tips of trailing fronds.
+  function leaflet(
+    x: number,
+    y: number,
+    z: number,
+    dx: number,
+    dy: number,
+    dz: number,
+    w: number,
+    light: number,
+  ): void {
+    const k = pos.length / 3,
+      l = Math.hypot(dx, dz) || 1,
+      sx = (-dz / l) * w,
+      sz = (dx / l) * w;
+    vertex(x, y, z, light - 0.26);
+    vertex(x + dx * 0.46 + sx, y + dy * 0.49, z + dz * 0.46 + sz, light - 0.11);
+    vertex(x + dx * 0.48, y + dy * 0.55 + 0.012, z + dz * 0.48 + 0.006, light);
+    vertex(x + dx * 0.53 - sx, y + dy * 0.54, z + dz * 0.53 - sz, light + 0.05);
+    vertex(x + dx, y + dy, z + dz, light + 0.1);
+    index.push(k, k + 1, k + 2, k + 1, k + 4, k + 2, k + 2, k + 4, k + 3, k, k + 2, k + 3);
+  }
+  for (let i = 0; i < 118; i++) {
+    const x = (random() - 0.5) * 4.04,
+      z = -1.5 + random() * 1.2;
+    const y = crown(x, z) + 0.026,
+      angle = random() * Math.PI * 2;
+    const length = 0.055 + random() * 0.075;
+    for (let j = 0; j < 3; j++) {
+      const a = angle + j * 2.17;
+      leaflet(
+        x,
+        y,
+        z,
+        Math.cos(a) * length,
+        0.024 + random() * 0.048,
+        Math.sin(a) * length,
+        0.024 + random() * 0.014,
+        0.52 + random() * 0.43,
+      );
     }
   }
+  // Smaller fans tip over the face. Their layered lobes interrupt the
+  // lip at different heights and leave a little of its shaded backing visible.
+  function apron(along: number, side: number, width: number, length: number, end = false): void {
+    const front = side > 0,
+      k = pos.length / 3;
+    const edge = end ? side * 2.078 : front ? -0.197 : -1.592;
+    const top = end ? 2.949 + 0.015 * Math.sin(along * 11) : 2.91 - depth(along, front) * 0.19;
+    const tip = (u: number, y: number, outward: number, tone: number) => {
+      if (end) vertex(edge + side * outward, y, along - u, tone);
+      else vertex(along + u, y, edge + side * outward, tone);
+    };
+    const skew = (random() - 0.5) * width,
+      tone = 0.32 + random() * 0.28;
+    tip(0, top + 0.018, -0.028, tone + 0.16);
+    for (const [dx, down] of [
+      [-1, 0.34],
+      [-0.86, 0.66],
+      [-0.48, 0.63],
+      [-0.43, 0.89],
+      [-0.05, 0.8],
+      [0.18, 1],
+      [0.45, 0.77],
+      [0.8, 0.71],
+      [1, 0.41],
+    ]) {
+      tip(
+        width * dx + skew * down,
+        top - length * down,
+        0.012 * (1 - Math.abs(dx)),
+        tone - 0.25 * down + 0.1 * Math.sin(dx * 6),
+      );
+    }
+    for (let j = 1; j < 9; j++) {
+      if (front) index.push(k, k + j, k + j + 1);
+      else index.push(k, k + j + 1, k + j);
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 43; i++) {
+      const x = -1.98 + i * 0.094 + (random() - 0.5) * 0.047,
+        d = depth(x, side > 0);
+      apron(x, side, 0.06 + random() * 0.06, d * (0.34 + random() * 0.41) + 0.04);
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 16; j++) {
+      const z = -1.48 + j * 0.077;
+      const skirt = 0.14 + 0.17 * hump(z, -1.19, 0.16) + 0.11 * hump(z, -0.61, 0.2);
+      apron(z, side, 0.074 + random() * 0.036, skirt * (0.88 + 0.24 * random()), true);
+    }
+  }
+  function frond(x: number, y: number, z: number, height: number, side: number): void {
+    const lean = (random() - 0.5) * 0.13,
+      reach = height * 0.19;
+    for (let j = 0; j < 7; j++) {
+      const t = j / 7,
+        hand = j % 2 ? 1 : -1;
+      leaflet(
+        x + lean * t,
+        y - height * t,
+        z + side * reach * t,
+        lean / 7 + hand * (0.071 - 0.04 * t),
+        -height * 0.26,
+        side * (0.025 + 0.016 * (1 - t)),
+        0.027 - 0.012 * t,
+        0.43 + 0.14 * (1 - t),
+      );
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (const x of [-1.98, -0.78, -0.55, 0.14, 0.83, 1.12, 1.98]) {
+      const h = depth(x, side > 0);
+      frond(x, 2.92 - h * 0.59, side > 0 ? -0.226 : -1.56, h * (0.43 + random() * 0.29), side);
+    }
+  }
+  // One small tuft roots in the exposed joint of the courtyard-side pier.
+  for (let i = 0; i < 6; i++) {
+    const a = i * 0.96;
+    leaflet(
+      1.42,
+      1.741,
+      -0.428,
+      0.063 * Math.cos(a),
+      -0.04 - 0.06 * Math.sin(a) ** 2,
+      0.032 + 0.033 * Math.sin(a),
+      0.028,
+      0.43 + i * 0.036,
+    );
+  }
   const mesh = new THREE.BufferGeometry();
-  mesh.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  mesh.setIndex(indices); mesh.computeVertexNormals();
-  g.add(mesh, { color: 0x49652d, colorTop: 0xc1c85a, speckle: 0.085, seed: 112 });
+  mesh.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  mesh.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  mesh.setIndex(index);
+  mesh.computeVertexNormals();
+  g.add(mesh, { painted: true });
   mesh.dispose();
 }
 
