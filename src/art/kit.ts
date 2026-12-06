@@ -945,7 +945,7 @@ export function oldGate(ps: PropSet, seed: number): void {
 }
 
 /** One tapered course with a deep, splayed lantern opening on either face. */
-function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: number, tier: number): void {
+function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: number, tier: number, warm: boolean): void {
   const sides = 12, stone: number[] = [], lights: number[] = [], ashlar = [[], [], [], []] as number[][];
   type Point = [number, number, number];
   const quad = (out: number[], a: Point, b: Point, c: Point, d: Point) => out.push(...a, ...b, ...d, ...b, ...c, ...d);
@@ -956,36 +956,38 @@ function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: n
       return [(Math.sin(a) * (1-u) + Math.sin(b) * u) * radius, y + h*v,
         (Math.cos(a) * (1-u) + Math.cos(b) * u) * radius];
     };
-    const windowFace = tier >= 2 && tier % 2 === 0 && (face + tier * 2) % 6 === 0;
+    const windowFace = tier % 2 === 1 && (face + (tier % 4 === 1 ? 1 : 0)) % 4 === 0;
     const panel = (x0: number, y0: number, x1: number, y1: number) =>
       quad(stone, point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1));
-    // Raised ashlar follows each tapered face, with staggered joints and broken bevels.
-    for (let row = 0; row < 3; row++) {
-      const edges = (tier + row) % 2 ? [0, 0.34, 1] : [0, 0.71, 1];
-      for (let block = 0; block < 2; block++) {
-        let left = edges[block] + 0.008, right = edges[block + 1] - 0.008;
-        const bottom = (row + 0.018) / 3, top = (row + 0.981) / 3;
-        if (windowFace && bottom < 0.75 && top > 0.20) {
-          if (block === 0) right = Math.min(right, 0.285);
-          else left = Math.max(left, 0.716);
-        }
-        const tone = (face * 7 + row * 3 + tier * 11 + block * 5) % 4;
-        const out = ashlar[tone], depth = -0.040 - tone * 0.008;
-        const outer = [point(left,bottom), point(right,bottom), point(right,top), point(left,top)];
-        const inner = [point(left + 0.014,bottom + 0.010,depth), point(right - 0.012,bottom + 0.009,depth),
-          point(right - 0.012,top - 0.010,depth), point(left + 0.014,top - 0.011,depth)];
-        quad(out, inner[0],inner[1],inner[2],inner[3]);
-        for (let k = 0; k < 4; k++) quad(out, outer[k],outer[(k+1)%4],inner[(k+1)%4],inner[k]);
-      }
-    }
+    // Large fitted stones form a drum. A few short joints interrupt it;
+    // the deep courses, rather than a repeating grid, carry its weight.
+    const block = (left: number, bottom: number, right: number, top: number, n: number) => {
+      const tone = (face * 9 + tier * 5 + n) % 4, out = ashlar[tone];
+      const relief = -.048 - tone * .012;
+      const outer = [point(left,bottom), point(right,bottom), point(right,top), point(left,top)];
+      const inner = [point(left+.012,bottom+.009,relief), point(right-.010,bottom+.013,relief),
+        point(right-.014,top-.007,relief), point(left+.009,top-.011,relief)];
+      quad(out,inner[0],inner[1],inner[2],inner[3]);
+      for (let k=0;k<4;k++) quad(out,outer[k],outer[(k+1)%4],inner[(k+1)%4],inner[k]);
+    };
+    if (windowFace) {
+      block(.008,.02,.337,.975,0); block(.664,.02,.993,.975,1);
+      block(.346,.02,.655,.284,2); block(.346,.672,.655,.975,0);
+    } else if ((face + tier * 3) % 4 === 0) {
+      const seam = .52 + .095 * Math.sin(face * 1.7 + tier);
+      block(.008,.02,.992,seam,1); block(.008,seam+.015,.992,.98,0);
+    } else if ((face + tier * 3) % 7 === 1) {
+      const joint = .42 + .12 * Math.sin(tier);
+      block(.008,.02,joint,.98,0); block(joint+.014,.02,.992,.98,2);
+    } else block(.008,.02,.992,.98,0);
     if (!windowFace) {
       panel(0, 0, 1, 1);
       continue;
     }
-    panel(0, 0, 1, 0.20); panel(0, 0.75, 1, 1);
-    panel(0, 0.20, 0.29, 0.75); panel(0.71, 0.20, 1, 0.75);
-    const jamb = [point(0.29,0.20), point(0.71,0.20), point(0.71,0.75), point(0.29,0.75)];
-    const glass = [point(0.33,0.24,0.4), point(0.67,0.24,0.4), point(0.67,0.72,0.4), point(0.33,0.72,0.4)];
+    panel(0, 0, 1, 0.29); panel(0, 0.66, 1, 1);
+    panel(0, 0.29, 0.34, 0.66); panel(0.66, 0.29, 1, 0.66);
+    const jamb = [point(0.34,0.29), point(0.66,0.29), point(0.66,0.66), point(0.34,0.66)];
+    const glass = [point(0.38,0.32,0.34), point(0.62,0.32,0.34), point(0.62,0.63,0.34), point(0.38,0.63,0.34)];
     for (let j = 0; j < 4; j++) {
       const k = (j + 1) % 4;
       quad(stone, jamb[j], jamb[k], glass[k], glass[j]);
@@ -998,22 +1000,26 @@ function beaconCourse(ps: PropSet, y: number, h: number, lower: number, upper: n
     geo.computeVertexNormals();
     return geo;
   };
-  ps.stone.add(mesh(stone), {color: 0x656866, colorTop: 0x8a8a7b, plain: true});
-  const blocks = [0x97998c, 0xa7a494, 0x898e88, 0x9a9686];
+  ps.stone.add(mesh(stone), {color: warm ? 0x514941 : 0x393841, colorTop: warm ? 0x77695a : 0x4e4d57, plain: true});
+  const blocks = warm ? [0x756859,0x7f7162,0x736657,0x7b6959] : [0x51515a,0x595761,0x53535b,0x5d5961];
+  const litStone = warm ? [0x96836e,0x9a8a72,0x90806d,0x998571] : [0x686770,0x6c6871,0x666771,0x706b73];
   for (let i = 0; i < ashlar.length; i++) ps.stone.add(mesh(ashlar[i]),
-    {color: blocks[i], colorTop: [0xb1ad9b, 0xbeb6a2, 0xa2a69a, 0xafa894][i], flat: true, plain: true});
+    {color: blocks[i], colorTop: litStone[i], speckle: .085, seed: tier * 17 + i, flat: true, plain: true});
   if (lights.length) ps.glowG.add(mesh(lights), {color: 0xe59243, colorTop: 0xffd584});
 }
 
 /** A stone beacon tower. The fire basket sits at `fire:<id>`. */
 export function beaconTower(ps: PropSet, id: string, h = 34, seed = 1): void {
   const S = ps.stone, W = ps.wood;
-  const tiers = Math.round(h / 3.4);
+  const tiers = Math.round(h / 4.15), warm = id === 'beacon_bog';
   for (let i = 0; i < tiers; i++) {
     const rad = 4.6 - i / tiers * 1.7, y = i * h / tiers;
-    beaconCourse(ps, y, h / tiers, rad, rad - 1.7 / tiers, i);
-    if (i > 0 && i % 3 === 0) S.cyl(rad + 0.21, rad + 0.24, 0.29, 12, [0, y - 0.15, 0, 0, Math.PI / 12, 0],
-      {color: 0x77796f, colorTop: 0xb4ac93, flat: true, seed: seed * 20 + i});
+    beaconCourse(ps, y, h / tiers, rad, rad - 1.7 / tiers, i, warm);
+    if (!i) continue;
+    // Dressed sills expose bare cut stone beneath the upper drum.
+    W.lathe([[rad-.03,-.22],[rad+.10,-.20],[rad+.235,-.085],[rad+.235,.026],
+      [rad+.13,.105],[rad-.015,.13]],12,[0,y,0,0,Math.PI/12,0],
+      {color:warm?0x594e44:0x42414b,colorTop:warm?0x9d8972:0x85818a,flat:true,plain:true});
   }
   // The battered plinth stops on either side of the door. The threshold stays level with the step.
   const foot = new THREE.LatheGeometry([new THREE.Vector2(4.65,-0.19),new THREE.Vector2(5.07,-0.17),
@@ -1030,22 +1036,26 @@ export function beaconTower(ps: PropSet, id: string, h = 34, seed = 1): void {
   S.box(0.6, 0.86, 1.02, [0, 3.26, 4.66, 0, 0, 0], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.04, plain: true });
   // (the step in the plain paint: the stone paint mosses whatever faces up, and a step is all top)
   ps.wood.box(2.7, 0.22, 1.3, [0, 0.05, 5.15], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.05, plain: true });
-  // Stone corbels carry the projecting gallery. Its coping and parapet sit on the same radial axes.
+  // The corbels bear against a continuous projecting stone collar. Its
+  // undercut, vertical face and sloped coping are separate courses in relief.
   for (let i = 0; i < 10; i++) {
     const a = i * Math.PI / 5;
-    ps.at(Math.sin(a) * 2.92, h - 2.15, Math.cos(a) * 2.92, a, 1, () => {
-      S.loft([[0, 0.37, 0.27, 0, 0], [0.48, 0.41, 0.32, 0, 0.14],
-        [1.23, 0.53, 0.43, 0, 0.38], [1.77, 0.58, 0.48, 0, 0.54]], 8,
-        {color: 0x777b74, colorTop: 0xb7b09a, flat: true, plain: true});
+    ps.at(Math.sin(a) * 2.93, h - 2.58, Math.cos(a) * 2.93, a, 1, () => {
+      S.loft([[0,.35,.20,0,0],[.48,.40,.24,0,.09],[1.08,.49,.34,0,.22],
+        [1.63,.62,.43,0,.44]],8,{color:0x4c4851,colorTop:warm?0x857664:0x77717a,flat:true,plain:true});
     });
   }
-  S.lathe([[3.18,-0.48],[3.55,-0.34],[4.24,-0.03],[4.31,0.24],[4.14,0.35],[4.13,0.69],[0,0.69]],
-    10, [0,h,0], {color:0x797b71,colorTop:0xbdb59c,flat:true,plain:true});
+  W.lathe([[2.98,-1.54],[3.31,-1.42],[3.49,-1.05],[3.59,-.96],[3.67,-.94],
+    [4.20,-.63],[4.42,-.57],[4.43,-.40]], 20, [0,h,0],
+    {color:warm?0x50443e:0x35333f,colorTop:warm?0x6c5a4d:0x56505b,flat:true,plain:true});
+  W.lathe([[4.43,-.41],[4.42,-.19],[4.31,-.11],[4.30,.19],[4.43,.24],
+    [4.45,.39],[4.24,.51],[4.13,.67],[0,.69]], 20,[0,h,0],
+    {color:warm?0x695a49:0x504b55,colorTop:warm?0xae9771:0x9e927e,flat:true,plain:true});
   for (let i = 0; i < 10; i++) {
     const a = i * Math.PI / 5, high = (i + Math.abs(seed)) % 4 === 0 ? 0.82 : 1.18;
     ps.at(Math.sin(a) * 3.78, h + 0.67, Math.cos(a) * 3.78, a, 1, () => {
-      S.loft([[0,0.67,0.36,0,0],[0.26,0.72,0.38,0,0],[high,0.56,0.32,0.05,0],
-        [high+0.12,0.5,0.29,0.03,0.02]], 6, {color:0x8d8a7b,colorTop:0xc1b9a1,flat:true,plain:true});
+      S.loft([[0,0.73,0.39,0,0],[0.26,0.75,0.40,0,0],[high,0.60,0.35,0.05,0],
+        [high+0.12,0.54,0.31,0.03,0.02]], 6, {color:warm?0x776854:0x6a6262,colorTop:warm?0xb49a72:0xa99a81,flat:true,plain:true});
     });
   }
   // Radial flagstones take the wear where the keeper walks around the basket.
