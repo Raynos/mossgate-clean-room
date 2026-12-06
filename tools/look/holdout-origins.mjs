@@ -10,6 +10,9 @@ const underground = options.includes('--cave');
 const elevated = options.includes('--elevated');
 const perimeter = options.includes('--perimeter');
 const sward = options.includes('--sward');
+const focusFlags = options.filter(argument => argument.startsWith('--focus='));
+const focusPath = focusFlags[0]?.slice('--focus='.length);
+const focus = focusPath ? JSON.parse(readFileSync(focusPath, 'utf8')) : null;
 const regionFlags = options.filter(argument => argument.startsWith('--region='));
 const region = regionFlags[0]?.slice('--region='.length).split(',').map(Number);
 const hourFlags = options.filter(argument => argument.startsWith('--hour='));
@@ -17,12 +20,18 @@ const hourText = hourFlags[0]?.slice('--hour='.length);
 const hour = hourText === undefined ? 8 : Number(hourText);
 const additionalIndexes = options.filter(argument => !argument.startsWith('--'));
 if (!url || !/^[a-f0-9]{64}$/.test(bundleSha256 ?? '') || !/^[a-f0-9]{40}$/.test(commit ?? '') ||
-    !commitmentPath || !destination || [underground, elevated, perimeter, sward].filter(Boolean).length > 1 ||
-    (perimeter && region) || (sward && !region) ||
+    !commitmentPath || !destination || [underground, elevated, perimeter, sward, focus].filter(Boolean).length > 1 ||
+    (perimeter && region) || (sward && !region) || (focus && region) || focusFlags.length > 1 || focusPath === '' ||
     regionFlags.length > 1 || (region && (region.length !== 3 || !region.every(Number.isFinite) || region[2] <= 0)) ||
     hourFlags.length > 1 || hourText === '' || !Number.isFinite(hour) || hour < 0 || hour >= 24 ||
-    options.some(argument => argument.startsWith('--') && !['--cave', '--elevated', '--perimeter', '--sward', regionFlags[0], hourFlags[0]].includes(argument))) {
-  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave, --elevated, --perimeter or --sward] [--region=x,z,radius] [--hour=0–23.999] [earlier index JSON ...]');
+    options.some(argument => argument.startsWith('--') && !['--cave', '--elevated', '--perimeter', '--sward', focusFlags[0], regionFlags[0], hourFlags[0]].includes(argument))) {
+  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave, --elevated, --perimeter, --sward or --focus=JSON] [--region=x,z,radius] [--hour=0–23.999] [earlier index JSON ...]');
+}
+const point = xz => Array.isArray(xz) && xz.length === 2 && xz.every(value => Number.isFinite(value) && Math.abs(value) < 250);
+if (focusPath && (!Array.isArray(focus) || !focus.length || new Set(focus.map(site => site?.id)).size !== focus.length ||
+    focus.some(site => !site || !/^[a-z][a-z-]*$/.test(site.id) || !point(site.footing) || !point(site.target)
+      || !Number.isFinite(site.radius) || site.radius <= 0 || !['land', 'water'].includes(site.surface)))) {
+  throw Error('Each lens focus needs a unique name, valid footing and target positions, positive radius, and land or water.');
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -64,7 +73,7 @@ const squares = Array.from({ length: 400 }, (_, index) => {
 const caveStations = underground ? JSON.parse(readFileSync(indexPath('overview'), 'utf8')).records
   .filter(record => record.layer === 'under' && /^(room|tunnel)-/.test(record.id)) : [];
 const isUnseen = point => earlierOrigins.every(previous => Math.hypot(previous.x - point.x, previous.z - point.z) >= 0.75);
-const cells = perimeter ? perimeterCells() : sward ? swardCells() : (underground ? caveStations : squares).map(({ id, x, z }) => {
+const cells = perimeter ? perimeterCells() : sward ? swardCells() : focus ? focusCells() : (underground ? caveStations : squares).map(({ id, x, z }) => {
   const mode = sample(id + ':layout') < 0.5 ? 'dense-desktop' : 'dense-portrait';
   const width = underground ? 7 : 18;
   const alternatives = Array.from({ length: underground ? 10 : 6 }, (_, attempt) => {
@@ -131,6 +140,25 @@ function swardCells() {
       }))));
 }
 
+function focusCells() {
+  return focus.flatMap(site => modes.flatMap(([mode]) => Array.from({ length: 16 }, (_, offset) => {
+    const stratum = site.id + '/' + mode;
+    const id = 'focus-' + site.id + '-' + offset;
+    const alternatives = Array.from({ length: 8 }, (_, attempt) => {
+      const key = 'focus:' + stratum + ':' + offset + ':' + attempt;
+      const angle = 2 * Math.PI * sample(key + ':angle');
+      const radius = site.radius * Math.sqrt(sample(key + ':radius'));
+      const x = site.footing[0] + Math.sin(angle) * radius;
+      const z = site.footing[1] + Math.cos(angle) * radius;
+      return {
+        x, z, heading: Math.atan2(site.target[0] - x, site.target[1] - z),
+        distance: 4 + 3 * sample(key + ':distance'),
+      };
+    }).filter(origin => point([origin.x, origin.z]) && isUnseen(origin));
+    return { id, mode, stratum, focus: site, alternatives };
+  })));
+}
+
 function swardKind(world, x, z) {
   const width = world.maps.maskTex.image.width;
   const ix = Math.floor((x / 500 + 0.5) * width);
@@ -180,10 +208,25 @@ function screenCells(cells, underground, supportAt, cameraClearance, swardKind, 
       const reason = cameraClearance({x, y: support.floor, z}, [eyeX, eyeY, eyeZ], support, underground);
       if (reason) { reject(reason); continue; }
 
+      let aim;
+      if (cell.focus) {
+        const [tx, tz] = cell.focus.target;
+        const terrain = game.world.H.h(tx, tz);
+        const water = game.world.waterAt(tx, tz, terrain + 1);
+        const hasWater = water > terrain + 0.08;
+        if (hasWater !== (cell.focus.surface === 'water')) { reject('focus surface type changed'); continue; }
+        aim = [tx, (hasWater ? water : terrain) + 0.24, tz];
+        const segment = [aim[0] - eyeX, aim[1] - eyeY, aim[2] - eyeZ];
+        const length = Math.hypot(...segment);
+        const unit = segment.map(value => value / length);
+        if (length < 2 || game.physics.sweep(eyeX, eyeY, eyeZ, ...unit, length, 0.05) < length - 0.5) {
+          reject('occluded focal point'); continue;
+        }
+      }
       camera.position.set(eyeX, eyeY, eyeZ);
-      camera.lookAt(x, eyeY + distance * Math.tan(pitch), z);
+      camera.lookAt(...(aim ?? [x, eyeY + distance * Math.tan(pitch), z]));
       admitted.push({ id: cell.id, mode: cell.mode, stratum: cell.stratum, x, z, floor: support.floor, layer: underground ? 'under' : 'surface',
-        ...(sward ? { sward: { ...sward, scale: cell.scale, distance } } : cell.stratum
+        ...(sward ? { sward: { ...sward, scale: cell.scale, distance } } : aim ? { focus: { target: aim, surface: cell.focus.surface } } : cell.stratum
           ? { inwardRetry: point.inwardRetry, edgeDistanceMetres: 250 - Math.max(Math.abs(x), Math.abs(z)) } : {}),
         poses: [{ position: camera.position.toArray(), quaternion: camera.quaternion.toArray(),
           fov: cell.mode === 'dense-desktop' ? 56 : 79.01955844940153, heading, pitch, mode: 'boom' }] });
@@ -211,8 +254,9 @@ const nearBoundaryStrata = perimeter ? new Set(result.admitted.filter(point => !
 const eligible = elevated ? result.admitted.toSorted((a, b) => b.floor - a.floor).slice(0, Math.ceil(result.admitted.length / 4))
   : perimeter ? result.admitted.filter(point => !point.inwardRetry || !nearBoundaryStrata.has(point.stratum)) : result.admitted;
 if (eligible.length < 12) throw Error('Fewer than twelve legal new origins');
-const strata = perimeter || sward ? [...new Set(eligible.map(cell => cell.stratum))].sort() : [];
-if ((perimeter && strata.length !== 32) || (sward && strata.length !== 12)) {
+const strata = perimeter || sward || focus ? [...new Set(eligible.map(cell => cell.stratum))].sort() : [];
+if ((perimeter && strata.length !== 32) || (sward && strata.length !== 12) ||
+    (focus && (strata.length !== focus.length * modes.length || strata.some(stratum => eligible.filter(cell => cell.stratum === stratum).length < 2)))) {
   const missing = [...new Set(cells.map(cell => cell.stratum))].filter(stratum => !strata.includes(stratum));
   throw Error('No legal options for strata ' + missing.join(', ') + '. Rejections: ' + JSON.stringify(result.rejected));
 }
@@ -234,6 +278,7 @@ const poolFile = join(directory, 'pool.json');
 save(poolFile, eligible.map(cell => ({ id: cell.mode + '/' + cell.id + '@0',
   ...(perimeter ? { stratum: cell.stratum, edgeDistanceMetres: cell.edgeDistanceMetres, inwardRetry: cell.inwardRetry } : {}),
   ...(sward ? { stratum: cell.stratum, sward: cell.sward } : {}),
+  ...(focus ? { stratum: cell.stratum, focus: cell.focus } : {}),
 })));
 save(join(directory, 'geometry-screen.json'), { poseSource: commit, predecessorBundleSha256: bundleSha256,
   seedCommitment: commitment.sha256, hour, sourceIndexes, sourceDirectories, poolFile, poolSha256: hash(readFileSync(poolFile)),
@@ -241,6 +286,7 @@ save(join(directory, 'geometry-screen.json'), { poseSource: commit, predecessorB
   poses: eligible.length, rejected: result.rejected, familiarSquares: !underground, familiarCaveStations: underground, newOrigins: true,
   ...(region ? { region: { center: region.slice(0, 2), radiusMetres: region[2] } } : {}),
   ...(elevated ? { elevation: { available: result.admitted.length, minimumFloorMetres: eligible.at(-1).floor, topFraction: 0.25 } } : {}),
-  ...(perimeter || sward ? { strata } : {}),
+  ...(perimeter || sward || focus ? { strata } : {}),
+  ...(focus ? { focus, focusPlanSha256: hash(readFileSync(focusPath)) } : {}),
   eligibility: 'Dry offsets, real capsule fit, unobstructed camera sphere sweep. No visual candidate inspection.' });
 console.log(`Screened ${eligible.length} unseen ${underground ? 'cave' : 'surface'} camera origins`);
