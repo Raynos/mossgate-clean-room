@@ -2,7 +2,7 @@
 // heavies, skills, the dodge roll, shooting, and the flame carried on a weapon.
 import * as THREE from 'three';
 import type { Sfx } from '../audio/audio';
-import { buildHuman, buildWeapon, B, HERO_LOOK, MOVES, newAnim, poseHuman, STRIKE, type HumanAnim, type WeaponModel } from '../art/human';
+import { attachLongbow, buildHuman, buildWeapon, B, HERO_LOOK, MOVES, newAnim, poseHuman, STRIKE, type HumanAnim, type WeaponModel } from '../art/human';
 import type { Rig } from '../art/rig';
 import { angleDelta, clamp, damp, dampAngle, lerp, TAU } from '../core/math';
 import type { GameBus } from '../core/events';
@@ -156,7 +156,8 @@ export class Player {
     }
     if (r) {
       const body = r.off ?? r.group;
-      if (this.drawn === 'ranged') { rig.bones[B.WeapL].add(body); body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); }
+      if (r.style === 'bow') attachLongbow(body, rig, this.drawn === 'ranged' && !this.stowed && !this.sheathed);
+      else if (this.drawn === 'ranged') { rig.bones[B.WeapL].add(body); body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); }
       else back(body, -0.6, -0.06);
       if (r.off) r.group.visible = false;
     }
@@ -446,6 +447,7 @@ export class Player {
     a.phase += (sp / stride) * dt * (this.grounded ? 1 : 0.35);
     const style = this.weaponM?.style;
     a.armed = this.drawn === 'ranged' || this.sheathed ? 'none' : style === 'dual' ? 'dual' : style === 'staff' || style === 'greatsword' ? 'two' : 'one';
+    if (this.drawn === 'ranged' && this.weaponR?.style === 'bow' && !this.stowed && !this.sheathed) a.armed = 'bow';
     if (a.mode === 'none' || a.mode === 'aim') a.mode = fp ? 'aim' : 'none';
     a.pitch = fp ? g.cam.pitch : 0;
     const rate = poseHuman(rig, a);

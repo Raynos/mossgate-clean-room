@@ -3,7 +3,7 @@
 // their own, never the hero's), and the zone channel fed by what happens.
 // The simulation is travellers.ts, the talk director.ts, the panel ui/chat.ts.
 import * as THREE from 'three';
-import { B, buildHuman, buildWeapon, MOVES, newAnim, poseHuman, type HumanAnim, type WeaponModel } from '../../art/human';
+import { attachLongbow, B, buildHuman, buildWeapon, MOVES, newAnim, poseHuman, type HumanAnim, type WeaponModel } from '../../art/human';
 import { Creature } from '../../art/bestiary';
 import type { Rig } from '../../art/rig';
 import { dampAngle } from '../../core/math';
@@ -271,7 +271,12 @@ export class Life implements GameSystem {
       const back = tr.def.back ? buildWeapon(tr.def.back, Math.min(5, Math.floor(tr.level / 4))) : null;
       b = { tr, rig, anim: newAnim(tr.i * 1.7 + 0.3), weapon, back, style: weapon.style, inHand: true, shown: false, size: look.size ?? 1, swings: tr.swings, hurts: tr.hurts, cheering: false, actLen: 1, foe: null, tag: { name: tr.def.name, sub: '', cls: 'adv' }, say: '', sayT: 0 };
       this.sling(b, false);
-      if (back) { const body = back.off ?? back.group; this.onBack(b, body, -0.6, -0.06); if (back.off) back.group.visible = false; }
+      if (back) {
+        const body = back.off ?? back.group;
+        if (back.style === 'bow') attachLongbow(body, rig, false);
+        else this.onBack(b, body, -0.6, -0.06);
+        if (back.off) back.group.visible = false;
+      }
       rig.root.visible = false;
       this.root.add(rig.root);
       this.bodies.set(tr.i, b);

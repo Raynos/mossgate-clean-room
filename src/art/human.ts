@@ -7,7 +7,7 @@ import { glow, outlineMaterial, toon } from '../render/toon';
 import { Geo } from './geo';
 import { clip, play, Rig, type BoneDef, type Clip, type Key, type V3 } from './rig';
 
-export const enum B { Hips, Spine, Head, ArmL, ForeL, ArmR, ForeR, LegL, ShinL, LegR, ShinR, WeapR, WeapL, Cape, Hat, Lids, Mouth, Brow, Smile }
+export const enum B { Hips, Spine, Head, ArmL, ForeL, ArmR, ForeR, LegL, ShinL, LegR, ShinR, WeapR, WeapL, Cape, Hat, Lids, Mouth, Brow, Smile, EyeL, EyeR }
 /** how far inside the head the smile waits */
 const SMILE_SUNK = 0.075;
 
@@ -105,6 +105,41 @@ export const NPC_LOOKS: Record<NpcId, HumanLook> = {
   nettle: { tradeKit: 'nettle', size: 0.92, skin: 0xb9a888, hair: 0x4d8a4a, hairStyle: 'tuft', hat: 'kerchief', hatColor: 0x3f6f8a, top: 0x3f6f8a, trim: 0xd9c08a, sleeves: 0xd9c08a, legs: 0x4a5a5a, boots: 0x2f3a3a },
   morel: { tradeKit: 'morel', size: 0.9, bulk: 1.1, skin: 0xc9b89a, hair: 0x8a6a8a, hairStyle: 'long', hat: 'wide', hatColor: 0xa8566a, top: 0x8a6a8a, trim: 0xbfe8e0, sleeves: 0xe8dce8, skirt: 0x6a4a6a, lantern: true },
 };
+
+/** A shallow, continuous eye surface. Adjacent colour bands meet at the same
+ * vertices so the outline hull sees one silhouette like a painted eye. */
+function paintedEye(g: Geo, side: number, gap: number, y: number, radius: number, aspect: number, pale: number): void {
+  const steps = 16;
+  const profile = [[1.25, 1.0, 0], [0.81, 0.88, 0.004], [0.43, 0.56, 0.006], [0, 0, 0.007]];
+  const pigments = [pale, 0x79563c, 0x2d2425];
+  const point = (band: number, i: number): number[] => {
+    const [width, height, relief] = profile[band], a = i * Math.PI * 2 / steps;
+    const dx = radius * (Math.cos(a) * width - 0.085 * band);
+    return [side * (gap + dx), y + radius * aspect * height * Math.sin(a) + dx * 0.06,
+      0.227 - dx * 0.42 - dx * dx * 1.65 + relief];
+  };
+  for (let band = 0; band < 3; band++) {
+    const pos: number[] = [], indices: number[] = [];
+    for (let i = 0; i < steps; i++) {
+      pos.push(...point(band, i));
+      // The white extends behind the iris as Wren follows a visitor.
+      pos.push(...(band === 0 ? [side * gap, y, 0.227] : point(band + 1, i)));
+    }
+    for (let i = 0; i < steps; i++) {
+      const a = i * 2, b = (i + 1) % steps * 2;
+      if (side > 0) indices.push(a, b, a + 1); else indices.push(a, a + 1, b);
+      if (band === 1) {
+        if (side > 0) indices.push(b, b + 1, a + 1); else indices.push(b, a + 1, b + 1);
+      }
+    }
+    const surface = new THREE.BufferGeometry();
+    surface.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    surface.setIndex(indices);
+    surface.computeVertexNormals();
+    g.add(surface, { color: pigments[band], bone: band === 0 ? B.Head : side > 0 ? B.EyeL : B.EyeR });
+    surface.dispose();
+  }
+}
 
 /** A colour with each channel scaled on its own: a warmer or cooler version of the same paint. */
 const tint = (hex: number, kr: number, kg: number, kb: number): number => {
@@ -221,14 +256,23 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   for (const s of [1, -1]) {
     const pale = L.mossy ? 0xecf7bc : 0xffecd8;
     const iris = lamplighter ? 0x774222 : tint(hair, 0.78, 0.67, 0.57);
-    g.sphere(eyeR * 1.24, [s * eyeGap, hy - 0.003, 0.214, 0, s * 0.34, s * 0.06, 1, eyeH, 0.32], { color: pale, bone: B.Head }, 9, 6);
-    g.sphere(eyeR * 0.97, [s * (eyeGap - 0.002), hy - 0.002, 0.227, 0, s * 0.34, 0, 0.91, eyeH, 0.26], { color: shade(iris, 1.16), colorTop: 0x37231c, bone: B.Head }, 8, 6);
-    g.sphere(eyeR * 0.66, [s * (eyeGap - 0.004), hy + 0.002, 0.237, 0, s * 0.34, 0, 0.90, eyeH, 0.18], { color: 0x271d1a, bone: B.Head }, 7, 5);
+    if (L.tradeKit === 'wren') {
+      paintedEye(g, s, eyeGap, hy - 0.003, eyeR, eyeH, pale);
+    } else {
+      g.sphere(eyeR * 1.24, [s * eyeGap, hy - 0.003, 0.214, 0, s * 0.34, s * 0.06, 1, eyeH, 0.32], { color: pale, bone: B.Head }, 9, 6);
+      g.sphere(eyeR * 0.97, [s * (eyeGap - 0.002), hy - 0.002, 0.227, 0, s * 0.34, 0, 0.91, eyeH, 0.26], { color: shade(iris, 1.16), colorTop: 0x37231c, bone: B.Head }, 8, 6);
+      g.sphere(eyeR * 0.66, [s * (eyeGap - 0.004), hy + 0.002, 0.237, 0, s * 0.34, 0, 0.90, eyeH, 0.18], { color: 0x271d1a, bone: B.Head }, 7, 5);
+    }
     g.sweep([[s * (eyeGap - eyeR * 1.03), hy + 0.009, 0.239, 0.003],
       [s * (eyeGap - eyeR * 0.30), hy + eyeR * eyeH * 1.10, 0.228, 0.007],
       [s * (eyeGap + eyeR * 0.52), hy + eyeR * eyeH, 0.215, 0.009],
       [s * (eyeGap + eyeR * 1.3), hy + 0.017, 0.205, 0.003]], 5, { color: shade(hair, 0.55), bone: B.Head });
-    g.ico(lamplighter ? 0.012 : 0.009, 1, [s * eyeGap - 0.008, hy + eyeR * eyeH * 0.43, 0.242], { color: 0xfff6df, bone: B.Head });
+    if (L.tradeKit === 'wren') {
+      const glint = new THREE.CircleGeometry(0.0058, 9);
+      g.add(glint, {color: 0xfff2d1, bone: s > 0 ? B.EyeL : B.EyeR}, new THREE.Matrix4().makeTranslation(
+        s * eyeGap - 0.007, hy + eyeR * eyeH * 0.25, 0.238 + s * 0.007 * 0.42));
+      glint.dispose();
+    } else g.ico(lamplighter ? 0.012 : 0.009, 1, [s * eyeGap - 0.008, hy + eyeR * eyeH * 0.43, 0.242], { color: 0xfff6df, bone: B.Head });
     if (blush) g.sphere(ruddy ? 0.05 : 0.04, [s * 0.148, hy - 0.075, 0.165, 0, s * 0.7, 0, 1, 0.7, 0.3], { color: ruddy ? 0xe07a66 : 0xf09a8a, bone: B.Head }, 6, 4);
     g.sphere(0.05, [s * 0.228, hy - 0.01, 0, 0, 0, 0, 0.45, 1, 0.8], { color: shade(skin, 0.9), bone: B.Head }, 5, 4);
     if (lamplighter) {
@@ -239,8 +283,39 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     // a heavy upper lid that never quite lifts: a sleepy, kindly or doubtful look, by the brow over it
     if (hooded) g.sphere(eyeR * 1.04, [s * eyeGap, hy - 0.005 + eyeR * eyeH * 0.7, 0.214, 0.3, s * 0.3, 0, 1.0, eyeH * 0.36, 0.5], { color: skin, bone: B.Head }, 6, 4);
     // a lid with a lash line, at rest inside the head behind the eye: it comes forward over the eye for a blink
-    g.sphere(eyeR * 1.11, [s * eyeGap, hy - 0.005, 0.166, 0, s * 0.3, 0, 1.38, eyeH * 1.18, 0.36], { color: shade(skin, 0.97), bone: B.Lids }, 6, 5);
-    g.box(eyeR * 1.95, 0.013, 0.012, [s * eyeGap, hy - 0.022, 0.176, 0, s * 0.3, s * 0.1], { color: 0x2a1c14, bone: B.Lids });
+    if (L.tradeKit === 'wren') {
+      // A broad cover rounds into the cheek at its rim. The inner ring sits
+      // over the catchlight even while the spring is finishing the blink.
+      const pos: number[] = [], idx: number[] = [], steps = 20;
+      for (const [radius, depth] of [[1, 0.153], [0.80, 0.182], [0, 0.184]]) {
+        for (let i = 0; i < steps; i++) {
+          const a = i * Math.PI * 2 / steps, dx = Math.cos(a) * eyeR * 1.63 * radius;
+          const dy = Math.sin(a) * eyeR * eyeH * 1.4 * radius;
+          pos.push(s * eyeGap + dx, hy - 0.003 + dy, depth - s * dx * 0.42 - dx * dx * 1.65);
+        }
+      }
+      for (let i = 0; i < steps; i++) {
+        const j = (i + 1) % steps;
+        idx.push(i, j, steps + i, j, steps + j, steps + i, steps + i, steps + j, steps * 2 + i);
+      }
+      const lid = new THREE.BufferGeometry();
+      lid.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); lid.setIndex(idx); lid.computeVertexNormals();
+      g.add(lid, {color: skin, bone: B.Lids}); lid.dispose();
+      const lash: number[] = [], strip: number[] = [];
+      for (let i = -2; i <= 2; i++) {
+        const dx = i * eyeR * 0.51, dy = (i * i * 0.07 - 0.26) * eyeR;
+        for (const edge of [-1, 1]) lash.push(s * eyeGap + dx,
+          hy - 0.003 + dy + edge * (Math.abs(i) === 2 ? 0.0006 : 0.0018),
+          0.185 - s * dx * 0.42 - dx * dx * 1.65);
+        if (i > -2) { const k = (i + 1) * 2; strip.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+      }
+      const line = new THREE.BufferGeometry();
+      line.setAttribute('position', new THREE.Float32BufferAttribute(lash, 3)); line.setIndex(strip); line.computeVertexNormals();
+      g.add(line, {color: 0x684635, bone: B.Lids}); line.dispose();
+    } else {
+      g.sphere(eyeR * 1.11, [s * eyeGap, hy - 0.005, 0.166, 0, s * 0.3, 0, 1.38, eyeH * 1.18, 0.36], { color: shade(skin, 0.97), bone: B.Lids }, 6, 5);
+      g.box(eyeR * 1.95, 0.013, 0.012, [s * eyeGap, hy - 0.022, 0.176, 0, s * 0.3, s * 0.1], { color: 0x2a1c14, bone: B.Lids });
+    }
   }
   if (noseKind === 0) g.ico(0.021, 0, [0, hy - 0.04, 0.234], { color: shade(skin, 0.86), bone: B.Head });
   else if (noseKind === 1) g.sphere(0.034, [0, hy - 0.046, 0.236, 0, 0, 0, 1, 0.9, 0.8], { color: shade(skin, 0.9), colorTop: shade(skin, 1.02), bone: B.Head }, 6, 5);
@@ -450,7 +525,11 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     g.cyl(0.055, 0.055, 0.015, 6, [-tw * 0.95, 0.55, 0.08], { color: 0x3c3f45, bone: B.Hips });
   }
   if (L.tradeKit) tradeKit(g, L.tradeKit);
-  const rig = new Rig(BONES, g, { outline: lamplighter ? 0.0095 : 0.012, mat: toon({ vertexColors: true, rim: 0.35, side: THREE.DoubleSide, hide: 5 }) });
+  const bones = L.tradeKit === 'wren' ? BONES.concat([
+    {name: 'eyeL', parent: B.Head, at: [eyeGap, hy - 0.003, 0.186]},
+    {name: 'eyeR', parent: B.Head, at: [-eyeGap, hy - 0.003, 0.186]},
+  ]) : BONES;
+  const rig = new Rig(bones, g, { outline: lamplighter ? 0.0095 : 0.012, mat: toon({ vertexColors: true, rim: 0.35, side: THREE.DoubleSide, hide: 5 }) });
   rig.root.userData.lamplighter = lamplighter;
   rig.root.scale.setScalar(L.size ?? 1);
   return rig;
@@ -545,6 +624,20 @@ function capeGeo(halfW: number, len: number): THREE.BufferGeometry {
 }
 
 // ---------------------------------------------------------------- weapons
+const BOW_CARRY = [1.12, 0.03, -0.09] as const;
+export function attachLongbow(bow: THREE.Object3D, rig: Rig, inHand: boolean): void {
+  if (inHand) {
+    rig.bones[B.WeapL].add(bow);
+    bow.rotation.set(...BOW_CARRY, 'ZXY');
+    // Put the centre of the wrapped grip in the palm as the wrist rolls it forward.
+    bow.position.set(0, 0.042, -0.021);
+  } else {
+    rig.bones[B.Spine].add(bow);
+    bow.position.set(-0.075, 0.16, -0.32);
+    bow.rotation.set(0.06, Math.PI / 2, -0.48, 'ZXY');
+  }
+}
+
 export interface WeaponModel {
   group: THREE.Group;
   /** for the left hand (bow; second billhook) */
@@ -840,7 +933,7 @@ export interface HumanAnim {
   /** Blend into sharing the shrine leaf, held in the left hand. */
   shelter?: number;
   /** weapon in hand changes how the arms rest */
-  armed: 'none' | 'one' | 'two' | 'dual';
+  armed: 'none' | 'one' | 'two' | 'dual' | 'bow';
   /** side lean while turning, -1..1 */
   lean: number;
   /** look up/down for aiming */
@@ -896,6 +989,11 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
   }
   if (a.armed === 'two') { rig.r(B.ArmL, -0.25, -0.55, 0); rig.r(B.ArmR, 0, 0.2, 0); }
   if (a.armed === 'dual') rig.r(B.WeapL, -0.55, 0, 0);
+  if (a.armed === 'bow' && a.mode === 'none') {
+    rig.set(B.ArmL, -0.34 + s * moving * 0.14, -0.04, 0.21, 1);
+    rig.set(B.ForeL, -0.75 + breath * 0.035, 0, -0.07, 1);
+    rig.set(B.WeapL, 0.63, 0.05, -0.04, 1);
+  }
   // cloak and hood tip trail behind
   // Cloth is late. The scarf's tails and the cape hang off a spring: they lag as a run starts, and when the stride
   // stops they swing on past the body and back twice before they settle.
@@ -971,6 +1069,13 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
     }
     case 'aim':
       rig.set(B.ArmL, -1.45 - a.pitch, -0.2, 0, 1); rig.set(B.ForeL, -0.1, 0, 0, 1); rig.set(B.ArmR, -1.3 - a.pitch, 0.5, 0, 1); rig.set(B.ForeR, -1.3, 0, 0, 1);
+      if (a.armed === 'bow') {
+        // Lift at the elbow before rolling the wrist into the firing pose.
+        // Turning the long limb upright too early sweeps its tip through the ground.
+        const raised = Math.min(1, Math.max(0, (-rig.bones[B.ArmL].rotation.x - 1.30 - a.pitch) / 0.12));
+        rig.set(B.WeapL, 0.63 - (0.63 + BOW_CARRY[0]) * raised,
+          -BOW_CARRY[1] * raised, -BOW_CARRY[2] * raised, 1);
+      }
       rig.set(B.Spine, 0.05, -0.5, 0, 1); rig.set(B.Head, a.pitch * 0.5, 0.5, 0, 1);
       break;
     case 'sit':

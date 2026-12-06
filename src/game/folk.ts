@@ -400,6 +400,11 @@ export class Folk implements GameSystem {
       // a slow shift of weight from foot to foot, and the head turned toward you
       if (!p.seated && !walking) { const sway = Math.sin(a.time * 0.45 + a.seed) * 0.03; r.r(B.Hips, 0, 0, sway); r.r(B.Spine, 0, 0, -sway * 0.8); }
       r.r(B.Head, -0.05 * Math.min(1, Math.abs(p.look)), p.look * 0.78, 0);
+      if (p.id === 'wren') {
+        const gaze = p.look * 0.13;
+        r.r(B.EyeL, 0, gaze);
+        r.r(B.EyeR, 0, gaze);
+      }
       r.r(B.Spine, 0, p.look * 0.22, 0);
       r.apply(step, rate);
       r.root.position.set(p.x, p.y, p.z);
