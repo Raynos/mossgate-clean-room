@@ -4,6 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { preview } from 'vite';
+import { seedBoot, startupTicks } from './spatial-boot.mjs';
 import { browserUrlAsync, closeSession, connect } from '../media/cdp.mjs';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -34,7 +35,7 @@ const indexes = new Map(report.modes.map(mode => {
 const overcast = Number(process.env.ZONE_RETAKE_OVERCAST ?? 0);
 if (!Number.isFinite(overcast) || overcast < 0 || overcast > 1) throw Error('ZONE_RETAKE_OVERCAST must be 0–1');
 const liveBoot = process.env.ZONE_RETAKE_LIVE_BOOT === '1';
-const startupTicks = 24;
+
 
 const jobs = selection.map(request => {
   if (routeMode) {
@@ -62,37 +63,6 @@ const jobs = selection.map(request => {
   return { id: id + '@' + frame, stem: id.replace('/', '-') + '-' + frame, entry, site: { x: site.x, y: site.floor, z: site.z },
     pose: site.poses[frame], hour: mode.hour, overcast, width: mode.viewport[0] * multiplier, height: mode.viewport[1] * multiplier };
 });
-
-function seedBoot(seed, maxTicks) {
-  let randomState = seed;
-  const nextRandom = () => {
-    randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
-    return randomState / 4294967296;
-  };
-  Math.random = nextRandom;
-  localStorage.clear();
-  sessionStorage.clear();
-  let game;
-  let tick = 0;
-  Date.now = () => 1767225600000 + Math.round(tick * 1000 / 60);
-  Object.defineProperty(window, '__mg', {
-    configurable: true,
-    get: () => game,
-    set(value) {
-      game = value;
-      randomState = seed ^ 0xa5a5a5a5;
-      game.engine.governor = () => {};
-      const frame = game.frame.bind(game);
-      game.frame = () => {
-        if (tick < maxTicks) {
-          frame(1 / 60);
-          tick++;
-        }
-      };
-    },
-  });
-  window.__spatialBoot = () => ({ seed, ticks: tick });
-}
 
 function prepare() {
   const g = window.__mg;

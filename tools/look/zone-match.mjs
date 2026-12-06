@@ -5,13 +5,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const [before, after, number] = process.argv.slice(2);
+const [before, after, number, priorDirectory, candidateDirectory] = process.argv.slice(2);
 if (!before || !after || !/^\d+$/.test(number ?? '')) {
-  throw Error('Usage: node tools/look/zone-match.mjs <prior commit> <candidate commit> <round>');
+  throw Error('Usage: node tools/look/zone-match.mjs <prior commit> <candidate commit> <round> [prior directory] [candidate directory]');
 }
 const commit = ref => execFileSync('git', ['rev-parse', '--verify', ref + '^{commit}'], { encoding: 'utf8' }).trim();
 const predecessor = commit(before), candidate = commit(after);
-const sourceDirectories = [predecessor, candidate].map(sha => '../mossgate-remaster-artifacts/zone-' + sha.slice(0, 7));
+const sourceDirectories = [priorDirectory ?? '../mossgate-remaster-artifacts/zone-' + predecessor.slice(0, 7),
+  candidateDirectory ?? '../mossgate-remaster-artifacts/zone-' + candidate.slice(0, 7)];
 const round = number.padStart(2, '0');
 const coverage = [];
 let bundle, bundleSha256;
@@ -30,6 +31,7 @@ for (const [mode, origins, frames] of [['overview', 528, 5], ['dense-desktop', 4
   assert.equal(prior.hour, next.hour);
   assert.deepEqual(prior.environment.viewport, next.environment.viewport);
   assert.equal(prior.environment.quality, next.environment.quality);
+  assert.deepEqual(prior.environment.startup, next.environment.startup);
   assert.equal(next.poseLockSha256, hashes[0]);
   bundle ??= basename(next.environment.bundle);
   bundleSha256 ??= next.environment.bundleSha256;

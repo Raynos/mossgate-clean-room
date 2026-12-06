@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createServer } from 'vite';
 import { browserUrlAsync, closeSession, connect } from '../media/cdp.mjs';
+import { seedBoot, startupTicks } from './spatial-boot.mjs';
 
 const [base, destination, number = '1'] = process.argv.slice(2);
 if (!base || !destination || !/^\d+$/.test(number)) throw new Error('Expected <URL> <new output directory> [iteration]');
@@ -49,7 +50,7 @@ function prepare() {
   for(const fire of g.world.fires.all()) g.world.fires.light(fire.id,true);
   g.world.map.update();
   const r=g.engine.renderer;
-  return {bundle:new URL(document.querySelector('script[type="module"][src]').src).pathname,quality:g.engine.quality.name,
+  return {bundle:new URL(document.querySelector('script[type="module"][src]').src).pathname,quality:g.engine.quality.name, startup:window.__spatialBoot(),
     viewport:[innerWidth,innerHeight],renderer:r.getContext().getParameter(r.getContext().VERSION)};
 }
 
@@ -162,6 +163,7 @@ function record(site, hour, iteration, mode, lock) {
     }
     cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
     uniforms.uCamPos.value.copy(cam.position);
+    if (k===0) w.sky.update(2); // settle the country's air after a discontinuous camera move
     w.update(1/60,cam,subject); w.endLights(); e.render(1/60);
     const column = dense?k%headings:k, row = dense?Math.floor(k/headings):0;
     ctx.drawImage(canvas,column*wide,row*high,wide,high);
@@ -182,14 +184,17 @@ let generation=0, session=sessionBase;
 const mode = process.env.SURVEY_MODE || 'overview';
 if (!['overview','dense-desktop','dense-portrait'].includes(mode)) throw Error('Unknown survey mode');
 const viewport = mode==='dense-portrait'?[100,218]:mode==='dense-desktop'?[180,112]:[300,180];
+const seed = Number.parseInt(createHash('sha256').update('whole-zone-v1:' + iteration + ':' + mode).digest('hex').slice(0,8),16);
 const url=new URL(base);url.searchParams.set('title','0');
 let page;
 async function startBrowser() {
   page=await connect(await browserUrlAsync(session));
   await page.viewport(...viewport,1);
+  await page.initScript('('+seedBoot+')('+seed+','+startupTicks+')');
   await page.open(url.href);
-  await page.eval('new Promise((ok,fail)=>{let i=0;const t=setInterval(()=>{if(window.__mg?.time>.3){clearInterval(t);ok()}else if(++i>600){clearInterval(t);fail(Error("boot timed out"))}},100)})');
+  await page.eval('new Promise((ok,fail)=>{let i=0;const t=setInterval(()=>{if(window.__spatialBoot?.().ticks==='+startupTicks+'){clearInterval(t);ok()}else if(++i>600){clearInterval(t);fail(Error("boot timed out"))}},100)})');
   const environment=await page.eval('('+prepare+')()');
+  if(environment.startup.seed!==seed || environment.startup.ticks!==startupTicks) throw Error('Unmatched game startup');
   const asset=new URL(environment.bundle,base);
   const response=await fetch(asset);
   if(!response.ok) throw Error('Bundle unavailable: '+asset);
@@ -231,7 +236,7 @@ try {
   const checkpoints=join(out,'receipts');
   mkdirSync(checkpoints,{recursive:true});
   const digest=data=>createHash('sha256').update(data).digest('hex');
-  const runId=digest(JSON.stringify([environment.bundleSha256,mode,viewport,iteration,hour,shard,shards,lockHash,lattice]));
+  const runId=digest(JSON.stringify([environment.bundleSha256,environment.startup,mode,viewport,iteration,hour,shard,shards,lockHash,lattice]));
   let rendered=0;
   for(const site of seen) {
     const receipt=join(checkpoints,site.id+'.json'), frame=join(out,site.id+'.webp');
