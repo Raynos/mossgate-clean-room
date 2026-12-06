@@ -4,6 +4,8 @@ Build `38d78822` turns the physical edge of the leaf down into the shade. It cat
 
 The water uses an analytic sky reflection and a clear body with a darker rim. From the wide gameplay camera the drops read as pinpoints. The near samples reached 191/255 at the 95th percentile without near-white clipping. The brightest measured highlights on the approved painting reached 238/255. The raised leaf adds 89 triangles and one draw.
 
-The signed rain views, waiting-spirit views and ordinary rain approach matched all eight registered camera and route comparisons against the immediate predecessor. Seven authoring pairs also matched the action and camera. Keyboard interaction raised the leaf, held it with zero measured hand drift and returned control. The full source suite passed 895 tests with one skip. The separate sealed native review is underway.
+The signed rain views, waiting-spirit views and ordinary rain approach matched all eight registered camera and route comparisons against the immediate predecessor. Seven authoring pairs also matched the action and camera. Keyboard interaction raised the leaf, held it with zero measured hand drift and returned control. The full source suite passed 895 tests with one skip.
 
-[Approved painting and shelter details](shelter-and-reference.jpg) · [Oblique, upper and wide native views](shelter-angles.jpg) · [Authoring geometry and timing](authoring-verification.json) · [Sealed leaf visibility](../round-89-leaf-wetness-holdout.json)
+Sixteen additional native views matched at 09:30 in full rain, 3.5 seconds into the held-leaf action. The entire set retained zero hand drift. Calibrated Codex preferred the updated leaf and identified a newly visible wet edge or drop in four views. It tied twelve. All sixteen remain below the approved painting. Claude’s separate review is pending.
+
+[Approved painting and shelter details](shelter-and-reference.jpg) · [Oblique, upper and wide native views](shelter-angles.jpg) · [Integrated native measurements](integrated-native.json) · [Sealed leaf visibility](../round-89-leaf-wetness-holdout.json) · [Calibrated review](independent-diagnostic-summary.json)
