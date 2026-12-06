@@ -249,6 +249,27 @@ function exitOf(gx: number, gz: number, ux: number, uz: number, tx: number, tz: 
   return [gx + ux * t, gz + uz * t];
 }
 
+// A forked timber bracket carries each threshold of the first landing. The
+// short sill crosses the two joists directly beneath the ladder or bridge.
+function firstLandingBracket(ps: PropSet, d: CanopyDeck, opening: number): void {
+  const w = ps.wood;
+  const hewn = { color: 0x60442d, colorTop: 0x9e7750, flat: true };
+  ps.at(d.tx, d.top, d.tz, Math.PI / 2 - opening, 1, () => {
+    w.box(2.84, 0.30, 0.42, [0, -0.37, 3.96], hewn);
+    for (const side of [-1, 1]) {
+      const x = side * 0.91;
+      w.box(0.30, 0.36, 3.3, [x, -0.66, 2.81], hewn);
+      // The two knees spread from the bole to meet the joists under the sill.
+      w.limb(side * 0.65, -3.50, 1.16, x, -0.74, 3.85,
+        0.28, 0.21, 5, { color: 0x543e2b, colorTop: 0x906b48, flat: true });
+      w.box(0.32, 0.19, 0.035, [x, -0.66, 4.47],
+        { color: 0xaf865a, plain: true });
+      w.limb(x - 0.19, -0.69, 3.80, x + 0.19, -0.69, 3.80,
+        0.078, 0.078, 6, { color: 0x443526, plain: true });
+    }
+  });
+}
+
 export function buildCanopyWalk(ps: PropSet, H: Heights): void {
   const g: Ground = (x, z) => H.h(x, z);
   const c = COURSES_AT.canopy!;
@@ -308,6 +329,7 @@ export function buildCanopyWalk(ps: PropSet, H: Heights): void {
     const ty = g(d.tx, d.tz);
     bigTrunk(ps, d.tx, ty, d.tz, d.top - ty + 6.5, TRUNK_R0, TRUNK_R1, 900 + i * 17, true, 0.82);
     roundDeck(ps, d.tx, d.top, d.tz, R, TRUNK_R1, gaps[i], 30 + i);
+    if (i === 0) for (const opening of gaps[i]) firstLandingBracket(ps, d, opening);
     // a lantern on a bracket, and a pennant on the trunk
     const a = gaps[i].length ? gaps[i][0] + Math.PI : 0;
     const lx = d.tx + Math.cos(a) * (TRUNK_R1 + 0.9), lz = d.tz + Math.sin(a) * (TRUNK_R1 + 0.9);
