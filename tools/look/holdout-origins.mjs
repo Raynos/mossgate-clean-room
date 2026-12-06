@@ -117,7 +117,7 @@ function swardCells() {
       ['near', 'middle'].map(scale => {
         const stratum = [habitat, scale, mode].join('/');
         const id = [square, habitat, scale].join('-');
-        const alternatives = Array.from({ length: 8 }, (_, attempt) => {
+        const alternatives = Array.from({ length: habitat === 'verge' ? 32 : 8 }, (_, attempt) => {
           const key = 'sward:' + stratum + ':' + square + ':' + attempt;
           return {
             x: x + 20 * (sample(key + ':x') - 0.5),
