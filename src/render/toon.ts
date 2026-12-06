@@ -516,6 +516,9 @@ void main() {
     float mossBack = smoothstep(.15,.76,N.y)*skyBounce;
     col += vec3(.011,.038,.009)*mossBack*(.55+.45*meadow);
     col += uSunColor*vec3(.09,.073,.009)*blades*meadow*sh;
+    // The raised sod on a sunward shoulder catches the first amber light.
+    float dawnEdge = smoothstep(.34,.71,sunward)*meadow*sh*skyBounce;
+    col += vec3(.19,.077,.009)*uDawn*dawnEdge*(.55+.45*blades);
   #endif
   #if defined(TREE) && defined(LOOK_CEL)
     // The light-facing rim of each leaf spray catches the sun. A broader

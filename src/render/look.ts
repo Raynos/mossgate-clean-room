@@ -140,6 +140,9 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w, vec3 wp) {
     // visibility here before separating cast shade from western illumination.
     float radius = max(abs(wp.x),abs(wp.z));
     float yard = 1.0-smoothstep(39.0,107.0,radius);
+    // The open yard receives cool skylight behind the ridge. An upward
+    // plane sees more sky than the vertical sides of the same coping.
+    painted += a * vec3(0.24, 0.27, 0.38) * (dawn * yard * (1.0-band) * up * up);
     if (uAfterglow * yard > 0.001) {
       float directVisibility = 1.0-clamp((1.0-shadowed)/max(uShadow.y,0.20),0.0,1.0);
       float west = smoothstep(-0.07,0.24,ndl) * smoothstep(0.19,0.82,directVisibility);
