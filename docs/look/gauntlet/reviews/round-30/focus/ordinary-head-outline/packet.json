@@ -1,0 +1,319 @@
+{
+  "seedCommitment": {
+    "sha256": "2e333989115b88ad5aec48243cbf628833f04b6e0048414270be20d52f7f9d8f",
+    "createdAt": "2026-12-06T06:24:27.192Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "c76aa255c4e3d7349e0edc1aaebab2ca4a86ad65"
+    }
+  },
+  "keyCommitment": "53aeaeeaa92fcb139734aa1c5870b26bc57a5529ed605cd97b50e001bcbb2017",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "head-outline/combat/mossling-burrback@d",
+      "kind": "real"
+    },
+    {
+      "name": "head-outline/combat/mossling-burrback@p",
+      "kind": "real"
+    },
+    {
+      "name": "head-outline/combat/elite-burrbeard@d",
+      "kind": "real"
+    },
+    {
+      "name": "head-outline/combat/elite-burrbeard@p",
+      "kind": "real"
+    },
+    {
+      "name": "head-outline/combat/mossling-burrback@p",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "2b2f827c14de9f22dce019b4f7bb3f1d83d7e135",
+        "bundle": "index-Bqc4JGgd.js",
+        "bundleSha256": "e306cd1f2936d716df8460cfd61373758380fbf00e155ed3f59f0f55c4501e95",
+        "sourceSha256": "9b59f83dc48d2482b094653b48958f7da8489412ba58c25ed530f13a817e2bf7",
+        "toolingSha256": "ffecb536255a75a6b6ea33cc4e8923fb757c5fb69a85c0cd2872e8e407de500f",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "combat/mossling-burrback",
+          "combat/elite-burrbeard",
+          "combat/staff-combo",
+          "combat/rares",
+          "combat/gloomling",
+          "cast/hero-lamplighter",
+          "clips/staff-fight"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T06:51:51.700Z",
+        "url": "http://127.0.0.1:58353",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T06:54:44.164Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "a83adff55618415502a5488f3f783fc7a4708fe9",
+        "bundle": "index-D61AJd8_.js",
+        "bundleSha256": "84985a7bb571d623bb38215fd2eb5cef2aeb094bfad7e3a017281699485fde68",
+        "sourceSha256": "e0d56f74ea33aaa47634c8b4518e51da52640a2b7c76014c77f8603ae089f509",
+        "toolingSha256": "ffecb536255a75a6b6ea33cc4e8923fb757c5fb69a85c0cd2872e8e407de500f",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "combat/mossling-burrback",
+          "combat/elite-burrbeard",
+          "combat/staff-combo",
+          "combat/rares",
+          "combat/gloomling",
+          "cast/hero-lamplighter",
+          "clips/staff-fight"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T06:51:51.514Z",
+        "url": "http://127.0.0.1:58352",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T06:54:32.523Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "head-outline/combat/mossling-burrback@d": {
+      "prior": {
+        "sha256": "5c00c0ed9e3ffdbccacfc685a7331ef4a242d6aaaae64d1ca47c6d21cc01fbf7",
+        "raw": "{\n  \"id\": \"combat/mossling-burrback\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 10.000256410256412,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    53.07427686582732,\n    263.21816085811145,\n    74.46670690716802\n  ],\n  \"orientation\": [\n    0.08456325114183368,\n    0.528868098214179,\n    0.053063807210775506,\n    -0.8428118554054269\n  ],\n  \"calls\": 396,\n  \"triangles\": 1890191,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-Bqc4JGgd.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "487e85497c508b9b4ba06a11d6480554f9294c93d41619be8bb7e08dbc210dea",
+        "raw": "{\n  \"id\": \"combat/mossling-burrback\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 10.000256410256412,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    53.00395725418657,\n    263.261687495626,\n    74.5025258193691\n  ],\n  \"orientation\": [\n    0.08456325114183368,\n    0.528868098214179,\n    0.053063807210775506,\n    -0.8428118554054269\n  ],\n  \"calls\": 397,\n  \"triangles\": 1892013,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-D61AJd8_.js\"\n}"
+      }
+    },
+    "head-outline/combat/mossling-burrback@p": {
+      "prior": {
+        "sha256": "27c13b7d97a38c5a9c272e4b336f4c2f5a1ef90eaa6b4a9b18673fac638dd91b",
+        "raw": "{\n  \"id\": \"combat/mossling-burrback\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 10.000256410256412,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    53.71182506685256,\n    265.7525658437676,\n    74.35925412675661\n  ],\n  \"orientation\": [\n    0.0842233298476103,\n    0.534229042161966,\n    0.053601695763845186,\n    -0.8394239807340086\n  ],\n  \"calls\": 431,\n  \"triangles\": 2123057,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-Bqc4JGgd.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "1a533f043d3b44e85cf1f095066e8811f87195362db2e5b0479f6cec8d0653d7",
+        "raw": "{\n  \"id\": \"combat/mossling-burrback\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 10.000256410256412,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    53.685970659286085,\n    265.76633529574354,\n    73.62764798584477\n  ],\n  \"orientation\": [\n    0.08424697614176817,\n    0.5338585512914295,\n    0.05356452268383925,\n    -0.8396596549398078\n  ],\n  \"calls\": 436,\n  \"triangles\": 2175742,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-D61AJd8_.js\"\n}"
+      }
+    },
+    "head-outline/combat/elite-burrbeard@d": {
+      "prior": {
+        "sha256": "cf5bb13589edfa197950e8e65f3ea6510f8db2f30898e26036e8482407fdd5b6",
+        "raw": "{\n  \"id\": \"combat/elite-burrbeard\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 10.000256410256412,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    48.527367401886146,\n    265.85226969906955,\n    75.471595696359\n  ],\n  \"orientation\": [\n    0.08170779122356064,\n    0.5717195919665117,\n    0.057363297784787534,\n    -0.8143525017351309\n  ],\n  \"calls\": 400,\n  \"triangles\": 1894788,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-Bqc4JGgd.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "c898b69e72a1053bbc66122e2c0c50740923199d44d99b2ff0102ef3ca32d06d",
+        "raw": "{\n  \"id\": \"combat/elite-burrbeard\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 10.000256410256412,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56,\n  \"position\": [\n    49.254802750059724,\n    265.41779230421673,\n    75.25411836342198\n  ],\n  \"orientation\": [\n    0.0818054840950173,\n    0.5703301871906444,\n    0.05722389231220694,\n    -0.8153261718476265\n  ],\n  \"calls\": 400,\n  \"triangles\": 1915135,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-D61AJd8_.js\"\n}"
+      }
+    },
+    "head-outline/combat/elite-burrbeard@p": {
+      "prior": {
+        "sha256": "b3abc101cb48f47292ea18cad31980c5ffebb4d0c1d106a6742c097ca50744b2",
+        "raw": "{\n  \"id\": \"combat/elite-burrbeard\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 10.000256410256412,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    50.80993466867361,\n    268.4172930774208,\n    73.89475732808125\n  ],\n  \"orientation\": [\n    0.08055405824413933,\n    0.5877578557364327,\n    0.05897249172096252,\n    -0.8028536553698512\n  ],\n  \"calls\": 302,\n  \"triangles\": 1718874,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-Bqc4JGgd.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "dbf8ab37a3c8c0a340a4468f824502561381f848d5f2af66501ee32b96e1aacd",
+        "raw": "{\n  \"id\": \"combat/elite-burrbeard\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 10.000256410256412,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    50.828826923130066,\n    268.3899886753396,\n    73.86380098354451\n  ],\n  \"orientation\": [\n    0.08048719684534,\n    0.5886670283206318,\n    0.059063713254067216,\n    -0.8021872715823765\n  ],\n  \"calls\": 301,\n  \"triangles\": 1718068,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-D61AJd8_.js\"\n}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "02",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "03",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "556c9670be1d5d0325a2a2a650b5e6a5b9ce4417a7cb4107b74f6b55c8194204"
+      },
+      {
+        "id": "09",
+        "sha256": "f9dce205f66b894585b72a032679fc1b67039188cebf98bc851ac8ce0123c556"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "718c9c5b48e0ea43255915b81aa50bf8e5f367fc47a60fc1ee4f48fd1d4bf352"
+      },
+      {
+        "id": "12",
+        "sha256": "66d4486d2c63e155f58857c25dcdeab8aa0920674f1b25a9bf7615372f6e9f1e"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "b826bc28bd429ce2db0ff6ce1ecec203d1bc8f2cd7a0dc90ce3341a7f85cc435"
+      },
+      {
+        "id": "15",
+        "sha256": "857f48c549068a00e3655104fa36a2af6b18221f3cd3fb123331fde8fd05ff95"
+      },
+      {
+        "id": "16",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "17",
+        "sha256": "66d4486d2c63e155f58857c25dcdeab8aa0920674f1b25a9bf7615372f6e9f1e"
+      },
+      {
+        "id": "18",
+        "sha256": "718c9c5b48e0ea43255915b81aa50bf8e5f367fc47a60fc1ee4f48fd1d4bf352"
+      },
+      {
+        "id": "19",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "20",
+        "sha256": "8eeacacb4a6d0ad4898fde3a6e9fc62ddcf65c3af5aceb78ccae5b66e851ef5d"
+      },
+      {
+        "id": "21",
+        "sha256": "1af3225c4e1bff35bef4c175f2f6ad55a9329106bd65d57bac061d188da620c9"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "02",
+        "sha256": "66d4486d2c63e155f58857c25dcdeab8aa0920674f1b25a9bf7615372f6e9f1e"
+      },
+      {
+        "id": "03",
+        "sha256": "718c9c5b48e0ea43255915b81aa50bf8e5f367fc47a60fc1ee4f48fd1d4bf352"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "718c9c5b48e0ea43255915b81aa50bf8e5f367fc47a60fc1ee4f48fd1d4bf352"
+      },
+      {
+        "id": "06",
+        "sha256": "66d4486d2c63e155f58857c25dcdeab8aa0920674f1b25a9bf7615372f6e9f1e"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "f9dce205f66b894585b72a032679fc1b67039188cebf98bc851ac8ce0123c556"
+      },
+      {
+        "id": "09",
+        "sha256": "556c9670be1d5d0325a2a2a650b5e6a5b9ce4417a7cb4107b74f6b55c8194204"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "8eeacacb4a6d0ad4898fde3a6e9fc62ddcf65c3af5aceb78ccae5b66e851ef5d"
+      },
+      {
+        "id": "12",
+        "sha256": "1af3225c4e1bff35bef4c175f2f6ad55a9329106bd65d57bac061d188da620c9"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "15",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "16",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "17",
+        "sha256": "857f48c549068a00e3655104fa36a2af6b18221f3cd3fb123331fde8fd05ff95"
+      },
+      {
+        "id": "18",
+        "sha256": "b826bc28bd429ce2db0ff6ce1ecec203d1bc8f2cd7a0dc90ce3341a7f85cc435"
+      },
+      {
+        "id": "19",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "20",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "21",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. A and B may have different framing. Describe any framing difference separately from materials, lighting, and environmental detail. For A and B independently answer this visible-feature question: In this ordinary combat framing, is the Mossling head readable as a separate form from its cap and any beard, with enough silhouette or shadow boundary to see where the face begins? Pupils can be too small at combat distance. A face hidden by the cap or beard, merged into either, or outside the image fails. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. A and B may have different framing. Describe any framing difference separately from materials, lighting, and environmental detail. For A and B independently answer this visible-feature question: In this ordinary combat framing, is the Mossling head readable as a separate form from its cap and any beard, with enough silhouette or shadow boundary to see where the face begins? Pupils can be too small at combat distance. A face hidden by the cap or beard, merged into either, or outside the image fails. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: In this ordinary combat framing, is the Mossling head readable as a separate form from its cap and any beard, with enough silhouette or shadow boundary to see where the face begins? Pupils can be too small at combat distance. A face hidden by the cap or beard, merged into either, or outside the image fails. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 6: TARGET / reference 16. A is 17. B is 18. A and B may have different framing. Describe any framing difference separately from materials, lighting, and environmental detail. For A and B independently answer this visible-feature question: In this ordinary combat framing, is the Mossling head readable as a separate form from its cap and any beard, with enough silhouette or shadow boundary to see where the face begins? Pupils can be too small at combat distance. A face hidden by the cap or beard, merged into either, or outside the image fails. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 7: TARGET / reference 19. A is 20. B is 21. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: In this ordinary combat framing, is the Mossling head readable as a separate form from its cap and any beard, with enough silhouette or shadow boundary to see where the face begins? Pupils can be too small at combat distance. A face hidden by the cap or beard, merged into either, or outside the image fails. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. A and B may have different framing. Describe any framing difference separately from materials, lighting, and environmental detail. For A and B independently answer this visible-feature question: In this ordinary combat framing, is the Mossling head readable as a separate form from its cap and any beard, with enough silhouette or shadow boundary to see where the face begins? Pupils can be too small at combat distance. A face hidden by the cap or beard, merged into either, or outside the image fails. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. A and B may have different framing. Describe any framing difference separately from materials, lighting, and environmental detail. For A and B independently answer this visible-feature question: In this ordinary combat framing, is the Mossling head readable as a separate form from its cap and any beard, with enough silhouette or shadow boundary to see where the face begins? Pupils can be too small at combat distance. A face hidden by the cap or beard, merged into either, or outside the image fails. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 3: TARGET / reference 07. A is 08. B is 09. A and B may have different framing. Describe any framing difference separately from materials, lighting, and environmental detail. For A and B independently answer this visible-feature question: In this ordinary combat framing, is the Mossling head readable as a separate form from its cap and any beard, with enough silhouette or shadow boundary to see where the face begins? Pupils can be too small at combat distance. A face hidden by the cap or beard, merged into either, or outside the image fails. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: In this ordinary combat framing, is the Mossling head readable as a separate form from its cap and any beard, with enough silhouette or shadow boundary to see where the face begins? Pupils can be too small at combat distance. A face hidden by the cap or beard, merged into either, or outside the image fails. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 6: TARGET / reference 16. A is 17. B is 18. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: In this ordinary combat framing, is the Mossling head readable as a separate form from its cap and any beard, with enough silhouette or shadow boundary to see where the face begins? Pupils can be too small at combat distance. A face hidden by the cap or beard, merged into either, or outside the image fails. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 7: TARGET / reference 19. A is 20. B is 21. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}

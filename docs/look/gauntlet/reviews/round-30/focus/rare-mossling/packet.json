@@ -1,0 +1,319 @@
+{
+  "seedCommitment": {
+    "sha256": "2e333989115b88ad5aec48243cbf628833f04b6e0048414270be20d52f7f9d8f",
+    "createdAt": "2026-12-06T06:24:27.192Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "c76aa255c4e3d7349e0edc1aaebab2ca4a86ad65"
+    }
+  },
+  "keyCommitment": "762442dfa760ac70303c52ef17c45a0c9b74c5c8ce0baf31c89e4b53954dc5b2",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "roster/rare-mossling-0",
+      "kind": "real"
+    },
+    {
+      "name": "roster/rare-mossling-180",
+      "kind": "real"
+    },
+    {
+      "name": "roster/rare-mossling-35",
+      "kind": "real"
+    },
+    {
+      "name": "roster/rare-mossling-90",
+      "kind": "real"
+    },
+    {
+      "name": "roster/rare-mossling-180",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "2b2f827c14de9f22dce019b4f7bb3f1d83d7e135",
+        "bundle": "index-Bqc4JGgd.js",
+        "bundleSha256": "e306cd1f2936d716df8460cfd61373758380fbf00e155ed3f59f0f55c4501e95",
+        "sourceSha256": "9b59f83dc48d2482b094653b48958f7da8489412ba58c25ed530f13a817e2bf7",
+        "toolingSha256": "ffecb536255a75a6b6ea33cc4e8923fb757c5fb69a85c0cd2872e8e407de500f",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "combat/mossling-burrback",
+          "combat/elite-burrbeard",
+          "combat/staff-combo",
+          "combat/rares",
+          "combat/gloomling",
+          "cast/hero-lamplighter",
+          "clips/staff-fight"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T06:51:51.700Z",
+        "url": "http://127.0.0.1:58353",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T06:54:44.164Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "a83adff55618415502a5488f3f783fc7a4708fe9",
+        "bundle": "index-D61AJd8_.js",
+        "bundleSha256": "84985a7bb571d623bb38215fd2eb5cef2aeb094bfad7e3a017281699485fde68",
+        "sourceSha256": "e0d56f74ea33aaa47634c8b4518e51da52640a2b7c76014c77f8603ae089f509",
+        "toolingSha256": "ffecb536255a75a6b6ea33cc4e8923fb757c5fb69a85c0cd2872e8e407de500f",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "combat/mossling-burrback",
+          "combat/elite-burrbeard",
+          "combat/staff-combo",
+          "combat/rares",
+          "combat/gloomling",
+          "cast/hero-lamplighter",
+          "clips/staff-fight"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T06:51:51.514Z",
+        "url": "http://127.0.0.1:58352",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T06:54:32.523Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "roster/rare-mossling-0": {
+      "prior": {
+        "sha256": "5f1cfcee4e75124673e51205db0519793cdd841ae77c2d51c027c8cc94854d16",
+        "raw": "{\"bundle\":\"index-Bqc4JGgd.js\",\"id\":\"rare/mossling\",\"angle\":0,\"position\":[-1,236.77123039455591,38.23567450206722],\"orientation\":[-0.03121480959592341,0,0,0.9995126990998614],\"fov\":38,\"extents\":[1.1779426133092348,1.0760987255700911,1.0600660510288549],\"draws\":408,\"triangles\":3213818}"
+      },
+      "candidate": {
+        "sha256": "bdedeace82c6228835940bcd115de8a963be05b4437dbf22fb54f0a80b6cf411",
+        "raw": "{\"bundle\":\"index-D61AJd8_.js\",\"id\":\"rare/mossling\",\"angle\":0,\"position\":[-1,236.77123039455591,38.23567450206722],\"orientation\":[-0.03121480959592341,0,0,0.9995126990998614],\"fov\":38,\"extents\":[1.1758662105893585,1.0747167817869467,1.060120648599863],\"draws\":408,\"triangles\":3214574}"
+      }
+    },
+    "roster/rare-mossling-180": {
+      "prior": {
+        "sha256": "09cbc80a06c1558bf556c1a4cd4acd68878f312b50af261034f739bd56d92b02",
+        "raw": "{\"bundle\":\"index-Bqc4JGgd.js\",\"id\":\"rare/mossling\",\"angle\":180,\"position\":[-0.9999999999999998,236.77123039455591,33.76334344118366],\"orientation\":[-1.5497690064043635e-18,0.9995126990998614,0.03121480959592341,4.962432328194735e-17],\"fov\":38,\"extents\":[1.1779426133092348,1.0760987255700911,1.0600660510288549],\"draws\":250,\"triangles\":2208304}"
+      },
+      "candidate": {
+        "sha256": "57ae5ccf5a61e803f42b575dca6fb065c6ff32f2facf38f7a05ad25f199e2392",
+        "raw": "{\"bundle\":\"index-D61AJd8_.js\",\"id\":\"rare/mossling\",\"angle\":180,\"position\":[-0.9999999999999998,236.77123039455591,33.76334344118366],\"orientation\":[-1.5497690064043635e-18,0.9995126990998614,0.03121480959592341,4.962432328194735e-17],\"fov\":38,\"extents\":[1.1758662105893585,1.0747167817869467,1.060120648599863],\"draws\":250,\"triangles\":2209060}"
+      }
+    },
+    "roster/rare-mossling-35": {
+      "prior": {
+        "sha256": "526a484480a85d5011da9243e56fbcc1c6452f79e9017092af14a47b2f264c2f",
+        "raw": "{\"bundle\":\"index-Bqc4JGgd.js\",\"id\":\"rare/mossling\",\"angle\":35,\"position\":[0.2826118560418447,236.77123039455591,37.831268537255404],\"orientation\":[-0.02977009302601052,0.30055926529749766,0.009386474275915787,0.95325220361965],\"fov\":38,\"extents\":[1.1779426133092348,1.0760987255700911,1.0600660510288549],\"draws\":300,\"triangles\":2994489}"
+      },
+      "candidate": {
+        "sha256": "e77f0babab845c7fadcf2cd2c317834843f4810ee2cae22b24bfcc3707e17fe1",
+        "raw": "{\"bundle\":\"index-D61AJd8_.js\",\"id\":\"rare/mossling\",\"angle\":35,\"position\":[0.2826118560418447,236.77123039455591,37.831268537255404],\"orientation\":[-0.02977009302601052,0.30055926529749766,0.009386474275915787,0.95325220361965],\"fov\":38,\"extents\":[1.1758662105893585,1.0747167817869467,1.060120648599863],\"draws\":300,\"triangles\":2995245}"
+      }
+    },
+    "roster/rare-mossling-90": {
+      "prior": {
+        "sha256": "2a02fb7a3edefa8bfc998a6763a493826c4da29918cab8866ad3c333178dc4f9",
+        "raw": "{\"bundle\":\"index-Bqc4JGgd.js\",\"id\":\"rare/mossling\",\"angle\":90,\"position\":[1.2361655304417836,236.77123039455591,35.99950897162544],\"orientation\":[-0.02207220353872433,0.7067622074155812,0.02207220353872433,0.7067622074155813],\"fov\":38,\"extents\":[1.1779426133092348,1.0760987255700911,1.0600660510288549],\"draws\":299,\"triangles\":2403184}"
+      },
+      "candidate": {
+        "sha256": "e6fd5febf4e20c4ce7615b7a2f7d04eea555f7ee4948db55a225590731690f26",
+        "raw": "{\"bundle\":\"index-D61AJd8_.js\",\"id\":\"rare/mossling\",\"angle\":90,\"position\":[1.2361655304417836,236.77123039455591,35.99950897162544],\"orientation\":[-0.02207220353872433,0.7067622074155812,0.02207220353872433,0.7067622074155813],\"fov\":38,\"extents\":[1.1758662105893585,1.0747167817869467,1.060120648599863],\"draws\":299,\"triangles\":2403940}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "02",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "03",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "08",
+        "sha256": "528eb010fe24f091545be99dbd5e292a475f706afac3a3eb0c95ec45c2675e65"
+      },
+      {
+        "id": "09",
+        "sha256": "c694e5e9eadc8441ad38a83ca0dd8e59f08b941495a1ae28ccc8647b66fb6958"
+      },
+      {
+        "id": "10",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "11",
+        "sha256": "dc876ab872248a8aecc5a90cd10ea6f2aacdd531d824d728e60883d1ec96dc85"
+      },
+      {
+        "id": "12",
+        "sha256": "8dc5100333894e01771a390381cce96a7eb1493d0cf65b8f70a1cf9acd101d9c"
+      },
+      {
+        "id": "13",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "14",
+        "sha256": "e19a587cf8c916f110d0398859570942bed3eb2545b6e1f3cc54e93f9b97ae87"
+      },
+      {
+        "id": "15",
+        "sha256": "4967e977e81c731bd322a90ce13a0aff39fc8d55751da85a672a7685941ee523"
+      },
+      {
+        "id": "16",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "17",
+        "sha256": "8dc5100333894e01771a390381cce96a7eb1493d0cf65b8f70a1cf9acd101d9c"
+      },
+      {
+        "id": "18",
+        "sha256": "dc876ab872248a8aecc5a90cd10ea6f2aacdd531d824d728e60883d1ec96dc85"
+      },
+      {
+        "id": "19",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "20",
+        "sha256": "720916f63d6074bf0d529443f4fd751f2cb8b5bb567ed998b4a036053d19b0b0"
+      },
+      {
+        "id": "21",
+        "sha256": "80df1a1494c0c704f571794259b88cbae74fc6506c47d516cc7b8b1d91c7ab7a"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "02",
+        "sha256": "8dc5100333894e01771a390381cce96a7eb1493d0cf65b8f70a1cf9acd101d9c"
+      },
+      {
+        "id": "03",
+        "sha256": "dc876ab872248a8aecc5a90cd10ea6f2aacdd531d824d728e60883d1ec96dc85"
+      },
+      {
+        "id": "04",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "05",
+        "sha256": "dc876ab872248a8aecc5a90cd10ea6f2aacdd531d824d728e60883d1ec96dc85"
+      },
+      {
+        "id": "06",
+        "sha256": "8dc5100333894e01771a390381cce96a7eb1493d0cf65b8f70a1cf9acd101d9c"
+      },
+      {
+        "id": "07",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "08",
+        "sha256": "c694e5e9eadc8441ad38a83ca0dd8e59f08b941495a1ae28ccc8647b66fb6958"
+      },
+      {
+        "id": "09",
+        "sha256": "528eb010fe24f091545be99dbd5e292a475f706afac3a3eb0c95ec45c2675e65"
+      },
+      {
+        "id": "10",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "11",
+        "sha256": "720916f63d6074bf0d529443f4fd751f2cb8b5bb567ed998b4a036053d19b0b0"
+      },
+      {
+        "id": "12",
+        "sha256": "80df1a1494c0c704f571794259b88cbae74fc6506c47d516cc7b8b1d91c7ab7a"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "15",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "16",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "17",
+        "sha256": "4967e977e81c731bd322a90ce13a0aff39fc8d55751da85a672a7685941ee523"
+      },
+      {
+        "id": "18",
+        "sha256": "e19a587cf8c916f110d0398859570942bed3eb2545b6e1f3cc54e93f9b97ae87"
+      },
+      {
+        "id": "19",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "20",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "21",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Does each unobscured eye have a visibly dark seated pupil or iris surrounded by a distinct eyelid or socket with one smaller highlight on the same facial surface? Mostly white projecting spheres, crossed eyes or floating eye parts fail. Mark unreadable when the face cannot be resolved. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nGroup 5: TARGET / reference 13. A is 14. B is 15. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nGroup 6: TARGET / reference 16. A is 17. B is 18. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nGroup 7: TARGET / reference 19. A is 20. B is 21. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Does each unobscured eye have a visibly dark seated pupil or iris surrounded by a distinct eyelid or socket with one smaller highlight on the same facial surface? Mostly white projecting spheres, crossed eyes or floating eye parts fail. Mark unreadable when the face cannot be resolved. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nGroup 2: TARGET / reference 04. A is 05. B is 06. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nGroup 3: TARGET / reference 07. A is 08. B is 09. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Does each unobscured eye have a visibly dark seated pupil or iris surrounded by a distinct eyelid or socket with one smaller highlight on the same facial surface? Mostly white projecting spheres, crossed eyes or floating eye parts fail. Mark unreadable when the face cannot be resolved. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: Does each unobscured eye have a visibly dark seated pupil or iris surrounded by a distinct eyelid or socket with one smaller highlight on the same facial surface? Mostly white projecting spheres, crossed eyes or floating eye parts fail. Mark unreadable when the face cannot be resolved. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 6: TARGET / reference 16. A is 17. B is 18. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.\nGroup 7: TARGET / reference 19. A is 20. B is 21. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}
