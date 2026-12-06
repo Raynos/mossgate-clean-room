@@ -1,0 +1,7 @@
+# Round 29 High Beacon cloud and skyline
+
+Both calibrated reviewers answered no for the previous summit and yes for the candidate in both required layouts. They could identify the distinct cloud banks, open blue sky and legible tower outline in the updated High Beacon golden. This verifies the registered R-06 summit view feature. Its broader landscape protections remain open.
+
+The reviewers found the opposite Summit view lost layered ridge definition beneath denser and lower-looking cloud. The registered Mistfall views lost value separation, and upper-left ridge definition weakened in the village noon and night portraits. Opus also preferred the previous silhouettes and readability in both awake meadow goldens. Six of fourteen named comparisons passed strict non-loss. These observations address visible silhouette, haze and cloud placement. The images alone do not identify a changed mesh or culling operation.
+
+All twelve elevated candidate and predecessor poses passed the production clearance checks and same-build repeats. Only three passed strict non-loss. Across the failing fresh views both reviewers repeatedly saw mountain envelopes flatten into haze or disappear beneath cloud. The elevated draw came from ninety-one new high-ground origins at or above 298.45 m on the frozen predecessor. All seven packets calibrated without replacements. The verified golden feature earns no loop credit with these regressions. [Registration](round-29-registration.json) · [Elevation pool](round-29-holdout.json) · [Sealed evidence](round-29/capture-summary.json)
