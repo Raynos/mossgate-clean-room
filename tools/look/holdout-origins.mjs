@@ -20,7 +20,7 @@ const hourText = hourFlags[0]?.slice('--hour='.length);
 const hour = hourText === undefined ? 8 : Number(hourText);
 const additionalIndexes = options.filter(argument => !argument.startsWith('--'));
 if (!url || !/^[a-f0-9]{64}$/.test(bundleSha256 ?? '') || !/^[a-f0-9]{40}$/.test(commit ?? '') ||
-    !commitmentPath || !destination || [underground, elevated, perimeter, sward, focus].filter(Boolean).length > 1 ||
+    !commitmentPath || !destination || [underground || focus, elevated, perimeter, sward].filter(Boolean).length > 1 ||
     (perimeter && region) || (sward && !region) || (focus && region) || focusFlags.length > 1 || focusPath === '' ||
     regionFlags.length > 1 || (region && (region.length !== 3 || !region.every(Number.isFinite) || region[2] <= 0)) ||
     hourFlags.length > 1 || hourText === '' || !Number.isFinite(hour) || hour < 0 || hour >= 24 ||
@@ -155,7 +155,8 @@ function focusCells() {
       const z = site.footing[1] + Math.cos(angle) * radius;
       return {
         x, z, heading: Math.atan2(site.target[0] - x, site.target[1] - z),
-        distance: site.distanceRange ? 2.7 + 2.3 * sample(key + ':distance') : 4 + 3 * sample(key + ':distance'),
+        distance: underground ? 2.4 + 1.5 * sample(key + ':distance')
+          : site.distanceRange ? 2.7 + 2.3 * sample(key + ':distance') : 4 + 3 * sample(key + ':distance'),
       };
     }).filter(origin => point([origin.x, origin.z]) && isUnseen(origin));
     return { id, mode, stratum, focus: site, alternatives };
@@ -219,11 +220,12 @@ function screenCells(cells, underground, supportAt, cameraClearance, swardKind, 
       let focusDistance;
       if (cell.focus) {
         const [tx, tz] = cell.focus.target;
-        const terrain = game.world.H.h(tx, tz);
+        if (underground && !game.world.H.caveOpen(tx, tz)) { reject('focus outside cave volume'); continue; }
+        const terrain = underground ? game.world.H.floorAt(tx, tz) : game.world.H.h(tx, tz);
         const water = game.world.waterAt(tx, tz, terrain + 1);
         const hasWater = water > terrain + 0.08;
         if (hasWater !== (cell.focus.surface === 'water')) { reject('focus surface type changed'); continue; }
-        aim = [tx, (hasWater ? water : terrain) + 0.24, tz];
+        aim = [tx, (hasWater ? water : terrain) + (underground ? 1.25 : 0.24), tz];
         const segment = [aim[0] - eyeX, aim[1] - eyeY, aim[2] - eyeZ];
         const length = Math.hypot(...segment);
         const range = cell.focus.distanceRange;
