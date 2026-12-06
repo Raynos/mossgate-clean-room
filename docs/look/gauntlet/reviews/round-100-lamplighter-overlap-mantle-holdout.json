@@ -1,0 +1,210 @@
+{
+  "predecessor": {
+    "source": "1af7f1d23efd1bbeed558b816c3f489ece0bea5c",
+    "bundle": "index-CaM2wOxI.js",
+    "bundleSha256": "f6d25da5bebbee2bff1f056a17d1f75908d27df4049babdac7fa1c7922829d63"
+  },
+  "methodRecordSha256": "0daf15d61bee32561ab33e521ed05978b644029b1d33e22417789a5f93ef5a11",
+  "seedRecordSha256": "0f742de6b32142aa3acfe8ea1625a5caa33105a23d7b9da74d0eee1f7b6a0bdc",
+  "seedCommitment": "a7516487e02cb8a294af8982393a054315afe46eb3a1c9cbc68eb8c126d65050",
+  "seedWitness": {
+    "ref": "refs/mossgate/review-commitments",
+    "commit": "0a37f65a0e59cfa93fc716743291a4ed0870697b"
+  },
+  "poolSha256": "40ee6621adb2aedabf8f3552dfb328fa9002932a909451a4391da030b110699e",
+  "sealedDrawSha256": "432bfbc05e43fb8cc22ac0ca6fae2d27787112e2de661582c43dad8ca9530073",
+  "nativeReceiptSha256": "d4ad1654760e14062773ab512be9165796ca436e33b7f3a25c96b0cefba355ae",
+  "eligibleCount": 24,
+  "drawCountsByStratum": {
+    "chase/desktop": 2,
+    "chase/portrait": 2,
+    "front/desktop": 2,
+    "front/portrait": 2,
+    "opposite-shoulder/desktop": 2,
+    "opposite-shoulder/portrait": 2,
+    "wet/desktop": 2,
+    "wet/portrait": 2
+  },
+  "priorCameraArchiveSha256": [
+    "70892f7073a91757593334b3a44db69724d396b36fdabc0e81e4aed9250b276a",
+    "4580ed9bec3b4986aa83b513b471e4c8a8566f026b68036ffb0831361b0bfba7",
+    "e49a071698329b93715dc78d4f934e6c557660d906a1013200112c6d4a3ffa7b"
+  ],
+  "mantleGeometry": {
+    "vertices": 1080,
+    "triangles": 1872,
+    "creamClassTriangles": 864,
+    "boundBones": [
+      "spine",
+      "cape"
+    ],
+    "capeWeightRange": [
+      0,
+      0.5199999809265137
+    ],
+    "maxUnitWeightError": 2.9802322387695312e-8,
+    "skinWeightsSha256": "2508768281e5942f9ed694ccc59b5f11873afaf3af3544844fd515d656fa1460",
+    "triangleTopologySha256": "6e93ca4452aaec242478e3b92905e8e0efefb086f01b8d6115287c68bda7303b"
+  },
+  "projectedGeometry": {
+    "chase": {
+      "visibleClothTriangleHits": [
+        7,
+        8
+      ],
+      "visibleBindingTriangleHits": [
+        8,
+        8
+      ],
+      "mantleCssWidth": [
+        73.3803,
+        122.2302
+      ],
+      "mantleCssHeight": [
+        47.5073,
+        63.8115
+      ],
+      "visibleProjectionFraction": [
+        1,
+        1
+      ],
+      "speedInMetresPerSecond": [
+        5.7,
+        5.7
+      ]
+    },
+    "front": {
+      "visibleClothTriangleHits": [
+        8,
+        8
+      ],
+      "visibleBindingTriangleHits": [
+        8,
+        8
+      ],
+      "mantleCssWidth": [
+        166.6686,
+        307.7218
+      ],
+      "mantleCssHeight": [
+        93.6312,
+        154.6115
+      ],
+      "visibleProjectionFraction": [
+        1,
+        1
+      ]
+    },
+    "opposite-shoulder": {
+      "visibleClothTriangleHits": [
+        8,
+        8
+      ],
+      "visibleBindingTriangleHits": [
+        7,
+        8
+      ],
+      "mantleCssWidth": [
+        153.7562,
+        262.4436
+      ],
+      "mantleCssHeight": [
+        94.0397,
+        153.5611
+      ],
+      "visibleProjectionFraction": [
+        1,
+        1
+      ]
+    },
+    "wet": {
+      "visibleClothTriangleHits": [
+        8,
+        8
+      ],
+      "visibleBindingTriangleHits": [
+        8,
+        8
+      ],
+      "mantleCssWidth": [
+        128.4966,
+        219.2056
+      ],
+      "mantleCssHeight": [
+        71.2075,
+        118.3675
+      ],
+      "visibleProjectionFraction": [
+        1,
+        1
+      ],
+      "leafSocketDriftMetres": [
+        0,
+        0
+      ]
+    }
+  },
+  "runtimeWitness": "The production skinned torso supplied first visible triangle hits for amber cloth and cream binding. Sparse hand and forearm vertices were measured against posed mantle triangles. Native weapon release came from actual trusted touch input.",
+  "separateControls": [
+    {
+      "kind": "turn",
+      "layout": "desktop",
+      "imageSha256": "857b88d0ee1a1405300253c320ebe548133b44e6eacdd2c719e6a99573b0a44e",
+      "nativeTurnRadians": 1.5452,
+      "measuredPhases": [
+        "initial",
+        "turning",
+        "settled"
+      ]
+    },
+    {
+      "kind": "weapon-release",
+      "layout": "desktop",
+      "imageSha256": "e03b1ed684e467263bb07e9ad94f7f8e2832f092d7c031dd49efaba0680fadb5",
+      "shotsFromOneTrustedRelease": 1,
+      "preReleaseCharge": 0.4815,
+      "requiredRealTouchPointerEvents": 2
+    },
+    {
+      "kind": "character",
+      "layout": "desktop",
+      "imageSha256": "39dc9f639389db50632cc0318eca027f5c2b969180eb94d3c64fa289e7417e75",
+      "renderedMenuOpacity": 1,
+      "plateAssetSha256": "0743c5ad6c67e16b464099752f1edda50b0c831fde15009537420bd371f6fa33"
+    },
+    {
+      "kind": "turn",
+      "layout": "portrait",
+      "imageSha256": "61e9424ae16eb192583264d6ed2dd507736f67a36e50340397f805408aace59d",
+      "nativeTurnRadians": 1.539,
+      "measuredPhases": [
+        "initial",
+        "turning",
+        "settled"
+      ]
+    },
+    {
+      "kind": "weapon-release",
+      "layout": "portrait",
+      "imageSha256": "50848dc8215deb9a3730b5efd8db543888530dd0f8a4cc1423f9d533aa2d3562",
+      "shotsFromOneTrustedRelease": 1,
+      "preReleaseCharge": 0.4815,
+      "requiredRealTouchPointerEvents": 2
+    },
+    {
+      "kind": "character",
+      "layout": "portrait",
+      "imageSha256": "78c4be1bffe4ff01138eb4ee082a32a67fbee2442c0e283679e056a2535ed8d8",
+      "renderedMenuOpacity": 1,
+      "plateAssetSha256": "0743c5ad6c67e16b464099752f1edda50b0c831fde15009537420bd371f6fa33"
+    }
+  ],
+  "replayScripts": {
+    "run.mjs": "43e2f1b7e689c5dcf5ed05c2acc6f125265d326f482da01a27efacab615341ce",
+    "plan.mjs": "30e386855c65707b091650df343dcbca500e8562acded76e7a0f4d720633d03c",
+    "mantle-witness.mjs": "ba1bfe67582a100f01a459c7569d04fff55d401afa691bc774ee411711ad8391",
+    "wet-fixed-page.js": "11a8cc4e9b0b3c4255da8cc9bcbdff77e0ab46ad4146f2d60d5c1f412d8ec97b",
+    "menu-page.js": "e966bfeebdf11c8c83e153552f25dd0750148c2db761ceb23f32438a89da7255"
+  },
+  "candidateExposure": false
+}
