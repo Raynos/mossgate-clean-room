@@ -22,7 +22,7 @@ export interface PartOpts {
   sway?: [number, number];
   /** Bone index for rigid skinning. */
   bone?: number;
-  /** Second bone + how much of it, blended over the part's local Y (0 at bottom → `blend` at top). */
+  /** Optional second bone; aBoneBlend can supply authored weights in place of the default vertical blend. */
   bone2?: number;
   /** Lumpiness: displace vertices along their normals by up to this much. */
   lumpy?: number;
@@ -94,6 +94,7 @@ export class Geo {
     _c.setHex(o.color ?? 0xffffff, THREE.SRGBColorSpace);
     if (o.colorTop !== undefined) _c2.setHex(o.colorTop, THREE.SRGBColorSpace);
     const seed = o.seed ?? 1;
+    const boneBlend = o.bone2 !== undefined ? geo.getAttribute('aBoneBlend') : undefined;
     const paint = o.painted ? geo.getAttribute('color') : undefined;
     for (let i = 0; i < p.count; i++) {
       _v.fromBufferAttribute(p, i);
@@ -119,7 +120,7 @@ export class Geo {
       this.built.push(built);
       if (o.bone !== undefined) {
         this.rigged = true;
-        const w2 = o.bone2 !== undefined ? t * t * 0.5 : 0;
+        const w2 = boneBlend?.getX(i) ?? (o.bone2 !== undefined ? t * t * 0.5 : 0);
         this.skinI.push(o.bone, o.bone2 ?? 0, 0, 0);
         this.skinW.push(1 - w2, w2, 0, 0);
       } else {

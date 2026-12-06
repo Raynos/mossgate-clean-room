@@ -1,116 +1,145 @@
-// The lamplighter's shoulder cape is cut short over the lifted arm. The
-// opposite panel falls behind the elbow, opening over the teal sleeve.
+// Cut and turned cloth on the lamplighter. Each row circles the shoulders
+// and follows the row above without a free seam.
 import * as THREE from 'three';
-import { Geo } from './geo';
+import { Geo, type PartOpts } from './geo';
 
-export function shoulderMantle(g: Geo, wool: number, ivory: number, spine: number): void {
-  const sides = 84;
-  const tau = Math.PI * 2;
-  const woolTint = new THREE.Color(wool);
-  const cream = new THREE.Color(ivory);
-  const c = new THREE.Color();
-  const valley = (angle: number, centre: number, pinch: number) =>
-    Math.exp((Math.cos(angle - centre) - 1) * pinch);
+const tau = Math.PI * 2;
+const lobe = (angle: number, centre: number, pinch: number) =>
+  Math.exp((Math.cos(angle - centre) - 1) * pinch);
 
-  // Panels fan out from the scarf. The low left-back flap is tucked under
-  // the shoulder at its front edge, leaving the elbow free.
-  function pattern(a: number, drop: number) {
-    const side = Math.cos(a),
-      front = Math.sin(a);
-    const lip =
-      0.796 +
-      0.018 * front +
-      0.07 * valley(a, 0.61, 4.7) +
-      0.055 * valley(a, 2.47, 5) -
-      0.155 * valley(a, 3.74, 4.3) -
-      0.073 * valley(a, 4.82, 3.6);
-    const spin = a + 0.12 * (1 - drop);
-    const groove =
-      0.98 * valley(spin, 1.08 - 0.23 * drop, 47) +
-      0.76 * valley(spin, 2.05 + 0.28 * drop, 52) +
-      0.67 * valley(spin, 2.85 - 0.27 * drop, 25) +
-      0.86 * valley(spin, 4.23 + 0.34 * drop, 23) +
-      0.73 * valley(spin, 5.52 - 0.21 * drop, 33);
-    const puff = Math.sin(drop * Math.PI * 0.59) ** 0.76;
-    const pleat = (0.008 + 0.013 * Math.sin(3 * a + 0.6 * drop) - 0.067 * groove) * Math.sin(drop * 1.74);
-    const scallop = Math.cos(17 * a + 1.4 * Math.sin(3 * a + 0.4));
-    return {
-      x: side * (0.145 + 0.214 * puff + pleat) - 0.008 * drop,
-      y: 1.07 + drop * (lip - 1.07),
-      z: front * (0.122 + 0.112 * puff + pleat) - 0.02 * drop,
-      side,
-      front,
-      groove,
-      scallop,
-    };
-  }
+type Stitch = { x: number; y: number; z: number; color: THREE.Color; follow?: number };
 
-  // The same edge is sampled by the wool, its narrow ochre seam, the convex
-  // ivory fold and the tucked underside. No gaps open when the body turns.
-  type Row = [drop: number, outward: number, lift: number, scallop: number, pigment: number];
-  function panel(rows: Row[], fabric: 'wool' | 'ivory') {
-    const points: number[] = [],
-      colors: number[] = [],
-      faces: number[] = [];
-    for (const [drop, outward, lift, wave, pigment] of rows) {
-      for (let i = 0; i < sides; i++) {
-        const a = (i * tau) / sides;
-        const p = pattern(a, drop);
-        const turn = outward + wave * 0.29 * p.scallop;
-        points.push(p.x + p.side * turn, p.y + lift + wave * p.scallop, p.z + p.front * turn);
-        if (fabric === 'wool') {
-          c.copy(woolTint);
-          const crease = Math.min(1, p.groove) * (0.62 + 0.38 * Math.sin(drop * 2.1));
-          c.r *= pigment * (1 - 0.56 * crease);
-          c.g *= pigment * (1 - 0.66 * crease);
-          c.b *= pigment * (1 - 0.54 * crease);
-        } else {
-          c.copy(cream);
-          const tuck = 1 - 0.105 * p.groove * drop;
-          c.r *= pigment * tuck;
-          c.g *= pigment * tuck * 0.98;
-          c.b *= pigment * tuck * 0.89;
-        }
-        colors.push(c.r, c.g, c.b);
+function cloth(g: Geo, sides: number, rows: number, opts: PartOpts,
+  stitch: (angle: number, row: number) => Stitch) {
+  const points: number[] = [], colors: number[] = [], follow: number[] = [], faces: number[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let i = 0; i < sides; i++) {
+      const p = stitch(i * tau / sides, row);
+      points.push(p.x, p.y, p.z);
+      colors.push(p.color.r, p.color.g, p.color.b);
+      if (opts.bone2 !== undefined) follow.push(p.follow ?? 0);
+      if (row + 1 < rows) {
+        const at = row * sides + i, next = row * sides + (i + 1) % sides;
+        faces.push(at, next, at + sides, next, next + sides, at + sides);
       }
     }
-    for (let row = 0; row < rows.length - 1; row++)
-      for (let i = 0; i < sides; i++) {
-        const v = row * sides + i,
-          next = row * sides + ((i + 1) % sides);
-        faces.push(v, next, v + sides, next, next + sides, v + sides);
+  }
+  const mesh = new THREE.BufferGeometry();
+  mesh.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  mesh.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  if (follow.length) mesh.setAttribute('aBoneBlend', new THREE.Float32BufferAttribute(follow, 1));
+  mesh.setIndex(faces);
+  mesh.computeVertexNormals();
+  g.add(mesh, { ...opts, painted: true });
+  mesh.dispose();
+}
+
+export function shoulderMantle(g: Geo, wool: number, ivory: number, spine: number, cape: number): void {
+  const saffron = new THREE.Color(wool), ochre = saffron.clone().multiply(new THREE.Color(0xab8070));
+  const seamShade = saffron.clone().multiply(new THREE.Color(0xac765b));
+  const lit = saffron.clone().lerp(new THREE.Color(0xffcc70), 0.52);
+  const cream = new THREE.Color(ivory), shadow = cream.clone().multiply(new THREE.Color(0xc8a87d));
+
+  // Reserve four neighbouring columns for each pressed fold: broad face,
+  // standing lip, return and valley. Follow their changing angle down the
+  // pattern so the narrow return survives interpolation at gameplay scale.
+  function clothAngle(a: number, d: number) {
+    const column = Math.round(a * 72 / tau);
+    if (column < 6 || column > 30) return a;
+    const long = 1.43 - 0.42 * d, short = 2.02 + 0.13 * d;
+    const marks = [[6, tau / 12], [10, long - 0.16], [12, long - 0.052],
+      [13, long - 0.022], [14, long + 0.018], [16, long + 0.14],
+      [19, short - 0.16], [21, short - 0.055], [22, short - 0.023],
+      [23, short + 0.019], [25, short + 0.13], [30, tau * 30 / 72]];
+    for (let i = 1; i < marks.length; i++) {
+      if (column <= marks[i][0]) {
+        const [lo, from] = marks[i - 1], [hi, to] = marks[i];
+        return THREE.MathUtils.lerp(from, to, (column - lo) / (hi - lo));
       }
-    const cloth = new THREE.BufferGeometry();
-    cloth.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-    cloth.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    cloth.setIndex(faces);
-    cloth.computeVertexNormals();
-    g.add(cloth, { painted: true, bone: spine });
-    cloth.dispose();
+    }
+    return a;
   }
-  const body: Row[] = [];
-  for (let k = 0; k <= 8; k++) {
-    const t = k / 8;
-    body.push([t, 0, 0.037 * t, 0.002 * t, 0.97 - 0.12 * t]);
+
+  function cut(a: number, d: number) {
+    a = clothAngle(a, d);
+    const side = Math.cos(a), front = Math.sin(a);
+    // The handside is cut up. On the opposite shoulder the back panel drops
+    // behind the sleeve, leaving the elbow visible when the arm rises.
+    const lip = 0.790 + 0.076 * lobe(a, 0.43, 4.5) + 0.069 * lobe(a, 2.78, 5)
+      - 0.024 * lobe(a, 1.70, 2.4) - 0.137 * lobe(a, 3.79, 5.3) - 0.060 * lobe(a, 4.75, 4.8);
+    const long = 1.43 - 0.42 * d, short = 2.02 + 0.13 * d;
+    const lower = THREE.MathUtils.smoothstep(d, 0.32, 0.82);
+    const fold = lobe(a, long, 75) + 0.91 * lower * lobe(a, short, 68)
+      + 0.70 * lobe(a, 3.58 + 0.35 * d, 38) + 0.90 * lobe(a, 4.57 - 0.29 * d, 43)
+      + 0.72 * lobe(a, 5.45 + 0.21 * d, 49);
+    const ridge = 0.85 * lobe(a, long - 0.19, 39) + 0.71 * lower * lobe(a, short - 0.19, 39)
+      + 0.65 * lobe(a, 4.38 - 0.27 * d, 34);
+    const lipRidge = lobe(a, long - 0.052, 2050) + 0.85 * lower * lobe(a, short - 0.055, 1850);
+    const returnFace = lobe(a, long + 0.013, 1650) * (0.39 + 0.61 * Math.sin(Math.PI * d * 0.63))
+      + lobe(a, short + 0.018, 1830) * lower * 0.83;
+    const crown = 0.68 * Math.sin(Math.PI * d * 0.5) + 0.32 * d;
+    const shoulder = 0.031 * Math.sin(Math.PI * d) * side ** 2;
+    const pleat = d * (0.012 * ridge + 0.017 * lipRidge - 0.035 * fold - 0.009 * returnFace + 0.005 * Math.cos(3 * a - d));
+    // The binding draws in at the valleys. Uneven bites follow the edge
+    // between them, shallower on the taut face than on the hanging flap.
+    const grain = 0.50 * Math.sin(13 * a + Math.sin(a - 0.7) * 1.9)
+      + 0.34 * Math.sin(19 * a - 0.5) + 0.16 * Math.sin(8 * a + 0.4);
+    const edge = 0.010 * fold + 0.007 * Math.sin(5 * a + 0.25) + 0.004 * grain;
+    const width = 0.037 + 0.007 * grain - 0.008 * fold + 0.004 * ridge;
+    return {
+      x: side * (0.151 + 0.202 * crown + shoulder + pleat) - 0.006 * d,
+      z: front * (0.132 + 0.123 * crown + pleat) - 0.018 * d,
+      y: 1.071 + d * (lip - 1.071) + edge * d ** 2,
+      side, front, width, fold, ridge, grain, returnFace,
+      follow: 0.52 * THREE.MathUtils.smoothstep(-front, -0.04, 0.84) * d ** 1.4,
+    };
   }
-  panel(body, 'wool');
-  panel(
-    [
-      [1, 0, 0.037, 0.002, 0.78],
-      [1, 0.003, 0.031, 0.002, 0.68],
-    ],
-    'wool',
-  );
-  panel(
-    [
-      [1, 0.003, 0.031, 0.002, 1.03],
-      [1, 0.012, 0.025, 0.0035, 1.07],
-      [1, 0.018, 0.009, 0.006, 1.0],
-      [1, 0.015, -0.002, 0.007, 0.83],
-      [1, 0.006, -0.006, 0.007, 0.65],
-      [1, -0.008, -0.002, 0.006, 0.54],
-      [1, -0.014, 0.012, 0.004, 0.5],
-    ],
-    'ivory',
-  );
+  const mount = { bone: spine, bone2: cape };
+  const sides = 72, bodyRows = 8;
+  cloth(g, sides, bodyRows, mount, (a, row) => {
+    const d = row / (bodyRows - 1), p = cut(a, d);
+    const pigment = saffron.clone().lerp(ochre, Math.min(1, p.fold) * (0.32 + 0.64 * d))
+      .lerp(lit, 0.54 * p.ridge * d).lerp(seamShade, 0.89 * p.returnFace);
+    return {x: p.x, y: p.y + p.width * d, z: p.z, color: pigment, follow: p.follow};
+  });
+  // The first row is the seam at the end of the gold. A soft lip turns
+  // underneath it in one piece, so the cream keeps a warm ochre underside.
+  const binding = [
+    [0, 1, 0.46], [0.005, 0.92, 0.12], [0.010, 0.71, 0.02],
+    [0.012, 0.19, 0.09], [0.006, -0.025, 0.43], [-0.007, 0.05, 0.77], [-0.011, 0.41, 0.82],
+  ];
+  cloth(g, sides, binding.length, mount, (a, row) => {
+    const p = cut(a, 1), [turn, height, shade] = binding[row];
+    const pigment = cream.clone().lerp(shadow, Math.min(1, shade + 0.19 * p.fold + 0.055 * p.grain));
+    return {x: p.x + p.side * turn, y: p.y + p.width * height, z: p.z + p.front * turn,
+      color: pigment, follow: p.follow};
+  });
+}
+
+export function wrappedScarf(g: Geo, red: number, spine: number) {
+  const vermilion = new THREE.Color(red), wine = vermilion.clone().multiply(new THREE.Color(0x965e77));
+  const light = vermilion.clone().lerp(new THREE.Color(0xfb796b), 0.17);
+  // Two turns of a single strip. Their visible edges cross diagonally in
+  // front and pinch into the tie beside the trailing ends at the nape.
+  const rows = [
+    // height, width, depth, diagonal offset, shadow
+    [1.111, 0.143, 0.131, 0.001, 0.09], [1.105, 0.184, 0.155, 0.005, 0.02],
+    [1.090, 0.209, 0.178, 0.012, 0.00], [1.068, 0.217, 0.191, 0.022, 0.05],
+    [1.059, 0.212, 0.188, 0.023, 0.22], [1.053, 0.193, 0.170, 0.022, 0.89],
+    [1.049, 0.205, 0.181, 0.021, 0.54], [1.034, 0.218, 0.193, 0.014, 0.13],
+    [1.015, 0.205, 0.182, 0.003, 0.25], [1.003, 0.176, 0.153, -0.004, 0.70],
+  ];
+  cloth(g, 38, rows.length, {bone: spine}, (a, i) => {
+    const [y, rx, rz, tilt, shade] = rows[i], side = Math.cos(a), front = Math.sin(a);
+    const pinch = lobe(a, 3.92, 8), face = lobe(a, 1.49, 2);
+    const turn = Math.sin(Math.PI * i / (rows.length - 1));
+    const overlap = lobe(a, 1.94 - turn * 0.33, 3.6);
+    const tuck = lobe(a, 2.32 - 0.17 * i, 23) * Math.exp(-(((i - 2.1) / 1.4) ** 2));
+    const seam = Math.exp(-(((i - 5) / 0.84) ** 2));
+    const radius = 1 - 0.13 * pinch - 0.047 * tuck + 0.059 * seam * (1 - overlap);
+    const c = light.clone().lerp(wine, Math.min(1, shade * (1 - 0.48 * seam * (1 - overlap)) + 0.14 * pinch + 0.41 * tuck));
+    return {x: side * rx * radius - 0.004, z: front * rz * radius + 0.011,
+      y: y - tilt * Math.cos(a - 0.18) + 0.007 * pinch - 0.006 * face
+        + turn * (0.010 * lobe(a, 2.55, 7) - 0.012 * lobe(a, 1.29, 8)), color: c};
+  });
 }
