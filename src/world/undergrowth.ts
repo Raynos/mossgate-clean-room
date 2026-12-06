@@ -7,6 +7,7 @@ import { mulberry32, type Rng } from '../core/math';
 import { BOUNCERS, SWINGS, ZIPLINES } from '../game/data/rigs';
 import { G } from '../render/globals';
 import { drownedLandings } from './drowned-landing';
+import { crossingAt, crossingStone, type CrossingStone } from './glowworm-crossings';
 import { caveEaves, caveFlagstones } from './cave-stone';
 import { matureCap, type FungusHue } from './fungus-cap';
 import { UPDRAFT_FOOT } from '../game/updraftride';
@@ -217,12 +218,13 @@ function dripstone(ps: PropSet, q: Rng, h: number, w: number, col: number, top: 
   }
 }
 
-function stalagmite(ps: PropSet, r: Rng, h: number, w: number, col: number, top: number): void {
+function stalagmite(ps: PropSet, r: Rng, h: number, w: number, col: number, top: number, crossing?: CrossingStone): void {
   // (the same draws from the room's own dice as the plain cone took, so nothing else in the cave moves)
   const lx = (r() - 0.5) * 0.16, ry = r() * 6, lz = (r() - 0.5) * 0.16, seed = Math.floor(r() * 99);
   const twin = r() < 0.5, tz = twin ? w * 0.3 * (r() - 0.5) : 0, tr = twin ? r() * 6 : 0;
   const q = mulberry32(seed * 131 + Math.floor(h * 97) + 7);
-  dripstone(ps, q, h, w, col, top, 1, -0.3, lx, ry, lz, seed);
+  if (crossing) crossingStone(ps, crossing, h, w);
+  else dripstone(ps, q, h, w, col, top, 1, -0.3, lx, ry, lz, seed);
   if (twin) ps.at(w * 0.95, 0, tz, tr, 1, () => dripstone(ps, q, h * 0.5, w * 0.5, col, top, 1, -0.3, 0, 0, (q() - 0.5) * 0.3, seed + 31));
   if (w > 0.5) ps.cyl(0, h * 0.25, 0, w * 0.6, h * 0.3);
 }
@@ -542,7 +544,8 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     }, 0.5, true);
     for (let i = 0; i < n * F.mites; i++) tryAt((x, z, p) => {
       const h = Math.min(p.head * 0.5, 1 + r() * r() * 5);
-      ps.at(x, p.f, z, 0, 1, () => stalagmite(ps, r, h, 0.3 + h * 0.16, F.rock[0], F.rock[1]));
+      const crossing = zone === 'glowworm' ? crossingAt(x, z) : undefined;
+      ps.at(x, p.f, z, 0, 1, () => stalagmite(ps, r, h, 0.3 + h * 0.16, F.rock[0], F.rock[1], crossing));
     }, 1, true);
     for (let i = 0; i < n * F.tites; i++) tryAt((x, z, p) => {
       if (p.head < 6) return;
