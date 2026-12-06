@@ -28,6 +28,8 @@ Across the pond, the fuller distant model submits 9,076 more triangles than the 
 
 The two geometry variants shipped together in `5bfba648`. Thirteen signed pairs match the exact camera and ordinary path controls. The desktop shelter adds 45,638 triangles and two draws. Portrait adds 45,630 triangles and two draws. The western lane return differs by four submitted triangles and keeps the same draw count.
 
-Sixteen separate sealed native views replayed at 09:30 in full rain, 3.5 seconds into the held-leaf action. Both builds used identical timing and camera transforms. All four repeated pictures were byte-identical to their original takes. The full suite passed 895 tests with one skip. Independent visual review remains open.
+Sixteen separate sealed native views replayed at 09:30 in full rain, 3.5 seconds into the held-leaf action. Both builds used identical timing and camera transforms. All four repeated pictures were byte-identical to their original takes. The full suite passed 895 tests with one skip.
 
-[Matched shelter and painting](integrated-shelter.webp) · [Integrated game measurements](integrated-native.json) · [Sealed camera and weather receipt](../round-87-shrine-grove-holdout.json)
+The calibrated Codex judge preferred the updated grove in thirteen views and tied two. On one western-approach portrait it preferred the earlier gap beneath a small tree. The new shrubs merge its trunk and crown with the foreground leaves in that view. Ten views gained the requested separation between foliage, stone and path. All sixteen fall short of approved parity. Claude’s separate review remains open.
+
+[Matched shelter and painting](integrated-shelter.webp) · [Integrated game measurements](integrated-native.json) · [Sealed camera and weather receipt](../round-87-shrine-grove-holdout.json) · [Calibrated review](independent-diagnostic-summary.json)
