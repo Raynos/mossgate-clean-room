@@ -427,6 +427,13 @@ void main() {
 #ifdef LOOK_CEL
   // An open field reflects warm light between the heads of flowering grasses.
   // Cast shade and the damp banks keep their separate, cooler value group.
+  // In first light, the fine dry clay reflects a little violet skylight
+  // back through its ochre. Weight that pigment only where the sun exposes
+  // the packed path. Ruts and stones keep the original shadow boundary.
+  float sunriseRoad = uDawn * road * (1.0 - rockAmt) * pl.wake
+    * smoothstep(-0.045, 0.082, dot(N, uSunDir)) * smoothstep(0.30, 0.85, sh);
+  float warmClay = max(0.0, col.r - col.b);
+  col += vec3(-0.028, 0.025, 0.12) * warmClay * sunriseRoad;
   float openTurf = (1.0 - rockAmt) * (1.0 - mask.g) * (1.0 - road);
   float pastureKey = pastureSun(N, sh, fieldWash);
   col = mix(col, pastureShade(col, pastureKey, pl.wake), openTurf);
