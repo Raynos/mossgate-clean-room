@@ -189,7 +189,12 @@ function scorePacket(panels, answer) {
       }
       feature = { prior: row.visibleFeature[prior.id], candidate: row.visibleFeature[candidate.id] };
     }
-    const tileCoverage = row.inspectedTiles === undefined && row.flaggedTiles === undefined ? {} : {
+    if (row.unreadableTiles !== undefined && (!Array.isArray(row.unreadableTiles) ||
+        row.unreadableTiles.some(tile => !Number.isSafeInteger(tile) || tile < 1) ||
+        new Set(row.unreadableTiles).size !== row.unreadableTiles.length)) {
+      throw Error('Invalid unreadable tile indices');
+    }
+    const tileCoverage = row.inspectedTiles === undefined && row.flaggedTiles === undefined && row.unreadableTiles === undefined ? {} : {
       inspectedTiles: row.inspectedTiles, flaggedTiles: row.flaggedTiles, unreadableTiles: row.unreadableTiles, evidence: row.evidence.trim(),
     };
     results.push({ scene: prior.scene, kind: prior.kind, votes, parity, blockers, ...(feature ? { feature } : {}), ...tileCoverage });
