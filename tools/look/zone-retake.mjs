@@ -97,7 +97,7 @@ function render(job, supportAt, cameraClearance) {
   const g = window.__mg, engine = g.engine, world = g.world, camera = engine.camera;
   const underground = job.entry.layer === 'under';
   const clearanceFailure = job.dryGroundScreen ?
-    cameraClearance(job.site, job.pose.position, supportAt(job.site.x, job.site.z, underground)) : null;
+    cameraClearance(job.site, job.pose.position, supportAt(job.site.x, job.site.z, underground), underground) : null;
   const [x, y, z] = job.pose.position;
   const subject = engine.shadowFocus;
   subject.set(job.site.x, job.site.y, job.site.z);

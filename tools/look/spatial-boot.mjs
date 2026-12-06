@@ -23,14 +23,18 @@ export function supportAt(x, z, underground) {
   return { floor, kind: slope > 0.46 ? 'steep' : 'walkable' };
 }
 
-export function dryCameraClearance(origin, eye, support) {
+export function dryCameraClearance(origin, eye, support, underground) {
   const game = window.__mg;
   const { x, y, z } = origin;
   const [eyeX, eyeY, eyeZ] = eye;
   if (support.kind !== 'walkable') return support.kind;
   if (Math.abs(support.floor - y) > 0.02) return 'ground height changed';
   if (game.world.waterAt(x, z, y + 1) > y + 0.02) return 'wet origin';
-  if (Math.max(Math.abs(eyeX), Math.abs(eyeZ)) >= 248.5 || eyeY < game.world.H.h(eyeX, eyeZ) + 0.3) {
+  const height = game.world.H;
+  const blockedByTerrain = underground
+    ? !height.caveOpen(eyeX, eyeZ) || eyeY < height.floorAt(eyeX, eyeZ) + 0.3 || eyeY > height.ceilAt(eyeX, eyeZ) - 0.3
+    : eyeY < height.h(eyeX, eyeZ) + 0.3;
+  if (Math.max(Math.abs(eyeX), Math.abs(eyeZ)) >= 248.5 || blockedByTerrain) {
     return 'camera terrain or boundary';
   }
   const focusY = y + 1.2;
