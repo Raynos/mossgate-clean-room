@@ -97,6 +97,10 @@ async function run(reviewer, args, cwd, stdin) {
 }
 
 const reviewers = ['claude', 'codex'];
+const deferredReviewer = process.env.LOOK_DEFER_REVIEWER;
+if (deferredReviewer && !reviewers.includes(deferredReviewer)) {
+  throw Error('LOOK_DEFER_REVIEWER must name claude or codex');
+}
 const packets = {};
 const realScenes = manifest.scenes.map(scene => ({ ...scene, kind: 'real' }));
 if (new Set(realScenes.map(scene => scene.name)).size !== realScenes.length) throw Error('Review scene names must be unique.');
@@ -178,6 +182,7 @@ const packet = {
   keyCommitment,
   protocol: 'target-first-ab',
   reviewExitsRequired: true,
+  ...(deferredReviewer ? { deferredReviewer } : {}),
   frozenAt: manifest.frozenAt,
   heldOutDraw: manifest.heldOutDraw ? JSON.parse(await readFile(resolve(sourceDir, manifest.heldOutDraw), 'utf8')) : null,
   scenePlan: scenes.map(({ name, kind }) => ({ name, kind })),
@@ -194,6 +199,11 @@ const packetBytes = JSON.stringify(packet, null, 2) + '\n';
 await writeFile(packetPath, packetBytes, { flag: 'wx', mode: 0o600 });
 await writeFile(join(receivedDir, 'key.commitment'), keyCommitment + '\n', { flag: 'wx', mode: 0o600 });
 const exits = Object.fromEntries(await Promise.all(reviewers.map(async reviewer => {
+  if (reviewer === deferredReviewer) {
+    await Promise.all(['stdout', 'stderr'].map(name =>
+      writeFile(join(receivedDir, reviewer + '.' + name), '', { flag: 'wx', mode: 0o600 })));
+    return [reviewer, { code: null, signal: null, error: 'Review deferred before launch' }];
+  }
   const { prompt, panels, cwd } = packets[reviewer];
   const { args, stdin } = reviewInvocation(reviewer, prompt, panels);
   return [reviewer, await run(reviewer, args, cwd, stdin)];

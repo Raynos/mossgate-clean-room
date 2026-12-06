@@ -110,4 +110,12 @@ test('a missing reviewer leaves a verifiable partial seal and only that judge ne
   assert.equal(complete.judges.codex.calibrated, true);
   assert.equal(complete.judges.codex.session, 'replacement');
   assert.deepEqual(JSON.parse(await read(receipt.seal)), seal);
+
+  const deferred = await receiveBlindPacket(root, manifest, { ...env, LOOK_DEFER_REVIEWER: 'codex' });
+  const deferredReceipt = JSON.parse(await readFile(join(deferred, 'receipt.json'), 'utf8'));
+  assert.equal(JSON.parse(await readFile(join(deferred, deferredReceipt.packet), 'utf8')).deferredReviewer, 'codex');
+  const waiting = verifyBlindReceipt(deferred, deferredReceipt);
+  assert.equal(waiting.judges.claude.calibrated, true);
+  assert.equal(waiting.judges.codex.calibrated, false);
+  assert.match(waiting.judges.codex.transportError, /Review deferred before launch/);
 });
