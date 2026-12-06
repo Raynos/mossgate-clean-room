@@ -1,4 +1,4 @@
-import { leafShelf } from './crown';
+import { oldOakBough } from './oak-crown';
 // The Oldoak Thicket: the Great Oak over the way down, the Canopy Walk through
 // the crowns of the old oaks, and the woodland's small stories.
 import * as THREE from 'three';
@@ -28,7 +28,14 @@ export function buildGreatOak(ps: PropSet, H: Heights): void {
   // bark ridges
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2 + r() * 0.2;
-    W.limb(tx + Math.cos(a) * 3.4, y0 + 0.5, tz + Math.sin(a) * 3.4, tx + Math.cos(a) * 2.45, y0 + 12 + r() * 4, tz + Math.sin(a) * 2.45, 0.32, 0.12, 4, { color: BARK, colorTop: BARK_TOP });
+    const height = 12 + r()*4;
+    const rib: [number,number,number,number][] = [];
+    for (let j = 0; j < 7; j++) {
+      const t = j/6, turn = a+.45*Math.sin(t*4.1+i)-.45*Math.sin(i)+.38*t;
+      const width = 2.48+1.30*Math.pow(1-t,4);
+      rib.push([tx+Math.cos(turn)*width,y0+.3+t*height,tz+Math.sin(turn)*width,.16+.31*(1-t)]);
+    }
+    W.sweep(rib,6,{color:BARK_DARK,colorTop:i%3 ? BARK : BARK_TOP});
   }
   L.cyl(3.55, 4.3, 1.4, 14, [tx, y0 - 0.3, tz], { color: 0x3a6e2a, colorTop: 0x6fa83e, lumpy: 0.1, seed: 52 }); // moss skirt
   ps.cyl(tx, y0 + 9, tz, 2.7, 9);
@@ -41,9 +48,16 @@ export function buildGreatOak(ps: PropSet, H: Heights): void {
     const a = (i / boughs) * Math.PI * 2 + 0.4 + r() * 0.3;
     const y1 = y0 + 15 + r() * 2, d = 10 + r() * 3;
     const e: V3 = [tx + Math.cos(a) * d, y0 + 23 + r() * 4, tz + Math.sin(a) * d];
-    W.limb(tx + Math.cos(a) * 1.2, y1, tz + Math.sin(a) * 1.2, e[0], e[1], e[2], 1.6, 0.75, 8, { color: BARK, colorTop: BARK_TOP, lumpy: 0.12, seed: 60 + i });
     const f: V3 = [tx + Math.cos(a + 0.25) * (d + 6), e[1] + 3 + r() * 2, tz + Math.sin(a + 0.25) * (d + 6)];
-    W.limb(e[0], e[1], e[2], f[0], f[1], f[2], 0.75, 0.35, 6, { color: BARK_TOP });
+    const c = Math.cos(a), sn = Math.sin(a);
+    const shoulder: V3 = [tx+c*d*.38-sn*.95,y1+4.1,tz+sn*d*.38+c*.95];
+    const elbow: V3 = [tx+c*d*.72+sn*.72,e[1]-.96,tz+sn*d*.72-c*.72];
+    W.sweep([[tx+c,y1-.8,tz+sn,2.22],[...shoulder,1.61],[...elbow,1.22],
+      [...e,.91],[(e[0]+f[0])*.5,e[1]+.75,(e[2]+f[2])*.5,.68],[...f,.26]],
+      9,{color:BARK_DARK,colorTop:BARK_TOP},.94,(t,a)=>1+.09*Math.cos(3*a+t*4));
+    W.sweep([[...shoulder,1.02],[elbow[0]-sn*2,elbow[1]+.1,elbow[2]+c*2,.72],
+      [e[0]-sn*3.1,e[1]+1.9,e[2]+c*3.1,.46],[e[0]-sn*4.8,e[1]+5,e[2]+c*4.8,.16]],
+      7,{color:BARK_DARK,colorTop:BARK_TOP});
     ends.push(e, f);
   }
   W.limb(tx, y0 + 17, tz, tx + 1, y0 + 30, tz - 1, 1.5, 0.7, 8, { color: BARK, colorTop: BARK_TOP, lumpy: 0.1, seed: 70 });
@@ -53,7 +67,7 @@ export function buildGreatOak(ps: PropSet, H: Heights): void {
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2 + r() * 0.2, d = 15 + r() * 3.5;
     const rad = 5.4 + r() * 2;
-    leafShelf(L, tx + Math.cos(a)*d, y0 + 24 + r()*4, tz + Math.sin(a)*d, rad, 0.73, r()*6,
+    oldOakBough(ps.oldOak, tx + Math.cos(a)*d, y0 + 24 + r()*4, tz + Math.sin(a)*d, rad, 0.73, r()*6,
       k, leafCol(k)[0], leafCol(k)[1], true, [0.02,0.10]);
     k++;
   }
@@ -61,20 +75,21 @@ export function buildGreatOak(ps: PropSet, H: Heights): void {
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + 0.3 + r() * 0.3, d = 8 + r() * 3;
     const rad = 6.4 + r() * 1.8;
-    leafShelf(L, tx + Math.cos(a)*d, y0 + 31 + r()*3, tz + Math.sin(a)*d, rad, 0.79, r()*6,
+    oldOakBough(ps.oldOak, tx + Math.cos(a)*d, y0 + 31 + r()*3, tz + Math.sin(a)*d, rad, 0.79, r()*6,
       k, leafCol(k)[0], leafCol(k)[1], true, [0.02,0.08]);
     k++;
   }
   // the crown
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2;
-    leafShelf(L, tx + Math.cos(a)*3, y0 + 36 + i, tz + Math.sin(a)*3, 6.5, 0.7, r()*6,
+    oldOakBough(ps.oldOak, tx + Math.cos(a)*3, y0 + 36 + i, tz + Math.sin(a)*3, 6.5, 0.7, r()*6,
       120+i, GREENS[3][0], i === 1 ? GOLDEN[1] : GREENS[3][1], true, [0.02,0.08]);
   }
   // a few low hanging fronds and golden flecks under the canopy
   for (let i = 0; i < 10; i++) {
     const e = ends[i % ends.length];
-    L.cone(1.4, 5 + r() * 3, 5, [e[0] + (r() - 0.5) * 3, e[1] - 4.5, e[2] + (r() - 0.5) * 3, Math.PI, r() * 6, 0], { color: 0xbdd66a, colorTop: 0x5f9440, sway: [0.6, 0.1] });
+    const length = 5+r()*3, x=e[0]+(r()-.5)*3, z=e[2]+(r()-.5)*3, yaw=r()*6;
+    oldOakBough(ps.oldOak,x,e[1]-.68,z,length*.25,.86,yaw,800+i,0x164b38,0x749841,false,[.10,.32]);
   }
 
   // ---- great roots snaking out over the clearing (not toward the hole: the arch roots go there)

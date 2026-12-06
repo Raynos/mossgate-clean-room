@@ -1,3 +1,4 @@
+import { oakLeafPigment } from '../world/oak-crown';
 // The building kit: cottages, walls, braziers, carts... everything hand-placed.
 // Props are merged into a few big meshes per PropSet (stone, wood, leaf, glow).
 import * as THREE from 'three';
@@ -39,6 +40,7 @@ function mats() {
 export class PropSet {
   readonly stone = new Geo();
   readonly wood = new Geo();
+  readonly oldOak = new Geo();
   readonly leaf = new Geo();
   readonly glowG = new Geo();
   /** Painted as leaf is, but casts no shadow: for what hangs in the air (a ring over a tarn would lay a dark ring on it). */
@@ -48,7 +50,7 @@ export class PropSet {
   private m = new THREE.Matrix4();
   private yaw = 0;
   private stack: { m: THREE.Matrix4; yaw: number }[] = [];
-  private geos = [this.stone, this.wood, this.leaf, this.glowG, this.air];
+  private geos = [this.stone, this.wood, this.leaf, this.glowG, this.air, this.oldOak];
 
   /** Run `fn` with everything placed at (x,y,z), turned by ry, scaled by s. */
   at(x: number, y: number, z: number, ry: number, s: number, fn: () => void): void {
@@ -102,11 +104,21 @@ export class PropSet {
     add(this.stone, m.stone, true);
     add(this.wood, m.wood, true);
     add(this.leaf, m.leaf, true);
+    if (this.oldOak.vertexCount) {
+      if (!oldOakMaterial) {
+        oldOakMaterial = toon({ vertexColors: true, wind: 0.12, rim: 0.10 });
+        oldOakMaterial.defines.OAK_FOLIAGE = '';
+        oldOakMaterial.defines.ANCIENT_CROWN = '';
+        oldOakMaterial.uniforms.uOakPigment = { value: oakLeafPigment() };
+      }
+      add(this.oldOak, oldOakMaterial, true);
+    }
     add(this.glowG, m.glow, false);
     add(this.air, m.leaf, false);
     return g;
   }
 }
+let oldOakMaterial: THREE.ShaderMaterial | undefined;
 const _up = new THREE.Vector3(0, 1, 0);
 
 /** Cut a merged geometry into one geometry per `cell`-metre tile (by triangle centre), keeping every attribute. */

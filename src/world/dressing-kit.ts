@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mulberry32, type Rng } from '../core/math';
 import { leafShelf } from './crown';
+import { oldOakBough } from './oak-crown';
 import { C, PropSet } from '../art/kit';
 
 export type Ground = (x: number, z: number) => number;
@@ -204,6 +205,18 @@ export function bigTrunk(ps: PropSet, x: number, y0: number, z: number, h: numbe
     [x+lean,y0+h*0.46,z-lean*0.7,r0*0.79+r1*0.21],
     [x+lean*1.32,y0+h*0.72,z+lean*0.32,r0*0.30+r1*0.70],[x+lean,y0+h,z+lean*0.5,r1]],
     9,{color:BARK,colorTop:BARK_TOP,speckle:0.09});
+  // Low helical buttresses divide round the trunk and feed the high forks.
+  for (let i = 0; i < 6; i++) {
+    const angle = i * Math.PI / 3 + seed * 0.38;
+    const rib: [number, number, number, number][] = [];
+    for (let j = 0; j < 7; j++) {
+      const t = j / 6, a = angle + 0.54*Math.sin(t*4+i) + t*0.54;
+      const width = r0*(1-t)+r1*t;
+      rib.push([x+lean*t+Math.cos(a)*width*.95, y0+h*t*.96,
+        z+Math.sin(a)*width*.95, width*(.26+.08*Math.cos(t*8+i))]);
+    }
+    W.sweep(rib,5,{color:BARK_DARK,colorTop:i % 2 ? BARK : BARK_TOP});
+  }
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + r() * 0.5;
     W.limb(x + Math.cos(a) * r0 * 0.5, y0 + r0 * 1.2, z + Math.sin(a) * r0 * 0.5, x + Math.cos(a) * r0 * 2.1, y0 - 0.25, z + Math.sin(a) * r0 * 2.1, r0 * 0.42, r0 * 0.16, 5, { color: BARK_DARK, colorTop: BARK, seed: seed + i });
@@ -217,16 +230,19 @@ export function bigTrunk(ps: PropSet, x: number, y0: number, z: number, h: numbe
     const a = (i / 4) * Math.PI * 2 + r() * 0.8, y = y0 + h * (crownFrom + r() * 0.15);
     const ex = x + Math.cos(a) * (3 + r() * 2), ez = z + Math.sin(a) * (3 + r() * 2), ey = top + 1 + r() * 2;
     const bendX=x+(ex-x)*0.48+Math.sin(a)*0.58, bendZ=z+(ez-z)*0.48-Math.cos(a)*0.58;
-    W.sweep([[x+lean*0.8,y,z,r1*0.58],[bendX,y+(ey-y)*0.56,bendZ,r1*0.37],[ex,ey,ez,r1*0.17]],
+    W.sweep([[x+lean*0.8,y-.48,z,r1*.83],
+      [x+(bendX-x)*.52,y+(ey-y)*.34,z+(bendZ-z)*.52,r1*.62],
+      [bendX,y+(ey-y)*.56,bendZ,r1*.49],
+      [ex-(ex-bendX)*.30,ey-.91,ez-(ez-bendZ)*.30,r1*.35],[ex,ey+.53,ez,r1*.15]],
       6,{color:BARK,colorTop:BARK_TOP});
     const spurX=bendX+Math.sin(a)*1.75, spurZ=bendZ-Math.cos(a)*1.75;
     W.limb(bendX,y+(ey-y)*0.56,bendZ,spurX,ey-0.3,spurZ,r1*0.24,r1*0.09,5,{color:BARK,colorTop:BARK_TOP});
-    leafShelf(L,spurX,ey+0.38,spurZ,2.30,0.68,a,seed+i,0x2d6344,0x86a84d,false,[0.05,0.25]);
+    oldOakBough(ps.oldOak,spurX,ey+0.38,spurZ,2.65,0.91,a,seed+i,0x2d6344,0x86a84d,false,[0.05,0.25]);
     const gc = GREENS[Math.floor(r() * GREENS.length)];
-    leafShelf(L, ex, ey + 1.52, ez, 2.6 + r()*1.4, 0.74, r()*6, seed*13+i, gc[0], gc[1], true, [0.05,0.25]);
+    oldOakBough(ps.oldOak, ex, ey + 1.52, ez, 3.1 + r()*1.55, 0.98, r()*6, seed*13+i, gc[0], gc[1], true, [0.05,0.25]);
   }
   const gc = GREENS[Math.floor(r() * GREENS.length)];
-  leafShelf(L, x + lean, top + 3.2, z, 3.7, 0.76, r()*6, seed*7, gc[0], gc[1], true, [0.05,0.2]);
+  oldOakBough(ps.oldOak, x + lean, top + 4.3, z, 4.55, 1.05, r()*6, seed*7, gc[0], gc[1], true, [0.05,0.2]);
 }
 
 /** A pennant pole: a tall post with a swallow-tailed flag. */

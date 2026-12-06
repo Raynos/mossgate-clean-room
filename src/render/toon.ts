@@ -230,6 +230,20 @@ void main() {
     albedo *= mix(vec3(1.0),pigment,leaf*daylight);
     albedo += vec3(0.097,0.10,0.018)*leaf*rim*daylight*smoothstep(0.50,0.73,fleck);
   #endif
+  #if defined(ANCIENT_CROWN)
+    // Shoots turn into the sky together on each outer shoulder. The finer
+    // leaf marks stay anchored to the resting bough as the wind moves it.
+    vec2 shoots = texture2D(uOakPigment, vOakUV * 0.72).rg;
+    float bank = texture2D(uNoiseTex, vOakUV * 0.31).g;
+    float edge = dot(N,uSunDir)*0.48 + N.y*0.48 + (bank-0.50)*1.35;
+    float leafBank = texture2D(uNoiseTex, vOakUV * 0.74 + vec2(.28,.73)).r;
+    float scallop = texture2D(uNoiseTex, vOakUV * 1.23 + vec2(.11,.47)).b;
+    float skylight = smoothstep(0.32,0.50,edge + (leafBank-.5)*1.66 + (scallop-.5)*.82);
+    float fleck = smoothstep(0.20,0.66,shoots.r);
+    albedo *= mix(vec3(0.33,0.57,0.71),vec3(1.13,1.05,0.74),skylight);
+    albedo += fleck * mix(vec3(0.010,0.035,0.023), vec3(0.32,0.27,0.045),
+      smoothstep(0.02,0.60,edge)*(.55+.45*shoots.g));
+  #endif
   #if defined(FIELD_BOULDER) && defined(LOOK_CEL)
     // Warm exposures alternate with violet-grey mineral in the tilted bed.
     // Lichen takes hold in clusters on sheltered shoulders. All marks are
@@ -474,6 +488,11 @@ void main() {
       col += leaf*mark*(1.0-litShoot*sh)*vec3(.017,.033,.017);
       col += leaf*litShoot*sh*mark*(.52+.48*frond.g)*uSunColor*vec3(.29,.235,.062);
     #endif
+  #endif
+  #ifdef ANCIENT_CROWN
+    // Close stands carry a dark joined mid-tone between islands of sun.
+    col *= mix(vec3(.27,.46,.49), vec3(1.04,.97,.72), skylight);
+    col += vec3(.115,.075,.001)*skylight*sh*(1.0-uLamp.y);
   #endif
   col = mix(col, uFlash.rgb, uFlash.a);
   col = applyFog(col, vWp, pl);

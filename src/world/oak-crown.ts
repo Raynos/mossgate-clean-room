@@ -150,6 +150,108 @@ function shoot(variant: number): THREE.BufferGeometry {
   return geom;
 }
 
+// A terminal fan has one arched shoulder with five smaller rounded leading
+// lobes. Adjacent lobes share vertices all the way into the shaded underside.
+function matureFan(variant: number): THREE.BufferGeometry {
+  const key = 'mature-fan-' + variant;
+  const previous = cached.get(key);
+  if (previous) return previous;
+  const random = mulberry32(6231+variant*89);
+  const sag = Array.from({length:5},()=>.09+random()*.22);
+  const points = [0,-.54,0], indices: number[] = [];
+  const sides = 15;
+  for (const [radius,height] of [[.72,-.34],[1,.02],[.77,.41]]) {
+    for (let i=0; i<sides; i++) {
+      const a = i*Math.PI*2/sides, lobe = i%3 ? 1 : 0;
+      const reach = radius*(.83+.20*lobe+.11*Math.cos(a*2+.42*variant));
+      const tip = lobe*sag[Math.floor(i/3)]*radius;
+      points.push(Math.cos(a)*reach, height-tip+.12*Math.sin(a+.3*variant),Math.sin(a)*reach);
+    }
+  }
+  const top=points.length/3;
+  points.push(-.16,.7,.03);
+  for (let i=0; i<sides; i++) {
+    const a=1+i,b=1+(i+1)%sides;
+    indices.push(0,a,b);
+    for (let j=0; j<2; j++) {
+      const u=a+j*sides,v=b+j*sides;
+      indices.push(u,u+sides,v,v,u+sides,v+sides);
+    }
+    indices.push(a+2*sides,top,b+2*sides);
+  }
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  geom.setIndex(indices);
+  geom.computeVertexNormals();
+  cached.set(key,geom);
+  return geom;
+}
+
+// Two folded leaves at the end of one twig. These small silhouettes also
+// appear in the shadow pass, so each leaf uses only four triangles.
+function fringe(variant: number): THREE.BufferGeometry {
+  const key = 'old-fringe-' + variant;
+  const previous = cached.get(key);
+  if (previous) return previous;
+  const points: number[] = [], indices: number[] = [];
+  for (let i = 0; i < 2; i++) {
+    const side = i ? 1 : -1, length = .74 + .15*Math.sin(variant+i);
+    const base = points.length/3;
+    for (const [t,w,y] of [[0,0,0],[.49,-.22,-.06],[1,0,-.27],[.58,.20,.02],[.54,0,.12]]) {
+      points.push(t*length+i*.14,y,t*side*.27+w);
+    }
+    for (let j=0; j<4; j++) indices.push(base+j,base+4,base+(j+1)%4);
+  }
+  const mesh = new THREE.BufferGeometry();
+  mesh.setAttribute('position', new THREE.Float32BufferAttribute(points,3));
+  mesh.setIndex(indices);
+  mesh.computeVertexNormals();
+  cached.set(key,mesh);
+  return mesh;
+}
+
+// Old forest oaks carry foliage out along fans of smaller limbs. Each fan
+// has a shaded shoulder behind overlapping sprays and a ragged outer edge.
+export function oldOakBough(
+  g: Geo, x: number, y: number, z: number, radius: number, squash: number,
+  yaw: number, seed: number, bottom: number, top: number, full: boolean, sway: [number, number],
+): void {
+  const random = mulberry32(seed * 29 + 6113);
+  const pigment = new THREE.Color(top);
+  const middle = pigment.clone().lerp(new THREE.Color(0x44783c), 0.52).getHex();
+  const sun = pigment.lerp(new THREE.Color(0xc7d855), 0.34).getHex();
+  const shade = new THREE.Color(bottom).lerp(new THREE.Color(0x174e44), 0.64).getHex();
+  const count = full ? 6 : 4;
+  g.push().move(x, y, z).rot(0, yaw, 0).scale(radius, radius * squash, radius);
+  // The low fork gradually widens into the shared inner part of a bough.
+  g.push().move(-0.08, -0.01, 0).scale(0.96, 1.02, 0.83);
+  g.add(spray(seed % 8, 13), { color: shade, colorTop: middle, sway });
+  g.pop();
+  for (let i = 0; i < count; i++) {
+    const angle = i * 2.39996 + 0.36 * random();
+    const along = 0.48 + 0.26 * random();
+    const cx = along * Math.cos(angle), cz = along * Math.sin(angle) * 0.82;
+    const cy = -0.05 + 0.28 * Math.cos(angle + 0.7) + 0.32 * random();
+    const span = 0.51 + 0.25 * random();
+    g.push().move(cx, cy, cz).rot(0, -angle, 0).scale(span, span * 0.79, span * 0.78);
+    g.add(matureFan((seed + 3 * i) % 8), { color: shade, colorTop: i % 3 === 1 ? sun : top, sway });
+    // The underside trails beyond the last fork in clumps of small leaves.
+    // Independent angles and heights break the outline from above and below.
+    for (let j = 0; j < 4; j++) {
+      const side = (j - 1.5) * 0.30;
+      const lit = j === 1 && Math.cos(angle + 0.7) > -0.15;
+      g.push().move(0.42 + 0.10*random(), lit ? 0.31 : -0.10, side)
+        .rot(0, -side + 0.2*random(), lit ? 0.10 : -0.36 - 0.44*random())
+        .scale(0.61 + 0.26*random(), 0.8, 0.78);
+      g.add(fringe((seed + i + j) % 8), { color: lit ? middle : 0x174c42,
+        colorTop: lit ? sun : 0x437c49, sway });
+      g.pop();
+    }
+    g.pop();
+  }
+  g.pop();
+}
+
 // Sample the outside of the overlapping bough volumes from a point in the
 // heart of the tree. This makes one continuous shadowed lower crown, with
 // the shoulders of individual limbs still swelling through its surface.
