@@ -7,7 +7,7 @@ import { mulberry32, type Rng } from '../core/math';
 import { BOUNCERS, SWINGS, ZIPLINES } from '../game/data/rigs';
 import { G } from '../render/globals';
 import { caveEaves, caveFlagstones } from './cave-stone';
-import { matureCap } from './fungus-cap';
+import { matureCap, type FungusHue } from './fungus-cap';
 import { UPDRAFT_FOOT } from '../game/updraftride';
 import { ventKerb, windColumn, windRibbons } from './dressing-props';
 import type { Heights } from './heights';
@@ -30,7 +30,7 @@ export const UNDER_NPCS: Record<string, [number, number, number]> = {
 export const TOAD_CAPS: { x: number; y: number; z: number; r: number }[] = [];
 
 // ---------------------------------------------------------------- pieces
-const HUES: Record<string, [cap: number, capTop: number, spot: number]> = {
+const HUES: Record<FungusHue, [cap: number, capTop: number, spot: number]> = {
   red: [0xb8402c, 0xe8683a, 0xfff0d0],
   amber: [0xc47a22, 0xf2b84a, 0xfff2c8],
   teal: [0x1f8a84, 0x58d8c0, 0xd8fff0],
@@ -40,7 +40,7 @@ const HUES: Record<string, [cap: number, capTop: number, spot: number]> = {
 };
 
 /** A toadstool at the origin. Caps a couple of metres across bounce you. */
-function toadstool(ps: PropSet, h: number, r: number, hue: keyof typeof HUES, lit: number, seed: number, lean = 0): void {
+function toadstool(ps: PropSet, h: number, r: number, hue: keyof typeof HUES, lit: number, seed: number, lean = 0, zone?: UnderZone): void {
   const [c0, c1, sp] = HUES[hue];
   const W = ps.wood, L = ps.leaf, rs = r * 0.2 + 0.05;
   const tx = Math.sin(seed * 1.7) * lean * h, tz = Math.cos(seed * 2.3) * lean * h;
@@ -60,10 +60,10 @@ function toadstool(ps: PropSet, h: number, r: number, hue: keyof typeof HUES, li
   L.lathe([[rs * 0.84, ry - h * 0.012], [rs * 0.84 + rw * 0.35, ry - h * 0.02], [rs * 0.84 + rw * 0.75, ry - h * 0.05], [rs * 0.84 + rw, ry - h * 0.09], [rs * 0.84 + rw * 0.9, ry - h * 0.045], [rs * 0.84 + rw * 0.5, ry - h * 0.004], [rs * 0.84, ry + h * 0.012]], 9, [sx(ru), 0, sz(ru)], { color: 0xc9bd9c, colorTop: 0xfff6e0, lumpy: rs * 0.12, seed: seed + 3 });
   ps.cyl(0, h * 0.4, 0, rs * 1.1, h * 0.42);
   if (r >= 1.3) ps.cyl(tx, h * 0.94, tz, r * 0.92, h * 0.1);
-  if (r >= 1.3 && h >= 2.2 && r < h * 1.1) {
+  if ((zone === 'market' || zone === 'glowworm') && r >= 1.3 && h >= 2.2 && r < h * 1.1) {
     ps.at(tx, 0, tz, 0, 1, () => matureCap(ps, {
       radius: r, crown: h * 1.071, edge: h * .88, neck: h * .705, collar: rs / r * .93,
-      seed, colors: HUES[hue], red: hue === 'red',
+      seed, colors: HUES[hue], hue, market: zone === 'market',
     }));
     // Ripened toes and moss collect inside the stalk's existing swollen foot.
     for(let i=0;i<4;i++){
@@ -300,7 +300,7 @@ function shroomHouse(ps: PropSet, s: number, hue: keyof typeof HUES, seed: numbe
   ps.at(0, 0, 0, 0, s, () => {
     W.lathe([[0, -0.3], [2.5, -0.3], [2.25, 0.8], [1.95, 2.2], [2.05, 3.3], [0, 3.4]], 10, [0, 0, 0], { color: 0xcfc4a4, colorTop: 0xf4ecd4, lumpy: 0.07, seed });
     matureCap(ps, { radius:4.19, crown:5.86, edge:3.30, neck:3.02, collar:.44,
-      seed, colors: HUES[hue], red: hue === 'red', house:true });
+      seed, colors: HUES[hue], hue, market: true, house:true });
     // door, step, windows, a crooked chimney
     W.cyl(0.78, 0.78, 0.16, 10, [0, 1.05, 2.12, Math.PI / 2, 0, 0], { color: 0x6a3f24, colorTop: 0x9a6236 });
     W.cyl(0.92, 0.92, 0.1, 10, [0, 1.05, 2.06, Math.PI / 2, 0, 0], { color: 0x3c2a1c });
@@ -501,7 +501,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     for (let i = 0; i < n * F.big; i++) tryAt((x, z, p) => {
       if (p.head < 7 || !flat(x, z)) return;
       const h = Math.min(p.head * 0.6, 2.4 + r() * r() * 7), cr = h * (0.42 + r() * 0.2), hue = pick();
-      ps.at(x, p.f, z, r() * TAU, 1, () => toadstool(ps, h, cr, hue, 0.25 + r() * 0.3 * F.lit, Math.floor(r() * 1e4), 0.06 + r() * 0.1));
+      ps.at(x, p.f, z, r() * TAU, 1, () => toadstool(ps, h, cr, hue, 0.25 + r() * 0.3 * F.lit, Math.floor(r() * 1e4), 0.06 + r() * 0.1, zone));
       pool(x, z, cr * 2.2 + 3, HUES[hue][1], 0.75);
       if (cr >= 1.3) BOUNCERS.push({ x, y: p.f + h * 1.04, z, r: cr * 0.9, power: 11 + Math.min(5, h * 0.5) });
     }, 2.5);
@@ -640,7 +640,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     const ex = pit.x - dz * 11, ez = pit.z + dx * 11, lx = ax + dx * (mid - 19) - dz * 3, lz = az + dz * (mid - 19) + dx * 3;
     ps.wood.limb(ex, pit.floor - 0.5, ez, lx, H.floorAt(lx, lz) + 7, lz, 0.3, 0.2, 6, { color: 0x4a3626, colorTop: 0x6e5236 });
     ZIPLINES.push({ id: 'swing_root', a: [ex, pit.floor + 0.2, ez], b: [lx, H.floorAt(lx, lz) + 0.3, lz], speed: 10, label: 'Climb the root' });
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, x = pit.x + Math.cos(a) * 9, z = pit.z + Math.sin(a) * 9; ps.at(x, pit.floor, z, a, 1, () => toadstool(ps, 2 + (i % 3), 2.2 + (i % 2) * 0.8, i % 2 ? 'blue' : 'violet', 0.6, i * 7, 0.08)); BOUNCERS.push({ x, y: pit.floor + (2 + (i % 3)) * 1.04, z, r: 2 + (i % 2) * 0.7, power: 12 }); }
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, x = pit.x + Math.cos(a) * 9, z = pit.z + Math.sin(a) * 9; ps.at(x, pit.floor, z, a, 1, () => toadstool(ps, 2 + (i % 3), 2.2 + (i % 2) * 0.8, i % 2 ? 'blue' : 'violet', 0.6, i * 7, 0.08, 'glowworm')); BOUNCERS.push({ x, y: pit.floor + (2 + (i % 3)) * 1.04, z, r: 2 + (i % 2) * 0.7, power: 12 }); }
   }
 
   // The flooded gallery of the Drowned Steps stands along the south wall of
