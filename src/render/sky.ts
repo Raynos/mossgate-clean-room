@@ -353,10 +353,10 @@ export class Sky {
     // arc reaches into the meadow and throws individual tree shadows across
     // it. The disk, terrain shadows and reflections all follow this direction.
     const lift = LOOK === 'cel' ? 0.45 * (1 - arc) * smoothstep(0.12, 0.37, arc) : 0;
-    // The first direct light clears the rim of the Hollow before it reaches
-    // the valley floor. Keep the visible disk and the shadows on one arc.
+    // At 06:24 the clear sun is 21° high. The east ridge still shades
+    // the lower stones as the first light reaches the exposed coping.
     const firstLight = LOOK === 'cel' && this.tod < 0.5
-      ? 0.26 * smoothstep(-0.03, 0.10, arc) * (1 - smoothstep(0.13, 0.34, arc))
+      ? 0.305 * smoothstep(-0.03, 0.10, arc) * (1 - smoothstep(0.13, 0.34, arc))
         * (1 - this.overcast) * (1 - this.mistfall)
       : 0;
     this.trueSun.set(Math.cos(th), arc * 0.86 + lift, arc * 0.42 + 0.22);
