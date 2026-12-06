@@ -289,9 +289,39 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       0.095,0.08,5,{color:C.timber,colorTop:C.timberLight});
     W.box(0.37,0.15,1.58,[front,base+1.85,doorZ],{color:C.timberLight});
     S.box(0.64,0.16,1.40,[front,0.15,doorZ],{color:C.stone,colorTop:C.stoneLight});
+    // Deep-set twin lights beneath one lintel fill the other half of the bay.
+    const lightZ = -d * 0.24, lightY = base + h * 0.58;
+    W.box(0.24,0.98,1.27,[front,lightY,lightZ],{color:0x423629});
+    for (const pane of [-1,1]) {
+      Gl.box(0.025,0.53,0.34,[front+sx*0.13,lightY+0.05,lightZ+pane*0.25],{color:0xeaac59});
+      W.box(0.08,0.06,0.38,[front+sx*0.15,lightY+0.03,lightZ+pane*0.25],{color:C.timber});
+    }
+    W.box(0.40,0.12,1.52,[front,lightY-0.48,lightZ],{color:C.timberLight});
     W.box(0.1, 0.13, d - 0.1, [ex, base + 0.08, 0], { color: C.timber });
     W.box(0.06, 0.5, 0.46, [ex + sx * 0.02, base + h + rise * 0.2, 0], { color: o.shutter ?? C.clothGreen, flat: true });
     W.box(0.08, 0.07, 0.6, [ex + sx * 0.03, base + h + rise * 0.2 - 0.29, 0], { color: C.timber });
+  }
+  if (o.open) for (const sx of [-1,1]) {
+    // Split boards vent the manger on both closed ends of the stable.
+    const x = sx*(w/2+0.14);
+    W.box(0.14,1.36,2.52,[x,base+h*0.54,0],{color:0x45392c});
+    for (let plank=0;plank<7;plank++) {
+      W.box(0.13,1.06,0.23,[x+sx*0.095,base+h*0.51,(plank-3)*0.34],
+        {color:plank%2 ? 0x84623e : 0x98794d,colorTop:0xb09560});
+    }
+    W.box(0.32,0.15,2.77,[x,base+h*0.54-0.67,0],{color:C.timberLight});
+  }
+  if (!o.open) for (const side of [-1,1]) {
+    // Worn lime reveals short runs of fieldstone at the damp foot of the wall.
+    const z = side*(d/2+0.045);
+    for (const end of [-1,1]) {
+      for (let block=0;block<4;block++) {
+        const x = end*(w/2 - 0.36 - block*0.41);
+        const hh = 0.48 - block*0.068;
+        S.ico(1,0,[x,base+hh*0.20,z,0,0,end*0.08,0.34,hh,0.15],
+          {color:0x797455,colorTop:0xb0a084});
+      }
+    }
   }
   // gable ends
   const gz = d / 2 + 0.1;
@@ -301,7 +331,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     W.box(0.1, 0.14, gz * 1.5, [sx * (w / 2 + 0.03), base + h + rise * 0.4, 0], { color: C.timber });
   }
   // the turf roof, thick, with a plank fascia
-  const half = d / 2 + 0.95, len = w + 1.58;
+  const half = d / 2 + 1.04, len = w + 1.78;
   const roofSeed = o.seed ?? 1, roofRng = mulberry32(8100 + roofSeed);
   const sod = [[0x486d35, 0x89a545], [0x526e32, 0xb1b451], [0x3e6943, 0x819d4e], [0x536e36, 0xa2ab46]][Math.abs(roofSeed) % 4];
   L.add(archRoof(len, half, rise + 0.35, 12, 0.25, false, o.seed ?? 1), { color: sod[0], colorTop: sod[1] }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
@@ -331,77 +361,47 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       W.limb(end, eave+0.12, side*half*0.48, end, eave+rise*0.55, side*half*0.48, 0.078, 0.067, 4, {color:C.timberLight});
     }
   }
-  // Each bay between the rafters carries a bed of earth. Cut its turf edge
-  // against the sky. All plants sample the same roof profile as the mesh.
-  const bays = Math.max(3, Math.round(len / 1.45));
-  for (let i = 0; i < bays; i++) {
-    const x = len * ((i + 0.5) / bays - 0.5);
-    for (const side of [-1, 1]) {
-      const lip = base + h - 0.05 - 0.24 * (rise + 0.35) + roofSag(x, len, roofSeed);
-      const depth = 0.19 + roofRng() * 0.17;
-      L.ico(1, 0, [x, lip + 0.07, side * (half * 0.98), 0.1, 0, side * 0.09,
-        len / bays * (0.63 + roofRng() * 0.19), depth, 0.30], {color:0x40682e,colorTop:0xa1c14c});
-      const az = 0.48 + roofRng() * 0.68;
-      const a = side === 1 ? az : Math.PI - az;
-      const py = base + h - 0.05 + turfProfile(a)*(rise+0.35) + roofSag(x, len, roofSeed);
-      const pitch = Math.atan2((turfProfile(a+0.01) - turfProfile(a-0.01)) * (rise + 0.35), 0.02 * Math.sin(a) * half);
-      L.ico(1, 0, [x, py + 0.03, Math.cos(a) * half, pitch, 0, 0, len / bays * 0.66, 0.07, 0.55],
-        {color:side === 1 ? 0x648c36 : 0x5b8536,colorTop:0xadca57});
-      if ((i + side + roofSeed) % 3 === 0) {
-        for (let stem = 0; stem < 3; stem++) {
-          const px = x + (stem - 1) * 0.13, qy = py + 0.14 + stem * 0.045, pz = Math.cos(a) * half;
-          L.limb(px, py, pz, px + 0.05, qy, pz + 0.04, 0.025, 0.013, 3, {color:0x597b32,sway:[0,0.3]});
-          L.ico(0.09, 0, [px + 0.05, qy, pz + 0.04, 0, stem, 0, 1, 0.5, 1], {color:0xf3e8a2,colorTop:0xfff1cc,sway:[0.25,0.35]});
+  // Rain cuts irregular shelves across the slope. Each strip folds back under
+  // its own green edge, leaving a visible bank of peat above the next course.
+  const profileHeight = rise + 0.35;
+  for (const side of [-1, 1]) {
+    for (let course = 0; course < 3; course++) {
+      const pos: number[] = [], idx: number[] = [];
+      const columns = Math.ceil(len * 3.8);
+      for (let col = 0; col <= columns; col++) {
+        const u = col / columns;
+        const x = (u - 0.5) * (len + 0.28);
+        const phase = roofSeed + side * 4.7 + course * 2.9;
+        const wave = 0.12 * Math.sin(x * 0.95 + phase) + 0.07 * Math.sin(x * 2.1 - phase)
+          + 0.053 * Math.cos(x * 5.2 + phase);
+        const lip = -0.22 + course * 0.56 + wave;
+        const top = course === 2 ? Math.PI / 2 + 0.018 : lip + 0.83;
+        const bulge = 0.30 + 0.11 * Math.cos(x * 1.3 + phase);
+        const rows = [[lip + 0.02, 0.01], [lip, bulge * 0.7], [lip + 0.10, bulge],
+          [lip * 0.6 + top * 0.4, bulge * 0.88], [lip * 0.26 + top * 0.74, bulge * 0.56], [top, 0.065]];
+        for (let row = 0; row < rows.length; row++) {
+          const [angle, depth] = rows[row];
+          const end = (Math.pow(Math.abs(2 * u - 1), 10)) * (0.1 * Math.cos(angle * 6 + phase));
+          pos.push(x + Math.sign(x) * end, base + h - 0.05 + turfProfile(angle) * profileHeight
+            + roofSag(x, len, roofSeed) + depth * Math.sin(angle),
+            side * (half + depth) * Math.cos(angle));
+          if (col === 0 || row === 0) continue;
+          const k = col * rows.length + row, n = rows.length;
+          if (side === 1) idx.push(k-n-1,k-1,k, k-n-1,k,k-n);
+          else idx.push(k-n-1,k,k-1, k-n-1,k-n,k);
         }
       }
-      // Exposed rafter tails carry the fascia above the wall.
-      W.limb(x, base + h - 0.12, side * (d/2 - 0.12), x, lip - 0.07, side * (half + 0.08), 0.12, 0.09, 4, {color:C.timber,colorTop:C.timberLight});
+      const turf = new THREE.BufferGeometry();
+      turf.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      turf.setIndex(idx);
+      turf.computeVertexNormals();
+      const colors = [[0x425331,0x829244],[0x566b31,0xa0a749],[0x74863c,0xbcaf59]][course];
+      L.add(turf, {color:colors[0],colorTop:colors[1],speckle:0.035,seed:roofSeed+course});
     }
-  }
-  // The turf creeps downhill over exposed straw. Build each mat with a raised
-  // crown, a scalloped lip and a turned-down edge that casts a local shadow.
-  for (let j = 0; j < Math.ceil(len * 2.15); j++) {
-    const along = (roofRng() - 0.5) * (len - 1.35);
-    const across = roofRng() * Math.PI;
-    const spread = 0.46 + roofRng() * 0.66;
-    const fall = 0.14 + roofRng() * 0.30;
-    const turns = 14, phase = roofRng() * Math.PI;
-    const positions: number[] = [], indices: number[] = [];
-    const surface = (x: number, a: number, lift: number) => {
-      const dz = Math.cos(a), dy = Math.sin(a);
-      positions.push(x, base + h - 0.05 + turfProfile(a) * (rise + 0.35) + roofSag(x, len, roofSeed) + lift * dy,
-        dz * (half + lift));
-    };
-    surface(along, across, 0.19);
-    for (let ring = 0; ring < 3; ring++) {
-      for (let k = 0; k < turns; k++) {
-        const angle = k * Math.PI * 2 / turns;
-        const lip = 0.78 + 0.16 * Math.sin(3 * angle + phase) + 0.11 * Math.cos(5 * angle - phase);
-        const radius = (ring === 0 ? 0.59 : 1) * lip;
-        const x = along + spread * radius * Math.cos(angle);
-        const a = across + fall * radius * Math.sin(angle);
-        const lift = ring === 0 ? 0.16 + 0.045 * Math.sin(3 * angle) : ring === 1 ? 0.10 : 0.018;
-        surface(x, a, lift);
-        const here = 1 + ring * turns + k, next = 1 + ring * turns + (k + 1) % turns;
-        if (ring === 0) indices.push(0, here, next);
-        else indices.push(here - turns, here, next, here - turns, next, next - turns);
-      }
-    }
-    const mat = new THREE.BufferGeometry();
-    mat.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    mat.setIndex(indices); mat.computeVertexNormals();
-    L.add(mat, { color: j % 6 === 1 ? 0x766632 : 0x596632, colorTop: j % 6 === 1 ? 0xccab63 : 0x9bba52, speckle: 0.060, seed: j + roofSeed });
-    // Several reed stems peep out together where rain has lifted the sod.
-    if (j % 4 === 1) {
-      const side = across < Math.PI/2 ? 1 : -1;
-      for (let k = 0; k < 5; k++) {
-        const x = along + (k - 2) * 0.071, a = across - side * fall * 0.74;
-        const tip = a - side * (0.09 + 0.13 * roofRng());
-        const rootY = base + h - 0.01 + roofSag(x, len, roofSeed);
-        W.limb(x, rootY + turfProfile(a) * (rise + 0.35), Math.cos(a) * (half+0.05),
-          x + (k - 2) * 0.031, rootY + turfProfile(tip) * (rise + 0.35), Math.cos(tip) * (half+0.06),
-          0.038, 0.019, 3, {color: k%2 ? 0xab8c48 : 0x947840, colorTop: 0xd2b165});
-      }
+    for (let bay = 0; bay < Math.ceil(len/1.5); bay++) {
+      const x = (bay + 0.5) * len / Math.ceil(len/1.5) - len/2;
+      const lip = base + h - 0.05 - 0.24 * profileHeight + roofSag(x,len,roofSeed);
+      W.limb(x,base+h-0.12,side*(d/2-0.12), x,lip-0.07,side*(half+0.08),0.12,0.09,4,{color:C.timber,colorTop:C.timberLight});
     }
   }
   // Sprouting sedum and wind-bent blades soften the cut edges of the sod.
@@ -410,7 +410,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     const x=(roofRng()-0.5)*(len-0.35), side=j%2?1:-1;
     const az=roofRng()<0.64?0.12+roofRng()*0.51:0.76+roofRng()*0.74;
     const a=side===1?az:Math.PI-az;
-    const z=Math.cos(a)*half, y=base+h-0.05+turfProfile(a)*(rise+0.35)+roofSag(x,len,roofSeed);
+    const z=Math.cos(a)*(half+0.23), y=base+h-0.05+turfProfile(a)*(rise+0.35)+roofSag(x,len,roofSeed)+0.25*Math.sin(a);
     for (let k=0;k<5;k++) {
       const angle=k*2.4+j, dx=Math.cos(angle), dz=Math.sin(angle), stalk=0.18+roofRng()*0.25;
       L.sweep([[x,y,z,0.055],[x+dx*0.09,y+stalk*0.65,z+dz*0.09,0.055],

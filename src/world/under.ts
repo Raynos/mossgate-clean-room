@@ -654,30 +654,53 @@ export class Under {
         ps.leaf.box(L + 1.5, 0.36, hw * 1.32 + 0.7, [xc, wall + 1.1, zc + s * (hw * 0.5 + 0.14), s * 0.62, 0, 0], { color: C.roofMoss, colorTop: C.roofStraw, lumpy: 0.14, seed: 40 + s });
         W.box(L + 1.7, 0.2, 0.3, [xc, wall + 0.02, zc + s * (hw + 0.72), s * 0.62, 0, 0], beam);
         for (const gx of [x0 - 0.75, x1 + 0.75]) W.box(0.16, 0.26, hw * 1.32 + 0.9, [gx, wall + 1.2, zc + s * (hw * 0.5 + 0.14), s * 0.62, 0, 0], beam);
-        for (let i = 0; i < 9; i++) {
-          const u = (i + 0.5) / 9, k = ((i * 7 + (s > 0 ? 3 : 0)) % 5) / 5;
-          ps.leaf.cone(0.16, 0.5 + k * 0.3, 4, [x0 + L * u, wall + 0.6 + k * 1.3, zc + s * (hw * (1.0 - k * 0.75)), 0, i, 0], { color: C.turf, colorTop: 0xb4dc66, sway: [0.3, 0.8] });
+        // Broad overlapping sods follow the two straight pitches. The cut bank
+        // is thick at the runoff edge and feathers into the mat above it.
+        const pitch = 0.62, slope = hw * 1.32 + 0.7;
+        const onRoof = (x: number, along: number, height: number): [number, number, number] => [
+          xc + x, wall + 1.1 - along * Math.sin(pitch) + height * Math.cos(pitch),
+          zc + s * (hw * 0.5 + 0.14 + along * Math.cos(pitch) + height * Math.sin(pitch)),
+        ];
+        for (let course = 0; course < 3; course++) {
+          const positions: number[] = [], indices: number[] = [];
+          const count = 49;
+          for (let i = 0; i <= count; i++) {
+            const x = (i/count - 0.5) * (L+1.55);
+            const wave = 0.25*Math.sin(x*0.84+course*2+s) + 0.15*Math.sin(x*1.76+course+s)
+              + 0.08*Math.cos(x*5.3+s*course);
+            const lip = slope*(0.50-course*0.325) + wave;
+            const tail = course === 2 ? -slope*0.49 : lip-slope*0.46;
+            const roll = 0.48 + 0.09*Math.sin(x*1.2+course);
+            const rows = [[lip-0.02,0.12],[lip+0.08,roll*0.79],[lip-0.18,roll],
+              [lip*0.55+tail*0.45,roll*0.9],[tail,0.24]];
+            for (let row = 0; row < rows.length; row++) {
+              positions.push(...onRoof(x,rows[row][0],rows[row][1]));
+              if (!i || !row) continue;
+              const k = i*rows.length+row, n = rows.length;
+              if (s === 1) indices.push(k-n-1,k-1,k, k-n-1,k,k-n);
+              else indices.push(k-n-1,k,k-1, k-n-1,k-n,k);
+            }
+          }
+          const sod = new THREE.BufferGeometry();
+          sod.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+          sod.setIndex(indices);
+          sod.computeVertexNormals();
+          const shades = [[0x506234,0x869748],[0x6c803b,0xb1b45b],[0x8b9145,0xc2b665]][course];
+          ps.leaf.add(sod,{color:shades[0],colorTop:shades[1],speckle:0.025,seed:course+9});
         }
-        // the roof is laid as its neighbours' are: mats of dark moss gathered low on each slope, pale sods of old
-        // straw up by the ridge, and the thatch hanging out past the eave in a ragged fringe. (It was two bare
-        // planks of one green going to one yellow, the plainest roof in the yard and the longest.)
-        const ra = s * 0.62, D = hw * 1.32 + 0.7, cy = wall + 1.1, cz = zc + s * (hw * 0.5 + 0.14);
-        const on = (lx: number, lv: number, up: number): [number, number, number] => [xc + lx, cy + up * Math.cos(ra) - lv * s * Math.sin(ra), cz + up * Math.sin(ra) + lv * s * Math.cos(ra)];
-        const hq = (i: number, k: number): number => { const q = Math.sin((i + 1) * 12.9898 + k * 78.233 + s * 3.1) * 43758.5453; return q - Math.floor(q); };
-        for (let i = 0; i < 30; i++) {
-          const dark = i % 3 !== 0, f0 = hq(i, 1), f1 = hq(i, 2), f2 = hq(i, 3);
-          const x00 = (f0 - 0.5) * (L + 0.6), mat = Math.round(x00 / 2.6) * 2.6;
-          const lx = dark ? mat + (x00 - mat) * 0.5 : x00;
-          const lv = dark ? D * (0.16 + f1 * 0.26) : D * (-0.4 + f1 * 0.36);
-          const k = dark ? 1.25 : 0.9;
-          const [px, py, pz] = on(lx, lv, 0.17);
-          ps.leaf.ico(1, 1, [px, py, pz, ra, f2 * 0.6, 0, (0.55 + f2 * 0.6) * k, 0.06, (0.36 + f1 * 0.36) * k], { color: dark ? 0x35704e : 0xb39a52, colorTop: dark ? 0x4f9160 : 0xdcc47c, lumpy: 0.12, seed: 300 + i + (s > 0 ? 50 : 0) });
-        }
-        for (let i = 0; i < 46; i++) {
-          const f = hq(i, 5);
-          if (f < 0.16) continue;
-          const [px, py, pz] = on(-L / 2 - 0.5 + ((i + f * 0.6) / 46) * (L + 1.0), D / 2 - 0.04, 0.02);
-          ps.leaf.cone(0.1 + f * 0.05, 0.22 + f * 0.34, 4, [px, py, pz, s * (Math.PI - 0.5 - f * 0.3), 0, (f - 0.5) * 0.3], { color: 0xdcc47c, colorTop: f > 0.6 ? 0xa88e4c : 0xc4aa5e, flat: true });
+        // Timber eyebrow vents bring light and air to the covered stair.
+        for (const fraction of [-0.29,0,0.29]) {
+          const [vx,vy,vz] = onRoof(L*fraction,slope*0.28,0.34);
+          ps.at(vx,vy,vz,s===1 ? 0 : Math.PI,1,()=>{
+            W.box(1.27,0.65,0.13,[0,0.32,0],{color:0x342c25});
+            for (let j=0;j<3;j++) W.box(1.13,0.085,0.11,[0,0.14+j*0.17,0.08,-0.28,0,0],{color:C.timberLight});
+            for (const side of [-1,1]) {
+              W.box(0.14,0.73,0.20,[side*0.67,0.35,0],beam);
+              W.limb(side*0.83,0.54,0.14,0,1.12,0.14,0.11,0.09,5,beam);
+              ps.leaf.box(1.10,0.24,1.65,[side*0.43,0.85,-0.59,0,0,-side*0.57],
+                {color:0x5d7333,colorTop:0xaeb451});
+            }
+          });
         }
       }
       W.cyl(0.19, 0.19, L + 1.9, 6, [x1 + 0.95, wall + 2.66, zc, 0, 0, Math.PI / 2], beam);

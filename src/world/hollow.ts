@@ -123,9 +123,34 @@ export function buildHollow(H: Heights): PropSet {
     });
   }
 
+  // The strip of earth under each back window is banked in two low steps.
+  // Keep the beds close to the house so the lanes alongside stay open.
+  const cottageGarden = (width: number, depth: number, seed: number, bloom: number) => {
+    const rng = mulberry32(seed), bedZ = -depth / 2 - 0.57;
+    for (let i = 0; i < Math.floor(width); i++) {
+      const x = i - (Math.floor(width) - 1) / 2;
+      const edge = bedZ - 0.48 + 0.12 * Math.sin(i * 1.4 + seed);
+      hewnStone(ps.stone,x,0.16,edge,0.94+0.10*rng(),0.34+0.10*rng(),0.44,
+        0x737358,0xb6aa80,(rng()-0.5)*0.16);
+      ps.leaf.ico(1,0,[x,0.29,bedZ+0.10,0,rng()*0.2,0,0.81,0.36,0.63],{color:0x475733,colorTop:0x889540});
+      if (Math.sin(i*1.35 + seed) < -0.60) continue;
+      for (let stem = 0; stem < 4; stem++) {
+        const px = x + (rng()-0.5)*0.80, pz = bedZ + (rng()-0.5)*0.47;
+        const tip = 0.69 + rng()*0.45;
+        ps.leaf.limb(px,0.36,pz,px+0.06,tip,pz,0.032,0.017,4,{color:0x567146,sway:[0,0.24]});
+        for (let k = 0; k < 4; k++) {
+          const a = stem + k*2.4;
+          ps.leaf.ico(0.104-k*0.011,0,[px+0.06+0.075*Math.cos(a),tip+k*0.077,pz+0.075*Math.sin(a),0,a,0,1,1.27,1],
+            {color:bloom,colorTop:0xf4dac3,sway:[0.20,0.30]});
+        }
+      }
+    }
+  };
+
   // ---- the Kettle and Wick
   put(-17, -31, face(-17, -31), 1.12, () => {
     cottage(ps, { w: 11, d: 6.4, h: 3.0, rise: 2.7, seed: 11, windows: 3, doorX: -1.0, wall: C.plasterWarm, shutter: C.cloth, name: 'inn', doorColor: 0x8a3b2c });
+    cottageGarden(11,6.4,131,0xbb7493);
     // sign: a kettle over a candle
     ps.at(4.4, 0, 3.9, 0, 1, () => {
       signPost(ps, 0xe8d6a8, 3.0);
@@ -204,6 +229,7 @@ export function buildHollow(H: Heights): PropSet {
   // (set back a little from the west road, which its front wall used to stand in)
   put(-31, 15.6, face(-31, 15.6), 1.15, () => {
     cottage(ps, { w: 6.2, d: 4.8, seed: 21, name: 'teasel', shutter: C.clothBlue, doorColor: 0x3f6f8a });
+    cottageGarden(6.2,4.8,109,0x846cab);
     ps.at(-2.6, 0, 3.4, 0.3, 1, () => bench(ps)); // (on the yard side of the door, out of the west road)
   });
   put(-25.6, 18.6, face(-25.6, 18.6) + 0.5, 1, () => {
@@ -282,6 +308,7 @@ export function buildHollow(H: Heights): PropSet {
   // ---- Old Ashby's, with a stone he is fond of
   put(15, -34, face(15, -34), 1.15, () => {
     cottage(ps, { w: 5.6, d: 4.4, seed: 41, name: 'ashby', shutter: 0x7a5aa6, doorColor: 0x5a4a7a, wall: 0xe4dccb });
+    cottageGarden(5.6,4.4,117,0xc78076);
     ps.at(-4.6, 0, 2.6, 0, 1, () => menhir(ps, 2.6, 17, 0.12));
     ps.at(-5.6, 0, 1.2, 0, 1, () => menhir(ps, 1.5, 19, 0.2));
   });
