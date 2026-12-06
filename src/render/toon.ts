@@ -41,6 +41,8 @@ export interface ToonOpts {
   strata?: number;
   /** Bedrock with mineral seams, or laid flags in excavated rooms. */
   caveShell?: boolean;
+  /** Moving waterwheel timber, with a wetting line at world elevation. */
+  wheelWaterLevel?: number;
 }
 
 const vert = /* glsl */ `
@@ -49,6 +51,10 @@ attribute float aPaving;
 #endif
 ${VERT_COMMON}
 varying vec3 vWp;
+#ifdef MILL_WHEEL
+varying vec3 vWheel;
+uniform float uWheelWater;
+#endif
 varying vec3 vN;
 varying vec3 vCol;
 #ifdef OAK_FOLIAGE
@@ -75,6 +81,9 @@ varying vec3 vRestN;
 #endif
 void main() {
   ${VERT_BODY}
+  #ifdef MILL_WHEEL
+    vWheel = position;
+  #endif
   #ifdef CAVE_SHELL
     vPaving = aPaving;
   #endif
@@ -145,6 +154,10 @@ uniform float uMoss;
 uniform float uStrata;
 uniform vec3 uMossCol;
 varying vec3 vWp;
+#ifdef MILL_WHEEL
+varying vec3 vWheel;
+uniform float uWheelWater;
+#endif
 varying vec3 vN;
 varying vec3 vCol;
 #ifdef OAK_FOLIAGE
@@ -215,6 +228,22 @@ void main() {
     float sh = sunShadow(vWp, N);
   #endif
   vec3 albedo = vCol * uTint;
+  #ifdef MILL_WHEEL
+    // Rest-space brush marks revolve with the timber. Fresh splash crosses the
+    // rotating boards in world space while distant cheeks stay in the wheel's shade.
+    float radius = max(.1, length(vWheel.yz));
+    vec2 radial = vWheel.yz / radius;
+    vec2 brush = vec2(atan(radial.y,radial.x) * 12.0, radius * .24 + vWheel.x * .14);
+    float spoke = 1.0 - smoothstep(7.65,8.15,radius);
+    vec2 grain = mix(vec2(brush.x * .25,radius * 3.1),brush * vec2(3.0,.30),spoke);
+    float streak = texture2D(uNoiseTex,grain).r;
+    float split = smoothstep(.55,.73,streak) * smoothstep(.31,.64,texture2D(uNoiseTex,grain*.35).g);
+    float timber = smoothstep(.012,.074,albedo.r - albedo.g);
+    float damp = 1.0 - smoothstep(uWheelWater + .18, uWheelWater + 4.0, vWp.y);
+    albedo *= mix(1.0, .86 + .23 * streak - .27 * split, timber);
+    albedo *= mix(vec3(1.0),vec3(.58,.69,.76),damp * timber);
+    albedo += vec3(.012,.023,.026) * damp * timber * smoothstep(.52,.76,streak);
+  #endif
   // vertex colours brighter than 1.2 are self-lit (eyes, lantern glass, wisps)
   float hot = max(max(albedo.r, albedo.g), albedo.b);
   float lit = max(0.0, hot - 1.2);
@@ -535,6 +564,7 @@ export type ToonMaterial = THREE.ShaderMaterial & { uniforms: { uTint: { value: 
 
 export function toon(o: ToonOpts = {}): ToonMaterial {
   const defines: Record<string, string> = {};
+  if (o.wheelWaterLevel !== undefined) defines.MILL_WHEEL = '';
   if (o.flat) defines.FLAT = '';
   if (o.wind) defines.WIND = '';
   if (o.treeCrown) defines.TREE = '';
@@ -551,6 +581,7 @@ export function toon(o: ToonOpts = {}): ToonMaterial {
   const m = new THREE.ShaderMaterial({
     uniforms: {
       ...G,
+      ...(o.wheelWaterLevel !== undefined ? { uWheelWater: { value: o.wheelWaterLevel } } : {}),
       ...(o.treeCrown ? { uTreeCrown: { value: new THREE.Vector2(...o.treeCrown) } } : {}),
       uTint: { value: new THREE.Color(o.color ?? 0xffffff) },
       uRim: { value: o.rim ?? 0 },

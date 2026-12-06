@@ -57,6 +57,32 @@ function rimTimber(g: Geo, x: number, r: number, halfWidth: number, halfDepth: n
   g.add(part,{color:shade,colorTop:high,flat:true});
 }
 
+// Pennywort grips the outer arris at a joint and creeps over its face.
+function wheelPennywort(g: Geo, x: number, radius: number, seed: number): void {
+  for (let sprig = 0; sprig < 5; sprig++) {
+    const t = sprig / 4, spread = (t - .5) * 1.38;
+    const length = .63 + 1.12 * Math.abs(Math.sin(seed + sprig * 1.9));
+    const stem: [number, number, number, number][] = [];
+    for (let node = 0; node < 5; node++) {
+      const u = node / 4, xx = x - .42 * Math.sin(u * Math.PI / 2);
+      const yy = radius + .42 - u * length, zz = spread + .16 * Math.sin(seed + u * 4);
+      stem.push([xx, yy, zz, .056 - u * .043]);
+      if (node < 4) {
+        for (const side of [-1, 1]) {
+          const width = .19 - u * .056;
+          g.ico(1, 0, [xx - .035, yy + .035, zz + side * width * .68,
+            side * .43, 0, .3, .10, width * 1.13, width], {
+            color: 0x4c6e37, colorTop: sprig % 2 ? 0xb7c45a : 0x8da54e,
+          });
+        }
+      }
+    }
+    g.sweep(stem, 4, {color: 0x566a36, colorTop: 0x94a84c});
+    g.ico(1, 1, [x + .10, radius + .38, spread, 0, seed + t, .12, .42, .19, .39],
+      {color: 0x516b36, colorTop: 0x9db14d});
+  }
+}
+
 export function buildSunkenMill(H: Heights): { ps: PropSet; wheel: THREE.Group } {
   const ps = new PropSet();
   const S = ps.stone, W = ps.wood;
@@ -305,20 +331,27 @@ export function buildSunkenMill(H: Heights): { ps: PropSet; wheel: THREE.Group }
     for (let i=0;i<N;i++) {
       const a=i*2*Math.PI/N, b=(i+1)*2*Math.PI/N;
       const cy=Math.cos(a), sz=Math.sin(a);
-      const wood=side>0 ? 0x735840 : [0x99714e,0xa67c51,0x8b664a,0xa27951][i%4];
-      rimTimber(g,x,R-0.13,0.39,0.28,a+0.0018,b-0.0018,0x543b2b,wood);
-      rimTimber(g,x,R*0.79,0.27,0.24,a+0.001,b-0.001,0x503b2c,wood);
+      const wood = side > 0 ? 0x584d48 : [0x956849,0xa97c58,0x8e624a,0xa57653][i%4];
+      const endGrain = side > 0 ? 0x302e32 : 0x513730;
+      rimTimber(g,x,R-0.13,0.39,0.28,a+0.0018,b-0.0018,endGrain,wood);
+      rimTimber(g,x,R*0.79,0.27,0.24,a+0.001,b-0.001,endGrain,wood);
       if (i%2===0) {
-        wheelSpoke(g,x,a,0.83,R+0.10,side>0 ? 0x443a2c : 0x5d412e,wood);
+        wheelSpoke(g,x,a,0.83,R+0.10,side>0 ? 0x332f33 : 0x624339,wood);
         const face = x+side*0.28;
+        // Smith's fishplates lap the hub-side end of the heavy spokes.
+        g.push().move(face,0,0).rot(a,0,0);
+        g.box(.09,1.34,.62,[side*.04,1.83,0],{color:0x4b4240,colorTop:0x786759});
+        g.cyl(.105,.12,.13,6,[side*.10,2.30,0,0,0,-side*Math.PI/2],
+          {color:0x6b6055,colorTop:0xac9b7d});
+        g.pop();
         g.box(0.09,1.12,0.52,[face,cy*(R-0.10),sz*(R-0.10),a,0,0],{color:0x4c4b40,colorTop:0x827764});
         for (const radius of [R-0.48,R+0.20,R*0.79,1.67]) {
           g.cyl(0.13,0.17,0.12,7,[face+side*0.04,cy*radius,sz*radius,0,0,-side*Math.PI/2],
             {color:0x77715f,colorTop:0xc4b699});
         }
       } else {
-        g.limb(x,cy*R*0.62,sz*R*0.62,x,Math.cos(b)*R*0.79,Math.sin(b)*R*0.79,
-          0.15,0.13,5,{color:0x60452f,colorTop:0x8e6948});
+        // Cross-ties join the inner and outer felloes; the bays stay open to the hub.
+        wheelSpoke(g, x, a, R * .78, R + .08, endGrain, wood);
         g.cyl(0.10,0.15,0.10,6,[x+side*0.28,cy*R,sz*R,0,0,-side*Math.PI/2],
           {color:0x776c51,colorTop:0xb5ad8a});
       }
@@ -337,7 +370,8 @@ export function buildSunkenMill(H: Heights): { ps: PropSet; wheel: THREE.Group }
         {color:0x49382b,colorTop:plank%2 ? 0x8a7950 : 0x8d8258});
     }
     g.box(wd+0.30,0.16,0.24,[0,R+0.40,0.19],{color:0x7b7250,colorTop:0xb0a467});
-    if (i%4===1) {
+    if (i===0 || i===4 || i===8 || i===13 || i===17) {
+      wheelPennywort(g, -wd/2-.08, R, i);
       const end=(i%3-1)*0.72;
       for (let l=0;l<4;l++) {
         const xx=end+l*0.17-0.25;
@@ -347,7 +381,7 @@ export function buildSunkenMill(H: Heights): { ps: PropSet; wheel: THREE.Group }
     }
     g.pop();
   }
-  const mesh = new THREE.Mesh(g.build({grain:true}), toon({ vertexColors: true, grain: true, mottle: 0.32, rim: 0.31 }));
+  const mesh = new THREE.Mesh(g.build({grain:true}), toon({ vertexColors: true, wheelWaterLevel: WATER, rim: 0.27 }));
   mesh.frustumCulled = false;
   wheel.add(mesh);
   wheel.position.set(WHEEL.x, WHEEL.y, WHEEL.z);
