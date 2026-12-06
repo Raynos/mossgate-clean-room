@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "priorCommit": "63f2eabcc6b3f7f9df0d4ae2a3bc68fe8abd2fd5",
+  "seedCommitment": "round-11-seed.json",
+  "heldOutPool": "round-11-holdout.json",
+  "defects": [
+    {
+      "id": "M-02",
+      "check": "Measure visible meadow and woodland flower grouping, warm and wet shadow separation, ground contact and path readability. Recreate the exact R8 foreground-shadow pose."
+    },
+    {
+      "id": "W-01",
+      "check": "Check close and wide rainy shrine against their specific locks, and read both figures and the shelter response through the normal approach in both layouts."
+    },
+    {
+      "id": "H-01",
+      "check": "Run the same natural Pond East line in clear and rain conditions. Compare silhouettes, pond reflections and wet grounded path against the corresponding locked target."
+    },
+    {
+      "id": "S-02",
+      "check": "Combine the previously seen shrub and crown stress views with twelve separate hidden checkpoints, and require stable same-build sampled rerenders before packet review."
+    }
+  ],
+  "chunks": [
+    {
+      "id": "meadow-flower-bands",
+      "units": [
+        "golden/06-meadow-awake@d",
+        "zone/meadow-awake@p",
+        "zone/meadow-ford@d",
+        "zone/meadow-archery@d"
+      ]
+    },
+    {
+      "id": "woodland-flower-bands",
+      "units": [
+        "zone/thicket-dell@d",
+        "zone/thicket-dell@p",
+        "golden/07-canopy@d",
+        "features/course-canopy@d"
+      ]
+    },
+    {
+      "id": "meadow-path-clear-and-wet",
+      "units": [
+        "reachable/meadow-fork@d",
+        "reachable/meadow-fork@p",
+        "reachable/meadow-fork-rain@d",
+        "reachable/meadow-fork-rain@p"
+      ]
+    },
+    {
+      "id": "pond-path-clear-and-wet",
+      "units": [
+        "reachable/hollow-pond-east@d",
+        "reachable/hollow-pond-east@p",
+        "reachable/hollow-pond-east-rain@d",
+        "reachable/hollow-pond-east-rain@p"
+      ]
+    },
+    {
+      "id": "shrine-close-wide",
+      "units": [
+        "features/rain-at-the-shrine@d",
+        "features/rain-at-the-shrine@p",
+        "features/wet-spirit@d",
+        "features/wet-spirit@p"
+      ]
+    },
+    {
+      "id": "normal-shrine-and-path",
+      "units": [
+        "reachable/shrine-rain-approach@d",
+        "reachable/shrine-rain-approach@p",
+        "zone/hollow-shrine@d",
+        "zone/hollow-rain@p"
+      ]
+    },
+    {
+      "id": "sky-and-directional-light",
+      "units": [
+        "features/day-dawn@d",
+        "features/day-noon@d",
+        "features/day-dusk@d",
+        "features/day-night@d"
+      ]
+    }
+  ],
+  "carryover": [
+    "dense-desktop/cell-10-01@11",
+    "dense-desktop/cell-18-11@46",
+    "dense-portrait/cell-11-04@5"
+  ],
+  "measurement": {
+    "method": "Use four preregistered desktop meadow/woodland lenses and the exact R8 ground pose. Count distinct bloom tips at near and middle image depths, estimate contiguous flower-cluster screen coverage, and record visible path and ground contact. Describe the screen-space measurements together with placement and occlusion; no automatic parity decision.",
+    "scenes": [
+      "golden/06-meadow-awake@d",
+      "zone/meadow-ford@d",
+      "zone/thicket-dell@d",
+      "golden/07-canopy@d",
+      "dense-desktop/cell-10-01@11"
+    ],
+    "weather": "Each clear/rain pair uses the same authored grounded segment, heading and game hour. Capture the actual rain system under normal gameplay input, and preserve distinct sky/light context in pair receipts."
+  },
+  "weatherCameraLock": "../benchmarks/round-11-weather-camera-lock.json"
+}
