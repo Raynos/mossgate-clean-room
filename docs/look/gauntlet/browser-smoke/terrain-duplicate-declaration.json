@@ -1,0 +1,134 @@
+{
+  "url": "http://127.0.0.1:54630",
+  "expectedBundleSha256": "9ae655d92e64f49f91e37499e8597abdf7aef8acea516c80abf665c3c5750191",
+  "runtimeErrors": [],
+  "shaderConsoleErrors": [
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:587: 'N' : redefinition\n\n  582:   return mix(mix(col, fc, f), mix(col, ufc, uf), under);\n  583: }\n  584: \n  585: void main() {\n  586:   vec3 N = normalize(vN);\n> 587:   vec3 N = normalize(vN);\n  588:   vec2 uv = clamp(worldUv(vWp), 0.002, 0.998);\n  589:   vec4 biome = texture2D(uBiomeTex, uv);\n  590:   vec4 mask = texture2D(uMaskTex, uv);\n  591: #ifdef LOOK_CEL\n  592:   float wheelWear = clamp((mask.r - 0.75) * 4.0, 0.0, 1.0);\n  593:   mask.r = min(mask.r / 0.75, 1.0);",
+    "THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:588: 'N' : redefinition\n\n  583:   return mix(mix(col, fc, f), mix(col, ufc, uf), under);\n  584: }\n  585: \n  586: void main() {\n  587:   vec3 N = normalize(vN);\n> 588:   vec3 N = normalize(vN);\n  589:   vec2 uv = clamp(worldUv(vWp), 0.002, 0.998);\n  590:   vec4 biome = texture2D(uBiomeTex, uv);\n  591:   vec4 mask = texture2D(uMaskTex, uv);\n  592: #ifdef LOOK_CEL\n  593:   float wheelWear = clamp((mask.r - 0.75) * 4.0, 0.0, 1.0);\n  594:   mask.r = min(mask.r / 0.75, 1.0);"
+  ],
+  "passed": false,
+  "first": {
+    "time": 3.677800000143046,
+    "position": [
+      3,
+      235.99498107910156,
+      21
+    ],
+    "alive": true,
+    "hp": 100,
+    "contextLost": false,
+    "webgl2": true,
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "draws": 414,
+    "bundleUrl": "http://127.0.0.1:54630/assets/index-vhikdA-e.js",
+    "programs": {
+      "total": 38,
+      "linked": 35,
+      "shadersChecked": 76,
+      "failures": [
+        {
+          "id": 4,
+          "material": "",
+          "type": "ShaderMaterial",
+          "linked": false,
+          "linkLog": "Fragment shader is not compiled.\n",
+          "failedShaders": [
+            {
+              "type": "fragment",
+              "log": "ERROR: 0:587: 'N' : redefinition\n"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "material": "",
+          "type": "ShaderMaterial",
+          "linked": false,
+          "linkLog": "Fragment shader is not compiled.\n",
+          "failedShaders": [
+            {
+              "type": "fragment",
+              "log": "ERROR: 0:588: 'N' : redefinition\n"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "material": "",
+          "type": "ShaderMaterial",
+          "linked": false,
+          "linkLog": "Fragment shader is not compiled.\n",
+          "failedShaders": [
+            {
+              "type": "fragment",
+              "log": "ERROR: 0:588: 'N' : redefinition\n"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "after": {
+    "time": 7.06100000014308,
+    "position": [
+      3.000016927719116,
+      234.10997131347656,
+      7.388936996459961
+    ],
+    "alive": true,
+    "hp": 100,
+    "contextLost": false,
+    "webgl2": true,
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "draws": 426,
+    "bundleUrl": "http://127.0.0.1:54630/assets/index-vhikdA-e.js",
+    "programs": {
+      "total": 38,
+      "linked": 35,
+      "shadersChecked": 76,
+      "failures": [
+        {
+          "id": 4,
+          "material": "",
+          "type": "ShaderMaterial",
+          "linked": false,
+          "linkLog": "Fragment shader is not compiled.\n",
+          "failedShaders": [
+            {
+              "type": "fragment",
+              "log": "ERROR: 0:587: 'N' : redefinition\n"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "material": "",
+          "type": "ShaderMaterial",
+          "linked": false,
+          "linkLog": "Fragment shader is not compiled.\n",
+          "failedShaders": [
+            {
+              "type": "fragment",
+              "log": "ERROR: 0:588: 'N' : redefinition\n"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "material": "",
+          "type": "ShaderMaterial",
+          "linked": false,
+          "linkLog": "Fragment shader is not compiled.\n",
+          "failedShaders": [
+            {
+              "type": "fragment",
+              "log": "ERROR: 0:588: 'N' : redefinition\n"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "moved": 13.611063003550566,
+  "bundleSha256": "9ae655d92e64f49f91e37499e8597abdf7aef8acea516c80abf665c3c5750191"
+}
