@@ -22,13 +22,13 @@ uniform sampler2D uMarshTex;
 varying vec3 vWp;
 varying vec3 vN;
 #ifdef LOOK_CEL
-varying vec2 vMarsh;
+varying vec4 vMarsh;
 #endif
 void main() {
   vec4 wp = modelMatrix * vec4(position, 1.0);
   vWp = wp.xyz;
 #ifdef LOOK_CEL
-  vMarsh = texture2D(uMarshTex, vWp.xz / 500.0 + 0.5).rg;
+  vMarsh = texture2D(uMarshTex, vWp.xz / 500.0 + 0.5);
 #endif
   vN = normal;
   gl_Position = projectionMatrix * viewMatrix * wp;
@@ -48,7 +48,7 @@ uniform vec4 uBodies[8];
 varying vec3 vWp;
 varying vec3 vN;
 #ifdef LOOK_CEL
-varying vec2 vMarsh;
+varying vec4 vMarsh;
 #endif
 ${COMMON}
 ${LIGHTING}
@@ -323,6 +323,31 @@ void main() {
   road = smoothstep(0.26,0.78, road + shoulder*(n2-0.5)*0.86);
   road *= 1.0-shoulder*(0.29*roots+0.67*turfTongue);
   dirt *= mix(vec3(1.0),vec3(0.83,0.79,0.84),shoulder*(1.0-turfTongue));
+  // In Dewfall Meadow, broad clay patches extend to the same signed road
+  // edge as the turf. Small roots interrupt pale mineral scuffs on that seam.
+  float vergeDistance = vMarsh.w * 8.0 - 4.0;
+  if (vMarsh.z > 0.001 && vergeDistance < 1.75) {
+    float meadow = vMarsh.z * pl.wake * (1.0 - 0.84 * uFog.w);
+    float clayPatch = smoothstep(0.34,0.65,0.29*n1+0.56*n2+0.15*n3);
+    float loose = smoothstep(0.39,0.65,0.68*n2+0.32*n3);
+    vec3 clay = dirt * mix(vec3(0.61,0.65,0.72),vec3(0.96,0.89,0.92),clayPatch);
+    clay = mix(clay,vec3(lkLuma(clay))*vec3(1.13,0.97,0.90),0.23);
+    clay *= 1.0-0.16*wheelWear*(1.0-0.60*clayPatch);
+
+    // Feet scrape fines away from the turf roots, leaving pale grit over
+    // the clay. Its broken edge follows the same soil and grass contact.
+    float contact = vergeDistance + (n2-0.5)*1.65 + (n3-0.5)*0.60;
+    float scuff = 1.0-smoothstep(0.16,1.52,abs(contact+0.28));
+    vec3 grit = dirt*vec3(1.04,1.00,0.91) + vec3(0.024,0.019,0.011);
+    clay = mix(clay,grit,scuff*(0.55+0.42*loose));
+    dirt = mix(dirt,clay,meadow);
+
+    float broaderBed = 1.0-smoothstep(-0.44,0.46,contact);
+    float brokenEdge = clamp(broaderBed-road,-0.39,0.22);
+    road += meadow*smoothstep(-1.55,-0.45,vergeDistance)*brokenEdge;
+    float turf = smoothstep(-0.5,0.12,contact)*(1.0-smoothstep(0.52,1.48,contact));
+    grass *= mix(vec3(1.0),vec3(0.83,0.87,0.76),meadow*turf*loose);
+  }
   road *= 1.0 - smoothstep(248.0, 260.0, max(abs(vWp.x), abs(vWp.z)));
 #endif
   // by night a road out of the lamps' reach is indigo, not brown: the warmth on it is the lamps' own

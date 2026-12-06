@@ -175,7 +175,7 @@ export function buildMaps(H: Heights): Maps {
 
   // ---- biome tint
   const biome = new Uint8Array(n * n * 4), earth = new Uint8Array(n * n * 4);
-  const marsh = new Uint8Array(n * n * 2);
+  const marsh = new Uint8Array(n * n * 4);
   const horizonRays = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
   const horizonDistances = [3, 9, 24, 48];
   const ea = new THREE.Color();
@@ -189,7 +189,13 @@ export function buildMaps(H: Heights): Maps {
     const patch = sat(fbm(x * 0.02, z * 0.02, 3, 201) * 0.9 + 0.5);
     const marshWeight = (w.bog ?? 0) * (1 - hub);
     const cell = j * n + i;
-    marsh[cell * 2] = Math.round(255 * marshWeight);
+    marsh[cell * 4] = Math.round(255 * marshWeight);
+    // The two free channels hold Meadow influence and signed distance from the road edge.
+    const meadowWeight = w.meadow ?? 0;
+    marsh[cell * 4 + 2] = Math.round(255 * smoothstep(0.63, 0.90, meadowWeight)
+      * smoothstep(42, 54, Math.hypot(x, z)) * smoothstep(25, 44, z));
+    marsh[cell * 4 + 3] = meadowWeight > 0.48 && z > 19
+      ? Math.round(255 * sat((roadDist(x, z) + 4) / 8)) : 255;
     if (LOOK === 'cel' && marshWeight > 0.01) {
       // Integrate the sky hidden by the actual bluffs. A ray rising by angle
       // a hides sin²(a) of diffuse skylight in that azimuth. Even distant
@@ -205,7 +211,7 @@ export function buildMaps(H: Heights): Maps {
         }
         blockedSky += slope * slope / (1 + slope * slope);
       }
-      marsh[cell * 2 + 1] = Math.round(255 * blockedSky / horizonRays.length);
+      marsh[cell * 4 + 1] = Math.round(255 * blockedSky / horizonRays.length);
     }
     let sum = 0;
     for (const key in w) {
@@ -250,7 +256,7 @@ export function buildMaps(H: Heights): Maps {
     if (es > 1e-4) ea.convertLinearToSRGB();
     earth[k] = Math.round(sat(ea.r) * 255); earth[k + 1] = Math.round(sat(ea.g) * 255); earth[k + 2] = Math.round(sat(ea.b) * 255); earth[k + 3] = Math.round(sat(es) * 255);
   }
-  const marshTex = new THREE.DataTexture(marsh, n, n, THREE.RGFormat);
+  const marshTex = new THREE.DataTexture(marsh, n, n, THREE.RGBAFormat);
   marshTex.minFilter = marshTex.magFilter = THREE.LinearFilter;
   marshTex.needsUpdate = true;
   const biomeTex = new THREE.DataTexture(biome, n, n, THREE.RGBAFormat, THREE.UnsignedByteType);
