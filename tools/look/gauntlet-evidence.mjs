@@ -263,6 +263,11 @@ export function verifyBlindReceipt(root, receipt, { candidateRevision, targetHas
     }
     return [reviewer, { session, model, ...scored }];
   }));
+  if (receipt.claudeReplacement) {
+    const replacementRoot = evidencePath(root, receipt.claudeReplacement);
+    const replacement = verifyClaudeReplacement(root, replacementRoot);
+    judges.claude = { ...replacement, initial: judges.claude };
+  }
   const builds = packet.builds;
   const clean = Object.values(builds).length === 2 && Object.values(builds).every(({ revision, status }) =>
     revision.identity === 'clean commit archive' && status.trim() === '' && revision.captureExit === 0 &&
@@ -330,6 +335,7 @@ export function verifyLedger(root, auditRuns = new Map()) {
         row.defects.some(id => typeof id !== 'string' || !id.trim())) throw Error('Invalid ledger row: ' + row.iteration);
     last = row.iteration;
     for (const reviewer of reviewerNames) checkedFile(root, row.rawVerdicts?.[reviewer]);
+    for (const rawVerdict of Object.values(row.replacementRawVerdicts ?? {})) checkedFile(root, rawVerdict);
     if (row.outcome === 'accepted') {
       const audit = auditRuns.get(row.iteration);
       if (!audit?.blind.eligible || !audit.blind.heldOutPass || !audit.survey.noRegressions ||
