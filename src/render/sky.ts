@@ -245,9 +245,18 @@ export class Sky {
     // arc reaches into the meadow and throws individual tree shadows across
     // it. The disk, terrain shadows and reflections all follow this direction.
     const lift = LOOK === 'cel' ? 0.45 * (1 - arc) * smoothstep(0.12, 0.37, arc) : 0;
-    this.trueSun.set(Math.cos(th), arc * 0.86 + lift, arc * 0.42 + 0.22).normalize();
+    // The first direct light clears the rim of the Hollow before it reaches
+    // the valley floor. Keep the visible disk and the shadows on one arc.
+    const firstLight = LOOK === 'cel' && this.tod < 0.5
+      ? 0.26 * smoothstep(-0.03, 0.10, arc) * (1 - smoothstep(0.13, 0.34, arc))
+        * (1 - this.overcast) * (1 - this.mistfall)
+      : 0;
+    this.trueSun.set(Math.cos(th), arc * 0.86 + lift, arc * 0.42 + 0.22);
+    const e = this.trueSun.y / this.trueSun.length();
+    this.trueSun.y += firstLight;
+    this.trueSun.normalize();
+    this.elevation = this.trueSun.y;
     this.moon.set(-Math.cos(th) * 0.9, -Math.sin(th) * 0.8 + 0.25, -0.35).normalize();
-    const e = (this.elevation = this.trueSun.y);
 
     let i = 0;
     while (i < KEYS.length - 2 && e > KEYS[i + 1].e) i++;
@@ -280,6 +289,7 @@ export class Sky {
     const dawn = LOOK === 'cel' && this.tod < 0.5
       ? smoothstep(-0.095, 0.045, e) * (1 - smoothstep(0.13, 0.34, e)) * (1 - this.overcast) * (1 - this.mistfall)
       : 0;
+    G.uDawn.value = dawn * (1 - this.cave);
     if (dawn > 0) {
       zen.lerp(_a.setHex(0x9286b4, THREE.SRGBColorSpace), dawn * 0.78);
       hor.lerp(_a.setHex(0xf5bdaf, THREE.SRGBColorSpace), dawn * 0.74);

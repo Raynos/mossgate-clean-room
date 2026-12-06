@@ -6,6 +6,7 @@ import { LOOK_DEFINES, LOOK_FOG, LOOK_FOG_CALL, LOOK_LIGHT, LOOK_SHADE_CALL, LOO
 
 export const UNIFORMS = /* glsl */ `${LOOK_DEFINES}
 uniform float uTime;
+uniform float uDawn;
 uniform vec3 uSunDir;
 uniform vec3 uSunColor;
 uniform vec3 uSkyColor;

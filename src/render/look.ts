@@ -116,6 +116,17 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
   // when the hill itself hides the low sun. Upright trunks keep their depth.
   shade += uSunColor * vec3(0.12, 0.12, 0.095) * up * up * (1.0-wet);
   vec3 sun = fill * mix(0.74, 1.04, wet) + uSunColor * vec3(0.78, 0.76, 0.69) * mix(0.69, 1.0, smoothstep(0.35, 0.79, ndl));
+  // First light catches shallow planes on the road and roof. A cast edge
+  // interrupts that same light on the ground and on the neighbouring wall.
+  float dawn = uDawn * w;
+  float dawnKey = smoothstep(-0.048, 0.082, ndl) * smoothstep(0.30, 0.85, shadowed);
+  band = mix(band, dawnKey, dawn);
+  vec3 skyBounce = lkLuma(shade) * vec3(0.74, 0.80, 1.24);
+  shade = mix(shade, skyBounce, dawn * 0.86);
+  // Pale warm skylight mixes into the direct amber sun on an exposed
+  // surface; the plaster and pale grass can still keep their own hues.
+  vec3 peachKey = vec3(lkLuma(sun)) * vec3(1.36, 0.95, 0.92);
+  sun = mix(sun, peachKey, dawn * 0.44);
   #ifdef ALIVE
     // Preserve local face and cloth hues on the lee side of the leaf.
     shade = max(shade, vec3(lkLuma(sun) * 0.34) * vec3(1.04, 0.98, 0.91));

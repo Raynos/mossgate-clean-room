@@ -280,7 +280,10 @@ export class Engine {
       return;
     }
     // fade shadows out as the sun reaches the horizon
-    G.uShadow.value.y = THREE.MathUtils.smoothstep(sun.y, 0.03, 0.14);
+    const horizonFade = THREE.MathUtils.smoothstep(sun.y, 0.03, 0.14);
+    // At clear sunrise the disk is already casting a long, legible shadow.
+    // Let the eaves and actual tree crowns occlude it at their full depth.
+    G.uShadow.value.y = THREE.MathUtils.lerp(horizonFade, 1, G.uDawn.value);
     cam.left = -range; cam.right = range; cam.top = range; cam.bottom = -range;
     cam.near = 1; cam.far = 760;
     cam.updateProjectionMatrix();
