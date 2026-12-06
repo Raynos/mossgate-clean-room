@@ -8,4 +8,6 @@ For the separate underground tranche, add `--cave`. It uses the archived room an
 
 Use `--elevated` for a surface skyline tranche. It sorts the legal surface origins by predecessor ground elevation and retains the highest quarter. The selection uses no imagery, and the pool receipt records the resulting minimum elevation.
 
+For a registered local area, `--region=x,z,radius` restricts candidate origins to the agreed world coordinates and radius in metres. Record the region before images are taken. Any fallback region is chosen from predecessor geometry, and a small pool remains explicit if it cannot supply the requested tranche.
+
 Lock that pool and use the corresponding private seed with `gauntlet-blind.mjs draw` to select the concealed tranche. Run `node tools/look/holdout-retakes.mjs <geometry-screen JSON> <sealed draw JSON> <prior clean run> <candidate clean run> <new output directory>` to retake the same literal origin, camera position, rotation and FOV in both frozen builds. Preserve the prior and candidate photographs, known pose repeats, source hashes, and original reviewer seals. A change in whether the pose fits is recorded and leaves that comparison ineligible for image scoring. Keep ordinary movement checks separate from the frozen camera evidence.

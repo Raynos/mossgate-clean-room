@@ -8,11 +8,14 @@ import { dryCameraClearance, seedBoot, startupTicks, supportAt } from './spatial
 const [url, bundleSha256, commit, commitmentPath, destination, ...options] = process.argv.slice(2);
 const underground = options.includes('--cave');
 const elevated = options.includes('--elevated');
+const regionFlags = options.filter(argument => argument.startsWith('--region='));
+const region = regionFlags[0]?.slice('--region='.length).split(',').map(Number);
 const additionalIndexes = options.filter(argument => !argument.startsWith('--'));
 if (!url || !/^[a-f0-9]{64}$/.test(bundleSha256 ?? '') || !/^[a-f0-9]{40}$/.test(commit ?? '') ||
     !commitmentPath || !destination || (underground && elevated) ||
-    options.some(argument => argument.startsWith('--') && !['--cave', '--elevated'].includes(argument))) {
-  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave or --elevated] [earlier index JSON ...]');
+    regionFlags.length > 1 || (region && (region.length !== 3 || !region.every(Number.isFinite) || region[2] <= 0)) ||
+    options.some(argument => argument.startsWith('--') && !['--cave', '--elevated', regionFlags[0]].includes(argument))) {
+  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave or --elevated] [--region=x,z,radius] [earlier index JSON ...]');
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -65,8 +68,9 @@ const cells = (underground ? caveStations : squares).map(({ id, x, z }) => {
     };
   });
   return { id, mode, alternatives: alternatives.filter(point =>
+    (!region || Math.hypot(region[0] - point.x, region[1] - point.z) <= region[2]) &&
     earlierOrigins.every(previous => Math.hypot(previous.x - point.x, previous.z - point.z) >= 0.75)) };
-});
+}).filter(cell => cell.alternatives.length);
 
 function screenCells(cells, underground, supportAt, cameraClearance) {
   const game = window.__mg;
@@ -133,6 +137,7 @@ save(join(directory, 'geometry-screen.json'), { poseSource: commit, predecessorB
   seedCommitment: commitment.sha256, sourceIndexes, sourceDirectories, poolFile, poolSha256: hash(readFileSync(poolFile)),
   earlierIndexes, minimumEarlierOriginDistanceMetres: 0.75,
   poses: eligible.length, rejected: result.rejected, familiarSquares: !underground, familiarCaveStations: underground, newOrigins: true,
+  ...(region ? { region: { center: region.slice(0, 2), radiusMetres: region[2] } } : {}),
   ...(elevated ? { elevation: { available: result.admitted.length, minimumFloorMetres: eligible.at(-1).floor, topFraction: 0.25 } } : {}),
   eligibility: 'Dry offsets, real capsule fit, unobstructed camera sphere sweep. No visual candidate inspection.' });
 console.log(`Screened ${eligible.length} unseen ${underground ? 'cave' : 'surface'} camera origins`);
