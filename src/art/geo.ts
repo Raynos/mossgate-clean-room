@@ -6,6 +6,8 @@ import { hash2 } from '../core/math';
 export interface PartOpts {
   /** sRGB hex. */
   color?: number;
+  /** Multiply the part's pigment by the source geometry's linear vertex colors. */
+  painted?: boolean;
   /** Second colour, blended bottom (color) → top (colorTop) along the part's local Y. */
   colorTop?: number;
   /** Faceted shading for this part. */
@@ -92,12 +94,14 @@ export class Geo {
     _c.setHex(o.color ?? 0xffffff, THREE.SRGBColorSpace);
     if (o.colorTop !== undefined) _c2.setHex(o.colorTop, THREE.SRGBColorSpace);
     const seed = o.seed ?? 1;
+    const paint = o.painted ? geo.getAttribute('color') : undefined;
     for (let i = 0; i < p.count; i++) {
       _v.fromBufferAttribute(p, i);
       _n.fromBufferAttribute(nrm, i);
       const t = (_v.y - y0) / dy;
       let r = _c.r, gg = _c.g, b = _c.b;
       if (o.colorTop !== undefined) { r += (_c2.r - r) * t; gg += (_c2.g - gg) * t; b += (_c2.b - b) * t; }
+      if (paint) { r *= paint.getX(i); gg *= paint.getY(i); b *= paint.getZ(i); }
       if (o.speckle) {
         const s = 1 + (hash2(Math.round(_v.x * 613), Math.round(_v.y * 419 + _v.z * 877), seed + 5) - 0.5) * 2 * o.speckle;
         r *= s; gg *= s; b *= s;

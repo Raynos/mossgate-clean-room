@@ -5,6 +5,7 @@ import type { NpcId, WeaponId } from '../data/roster';
 import { castShadow } from '../render/engine';
 import { glow, outlineMaterial, toon } from '../render/toon';
 import { Geo } from './geo';
+import { shoulderMantle } from './mantle';
 import { clip, play, Rig, type BoneDef, type Clip, type Key, type V3 } from './rig';
 
 export const enum B { Hips, Spine, Head, ArmL, ForeL, ArmR, ForeR, LegL, ShinL, LegR, ShinR, WeapR, WeapL, Cape, Hat, Lids, Mouth, Brow, Smile, EyeL, EyeR }
@@ -522,36 +523,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     }
   }
   if (L.mantle !== undefined) {
-    const mc = L.mantle;
-    // The wool falls well below the elbows at the back and parts over the belt in front.
-    // All three strips use the same angular folds so their sewn edges meet.
-    const mantleBand = (from: number, to: number, rows: number, color: number, topColor: number) => {
-      const points: number[] = [], faces: number[] = [], sides = 48;
-      for (let row = 0; row <= rows; row++) {
-        const drop = from + (to - from) * row / rows;
-        for (let i = 0; i < sides; i++) {
-          const a = Math.PI * 2 * i / sides, front = Math.sin(a), side = Math.cos(a);
-          const crease = Math.max(0, Math.cos(5 * a + 1.4 * drop + 0.40 * Math.sin(2 * a)));
-          const fold = (0.018 * Math.cos(3 * a + drop) + 0.016 - 0.042 * crease ** 3) * drop;
-          const spread = Math.sin(Math.sqrt(drop) * 1.39);
-          const hem = 0.789 + 0.047 * front + 0.023 * side + 0.012 * Math.sin(5 * a + 0.8);
-          points.push(side * (0.146 + spread * 0.19 + fold), 1.071 + drop * (hem - 1.071),
-            front * (0.11 + spread * 0.107 + fold) - drop * 0.022);
-          if (row) {
-            const v = (row - 1) * sides + i, n = (row - 1) * sides + (i + 1) % sides;
-            faces.push(v, n, v + sides, n, n + sides, v + sides);
-          }
-        }
-      }
-      const cloth = new THREE.BufferGeometry();
-      cloth.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-      cloth.setIndex(faces);
-      cloth.computeVertexNormals();
-      g.add(cloth, { color, colorTop: topColor, bone: B.Spine });
-    };
-    mantleBand(0, 0.885, 7, shade(mc, 0.85), mc);
-    mantleBand(0.885, 0.915, 1, 0xb87832, 0xe9ad59);
-    mantleBand(0.915, 1, 2, 0xeac990, trim);
+    shoulderMantle(g, L.mantle, trim, B.Spine);
     // a brass clasp at the throat
     g.ico(0.03, 0, [0, 1.03, 0.19], { color: 0xd0a444, bone: B.Spine });
   }
