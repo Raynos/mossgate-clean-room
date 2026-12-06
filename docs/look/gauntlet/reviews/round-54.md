@@ -1,0 +1,7 @@
+# Round 54 marsh willow pendants
+
+Both calibrated reviewers passed the original southeast view that showed large pointed hanging fins. On the same exact lens, thinner pendants now separate into arching boughs and leafy tips. Both also moved the two ordinary near and opposite far angles from no to yes in both layouts. The distant crown retains a coherent weeping outline. The local F-19 feature passed its five registered visual witnesses. The nearest ordinary views remain borderline for full target parity and the wider marsh comparisons still fall short.
+
+The ordinary near walk uses 82 W ticks. The far walk uses 21 W ticks and a normal camera turn on the eastern rim. Both finish grounded with the same camera position and FOV, and all 103 sampled footing checks per layout pass. With the same rooted willow visible in the two walk orientations, the distant view reads the lower-detail model while the near view reads the main crown.
+
+Sixteen of sixteen named views, the one exact historical view and all twelve new literal marsh offsets passed strict paired non-loss. All eight packets calibrated after two allowed Opus replacements. The local visual repair earns no counted iteration credit while whole-world gates remain incomplete. [Registration](round-54-registration.json) · [Actual walking controls](../bog-willow-walks.md) · [Concealed origin lock](round-54-holdout.json) · [Sealed evidence](round-54/capture-summary.json)
