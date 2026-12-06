@@ -7,6 +7,9 @@ export const G = {
   uTime: { value: 0 },
   /** Clear first light reaching the landscape, including the fade into rain or a cavern. */
   uDawn: { value: 0 },
+  /** Direct western light through clear air as the sun nears the horizon. */
+  uAfterglow: { value: 0 },
+  uEveningShelter: { value: null as THREE.Texture | null },
   uSunDir: { value: new THREE.Vector3(0.5, 0.6, 0.3).normalize() },
   uSunColor: { value: new THREE.Color(1, 0.9, 0.7) },
   uSkyColor: { value: new THREE.Color(0.4, 0.5, 0.7) },

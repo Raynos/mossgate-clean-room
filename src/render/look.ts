@@ -100,7 +100,7 @@ vec3 lookMoon(vec3 color, float night, float lamp) {
 }
 
 // Light over the hills on pigment \`a\`, painted \`w\` (0 paper, 1 paint): one sun, one sky term.
-vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
+vec3 lookOver(vec3 a, vec3 N, float shadowed, float w, vec3 wp) {
   float ndl = dot(N, uSunDir);
   float up = N.y * 0.5 + 0.5;
 #ifdef LOOK_CEL
@@ -132,6 +132,44 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
     shade = max(shade, vec3(lkLuma(sun) * 0.34) * vec3(1.04, 0.98, 0.91));
   #endif
   vec3 painted = a * mix(shade, sun, band);
+  #ifndef ALIVE
+    // Above the local horizon, the low sun lights west-facing slopes and
+    // walls. Behind a roof or across the terminator the light is diffuse:
+    // violet skylight on upward turf, bluer and darker beneath the eaves.
+    // The shared atlas fades its contrast near the horizon. Recover its direct
+    // visibility here before separating cast shade from western illumination.
+    float radius = max(abs(wp.x),abs(wp.z));
+    float yard = 1.0-smoothstep(39.0,107.0,radius);
+    if (uAfterglow * yard > 0.001) {
+      float directVisibility = 1.0-clamp((1.0-shadowed)/max(uShadow.y,0.20),0.0,1.0);
+      float west = smoothstep(-0.07,0.24,ndl) * smoothstep(0.19,0.82,directVisibility);
+      vec2 height = texture2D(uEveningShelter,wp.xz/96.0+0.5).rg;
+      vec2 skyGap = mix(smoothstep(height-0.55,height+0.30,vec2(wp.y)),vec2(1.0),
+        smoothstep(40.0,47.0,radius));
+      vec3 skyBearing = normalize(vec3(uSunDir.x,0.44,uSunDir.z));
+      float skyFacing = smoothstep(-0.36,0.64,dot(N,skyBearing));
+      float horizon = dot(skyGap,vec2(0.56,0.44)) * skyFacing;
+      float pigment = lkLuma(a);
+      vec3 violet = mix(a,vec3(pigment),0.40) * mix(vec3(0.24,0.19,0.46),vec3(0.30,0.25,0.56),up);
+      vec3 ambient = a*vec3(1.32,0.56,0.43) + pigment*vec3(0.25,0.14,0.16);
+      vec3 direct = a*vec3(1.85,0.91,0.40) + pigment*vec3(0.31,0.16,0.085);
+      vec3 evening = mix(mix(violet,ambient,horizon),direct,west);
+      // Pale daub looks out over the lit yard even beneath an eave. Sample
+      // the ground in front of the face: an enclosed recess receives much
+      // less warm bounce than an outward wall looking over open turf.
+      float wall = (1.0-smoothstep(0.12,0.63,abs(N.y))) * smoothstep(0.14,0.55,pigment);
+      if (wall > 0.01 && radius < 40.0) {
+        vec2 court = wp.xz + N.xz*4.1;
+        float floorY = texture2D(uHeightTex,court/500.0+0.5).r;
+        vec2 skyline = texture2D(uEveningShelter,court/96.0+0.5).rg;
+        float openYard = dot(smoothstep(skyline-1.3,skyline+0.45,vec2(floorY)),vec2(0.44,0.56));
+        float lowWall = 1.0-smoothstep(1.3,5.2,wp.y-floorY);
+        float bounce = (0.32+0.68*openYard) * (0.43+0.57*lowWall) * (1.0-0.70*west);
+        evening += a*vec3(1.38,0.48,0.13) * wall*bounce;
+      }
+      painted = mix(painted,evening,uAfterglow*w*yard);
+    }
+  #endif
   float paperKey = lkLuma(uSunColor) * 0.62 + lkLuma(fill) * 0.96;
   // Sepia deepens on the sides of trunks and walls while open ground keeps the sheet's light.
   float paperLight = mix(smoothstep(-0.22, 0.75, N.y), band, 0.67);
@@ -236,7 +274,7 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
   vec3 V = normalize(uCamPos - wp);
   float w;
   vec3 a = lookPigment(albedo, wp, mix(pl.wake, 1.0, pl.under), w);
-  vec3 over = lookOver(a, N, shadowed, w);
+  vec3 over = lookOver(a, N, shadowed, w, wp);
   // night is one blue wash over the whole page, a picture-book night: lighter than the dark really is, and
   // every colour leaning to indigo, so the lamps are the only warm thing on it
   // (uLamp.y: 0 until the sun is down, 1 in full night; dawn and dusk keep their own colours)
@@ -467,7 +505,7 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
     al = mix(al, vec3(0.86, 0.74, 0.44), plume * smoothstep(0.72, 0.86, t));
     float lw;
     vec3 pg = lookPigment(al, vec3(base.x, gt.r, base.y), wake, lw);
-    vec3 c = lookOver(pg, gn, sh, lw);
+    vec3 c = lookOver(pg, gn, sh, lw, wp);
     #ifdef LOOK_CEL
       float cover = copseCover(uv,hueP);
       float sun = pastureSun(gn, sh, hueP);
@@ -501,7 +539,7 @@ export const LOOK_FLOWER = LOOK ? /* glsl */ `
   {
     float lw;
     vec3 pg = lookPigment(albedo, wp, wake, lw);
-    vCol = lookOver(pg, normalize(gn + vec3(0.0, 1.0, 0.0)), sh, lw) * (1.0 + aPart.y * 0.15);
+    vCol = lookOver(pg, normalize(gn + vec3(0.0, 1.0, 0.0)), sh, lw, wp) * (1.0 + aPart.y * 0.15);
   }
 ` : '';
 /** First lines of the grass's fogAt(). */

@@ -388,6 +388,10 @@ export class Sky {
       ? smoothstep(-0.095, 0.045, e) * (1 - smoothstep(0.13, 0.34, e)) * (1 - this.overcast) * (1 - this.mistfall)
       : 0;
     G.uDawn.value = dawn * (1 - this.cave);
+    G.uAfterglow.value = LOOK === 'cel' && this.tod > 0.5
+      ? smoothstep(-0.07,0.035,e) * (1-smoothstep(0.12,0.34,e))
+        * (1-this.overcast) * (1-this.mistfall) * (1-this.cave)
+      : 0;
     if (dawn > 0) {
       zen.lerp(_a.setHex(0x9286b4, THREE.SRGBColorSpace), dawn * 0.78);
       hor.lerp(_a.setHex(0xf5bdaf, THREE.SRGBColorSpace), dawn * 0.74);

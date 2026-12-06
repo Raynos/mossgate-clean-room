@@ -460,7 +460,7 @@ void main() {
   // houses. The ring road stays muddy in rain and cools under the night sky.
   float yardRoad = (1.0-smoothstep(33.0,57.0,length(vWp.xz))) * road * pl.wake * (1.0-uFog.w) *
     smoothstep(-0.03,0.14,uSunDir.y) * (1.0-rockAmt);
-  col += dirt * vec3(0.19,0.105,0.041) * yardRoad;
+  col += dirt * vec3(0.19,0.105,0.041) * yardRoad * (1.0-uAfterglow);
   // The same lee crosses the cart track. Under grazing light the ochre soil
   // picks up violet from the sky, and the change continues over the shoulders.
   float laneLee = (1.0 - pastureKey) * road * (1.0 - rockAmt) * (1.0 - mask.g)

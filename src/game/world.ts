@@ -22,6 +22,7 @@ import { buildGiant, GIANT, GIANT_FIRES } from '../world/giant';
 import { buildStampedeWall } from '../world/stampede';
 import { buildSunkenMill } from '../world/mill';
 import { buildUndergrowth } from '../world/undergrowth';
+import { eveningSky } from '../world/evening-sky';
 import { buildHollow } from '../world/hollow';
 import { buildLandmarks } from '../world/landmarks';
 import { Contact } from '../render/contact';
@@ -102,14 +103,17 @@ export class World {
 
     this.fires = new FireSystem(this.flames, this.particles, this.map, bus);
     this.surfaceGroups.push(terrain, water, this.grass.group, this.flora.field.group);
-    this.surfaceGroups.push(this.addProps(buildHollow(this.H), 'hollow'), this.addProps(buildLandmarks(this.H), 'landmarks', false, 84), this.addProps(buildDressing(this.H), 'dressing', false, 64));
+    const hollow = this.addProps(buildHollow(this.H), 'hollow');
+    this.surfaceGroups.push(hollow, this.addProps(buildLandmarks(this.H), 'landmarks', false, 84), this.addProps(buildDressing(this.H), 'dressing', false, 64));
     this.surfaceGroups.push(this.addProps(buildGiant(this.H), 'giant', true, 48));
     this.surfaceGroups.push(this.addProps(buildStampedeWall(this.H), 'stampede'));
     // the Giant's five cold bowls, boots to crown: the last is the old beacon on his head
     GIANT_FIRES.forEach((id, i) => { const b = GIANT.braziers[i]; this.fires.add(id, b.x, b.y, b.z); });
     { const b = GIANT.braziers[4]; this.spots.set('beacontop:beacon_quarry', { x: b.x, y: GIANT.crown[1], z: b.z, ry: 0 }); }
     this.addProps(this.caves.buildProps(), 'underfires', true);
-    this.surfaceGroups.push(this.addProps(this.caves.buildWellHouse(), 'wellhouse'));
+    const wellhouse = this.addProps(this.caves.buildWellHouse(), 'wellhouse');
+    this.surfaceGroups.push(wellhouse);
+    if (LOOK === 'cel') G.uEveningShelter.value = eveningSky(this.H,[hollow,wellhouse]);
     this.registerReflectingPatch = prepareLakeReflection(engine, water, [this.sky.mesh,
       ...this.surfaceGroups.filter(group => group !== water && group !== this.grass.group)]);
     const ug = buildUndergrowth(this.H, this.caves);
