@@ -1,25 +1,424 @@
 {
   "version": 1,
+  "discoveryCommit": "70ff76c6ed9aab796eacae2cf9a44b05afa15a88",
   "seedCommitment": "round-47-seed.json",
-  "holdoutMethod": "novel-holdout-origins.md",
-  "discoveryPair": {
-    "priorCommit": "c786120031b385aea420e345f0585de75f3d162f",
-    "candidateCommit": "6f589e2c47e35c7bfb9ef14d3a4b37758cff1e05",
-    "candidateBundleSha256": "57991116565bbb3f0e11f0bd248b202e6eebed5a02ab90e52c36fb6cbcf52b14",
-    "publicReview": "round-43.md"
-  },
   "defect": {
     "id": "H-10-rain-pond",
-    "scope": "In the normal rainy East Pond portrait, a broad white foreground stripe runs along the left side from sky through shore and reflected water. Both calibrated reviewers prefer the prior clean view. The desktop counterpart loses recognizability of nearby warm window color in the ripples.",
-    "binary": "In the original rainy portrait camera, rain remains visible as separate fine marks and ripples while the left shore, pond and sky remain readable throughout the held stop. A bright continuous broad streak crossing both sky and pond for at least half the frame height fails. In the original desktop, nearby warm window color and cool sky reflections stay distinguishable through the rain ripples. An unbroken wash, a missing reflection or a clear-weather substitution fails.",
+    "scope": "Ordinary wet walks can put a single broad vertical foreground raindrop across the sky, buildings, pond and foreground. Reflected warm windows in rain lost their local contrast and hue. At sunset, broken pink crests in the Hollow pond extend across too much of the disc and conceal the small amber reflection towards its far bank.",
+    "binary": "At the held normal rainy shore view and through an ordinary turn or strafe, rainfall is fine and legible with clear gaps. Warm lit window shapes are recognizable among the reflected bank and ripples, while the pond and shore remain readable below moving rain. In the 18:36 desktop and portrait village views a concentrated patch of yellow-amber western sky is visible on the far half, tapers through scattered lilac glints and leaves substantially calmer cool water at the near and side margins. A changing observer sees a physically appropriate change in the reflection. A slight moon, mist or dawn angle never inherits the sunset coloration.",
     "protection": [
-      "Repeat from fresh production starts with the same seeded W input, wet weather, time, state, pose and touch HUD. Confirm motion after the stop as well as the original native stop.",
-      "Keep four official matched optical movement instants per layout: arrival, two shoreline steps and turn. Preserve physical mirrored subject correspondence, camera, player/tick agreement, fit and water height.",
-      "Preserve the normal dry Dawn East Pond route, the localized dusk water reflection, noon lily shelf, night shore lighting and the unaffected Tarn and tier transfer.",
-      "Screen and lock twelve new predecessor-only literal camera positions before viewing the official candidate. Keep the R43 failed native evidence and actual thermal/rain qualities in the blind packet."
+      "Retake all eight official R43 desktop/portrait trajectory points, fixed sample mirrored depth and colour change, three quality tiers, Tarn return, rain shrine and day/night shore controls.",
+      "Exercise different rain seeds near and far from geometry, on normal walks including from outside the village. Rain should keep its motion and orientation without crossing a large portion of the screen, including a lean or rapid turn near the camera. Keep the sun's actual bearing, housing, ground, exposure and the rain frequency."
     ]
   },
+  "targets": [
+    {
+      "path": "docs/look/targets/approved/day-dusk.webp",
+      "sha256": "0023160b8e4a10c70dbb0fa1d26e59e3c8dc9c04a312faba33dfbc9cf2ce3af2"
+    },
+    {
+      "path": "docs/look/targets/approved/hollow-pond.webp",
+      "sha256": "790c1b578da79957a569d62be8c2e623d96e15c402f273e031d5b62a53d4303f"
+    },
+    {
+      "path": "docs/look/targets/approved/rain-at-the-shrine.webp",
+      "sha256": "1a2c8e4ccf903bbbb915a572bb61329a37e671c5adcf2599d2d468e810a523d5"
+    },
+    {
+      "path": "docs/look/targets/approved/day-noon.webp",
+      "sha256": "038b24a3cec7dd7006d57871f82190a67c7658998c3de2a51a1c52ed74da81fb"
+    }
+  ],
   "required": [
+    {
+      "id": "reachable/hollow-pond-east-rain-d",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/reachable/hollow-pond-east-rain-d.jpg",
+      "frameSha256": "0242236e7621b39f7096af1cb7892c378dcbd341cc4acb736a4a9ae3fbe98f1e",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/reachable/hollow-pond-east-rain-d.json",
+      "receiptSha256": "45611e75fc71498f10e05af8c9d56911b0012975f2431e0be3ab4dc221fbfc5c",
+      "pose": {
+        "position": [
+          17.02450705729447,
+          238.60074384799927,
+          9.889088987524726
+        ],
+        "orientation": [
+          -0.054029081235638154,
+          0.4329861884105496,
+          0.026010391267716183,
+          0.8994038462073849
+        ],
+        "fov": 56
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "reachable/hollow-pond-east-rain-p",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/reachable/hollow-pond-east-rain-p.jpg",
+      "frameSha256": "72db51f6da7ca5812197bbfc681c6395075f18b7a69ef2ab8b672bda8bbddf45",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/reachable/hollow-pond-east-rain-p.json",
+      "receiptSha256": "e0287326d4ae00691840b4a5bbe9da703eb42cb9d3fedac9419749254bf52357",
+      "pose": {
+        "position": [
+          16.809685947254888,
+          240.323375518622,
+          9.977946493216843
+        ],
+        "orientation": [
+          -0.05403658512357726,
+          0.4327266183793096,
+          0.02599479834984804,
+          0.89952876089258
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "features/day-dusk-d",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/features/day-dusk-d.jpg",
+      "frameSha256": "4f389eaeeaa44d42880a7dbc0a484881382517d67212bbec9d2464527b17069c",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/features/day-dusk-d.json",
+      "receiptSha256": "cea6d76ed4198c16a859a4d93e2f8b4ad5808c04f5f7f8ed3b1b9c3ee81cdcf6",
+      "pose": {
+        "position": [
+          30.930082309287847,
+          267.3855089116373,
+          -49.41332520213684
+        ],
+        "orientation": [
+          -0.06693816450128824,
+          0.932902152369803,
+          0.24111812621257364,
+          0.2589882341897501
+        ],
+        "fov": 48
+      },
+      "hour": 18.60025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "features/day-dusk-p",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/features/day-dusk-p.jpg",
+      "frameSha256": "60755768806f655ec640cc835838223913c3e1856d6db823b7f4f302369afdd1",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/features/day-dusk-p.json",
+      "receiptSha256": "5257ccb6f9f90dce9a3e2b5bbbb7f1af24ca0e604c2d28af943cd9a6b6172e05",
+      "pose": {
+        "position": [
+          30.93008230928785,
+          267.3855089116373,
+          -49.41332520213684
+        ],
+        "orientation": [
+          -0.06693816450128824,
+          0.932902152369803,
+          0.24111812621257364,
+          0.2589882341897501
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 18.60025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "reachable/hollow-pond-east-d",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/reachable/hollow-pond-east-d.jpg",
+      "frameSha256": "333255e7a4269c1d2e2c46982e200e850458a4cfd5ef8b764244f247dafc164a",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/reachable/hollow-pond-east-d.json",
+      "receiptSha256": "87b9c0556ae4da26c2665ed678aaaa12725763630db0fdfc2eb3cdf701443599",
+      "pose": {
+        "position": [
+          17.023591845184647,
+          238.59993077140948,
+          9.888368763677672
+        ],
+        "orientation": [
+          -0.054029081235638154,
+          0.4329861884105496,
+          0.026010391267716183,
+          0.8994038462073849
+        ],
+        "fov": 56
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "reachable/hollow-pond-east-p",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/reachable/hollow-pond-east-p.jpg",
+      "frameSha256": "ffd413b77197714438a60e056d3c9c08a3012a14ca0b6e82dcb80b5f7b2abb7a",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/reachable/hollow-pond-east-p.json",
+      "receiptSha256": "da3071217bacab4de0d2251d030b213022c98615a73cd55ca1ba9ef54c1c6d42",
+      "pose": {
+        "position": [
+          16.80920567775806,
+          240.32274468688036,
+          9.977564721014314
+        ],
+        "orientation": [
+          -0.05403658512357726,
+          0.4327266183793096,
+          0.02599479834984804,
+          0.89952876089258
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 6.400256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-B3UKKjTr.js"
+    }
+  ],
+  "guards": [
+    {
+      "id": "features/rain-at-the-shrine-d",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/features/rain-at-the-shrine-d.jpg",
+      "frameSha256": "694f539ba8a9e01f12876a0f564070ab5e685e434a7ae9ce61729d44adbf9e4c",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/features/rain-at-the-shrine-d.json",
+      "receiptSha256": "26a5f4ca22b5ac26dbd562ef4f1062b49b89d376b11493ac6b83b04620097ec7",
+      "pose": {
+        "position": [
+          -18.071256434081985,
+          236.9822255118269,
+          -4.816460764442895
+        ],
+        "orientation": [
+          0.014630868795895013,
+          0.42364350502042425,
+          -0.0068437400205511355,
+          0.9056849792034856
+        ],
+        "fov": 38.00327988338192
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "staged-rig",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "features/rain-at-the-shrine-p",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/features/rain-at-the-shrine-p.jpg",
+      "frameSha256": "534eeed434b1fdbc17b0ca3d7fdc5f0380983e0955fb7bd648f4fe7d23dfaab4",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/features/rain-at-the-shrine-p.json",
+      "receiptSha256": "79d87fb95dc4ceb5c29a3a396fcff2d88cbd8d5f6a65196ea5ade41bf68c34c0",
+      "pose": {
+        "position": [
+          -17.69846757275113,
+          236.98890127517964,
+          -4.677756346196958
+        ],
+        "orientation": [
+          0.01346060401661563,
+          0.4566659366572979,
+          -0.006910548839988104,
+          0.8895095720402063
+        ],
+        "fov": 55.10017614188533
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "staged-rig",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "zone/hollow-pond-d",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/zone/hollow-pond-d.jpg",
+      "frameSha256": "3e8181d57a77371eede6847dd4e546bc0914ad998c8d8254420f894172279754",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/zone/hollow-pond-d.json",
+      "receiptSha256": "b69876e2e31d8e8316f05c30643a9c730985ae6bf6bd28296aed8ed5ef59ae4b",
+      "pose": {
+        "position": [
+          13.820808266453582,
+          247.65242768273913,
+          42.21345956502424
+        ],
+        "orientation": [
+          -0.1652743126929427,
+          0.14733572724237573,
+          0.024978769288282746,
+          0.9748603213418209
+        ],
+        "fov": 48
+      },
+      "hour": 7.50025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "zone/hollow-pond-p",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/zone/hollow-pond-p.jpg",
+      "frameSha256": "3a692e384f09682368eed59c0772374dafdba8a63e576aa54c548f12a59a75ca",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/zone/hollow-pond-p.json",
+      "receiptSha256": "50eaa855869d26b13153c633408597cd5f850304c57181a15bbc18a1399e4484",
+      "pose": {
+        "position": [
+          13.820808266453582,
+          247.65242768273913,
+          42.21345956502424
+        ],
+        "orientation": [
+          -0.1652743126929427,
+          0.14733572724237573,
+          0.024978769288282746,
+          0.9748603213418209
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 7.50025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "features/day-noon-d",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/features/day-noon-d.jpg",
+      "frameSha256": "11aa78a5fd33af4a31bb96f94e1fc44de39bbc7c64d07520893446eecdd0ef5a",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/features/day-noon-d.json",
+      "receiptSha256": "4e7209dc13f6213c9f98d1ec0cd2db15bf5fd825acc7d7c88670f76199bcace7",
+      "pose": {
+        "position": [
+          30.930082309287847,
+          267.3855089116373,
+          -49.41332520213684
+        ],
+        "orientation": [
+          -0.06693816450128824,
+          0.932902152369803,
+          0.24111812621257364,
+          0.2589882341897501
+        ],
+        "fov": 48
+      },
+      "hour": 12.000256410256412,
+      "cameraClass": "lens",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "features/day-noon-p",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/features/day-noon-p.jpg",
+      "frameSha256": "cac3d8184e303c98602d8d67442f326477110022f49a94e1031cab31cec23eda",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/features/day-noon-p.json",
+      "receiptSha256": "015c0eb69d49c96170807bd2a3c71930e18f1703954866d9e39f9b1e3218474d",
+      "pose": {
+        "position": [
+          30.93008230928785,
+          267.3855089116373,
+          -49.41332520213684
+        ],
+        "orientation": [
+          -0.06693816450128824,
+          0.932902152369803,
+          0.24111812621257364,
+          0.2589882341897501
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 12.000256410256412,
+      "cameraClass": "lens",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "features/day-night-d",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/features/day-night-d.jpg",
+      "frameSha256": "3f3791e9a198fd4729ec33639b170b8fac34804d8e7713ad828ece3f10f34206",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/features/day-night-d.json",
+      "receiptSha256": "26be04dc051c89dbd8018f21271f029da5434405f741609d423fe9b2258ec4d8",
+      "pose": {
+        "position": [
+          30.930082309287847,
+          267.3855089116373,
+          -49.41332520213684
+        ],
+        "orientation": [
+          -0.06693816450128824,
+          0.932902152369803,
+          0.24111812621257364,
+          0.2589882341897501
+        ],
+        "fov": 48
+      },
+      "hour": 23.000256410256416,
+      "cameraClass": "lens",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "features/day-night-p",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/features/day-night-p.jpg",
+      "frameSha256": "8469313c5f5e6fa4052102b6f28faa48b2895a3a0412ba5065e7d8f615bd57cb",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/features/day-night-p.json",
+      "receiptSha256": "d4ca3b64f383b0d3dc44564c315aabaff0c3e9cd684889b60c3fff45e78f3c9c",
+      "pose": {
+        "position": [
+          30.93008230928785,
+          267.3855089116373,
+          -49.41332520213684
+        ],
+        "orientation": [
+          -0.06693816450128824,
+          0.932902152369803,
+          0.24111812621257364,
+          0.2589882341897501
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 23.000256410256416,
+      "cameraClass": "lens",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "zone/ridge-tarn-d",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/zone/ridge-tarn-d.jpg",
+      "frameSha256": "821fa0564cc145bb95dd1152c3539ef6e379ffe32fbf0c9b35c7e2fad31536d7",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/zone/ridge-tarn-d.json",
+      "receiptSha256": "b26f3a322ff07a028b29a1c110b3ae7af2b9f184b3b3b607054038cddb1f89cd",
+      "pose": {
+        "position": [
+          -116.94011988577776,
+          379.6000061035156,
+          -103.89700399714413
+        ],
+        "orientation": [
+          -0.11898725911708505,
+          -0.0991170124648856,
+          -0.011938547625859275,
+          0.9878640195332679
+        ],
+        "fov": 48
+      },
+      "hour": 12.500256410256416,
+      "cameraClass": "lens",
+      "bundle": "index-B3UKKjTr.js"
+    },
+    {
+      "id": "zone/ridge-tarn-p",
+      "frame": "../mossgate-remaster-artifacts/round-47/discovery/zone/ridge-tarn-p.jpg",
+      "frameSha256": "b78de1cbd8d0253ff4b5db2350340f2828a423e7cb06436665e3042bb150bc04",
+      "receipt": "../mossgate-remaster-artifacts/round-47/discovery/zone/ridge-tarn-p.json",
+      "receiptSha256": "f1cf49f7b03a82df30445ab3ca2e7a56290dfcb48f8652f50ff661de85ca50e7",
+      "pose": {
+        "position": [
+          -116.94011988577776,
+          379.6000061035156,
+          -103.89700399714413
+        ],
+        "orientation": [
+          -0.11898725911708505,
+          -0.0991170124648856,
+          -0.011938547625859275,
+          0.9878640195332679
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 12.500256410256416,
+      "cameraClass": "lens",
+      "bundle": "index-B3UKKjTr.js"
+    }
+  ],
+  "immediatePredecessor": "Match R46 with the historical R42/R43 wet views, real moving mirror samples and three surface quality settings. Record baseline persistence of the near rain and its width under multiple seeds. Preserve both R45 dusk village routes and the daytime meadow.",
+  "signedRainViews": [
     {
       "id": "reachable/hollow-pond-east-rain@p",
       "frames": {
@@ -111,6 +510,12 @@
       }
     }
   ],
+  "discoveryPair": {
+    "priorCommit": "c786120031b385aea420e345f0585de75f3d162f",
+    "candidateCommit": "6f589e2c47e35c7bfb9ef14d3a4b37758cff1e05",
+    "candidateBundleSha256": "57991116565bbb3f0e11f0bd248b202e6eebed5a02ab90e52c36fb6cbcf52b14",
+    "publicReview": "round-43.md"
+  },
   "sameBuildStripe": {
     "source": "6f589e2c47e35c7bfb9ef14d3a4b37758cff1e05",
     "captures": 2,
@@ -125,5 +530,5 @@
     "sha256": "3a202522567d2c88fa6f679052bdf3fa262682da2015b328a0ffa236dad101c1",
     "matchedInstants": 8
   },
-  "immediatePredecessor": "Repeat the exact two rain captures and physical pond trajectory on the immediate frozen pre-R47 build before changing this feature. If the stripe or desktop reflection loss has already changed, record which part is still reproducible and keep closure tied to the witnessed baseline."
+  "holdoutMethod": "novel-holdout-origins.md"
 }
