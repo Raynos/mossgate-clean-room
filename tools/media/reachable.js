@@ -36,6 +36,8 @@ const REACHABLE_ROUTES = [
   { id: 'reachable/meadow-mossling-boulder', hour: 9.5, target: 'meadow-awake', natural: true, awake: true, restage: true,
     start: [58, 96], stop: [62, 62], toward: [62, 47], walkLimit: 420,
     camp: 'meadow_mossling_1', retreat: [64, 72], encounterToward: [67, 49], boulder: [66, 69] },
+  { id: 'reachable/tarn-east-bank', hour: 12.5, target: '10-high-beacon',
+    start: [-96.7, -137.5], stop: [-97.1, -147], toward: [-94.6, -167.6], pitch: 0.48, dry: true },
 ];
 
 async function checkMarketMerchant(M, g, id, key, pointer) {
@@ -87,11 +89,13 @@ async function walkReachable(M, g, route, stop, walkKey = 'KeyW') {
   let arrived;
   let floorSamples = 0, invalidFloorSamples = 0, minimumCeiling = Infinity, nearestWildStemM = Infinity;
   const clearArrival = () => {
-    if (route.merchant) {
+    if (route.merchant || route.dry) {
       const { x, y, z } = g.player.pos;
       floorSamples++;
       minimumCeiling = Math.min(minimumCeiling, g.world.H.ceilAt(x, z) - y);
-      if (!g.physics.fitsPlayer(x, y + 0.08, z) || !g.world.caves.isUnder(x, y, z)) invalidFloorSamples++;
+      if (!g.physics.fitsPlayer(x, y + 0.08, z) ||
+          (route.merchant && !g.world.caves.isUnder(x, y, z)) ||
+          (route.dry && g.world.waterAt(x, z, y) > y)) invalidFloorSamples++;
       if (route.passage) nearestWildStemM = Math.min(nearestWildStemM, Math.hypot(x + 38, z - 34.5));
     }
     return arrival();
@@ -102,7 +106,7 @@ async function walkReachable(M, g, route, stop, walkKey = 'KeyW') {
     reachKeys('keyup', walkKey);
     // The original touch build needs an ordinary centred stick release when
     // switching from the physical keyboard back to touch.
-    if ((route.merchant || route.camp) && g.input.touch) {
+    if ((route.merchant || route.camp || route.dry) && g.input.touch) {
       const stick = { pointerType: 'touch', clientX: innerWidth * 0.17, clientY: innerHeight * 0.70 };
       reachPointer(g.ui, 'pointerdown', stick);
       reachPointer(window, 'pointerup', stick);
@@ -115,33 +119,37 @@ async function walkReachable(M, g, route, stop, walkKey = 'KeyW') {
     throw Error('Road stop ' + stop.join(', ') + ' not reached: ' + route.id + ' at ' + moved().join(', '));
   }
   const controls = { start, stop, keyReleasedAt, walkFrames, walkKey };
-  if (!route.merchant) return { controls };
-  if (invalidFloorSamples || minimumCeiling < 1.8) {
-    throw Error('Invalid market clearance: ' + invalidFloorSamples + ' failed frames over ' + floorSamples);
+  if (!route.merchant && !route.dry) return { controls };
+  if (invalidFloorSamples || (route.merchant && minimumCeiling < 1.8)) {
+    throw Error('Invalid walk clearance: ' + invalidFloorSamples + ' failed frames over ' + floorSamples);
   }
-  return { controls, clearance: { floorSamples, minimumCeiling, invalidFloorSamples, touchStickRelease: g.input.touch,
+  return { controls, clearance: { floorSamples, invalidFloorSamples, touchStickRelease: g.input.touch,
+    ...(route.merchant ? { minimumCeiling } : {}),
     ...(route.passage ? { nearestWildStemM } : {}) } };
 }
 
-async function aimReachable(M, g, toward, useAlt = false) {
+async function aimReachable(M, g, toward, useAlt = false, targetPitch) {
   const [lookX, lookZ] = toward;
   const targetYaw = Math.atan2(lookX - g.player.pos.x, lookZ - g.player.pos.z);
   const diff = g.cam.yaw - targetYaw;
   const angle = Math.atan2(Math.sin(diff), Math.cos(diff));
+  const pitchDelta = targetPitch === undefined ? 0 : targetPitch - g.cam.pitch;
   let orbit;
   if (g.input.touch) {
     const y = innerHeight * 0.30;
     const x0 = angle < 0 ? innerWidth * 0.85 : innerWidth * 0.59;
     const pixels = angle * Math.min(innerWidth, innerHeight) / 2.6;
-    const samples = Math.max(1, Math.ceil(Math.abs(pixels) / 3.9));
+    const verticalPixels = -pitchDelta * Math.min(innerWidth, innerHeight) / (2.6 * 0.82);
+    const samples = Math.max(1, Math.ceil(Math.hypot(pixels, verticalPixels) / 3.9));
     const input = { pointerType: 'touch', clientX: x0, clientY: y };
     reachPointer(g.ui, 'pointerdown', input);
     for (let i = 1; i <= samples; i++) {
       await M.frames(1);
-      reachPointer(window, 'pointermove', { ...input, clientX: x0 + pixels * i / samples });
+      reachPointer(window, 'pointermove', { ...input, clientX: x0 + pixels * i / samples,
+        clientY: y + verticalPixels * i / samples });
     }
     reachPointer(window, 'pointerup', { ...input, clientX: x0 + pixels });
-    orbit = { kind: 'touch look drag', pixels, samples };
+    orbit = { kind: 'touch look drag', pixels, samples, ...(targetPitch === undefined ? {} : { verticalPixels }) };
   } else {
     if (useAlt) {
       reachKeys('keydown', 'AltLeft');
@@ -155,22 +163,27 @@ async function aimReachable(M, g, toward, useAlt = false) {
     }
     if (!g.input.cursor) throw Error('Desktop free mouse could not be enabled');
     const pixels = Math.round(angle / 0.0023);
-    const samples = Math.max(1, Math.ceil(Math.abs(pixels) / 36));
+    const verticalPixels = Math.round(-pitchDelta / 0.0023);
+    const samples = Math.max(1, Math.ceil(Math.hypot(pixels, verticalPixels) / 36));
     const input = { pointerType: 'mouse', button: 2, clientX: innerWidth * 0.5, clientY: innerHeight * 0.3 };
     reachPointer(g.ui, 'pointerdown', { ...input, buttons: 2 });
     for (let i = 1; i <= samples; i++) {
       await M.frames(1);
       const movementX = Math.round(pixels * i / samples) - Math.round(pixels * (i - 1) / samples);
-      reachPointer(window, 'pointermove', { ...input, buttons: 2, movementX });
+      const movementY = Math.round(verticalPixels * i / samples) - Math.round(verticalPixels * (i - 1) / samples);
+      reachPointer(window, 'pointermove', { ...input, buttons: 2, movementX, movementY });
     }
     reachPointer(window, 'pointerup', { ...input, buttons: 0 });
     if (useAlt) reachKeys('keyup', 'AltLeft');
-    orbit = { kind: 'right mouse drag', pixels, samples };
+    orbit = { kind: 'right mouse drag', pixels, samples, ...(targetPitch === undefined ? {} : { verticalPixels }) };
   }
   await M.frames(26);
   const error = Math.atan2(Math.sin(g.cam.yaw - targetYaw), Math.cos(g.cam.yaw - targetYaw));
-  if (Math.abs(error) > 0.04 || g.cam.inCine || M.hold) throw Error('Gameplay orbit missed the target heading: ' + error);
-  return { orbit, sightline: toward, headingError: error };
+  const pitchError = targetPitch === undefined ? 0 : g.cam.pitch - targetPitch;
+  if (Math.max(Math.abs(error), Math.abs(pitchError)) > 0.04 || g.cam.inCine || M.hold) {
+    throw Error('Gameplay orbit missed target heading or elevation: ' + error + ', ' + pitchError);
+  }
+  return { orbit, sightline: toward, headingError: error, ...(targetPitch === undefined ? {} : { targetPitch, pitchError }) };
 }
 
 async function reachableRoute(M, A, route) {
@@ -205,7 +218,7 @@ async function reachableRoute(M, A, route) {
     if (zone !== 'drowned') throw Error('The hero did not enter the Drowned Places passage: ' + zone);
     passage = { legs, zone };
   }
-  let aim = await aimReachable(M, g, toward, Boolean(route.camp));
+  let aim = await aimReachable(M, g, toward, Boolean(route.camp), route.pitch);
   const retreat = route.retreat && await walkReachable(M, g, route, route.retreat, 'KeyS');
   if (route.encounterToward) aim = await aimReachable(M, g, route.encounterToward, true);
   const player = g.player.pos.toArray();
@@ -216,6 +229,7 @@ async function reachableRoute(M, A, route) {
     player, postKeyupDrift, ...aim, grounded: g.player.grounded,
     ...(passage || retreat ? { approach: first.controls } : {}),
     ...(market ? { market } : {}),
+    ...(route.dry ? { clearance: first.clearance } : {}),
     ...(passage ? { passage } : {}),
     ...(retreat ? { retreat: retreat.controls } : {}),
     ...(route.beatenBoss ? { priorBossDefeat: route.beatenBoss } : {}) };
