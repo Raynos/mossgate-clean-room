@@ -48,6 +48,7 @@ export interface Family {
   /** walk-cycle radians per metre travelled */
   stride: number;
   outline?: number;
+  rim?: number;
   double?: boolean;
   /** what the hide is painted as, close to (render/toon.ts) */
   hide?: 'fur' | 'stone' | 'skin' | 'wash';
@@ -136,7 +137,7 @@ export class Creature {
       geo = g.build({ smooth: true });
       geoCache.set(key, geo);
     }
-    this.rig = new Rig(fam.bones, geo, { outline: fam.outline ?? 0.016, mat: toon({ vertexColors: true, rim: 0.4, side: fam.double ? THREE.DoubleSide : THREE.FrontSide, hide: fam.hide ? ({ fur: 1, stone: 2, skin: 3, wash: 4 } as const)[fam.hide] : undefined }) });
+    this.rig = new Rig(fam.bones, geo, { outline: fam.outline ?? 0.016, mat: toon({ vertexColors: true, rim: fam.rim ?? 0.4, side: fam.double ? THREE.DoubleSide : THREE.FrontSide, hide: fam.hide ? ({ fur: 1, stone: 2, skin: 3, wash: 4 } as const)[fam.hide] : undefined }) });
     this.size = KIND_SIZE[v.kind] ?? 1;
     this.group.add(this.rig.root);
     this.anim = { time: seed * 7.3, seed, speed: 0, phase: seed * 3.1, state: 'idle', stateT: 0, anim: '', stage: 0, t: 0, hit: 9, hitF: 0, hitS: 0, dead: -1, exposed: false, dormant: false, aggro: false, squash: 1 };

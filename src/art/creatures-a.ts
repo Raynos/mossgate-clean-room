@@ -1,4 +1,5 @@
 // Creature families, first half: mossling, burrback, snuffer, hound, toad, wisp, imp.
+import * as THREE from 'three';
 import { FAMILIES, TAU, bone, clamp01, ease, eyes, gait, plate, shadeHex, turns, type CreatureAnim, type Variant } from './creatures';
 import type { Geo } from './geo';
 import type { Rig } from './rig';
@@ -6,12 +7,61 @@ import type { Rig } from './rig';
 const H = Math.PI / 2;
 const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
 
+/** A continuous almond-shaped socket follows the cheek. The iris and pupil share
+ * its shallow convex surface, so the ink outline only traces the outer lid. */
+function mosslingEye(g: Geo, side: number, gloom: boolean, elder: boolean, bone: number): void {
+  const positions: number[] = [], colors: number[] = [], indices: number[] = [];
+  const color = new THREE.Color();
+  const segments = 16, tilt = elder ? 0.17 : 0.10;
+  // Radius, vertical radius, projection, centre height and daylight pigment.
+  const rings = [
+    [0.102, 0.082, 0, 0, gloom ? 0x52476b : 0x466337],
+    [0.090, 0.069, 0.012, 0.002, gloom ? 0x393043 : 0x393322],
+    [0.083, 0.058, 0.018, -0.002, gloom ? 0xc2bec5 : 0xcebf92],
+    [0.067, 0.056, 0.024, -0.002, gloom ? 0x496675 : 0x654b29],
+    [0.052, 0.047, 0.030, 0.001, gloom ? 0x282c40 : 0x302524],
+    [0.041, 0.040, 0.032, 0.003, 0x191722],
+    [0, 0, 0.034, 0.003, 0x16151b],
+  ];
+  function position(x: number, y: number, projection: number): [number, number, number] {
+    return [side * (0.128 + x * 0.92 + projection * 0.39),
+      0.448 + y + x * tilt, 0.321 - x * 0.39 + projection * 0.92];
+  }
+  for (let k = 0; k < rings.length; k++) {
+    const [rx, ry, depth, cy, pigment] = rings[k];
+    for (let j = 0; j < segments; j++) {
+      const a = TAU * j / segments, u = Math.cos(a), v = Math.sin(a);
+      const x = rx * u, y = cy + ry * v * (1 - 0.25 * Math.abs(u));
+      positions.push(...position(x, y, depth - 0.012 * u * u * (k < 3 ? 1 : 0.36)));
+      color.setHex(pigment);
+      if (k === 3 && v < 0) color.multiplyScalar(1.65);
+      colors.push(color.r, color.g, color.b);
+      if (!k) continue;
+      const b = (k - 1) * segments, n = (j + 1) % segments;
+      const quad = [b + j, b + n, b + j + segments, b + n, b + n + segments, b + j + segments];
+      if (side < 0) quad.reverse();
+      indices.push(...quad);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  g.add(geometry, { painted: true, bone });
+  geometry.dispose();
+  const [x, y, z] = position(-side * 0.018, 0.021, 0.036);
+  g.sphere(0.010, [x, y, z, 0, side * 0.40, 0, 1, 0.84, 0.28], { color: 0xffedcd, bone }, 7, 4);
+}
+
 // ================================================================ mossling
 // A ball of moss under a toadstool cap, on two small boots.
 {
   const BODY = 0, CAP = 1, LL = 2, LR = 3, AL = 4, AR = 5;
   FAMILIES.mossling = {
     hide: 'wash',
+    // Matte cap and forest velvet leave the wet pinpoint of each eye distinct.
+    rim: 0.012,
     stride: 7.5,
     bones: [bone('body', -1, 0, 0.3, 0), bone('cap', 0, 0, 0.6, 0), bone('legL', -1, 0.16, 0.18, 0), bone('legR', -1, -0.16, 0.18, 0), bone('armL', 0, 0.3, 0.42, 0.05), bone('armR', 0, -0.3, 0.42, 0.05)],
     build(g: Geo, v: Variant): void {
@@ -27,7 +77,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
       // a ragged skirt of darker moss under it, so the body sits down into the grass and does not float on it
       for (let i = 0; i < 7; i++) { const th = (i / 7) * TAU + 0.2; g.cone(0.1, 0.13 + (i % 3) * 0.035, 4, [Math.sin(th) * 0.25, 0.2, Math.cos(th) * 0.25 - 0.02, Math.PI - 0.45, th, 0, 1, 1, 0.55], { color: shadeHex(moss, 0.62), colorTop: shadeHex(moss, 0.42), bone: BODY }); }
       g.sphere(0.25, [0, 0.33, 0.17, 0, 0, 0, 1, 0.88, 0.62], { color: belly, bone: BODY });
-      eyes(g, 0.13, 0.46, 0.3, 0.072, BODY, 0x1c1a14, gloom ? 0 : 0);
+      for (const side of [-1, 1]) mosslingEye(g, side, gloom, elder, BODY);
       for (const s of [1, -1]) g.sphere(0.05, [0.22 * s, 0.37, 0.27, 0, 0.5 * s, 0, 1, 0.8, 0.35], { color: 0xf09a8a, bone: BODY });
       // a small round pout
       g.sphere(0.03, [0, 0.355, 0.345, 0, 0, 0, 1.25, 0.8, 0.4], { color: 0x3a2a20, bone: BODY }, 8, 6);
@@ -47,7 +97,7 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
           [0.751, 0.305, 0.288, -0.033, -0.012], [0.823, 0.167, 0.15, -0.065, -0.014], [0.858, 0.038, 0.042, -0.067, -0.03]],
           16, { color: cap, colorTop: capTop, bone: CAP, glow: capGlow || undefined }, 0.021);
         // moss hangs in tufts from the rim, so its edge is ragged, not turned on a lathe
-        for (let i = 0; i < 7; i++) { const th = (i / 7) * TAU + 0.4; g.cone(0.085, 0.15 + (i % 3) * 0.04, 4, [Math.sin(th) * 0.37, 0.56 - Math.cos(th) * 0.035, Math.cos(th) * 0.37 - 0.02, Math.PI, th, 0, 1, 1, 0.5], { color: 0x9cc060, colorTop: 0x5f8a3a, bone: CAP }); }
+        for (let i = 0; i < 7; i++) { const th = (i / 7) * TAU + 0.4; if (Math.cos(th) > 0.79) continue; g.cone(0.085, 0.15 + (i % 3) * 0.04, 4, [Math.sin(th) * 0.37, 0.56 - Math.cos(th) * 0.035, Math.cos(th) * 0.37 - 0.02, Math.PI, th, 0, 1, 1, 0.5], { color: 0x9cc060, colorTop: 0x5f8a3a, bone: CAP }); }
         // Press the scales into the sloping flesh and tip each one to its local tangent.
         for (const [x, z, r] of [[-0.04, 0.047, 0.106], [0.21, 0.142, 0.081], [-0.266, 0.13, 0.073],
           [0.093, -0.191, 0.098], [-0.166, -0.145, 0.068], [0.298, -0.058, 0.064]]) {
@@ -57,10 +107,18 @@ const sp01 = (a: CreatureAnim, full: number): number => clamp01(a.speed / full);
         }
       }
       if (elder) {
-        // a beard of burs and a pair of bushy brows
-        for (let i = 0; i < 7; i++) { const u = (i - 3) / 3; g.ico(0.085 - Math.abs(u) * 0.02, 1, [u * 0.2, 0.25 - (1 - u * u) * 0.12, 0.31 - u * u * 0.05], { color: 0xc9b98a, lumpy: 0.03, bone: BODY }); }
-        g.ico(0.07, 1, [0, 0.06, 0.3], { color: 0xb8a878, lumpy: 0.03, bone: BODY });
-        for (const s of [1, -1]) g.box(0.13, 0.045, 0.05, [0.13 * s, 0.56, 0.32, 0, 0, -0.35 * s], { color: 0xe8dcb8, bone: BODY });
+        // Three overlapping locks hang from the cheeks below the mouth.
+        for (const s of [-1, 1]) g.sweep([
+          [s * .191, .303, .255, .040], [s * .157, .260, .287, .067],
+          [s * .125, .196, .299, .060], [s * .074, .135, .309, .014],
+        ], 7, { color: 0x95815c, colorTop: 0xd6c79d, bone: BODY }, .73);
+        g.sweep([[0, .219, .272, .047], [-.010, .184, .318, .066],
+          [.009, .119, .321, .052], [-.017, .055, .301, .006]],
+          7, { color: 0xa18d65, colorTop: 0xe5d4a9, bone: BODY }, .72);
+        for (const s of [-1, 1]) g.sweep([
+          [s * .049, .518, .322, .009], [s * .118, .536, .334, .023],
+          [s * .185, .548, .300, .018], [s * .224, .532, .266, .004],
+        ], 5, { color: 0x867851, colorTop: 0xcab78a, bone: BODY }, .72);
         g.ico(0.1, 1, [0.2, 0.9, -0.1], { color: 0x6f9a44, lumpy: 0.04, bone: CAP });
       }
       for (const s of [1, -1]) {
