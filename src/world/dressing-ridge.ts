@@ -1,5 +1,6 @@
 // Beacon Ridge: Hob's Crag, the Thistledown Drift's leap and ribbon hoops, the
 // shepherd's shelter under the High Beacon, and the ridge's small stories.
+import { fieldBoulder } from './field-boulder';
 import { mulberry32 } from '../core/math';
 import { C, PropSet, menhir } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
@@ -98,7 +99,27 @@ export function buildCrag(ps: PropSet, H: Heights): void {
     return Math.hypot(x - p.x - dx * t, z - p.z - dz * t) < 2.4 || Math.hypot(x + 78, z + 114) < 2 || Math.hypot(x - HOB_BENCH[0], z - HOB_BENCH[1]) < 2.2 || Math.hypot(x + 69, z + 112) < 1.5;
   });
   ps.spot('crag:vista', -69, g(-69, -112), -112, 0.55);
-  void S;
+  // A short exposed lip seats the brazier on the steep face. A smaller
+  // fracture runs out below it. Both taper into the grade on the uphill side.
+  for (const [cx, cz, width, depth, exposure, seed] of [
+    [-57, -95.8, 2.45, 1.18, 1.05, 1455],
+    [-55.8, -93.6, 1.35, 0.68, 0.47, 1454],
+  ]) {
+    const gx = g(cx + 0.5, cz) - g(cx - 0.5, cz), gz = g(cx, cz + 0.5) - g(cx, cz - 0.5);
+    const slope = Math.hypot(gx, gz) || 1, ux = gx / slope, uz = gz / slope;
+    const stone = fieldBoulder(seed, true), points = stone.getAttribute('position');
+    const level = g(cx, cz) - 0.38;
+    for (let k = 0; k < points.count; k++) {
+      const across = points.getX(k) * width, uphill = points.getZ(k) * depth;
+      const x = cx + uz * across + ux * uphill, z = cz - ux * across + uz * uphill;
+      const grade = g(x, z), layer = points.getY(k);
+      const y = layer < -0.4 ? grade - 0.42 : Math.min(grade + exposure, level + layer * exposure + 0.64 * uphill);
+      points.setXYZ(k, x, y, z);
+    }
+    stone.computeVertexNormals();
+    S.add(stone, { painted: true, megalith: true, color: 0xe1d9cb });
+    stone.dispose();
+  }
 }
 
 // ------------------------------------------------------------------ the Thistledown Drift
