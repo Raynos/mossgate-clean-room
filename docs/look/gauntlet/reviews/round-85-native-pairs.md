@@ -10,3 +10,11 @@ The official R85 candidate `5b82525a` replayed all 16 optics sealed on R84 `bf69
 The private handoff has five packets with four playable views each for staged daylight, ordinary chase, the native wet shelter cinematic, and staged underhill firelight. The separate Character menu packet has two views. Each uses locked references, native-resolution comparison panels, and the existing gauntlet ranking and panel renderer. The automatic promotion validator is scoped to registered reachable units. The private packet prompts distinguish the scene types for independent review.
 
 The packet manifest and image keys remain with the sealed draw. This record includes the alignment and identity checks. Art judgments remain pending independent review.
+
+## Independent diagnostic review
+
+The tool-free Codex Astra reviewer passed all five calibration packets. It preferred the updated player in all sixteen sealed gameplay frames and the new illustration in both menu frames. Dry portraits, chase, firelight and menu frames reached borderline parity. All four rain shelter frames fell short of parity. The reviewer called out the wet leaf rim, foliage light, moss texture and the shrine orb’s spill. Claude’s separate review is waiting on its account reset.
+
+The two earlier menu captures caught the panel during its entrance fade. Follow-up on both builds verified the settled paper is opaque and the illustration remains fully on screen at both layouts. The early captures remain archived as such.
+
+[Calibrated review summary](round-85-lamplighter/independent-diagnostic-summary.json)
