@@ -190,7 +190,7 @@ function scorePacket(panels, answer) {
       feature = { prior: row.visibleFeature[prior.id], candidate: row.visibleFeature[candidate.id] };
     }
     const tileCoverage = row.inspectedTiles === undefined && row.flaggedTiles === undefined ? {} : {
-      inspectedTiles: row.inspectedTiles, flaggedTiles: row.flaggedTiles, evidence: row.evidence.trim(),
+      inspectedTiles: row.inspectedTiles, flaggedTiles: row.flaggedTiles, unreadableTiles: row.unreadableTiles, evidence: row.evidence.trim(),
     };
     results.push({ scene: prior.scene, kind: prior.kind, votes, parity, blockers, ...(feature ? { feature } : {}), ...tileCoverage });
   }
