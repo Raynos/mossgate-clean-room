@@ -15,3 +15,11 @@ The matched game frames preserve position, azimuth, geometry, and time. They mov
 The 21° sample gives selective first sun with less change across open ground than 22°. The continuous warm band in the approved painting still needs an art solution. The runtime sun schedule has yet to receive a candidate change. Restoring the original sun reproduced the baseline frame pixel for pixel.
 
 [Matched angle comparison](elevations.jpg) · [Pixel and sun direction receipts](elevations.json)
+
+## Integrated clear dawn
+
+Build `bf69d396` lights the exposed coping at 06:24 from the existing sky direction. Fifteen signed camera and ordinary walking pairs matched. The sixteen additional sealed optics cover the Hollow wall and shaded walk, a Meadow valley slope, and the western Downs valley.
+
+The calibrated Codex judge preferred the candidate in twelve of the sixteen sealed images, tied two and preferred the earlier version in two. The western Downs and one Meadow slope lost value and grounding votes. Seven comparisons gained the requested warm edge. The Downs loss also lost that feature. All sixteen remain below target parity and are awaiting Claude's separate verdict.
+
+[Integrated native survey](integrated-native.json) · [Independent diagnostic summary](independent-diagnostic-summary.json)
