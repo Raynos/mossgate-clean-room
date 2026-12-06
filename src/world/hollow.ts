@@ -1,6 +1,6 @@
 // Mossgate Hollow itself: the walled yard round the pond, and everyone's place in it.
 import { mulberry32 } from '../core/math';
-import { plate } from '../art/creatures';
+import { lilyRaft, pondRevetment, wetBankRadius } from '../art/pond-garden';
 import { PropSet, C, barrel, basket, bench, brazier, cottage, crate, fence, hewnStone, hayBale, kiln, lanternPost, menhir, pedlarCart, signPost, stall, stoneWall, woodPile } from '../art/kit';
 import type { NpcId } from '../data/roster';
 import { reeds } from './dressing-kit';
@@ -324,8 +324,10 @@ export function buildHollow(H: Heights): PropSet {
   });
 
   // ---- the pond: stones round the bank, a jetty, a bench, the first brazier
+  pondRevetment(ps,gh);
   for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * Math.PI * 2 + r() * 0.15, rr = 10.7 + r() * 0.8;
+    const a = (i / 26) * Math.PI * 2 + r() * 0.15;
+    const rr = wetBankRadius(gh,a) + (i%5===0 ? 1.12 : -.48) + r()*.42;
     const x = P.pond[0] + Math.cos(a) * rr, z = P.pond[1] + (Math.sin(a) * rr) / 1.15;
     if (Math.abs(a - 1.57) < 0.25) continue; // leave the jetty clear
     ps.stone.ico(0.38 + r() * 0.42, 1, [x, gh(x, z) + 0.05, z, r(), r() * 6, r(), 1, 0.55, 1], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.1, flat: true, seed: i });
@@ -352,26 +354,8 @@ export function buildHollow(H: Heights): PropSet {
       if (i % 3 === 1) ps.stone.ico(0.22 + r() * 0.2, 1, [x + r() - 0.5, POND_Y + 0.02, z + r() - 0.5, r(), r() * 6, r(), 1, 0.5, 1], { color: 0x4f5a5e, colorTop: 0x8f9a98, lumpy: 0.1, flat: true, seed: 70 + i });
     }
   }
-  // lily pads
-  for (let i = 0; i < 14; i++) {
-    const a = r() * 6.28, rr = 2 + r() * 6.2;
-    const x = P.pond[0] + Math.cos(a) * rr, z = P.pond[1] + (Math.sin(a) * rr) / 1.15;
-    // each pad is a round with a notch cut to its middle, no two the same size or green; one in five has an edge
-    // curled up out of the water
-    const R = (0.34 + r() * 0.3) * (i % 5 === 2 ? 1.35 : 1), ry = r() * 6;
-    const pts: [number, number][] = [[0, 0]];
-    for (let k = 0; k <= 9; k++) { const t = 0.3 + (k / 9) * (6.2832 - 0.6), w = 1 + Math.sin(k * 2.4 + i) * 0.07; pts.push([Math.cos(t) * R * w, Math.sin(t) * R * w]); }
-    const green = [0x4f9a48, 0x5aa850, 0x437f46][i % 3], light = [0x6fbf55, 0x86c95e, 0x5fa650][i % 3];
-    plate(ps.leaf, pts, 0.03, [x, POND_Y + 0.02, z, 0, ry, 0], { color: green, colorTop: light });
-    if (i % 5 === 1) ps.leaf.cyl(R * 0.5, R * 0.5, 0.025, 6, [x - Math.cos(ry) * R * 0.8, POND_Y + 0.1, z + Math.sin(ry) * R * 0.8, 0, ry, 0.75, 0.5, 1, 1], { color: 0x3c7242, colorTop: green, flat: true });
-    if (i % 4 === 0) {
-      // a water lily sat on its pad: two rings of petals round a gold heart
-      const bx = x + 0.1, by = POND_Y + 0.05;
-      for (let k = 0; k < 6; k++) ps.leaf.cone(0.07, 0.24, 4, [bx, by, z, 0.95, k * 1.047, 0], { color: 0xfff0f6, colorTop: 0xf7a8c6, flat: true });
-      for (let k = 0; k < 5; k++) ps.leaf.cone(0.055, 0.2, 4, [bx, by + 0.02, z, 0.45, k * 1.257 + 0.5, 0], { color: 0xffffff, colorTop: 0xfbc4d8, flat: true });
-      ps.leaf.ico(0.05, 0, [bx, by + 0.07, z], { color: 0xf2c23a });
-    }
-  }
+  // Pads share submerged rhizomes in sheltered pockets beside the masonry.
+  for (let i = 0; i < 14; i++) lilyRaft(ps,i,r(),r(),r(),r()*6);
 
   // (three knots of mossed stones sit half under the water off the west and south bank, with open water between,
   // so the bank's pale shallows are a broken line; the jetty lays a few short dark strokes on the water at its foot;
