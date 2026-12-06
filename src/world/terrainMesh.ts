@@ -513,6 +513,50 @@ void main() {
   cliffTint *= 0.88 + 0.20 * block - 0.20 * lip - 0.16 * split;
   vec3 cliffLit = cliffTint * (uSkyColor * 0.74 + uSunColor * (0.25+0.38*smoothstep(-0.35,0.50,aspect)));
   col = mix(col, cliffLit, smoothstep(0.23,0.57,slope)*0.91*pl.wake*(1.0-0.88*uLamp.x));
+  // Up close the weathered rock splits along inclined beds and occasional
+  // cross joints. Three-dimensional coordinates keep seams continuous as a
+  // face turns, including where it meets the neighbouring terrain triangle.
+  float exposed = smoothstep(0.28, 0.46, slope) * (1.0-road) * (1.0-mask.g)
+    * (1.0-smoothstep(13.0, 42.0, distance(vWp,uCamPos)));
+  if (exposed > 0.001) {
+    float warp = (r2-0.5)*0.28 + (r1-0.5)*0.08;
+    float dip = dot(vWp,vec3(0.38,1.51,-0.27)) + warp
+      + 0.17*sin(dot(vWp.xz,vec2(0.19,0.13)));
+    float crossDip = dot(vWp,vec3(-0.89,0.23,0.66)) + warp*1.4;
+    float bedId = floor(dip);
+    float fracture = crossDip + 0.74*hash12(vec2(bedId,57.0));
+    float slabId = hash12(vec2(bedId,floor(fracture)));
+    float bedEdge = fract(dip), jointEdge = abs(fract(fracture+0.5)-0.5);
+    float pixel = clamp(fwidth(dip),0.002,0.11);
+    float bedOpen = (1.0-smoothstep(0.015,0.072+pixel,bedEdge))
+      * smoothstep(0.25,0.68,r2+0.17*slabId);
+    float jointOpen = (1.0-smoothstep(0.008,0.035+pixel,jointEdge))
+      * smoothstep(0.59,0.82,slabId+r1*0.13)
+      * smoothstep(0.03,0.20,bedEdge);
+    float lip = smoothstep(0.82,0.92,bedEdge)*(1.0-smoothstep(0.94,1.0,bedEdge))
+      * smoothstep(0.36,0.66,r1+(slabId-0.5)*0.37);
+    // Iron washes and calcite extend across neighbouring broken slabs.
+    // Fracture changes the plane of a surface; it does not recolor every block.
+    vec2 mineralUV = vec2(dot(vWp,vec3(0.65,0.34,-0.32)),
+                          dot(vWp,vec3(-0.27,0.82,0.51)));
+    vec2 pigment = texture2D(uNoiseTex,mineralUV*0.37+vec2(r1,r2)*0.12).rg;
+    float fineGrain = texture2D(uNoiseTex,mineralUV*1.49+pigment*0.13).b;
+    float shelly = smoothstep(0.28,0.75,0.48*r2+0.29*bedding+0.23*pigment.x);
+    float chips = smoothstep(0.50,0.62,pigment.x+(fineGrain-0.5)*0.35);
+    vec3 face = mix(vec3(0.105,0.128,0.139),vec3(0.29,0.246,0.167),shelly);
+    face *= (0.94 + 0.16*(slabId-0.5)) * (0.85+0.20*chips+0.09*fineGrain);
+    float vein = abs(fract(dip*2.43 + pigment.y*0.85 + 0.28*sin(crossDip*1.72))-0.5);
+    float quartz = (1.0-smoothstep(0.015,0.066+pixel,vein))
+      * smoothstep(0.47,0.71,r1+0.17*(fineGrain-0.5));
+    face += vec3(0.13,0.116,0.081)*quartz;
+    float oxide = smoothstep(0.54,0.69,pigment.y+(fineGrain-0.5)*0.29)
+      * (1.0-smoothstep(0.06,0.39,bedEdge));
+    face = mix(face,vec3(0.22,0.119,0.065),0.32*oxide);
+    face = mix(face,vec3(0.062,0.081,0.094),min(0.76,0.72*bedOpen+0.74*jointOpen));
+    face += vec3(0.092,0.082,0.055)*lip;
+    vec3 chippedN = normalize(N+vec3(-0.15,0.07,0.11)*(slabId-0.42));
+    col = mix(col,shade(face,chippedN,vWp,pl,sh,0.0,0.0),exposed*0.88);
+  }
   // A valley wall reflects the sky, but a sunward ridge still catches the key.
   // Keep that relief as the playable landscape gives way to the distant ranges.
   float foothills = smoothstep(12.0, 125.0, offMap) * smoothstep(0.15, 0.65, pl.wake);
