@@ -214,22 +214,33 @@ function audit(directory, args) {
     for (const cell of packet.cells) {
       const evidence = checkPlots(cell, record, key, queue.revisions);
       const observations = Object.values(result.judges).map(judge => judge.real.find(row => row.scene === cell.id));
+      const allTiles = Array.from({ length: cell.tiles }, (_, index) => index + 1);
+      const validIndices = tiles => Array.isArray(tiles) && new Set(tiles).size === tiles.length &&
+        tiles.every(tile => Number.isInteger(tile) && tile > 0 && tile <= cell.tiles);
       const validTiles = row => Number.isInteger(row?.inspectedTiles) && row.inspectedTiles >= 0 &&
-        row.inspectedTiles <= cell.tiles && Array.isArray(row.flaggedTiles) &&
-        new Set(row.flaggedTiles).size === row.flaggedTiles.length &&
-        row.flaggedTiles.every(tile => Number.isInteger(tile) && tile > 0 && tile <= cell.tiles);
-      const wholeCell = calibrated && evidence && observations.every(row => validTiles(row) && row.inspectedTiles === cell.tiles);
-      const flags = new Set(observations.filter(validTiles).flatMap(row => row.flaggedTiles));
+        row.inspectedTiles <= cell.tiles && validIndices(row.flaggedTiles);
+      const unreadable = row => {
+        if (!validTiles(row)) return allTiles;
+        if (validIndices(row.unreadableTiles) && row.unreadableTiles.length === cell.tiles - row.inspectedTiles &&
+            row.unreadableTiles.every(tile => !row.flaggedTiles.includes(tile))) return row.unreadableTiles;
+        if (row.inspectedTiles === cell.tiles && row.unreadableTiles === undefined) return [];
+        return allTiles;
+      };
+      const missingReview = new Set(observations.flatMap(unreadable));
+      const nativeVerdict = tile => native.get(cell.mode + '/' + cell.origin + '@' + (tile - 1));
+      const wholeCell = calibrated && evidence && [...missingReview].every(tile => nativeVerdict(tile));
+      const flags = new Set(observations.filter(validTiles).flatMap(row => row.flaggedTiles).concat([...missingReview]));
       const loss = observations.some(row => row && (Object.values(row.votes).includes('prior') || row.blockers.candidate.length));
       const status = !calibrated || !evidence ? 'unverified' : !wholeCell ? 'incomplete visual review' :
         loss || flags.size ? 'native follow-up' : 'non-loss';
       const retakes = status === 'native follow-up' || status === 'incomplete visual review' ?
-        (flags.size ? [...flags].map(tile => tile - 1).sort((a, b) => a - b) : Array.from({ length: cell.tiles }, (_, index) => index)) : [];
+        (flags.size ? [...flags] : allTiles).map(tile => tile - 1).sort((a, b) => a - b) : [];
       const nativeVerdicts = retakes.flatMap(frame => {
         const verdict = native.get(cell.mode + '/' + cell.origin + '@' + frame);
         return verdict ? [{ frame, verdict }] : [];
       });
-      rows.push({ ...cell, status, wholeCell, observations, nativeVerdicts,
+      rows.push({ ...cell, status, wholeCell, supplementedByNativeReview: wholeCell && missingReview.size > 0,
+        observations, nativeVerdicts,
         nativeRetakes: retakes.filter(frame => !nativeVerdicts.some(review => review.frame === frame)) });
     }
   }
@@ -241,6 +252,7 @@ function audit(directory, args) {
     reviewedSurface.set(row.origin, (reviewedSurface.get(row.origin) ?? 0) + 1);
   }
   const stats = { cells: rows.length + queue.blocked.length, wholeCellsInspected: whole.length,
+    wholeCellsInspectedWithNativeSupplement: whole.filter(row => row.supplementedByNativeReview).length,
     surfaceOriginsInspectedInEveryLayout: [...reviewedSurface.values()].filter(count => count === surfaceModes.length).length,
     withheldRows: queue.blocked.filter(row => row.problem === 'withheld for a later blind review').length +
       rows.filter(row => row.status === 'withheld').length,
@@ -261,17 +273,21 @@ async function retryCalibration(directory, args) {
   const queue = read(join(directory, 'sheet-queue.json'));
   const limit = Number(args.find(arg => arg.startsWith('--limit='))?.split('=')[1] ?? 1);
   if (!Number.isInteger(limit) || limit < 1) throw Error('Invalid retry limit');
+  const mode = args.find(arg => arg.startsWith('--mode='))?.slice('--mode='.length);
+  const reserved = excludedOrigins(args.find(arg => arg.startsWith('--exclude-origins=')));
   const selected = new Set();
   for (const packet of queue.packets) {
     if (selected.size >= limit) break;
+    if (packet.cells.some(cell => (mode && cell.mode !== mode) || reserved.has(cell.origin))) continue;
     const path = join(directory, 'sealed', packet.id);
+    const archive = join(directory, 'attempts', packet.id);
+    if (existsSync(archive)) continue;
     if (!existsSync(join(path, 'receipt.json'))) continue;
     const receipt = read(join(path, 'receipt.json'));
     const verdict = verifyBlindReceipt(path, receipt, {
       candidateRevision: queue.revisions.candidate, targetHashes, witnessRoot: root,
     });
     if (!verdict.witnessed || !verdict.buildEligible || Object.values(verdict.judges).every(judge => judge.calibrated)) continue;
-    const archive = join(directory, 'attempts', packet.id);
     mkdirSync(archive, { recursive: true });
     const attempt = hash(readFileSync(join(path, 'receipt.json'))).slice(0, 12);
     renameSync(path, join(archive, attempt));

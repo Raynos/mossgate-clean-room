@@ -70,3 +70,5 @@ The queue pairs original contact sheets directly, with four real groups per pack
 Use `run --by-origin` to interleave the three main layouts. This completes nearby origins across layouts sooner under the same packet and reviewer limits. Pass the current `--exclude-origins` file to `audit` to see the live withheld total alongside pending coverage.
 
 After native review, audit the spatial comparison and then audit its complete-sheet queue again. The latter links calibrated native verdicts back to the flagged tiles. It reports shared blockers separately from candidate regressions. An asserted preference between byte-identical native images stays unverified.
+
+When a sheet reviewer names the unreadable tiles, independently reviewed native frames can supply the missing inspections. An older partial count with no tile indices requires native review of the full layout. A failed calibration stays in the archive when a packet receives its one replacement; the run excludes any newly reserved origins from that replacement.
