@@ -1,0 +1,5 @@
+# R107 Lamplighter cap
+
+The bent amber crown and raised brim were evaluated on exact build `cea15932` with 16 fresh game views and two Character controls. The original 16 views replayed byte for byte. Controller, camera, leaf grip and draw and triangle counts matched throughout, and 1,152 sampled eye rays kept the same first hit. The 1,104-triangle cap retained its topology and pom bind. The reshaped crown changed height-derived hat weights by up to 0.07138. [Holdout seal](round-107-lamplighter-flexed-cap-holdout.json)
+
+Cleanroom Codex preferred the new crown in all four raised-gaze and all four held-leaf rain views. It preferred the original in all four dry front and all four running chase views. It marked both builds short of the target in all 16. The trial stays isolated. The next cap trial retains the production front and running silhouettes and tests a smaller warm fold visible in the other two states. Opus 5.5 remains deferred until its quota resets. [Blind review receipts](round-107-lamplighter-flexed-cap/independent-diagnostic-summary.json)

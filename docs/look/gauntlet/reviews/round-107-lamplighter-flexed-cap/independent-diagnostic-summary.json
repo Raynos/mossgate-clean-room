@@ -1,0 +1,472 @@
+{
+  "candidate": "cea159323a9ec497a6e4c84e1ec43d61a115e599",
+  "predecessor": "fae58b7017faa0991da79d859d04ae977cd56c1e",
+  "candidateDisposition": "isolated",
+  "claude": "deferred due to rate limit",
+  "scopes": {
+    "front": {
+      "judge": "gpt-6.2-astra",
+      "session": "01a24ca0-f697-78a1-9381-dfdb974b2037",
+      "calibration": {
+        "tie": true,
+        "parity": true,
+        "duplicate": true
+      },
+      "votes": {
+        "prior": 4
+      },
+      "comparisons": [
+        {
+          "scene": "r107-front-portrait-1",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "prior",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "no"
+          }
+        },
+        {
+          "scene": "r107-front-portrait-0",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "prior",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "no"
+          }
+        },
+        {
+          "scene": "r107-front-desktop-1",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "prior",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "no"
+          }
+        },
+        {
+          "scene": "r107-front-desktop-3",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "prior",
+            "grounding": "tie",
+            "readability": "prior"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "no"
+          }
+        }
+      ],
+      "packetSha256": "5b22c435341d609a48b3b5e4b3e11a4d71982574391770f29ef724be24a6dc58",
+      "rawCodexSha256": "dabe29264d3271aca1a72aeed0d19e715d81c37fd79b2ef2f1afc8b5db72d9b7",
+      "rawSealSha256": "95f47e8a8ffd2f8c4da19ad1ac8026e29c499795b0bc2b9f5edc6781f2b90558"
+    },
+    "gaze": {
+      "judge": "gpt-6.2-astra",
+      "session": "01a24ca1-6915-74e2-b1e6-7de59fa1d31c",
+      "calibration": {
+        "tie": true,
+        "parity": true,
+        "duplicate": true
+      },
+      "votes": {
+        "candidate": 4
+      },
+      "comparisons": [
+        {
+          "scene": "r107-gaze-portrait-1",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [
+              "detached polygon fragments in the sky"
+            ],
+            "candidate": [
+              "detached polygon fragments in the sky"
+            ]
+          },
+          "feature": {
+            "prior": "no",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "r107-gaze-portrait-0",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "no",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "r107-gaze-desktop-0",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [
+              "exposed strips and polygon fragments across the sky"
+            ],
+            "candidate": [
+              "exposed strips and polygon fragments across the sky"
+            ]
+          },
+          "feature": {
+            "prior": "no",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "r107-gaze-desktop-1",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [
+              "detached polygon fragment at the top of the sky"
+            ],
+            "candidate": [
+              "detached polygon fragment at the top of the sky"
+            ]
+          },
+          "feature": {
+            "prior": "no",
+            "candidate": "yes"
+          }
+        }
+      ],
+      "packetSha256": "98fd3b465ce966d701c4a3b2596788a8c9f3d49c2ff4c6960623cfd004eea6fd",
+      "rawCodexSha256": "5a11d755042cdc9b6da104b4a8b55e5ea9af69834f5fa0ddc6051f698264b846",
+      "rawSealSha256": "efa74c4110755547924ba5f06144904eb17e25800e4141e80b772d107fdb86a2"
+    },
+    "wet": {
+      "judge": "gpt-6.2-astra",
+      "session": "01a24ca1-e2f1-72d0-8f35-364926f0bbb6",
+      "calibration": {
+        "tie": true,
+        "parity": true,
+        "duplicate": true
+      },
+      "votes": {
+        "candidate": 4
+      },
+      "comparisons": [
+        {
+          "scene": "r107-wet-portrait-1",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "r107-wet-portrait-0",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "r107-wet-desktop-0",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "r107-wet-desktop-3",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "yes"
+          }
+        }
+      ],
+      "packetSha256": "d7c56ac5df2240b7b546615bbdded25a9e3097064e1a212005fa7db055410569",
+      "rawCodexSha256": "792942d91f45d299668856270ad72d6cc457b3b8f6ea613b3ea993f407db455a",
+      "rawSealSha256": "c2bade637bd3d3fe3727bc4ed63fb7c451a9877830db65a63c3ddead196d8c60"
+    },
+    "chase": {
+      "judge": "gpt-6.2-astra",
+      "session": "01a24ca2-5506-7043-a9b8-9ea7121e5aee",
+      "calibration": {
+        "tie": true,
+        "parity": true,
+        "duplicate": true
+      },
+      "votes": {
+        "prior": 4
+      },
+      "comparisons": [
+        {
+          "scene": "r107-chase-portrait-2",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "prior",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "r107-chase-portrait-1",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "prior",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "r107-chase-desktop-0",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "prior",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "r107-chase-desktop-1",
+          "kind": "real",
+          "votes": {
+            "overall": "prior",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "prior",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "borderline",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "yes",
+            "candidate": "yes"
+          }
+        }
+      ],
+      "packetSha256": "4c7874ea50dbd92feebe2504843b5852449e29a1d50441bbc587954d4beffe2c",
+      "rawCodexSha256": "574a6fa129c7eb47df3f052febfca0425a441d960c6fd87d0a6f2c94dab6891a",
+      "rawSealSha256": "edd4e677bd373dc839b36dbd057e5d53f6e8d03a7885cdb6fa18f71d8f313a58"
+    }
+  }
+}
