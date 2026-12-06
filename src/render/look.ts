@@ -95,11 +95,14 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
   // A single shadow family across the cast shadow, the terminator and instanced foliage.
   // Rain keeps the same sun direction but softens the step and cools its fill.
   float wet = uFog.w;
-  float turn = smoothstep(0.14 - wet * 0.10, 0.27 + wet * 0.12, ndl);
+  float turn = smoothstep(-0.12 - wet * 0.05, 0.075 + wet * 0.17, ndl);
   float band = turn * smoothstep(0.18, 0.78, shadowed);
   vec3 fill = mix(uGroundColor, uSkyColor, 0.35 + up * 0.65);
   fill = mix(vec3(lkLuma(fill)) * vec3(0.80, 0.95, 1.12), fill, 0.43);
   vec3 shade = fill * mix(0.77, 1.10, wet) + uSunColor * vec3(0.035, 0.042, 0.063);
+  // Light scattered by adjacent sunlit ground reaches the open slope even
+  // when the hill itself hides the low sun. Upright trunks keep their depth.
+  shade += uSunColor * vec3(0.15, 0.14, 0.093) * up * up * (1.0-wet);
   vec3 sun = fill * mix(0.74, 1.04, wet) + uSunColor * vec3(0.78, 0.76, 0.69) * mix(0.69, 1.0, smoothstep(0.35, 0.79, ndl));
   #ifdef ALIVE
     // Preserve local face and cloth hues on the lee side of the leaf.

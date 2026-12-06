@@ -408,9 +408,11 @@ export class Folk implements GameSystem {
       // ---- names over heads
       // A name is not read through a house: with a wall between the lens and their head only the quest mark shows
       // (that one is for finding them). Not asked of whoever is being spoken to, or anyone within arm's reach.
-      const hid = d < PLATE && d > 3 && !talking && walled(p, g.physics, cam, p.x, p.y + p.plate - 0.35, p.z, g.time);
-      if (d < PLATE && !hid) hud.tag(p.x, p.y + p.plate, p.z, p.tag);
-      else if (d < MARK && p.marker !== 'none') hud.tag(p.x, p.y + p.plate, p.z, p.markOnly);
+      const cameraDistance2 = cd2 + (cam.y - p.y - p.plate) ** 2;
+      const fullName = d < PLATE && (talking || cameraDistance2 < 30 ** 2);
+      const hid = fullName && d > 3 && !talking && walled(p, g.physics, cam, p.x, p.y + p.plate - 0.35, p.z, g.time);
+      if (fullName && !hid) hud.tag(p.x, p.y + p.plate, p.z, p.tag);
+      else if (d < MARK && cameraDistance2 < 46 ** 2 && p.marker !== 'none') hud.tag(p.x, p.y + p.plate, p.z, p.markOnly);
     }
   }
 

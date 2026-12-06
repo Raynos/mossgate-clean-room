@@ -448,36 +448,32 @@ export function benchSeat(ps: PropSet, x: number, y: number, z: number, ry: numb
   });
 }
 
-/** A floating ribbon hoop: a ring of radius R wound in red and cream, streamers trailing. Faces yaw `ry` (its axis along local z). */
-export function ribbonHoop(ps: PropSet, x: number, y: number, z: number, ry: number, R: number, seed: number, flat = false): void {
+/** Three cork floats mark the splash landing when the glide course is idle. */
+export function splashFloats(ps: PropSet, x: number, y: number, z: number, radius: number): void {
+  for (const angle of [0.64, 2.83, 4.91]) {
+    const fx = x + Math.cos(angle) * radius, fz = z + Math.sin(angle) * radius;
+    ps.wood.ico(0.19, 1, [fx, y + 0.04, fz, 0, angle, 0, 1.36, 0.65, 0.9], { color: 0x976739, colorTop: 0xd1ad68, flat: true });
+    ps.wood.limb(fx, y - 0.2, fz, fx + 0.025, y + 0.37, fz, 0.018, 0.012, 5, { color: C.timber });
+    ps.air.box(0.17, 0.09, 0.015, [fx + 0.085, y + 0.32, fz, 0.16, -0.14, -0.1], { color: RIBBON_RED, sway: [0.12, 0.05] });
+  }
+}
+
+/** Ribbon-wrapped hoop suspended above the airborne section of the course. */
+export function ribbonHoop(ps: PropSet, x: number, y: number, z: number, ry: number, R: number, seed: number): void {
   const r = mulberry32(seed);
   ps.at(x, y, z, ry, 1, () => {
-    const tilt = flat ? new THREE.Matrix4().makeRotationX(Math.PI / 2) : new THREE.Matrix4();
-    // a fat tube that holds a little of its own light: the hoops mark the glide's course from a valley away, where a
-    // thin ring in shade is no more than its own ink line
-    // (the one laid flat on the pond is a slim garland: at the sky hoops' girth it was a lifebelt across the yard's water)
-    const fat = flat ? 0.4 : 1;
-    // (and holds almost none: it marks nothing from afar, and by night at the sky hoops' glow it was a white ring of
-    // light round the yard's pond, brighter than the lamps)
-    ps.air.add(new THREE.TorusGeometry(R, 0.3 * fat, 6, flat ? 40 : 30), { color: RIBBON_CREAM, glow: flat ? 0.04 : 0.3, sway: [0.05, 0.05] }, tilt);
-    // the red ribbon wound round it
+    ps.air.add(new THREE.TorusGeometry(R, 0.3, 6, 30), { color: RIBBON_CREAM, glow: 0.3, sway: [0.05, 0.05] });
     const n = Math.round(R * 5);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       const m = new THREE.Matrix4().compose(new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.7, 0, a, 'ZXY')), new THREE.Vector3(1, 1, 1));
-      ps.air.add(new THREE.BoxGeometry(0.2 * fat, 0.72 * fat, 0.68 * fat), { color: RIBBON_RED, glow: flat ? 0.03 : 0.22, flat: true, sway: [0.05, 0.05] }, tilt.clone().multiply(m));
+      ps.air.add(new THREE.BoxGeometry(0.2, 0.72, 0.68), { color: RIBBON_RED, glow: 0.22, flat: true, sway: [0.05, 0.05] }, m);
     }
-    // a gold knot at the top and streamers trailing from the bottom
-    const kt = new THREE.Vector3(0, R, 0).applyMatrix4(tilt);
-    ps.air.ico(0.34 * (flat ? 0.6 : 1), 0, [kt.x, kt.y + 0.1 * fat, kt.z], { color: C.clothGold });
-    const ns = flat ? 6 : 4;
-    for (let i = 0; i < ns; i++) {
-      const a = flat ? (i / ns) * Math.PI * 2 : -Math.PI / 2 + (i - (ns - 1) / 2) * 0.32;
-      const p = new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, 0).applyMatrix4(tilt);
-      const len = flat ? 1.6 + r() : 2.6 + r() * 1.6;
+    ps.air.ico(0.34, 0, [0, R + 0.1, 0], { color: C.clothGold });
+    for (let i = 0; i < 4; i++) {
+      const a = -Math.PI / 2 + (i - 1.5) * 0.32, len = 2.6 + r() * 1.6;
       const col = i % 2 ? RIBBON_RED : RIBBON_CREAM;
-      if (flat) ps.air.box(0.24, 0.02, len, [p.x * (1 + len / (2 * R)), p.y, p.z * (1 + len / (2 * R)), 0, -a + Math.PI / 2, 0], { color: col, sway: [0.1, 0.4], flat: true });
-      else ps.air.box(0.22, len, 0.02, [p.x + (r() - 0.5) * 0.3, p.y - len / 2, p.z, 0, r() * 0.6, (r() - 0.5) * 0.15], { color: col, colorTop: col, sway: [0.9, 0.1], flat: true });
+      ps.air.box(0.22, len, 0.02, [Math.cos(a) * R + (r() - 0.5) * 0.3, Math.sin(a) * R - len / 2, 0, 0, r() * 0.6, (r() - 0.5) * 0.15], { color: col, colorTop: col, sway: [0.9, 0.1], flat: true });
     }
   });
 }

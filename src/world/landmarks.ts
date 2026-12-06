@@ -72,7 +72,14 @@ export function buildLandmarks(H: Heights): PropSet {
       // nine little braziers in a ring: lit in one sweep of the staff
       for (let i = 0; i < 9; i++) {
         const a = (i / 9) * Math.PI * 2;
-        put(x + Math.cos(a) * 8.5, z + Math.sin(a) * 8.5, a, 0.8, () => brazier(ps, `ninewick${i}`));
+        const fx = x + Math.cos(a) * 8.5, fz = z + Math.sin(a) * 8.5;
+        put(fx, fz, a, 0.8, () => brazier(ps, `ninewick${i}`));
+        for (let j = 0; j < 5; j++) {
+          const angle = a + j * Math.PI * 2 / 5;
+          const sx = fx + Math.cos(angle) * 0.96, sz = fz + Math.sin(angle) * 0.96;
+          ps.stone.ico(0.48, 0, [sx, H.h(sx, sz) + 0.06, sz, 0, -angle, 0, 1.18, 0.42, 0.73],
+            {color:0x616966,colorTop:0xbbb49c,flat:true,seed:i * 7 + j});
+        }
       }
       put(x, z, 0, 1, () => {
         const S = ps.stone, W = ps.wood;

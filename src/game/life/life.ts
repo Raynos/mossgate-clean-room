@@ -345,7 +345,9 @@ export class Life implements GameSystem {
     b.sayT = Math.max(0, b.sayT - step);
     // (a traveller's name is not read through a house either, nor what they have just said: that is in the chat)
     const ty = y + (tr.mode === 'sit' ? 1.5 : 1.95) * b.size;
-    if (d < (b.sayT > 0 ? SAY_R : PLATE_R) && (d < 3 || !walled(b, g.physics, g.engine.camera.position, tr.x, ty - 0.35, tr.z, g.time))) {
+    const camera = g.engine.camera.position;
+    const nearLens = (camera.x - tr.x) ** 2 + (camera.y - ty) ** 2 + (camera.z - tr.z) ** 2 < (b.sayT > 0 ? 42 : 32) ** 2;
+    if (nearLens && d < (b.sayT > 0 ? SAY_R : PLATE_R) && (d < 3 || !walled(b, g.physics, camera, tr.x, ty - 0.35, tr.z, g.time))) {
       b.tag.cls = b.sayT > 0 ? 'advsay' : 'adv';
       b.tag.name = esc(`${tr.def.name}  ${tr.level}`);
       b.tag.sub = b.sayT > 0 ? esc(`“${b.say}”`) : esc(tr.def.trade);

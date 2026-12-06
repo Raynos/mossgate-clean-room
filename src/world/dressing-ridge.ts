@@ -4,7 +4,7 @@ import { mulberry32 } from '../core/math';
 import { C, PropSet, menhir } from '../art/kit';
 import { COURSES_AT } from '../game/data/population';
 import { ZIPLINES, type ZipLine } from '../game/data/rigs';
-import { FLAG_COLS, GREENS, benchSeat, bunting, cairn, flowers, hangingLantern, leafBall, logSeat, pennant, rock, ribbonHoop, seat, walkway, type Ground, type V3 } from './dressing-kit';
+import { FLAG_COLS, GREENS, benchSeat, bunting, cairn, flowers, hangingLantern, leafBall, logSeat, pennant, rock, ribbonHoop, splashFloats, seat, walkway, type Ground, type V3 } from './dressing-kit';
 import { cairnGarden, forkPost, shepherdHut, sheepfold, trough } from './dressing-props';
 import { postById } from './posts';
 import { Heights } from './heights';
@@ -149,9 +149,8 @@ export function buildDrift(ps: PropSet, H: Heights): void {
   const pts: [number, number][] = [[sx0, sz0], ...c.gates.map((q) => [q.x, q.z] as [number, number])];
   c.gates.forEach((q, i) => {
     if (q.y <= 0.01) {
-      // the splash: a garland floating flat on the Hollow pond (no wider than the open water, which is narrower
-      // north to south: at the gate's own size it lay half buried in the bank)
-      ribbonHoop(ps, q.x, POND_Y + 0.03, q.z, 0, Math.min(q.r, 5.6), 1600 + i, true);
+      // The race controller lights its full landing gate during a run.
+      splashFloats(ps, q.x, POND_Y + 0.03, q.z, Math.min(q.r, 5.6));
       return;
     }
     const [px, pz] = pts[i], [nx, nz] = pts[Math.min(pts.length - 1, i + 2)];

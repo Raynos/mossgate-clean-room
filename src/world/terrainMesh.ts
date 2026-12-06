@@ -174,8 +174,24 @@ void main() {
   float distantLand = smoothstep(24.0, 97.0, gdCel);
   vec2 hills = mat2(0.8, -0.6, 0.6, 0.8) * vWp.xz;
   float fieldWash = texture2D(uNoiseTex, hills * vec2(0.009, 0.021)).g;
-  vec3 pasture = biome.rgb * mix(vec3(0.26, 0.44, 0.37), vec3(0.80, 0.87, 0.58), smoothstep(0.33, 0.62, fieldWash));
-  grass = mix(grass, pasture, distantLand * 0.93);
+  vec3 pasture = biome.rgb * mix(vec3(0.72, 0.84, 0.63), vec3(1.52, 1.24, 0.68), smoothstep(0.37, 0.66, fieldWash));
+  grass = mix(grass, pasture, 0.28 + distantLand * 0.43);
+  // Beyond the modelled stems, hold the heads in irregular colonies. The
+  // cell hash fixes each floret to the slope and pixel derivatives soften
+  // dabs as they shrink into a distant flowering field.
+  vec2 flowerUV = hills * vec2(1.38, 2.02) + vec2(n2, r3) * 2.5;
+  vec2 flowerCell = floor(flowerUV);
+  vec2 flowerSeed = fract(sin(vec2(dot(flowerCell,vec2(51.3,17.7)),dot(flowerCell,vec2(11.2,79.1)))) * 4375.5);
+  vec2 offset = fract(flowerUV) - (0.22 + 0.56 * flowerSeed);
+  float radius = length(offset * vec2(0.86,1.0));
+  float footprint = clamp(fwidth(radius),0.025,0.20);
+  float headSize = mix(0.075,0.21,flowerSeed.x);
+  float buds = (1.0-smoothstep(headSize-footprint,headSize+footprint,radius)) * smoothstep(0.22,0.42,flowerSeed.y);
+  float colony = smoothstep(0.49,0.79,mask.b * 0.64 + 0.35*n2 + 0.20*n3 + 0.07*n1);
+  vec3 petals = mix(vec3(0.89,0.73,0.27),vec3(0.94,0.92,0.75),step(0.48,fieldWash));
+  petals = mix(petals,vec3(0.59,0.38,0.67),smoothstep(0.55,0.68,n1));
+  grass = mix(grass,petals,buds * colony * smoothstep(8.0,28.0,gdCel) *
+              (1.0-smoothstep(94.0,160.0,gdCel)) * (1.0-smoothstep(0.18,0.33,slope)) * 0.89);
   rockAmt = smoothstep(0.24, 0.40, slope + (r3 - 0.5) * 0.12);
   rock = mix(rock, mix(uRockB * vec3(0.76, 0.84, 0.92), uRockC, smoothstep(0.36, 0.66, r3)), distantLand * 0.84);
 #endif
@@ -246,6 +262,9 @@ void main() {
   vec3 albedo = mix(grass, dirtN, road * 0.94);
   albedo = mix(albedo, uMud * (0.8 + n2 * 0.5), smoothstep(0.25, 0.8, mask.g) * 0.85);
   albedo = mix(albedo, rock, rockAmt);
+#ifdef EXPOSED_GRANITE
+  albedo = rock;
+#endif
 #ifdef LOOK_CEL
   float offMap = max(abs(vWp.x), abs(vWp.z)) - ${HALF.toFixed(1)};
   // Map textures only describe the playable square. The ridges have their own
@@ -487,7 +506,7 @@ export function buildTerrain(H: Heights, maps: Maps): THREE.Group {
 }
 
 /** Fractured granite at the ford and the quarry shows real ledges in grazing light. */
-function exposedRock(H: Heights, material: THREE.Material): THREE.Mesh {
+function exposedRock(H: Heights, terrain: THREE.ShaderMaterial): THREE.Mesh {
   const pos: number[] = [], idx: number[] = [];
   const random = mulberry32(49317), n = new THREE.Vector3();
   const grain = [0, 0.92, 2.15, 3.24, 4.12, 5.24];
@@ -498,7 +517,7 @@ function exposedRock(H: Heights, material: THREE.Material): THREE.Mesh {
       if (n.y > 0.54 || H.isHole(x, z) || roadDist(x, z) < 2.2 || fbm(x * 0.053, z * 0.053, 2, 471) < -0.14) continue;
       const horizontal = Math.hypot(n.x, n.z), tx = n.z / horizontal, tz = -n.x / horizontal;
       const width = 1.25 + random() * 2.7, depth = 0.35 + random() * 0.79;
-      const peel = 0.26 + random() * 0.48, first = pos.length / 3;
+      const peel = 0.16 + random() * 0.33, first = pos.length / 3;
       for (let ring = 0; ring < 2; ring++) {
         for (const angle of grain) {
           const along = Math.cos(angle) * width * (ring ? 0.82 : 1);
@@ -519,6 +538,10 @@ function exposedRock(H: Heights, material: THREE.Material): THREE.Mesh {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(idx);
   const facets = geo.toNonIndexed(); facets.computeVertexNormals();
+  const material = new THREE.ShaderMaterial({
+    uniforms: terrain.uniforms, vertexShader: terrain.vertexShader, fragmentShader: terrain.fragmentShader,
+    defines: { ...terrain.defines, EXPOSED_GRANITE: '' },
+  });
   const mesh = new THREE.Mesh(facets, material);
   mesh.name = 'exposed-granite';
   return mesh;

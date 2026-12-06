@@ -40,16 +40,18 @@ vec3 cloudBank(vec3 behind, vec3 d, float count, float base, float seed) {
     float cell = floor(u) + float(i);
     vec3 key = vec3(mod(cell, count), seed, 0.27);
     float size = hash13(key), offset = hash13(key + 3.4);
-    float radius = 0.12 + 0.32 * size;
-    float x = u - cell - 0.22 - 0.54 * offset;
-    float bulb = radius - length(vec2(x * 0.88, height - radius * 0.43));
-    float shoulder = radius * 0.66 - length(vec2((x + radius * 0.73) * 0.87, height - radius * 0.23));
-    float cap = radius * 0.48 - length(vec2((x - radius * 0.14), height - radius * (0.83 + 0.24 * offset)));
-    float tail = radius * 0.43 - length(vec2((x - radius * 0.95) * 0.74, height - radius * 0.16));
+    float radius = 0.11 + 0.34 * size;
+    float level = height - 0.08*sin(cell * 1.7 + seed);
+    // Let the wind carry the bright tops beyond a narrower shaded base.
+    float x = u - cell - 0.22 - 0.54 * offset - level * (0.26+0.42*offset);
+    float bulb = radius - length(vec2(x * 0.88, level - radius * 0.43));
+    float shoulder = radius * 0.66 - length(vec2((x + radius * 0.73) * 0.87, level - radius * 0.23));
+    float cap = radius * 0.48 - length(vec2((x - radius * 0.14), level - radius * (0.83 + 0.24 * offset)));
+    float tail = radius * 0.43 - length(vec2((x - radius * 0.95) * 0.74, level - radius * 0.16));
     float coverage = smoothstep(0.26, 0.72, uCover + size * 0.56);
     float shape = max(max(bulb, shoulder), max(cap, tail)) - (1.0 - coverage) * 0.43;
     field = max(field, min(shape, height * 1.4 + radius * 0.17));
-    top = max(top, smoothstep(radius * 0.32, radius * 1.25, height + x * dot(uTrueSun.xz, vec2(-d.z, d.x)) * 0.5) * smoothstep(-0.05, 0.06, shape));
+    top = max(top, smoothstep(radius * 0.30, radius * 1.45, level + x * dot(uTrueSun.xz, vec2(-d.z, d.x)) * 0.5) * smoothstep(-0.05, 0.06, shape));
   }
   float outline = texture2D(uNoiseTex, uv * 0.93 + vec2(d.y * 2.3, seed)).b - 0.5;
   float edge = smoothstep(-0.007, 0.012, field + outline * 0.096);
@@ -81,6 +83,9 @@ void main() {
   col += uSunDisk * (disc * 6.0 + pow(sat(sd), 900.0) * 1.5 + pow(sat(sd), 48.0) * 0.32 + pow(sat(sd), 7.0) * 0.12);
 #ifdef LOOK_CEL
   float day = 1.0 - uStars;
+  float clear = day * (1.0-smoothstep(0.55,0.90,uCover)) * (1.0-uVeil);
+  float blueAboveRidge = smoothstep(0.015,0.31,h);
+  col = mix(col,uZenith * vec3(0.68,0.91,1.12),blueAboveRidge * clear * 0.79);
   col *= mix(vec3(1.0), vec3(0.52, 0.76, 1.07), smoothstep(0.01, 0.56, h) * day);
   float sy = dot(col, vec3(0.30, 0.59, 0.11));
   col = mix(col, vec3(1.04, 1.0, 0.92) * max(sy, 0.23), uVeil * day * 0.89);
@@ -121,8 +126,8 @@ void main() {
     float fade = smoothstep(-0.02, 0.2, h);
 #ifdef LOOK_CEL
     // A broad, shadowed overcast replaces the banks in rain. Keep a sky light behind it.
-    col = cloudBank(col, d, 52.0, 0.035, 12.6);
-    col = cloudBank(col, d, 29.0, 0.25, 5.8);
+    col = cloudBank(col, d, 41.0, 0.066, 12.6);
+    col = cloudBank(col, d, 32.0, 0.128, 5.8);
     float cover = smoothstep(0.53, 0.89, uCover);
     col = mix(col, cc, cover * smoothstep(cov - 0.10, cov + 0.08, dens) * 0.93);
 #elif defined(LOOK_INK)

@@ -11,7 +11,7 @@ export class Title implements GameSystem {
   private el: HTMLDivElement | null = null;
   private t = 0;
   private leaving = -1;
-  private a0: number;
+  private returning = false;
   /** where the last session ended: the title fades out and you wake there */
   private wakeAt: WakePoint | null = null;
   /** automated looks: wake where the last session ended, with no title to tap through */
@@ -23,11 +23,11 @@ export class Title implements GameSystem {
     const q = location.search;
     // automated looks go straight to the game unless they ask for the title
     const skip = q.includes('title=0') || (navigator.webdriver && !q.includes('title=1'));
-    this.a0 = 4.5;
     // tools/bake-loading.sh: hold the title shot still at its first pose, with no words over it
     this.bake = q.includes('bake=1');
     if (skip && !this.bake) { this.auto = q.includes('resume=1'); return; }
     const started = g.sim.hasFlag('got_first_flame');
+    this.returning = started && !this.bake;
     const el = document.createElement('div');
     // the loading screen (index.html #boot) already shows this logo over a still of this shot: no entrance, no flash
     el.className = 'title' + (document.getElementById('boot') ? ' still' : '') + (this.bake ? ' bake' : '');
@@ -65,10 +65,17 @@ export class Title implements GameSystem {
 
   /** From the pond's west bank, looking east into the first light: the camera sways slowly, the roofs and lamps stand dark against the glowing mist. */
   private frame(seconds: number): void {
-    const g = this.g, [px, pz] = P.pond, a = this.a0 + Math.sin(this.t * 0.045) * 0.34;
+    const g = this.g, [px, pz] = P.pond, a = 4.5 + Math.sin(this.t * 0.045) * 0.34;
     const wide = g.engine.width > g.engine.height, r = 17 + Math.cos(this.t * 0.045) * 2, gy = g.world.H.h(px, pz);
     _p.set(px + Math.sin(a) * r, gy + (wide ? 4.2 : 4.6) + Math.sin(this.t * 0.06) * 0.5, pz + Math.cos(a) * r);
     _l.set(px - Math.sin(a) * 30, gy + (wide ? 5.5 : 9.5), pz - Math.cos(a) * 30);
+    // From the ridge above Ashby's eaves the returning player can see the
+    // roofs, water and distant road together, with room for the sky in portrait.
+    if (this.returning) {
+      const x = 18 + Math.sin(this.t * 0.033) * 2.2;
+      _p.set(x, g.world.H.h(x, -49) + 13, -49);
+      _l.set(0, g.world.H.h(0, 4) + (wide ? 8 : 7), 4);
+    }
     if (seconds > 0) {
       // The rig has never run when the title opens: its position is still (0, 0, 0), some 236 m under
       // the Hollow, and a scripted shot glides in from wherever the camera is. That glide was the
@@ -77,7 +84,7 @@ export class Title implements GameSystem {
       g.cam.forward.copy(_l).sub(_p).normalize();
       const c = g.engine.camera;
       c.position.copy(_p); c.lookAt(_l); c.updateMatrixWorld();
-      g.cam.cineShot(_p, _l, wide ? 42 : 50, seconds);
+      g.cam.cineShot(_p, _l, this.returning ? 61 : wide ? 42 : 50, seconds);
     } else g.cam.cineMove(_p, _l);
   }
 
