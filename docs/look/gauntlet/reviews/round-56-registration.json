@@ -1,0 +1,464 @@
+{
+  "version": 1,
+  "discoveryCommit": "cad1e6442b94d994f9749475a26012aec76c0dc5",
+  "seedCommitment": "round-56-seed.json",
+  "defect": {
+    "id": "G-12-open-perimeter",
+    "scope": "The coarse exterior terrain ring and the playable square interpolate the edge at different heights. Four original perimeter shots have a two-reviewer sky-leak finding and a fifth is visibly split. Direct measurement on the official predecessor found a maximum gap of 5.332 m. The five native discovery poses and acceptance criteria were recorded before the geometry edit. These walking controls subsequently extend that registration.",
+    "binary": "At each of the five original poses and on east, north and south walks looking outward and turning along the edge, land continues to the foreground without a diagonal sky ribbon. Check the terrain join at every perimeter segment, all four sides, all corners, and at independent held-out boundary views. Keep playable heights, cave entrances and ordinary movement consistent.",
+    "protection": [
+      "Retain original and adverse observations, ordinary supported footing, distant landscape relief, bank-side trees and the cave floor/ceiling. Report tests and full-scene blind findings independently of the geometric join."
+    ]
+  },
+  "targets": [
+    {
+      "path": "docs/look/targets/approved/08-bog-tor.webp",
+      "sha256": "e0c2d406beb5f3c5e8f0c22bdcd786024062a0ebb772638b301451c6904f463c"
+    },
+    {
+      "path": "docs/look/targets/approved/10-high-beacon.webp",
+      "sha256": "aaf27d733dd1185184724ddff5219d547a235fe8a851b2054e506a6b62424ef9"
+    },
+    {
+      "path": "docs/look/targets/approved/06-meadow-awake.webp",
+      "sha256": "6a2d2237cefe08ac231b9e8939f16b7498834b3c8496b642bfcdd5a01ee1b0a8"
+    }
+  ],
+  "required": [
+    {
+      "id": "reachable/boundary-east-outward-d",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-east-outward-d.jpg",
+      "frameSha256": "75da1e11453dd07453f313a71bbcfb2d0d8cc1ae8775a7ddaad081aec001b9ee",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-east-outward-d.json",
+      "receiptSha256": "835843163dc69c58f9052cb53906e8e494b865ec3ea1ce9686aee9a94a47e0a4",
+      "pose": {
+        "position": [
+          240.84884077887725,
+          254.45046749317643,
+          -11.79697637530695
+        ],
+        "orientation": [
+          0.13350868606567648,
+          0.6943885301076168,
+          0.1335086860656765,
+          -0.6943885301076167
+        ],
+        "fov": 56
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/boundary-east-outward-p",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-east-outward-p.jpg",
+      "frameSha256": "2e1ca09cef030b0bddd246371c49668c6979196bb13171d0e2824d1c42f0385f",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-east-outward-p.json",
+      "receiptSha256": "11b8d162664035a3a48a66a81feefe377b5e19ae939249401eba9fecfe69c8cc",
+      "pose": {
+        "position": [
+          241.41731336782559,
+          256.1518880597932,
+          -11.995829173257484
+        ],
+        "orientation": [
+          0.13355839181288087,
+          0.6943039202453299,
+          0.13352841715568206,
+          -0.6944597786194833
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/boundary-east-along-d",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-east-along-d.jpg",
+      "frameSha256": "6c244ba321f8bd78569190dc2985be037ab29dfed3f338595e6538439cd44e8e",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-east-along-d.json",
+      "receiptSha256": "1879205a42318bc36a6c034fa1f1e5c497ace47f113a5a3fa0436382bed76608",
+      "pose": {
+        "position": [
+          246.34522368840425,
+          256.9758831251791,
+          -8.517245533196991
+        ],
+        "orientation": [
+          0.4015386212875087,
+          0.08716038498431243,
+          0.038422676939623715,
+          -0.9108751290932838
+        ],
+        "fov": 56
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/boundary-east-along-p",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-east-along-p.jpg",
+      "frameSha256": "52135ef9cdabbeea34882913c1325ea94753819ce006d213977b1018575251e8",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-east-along-p.json",
+      "receiptSha256": "fef2757fc3c8cf6db5d2baa3fb3139ce67e9b889ec9fcfb0b97a5e0ae87ed6a1",
+      "pose": {
+        "position": [
+          246.17496924256648,
+          257.03568037346525,
+          -8.052041941613423
+        ],
+        "orientation": [
+          0.26071078025549027,
+          0.09222058296988961,
+          0.025027057337703544,
+          -0.9606762719752593
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/boundary-north-outward-d",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-north-outward-d.jpg",
+      "frameSha256": "770c776f9840f4fe0dc541c24f3a96e206ecb2e0a940116dc9194c91a72549b5",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-north-outward-d.json",
+      "receiptSha256": "c0f7534192d3410fcc7d81a92fe34e3c7c2de131fc8dac10ff262cd2a3c019bc",
+      "pose": {
+        "position": [
+          138.2001664619531,
+          352.085602838953,
+          -240.54456151052875
+        ],
+        "orientation": [
+          0.24946577383595858,
+          1.1859278956477475e-16,
+          3.0550746142502423e-17,
+          -0.9683836159727334
+        ],
+        "fov": 56
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/boundary-north-outward-p",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-north-outward-p.jpg",
+      "frameSha256": "815f2141d23a856bbef4bb9e301eadc6cc90eaf4f8922ac944409c55dbcbe96c",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-north-outward-p.json",
+      "receiptSha256": "f2647b49cfcdff1676c8f114798c554dc6dd29ee4a12ef796327638e5d3ba188",
+      "pose": {
+        "position": [
+          138.00022745956284,
+          353.07401969556634,
+          -240.9203279698931
+        ],
+        "orientation": [
+          0.1996449101795935,
+          -5.854720113404538e-06,
+          -1.192879753615247e-06,
+          -0.9798683124806523
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/boundary-north-along-d",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-north-along-d.jpg",
+      "frameSha256": "6af3ac280208c84bcd3e4660a6d821c996f69516e7cdae59586c748b6ceb7295",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-north-along-d.json",
+      "receiptSha256": "749d4638c10828371588c0ca770b13cdf9827fc37c3333227a3cf9990ff19ea8",
+      "pose": {
+        "position": [
+          132.02219681652176,
+          351.0263048402772,
+          -243.8571251123952
+        ],
+        "orientation": [
+          0.13308478416060446,
+          0.6061881444347619,
+          0.10380050347192725,
+          -0.77720642640848
+        ],
+        "fov": 56
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/boundary-north-along-p",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-north-along-p.jpg",
+      "frameSha256": "b1660db668592a61eac47668892cec71cd8662c6a3595cb2ddf8d2d7aa1bb989",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-north-along-p.json",
+      "receiptSha256": "edbe7903e711359c1274b0e464fcc0a6166ff690eae122018151eff08b477670",
+      "pose": {
+        "position": [
+          132.13988436587385,
+          352.0699220271556,
+          -244.08626384467004
+        ],
+        "orientation": [
+          0.09348474514276867,
+          0.6102328565716153,
+          0.07282884459177563,
+          -0.7833086381379085
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/boundary-south-outward-d",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-south-outward-d.jpg",
+      "frameSha256": "0423e54c9042e1ac84ad74446065a25698350e57dd5abd28041cdd02b788b108",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-south-outward-d.json",
+      "receiptSha256": "48662bc10ae43c31ec97b4f703d117ee0f258d211214d6fc4998b8db9c82b2d0",
+      "pose": {
+        "position": [
+          -213.1999995234413,
+          310.6984880398563,
+          240.96117135001705
+        ],
+        "orientation": [
+          -1.3425968256516005e-17,
+          0.9756658587274386,
+          0.219262701145566,
+          5.974230354639557e-17
+        ],
+        "fov": 56
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/boundary-south-outward-p",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-south-outward-p.jpg",
+      "frameSha256": "addf61aef47a065dc905d67b63254c0834193bec0174a3314a59ae06627a8471",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-south-outward-p.json",
+      "receiptSha256": "eedf8f478d1ed4e4e0d22e8f536f603f72b9263d665fc7fd6695ee708b470a89",
+      "pose": {
+        "position": [
+          -212.99999981318504,
+          311.9593850304944,
+          241.41752144557668
+        ],
+        "orientation": [
+          -1.1564272061173876e-17,
+          0.9820042351172703,
+          0.18885889497650052,
+          6.013041716427549e-17
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/boundary-south-along-d",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-south-along-d.jpg",
+      "frameSha256": "834b8744a75b28b43500716f3a30b8e5b8ae28945f9f3c8fe7374cd09cdeb971",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-south-along-d.json",
+      "receiptSha256": "492205c248be7400415b70db304fde6c804a93c1931055fed7573699191e3b05",
+      "pose": {
+        "position": [
+          -206.86407665828025,
+          309.6412521487706,
+          244.54548982519108
+        ],
+        "orientation": [
+          -0.08583748779187907,
+          0.7732764825926807,
+          0.10722890608546536,
+          0.6190132218768717
+        ],
+        "fov": 56
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/boundary-south-along-p",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-south-along-p.jpg",
+      "frameSha256": "037a4c2f8ae2b3d186d264ab81823cf57710f586dd646fae68a8f07cdeaf7f56",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/boundary-south-along-p.json",
+      "receiptSha256": "19639b0a1070262b0d22eac70deda370c6bf043fd15b6027eb39d3939d0c9209",
+      "pose": {
+        "position": [
+          -207.07755924238273,
+          311.0524346901968,
+          244.80231875023344
+        ],
+        "orientation": [
+          -0.07173992475207693,
+          0.7753073957058418,
+          0.08955548946814414,
+          0.62107297450985
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    }
+  ],
+  "guards": [
+    {
+      "id": "reachable/nw-ridge-summit-lip-d",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/nw-ridge-summit-lip-d.jpg",
+      "frameSha256": "a4db1340093ec03875d1aa5e55807f8afa6fe98f5efa0354b89adc5a1a90c211",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/nw-ridge-summit-lip-d.json",
+      "receiptSha256": "78bb3209658d423d23256cbf7e1d72f63dcce9cec3c3e2a7f1d0092fe4ab3a48",
+      "pose": {
+        "position": [
+          -195.26242769735603,
+          455.2808731072332,
+          -200.07781368264367
+        ],
+        "orientation": [
+          0.09851675348483936,
+          -0.17529113079535988,
+          -0.017632043187779146,
+          -0.9794164486061666
+        ],
+        "fov": 56
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/nw-ridge-summit-lip-p",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/nw-ridge-summit-lip-p.jpg",
+      "frameSha256": "b8e8af1254e9e6c2566c0288d308da88ee5bd16fe5d59331ed816f1d193af987",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/nw-ridge-summit-lip-p.json",
+      "receiptSha256": "6a26f8409f72a43085d349a16bf78b6e64e259d8c5638756fced7aad14110485",
+      "pose": {
+        "position": [
+          -195.54148670132645,
+          457.0067263230731,
+          -200.24137279124565
+        ],
+        "orientation": [
+          0.09827954726153362,
+          -0.17486893583218843,
+          -0.017545417334654343,
+          -0.9795173016346054
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/bog-willow-far-turn-d",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/bog-willow-far-turn-d.jpg",
+      "frameSha256": "d401e2e1f41d6ead4637dc808fd87f1093394f11704386ddbe29e9525f629389",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/bog-willow-far-turn-d.json",
+      "receiptSha256": "3fc7d4ca5e145f1ec982d2b9f42740c8173dc84027c3388e0fd8b4391356e3a0",
+      "pose": {
+        "position": [
+          245.54958716793834,
+          270.4719672435123,
+          81.28167083549668
+        ],
+        "orientation": [
+          -0.006368555844529644,
+          0.9849264622958527,
+          0.1688156300357385,
+          0.03715627028467832
+        ],
+        "fov": 56
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "reachable/bog-willow-far-turn-p",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/reachable/bog-willow-far-turn-p.jpg",
+      "frameSha256": "e0a862d806a9a683f418106c30da425000214165153b5bb847d1db81dff0114d",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/reachable/bog-willow-far-turn-p.json",
+      "receiptSha256": "885f876a18ab98767b5a4e44a0a725e421a97e3115ec8e5407d9c84154ce20c7",
+      "pose": {
+        "position": [
+          245.7858377595335,
+          270.33401103612164,
+          80.87444012617753
+        ],
+        "orientation": [
+          -0.0007619355040493804,
+          0.9990741093956214,
+          0.01998414681187823,
+          0.03809169549698148
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 8.000256410256409,
+      "cameraClass": "reachable",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "golden/10-high-beacon-d",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/golden/10-high-beacon-d.jpg",
+      "frameSha256": "a11d8f1ddecdcd2c167e80846910446b8a6064dc34c2ef332289697a60173190",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/golden/10-high-beacon-d.json",
+      "receiptSha256": "4de18dfc611517940b476ed0e64ae3a25445aed9a1f4f783b78b1b563e3793a5",
+      "pose": {
+        "position": [
+          -242.89087296526012,
+          494,
+          -242.89087296526012
+        ],
+        "orientation": [
+          0.03999489455249556,
+          0.9600014629287075,
+          0.1946019306386558,
+          -0.19730100906022724
+        ],
+        "fov": 48
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "lens",
+      "bundle": "index-04WfnrN8.js"
+    },
+    {
+      "id": "golden/10-high-beacon-p",
+      "frame": "../mossgate-remaster-artifacts/round-56/discovery/golden/10-high-beacon-p.jpg",
+      "frameSha256": "e905f96b3971899e80b2b5f6abb1e9adb1a86d34447e4aebcd436616e67cddc7",
+      "receipt": "../mossgate-remaster-artifacts/round-56/discovery/golden/10-high-beacon-p.json",
+      "receiptSha256": "90eb815d747030bec9c0b57929b0a20219d5f473efe323519d63eedd4831c2fd",
+      "pose": {
+        "position": [
+          -242.89087296526012,
+          507,
+          -242.89087296526012
+        ],
+        "orientation": [
+          0.08313526281558366,
+          0.9125712531671573,
+          0.23301769703479047,
+          -0.3255840733790744
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "lens",
+      "bundle": "index-04WfnrN8.js"
+    }
+  ],
+  "immediatePredecessor": "Use official R55 in all 18 named literals and all five old fixed world probes, and preserve independent original-canonical W/routes. Test the same legal candidate views and all four physical boundary joins."
+}
