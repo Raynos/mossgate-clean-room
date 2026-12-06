@@ -538,6 +538,22 @@ void main() {
       col *= 1.0 - leaf*.20*mark*(1.0-litShoot);
       col += leaf*mark*(1.0-litShoot*sh)*vec3(.017,.033,.017);
       col += leaf*litShoot*sh*mark*(.52+.48*frond.g)*uSunColor*vec3(.29,.235,.062);
+      #ifdef PASTURE_OAK
+        // Diffuse sky joins the shaded heads into one cool body. A short
+        // band of warm leaf rims turns toward the real sun across each head.
+        float collar = smoothstep(.05,.50,lightSide+.37*N.y+.37*broken+.39*(frond.g-.4));
+        float notches = smoothstep(.23,.66,frond.r + .29*broken);
+        vec3 body = mix(vec3(.064,.128,.099),vec3(.162,.245,.139),
+          smoothstep(-.6,.34,lightSide+.22*N.y));
+        body *= .88+.27*smoothstep(.08,.31,vCol.g);
+        vec3 crownLight = body*(uSkyColor*.75+vec3(.33,.37,.34))
+          + uSunColor*vec3(.49,.398,.062)*collar*mix(.69,1.14,notches)*sh;
+        float inner = smoothstep(.34,.71,frond.g);
+        crownLight *= .92+.12*notches;
+        crownLight += vec3(.022,.032,.019)*inner*(1.0-collar);
+        crownLight += uSunColor*vec3(.115,.094,.021)*inner*collar*(.35+.65*sh);
+        col = mix(col,crownLight,leaf*.58);
+      #endif
     #endif
   #endif
   #ifdef ANCIENT_CROWN

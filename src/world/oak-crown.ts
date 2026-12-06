@@ -292,6 +292,127 @@ function crownSurface(banks: number[][], wide: boolean, near: boolean): THREE.Bu
   return surface;
 }
 
+// A group of terminal twigs swells into several overlapping, rounded heads.
+// The low valleys
+// between heads survive in the distant model as well as the near one.
+function roundedLeafHead(variant: number): THREE.BufferGeometry {
+  const key = 'pasture-head-' + variant;
+  const previous = cached.get(key);
+  if (previous) return previous;
+  const r = mulberry32(9511 + variant * 127), phase = r() * Math.PI * 2;
+  const buds: THREE.Vector3[] = [];
+  for (let i=0; i<12; i++) {
+    const a=phase+i*2.39996, y=-.75+i*1.50/11, r=Math.sqrt(1-y*y);
+    buds.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));
+  }
+  const sides=12, rings=5;
+  const pos:number[]=[], idx:number[]=[], norms:number[]=[], pigment:number[]=[];
+  function skin(latitude:number,azimuth:number) {
+    const c=Math.cos(latitude),x=c*Math.cos(azimuth),y=Math.sin(latitude),z=c*Math.sin(azimuth);
+    let head=0, second=0;
+    for(const bud of buds) {
+      const d=x*bud.x+y*bud.y+z*bud.z;
+      if(d>head){second=head;head=d;}else second=Math.max(second,d);
+    }
+    const bulge=.79+.24*THREE.MathUtils.smoothstep(head,.77,1)+.06*Math.cos(2*azimuth+phase)*c;
+    const cleft=THREE.MathUtils.smoothstep(head-second,0,.15);
+    return {p:new THREE.Vector3(x*bulge,y*bulge*.89+.07*x,z*bulge*.96),cleft};
+  }
+  for(let i=0;i<=rings;i++)for(let j=0;j<sides;j++){
+    const lat=Math.PI*(i/rings-.5),a=phase+j*Math.PI*2/sides;
+    const point=skin(lat,a),north=skin(lat+.014,a).p.sub(skin(lat-.014,a).p);
+    const around=skin(lat,a+.014).p.sub(skin(lat,a-.014).p);
+    const normal=i===0||i===rings?new THREE.Vector3(0,i===0?-1:1,0):north.cross(around).normalize();
+    pos.push(...point.p.toArray());norms.push(...normal.toArray());
+    const wash=.73+.27*point.cleft;
+    pigment.push(wash,wash,Math.min(1,wash+.045*(1-point.cleft)));
+    if(i<rings){
+      const u=i*sides+j,v=i*sides+(j+1)%sides;
+      idx.push(u,u+sides,v,v,u+sides,v+sides);
+    }
+  }
+  const shell=new THREE.BufferGeometry();
+  shell.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  shell.setAttribute('normal',new THREE.Float32BufferAttribute(norms,3));
+  shell.setAttribute('color',new THREE.Float32BufferAttribute(pigment,3));
+  shell.setIndex(idx);cached.set(key,shell);
+  return shell;
+}
+
+// One small spray, rounded across its shoulder and tucked in beneath.
+// The broad normals describe the whole leaf bunch across its scalloped contour.
+function tipBunch(variant:number, distant=false):THREE.BufferGeometry {
+  const key='twig-bunch-'+variant+'-'+distant,hit=cached.get(key);
+  if(hit)return hit;
+  const n=distant?7:12, pos:number[]=[], normals:number[]=[], colors:number[]=[], idx:number[]=[];
+  const vertex=(x:number,y:number,z:number,k:number)=>{
+    pos.push(x,y,z);
+    const normal=new THREE.Vector3(x*.82,y*1.15,z*.92).normalize();
+    normals.push(...normal.toArray());colors.push(k,k,Math.min(1,k+.025));
+  };
+  vertex(.07,-.63,-.05,.71);
+  const rings = distant ? [[1,-.04],[.72,.46]] : [[.81,-.28],[1,.07],[.69,.50]];
+  for(const [row,rise] of rings)for(let k=0;k<n;k++){
+    const a=k*Math.PI*2/n+.31*variant;
+    const r=row*(.94+.14*Math.cos(4*a+variant)+.048*Math.sin(3*a-.31*variant));
+    vertex(Math.cos(a)*r,rise+.10*Math.sin(a+.6*variant)*row,Math.sin(a)*r*.91,.91+.09*Math.cos(2*a+variant));
+  }
+  const top=pos.length/3;vertex(-.12,.69,.08,1);
+  for(let k=0;k<n;k++){
+    const a=1+k,b=1+(k+1)%n;idx.push(0,a,b);
+    for(let l=0;l<rings.length-1;l++){const q=a+l*n,v=b+l*n;idx.push(q,q+n,v,v,q+n,v+n);}
+    const last=(rings.length-1)*n;idx.push(a+last,top,b+last);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  g.setIndex(idx);cached.set(key,g);return g;
+}
+
+function pastureBough(g: Geo, seed: number, near: boolean, index: number): void {
+  const random=mulberry32(seed*71+index*395),phase=random()*Math.PI*2;
+  g.push().scale(.95,.88,.94);
+  g.add(near ? roundedLeafHead((seed+index)%11) : tipBunch((seed+index)%9,true),{
+    painted:true,color:0x315444,colorTop:0x799358,sway:[.22,.50],
+  });
+  g.pop();
+  // Twigs project from the sides and the underside as well as the top.
+  // Their tips overlap like scales along each limb, with gaps between limbs.
+  const count=near?10:1;
+  for(let j=0;j<count;j++) {
+    const a=phase+j*2.39996, level=near?(j%4)/3:(j%3)/2;
+    const lift=-.34+level*.89+.12*random(), reach=.79-.21*level+.13*random();
+    const span=.32+.17*random();
+    g.push().move(Math.cos(a)*reach,lift,Math.sin(a)*reach).rot(0,-a,0)
+      .scale(span*(1.04+.14*random()),span*(.85+.20*random()),span);
+    g.add(tipBunch((seed+4*index+j)%9,!near),{
+      painted:true,color:level>.6?0x516e44:0x355b47,
+      colorTop:level>.6?0xcac653:0x8ea75b,sway:[.30,.62],
+    });
+    g.pop();
+  }
+}
+
+// Birch carries small bunches at the ends of light, upright branches.
+export function birchBough(g:Geo,seed:number,near:boolean):void {
+  const r=mulberry32(seed+912);
+  const fans=[[0,5.3,0,1.19],[.93,4.78,.32,.86],[-.73,5.14,-.38,.88],
+    [.08,4.60,-.84,.80],[.16,6.32,.1,1.05]];
+  for(const [i,[x,y,z,radius]] of fans.entries()) {
+    const turn=r()*Math.PI*2;
+    if(i>0 && i<4) g.limb(.04,y-1.19,.03,x,y+.12,z,.082,.043,4,{color:0xbabcb2,colorTop:0xdbdaca});
+    g.push().move(x,y,z).rot(0,turn,0).scale(radius,radius*.91,radius*.86);
+    g.add(near ? roundedLeafHead((seed+i)%11) : tipBunch((seed+i)%9,true),{painted:true,color:0x4f7147,colorTop:0xaabc67,sway:[.26,.62]});
+    for(let j=0;j<(near?3:0);j++) {
+      const a=j*2.40+turn, span=.37+.12*r();
+      g.push().move(Math.cos(a)*.65,.12+.41*r(),Math.sin(a)*.65).rot(0,a,0).scale(span,span*.87,span);
+      g.add(tipBunch((i*3+j)%9),{painted:true,color:0x66874c,colorTop:0xb9c85f,sway:[.39,.73]});g.pop();
+    }
+    g.pop();
+  }
+}
+
 export function oakCrown(g: Geo, seed: number, near: boolean, sheltered = false): void {
   const random = mulberry32(seed * 7 + 1721);
   const wide = seed % 2 === 1;
@@ -320,10 +441,17 @@ export function oakCrown(g: Geo, seed: number, near: boolean, sheltered = false)
     g.sweep([[-0.54,4.58,-0.32,0.23],[-1.20,5.06,0.29,0.18],[-1.54,6.37,1.13,0.09]], sides, bark);
     g.sweep([[0.42,5.40,-0.39,0.17],[0.30,6.00,-1.18,0.12],[-0.11,7.03,-1.68,0.07]], sides, bark);
   }
-  if (!sheltered) g.add(crownSurface(boughs, wide, near), {
-    color: 0x214a44, colorTop: 0x89a34e, sway: [0.22, 0.54],
-  });
-  const farWoodland = sheltered && !near;
+  if (!sheltered) {
+    // Each bank belongs to one of the scaffold limbs above. Their own shoulders
+    // meet near the leader, leaving air beneath the lateral forks.
+    for(const [i,[x,y,z,w,d,h,turn]] of boughs.entries()) {
+      g.push().move(x,y,z).rot(0,turn,0).scale(w*1.06,h*1.10,d*1.06);
+      pastureBough(g, seed, near, i);
+      g.pop();
+    }
+    return;
+  }
+  const farWoodland = !near;
   if (farWoodland) {
     // Distant sprays merge in projection. Keep the shadowed inner shoulder
     // between the upper leader and the two lower, outward-growing limbs.
@@ -354,7 +482,7 @@ export function oakCrown(g: Geo, seed: number, near: boolean, sheltered = false)
     }
     // Stagger the outer groups above and below the limb, with shorter
     // sprays nesting in the grooves of the larger ones.
-    const count = near ? 6 : sheltered ? 3 : 1;
+    const count = near ? 6 : 3;
     for (let j = 0; j < count; j++) {
       const angle = phase + j * 2.39996;
       const upper = farWoodland ? j === 0 : (i + j) % 3 === 0 || (!near && j === 0);
@@ -392,12 +520,12 @@ export function oakCrown(g: Geo, seed: number, near: boolean, sheltered = false)
 
 // A wrapping brush tile carries the smaller groups across the curved leaf
 // surfaces. Its mip chain keeps the painted edges quiet beyond the near mesh.
-export function oakLeafPigment(): THREE.DataTexture {
+export function oakLeafPigment(broad = false): THREE.DataTexture {
   const size = 128,
     pixels = new Uint8Array(size * size * 4),
     random = mulberry32(1672);
   for (let i = 0; i < pixels.length; i += 4) pixels[i + 3] = 255;
-  for (let spray = 0; spray < 52; spray++) {
+  for (let spray = 0; spray < (broad ? 78 : 52); spray++) {
     const x = random() * size,
       z = random() * size,
       direction = random() * Math.PI * 2;
@@ -407,8 +535,8 @@ export function oakLeafPigment(): THREE.DataTexture {
       const angle = direction + (i % 2 ? 1 : -1) * (0.29 + random() * 0.74);
       const dx = Math.cos(angle),
         dz = Math.sin(angle);
-      const length = 4.8 + 4.7 * random(),
-        width = 1.9 + 1.8 * random();
+      const length = (broad ? 7.4 : 4.8) + 4.7 * random(),
+        width = (broad ? 4.4 : 1.9) + 1.8 * random();
       const cx = x + i * 2.0 * Math.cos(direction),
         cz = z + i * 2.0 * Math.sin(direction);
       const reach = Math.ceil(length + width);
@@ -419,7 +547,7 @@ export function oakLeafPigment(): THREE.DataTexture {
           const along = (px * dx + pz * dz) / length;
           if (along <= 0 || along >= 1) continue;
           const across = (-px * dz + pz * dx) / width;
-          const edge = Math.sin(along * Math.PI) ** 0.78 * (0.83 + 0.17 * Math.cos(along * Math.PI * 5));
+          const edge = Math.sin(along * Math.PI) ** (broad ? .55 : .78) * (0.83 + 0.17 * Math.cos(along * Math.PI * 5));
           const coverage = Math.min(1, Math.max(0, (edge - Math.abs(across)) * width));
           const j = 4 * (((yy + size) % size) * size + ((xx + size) % size));
           pixels[j] = Math.max(pixels[j], Math.round(255 * tone * coverage));

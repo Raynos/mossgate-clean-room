@@ -13,7 +13,7 @@ import { foldedLeaf, leafShelf } from './crown';
 import { orchardGrass } from './meadow-grass';
 import { LOOK } from '../render/look';
 import { willowBoughs } from './willow';
-import { oakCrown, oakLeafPigment } from './oak-crown';
+import { birchBough, oakCrown, oakLeafPigment } from './oak-crown';
 import { fieldBoulder } from './field-boulder';
 import { villagePollard } from './village-pollard';
 import { distantFieldFlowers, fieldFlowers, fieldStone } from './field-flowers';
@@ -107,10 +107,7 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number, sheltered = false, 
   } else if (kind === 'birch') {
     g.cyl(0.11, 0.2, 5.2, seg, [0, 0, 0, 0.03, 0, 0.04], { color: 0xdedacb, colorTop: 0xf3f0e6 });
     if (lod === 0) for (let i = 0; i < 6; i++) g.box(0.26, 0.07, 0.26, [0.01 * i, 0.6 + i * 0.75 + r() * 0.3, 0.02 * i, 0, r() * 3, 0], { color: 0x3b382f });
-    const blobs: [number, number, number, number][] = lod === 0
-      ? [[0.1, 5.8, 0.1, 1.5], [0.9, 5.0, 0.3, 1.1], [-0.8, 5.2, -0.3, 1.15], [0.1, 4.6, -0.9, 1.0], [0.2, 6.9, 0, 1.0]]
-      : [[0.1, 5.6, 0.1, 1.7], [0.2, 6.8, 0, 1.1]];
-    canopy(g, r, blobs, 0x5ea33a, 0xcbe069, det, 0.95);
+    birchBough(g,seed,lod===0);
   } else if (kind === 'pine') {
     g.cyl(0.14, 0.34, 2.2, seg, [0, 0, 0], { color: 0x4f3b2a, colorTop: 0x6b513a });
     const tiers = lod === 0 ? 5 : 3;
@@ -352,13 +349,19 @@ export function buildFlora(H: Heights): Flora {
       leaf.defines.OAK_FOLIAGE = '';
       leaf.uniforms.uOakPigment = { value: oakLeafPigment() };
     }
+    const openLeaf = k === 'oak' ? toon({vertexColors:true,wind:.22,rim:.07,mottle:.12,treeCrown:crowns[k]}) : leaf;
+    if (k === 'oak') {
+      openLeaf.defines.OAK_FOLIAGE = '';
+      openLeaf.defines.PASTURE_OAK = '';
+      openLeaf.uniforms.uOakPigment = {value:oakLeafPigment(true)};
+    }
     for (let v = 0; v < 2; v++) {
       const seed = 100 + v * 7 + k.length;
-      const treeKind = { geo: buildTree(k,0,seed), far: buildTree(k,1,seed), mat: leaf, lodAt:73, shadow:true };
+      const treeKind = { geo: buildTree(k,0,seed), far: buildTree(k,1,seed), mat: openLeaf, lodAt:73, shadow:true };
       field.define(`${k}${v}`, treeKind);
       if (k === 'oak') {
         oakKinds.set(`oak${v}`, treeKind);
-        const woodland = { ...treeKind, geo: buildTree(k,0,seed,true), far: buildTree(k,1,seed,true) };
+        const woodland = { ...treeKind, mat:leaf, geo: buildTree(k,0,seed,true), far: buildTree(k,1,seed,true) };
         field.define(`woodlandOak${v}`,woodland);
         oakKinds.set(`woodlandOak${v}`,woodland);
       }
