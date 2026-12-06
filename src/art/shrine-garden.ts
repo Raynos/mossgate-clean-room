@@ -59,20 +59,98 @@ function foldedBlade(): THREE.BufferGeometry {
 
 const blade = foldedBlade();
 
+// A rolled leaf has a shaded reverse, turned margins, and a midrib that
+// continues the petiole. The two blades grow in different vertical planes.
+function spiritBlade(g: Geo, right: boolean): void {
+  const side = right ? 1 : -1;
+  const dx = right ? .81 : -.93, dz = right ? .59 : -.37;
+  const length = right ? .36 : .30, spread = right ? .107 : .085;
+  const root = [.074,1.024,.014];
+  const vertices: number[] = [], colors: number[] = [], triangles: number[] = [];
+  const rib: [number,number,number,number][] = [];
+  const across = [-1,-.65,-.12,0,.12,.65,1];
+  const n=10, cols=across.length, color=new THREE.Color();
+  function surface(t: number, u: number, underside = false): [number,number,number] {
+    const arc=Math.sin(t*Math.PI);
+    const width=(.012+Math.pow(arc,.79)*(1.11-.26*t))*spread;
+    const roll=(right ? -.62 : .24)-side*(.38*t-.08*arc);
+    const lateral=u*width;
+    const cx=root[0]+dx*length*t-dz*.025*arc;
+    const cz=root[2]+dz*length*t+dx*.025*arc;
+    const cy=root[1]+.047*arc-(right ? .133 : .145)*Math.pow(t,1.55);
+    const keel=(1-Math.abs(u))*.022*arc;
+    const edge=Math.pow(Math.abs(u),1.7)*width*(.26+.12*Math.sin(t*5.2));
+    return [cx-dz*lateral*Math.cos(roll),cy+lateral*Math.sin(roll)+keel-edge
+      -(underside ? .004+.005*arc : 0),cz+dx*lateral*Math.cos(roll)];
+  }
+  for (let face=0; face<2; face++) {
+    for (let i=0; i<=n; i++) {
+      const t=i/n;
+      if (!face) rib.push([...surface(t,0),.012*(1-.92*t)]);
+      for (const u of across) {
+        vertices.push(...surface(t,u,face===1));
+        color.setHex(face ? 0x8da548 : u*side>.05 ? 0x799637 : 0xc5d45e);
+        if (!face && u===0) color.setHex(0xdedb80);
+        if (face && u===0) color.setHex(0xc4cb68);
+        colors.push(color.r,color.g,color.b);
+      }
+    }
+  }
+  const stride=(n+1)*cols;
+  for (let i=0;i<n;i++) for (let j=0;j<cols-1;j++) {
+    const a=i*cols+j, b=a+cols;
+    triangles.push(a,a+1,b,b,a+1,b+1,
+      a+stride,b+stride,a+1+stride,b+stride,b+1+stride,a+1+stride);
+  }
+  for (let i=0;i<n;i++) for (const j of [0,cols-1]) {
+    const a=i*cols+j,b=a+cols;
+    if(j===0) triangles.push(a,b,b+stride,a,b+stride,a+stride);
+    else triangles.push(a,b+stride,b,a,a+stride,b+stride);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  geo.setIndex(triangles);
+  geo.computeVertexNormals();
+  g.add(geo,{painted:true});
+  g.sweep(rib,5,{color:0xaac05b,colorTop:0xf1e89c});
+  // Fine veins branch from the raised midrib and thin into the blade.
+  for (let i=0;i<2;i++) for (const side of [-1,1]) {
+    const t=.24+i*.23;
+    const branch: [number,number,number,number][]=[];
+    for (let j=0;j<4;j++) {
+      const v=j/3, p=surface(t+.23*v,side*v*.83);
+      branch.push([p[0],p[1]+.0015,p[2],.0038*(1-.86*v)]);
+    }
+    g.sweep(branch,4,{color:0xa9bb4d,colorTop:0xd4d781});
+  }
+  geo.dispose();
+}
+
+function spiritGirth(y: number): number {
+  return 1-.20*y-.042*y*y;
+}
+
 export function mossSpirit(g: Geo, scale = 1): void {
   g.push().scale(scale);
   // The cream belly shares the body's curved silhouette and has three soft points.
   const body = new THREE.SphereGeometry(1, 24, 15);
   const pos = body.getAttribute('position');
+  const skin: number[] = [];
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i),
       y = pos.getY(i),
       z = pos.getZ(i);
-    const girth = 1 - 0.095 * y;
-    pos.setXYZ(i, x * 0.405 * girth, 0.395 + y * 0.38, z * 0.345 * girth);
+    // Moss stays rich around the flanks and under the chin. The light
+    // chartreuse crown rolls into this shaded side before the cream bib.
+    const moss = (1-Math.max(0,z))*(.11+.10*(1-y)) + .06*(1-y*y);
+    skin.push(1-moss*1.25,1-moss*.58,1-moss*.25);
+    const girth = spiritGirth(y);
+    pos.setXYZ(i, x * .399 * girth + .018*y, .39 + y*.385, z*.349*girth);
   }
+  body.setAttribute('color',new THREE.Float32BufferAttribute(skin,3));
   body.computeVertexNormals();
-  g.add(body, { color: 0x89aa44, colorTop: 0xb9d565 });
+  g.add(body, { color: 0x547b39, colorTop: 0xbacd6a, painted: true });
   body.dispose();
 
   // A conforming bib on the same pear-shaped surface gives the three points
@@ -85,12 +163,12 @@ export function mossSpirit(g: Geo, scale = 1): void {
     for (let col = 0; col <= cols; col++) {
       const u = (col / cols - 0.5) * 2,
         t = row / rows;
-      const top = -0.15 + 0.12 * Math.cos(u * Math.PI * 3) - 0.27 * Math.pow(Math.abs(u), 5);
+      const top = -.11 + .084*Math.cos(u*Math.PI*3) - .23*Math.pow(Math.abs(u),4);
       const latitude = -1.38 + (top + 1.38) * t;
-      const angle = u * (0.87 + 0.17 * Math.sin(t * Math.PI)),
+      const angle = u * (.87 + .15 * Math.sin(t * Math.PI)),
         y = Math.sin(latitude);
-      const radius = Math.cos(latitude) * (1 - 0.095 * y);
-      bibPos.push(0.409 * radius * Math.sin(angle), 0.395 + y * 0.381, 0.349 * radius * Math.cos(angle));
+      const radius = Math.cos(latitude) * spiritGirth(y);
+      bibPos.push(.403*radius*Math.sin(angle)+.018*y,.39+y*.386,.353*radius*Math.cos(angle));
       if (col < cols && row < rows) {
         const v = row * (cols + 1) + col;
         bibIndex.push(v, v + 1, v + cols + 1, v + 1, v + cols + 2, v + cols + 1);
@@ -100,32 +178,21 @@ export function mossSpirit(g: Geo, scale = 1): void {
   bib.setAttribute('position', new THREE.Float32BufferAttribute(bibPos, 3));
   bib.setIndex(bibIndex);
   bib.computeVertexNormals();
-  g.add(bib, { color: 0xe4d399, colorTop: 0xffe9b2 });
+  g.add(bib, { color: 0xd0bd88, colorTop: 0xf9e4b0 });
   bib.dispose();
   for (const side of [-1, 1]) {
     g.sphere(1, [side * 0.147, 0.482, 0.317, 0, side * 0.28, 0, 0.043, 0.046, 0.031], { color: 0x33231f }, 10, 7);
     g.sphere(0.012, [side * 0.147 - 0.011, 0.498, 0.34], { color: 0xfff4d9 }, 6, 4);
     g.sphere(1, [side * 0.249, 0.397, 0.269, 0, side * 0.57, 0, 0.049, 0.034, 0.023], { color: 0xf18680 }, 9, 5);
     g.sphere(1, [side * 0.169, 0.057, 0.056, 0, side * 0.17, 0, 0.088, 0.05, 0.102], { color: 0x648448 }, 9, 5);
-    g.sphere(1, [side * 0.37, 0.321, 0.021, 0, 0, side * 0.14, 0.062, 0.107, 0.056], { color: 0x89ad48 }, 9, 6);
+    g.sphere(1, [side*.365,.316,.150,0,side*.38,side*.25,.067,.105,.065], { color: 0x739342, colorTop: 0xb2c957 }, 9, 6);
     g.limb(0, 0.416, 0.354, side * 0.029, 0.433, 0.350, 0.009, 0.006, 5, { color: 0x524733 });
   }
-  g.limb(0, 0.73, 0, 0.015, 0.99, -0.018, 0.018, 0.010, 6, { color: 0x758e36 });
-  for (const side of [-1, 1]) {
-    const curl = new THREE.BufferGeometry();
-    const pos: number[] = [], idx: number[] = [];
-    for (let i=0; i<=8; i++) {
-      const t=i/8, width=.087*Math.pow(Math.sin(t*Math.PI),.8);
-      const x=.015+side*t*(side<0?.22:.27), y=.99+.097*Math.sin(Math.PI*t)-.10*t*t;
-      pos.push(x,y-.26*width,-.018-width, x,y+.21*width,-.018, x,y-.30*width,-.018+width);
-      if(i<8) for(let j=i*3;j<i*3+2;j++) idx.push(j,j+3,j+1,j+1,j+3,j+4);
-    }
-    curl.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-    curl.setIndex(idx);
-    curl.computeVertexNormals();
-    g.add(curl,{color:0x668d34,colorTop:0xb9cf4c});
-    curl.dispose();
-  }
+  g.sweep([[.013,.751,-.003,.037],[.025,.80,.003,.023],[.029,.874,.006,.016],
+    [.044,.935,.010,.013],[.063,.995,.013,.012],[.074,1.024,.014,.011]],
+    8,{color:0x647d30,colorTop:0xaab94a});
+  spiritBlade(g,false);
+  spiritBlade(g,true);
   g.pop();
 }
 
