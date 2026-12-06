@@ -653,14 +653,15 @@ void main() {
   // A single weathered tongue of granite shows in the cut below Sedge Tor.
   // The clay-filled shear pinches out towards the crest and never crosses the path.
   vec2 torFace = vWp.xz - vec2(213.8,215.3);
+  float torOffset = vWp.y-281.7+0.09*torFace.x-0.16*abs(torFace.x+0.72)
+    + (r2-0.5)*0.87 + (r1-0.5)*0.14;
+  // Derivatives need neighboring fragments even at the edge of the cut.
+  float torFeather = 0.14 + fwidth(torOffset);
   if (abs(torFace.x)<8.0 && abs(torFace.y)<3.8 && rockAmt>0.05) {
     float bank = (1.0-smoothstep(0.46,1.0,length(torFace/vec2(8.0,3.8))))
       * rockAmt * (1.0-smoothstep(0.08,0.42,road)) * smoothstep(0.18,0.41,slope);
-    float rockHeight = vWp.y-281.7+0.43*torFace.x;
-    float offset = rockHeight-0.34*torFace.x-0.16*abs(torFace.x+0.72)
-      + (r2-0.5)*0.87 + (r1-0.5)*0.14;
-    float stain = (1.0-smoothstep(0.08,1.18,abs(offset-0.22))) * (0.48+0.52*r3);
-    float fissure = (1.0-smoothstep(0.025,0.14+fwidth(offset),abs(offset)))
+    float stain = (1.0-smoothstep(0.08,1.18,abs(torOffset-0.22))) * (0.48+0.52*r3);
+    float fissure = (1.0-smoothstep(0.025,torFeather,abs(torOffset)))
       * smoothstep(0.16,0.57,r2+0.12*torFace.x);
     vec3 mineral = col * mix(vec3(0.74,0.82,0.91),vec3(0.97,0.98,1.0),r3);
     mineral *= mix(vec3(1.0),vec3(1.12,0.84,0.66),stain);
