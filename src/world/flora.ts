@@ -12,6 +12,7 @@ import { leafShelf } from './crown';
 import { willowBoughs } from './willow';
 import { oakCrown, oakLeafPigment } from './oak-crown';
 import { fieldBoulder } from './field-boulder';
+import { villagePollard } from './village-pollard';
 import { distantFieldFlowers, fieldFlowers, fieldStone } from './field-flowers';
 import { Heights } from './heights';
 import { BOG_WATER_Y, P, roadDist, streamDist, zoneAt, type V2 } from './layout';
@@ -342,6 +343,11 @@ export function buildFlora(H: Heights): Flora {
       });
     }
   }
+  const pollardLeaves = toon({ vertexColors:true, wind:.16, rim:.12, treeCrown:[9.8,6.9] });
+  pollardLeaves.defines.OAK_FOLIAGE = '';
+  pollardLeaves.uniforms.uOakPigment = { value:oakLeafPigment() };
+  field.define('villagePollard', {geo:villagePollard(true),far:villagePollard(false),
+    mat:pollardLeaves,lodAt:92,shadow:true});
   const fieldstone = toon({ vertexColors: true, moss: 0.36, mossColor: 0x788252, mottle: 0.40 });
   fieldstone.defines.FIELD_BOULDER = '';
   for (let v = 0; v < 3; v++) {
@@ -379,7 +385,7 @@ export function buildFlora(H: Heights): Flora {
 
   const r = mulberry32(20240);
   const { start: [cragX, cragZ], gates: [firstLedge] } = COURSES_AT.crag!;
-  const tree = (kind: TreeKind, x: number, z: number, scale: number) => {
+  const tree = (kind: TreeKind, x: number, z: number, scale: number, plantedPollard = false) => {
     // The eastern fork looks back toward the Hollow pond. Keep its viewing
     // gap open by planting the young birch out on the shoulder of the grove.
     const fromX = x, fromZ = z;
@@ -397,14 +403,18 @@ export function buildFlora(H: Heights): Flora {
     const sy = scale * (0.9 + r() * 0.25);
     const zone = zoneAt(x,z);
     const model = kind === 'oak' && (zone === 'thicket' || zone === 'hollow') ? 'woodlandOak' : kind;
-    field.add(`${model}${v}`, x, y, z, r() * 6.28, scale, sy, scale, 0.86 + r() * 0.28, (r() - 0.5) * 0.08, r() * 6.28);
+    // Veteran oaks occupy the old boundary at the meadow, Inn and west lane.
+    // Keep the roots, orientation and seeded placement of the surrounding wood.
+    const veteran = plantedPollard || (kind === 'oak' && (Math.hypot(x-34,z-24)<.35 ||
+      Math.hypot(x+23,z+29)<.35 || Math.hypot(x+50.9,z-23.2)<.35));
+    field.add(veteran ? 'villagePollard' : `${model}${v}`, x, y, z, r() * 6.28, scale, sy, scale, 0.86 + r() * 0.28, (r() - 0.5) * 0.08, r() * 6.28);
     const tr = kind === 'oak' ? 0.62 : kind === 'willow' ? 0.45 : kind === 'pine' ? 0.28 : 0.2;
     // Preserve the seeded clearance check used by subsequent groves. Publish
     // the collider at the planted root when all other placements are settled.
-    const trunk = { x: fromX, y, z: fromZ, r: tr * scale, h: 3.2 * sy };
+    const trunk = { x: fromX, y, z: fromZ, r: (veteran ? .83 : tr) * scale, h: (veteran ? 3.6 : 3.2) * sy };
     trunks.push(trunk);
     if (x !== fromX || z !== fromZ) movedTrunks.push({ trunk, x, z });
-    canopy.push({ x, y: y + crowns[kind][0] * sy, z, radius: crowns[kind][1] * scale });
+    canopy.push({ x, y: y + (veteran ? 9.8 : crowns[kind][0]) * sy, z, radius: (veteran ? 6.9 : crowns[kind][1]) * scale });
   };
 
   // one pass over a jittered grid; each zone decides what, if anything, grows in a cell
@@ -647,6 +657,9 @@ export function buildFlora(H: Heights): Flora {
   for (const [x,z,size] of [[-58,-11.8,1.18],[-55.4,-8.1,1.30],[-61.9,-2.7,1.09]]) {
     tree('oak',x,z,size);
   }
+  // Outside the eastern wall a younger pollard shares the larger oak's
+  // bank; the pasture beyond the pair remains open.
+  tree('oak',24,24.9,.98,true);
   field.build();
   field.group.name = 'flora';
   return { field, trunks, canopy };
