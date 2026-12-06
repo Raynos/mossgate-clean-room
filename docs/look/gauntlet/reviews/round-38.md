@@ -1,0 +1,7 @@
+# Round 38 broad meadow oak crowns
+
+Codex passed the new oak shoulders and irregular branch masses in all six registered meadow views. Opus answered positive for the candidate in all six but did not calibrate in either required packet after its permitted replacement. The full paired M-09 criterion remains open.
+
+Both calibrated reviewers preferred the earlier canopy silhouette from both raised Canopy views and the desktop Thicket. Codex also preferred the earlier portrait Thicket silhouette. The affected small crowns sit beside the flame and under or behind the high bridges. The earlier frames separate those crowns into scalloped overlapping tiers with visible gaps. The new shapes read as broader, continuous ovals at these distances. At the rainy shrine, Codex preferred the earlier overlapping crowns above the arch and visible trunk planes behind the hat. In portrait the new broad olive crown meets the leaf's upper edge where the earlier cool gaps separated it.
+
+Five of eight calibrated fresh views held strict non-loss. Desktop cells 10-10, 10-11 and 04-11 lost a value or silhouette/material criterion. Four fresh views remained unpaired after the allowed replacement. Four of seven packets had calibrated paired results. This round earns no counted loop. [Registration](round-38-registration.json) · [Concealed origin lock](round-38-holdout.json) · [Sealed evidence](round-38/capture-summary.json)

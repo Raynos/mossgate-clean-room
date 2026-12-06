@@ -1,0 +1,774 @@
+{
+  "revisions": {
+    "prior": {
+      "head": "2a09a7dd26a7840084eb4b30a5b347647a5236b7",
+      "bundle": "index-CXE3Xstb.js",
+      "bundleSha256": "f3f17979e1e42c2e4f70fec7526c6884e3ce2431904071dcaa37d7be2fa966ad",
+      "sourceSha256": "b634162c86ae0e8998611f7489f43ba49c27ec33903c8ae70c18fe0043da0a88",
+      "toolingSha256": "197975c178ad3b49fa35a0fc16c28dbdd7b951569bc7aa8589f6de5110dbfd6a",
+      "identity": "clean commit archive",
+      "source": "source",
+      "selectors": [
+        "golden/06-meadow-awake",
+        "reachable/meadow-fork",
+        "reachable/meadow-east-branch",
+        "golden/07-canopy",
+        "zone/thicket-canopy",
+        "features/rain-at-the-shrine",
+        "golden/10-high-beacon"
+      ],
+      "look": "cel",
+      "workers": 1,
+      "startedAt": "2026-12-06T07:27:13.800Z",
+      "cameraLock": {
+        "path": "camera-lock.json",
+        "sha256": "ffd122dee0dd33e3f93a6169264160d16b8d21099d1b70a59f35b7c140a755d8"
+      },
+      "hud": "hidden",
+      "url": "http://127.0.0.1:59179",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T07:29:26.458Z"
+    },
+    "candidate": {
+      "head": "a8f7e1960e80ba317cbe5c76be7ab7ff5a8a55f3",
+      "bundle": "index-2k8zXjNN.js",
+      "bundleSha256": "fa1d5e94f5bf6ac30b134a81b149e6053a1dc610bb7bb4aff28582150ae7eb99",
+      "sourceSha256": "d7d66da6a780f6ee337224f1f534e7470ef94978853d5a20ff28982993532edc",
+      "toolingSha256": "197975c178ad3b49fa35a0fc16c28dbdd7b951569bc7aa8589f6de5110dbfd6a",
+      "identity": "clean commit archive",
+      "source": "source",
+      "selectors": [
+        "golden/06-meadow-awake",
+        "reachable/meadow-fork",
+        "reachable/meadow-east-branch",
+        "golden/07-canopy",
+        "zone/thicket-canopy",
+        "features/rain-at-the-shrine",
+        "golden/10-high-beacon"
+      ],
+      "look": "cel",
+      "workers": 1,
+      "startedAt": "2026-12-06T07:27:13.801Z",
+      "cameraLock": {
+        "path": "camera-lock.json",
+        "sha256": "ffd122dee0dd33e3f93a6169264160d16b8d21099d1b70a59f35b7c140a755d8"
+      },
+      "hud": "hidden",
+      "url": "http://127.0.0.1:59180",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T07:29:25.919Z"
+    }
+  },
+  "frameManifestSha256": {
+    "prior": "2fad75c8c11747cbb9a55fc96bf17ed1dc3f3fbc55532a355b290769c0430074",
+    "candidate": "9c8a12c20b09d20f1fcfb4cff3478976ccce10565b08f5bc9359bbb5ab5a19c6"
+  },
+  "served": "http://127.0.0.1:5434/assets/index-2k8zXjNN.js",
+  "disposition": "Both required packets unpaired after replacement. Canopy, Thicket and Shrine regress. Five of eight paired fresh strict non-loss and four unpaired. No counted credit.",
+  "acceptedLoops": 0,
+  "calibratedPackets": 4,
+  "fresh": [
+    {
+      "scene": "dense-desktop/cell-11-18@0",
+      "unpaired": true
+    },
+    {
+      "scene": "dense-portrait/cell-00-05@0",
+      "unpaired": true
+    },
+    {
+      "scene": "dense-portrait/cell-19-16@0",
+      "unpaired": true
+    },
+    {
+      "scene": "dense-portrait/cell-04-14@0",
+      "unpaired": true
+    },
+    {
+      "scene": "dense-desktop/cell-10-10@0",
+      "nonLoss": false,
+      "silhouetteOrValueLoss": true,
+      "overall": [
+        "prior",
+        "prior"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-14-14@0",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-16-14@0",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-10-11@0",
+      "nonLoss": false,
+      "silhouetteOrValueLoss": true,
+      "overall": [
+        "prior",
+        "tie"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-04-11@0",
+      "nonLoss": false,
+      "silhouetteOrValueLoss": true,
+      "overall": [
+        "tie",
+        "prior"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-03-15@0",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "candidate"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-02-02@0",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-17-13@0",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    }
+  ],
+  "freshNonLoss": 5,
+  "freshSilhouetteOrValueLoss": 3,
+  "packets": {
+    "fresh/packet-001": {
+      "judges": {
+        "claude": {
+          "session": "f68c01fa-7b2a-4332-bd87-3fe7cffc8b74",
+          "model": "claude-opus-5-5",
+          "calibrated": false,
+          "initialCalibration": false
+        },
+        "codex": {
+          "session": "01a24a43-654e-75e3-8fc6-870c082ea0d9",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": false,
+      "comparisons": {
+        "dense-desktop/cell-11-18@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-00-05@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-19-16@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-04-14@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "outcomes": []
+    },
+    "fresh/packet-002": {
+      "judges": {
+        "claude": {
+          "session": "f9382f8e-25d7-4707-b113-0d6ced3ef31e",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": false
+        },
+        "codex": {
+          "session": "01a24a43-678a-7f93-b308-4b11be9440d8",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": true,
+      "comparisons": {
+        "dense-desktop/cell-10-10@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-14-14@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-16-14@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-10-11@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "outcomes": [
+        {
+          "scene": "dense-portrait/cell-14-14@0",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "tie"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-10-10@0",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "prior"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-portrait/cell-16-14@0",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "tie"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-10-11@0",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "tie"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "fail"
+          ]
+        }
+      ]
+    },
+    "fresh/packet-003": {
+      "judges": {
+        "claude": {
+          "session": "abff706f-0de5-480e-8a4f-ab48167411fe",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": false
+        },
+        "codex": {
+          "session": "01a24a43-66ac-7182-b507-cb9a72d15151",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": true,
+      "comparisons": {
+        "dense-desktop/cell-04-11@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-03-15@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-02-02@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-17-13@0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "outcomes": [
+        {
+          "scene": "dense-portrait/cell-03-15@0",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-04-11@0",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "tie",
+            "prior"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-02-02@0",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "tie"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-17-13@0",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "tie"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        }
+      ]
+    },
+    "target/canopy-and-thicket": {
+      "judges": {
+        "claude": {
+          "session": "7fe7b363-aedc-4503-a1fa-11416d429511",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a24a42-0218-7a81-81ed-dd9934be38f5",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": true,
+      "comparisons": {
+        "golden/07-canopy@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "golden/07-canopy@p": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "zone/thicket-canopy@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "zone/thicket-canopy@p": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "outcomes": [
+        {
+          "scene": "golden/07-canopy@p",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "prior"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "golden/07-canopy@d",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "prior"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "fail"
+          ]
+        },
+        {
+          "scene": "zone/thicket-canopy@d",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "prior"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "fail"
+          ]
+        },
+        {
+          "scene": "zone/thicket-canopy@p",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "tie",
+            "prior"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        }
+      ]
+    },
+    "target/meadow-golden-oak-shoulders": {
+      "judges": {
+        "claude": {
+          "session": "7c617506-06e9-42f3-a1f1-2a30ef78d7a6",
+          "model": "claude-opus-5-5",
+          "calibrated": false,
+          "initialCalibration": false
+        },
+        "codex": {
+          "session": "01a24a41-ffd7-7cc3-a2ab-82a720490730",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": false,
+      "comparisons": {
+        "golden/06-meadow-awake@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "golden/06-meadow-awake@p": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "outcomes": []
+    },
+    "target/ordinary-fork-and-east-oaks": {
+      "judges": {
+        "claude": {
+          "session": "dbe17c71-244a-49bd-b479-e4293db3a00d",
+          "model": "claude-opus-5-5",
+          "calibrated": false,
+          "initialCalibration": false
+        },
+        "codex": {
+          "session": "01a24a42-0218-75d3-89e0-8d97e5e0443f",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": false,
+      "comparisons": {
+        "reachable/meadow-fork@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": true
+        },
+        "reachable/meadow-fork@p": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": true
+        },
+        "reachable/meadow-east-branch@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": true
+        },
+        "reachable/meadow-east-branch@p": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": true
+        }
+      },
+      "outcomes": []
+    },
+    "target/rain-shrine-and-beacon": {
+      "judges": {
+        "claude": {
+          "session": "f97cc8c5-29e0-4978-9561-5492c8dedc52",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a24a42-8644-78c1-8516-48b440684c1f",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": true,
+      "comparisons": {
+        "features/rain-at-the-shrine@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "features/rain-at-the-shrine@p": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "golden/10-high-beacon@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "golden/10-high-beacon@p": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "outcomes": [
+        {
+          "scene": "features/rain-at-the-shrine@p",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "tie",
+            "prior"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "fail"
+          ]
+        },
+        {
+          "scene": "features/rain-at-the-shrine@d",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "tie",
+            "prior"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "pass",
+            "fail"
+          ]
+        },
+        {
+          "scene": "golden/10-high-beacon@d",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "fail"
+          ]
+        },
+        {
+          "scene": "golden/10-high-beacon@p",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "fail"
+          ]
+        }
+      ]
+    }
+  }
+}
