@@ -55,7 +55,7 @@ if ! curl -s -o /dev/null "http://localhost:$PORT/"; then
   for i in $(seq 1 60); do curl -s -o /dev/null "http://localhost:$PORT/" && break; ab wait 250 >/dev/null 2>&1 || true; done
 fi
 
-URL="http://localhost:$PORT/?title=0${FROM:+&from=$FROM}"
+URL="http://localhost:$PORT/?title=0&resume=1${FROM:+&from=$FROM}"
 [ "$WALK" = 1 ] && URL="$URL&walk=1"
 boot() { for i in 1 2 3 4 5 6; do ab wait --fn "window.__mg !== undefined && window.__mg.time > 0.5" >/dev/null 2>&1 && return 0; done; return 1; }
 ab open "$URL" >/dev/null

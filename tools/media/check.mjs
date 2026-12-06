@@ -50,6 +50,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, resolve, relative, dirname, extname, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { jpegSize } from './jpeg-size.mjs';
 
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf('--' + n); if (i < 0) return false; args.splice(i, 1); return true; };
@@ -91,21 +92,6 @@ const mediaFiles = walk(MEDIA).filter((f) => !f.startsWith(NOT_LIBRARY + '/'));
 const isImg = (f) => /\.(jpe?g|png|webp|gif)$/i.test(f);
 const isVid = (f) => /\.(mp4|webm|mov)$/i.test(f);
 
-/** width and height of a JPEG from its frame header, or null when it is not one */
-function jpegSize(file) {
-  const b = readFileSync(file);
-  if (b[0] !== 0xff || b[1] !== 0xd8) return null;
-  let i = 2;
-  while (i + 9 < b.length) {
-    if (b[i] !== 0xff) { i++; continue; }
-    const m = b[i + 1];
-    if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7) || m === 0xff) { i += m === 0xff ? 1 : 2; continue; }
-    const len = b.readUInt16BE(i + 2);
-    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
-    i += 2 + len;
-  }
-  return null;
-}
 const probes = {};
 function probe(file) {
   if (probes[file]) return probes[file];

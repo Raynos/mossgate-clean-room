@@ -921,7 +921,7 @@ const MEDIA_SHOTS = [
     why: 'A spirit as big as a hill strides the east of the zone; climb on (src/game/happenings.ts).',
     async setup(M, A) { MS.late(A); await M.secs(0.5); const h = A.hap; const hp = h.hillPos; const [x, z] = [hp.x + 40, hp.z + 20]; A.place(x, z, Math.atan2(hp.x - x, hp.z - z)); await M.secs(1); const up = M.lens({ up: 16 }).up; M.cam({ pos: [x + 6, Math.max(A.ground(x, z), A.ground(x + 6, z + 4)) + up, z + 4], at: [hp.x, A.ground(hp.x, hp.z) + 10, hp.z], fov: 55 }); await M.secs(1.5); },
     what: 'The walking hill up close: its mossy green back with trees on top and its long stone legs striding over the slope, a bush with hanging fronds at its feet and the Drift\'s hoops in the sky beyond.' },
-  { id: 'features/day-dawn', hour: 9.5, hour: 6.4, title: 'The day: Dawn',
+  { id: 'features/day-dawn', hour: 6.4, title: 'The day: Dawn',
     where: 'The same lens over the Hollow from the south-east slope, 6:24.',
     why: 'A 26-minute day turns over the zone (src/render/sky.ts).',
     async setup(M, A) { MS.late(A); await MS.over(M, A, 0, 2, 2.6, 60, 20, { up: 0, k: 0.2 }); },

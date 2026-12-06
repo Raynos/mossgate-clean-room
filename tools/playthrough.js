@@ -120,11 +120,11 @@
   /** One walked leg, logged; resolves the walker's verdict. */
   async function leg(label, goal, o = {}) {
     await settle();
-    const r = await window.__walk.walkTo(goal, o);
+    const r = o.descent ? await window.__walk.descend(o.descent, goal, o) : await window.__walk.walkTo(goal, o);
     legN++;
     const row = pt.rows.find((x) => x.q === curQ);
     if (row) { row.legs = (row.legs || 0) + 1; if (r.ok) row.legOK = (row.legOK || 0) + 1; else row.legBlocked = (row.legBlocked || 0) + 1; }
-    line({ leg: legN, q: curQ, label, res: r.ok ? 'OK' : 'BLOCKED', ...(r.why ? { why: r.why } : {}), from: v3(r.from), to: v3(r.to), at: v3(r.at), t: r1(r.t), walked: Math.round(r.walked), replans: r.replans, jumps: r.jumps, ...(r.falls ? { falls: r.falls } : {}), ...(r.notes.length ? { notes: r.notes.slice(0, 4) } : {}) });
+    line({ leg: legN, q: curQ, label, res: r.ok ? 'OK' : 'BLOCKED', ...(r.why ? { why: r.why } : {}), from: v3(r.from), to: v3(r.to), at: v3(r.at), t: r1(r.t), walked: Math.round(r.walked), replans: r.replans, jumps: r.jumps, ...(r.falls ? { falls: r.falls } : {}), ...(r.notes.length ? { notes: r.notes.slice(0, 4) } : {}), ...(r.trace ? { waypoints: r.trace.map(step => v3(step.at)) } : {}) });
     return r;
   }
   /** Get to a place: walked in walk mode (teleported there if the walk fails), else teleported. */
@@ -422,7 +422,13 @@
   function compareAfterReload(r) {
     const after = state(), b = r.before, diff = {};
     for (const k of Object.keys(b)) if (JSON.stringify(b[k]) !== JSON.stringify(after[k])) diff[k] = { before: b[k], after: after[k] };
-    note('reload-check', { tag: r.tag, same: Object.keys(diff).length === 0, diff });
+    // Continue wakes beside a safe fire, and can reveal another first-time tip.
+    // Keep those changes visible separately from persisted quest and inventory state.
+    const flags = (rows) => rows.filter(flag => !flag.startsWith('tip:'));
+    const progressPreserved = Object.keys(b).every(k => k === 'pos' ||
+      JSON.stringify(k === 'flags' ? flags(b[k]) : b[k]) === JSON.stringify(k === 'flags' ? flags(after[k]) : after[k]));
+    note('reload-check', { tag: r.tag, same: Object.keys(diff).length === 0, progressPreserved,
+      resumedAt: after.pos, diff });
   }
 
   // ------------------------------------------------------------ dying
@@ -444,8 +450,11 @@
   // ------------------------------------------------------------ places
   const floor = (x, z) => H.floorAt(x, z);
   const land = (x, z) => H.h(x, z);
-  async function reach(poi, x, y, z) {
-    if (WALK) await travel(x, y, z, { near: 3, dy: 3 }, `to the ${poi} place`);
+  async function reach(poi, x, y, z, descent) {
+    if (WALK && descent) {
+      const walked = await leg(`to the ${poi} place`, { x, y, z }, { near: 3, dy: 3, descent });
+      if (!walked.ok) return { ok: false, how: walked.why };
+    } else if (WALK) await travel(x, y, z, { near: 3, dy: 3 }, `to the ${poi} place`);
     else await tp(x, y + 0.3, z);
     const ok = await until(() => g.sim.state.pois.includes(poi) || false, 4);
     return { ok: !!ok, how: `stood at (${r1(x)}, ${r1(y)}, ${r1(z)})` };
@@ -582,7 +591,9 @@
     },
     async (h) => {
       const f = await takeFlame('bog_mill');
-      h[0] = (await reach('sunken_mill', 196, floor(196, 212), 212)).how;
+      const arrival = await reach('sunken_mill', 196, floor(196, 212), 212, 'sinkhole');
+      h[0] = arrival.how;
+      if (!arrival.ok) return;
       const seen = await until(() => g.sim.hasFlag('wheel_seen'), 6);
       const born = lair('grindle').live;
       h[1] = `${f.how}; stood ${r1(Math.hypot(P().pos.x - 206.5, P().pos.z - 212))} m from the wheel with the flame ${seen ? '-> seen' : '-> nothing'}`;
@@ -722,6 +733,12 @@
   CH.main_long_stair = [
     async (h) => { const [x, z] = [17.5, -4.3]; h[0] = (await reach('long_stair', x, land(x, z), z)).how; },
     async (h) => {
+      if (WALK) {
+        const x = 153, z = -44;
+        const walked = await leg('through the well-house to the first deep stair brazier', { x, y: floor(x, z), z },
+          { near: 2, dy: 3, descent: 'longStair' });
+        if (!walked.ok) { h[0] = walked.why; return; }
+      }
       h[0] = [(await light('deep_stair1')).how, (await light('deep_stair2')).how].join('; ');
       h[1] = (await killKind('hushling', 8)).how;
     },

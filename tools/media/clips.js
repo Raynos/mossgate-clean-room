@@ -42,6 +42,7 @@ const MEDIA_CLIPS = [
     why: 'Elites telegraph their big moves on the ground and take the bar (src/game/combat/world.ts).',
     async setup(M, A) { await MS.duel(M, A, 60, 70, Math.PI / 2, [[{ elite: 'bellwether' }, 10, -4]], { zoom: 1.7, off: 0.35, wait: 0.2, act: async () => {} }); },
     async act(M, A) {
+      M.camFree();
       await M.secs(1.6);
       A.stick({ x: -1, y: 0 }); await A.tap('dodge', M, 3); await M.frames(20); A.stick(null);
       for (let i = 0; i < 4; i++) await A.tap('attack', M, 14);
@@ -53,6 +54,7 @@ const MEDIA_CLIPS = [
     why: 'The last fight of the story (src/data/roster.ts, ELITES.oldhush).',
     async setup(M, A) { await MS.duel(M, A, 84, 16, 0.9, [[{ elite: 'oldhush' }, 9, 0]], { under: true, flame: true, zoom: 1.7, off: 0.3, wait: 0.2, bar: true, act: async () => {} }); },
     async act(M, A) {
+      M.camFree();
       await M.secs(1.5);
       for (let i = 0; i < 3; i++) await A.tap('attack', M, 14);
       await A.tap('skill', M, 4); await M.secs(1.2);

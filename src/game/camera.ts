@@ -111,13 +111,17 @@ export class CameraRig {
     if (great && !this.hadGreat) this.intro = 1.6;
     this.hadGreat = !!great;
     this.intro = Math.max(0, this.intro - dt);
-    if (great && this.fp < 0.3 && this.cine < 0.01 && (this.intro > 0 || this.lookIdle > (fight && fight.turn ? 0.45 : 0.9))) {
+    if (great && this.fp < 0.3 && this.cine < 0.01 && this.lookIdle > (this.intro > 0 ? 0.12 : fight?.turn ? 0.45 : 0.9)) {
       const dx = great.x - feet.x, dz = great.z - feet.z;
       if (dx * dx + dz * dz > 1.5 * 1.5) {
         let d = Math.atan2(dx, dz) - this.yaw;
         d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2;
-        const over = Math.abs(d) - (portrait ? 0.14 : 0.3);
-        if (over > 0) this.yaw += Math.sign(d) * over * Math.min(1, dt * (this.intro > 0 ? 3.4 : 2.2));
+        const over = Math.abs(d) - (portrait ? 0.10 : 0.3);
+        if (over > 0) {
+          // A charge can cross the narrow portrait frame before the usual gentle correction.
+          const rate = portrait && Math.abs(d) > 0.42 ? 6.0 : this.intro > 0 ? 3.4 : 2.2;
+          this.yaw += Math.sign(d) * Math.min(over, over * dt * rate, dt * 5.5);
+        }
       }
     } else if (fight && fight.turn && this.fp < 0.3 && this.cine < 0.01 && this.lookIdle > 0.45) {
       // touch: with the look thumb at rest the camera eases round to keep the fight in the picture

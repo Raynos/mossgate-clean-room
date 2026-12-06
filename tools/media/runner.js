@@ -267,9 +267,14 @@
         try { a.finish(); ended.add(a); } catch (e) { /* gone */ }
       }
       M._css = M._css.filter((a) => !ended.has(a));
-      // as a fresh stage ends: the adapter's last word (it hides what the frames above brought up)
-      if (M.A.afterSetup) await M.A.afterSetup(c, v, M);
-      M.pauseCss();
+      // The adapter may await simulation frames while settling the new layout.
+      if (M.A.afterSetup) {
+        M.playCss();
+        if (H.fast) H.real = Math.max(H.real, M._opts.real ?? 3);
+        H.thaw();
+        try { await M.A.afterSetup(c, v, M); } finally { H.freeze(); }
+        M.pauseCss();
+      }
       return 'done';
     },
     // CSS animations under the fast pump: a staged second of game time passes

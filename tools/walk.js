@@ -534,8 +534,75 @@
     try { for (let t = 0; t < sec / DT; t++) { inp.auto = { x: 0, y: 0 }; frame(); if (t % 45 === 0) await sleep(0); } } finally { giveBack(); }
   }
 
+  // The surface graph can mistake a shaft for a destination on the upper layer.
+  // Approach the center of the Sinkhole before crossing the underground rooms,
+  // and enter the Long Stair through the well-house door before heading downhill.
+  const descents = {
+    sinkhole: [
+      { x: 143, z: 183, near: 0.9 },
+      { x: 146, y: 120, z: 186, dy: 4, seconds: 12 },
+      { x: 159, y: 120, z: 185, near: 1.6 },
+      { x: 169, y: 120, z: 177, near: 1.8 },
+      { x: 184, y: 120, z: 167, near: 2 },
+      { x: 195, y: 120, z: 178, near: 2 },
+      { x: 197, y: 120, z: 194, near: 2 },
+    ],
+    longStair: [
+      { x: 14.5, z: -4.3, near: 0.8 },
+      { x: 18.2, y: 235, z: -4.3, dy: 5 },
+      { x: 23, y: 233, z: -4.3, dy: 4 },
+      { x: 29.5, y: 229, z: -4.9, dy: 4 },
+      { x: 60, y: 211, z: -11, near: 1.4, dy: 4 },
+      { x: 100, y: 190, z: -24, near: 1.7, dy: 7 },
+      { x: 145, y: 166, z: -39, near: 1.4, dy: 4 },
+    ],
+  };
+
+  /** Follow hand-picked waypoints with the player's normal stick input. */
+  async function follow(waypoints) {
+    takeOver();
+    const trace = [];
+    try {
+      for (const { x, z, y, near = 1, dy = 3, seconds = 20 } of waypoints) {
+        const from = pos();
+        let ok = false;
+        let elapsed = 0, walked = 0, last = from;
+        for (let t = 0; t < seconds / DT; t++) {
+          const p = P().pos, dx = x - p.x, dz = z - p.z, distance = Math.hypot(dx, dz);
+          if (distance <= near && (y === undefined || Math.abs(y - p.y) <= dy) && footed(P())) {
+            ok = true;
+            break;
+          }
+          stick(dx, dz, distance > 2 ? 1 : distance > near ? 0.55 : 0);
+          orig(DT);
+          const at = pos();
+          walked += Math.hypot(at.x - last.x, at.z - last.z);
+          last = at;
+          elapsed += DT;
+          if (!P().alive) break;
+          if (t % 45 === 0) await sleep(0);
+        }
+        trace.push({ ok, from, to: { x, y, z }, at: pos(), elapsed, walked });
+        if (!ok) break;
+      }
+      return trace;
+    } finally {
+      giveBack();
+    }
+  }
+
+  async function descend(id, to, { near, dy } = {}) {
+    const trace = await follow([...descents[id], { ...to, near, dy }]);
+    const last = trace.at(-1);
+    return { ok: last.ok && trace.length === descents[id].length + 1,
+      from: trace[0].from, to, at: last.at, t: trace.reduce((sum, step) => sum + step.elapsed, 0),
+      walked: trace.reduce((sum, step) => sum + step.walked, 0), replans: 0, jumps: 0,
+      why: last.ok ? '' : 'Stopped before guided waypoint ' + fmt(last.to),
+      notes: [], trace };
+  }
+
   const t0 = performance.now();
   bake();
-  window.__walk = { walkTo, idle, bake, rebake, plan, nodeAt, onGiant, ROUTE, st, hgt, wet, pen, fmt, links: () => (buildLinks(), LINKS), bakeMs: Math.round(performance.now() - t0) };
+  window.__walk = { walkTo, descend, idle, bake, rebake, plan, nodeAt, onGiant, ROUTE, st, hgt, wet, pen, fmt, links: () => (buildLinks(), LINKS), bakeMs: Math.round(performance.now() - t0) };
   return `walk ready (grid baked in ${window.__walk.bakeMs} ms)`;
 })();

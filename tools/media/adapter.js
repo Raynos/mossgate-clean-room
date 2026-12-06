@@ -70,13 +70,20 @@ window.MEDIA_ADAPTER = {
 
   /** Read the staged camera, environment and total renderer work for this exact still. */
   receipt() {
-    const { engine, world } = this.g;
+    const { engine, world, quests, sim, hud } = this.g;
     const camera = engine.camera;
     const { calls, triangles } = engine.renderer.info.render;
     return {
       tier: engine.quality.name, scale: engine.dynScale, hour: world.sky.tod * 24,
       overcast: world.sky.overcast, underground: world.sky.cave > 0.5, fov: camera.fov,
       position: camera.position.toArray(), orientation: camera.quaternion.toArray(), calls, triangles,
+      cameraClass: window.MEDIA.reachable ? 'reachable' : window.MEDIA.hold?.pos ? 'lens' : 'staged-rig',
+      route: window.MEDIA.reachable,
+      story: {
+        chapter: quests.activeIds().find(id => this.MAINS.includes(id)) ?? null,
+        level: sim.state.level, mistfall: sim.state.mistfall, fires: [...sim.state.litFires].sort(),
+      },
+      hud: hud?.layer.style.visibility !== 'hidden',
       bundle: new URL(document.querySelector('script[type="module"][src]').src).pathname.split('/').pop()
     };
   },

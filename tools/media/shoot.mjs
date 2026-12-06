@@ -7,7 +7,7 @@
 //   node tools/media/shoot.mjs [--url http://127.0.0.1:5211] [--out docs/media] [--q k=v&..]
 //     [--view p,l,d] [--workers N] [--recycle K] [--bench <file.json>]
 //     [--same-stage | --no-same-stage] [--fast-pump | --no-fast-pump]
-//     [--frames <dir>] [--cut <dir>] [--no-audio] <sel>...
+//     [--frames <dir>] [--cut <dir>] [--no-audio] [--motion-samples] <sel>...
 //
 //   <sel>      an id ("zone/market"), a prefix ("zone/", "clips/"), "stills",
 //              "clips", "trailer" (every trailer shot in both aspects, the
@@ -58,6 +58,7 @@
 // runs in a child process while the worker takes its next job.
 // The browsers are agent-browser sessions (MEDIA_SESSION, default "media"),
 // closed at the end unless MEDIA_KEEP is set.
+// --motion-samples captures five JPEGs with camera receipts per clip instead of video.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, mkdtempSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,6 +80,8 @@ const WORKERS = Math.max(1, Number(opt('workers', process.env.MEDIA_WORKERS || 3
 const RECYCLE = Math.max(0, Number(opt('recycle', 40)) | 0);
 const BENCH = opt('bench', '');
 const RECEIPTS = flag('receipts');
+const MOTION_SAMPLES = flag('motion-samples');
+const HIDE_HUD = flag('hide-hud');
 const FRAMES0 = opt('frames', '');
 const CUT = opt('cut', '');
 const AUDIO = !flag('no-audio');
@@ -97,7 +100,9 @@ const has = (f) => existsSync(join(HERE, f));
 const ADAPTER = load(src('adapter.js'), 'window.MEDIA_ADAPTER');
 const SHOTS = has('shots.js') ? load(src('shots.js'), 'MEDIA_SHOTS') : [];
 const CLIPS = has('clips.js') ? load((has('shots.js') ? src('shots.js') : '') + '\n' + src('clips.js'), 'MEDIA_CLIPS') : [];
-const ALL = [...SHOTS.map((s) => ({ ...s, clip: false })), ...CLIPS.map((s) => ({ ...s, clip: true }))];
+const REACHABLE = args.some(arg => arg.startsWith('reachable/')) && has('reachable.js')
+  ? load(src('shots.js') + '\n' + src('reachable.js'), 'MEDIA_REACHABLE') : [];
+const ALL = [...SHOTS, ...REACHABLE].map(s => ({ ...s, clip: false })).concat(CLIPS.map(s => ({ ...s, clip: true })));
 /** a still is shot in every view unless it names fewer; a clip in its own views, portrait by default */
 const TAKES = ['p', 'l', 'd'];
 const viewsOf = (s) => s.views || (s.clip ? ['p'] : TAKES);
@@ -109,7 +114,9 @@ if (args[0] === 'list' || !args.length) {
   for (const n of [...TRAILER_NAMES, 'card']) console.log(('trailer/' + n).padEnd(40), 'l,p');
   process.exit(0);
 }
-const pick = ALL.filter((s) => args.some((a) => a === 'all' || a === s.id || (a === 'stills' && !s.clip) || (a === 'clips' && s.clip) || (a.endsWith('/') && s.id.startsWith(a))));
+const pick = ALL.filter((s) => args.some((a) => a === 'all' || a === s.id ||
+  (a === 'stills' && !s.clip && !s.id.startsWith('reachable/')) || (a === 'clips' && s.clip) ||
+  (a.endsWith('/') && s.id.startsWith(a))));
 const tpick = [...TRAILER_NAMES, 'card'].filter((n) => TRAILER_NAMES.length && args.some((a) => a === 'all' || a === 'trailer' || a === 'trailer/' || a === 'trailer/' + n));
 if (!pick.length && !tpick.length) { console.error('nothing matches', args.join(' ')); process.exit(1); }
 const bad = pick.filter(unexplained);
@@ -134,8 +141,9 @@ const INJECT = [
   src('adapter.js'),
   ...(ADAPTER.inject || []).map((x) => named(wrap(readFileSync(join(ROOT, x.file), 'utf8'), x.after || ''))),
   // one scope, so clips.js can use the helpers shots.js defines
-  named(wrap((SHOTS.length ? src('shots.js') : 'const MEDIA_SHOTS = [];') + '\n' + (CLIPS.length ? src('clips.js') : 'const MEDIA_CLIPS = [];'),
-    'MEDIA.shots = MEDIA_SHOTS; MEDIA.clips = MEDIA_CLIPS;')),
+  named(wrap((SHOTS.length ? src('shots.js') : 'const MEDIA_SHOTS = [];') + '\n' + (CLIPS.length ? src('clips.js') : 'const MEDIA_CLIPS = [];')
+    + '\n' + (REACHABLE.length ? src('reachable.js') : 'const MEDIA_REACHABLE = [];'),
+    'MEDIA.shots = MEDIA_SHOTS.concat(MEDIA_REACHABLE); MEDIA.clips = MEDIA_CLIPS;')),
 ].join('\n');
 const INIT = 'window.__MEDIA_OPTS = ' + JSON.stringify(ADAPTER.init || {}) + ';\n' + src('init.js');
 
@@ -267,6 +275,7 @@ async function take(P, job, v, wk, reframe) {
   if (!item.clip) {
     const t = Date.now();
     const scale = item.detail ? 1 : 1 / dpr;
+    if (HIDE_HUD && ADAPTER.trailer?.hud) await P.eval('MEDIA.A.trailer.hud(false)');
     writeFileSync(join(OUT, name + '.jpg'), await P.shot(w, h, scale, 80));
     if (RECEIPTS && ADAPTER.receipt) {
       const state = await P.eval('MEDIA.A.receipt()');
@@ -280,10 +289,33 @@ async function take(P, job, v, wk, reframe) {
   }
   // a clip: step two simulation frames per video frame (30 fps of 60 Hz game time)
   const t = Date.now();
-  const tmp = mkdtempSync(join(tmpdir(), 'media-clip-'));
   const len = Math.min(10, item.secs || 8);
   const frames = Math.round(len * 30);
   await P.eval('MEDIA.act()');
+  if (MOTION_SAMPLES) {
+    const moments = [0, 0.25, 0.5, 0.75, 1].map(fraction => Math.round((frames * 2 - 1) * fraction) + 1);
+    let frame = 0;
+    for (const [index, target] of moments.entries()) {
+      // Advance the same simulation as the video recorder, without extracting the intervening images.
+      while (frame < target) {
+        const step = Math.min(12, target - frame);
+        await P.eval(`MEDIA.step(${step})`);
+        frame += step;
+      }
+      const sample = join(OUT, `${name}-motion-${index + 1}`);
+      const state = ADAPTER.receipt ? await P.eval('MEDIA.A.receipt()') : {};
+      const notes = await P.eval('MEDIA.notes');
+      writeFileSync(sample + '.jpg', await P.shot(w, h, 1 / dpr, 80));
+      writeFileSync(sample + '.json', JSON.stringify({ id: item.id, view: v, width: w, height: h,
+        frame, seconds: frame / 60, notes, ...state }, null, 2));
+    }
+    B.record = secs(Date.now() - t);
+    B.total = secs(Date.now() - t0);
+    bench.push(B);
+    console.log(`${name} motion: ${moments.length} samples in ${B.total}s${tag}`);
+    return true;
+  }
+  const tmp = mkdtempSync(join(tmpdir(), 'media-clip-'));
   for (let f = 0; f < frames; f++) {
     await P.eval('MEDIA.step(2)');
     writeFileSync(join(tmp, String(f).padStart(4, '0') + '.jpg'), await P.shot(w, h, dpr === 1 ? 1 : 0.75, 90));

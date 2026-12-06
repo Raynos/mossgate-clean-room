@@ -1,5 +1,5 @@
 // Inject into a fresh local game page with agent-browser eval --stdin.
-// Run __celFight('brindle', true) or __celFight('oldhush', true) after choosing
+// Run __celFight('brindle', true), __celFight('bellwether', true) or __celFight('oldhush', true) after choosing
 // the viewport. Use false for desktop mouse framing and true for touch framing.
 (() => {
   const g = __mg, p = g.player, i = g.input, combat = g.foes.combat;
@@ -40,9 +40,12 @@
     }
   }
   window.__celFight = (id, touch) => {
-    if (id !== 'brindle' && id !== 'oldhush') throw new Error('Choose brindle or oldhush');
+    if (!['brindle', 'bellwether', 'oldhush'].includes(id)) throw new Error('Choose brindle, bellwether or oldhush');
     const under = id === 'oldhush';
-    const [x, z, yaw, distance] = under ? [84, 16, 0.9, 9] : [-150, -10, 0.6, 7];
+    const [x, z, yaw, distance, side] = {
+      oldhush: [84, 16, 0.9, 9, 0], brindle: [-150, -10, 0.6, 7, 0],
+      bellwether: [60, 70, Math.PI / 2, 10, -4],
+    }[id];
     const height = (x, z) => under ? g.world.H.floorAt(x, z) : g.world.H.h(x, z);
     g.input.touch = touch;
     window.dispatchEvent(new Event('resize'));
@@ -56,7 +59,8 @@
     p.teleport(x, height(x, z) + 0.05, z, yaw);
     g.cam.face(yaw);
     g.cam.first = true;
-    const ex = x + Math.sin(yaw) * distance, ez = z + Math.cos(yaw) * distance;
+    const ex = x + Math.sin(yaw) * distance + Math.cos(yaw) * side;
+    const ez = z + Math.cos(yaw) * distance - Math.sin(yaw) * side;
     const foe = combat.spawn({ elite: id, x: ex, y: height(ex, ez), z: ez, relentless: true, instant: true, yaw: yaw + Math.PI, group: 'camera-qa' });
     const rows = [], deaths = [], foliage = [];
     let fallShown = 0, fallInFrame = 0;
