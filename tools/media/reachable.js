@@ -9,7 +9,21 @@ const MEADOW_FORK_RETURN = { ...MEADOW_FORK_ROUTE, start: MEADOW_FORK_ROUTE.stop
 const MARKET_ROUTE = { hour: 9, spawnY: 'under', walkLimit: 350, start: [-36.5, 5.5], stop: [-44.25, 24.85],
   target: '14-market', merchant: 'glim' };
 
+const EDGE_ROUTES = [
+  { name: 'east', start: [239, -12.5], stop: [247.5, -12.5], axis: 0, edge: 250,
+    toward: [[260, -12.5], [250.5, -33]], target: 'meadow-awake' },
+  { name: 'north', start: [137.5, -240], stop: [137.5, -247], axis: 1, edge: -250,
+    toward: [[137.5, -260], [157.5, -251]], target: '10-high-beacon' },
+  { name: 'south', start: [-212.5, 239], stop: [-212.5, 247.5], axis: 1, edge: 250,
+    toward: [[-212.5, 260], [-232.5, 251]], target: '10-high-beacon' },
+].flatMap(({ name, start, stop, axis, edge, toward, target }) => toward.map((point, index) => ({
+  id: 'reachable/boundary-' + name + (index === 0 ? '-outward' : '-along'),
+  hour: 8, start, stop, toward: point, target, pitch: index === 0 ? -0.38 : -0.23,
+  dry: true, walkLimit: 270, boundary: { axis, edge },
+})));
+
 const REACHABLE_ROUTES = [
+  ...EDGE_ROUTES,
   { ...EAST_GATE_ROUTE, id: 'reachable/hollow-east-gate', hour: 6.4, target: 'village-dawn' },
   { ...EAST_GATE_ROUTE, id: 'reachable/hollow-east-gate-night', hour: 21, target: '04-hollow-night' },
   { ...POND_EAST_ROUTE, id: 'reachable/hollow-pond-east', target: 'village-dawn' },
@@ -109,6 +123,7 @@ async function walkReachable(M, g, route, stop, walkKey = 'KeyW') {
   reachKeys('keydown', walkKey);
   let arrived;
   let floorSamples = 0, invalidFloorSamples = 0, minimumCeiling = Infinity, nearestWildStemM = Infinity;
+  let farthestFromSupport = 0;
   const clearArrival = () => {
     if (route.merchant || route.dry) {
       const { x, y, z } = g.player.pos;
@@ -117,6 +132,12 @@ async function walkReachable(M, g, route, stop, walkKey = 'KeyW') {
       if (!g.physics.fitsPlayer(x, y + 0.08, z) ||
           ((route.merchant || route.spawnY === 'under') && !g.world.caves.isUnder(x, y, z)) ||
           (route.dry && g.world.waterAt(x, z, y) > y)) invalidFloorSamples++;
+      if (route.boundary) {
+        const height = g.world.H.h(x, z);
+        farthestFromSupport = Math.max(farthestFromSupport, Math.abs(height - y));
+        if (g.world.H.isHole(x, z) || Math.max(Math.abs(x), Math.abs(z)) >= Math.abs(route.boundary.edge) ||
+            Math.abs(height - y) > 0.9) invalidFloorSamples++;
+      }
       if (route.passage) nearestWildStemM = Math.min(nearestWildStemM, Math.hypot(x + 38, z - 34.5));
     }
     return arrival();
@@ -146,7 +167,8 @@ async function walkReachable(M, g, route, stop, walkKey = 'KeyW') {
   }
   return { controls, clearance: { floorSamples, invalidFloorSamples, touchStickRelease: g.input.touch,
     ...(route.merchant ? { minimumCeiling } : {}),
-    ...(route.passage ? { nearestWildStemM } : {}) } };
+    ...(route.passage ? { nearestWildStemM } : {}),
+    ...(route.boundary ? { farthestFromSupport } : {}) } };
 }
 
 async function aimReachable(M, g, toward, useAlt = false, targetPitch) {
@@ -261,6 +283,34 @@ async function reachableRoute(M, A, route) {
     ...(route.beatenBoss ? { priorBossDefeat: route.beatenBoss } : {}) };
   if (route.camp) await witnessFieldEncounter(M, g, route, encounterSeed);
   if (route.willow) M.reachable.willow = observeRimWillow(g, route);
+  if (route.boundary) M.reachable.boundary = observeBoundarySeam(g, route.boundary);
+}
+
+function observeBoundarySeam(g, { axis, edge }) {
+  const camera = g.engine.camera;
+  const player = g.player.pos.toArray();
+  const world = g.player.pos.clone();
+  const sample = world.clone();
+  const projected = [];
+  for (let offset = -20; offset <= 20; offset += 0.78125) {
+    const x = axis === 0 ? edge : player[0] + offset;
+    const z = axis === 1 ? edge : player[2] + offset;
+    const y = g.world.H.h(x, z);
+    world.set(x, y, z);
+    const screen = sample.copy(world).project(camera).toArray();
+    if (screen.some(value => Math.abs(value) >= 1)) continue;
+    // Stop slightly short of the seam so the endpoint itself doesn't set clearance to zero.
+    let minimumSurfaceClearance = Infinity;
+    for (let i = 1; i <= 39; i++) {
+      sample.copy(camera.position).lerp(world, i / 40);
+      minimumSurfaceClearance = Math.min(minimumSurfaceClearance, sample.y - g.world.H.h(sample.x, sample.z));
+    }
+    if (minimumSurfaceClearance <= 0) continue;
+    projected.push({ world: world.toArray(), screen, minimumSurfaceClearance });
+  }
+  if (projected.length < 2) throw Error('Terrain seam is not exposed to the ordinary camera: ' + projected.length);
+  return { axis: axis === 0 ? 'x' : 'z', edge, playerDistance: Math.abs(player[axis === 0 ? 0 : 2] - edge),
+    surfaceY: g.world.H.h(player[0], player[2]), projected };
 }
 
 function observeRimWillow(g, { toward, willow }) {
