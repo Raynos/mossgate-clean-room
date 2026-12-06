@@ -230,7 +230,14 @@ const totals = Object.fromEntries(categories.concat('clips', 'reachable').map(ca
   }))];
 }));
 const modules = productionModules(base);
-const cameraChecks = revision.cameraLock ? verifyCameras(run, revision.cameraLock, [...stillFrames, ...reachableFrames]) : null;
+let auditCameraLock = revision.cameraLock;
+if (action === 'audit' && process.env.LOOK_CAMERA_LOCK) {
+  const path = 'audit-camera-lock.json';
+  const target = join(run, path);
+  cpSync(resolve(process.env.LOOK_CAMERA_LOCK), target);
+  auditCameraLock = { path, sha256: hashFile(target) };
+}
+const cameraChecks = auditCameraLock ? verifyCameras(run, auditCameraLock, [...stillFrames, ...reachableFrames]) : null;
 const reviewablePoses = new Set(reachableFrames.filter(frame => frame.camera?.cameraClass === 'reachable'
   && frame.camera.route?.grounded && frame.routeChecks.control === 'at intended stop'
   && cameraChecks?.some(camera => camera.stem === frame.stem && camera.pass))
@@ -247,7 +254,7 @@ const blind = receiptPath ? verifyBlindReceipt(dirname(resolve(receiptPath)), re
 const manifest = { revision, totals, stillFrames, motionFrames, reachableFrames, mappings, cameraTargets, modules,
   eligibility: { cleanCommit: revision.identity === 'clean commit archive',
     cameraLock: !!cameraChecks && cameraChecks.every(check => check.pass), reviewableReachablePoses: [...reviewablePoses] },
-  cameraChecks, blind,
+  cameraLock: auditCameraLock, cameraChecks, blind,
   missing: all.filter(frame => !['captured', 'outside run'].includes(frame.state)).map(frame => frame.stem),
 };
 saved(join(run, 'manifest.json'), manifest);
