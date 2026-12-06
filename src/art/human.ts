@@ -259,9 +259,9 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     if (L.tradeKit === 'wren') {
       paintedEye(g, s, eyeGap, hy - 0.003, eyeR, eyeH, pale);
     } else {
-      g.sphere(eyeR * 1.24, [s * eyeGap, hy - 0.003, 0.214, 0, s * 0.34, s * 0.06, 1, eyeH, 0.32], { color: pale, bone: B.Head }, 9, 6);
-      g.sphere(eyeR * 0.97, [s * (eyeGap - 0.002), hy - 0.002, 0.227, 0, s * 0.34, 0, 0.91, eyeH, 0.26], { color: shade(iris, 1.16), colorTop: 0x37231c, bone: B.Head }, 8, 6);
-      g.sphere(eyeR * 0.66, [s * (eyeGap - 0.004), hy + 0.002, 0.237, 0, s * 0.34, 0, 0.90, eyeH, 0.18], { color: 0x271d1a, bone: B.Head }, 7, 5);
+      g.sphere(eyeR * (lamplighter ? 1.33 : 1.24), [s * eyeGap, hy - 0.003, 0.214, 0, s * 0.34, s * 0.06, 1, eyeH, 0.32], { color: pale, bone: B.Head }, 9, 6);
+      g.sphere(eyeR * (lamplighter ? 0.91 : 0.97), [s * (eyeGap - 0.002), hy - 0.002, 0.227, 0, s * 0.34, 0, 0.91, eyeH, 0.26], { color: shade(iris, 1.16), colorTop: 0x37231c, bone: B.Head }, 8, 6);
+      g.sphere(eyeR * (lamplighter ? 0.60 : 0.66), [s * (eyeGap - 0.004), hy + 0.002, 0.237, 0, s * 0.34, 0, 0.90, eyeH, 0.18], { color: 0x271d1a, bone: B.Head }, 7, 5);
     }
     g.sweep([[s * (eyeGap - eyeR * 1.03), hy + 0.009, 0.239, 0.003],
       [s * (eyeGap - eyeR * 0.30), hy + eyeR * eyeH * 1.10, 0.228, 0.007],
@@ -272,12 +272,13 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
       g.add(glint, {color: 0xfff2d1, bone: s > 0 ? B.EyeL : B.EyeR}, new THREE.Matrix4().makeTranslation(
         s * eyeGap - 0.007, hy + eyeR * eyeH * 0.25, 0.238 + s * 0.007 * 0.42));
       glint.dispose();
-    } else g.ico(lamplighter ? 0.012 : 0.009, 1, [s * eyeGap - 0.008, hy + eyeR * eyeH * 0.43, 0.242], { color: 0xfff6df, bone: B.Head });
+    } else g.ico(lamplighter ? 0.010 : 0.009, 1, [s * eyeGap - 0.008, hy + eyeR * eyeH * 0.43, 0.242], { color: 0xfff6df, bone: B.Head });
     if (blush) g.sphere(ruddy ? 0.05 : 0.04, [s * 0.148, hy - 0.075, 0.165, 0, s * 0.7, 0, 1, 0.7, 0.3], { color: ruddy ? 0xe07a66 : 0xf09a8a, bone: B.Head }, 6, 4);
     g.sphere(0.05, [s * 0.228, hy - 0.01, 0, 0, 0, 0, 0.45, 1, 0.8], { color: shade(skin, 0.9), bone: B.Head }, 5, 4);
     if (lamplighter) {
-      g.sweep([[s * 0.046, browY - 0.005, 0.239, 0.006], [s * 0.073, browY + 0.008, 0.233, 0.010],
-        [s * 0.099, browY + 0.011, 0.223, 0.009], [s * 0.131, browY, 0.207, 0.002]], 6,
+      g.sweep([[s * 0.045, browY + 0.002, 0.230, 0.004], [s * 0.065, browY + 0.012, 0.226, 0.006],
+        [s * 0.094, browY + 0.016, 0.217, 0.007], [s * 0.123, browY + 0.009, 0.202, 0.004],
+        [s * 0.140, browY + 0.002, 0.196, 0.002]], 7,
         { color: shade(hair, 0.72), bone: B.Brow });
     } else g.box(browW, browT, 0.02, [s * eyeGap, browY, 0.228, 0, 0, s * browTilt], { color: shade(hair, 0.8), bone: B.Brow });
     // a heavy upper lid that never quite lifts: a sleepy, kindly or doubtful look, by the brow over it
@@ -363,31 +364,42 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
         { color: shade(hair, 0.74), colorTop: tint(hair, 1.14, 1.08, 1.03), bone: B.Head }, 0.53);
     }
     if (lamplighter) {
-      // Part at the right temple. One longer lock crosses the brow; the outward lock reveals the ear.
-      for (const [root, mid, end, tipY, z] of [[0.092, 0.048, -0.034, 0.054, 0.238],
-        [0.017, -0.099, -0.246, 0.010, 0.21], [-0.076, -0.171, -0.296, -0.018, 0.148],
-        [0.103, 0.177, 0.268, 0.072, 0.179]]) {
-        g.sweep([[root, hy + 0.126, z - 0.055, 0.032], [mid, hy + 0.098, z + 0.003, 0.068],
-          [(mid + end) * 0.5, hy + 0.061, z + 0.018, 0.047], [end, hy + tipY, z + 0.003, 0.005]], 7,
-          { color: shade(hair, 0.79), colorTop: tint(hair, 1.42, 1.28, 1.11), bone: B.Head }, 0.57);
+      // The part divides above the bridge. Both arcs turn out along the
+      // temples before dipping; the forehead shows between the locks and brows.
+      const locks: [number, number, number, number][][] = [
+        [[0.095, hy+0.185, 0.135, 0.035], [0.061, hy+0.161, 0.188, 0.050],
+          [0.022, hy+0.133, 0.222, 0.041], [-0.003, hy+0.090, 0.235, 0.021],
+          [-0.021, hy+0.074, 0.228, 0.002]],
+        [[0.042, hy+0.186, 0.141, 0.037], [-0.031, hy+0.163, 0.201, 0.052],
+          [-0.108, hy+0.143, 0.202, 0.041], [-0.168, hy+0.116, 0.181, 0.030],
+          [-0.216, hy+0.076, 0.143, 0.015], [-0.25, hy+0.071, 0.110, 0.002]],
+        [[0.080, hy+0.185, 0.135, 0.034], [0.128, hy+0.151, 0.182, 0.047],
+          [0.174, hy+0.119, 0.178, 0.034], [0.207, hy+0.098, 0.154, 0.020],
+          [0.257, hy+0.106, 0.114, 0.003]],
+      ];
+      for (const lock of locks) {
+        g.sweep(lock, 9, { color: 0x603520, colorTop: 0xa36741, bone: B.Head }, 0.64);
       }
       // Broad chestnut ribbons curl clear of the cheek. The second tier flips up past the ears.
       for (const side of [-1, 1]) {
         const dy = side > 0 ? 0.021 : -0.003;
         g.sweep([[side * 0.145, hy + 0.123, 0.157, 0.054], [side * 0.192, hy + 0.064 + dy, 0.157, 0.062],
           [side * 0.221, hy + 0.021 + dy, 0.143, 0.052], [side * 0.282, hy + 0.012 + dy, 0.121, 0.032],
-          [side * 0.339, hy + 0.046 + dy, 0.092, 0.002]], 8,
+          [side * 0.328, hy + 0.051 + dy, 0.062, 0.002]], 8,
           { color: 0x673922, colorTop: 0x985b39, bone: B.Head }, 0.58);
         g.sweep([[side * 0.205, hy + 0.029, 0.098, 0.039], [side * 0.227, hy - 0.052, 0.102, 0.051],
-          [side * 0.243, hy - 0.088, 0.101, 0.039], [side * 0.297, hy - 0.102 + dy, 0.093, 0.003]], 7,
+          [side * 0.248, hy - 0.075, 0.116, 0.033], [side * 0.291, hy - 0.073 + dy, 0.066, 0.002]], 7,
           { color: 0x573121, colorTop: 0x78462e, bone: B.Head }, 0.58);
       }
       // The nape shows in the chase camera. The hair breaks into flared wedges around each ear.
       for (const side of [-1, 1]) {
-        for (const [z, fall, flare] of [[-0.165, 0.08, 0.22], [-0.105, 0.065, 0.288], [-0.028, 0.04, 0.333]]) {
-          g.sweep([[side * 0.13, hy + 0.16, z + 0.016, 0.058], [side * 0.2, hy + 0.066, z, 0.069],
-            [side * (flare - 0.057), hy - fall, z - 0.014, 0.041], [side * flare, hy - fall + 0.03, z - 0.04, 0.003]],
-            6, { color: shade(hair, 0.72), colorTop: tint(hair, 1.29, 1.1, 1.04), bone: B.Head }, 0.72);
+        for (const [z, fall, flare] of [[-0.089, 0.093, 0.238], [0.012, 0.062, 0.294]]) {
+          g.sweep([[side * 0.136, hy + 0.157, z + 0.061, 0.051],
+            [side * 0.194, hy + 0.077, z + 0.023, 0.068],
+            [side * (flare - 0.037), hy - fall + 0.025, z - 0.026, 0.045],
+            [side * flare, hy - fall, z - 0.068, 0.026],
+            [side * (flare + 0.013), hy - fall + 0.033, z - 0.111, 0.002]],
+            8, { color: shade(hair, 0.74), colorTop: tint(hair, 1.29, 1.1, 1.04), bone: B.Head }, 0.59);
         }
       }
       for (const [x, tip] of [[-0.111, -0.19], [-0.032, -0.13], [0.078, 0.04], [0.151, 0.208]]) {
@@ -396,7 +408,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
           { color: shade(hair, 0.66), colorTop: hair, bone: B.Head }, 0.79);
       }
     }
-    if (lamplighter || hs === 'bob' || hs === 'wild') {
+    if (hs === 'bob' || hs === 'wild') {
       for (const side of [-1, 1]) g.sweep([[side * 0.183, hy + 0.10, 0.085, 0.061], [side * 0.233, hy + 0.03, 0.10, 0.056],
         [side * 0.247, hy - 0.052, 0.085, 0.042], [side * 0.275, hy - 0.09, 0.051, 0.006]], 6,
         { color: shade(hair, 0.78), colorTop: hair, bone: B.Head }, 0.7);
@@ -414,25 +426,60 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   const hat = L.hat ?? 'none';
   if (hat === 'hood') {
     const shadeFold = tint(hc, 0.78, 0.64, 0.58);
-    // The cap rests above the hairline. Its folded welt dips at one temple, while the soft crown flops to the other.
-    g.push().move(0, hy + 0.178, 0).rot(-0.03, 0, 0.141).move(0, -hy - 0.155, 0);
-    g.loft([[hy + 0.096, 0.246, 0.233, -0.006, -0.012], [hy + 0.103, 0.315, 0.281, 0.012, 0.018],
-      [hy + 0.126, 0.304, 0.268, 0.011, 0.012], [hy + 0.192, 0.234, 0.218, -0.008, -0.021]],
-      24, { color: shadeFold, colorTop: hc, bone: B.Head }, 0.026);
-    g.pop();
+    // A turned welt follows the skull. Its rolled edge rises over the part and
+    // a shallow dart pinches the brim at the far temple.
+    const welt: number[] = [], faces: number[] = [], sides = 32;
+    const sections = [
+      [0.231, 0.215, 0.148], [0.278, 0.247, 0.139], [0.288, 0.256, 0.153],
+      [0.279, 0.243, 0.178], [0.258, 0.228, 0.201], [0.233, 0.216, 0.224],
+    ];
+    for (const [row, [rx, rz, height]] of sections.entries()) {
+      const t = row / (sections.length - 1);
+      for (let i = 0; i < sides; i++) {
+        const a = i * Math.PI * 2 / sides, x = Math.cos(a), z = Math.sin(a);
+        const dart = Math.max(0, Math.cos(a - 0.57 - t * 0.44)) ** 16;
+        const breadth = 1 - 0.065 * dart * Math.sin(Math.PI * t);
+        welt.push(x * rx * breadth + 0.005, hy + height + 0.060 * x + 0.018 * z
+          + (0.010 - t * 0.018) * Math.cos(3 * a) + 0.012 * dart * t, z * rz * breadth + 0.002);
+        if (row) {
+          const lo = (row - 1) * sides + i, next = (row - 1) * sides + (i + 1) % sides;
+          faces.push(lo, lo + sides, next, next, lo + sides, next + sides);
+        }
+      }
+    }
+    // Close the turned-under lip against the hair and the top against the crown.
+    for (const row of [0, sections.length - 1]) {
+      const center = welt.length / 3;
+      welt.push(0.005, hy + sections[row][2], 0.002);
+      for (let i = 0; i < sides; i++) {
+        const a = row * sides + i, b = row * sides + (i + 1) % sides;
+        if (row === 0) faces.push(center, a, b);
+        else faces.push(center, b, a);
+      }
+    }
+    const brim = new THREE.BufferGeometry();
+    brim.setAttribute('position', new THREE.Float32BufferAttribute(welt, 3));
+    brim.setIndex(faces);
+    brim.computeVertexNormals();
+    g.add(brim, { color: shadeFold, colorTop: hc, bone: B.Head });
+    brim.dispose();
     // The weight of the tip pulls two diagonal creases through the sewn
     // crown. Carry them around the curl so they hold up in profile and motion.
     const capFold = (along: number, angle: number) => {
       const seam = Math.max(0, Math.cos(angle * 2 - along * 5.7 + 0.42));
       const gathering = Math.sin(Math.PI * (0.13 + along * 0.78));
-      return 1 + 0.035 * Math.sin(3 * angle + along * 3.2) - 0.17 * seam ** 5 * gathering;
+      // The front pinches under the hanging crown and opens toward the brim.
+      const dart = Math.max(0, Math.cos(angle + 1.27 + along * 2.3)) ** 15;
+      return 1 + 0.035 * Math.sin(3 * angle + along * 3.2)
+        - gathering * (0.22 * seam ** 4 + 0.21 * dart);
     };
-    g.sweep([[0.006, hy + 0.124, -0.016, 0.225], [0.02, hy + 0.245, -0.044, 0.21],
-      [0.002, hy + 0.37, -0.076, 0.144], [-0.053, hy + 0.453, -0.105, 0.105],
-      [-0.134, hy + 0.492, -0.117, 0.078], [-0.213, hy + 0.484, -0.115, 0.064],
-      [-0.278, hy + 0.438, -0.106, 0.049], [-0.31, hy + 0.376, -0.102, 0.037], [-0.316, hy + 0.325, -0.098, 0.021]], 24,
-      { color: shade(hc, 0.83), colorTop: hc, bone: B.Head, bone2: B.Hat }, 0.93, capFold);
-    g.ico(0.047, 1, [-0.317, hy + 0.303, -0.095, 0, 0, 0, 1, 1.12, 1],
+    g.sweep([[0.006, hy + 0.138, -0.016, 0.226], [0.019, hy + 0.251, -0.032, 0.213],
+      [0.001, hy + 0.373, -0.063, 0.161], [-0.062, hy + 0.459, -0.088, 0.111],
+      [-0.142, hy + 0.497, -0.102, 0.072], [-0.205, hy + 0.486, -0.107, 0.051],
+      [-0.260, hy + 0.449, -0.103, 0.037], [-0.303, hy + 0.396, -0.099, 0.024],
+      [-0.317, hy + 0.343, -0.095, 0.013]], 24,
+      { color: shade(hc, 0.80), colorTop: hc, bone: B.Head, bone2: B.Hat }, 0.93, capFold);
+    g.ico(0.047, 1, [-0.319, hy + 0.314, -0.095, 0, 0, 0, 1, 1.07, 1],
       { color: shadeFold, colorTop: 0xffcd56, bone: B.Head, bone2: B.Hat });
   } else if (hat === 'wide') {
     g.cyl(0.4, 0.42, 0.03, 10, [0, hy + 0.15, 0, -0.08, 0, 0], { color: shade(hc, 0.8), colorTop: hc, bone: B.Head });
