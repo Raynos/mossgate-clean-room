@@ -443,6 +443,48 @@ function rib(ps: PropSet, w: number, head: number, seed: number): void {
   }
 }
 
+/** The climbing caps grow from the pit wall. Their broad, folded undersides
+ * turn up into a scalloped margin visible from the preceding landing. */
+function dropCapGills(ps: PropSet, radius: number, hue: FungusHue, seed: number): void {
+  const positions: number[] = [], colors: number[] = [], index: number[] = [];
+  const [cap, capTop] = HUES[hue];
+  const flesh = new THREE.Color(lerpHex(0xe3c9a8, capTop, 0.22));
+  const tint = new THREE.Color(), capLight = new THREE.Color(capTop), folds = 12;
+  // Stations run from where the stalk enters the flesh to the edge of the crown.
+  const stations = [[0.15, 2.40, 0.02], [0.54, 2.42, 0.24], [0.89, 2.62, 0.16],
+    [0.99, 2.72, 0.065], [0.90, 2.92, 0]];
+  for (let ring = 0; ring < stations.length; ring++) {
+    const [reach, y, depth] = stations[ring];
+    for (let j = 0; j <= folds * 2; j++) {
+      const crest = j % 2 === 1;
+      const angle = j * Math.PI / folds;
+      const twist = ring === 1 ? 0.13 * Math.sin(angle + seed) : 0;
+      // The last station meets the twelve-sided crown, including its flat chords.
+      const r = radius * reach * (crest ? Math.cos(Math.PI / folds) : 1);
+      const relief = crest ? depth * (0.89 + 0.11 * Math.cos(3 * angle + seed)) : 0;
+      positions.push(Math.cos(angle + twist) * r, y - relief, Math.sin(angle + twist) * r);
+      if (ring >= 3) tint.setHex(cap);
+      else tint.copy(flesh).lerp(capLight, ring / 6);
+      // The lit blade edges guide the descent; their recessed pleats retain
+      // enough reflected colour to show where the stalk joins the cap.
+      const light = ring >= 3 ? 1.64 : crest ? 1.91 : ring === 0 ? 1.54 : 1.42;
+      tint.multiplyScalar(light / Math.max(tint.r, tint.g, tint.b));
+      colors.push(tint.r, tint.g, tint.b);
+      if (ring && j) {
+        const outer = positions.length / 3 - 1, inner = outer - (folds * 2 + 1);
+        index.push(inner - 1, outer - 1, inner, inner, outer - 1, outer);
+      }
+    }
+  }
+  const foldsMesh = new THREE.BufferGeometry();
+  foldsMesh.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  foldsMesh.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  foldsMesh.setIndex(index);
+  foldsMesh.computeVertexNormals();
+  ps.leaf.add(foldsMesh, { painted: true, flat: true });
+  foldsMesh.dispose();
+}
+
 // ---------------------------------------------------------------- the planting
 const rgb = (hex: number, k: number): [number, number, number] => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
 
@@ -628,8 +670,8 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       ps.wood.limb(wx, y - 5, wz, x, y - 0.5, z, 0.75, 0.5, 7, { color: 0xb8ac8c, colorTop: 0xf0e6cc, lumpy: 0.07, seed: i });
       ps.at(x, y - 3, z, a, 1, () => {
         const [c0, c1, sp] = HUES[hue];
-        ps.leaf.cyl(cr * 0.93, 0.5, 0.36, 10, [0, 2.3, 0], { color: 0xd8c8a0, colorTop: c1, glow: 0.4 }, true);
-        ps.leaf.lathe([[cr * 0.93, 2.6], [cr, 2.7], [cr * 0.9, 2.92], [cr * 0.6, 3.1], [cr * 0.25, 3.17], [0, 3.18]], 12, [0, 0, 0], { color: c0, colorTop: c1, glow: 0.45 });
+        dropCapGills(ps, cr, hue, i);
+        ps.leaf.lathe([[cr * 0.9, 2.92], [cr * 0.6, 3.1], [cr * 0.25, 3.17], [0, 3.18]], 12, [0, 0, 0], { color: c0, colorTop: c1, glow: 0.45 });
         for (let k = 0; k < 8; k++) { const b = k * 2.4 + i, dd = cr * (0.25 + 0.55 * ((k * 0.618) % 1)); ps.leaf.ico(cr * 0.09, 0, [Math.cos(b) * dd, 3.18 - 0.5 * (dd / cr) * (dd / cr), Math.sin(b) * dd, 0, 0, 0, 1, 0.4, 1], { color: sp, glow: 0.9 }); }
         ps.cyl(0, 2.85, 0, cr * 0.92, 0.3);
       });
