@@ -354,6 +354,34 @@ export function buildThicketDressing(ps: PropSet, H: Heights): void {
   const g: Ground = (x, z) => H.h(x, z);
   const put = (x: number, z: number, ry: number, fn: () => void, sink = 0) => ps.at(x, g(x, z) - sink, z, ry, 1, fn);
   const yaw = (dx: number, dz: number) => Math.atan2(dx, dz);
+  // Bracket fungi grow out of a single broken oak on the high side of the dell.
+  // The three exposed roots settle to their own ground heights on this slope.
+  const stumpX = -118.8, stumpZ = 94.7, stumpY = g(stumpX, stumpZ);
+  ps.at(stumpX, stumpY, stumpZ, 0, 1, () => {
+    const bark = { color: 0x524332, colorTop: 0x86704e, flat: true };
+    ps.wood.loft([[-0.48,0.93,0.81,0,0],[0.23,0.88,0.73,0,0],
+      [0.75,0.63,0.59,-0.08,0.03],[1.33,0.52,0.48,-0.14,0.08]], 9, bark);
+    for (const [dx, dz] of [[-1.48,-0.58],[1.18,-0.93],[0.49,1.32]]) {
+      const end = g(stumpX + dx, stumpZ + dz) - stumpY;
+      ps.wood.sweep([[-0.07,0.76,0.02,0.26],[dx * 0.44,0.40 + end * 0.36,dz * 0.44,0.29],
+        [dx,end - 0.05,dz,0.11]], 6, bark);
+    }
+    // Dark bark behind a pale split face, with a shorter splinter alongside.
+    ps.wood.sweep([[-0.37,1.10,0.17,0.34],[-0.41,1.48,0.18,0.29],[-0.48,1.98,0.22,0.08]],
+      5, { color: 0x68503b, colorTop: 0xb29362 });
+    ps.wood.sweep([[0.05,1.13,-0.29,0.21],[0.11,1.54,-0.28,0.12],[0.09,1.69,-0.31,0.04]], 5, bark);
+    for (const [angle, y, size] of [[0.54,0.93,0.90],[0.24,0.56,0.70],[1.35,1.21,0.53],
+      [3.16,0.94,0.73],[3.74,0.60,0.65],[4.27,1.11,0.48]]) {
+      const x = -0.08 + Math.sin(angle) * 0.54, z = 0.04 + Math.cos(angle) * 0.51;
+      ps.at(x, y, z, angle, size, () => {
+        ps.leaf.loft([[-0.12,0.31,0.23,0,0.16],[-0.07,0.69,0.48,0.02,0.30],
+          [0.015,0.79,0.54,0.04,0.36],[0.07,0.77,0.51,0.04,0.35]], 9,
+          { color: 0xc6ac79, colorTop: 0xf0d398, flat: true });
+        ps.leaf.loft([[0.07,0.77,0.51,0.04,0.35],[0.14,0.59,0.36,0.01,0.26],
+          [0.22,0.26,0.19,-0.04,0.12]], 9, { color: 0xbe814b, colorTop: 0x8c5d35, flat: true });
+      });
+    }
+  });
   // signpost where the Great Oak path leaves the west road
   { const p = postById('thicket_oak'); put(p.x, p.z, 0, () => forkPost(ps, p.id)); }
   put(-110, 7, 0.4, () => woodcutter(ps, 62, 'thicket_stump'), 0.1);
