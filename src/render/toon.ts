@@ -203,6 +203,20 @@ void main() {
   float hot = max(max(albedo.r, albedo.g), albedo.b);
   float lit = max(0.0, hot - 1.2);
   albedo /= max(1.0, hot);
+  #if defined(UPLAND_OAK) && defined(LOOK_CEL)
+    // The sunny edges of leaf clusters break across a cool mass. Keep the
+    // same marks fixed to the crown as the sun travels and the player walks.
+    float leaf = smoothstep(0.005,0.035,albedo.g-albedo.r);
+    vec2 leafUV = vec2(dot(vWp.xz,vec2(0.74,0.67)),vWp.y+dot(vWp.xz,vec2(-0.67,0.74))*0.57);
+    float cluster = texture2D(uNoiseTex,leafUV*0.058).g;
+    float fleck = texture2D(uNoiseTex,leafUV*0.21).r;
+    float light = dot(N,uSunDir) + (cluster-0.5)*1.35 + (fleck-0.5)*0.34;
+    float rim = smoothstep(0.53,0.66,light+N.y*0.12);
+    float daylight = (1.0-uLamp.y)*(1.0-0.75*uFog.w);
+    vec3 pigment = mix(vec3(0.46,0.65,0.79),vec3(1.11,1.10,0.88),rim);
+    albedo *= mix(vec3(1.0),pigment,leaf*daylight);
+    albedo += vec3(0.097,0.10,0.018)*leaf*rim*daylight*smoothstep(0.50,0.73,fleck);
+  #endif
   #ifdef CAVE_SHELL
     // Calcite seams take the dip of the rock. Local colour comes through
     // between the ridges and small fractured flakes catch the cave light.
@@ -422,6 +436,15 @@ void main() {
   #endif
   col = mix(col, uFlash.rgb, uFlash.a);
   col = applyFog(col, vWp, pl);
+  #if defined(UPLAND_OAK) && defined(LOOK_CEL)
+    // Absorb the distant tree belts into the plane of the hillside. The same
+    // blue atmospheric key paints the distant terrain in terrainMesh.
+    float range = smoothstep(115.0, 520.0, distance(uCamPos,vWp));
+    float plane = smoothstep(-0.25,0.55,dot(N,uSunDir));
+    vec3 farLeaf = mix(vec3(0.031,0.091,0.086),vec3(0.13,0.205,0.11),plane) * (uSkyColor*0.76+uSunColor*0.43);
+    farLeaf = mix(farLeaf,lookHazeCol(uFogColor,0.0),0.14+0.12*range);
+    col = mix(col,farLeaf,range*pl.wake*0.90*(1.0-uLamp.y));
+  #endif
   gl_FragColor = vec4(col, uOpacity);
 }
 `;

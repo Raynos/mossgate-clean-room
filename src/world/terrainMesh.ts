@@ -2,6 +2,8 @@
 // far country beyond the cube's edge (scenery only).
 import * as THREE from 'three';
 import { fbm, mulberry32, ridged, smoothstep } from '../core/math';
+import { Geo } from '../art/geo';
+import { toon } from '../render/toon';
 import { castShadow } from '../render/engine';
 import { G } from '../render/globals';
 import { LOOK } from '../render/look';
@@ -517,9 +519,6 @@ void main() {
 #endif
   // the pen goes on last, over the mist that lies on sleeping land: an unpainted hill is still a drawn one
   col = mix(col, col * vec3(0.4, 0.36, 0.46), hInk * mix(0.5, 1.0, pl.wake));
-#ifdef RIDGE_TREES
-  col *= mix(vec3(0.70, 0.78, 0.74), vec3(0.87, 0.92, 0.84), n1);
-#endif
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -735,18 +734,59 @@ function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
   geo.setIndex(idx);
   geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, mat);
-  m.add(foothillWoods(pos, idx, geo.getAttribute('normal'), mat));
+  m.add(foothillWoods(pos, idx));
   m.name = 'far-country';
   m.matrixAutoUpdate = false;
   m.frustumCulled = false;
   return m;
 }
 
-/** Tree belts on the inaccessible ranges follow the planes and light of the hills beneath them. */
-function foothillWoods(ground: number[], faces: number[], groundNormals: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, terrain: THREE.ShaderMaterial): THREE.Mesh {
-  const positions: number[] = [], normals: number[] = [], indices: number[] = [];
+/** Rounded oak crowns split around a leaning bole. Beyond the first belt,
+ * two broad masses describe a stand at the scale of the valley. */
+function uplandOak(near: boolean): THREE.BufferGeometry {
+  const model = new Geo();
+  const bark = { color: 0x483b39, colorTop: 0x77664a };
+  if (near) {
+    model.limb(0, -0.18, 0, 0.025, 0.64, 0, 0.078, 0.043, 5, bark);
+    model.limb(0.02, 0.43, 0, -0.22, 0.79, 0.045, 0.045, 0.021, 4, bark);
+    model.limb(0.025, 0.54, 0, 0.14, 0.89, -0.06, 0.040, 0.018, 4, bark);
+  }
+  if (!near) model.cyl(0.053, 0.10, 0.99, 4, [0, -0.17, 0], bark, true);
+  const crown = (x: number, y: number, z: number, w: number, h: number, d: number, seed: number, upper: number) => {
+    model.ico(1, near && seed === 19 ? 1 : 0, [x, y, z, 0, seed * 0.71, 0, w, h, d], {
+      color: 0x254a46, colorTop: upper, lumpy: near ? 0.13 : 0.07, seed, speckle: 0.055,
+    });
+  };
+  crown(-0.205, 0.79, 0.04, 0.31, 0.20, 0.30, 11, 0x617d45);
+  crown(0.075, 0.97, -0.035, 0.33, 0.24, 0.29, 19, 0x798e4b);
+  if (near) {
+    crown(0.30, 0.85, -0.08, 0.20, 0.19, 0.24, 25, 0x729446);
+    crown(-0.04, 0.82, 0.23, 0.22, 0.16, 0.22, 37, 0x5f804b);
+    crown(-0.13, 1.055, 0.06, 0.16, 0.14, 0.16, 59, 0x93a355);
+    crown(0.22, 1.04, 0.03, 0.16, 0.14, 0.15, 67, 0x7d9a58);
+    crown(0.03, 1.115, -0.10, 0.18, 0.13, 0.16, 73, 0x92a75a);
+    // Smaller sprays gather on the outer boughs, leaving gaps where the
+    // stem emerges. Their scallops carry through to the back silhouette.
+    for (let i = 0; i < 6; i++) {
+      const angle = i * Math.PI / 3 + 0.32, spread = 0.30 + 0.035 * Math.sin(angle * 3);
+      crown(Math.cos(angle) * spread, 0.82 + 0.075 * Math.sin(angle * 2), Math.sin(angle) * spread,
+        0.15, 0.13, 0.14, 41 + i, i % 2 ? 0x7d934e : 0x648146);
+    }
+  }
+  return model.build();
+}
+
+function foothillWoods(ground: number[], faces: number[]): THREE.Group {
+  const woods = new THREE.Group();
+  woods.name = 'foothill-woods';
   const dice = mulberry32(58112);
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), foot = new THREE.Vector3(), normal = new THREE.Vector3();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), foot = new THREE.Vector3();
+  const tree = new THREE.Object3D();
+  const sectors = 24;
+  const belts = Array.from({ length: sectors * 2 }, () => [] as THREE.Matrix4[]);
+  const barkAndLeaf = toon({ vertexColors: true, mottle: 0.14, noShadow: true });
+  barkAndLeaf.defines.UPLAND_OAK = '';
+  const oak = [uplandOak(false), uplandOak(true)];
 
   for (let i = 0; i < faces.length; i += 3) {
     a.fromArray(ground, faces[i] * 3);
@@ -756,34 +796,54 @@ function foothillWoods(ground: number[], faces: number[], groundNormals: THREE.B
     const outside = Math.max(Math.abs(foot.x), Math.abs(foot.z)) - HALF;
     if (outside < 22 || outside > 470 || fbm(foot.x * 0.022, foot.z * 0.022, 2, 702) < 0.28) continue;
 
-    normal.fromBufferAttribute(groundNormals, faces[i]);
+    const near = outside < 75;
+    const sector = Math.min(sectors - 1, Math.floor((Math.atan2(foot.z, foot.x) / (Math.PI * 2) + 0.5) * sectors));
+    const group = belts[sector * 2 + Number(near)];
     const branch = dice(), height = 5.0 + dice() * 3.3;
     const count = 4 + Math.floor(dice() * 3);
     for (let j = 0; j < count; j++) {
+      // Preserve the registered grove sites. At valley scale a broad crown
+      // stands for several neighbouring trees, and their gaps show the slope.
       const u = (j + dice()) / count * 0.78, v = (1 - u) * (branch * 0.72 + dice() * 0.21);
       foot.copy(a).multiplyScalar(1 - u - v).addScaledVector(b, u).addScaledVector(c, v);
-      const h = height * (0.64 + dice() * 0.66), width = h * (0.33 + dice() * 0.15);
-      const first = positions.length / 3, yaw = dice() * Math.PI * 2;
-      for (let k = 0; k < 5; k++) {
-        const angle = yaw + k * Math.PI * 2 / 5;
-        positions.push(foot.x + Math.cos(angle) * width, foot.y - 1.0, foot.z + Math.sin(angle) * width);
-        normals.push(normal.x, normal.y, normal.z);
-      }
-      positions.push(foot.x + width * 0.12, foot.y + h, foot.z - width * 0.19);
-      normals.push(normal.x, normal.y, normal.z);
-      for (let k = 0; k < 5; k++) indices.push(first + k, first + 5, first + (k + 1) % 5);
+      const h = height * (0.64 + dice() * 0.66), breadth = 0.79 + dice() * 0.42;
+      const yaw = dice() * Math.PI * 2;
+      if (j % (near ? 2 : 3)) continue;
+      tree.position.copy(foot);
+      tree.rotation.y = yaw;
+      tree.scale.set(h * breadth * (near ? 1 : 1.48), h, h * (near ? 1 : 1.40));
+      tree.updateMatrix();
+      group.push(tree.matrix.clone());
     }
   }
 
-  const woods = new THREE.BufferGeometry();
-  woods.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  woods.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  woods.setIndex(indices);
-  const material = new THREE.ShaderMaterial({
-    uniforms: terrain.uniforms, vertexShader: terrain.vertexShader, fragmentShader: terrain.fragmentShader,
-    defines: { ...terrain.defines, RIDGE_TREES: '' },
-  });
-  const mesh = new THREE.Mesh(woods, material);
-  mesh.name = 'foothill-woods';
-  return mesh;
+  for (const [index, transforms] of belts.entries()) {
+    if (!transforms.length) continue;
+    // Centre each angular sector on its actual trees so THREE.LOD uses
+    // distance to that stand in either direction around the boundary.
+    const centre = new THREE.Vector3();
+    for (const transform of transforms) centre.add(foot.setFromMatrixPosition(transform));
+    centre.multiplyScalar(1 / transforms.length);
+    for (const transform of transforms) transform.setPosition(foot.setFromMatrixPosition(transform).sub(centre));
+    const batch = (geometry: THREE.BufferGeometry) => {
+      const mesh = new THREE.InstancedMesh(geometry, barkAndLeaf, transforms.length);
+      for (let i = 0; i < transforms.length; i++) mesh.setMatrixAt(i, transforms[i]);
+      mesh.computeBoundingSphere();
+      return mesh;
+    };
+    if (index % 2) {
+      const lod = new THREE.LOD();
+      lod.name = 'near-ridge-oaks';
+      lod.position.copy(centre);
+      lod.addLevel(batch(oak[1]), 0);
+      lod.addLevel(batch(oak[0]), 112, 0.12);
+      woods.add(lod);
+    } else {
+      const mesh = batch(oak[0]);
+      mesh.name = 'far-ridge-groves';
+      mesh.position.copy(centre);
+      woods.add(mesh);
+    }
+  }
+  return woods;
 }
