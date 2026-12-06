@@ -2,7 +2,7 @@
 // crystals, hanging roots, glowworms on the roof like stars, the Lantern
 // Market's houses and stalls, the barrow roads' stone ribs.
 import * as THREE from 'three';
-import { C, PropSet, barrel, basket, bench, crate, stall } from '../art/kit';
+import { C, PropSet, barrel, basket, bench, crate, hewnStone, stall } from '../art/kit';
 import { mulberry32, type Rng } from '../core/math';
 import { BOUNCERS, SWINGS, ZIPLINES } from '../game/data/rigs';
 import { G } from '../render/globals';
@@ -1085,14 +1085,24 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     // the strong wall: coffers stacked three high, sacks, and a spill of what he has taken
     wall(T, Math.PI, 6.0, () => {
       for (const [bx, by, bw, sd] of [[-1.2, 0, 1.3, 1], [0.2, 0, 1.2, 2], [1.5, 0, 1.1, 3], [-0.6, 0.72, 1.2, 4], [0.8, 0.72, 1.25, 5], [0.1, 1.44, 1.1, 6]] as const) {
-        W.box(bw, 0.7, 0.8, [bx, by + 0.35, 0, 0, (cr() - 0.5) * 0.12, 0], { color: 0x4a3626, colorTop: 0x7a5a3a, seed: sd });
-        for (const q of [-1, 1]) W.box(0.07, 0.72, 0.82, [bx + q * bw * 0.32, by + 0.35, 0], { color: C.iron });
-        W.box(0.16, 0.18, 0.06, [bx, by + 0.42, 0.42], { color: C.brass });
+        const turn = (cr() - 0.5) * 0.12;
+        W.push().move(bx, by, 0).rot(0, turn, 0);
+        W.box(bw, 0.7, 0.8, [0, 0.35, 0], { color: 0x62412c, colorTop: 0x926940, seed: sd });
+        W.box(bw * 0.97, 0.08, 0.84, [0, 0.64, 0], { color: 0x795032, colorTop: 0xb77f49 });
+        W.box(bw * 0.94, 0.06, 0.014, [0, 0.18, 0.402], { color: 0x4c3226, colorTop: 0x89603c });
+        for (const q of [-1, 1]) {
+          const x = q * bw * 0.32;
+          W.box(0.078, 0.7, 0.828, [x, 0.35, 0], { color: 0x555154, colorTop: 0x8d795e });
+          W.ico(0.034, 0, [x, 0.58, 0.424], { color: 0xa68e63, colorTop: 0xd3b985 });
+        }
+        W.box(0.17, 0.14, 0.045, [0, 0.48, 0.423], { color: 0x8a663b, colorTop: 0xbf965d });
+        W.box(0.035, 0.06, 0.012, [0, 0.474, 0.449], { color: 0x352a28 });
+        W.pop();
       }
       W.box(1.1, 0.5, 0.78, [0.1, 2.3, -0.05, -0.5, 0, 0], { color: 0x4a3626, colorTop: 0x7a5a3a });
-      S.ico(0.55, 1, [0.1, 2.12, 0.05, 0, 0, 0, 0.85, 0.3, 0.6], { color: 0xb8922e, colorTop: 0xf0cf62, lumpy: 0.1, flat: true, glow: 0.15 });
+      S.ico(0.48, 1, [0.1, 2.12, 0.05, 0, 0, 0, 0.85, 0.23, 0.6], { color: 0x936338, colorTop: 0xc39556, lumpy: 0.11, flat: true });
       for (const [sx, sz, sc] of [[-2.2, 0.4, 1], [2.4, 0.3, 0.85], [2.0, 0.9, 0.7]] as const) { W.ico(0.42 * sc, 1, [sx, 0.3 * sc, sz, 0, 0, 0, 1, 0.85, 1], { color: 0x9a8a62, colorTop: 0xc8b88a }); W.cone(0.14 * sc, 0.2 * sc, 5, [sx, 0.62 * sc, sz], { color: 0x8a7a52 }); }
-      S.ico(0.7, 1, [-0.4, 0.04, 1.1, 0, 0.4, 0, 1.2, 0.3, 0.8], { color: 0xb8922e, colorTop: 0xf0cf62, lumpy: 0.12, flat: true, glow: 0.12 });
+      S.ico(0.64, 1, [-0.4, 0.035, 1.1, 0, 0.4, 0, 1.2, 0.19, 0.8], { color: 0x8a663a, colorTop: 0xc39955, lumpy: 0.16, flat: true });
       coins(-0.4, 0.06, 1.1, 16, 1.0);
       ps.box(0.1, 0.9, 0, 2.0, 0.9, 0.5);
     });
@@ -1142,10 +1152,14 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
     let n = 0;
     for (const a of [Math.PI, -2.05, -0.95, 1.05]) wall(D, a, 5.6, () => {
       const k = n++;
-      S.box(1.5, 0.3, 3.0, [0, 0.1, 0, 0, Math.PI / 2, 0], rockO);
-      S.box(1.15, 0.6, 2.6, [0, 0.52, 0, 0, Math.PI / 2, 0], { ...rockO, seed: 5760 + k });
-      S.box(1.3, 0.16, 2.75, [0, 0.9, 0, 0, Math.PI / 2, 0], { color: 0x8a826c, colorTop: 0xc4bca0, flat: true });
-      Gl.box(2.79, 0.035, 1.34, [0, 0.82, 0], { color: 0x8fd8ff });
+      hewnStone(S, 0, -0.05, 0, 3.0, 0.30, 1.50, 0x62636a, 0x9d9f96);
+      hewnStone(S, 0, 0.22, 0, 2.6, 0.60, 1.15, 0x686b71, 0x9d9c8f);
+      hewnStone(S, 0, 0.81, 0, 2.75, 0.17, 1.30, 0x82837a, 0xc5c2af);
+      // Narrow wax-filled cuts along the front of each lid mark the burial.
+      for (const x of [-0.81, -0.4, 0, 0.42, 0.84]) {
+        S.box(0.21, 0.045, 0.018, [x, 0.875, 0.649], { color: 0x596674 });
+        Gl.box(0.085, 0.017, 0.019, [x - 0.022, 0.875, 0.661], { color: 0x72b9cb });
+      }
       S.ico(0.2, 1, [1.02, 1.12, 0, 0, 0, 0, 1.1, 0.8, 1], { color: 0x9a927a, colorTop: 0xc8c0a6 });
       S.ico(0.34, 1, [0.42, 1.06, 0, 0, 0, 0, 1.5, 0.5, 1.15], { color: 0x9a927a, colorTop: 0xc8c0a6 });
       S.ico(0.28, 1, [-0.55, 1.02, 0, 0, 0, 0, 2.6, 0.45, 1.0], { color: 0x9a927a, colorTop: 0xc8c0a6 });
@@ -1154,8 +1168,15 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       W.box(1.5, 0.03, 0.07, [-0.2, 1.12, 0.34], { color: 0xb8bcc4 }); W.box(0.07, 0.04, 0.3, [0.42, 1.13, 0.34], { color: C.brass });
       candle(1.2, 0.98, -0.5, 0.2 + cr() * 0.15); candle(-1.2, 0.98, 0.52, 0.16 + cr() * 0.15);
       // the wall behind: the sleeper's own stone, his spiral cut in it
-      S.box(2.6, 3.2, 0.6, [0, 1.4, -1.25, 0.03, 0, 0], { ...rockO, seed: 5770 + k });
-      for (let q = 0; q < 26; q++) { const t = q * 0.5, rr = 0.06 + q * 0.02; Gl.box(0.06, 0.06, 0.03, [Math.cos(t) * rr, 2.2 + Math.sin(t) * rr, -0.93, 0, 0, t], { color: 0x6fc8e8 }); }
+      hewnStone(S, 0, -0.2, -1.25, 2.58, 3.2, 0.58, 0x77766d, 0xb1afa0);
+      S.box(2.2, 0.13, 0.07, [0, 2.84, -0.928], { color: 0x626879, colorTop: 0xa8aca5 });
+      for (let q = 0; q < 19; q++) {
+        const a = q * 0.65 + k * 0.14, b = a + (q % 5 === 4 ? 0.48 : 0.66);
+        const r = 0.06 + q * 0.025, next = r + 0.023;
+        const x1 = Math.cos(a) * r, y1 = 2.14 + Math.sin(a) * r;
+        const x2 = Math.cos(b) * next, y2 = 2.14 + Math.sin(b) * next;
+        Gl.limb(x1, y1, -0.943, x2, y2, -0.943, 0.014, 0.023, 4, { color: 0x6fc8e8 });
+      }
       ps.box(0, 0.5, 0, 1.5, 0.5, 0.75); ps.box(0, 1.6, -1.25, 1.3, 1.6, 0.35);
     });
     // a banner hung either side of the door, and a cold lamp over the middle
