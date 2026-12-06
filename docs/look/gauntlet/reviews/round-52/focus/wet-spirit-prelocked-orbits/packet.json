@@ -1,0 +1,325 @@
+{
+  "seedCommitment": {
+    "sha256": "969d02e3581c55cb804dc4738172d7fd72fbcd2835a1b6038a4acf87d13209dc",
+    "createdAt": "2026-12-06T08:24:03.872Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "aa6790a4eb22dcb590a8df8df026cc98c2d1a15e"
+    }
+  },
+  "keyCommitment": "8b6434593a0f858459be8ec08a396e7f47f5d6f6894e74037e7ee3f434efc4d7",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "wet-spirit-physical/staged-orbit-front",
+      "kind": "real"
+    },
+    {
+      "name": "wet-spirit-physical/staged-orbit-left",
+      "kind": "real"
+    },
+    {
+      "name": "wet-spirit-physical/staged-orbit-right",
+      "kind": "real"
+    },
+    {
+      "name": "wet-spirit-physical/staged-orbit-back",
+      "kind": "real"
+    },
+    {
+      "name": "wet-spirit-physical/staged-orbit-front",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "0af4e245c194523ae00d87314ec6b9c0b84a8dfe",
+        "bundle": "index-Bwsiyfng.js",
+        "bundleSha256": "de4583aad01e3bdfa6ee7e592e68b363aa81ad865e70b572d1cf87c8f3dfb723",
+        "sourceSha256": "fc872aa7842272b3123dd4d8ae71429f38a19060baa4c6f1c4fbea5654e3cd22",
+        "toolingSha256": "af5d2f6ba3b8e1d93f99fb06d64a29dbbc67edfab7567314a267812e8e1b491e",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "features/wet-spirit",
+          "features/rain-at-the-shrine",
+          "reachable/shrine-rain-approach",
+          "features/morning-breaks",
+          "cast/hero-lamplighter",
+          "zone/hollow-shrine"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T08:38:48.726Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "4f17b034c0403d919b656099e7e976e47594e1c62f278b6d5412809142e8a8af"
+        },
+        "url": "http://127.0.0.1:49258",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T08:40:49.445Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "73169f424864b2c88505359ed375eedd8c1a5f33",
+        "bundle": "index-DkPHHmUQ.js",
+        "bundleSha256": "bda21886c39dcf80bc8c268103aaaa20c98fc37ffe284a34986ab136b7e5844e",
+        "sourceSha256": "50a5348fe65755925afc6082ba2a9c3ad11b9cc172a5ddef9ef92bafc501fe1d",
+        "toolingSha256": "af5d2f6ba3b8e1d93f99fb06d64a29dbbc67edfab7567314a267812e8e1b491e",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "features/wet-spirit",
+          "features/rain-at-the-shrine",
+          "reachable/shrine-rain-approach",
+          "features/morning-breaks",
+          "cast/hero-lamplighter",
+          "zone/hollow-shrine"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T08:38:48.724Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "4f17b034c0403d919b656099e7e976e47594e1c62f278b6d5412809142e8a8af"
+        },
+        "url": "http://127.0.0.1:49257",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T08:40:49.233Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "wet-spirit-physical/staged-orbit-front": {
+      "prior": {
+        "sha256": "57d37f0b22515886dd3b8866170c0478acb12f3eab28797e6c290e221fb41788",
+        "raw": "{\n  \"id\": \"staged/orbit-wet-spirit-front\",\n  \"view\": \"d\",\n  \"width\": 900,\n  \"height\": 700,\n  \"position\": [\n    -18.68874444059072,\n    236.78363593989837,\n    -6.6240978912941255\n  ],\n  \"orientation\": [\n    -0.05627030933457558,\n    0.5750383310084886,\n    0.039691679619376995,\n    0.8152233686097056\n  ],\n  \"bundle\": \"index-Bwsiyfng.js\",\n  \"fov\": 35,\n  \"scale\": 1,\n  \"tier\": \"med\",\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"hud\": true,\n  \"cameraClass\": \"staged-rig\",\n  \"derivedFrom\": \"/tmp/mg52-official-R51-angles/angles.json\",\n  \"geometryCount\": 1796\n}\n"
+      },
+      "candidate": {
+        "sha256": "161e993b83dc02a7b3cc6d8cb82c58ebde4d108455381ea3282c2859ff2ca0f9",
+        "raw": "{\n  \"id\": \"staged/orbit-wet-spirit-front\",\n  \"view\": \"d\",\n  \"width\": 900,\n  \"height\": 700,\n  \"position\": [\n    -18.68874444059072,\n    236.78363593989837,\n    -6.6240978912941255\n  ],\n  \"orientation\": [\n    -0.05627030933457558,\n    0.5750383310084886,\n    0.039691679619376995,\n    0.8152233686097056\n  ],\n  \"bundle\": \"index-DkPHHmUQ.js\",\n  \"fov\": 35,\n  \"scale\": 1,\n  \"tier\": \"med\",\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"hud\": true,\n  \"cameraClass\": \"staged-rig\",\n  \"derivedFrom\": \"/tmp/mg52-official-R52-angles/angles.json\",\n  \"geometryCount\": 2840\n}\n"
+      }
+    },
+    "wet-spirit-physical/staged-orbit-left": {
+      "prior": {
+        "sha256": "2d1e3f7b9c1f2d85ced8642b6ca2d901a5ecfb9eec2370a2f314b297e2674e72",
+        "raw": "{\n  \"id\": \"staged/orbit-wet-spirit-left\",\n  \"view\": \"d\",\n  \"width\": 900,\n  \"height\": 700,\n  \"position\": [\n    -21.4273501029378,\n    236.78363593989837,\n    -4.569511885852558\n  ],\n  \"orientation\": [\n    -0.0688309579383071,\n    0.02925056580264052,\n    0.002019002949747317,\n    0.9971973863065472\n  ],\n  \"bundle\": \"index-Bwsiyfng.js\",\n  \"fov\": 35,\n  \"scale\": 1,\n  \"tier\": \"med\",\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"hud\": true,\n  \"cameraClass\": \"staged-rig\",\n  \"derivedFrom\": \"/tmp/mg52-official-R51-angles/angles.json\",\n  \"geometryCount\": 1796\n}\n"
+      },
+      "candidate": {
+        "sha256": "19650d7ce71ed667c90a111b1bc64e57de7439386730460697534994aa3722f3",
+        "raw": "{\n  \"id\": \"staged/orbit-wet-spirit-left\",\n  \"view\": \"d\",\n  \"width\": 900,\n  \"height\": 700,\n  \"position\": [\n    -21.4273501029378,\n    236.78363593989837,\n    -4.569511885852558\n  ],\n  \"orientation\": [\n    -0.0688309579383071,\n    0.02925056580264052,\n    0.002019002949747317,\n    0.9971973863065472\n  ],\n  \"bundle\": \"index-DkPHHmUQ.js\",\n  \"fov\": 35,\n  \"scale\": 1,\n  \"tier\": \"med\",\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"hud\": true,\n  \"cameraClass\": \"staged-rig\",\n  \"derivedFrom\": \"/tmp/mg52-official-R52-angles/angles.json\",\n  \"geometryCount\": 2840\n}\n"
+      }
+    },
+    "wet-spirit-physical/staged-orbit-right": {
+      "prior": {
+        "sha256": "c0fd51224e93ecb2666124d4d275ebe291c0b760f6e96739f8e7159bb90cabff",
+        "raw": "{\n  \"id\": \"staged/orbit-wet-spirit-right\",\n  \"view\": \"d\",\n  \"width\": 900,\n  \"height\": 700,\n  \"position\": [\n    -19.512034121380573,\n    236.78363593989837,\n    -9.94727088244291\n  ],\n  \"orientation\": [\n    -0.024995515999368587,\n    0.9295822470175346,\n    0.06416386306591428,\n    0.36212576390836276\n  ],\n  \"bundle\": \"index-Bwsiyfng.js\",\n  \"fov\": 35,\n  \"scale\": 1,\n  \"tier\": \"med\",\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"hud\": true,\n  \"cameraClass\": \"staged-rig\",\n  \"derivedFrom\": \"/tmp/mg52-official-R51-angles/angles.json\",\n  \"geometryCount\": 1796\n}\n"
+      },
+      "candidate": {
+        "sha256": "62069775ab759d583562f81ee126dc69eaa5d354c48bcc63b668a8e593ebfdd0",
+        "raw": "{\n  \"id\": \"staged/orbit-wet-spirit-right\",\n  \"view\": \"d\",\n  \"width\": 900,\n  \"height\": 700,\n  \"position\": [\n    -19.512034121380573,\n    236.78363593989837,\n    -9.94727088244291\n  ],\n  \"orientation\": [\n    -0.024995515999368587,\n    0.9295822470175346,\n    0.06416386306591428,\n    0.36212576390836276\n  ],\n  \"bundle\": \"index-DkPHHmUQ.js\",\n  \"fov\": 35,\n  \"scale\": 1,\n  \"tier\": \"med\",\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"hud\": true,\n  \"cameraClass\": \"staged-rig\",\n  \"derivedFrom\": \"/tmp/mg52-official-R52-angles/angles.json\",\n  \"geometryCount\": 2840\n}\n"
+      }
+    },
+    "wet-spirit-physical/staged-orbit-back": {
+      "prior": {
+        "sha256": "af3d0c10f487b63564522ee842975d6490cc87e2bf8c7e4506999ab46247bb21",
+        "raw": "{\n  \"id\": \"staged/orbit-wet-spirit-back\",\n  \"view\": \"d\",\n  \"width\": 900,\n  \"height\": 700,\n  \"position\": [\n    -23.91134926695883,\n    236.78363593989837,\n    -9.740103434439463\n  ],\n  \"orientation\": [\n    0.027986033251361404,\n    0.911519331495803,\n    0.06291708103901346,\n    -0.4054512685463301\n  ],\n  \"bundle\": \"index-Bwsiyfng.js\",\n  \"fov\": 35,\n  \"scale\": 1,\n  \"tier\": \"med\",\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"hud\": true,\n  \"cameraClass\": \"staged-rig\",\n  \"derivedFrom\": \"/tmp/mg52-official-R51-angles/angles.json\",\n  \"geometryCount\": 1796\n}\n"
+      },
+      "candidate": {
+        "sha256": "721a6ee906d33cefb90838e0abf0f922408f1976f22afacda74aa7e094ca49de",
+        "raw": "{\n  \"id\": \"staged/orbit-wet-spirit-back\",\n  \"view\": \"d\",\n  \"width\": 900,\n  \"height\": 700,\n  \"position\": [\n    -23.91134926695883,\n    236.78363593989837,\n    -9.740103434439463\n  ],\n  \"orientation\": [\n    0.027986033251361404,\n    0.911519331495803,\n    0.06291708103901346,\n    -0.4054512685463301\n  ],\n  \"bundle\": \"index-DkPHHmUQ.js\",\n  \"fov\": 35,\n  \"scale\": 1,\n  \"tier\": \"med\",\n  \"hour\": 9.500256410256409,\n  \"overcast\": 1,\n  \"underground\": false,\n  \"hud\": true,\n  \"cameraClass\": \"staged-rig\",\n  \"derivedFrom\": \"/tmp/mg52-official-R52-angles/angles.json\",\n  \"geometryCount\": 2840\n}\n"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "02",
+        "sha256": "65fc96f199dd6718219f38322baed233eefec7b307a7016eab214a171786c76a"
+      },
+      {
+        "id": "03",
+        "sha256": "face09645e72db222eddac07cc48492150bce25a8c18103ebd46ef4c68fdb725"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "08",
+        "sha256": "33054d6e0addc7ac66a08c114f1a3c8a23accde10b903ef7a8e7a8576def0574"
+      },
+      {
+        "id": "09",
+        "sha256": "4a37816afe4eb9c6fd1dd3126f68a15823c1b716b222cdd5ce1fda3d6d1db10b"
+      },
+      {
+        "id": "10",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "11",
+        "sha256": "24bb6011135ec7fb52e5baf65c6f29d3ba77504ec8ea72366bef39cee28765f7"
+      },
+      {
+        "id": "12",
+        "sha256": "ffeb8027b22cd02fb21cf39fbd517b1a88cfde47f5d8e3461b56538f42f4d8f0"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "15",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "16",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "17",
+        "sha256": "33054d6e0addc7ac66a08c114f1a3c8a23accde10b903ef7a8e7a8576def0574"
+      },
+      {
+        "id": "18",
+        "sha256": "4a37816afe4eb9c6fd1dd3126f68a15823c1b716b222cdd5ce1fda3d6d1db10b"
+      },
+      {
+        "id": "19",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "20",
+        "sha256": "474d2605ef981037f4e33dc9fc0480c42666ae56b336205c145a3066d5a4e2c2"
+      },
+      {
+        "id": "21",
+        "sha256": "a27917b0aa79e3d184c1e9043d1cc4bc10215595fb218d726e32023caffef449"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "02",
+        "sha256": "4a37816afe4eb9c6fd1dd3126f68a15823c1b716b222cdd5ce1fda3d6d1db10b"
+      },
+      {
+        "id": "03",
+        "sha256": "33054d6e0addc7ac66a08c114f1a3c8a23accde10b903ef7a8e7a8576def0574"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "09",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "10",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "11",
+        "sha256": "a27917b0aa79e3d184c1e9043d1cc4bc10215595fb218d726e32023caffef449"
+      },
+      {
+        "id": "12",
+        "sha256": "474d2605ef981037f4e33dc9fc0480c42666ae56b336205c145a3066d5a4e2c2"
+      },
+      {
+        "id": "13",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "14",
+        "sha256": "24bb6011135ec7fb52e5baf65c6f29d3ba77504ec8ea72366bef39cee28765f7"
+      },
+      {
+        "id": "15",
+        "sha256": "ffeb8027b22cd02fb21cf39fbd517b1a88cfde47f5d8e3461b56538f42f4d8f0"
+      },
+      {
+        "id": "16",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "17",
+        "sha256": "face09645e72db222eddac07cc48492150bce25a8c18103ebd46ef4c68fdb725"
+      },
+      {
+        "id": "18",
+        "sha256": "65fc96f199dd6718219f38322baed233eefec7b307a7016eab214a171786c76a"
+      },
+      {
+        "id": "19",
+        "sha256": "1078132b576e5a0ea3bd701b0359d9f1681b4fae9781cf4e9ff80f8ba727afd7"
+      },
+      {
+        "id": "20",
+        "sha256": "4a37816afe4eb9c6fd1dd3126f68a15823c1b716b222cdd5ce1fda3d6d1db10b"
+      },
+      {
+        "id": "21",
+        "sha256": "33054d6e0addc7ac66a08c114f1a3c8a23accde10b903ef7a8e7a8576def0574"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: From this pre-registered orbit direction, does a substantial curved green sprout blade face show a readable attached midrib and bowed stem rooted in the rounded body? Only judge parts the orbit angle shows. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: From this pre-registered orbit direction, does a substantial curved green sprout blade face show a readable attached midrib and bowed stem rooted in the rounded body? Only judge parts the orbit angle shows. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: From this pre-registered orbit direction, does a substantial curved green sprout blade face show a readable attached midrib and bowed stem rooted in the rounded body? Only judge parts the orbit angle shows. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 6: TARGET / reference 16. A is 17. B is 18. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: From this pre-registered orbit direction, does a substantial curved green sprout blade face show a readable attached midrib and bowed stem rooted in the rounded body? Only judge parts the orbit angle shows. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 7: TARGET / reference 19. A is 20. B is 21. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: From this pre-registered orbit direction, does a substantial curved green sprout blade face show a readable attached midrib and bowed stem rooted in the rounded body? Only judge parts the orbit angle shows. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: From this pre-registered orbit direction, does a substantial curved green sprout blade face show a readable attached midrib and bowed stem rooted in the rounded body? Only judge parts the orbit angle shows. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: From this pre-registered orbit direction, does a substantial curved green sprout blade face show a readable attached midrib and bowed stem rooted in the rounded body? Only judge parts the orbit angle shows. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: From this pre-registered orbit direction, does a substantial curved green sprout blade face show a readable attached midrib and bowed stem rooted in the rounded body? Only judge parts the orbit angle shows. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 6: TARGET / reference 16. A is 17. B is 18. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: From this pre-registered orbit direction, does a substantial curved green sprout blade face show a readable attached midrib and bowed stem rooted in the rounded body? Only judge parts the orbit angle shows. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 7: TARGET / reference 19. A is 20. B is 21. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: From this pre-registered orbit direction, does a substantial curved green sprout blade face show a readable attached midrib and bowed stem rooted in the rounded body? Only judge parts the orbit angle shows. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}
