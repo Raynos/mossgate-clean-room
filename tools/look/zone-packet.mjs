@@ -112,7 +112,15 @@ if (options.includes('--run')) {
         path = join(stdout.trimStart().split('\n', 1)[0], 'coordinator');
       }
       const receipt = read(join(path, 'receipt.json'));
-      verifyBlindReceipt(path, receipt, { candidateRevision: report.revisions.candidate, targetHashes, witnessRoot: root });
+      const checked = verifyBlindReceipt(path, receipt, { candidateRevision: report.revisions.candidate, targetHashes, witnessRoot: root });
+      if (checked.witnessed && checked.buildEligible) {
+        for (const [provider, judge] of Object.entries(checked.judges)) {
+          if (judge.calibrated || judge.initial || existsSync(join(path, 'replacement-' + provider))) continue;
+          const retried = await run(process.execPath,
+            [join(root, 'tools/look/gauntlet-replace-judge.mjs'), path, provider], { cwd: root });
+          console.log(retried.stdout.trim());
+        }
+      }
       writeFileSync(assignment, JSON.stringify({ path, entries: input.entries }, null, 2) + '\n', { flag: 'wx' });
       console.log(input.entries.length + ' independent verdicts sealed at ' + path);
     } catch (error) {

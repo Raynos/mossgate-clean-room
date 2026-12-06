@@ -2,7 +2,7 @@
 // Plan, resume and audit independent reviews of complete spatial cell sheets.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -145,7 +145,7 @@ function extend(directory, supplement) {
 }
 
 const runFile = promisify(execFile);
-async function run(directory, args, selected) {
+async function run(directory, args) {
   const queue = read(join(directory, 'sheet-queue.json'));
   const capacity = Number(process.env.ZONE_SHEET_WORKERS ?? 2);
   if (![1, 2].includes(capacity)) throw Error('ZONE_SHEET_WORKERS must be 1 or 2');
@@ -158,8 +158,7 @@ async function run(directory, args, selected) {
   const throughIndex = through === undefined ? packets.length - 1 : packets.findIndex(packet => packet.id === through);
   if (through !== undefined && throughIndex < 0) throw Error('Unknown final packet: ' + through);
   const initiallyReserved = selectedOrigins(args);
-  const pending = packets.slice(0, throughIndex + 1).filter(packet => (!selected || selected.has(packet.id)) &&
-    !packet.cells.some(cell => initiallyReserved.has(cell.origin)) &&
+  const pending = packets.slice(0, throughIndex + 1).filter(packet => !packet.cells.some(cell => initiallyReserved.has(cell.origin)) &&
     !existsSync(join(directory, 'sealed', packet.id, 'receipt.json')));
   if (args.includes('--by-origin')) {
     const modeRank = ['overview', 'dense-desktop', 'dense-portrait'];
@@ -221,6 +220,31 @@ function checkPlots(cell, rawPacket, key, revisions) {
   });
 }
 
+// Older workers saved the first pair under attempts/ and reran both reviewers.
+// Recover only the failed provider's single retry from the identical packet.
+function sheetJudges(directory, id, currentPath, verdict, options) {
+  const archive = join(directory, 'attempts', id);
+  if (!existsSync(archive)) return verdict.judges;
+  const attempts = readdirSync(archive);
+  if (attempts.length !== 1) throw Error('Ambiguous initial sheet review: ' + id);
+  const initialPath = join(archive, attempts[0]);
+  const receipt = read(join(initialPath, 'receipt.json'));
+  const initial = verifyBlindReceipt(initialPath, receipt, options);
+  const firstSeal = read(join(initialPath, receipt.seal));
+  const nextSeal = read(join(currentPath, 'raw-seal.json'));
+  if (firstSeal.packetSha256 !== nextSeal.packetSha256 || firstSeal.keyCommitment !== nextSeal.keyCommitment ||
+      Date.parse(firstSeal.sealedAt) >= Date.parse(nextSeal.sealedAt)) {
+    throw Error('Whole-cell retry changed its sealed inputs: ' + id);
+  }
+  for (const [name, judge] of Object.entries(initial.judges)) {
+    if (judge.calibrated) continue;
+    const second = verdict.judges[name];
+    if (second.session === judge.session || second.initial) throw Error('Invalid replacement session for ' + id);
+    initial.judges[name] = { ...second, initial: judge };
+  }
+  return initial.judges;
+}
+
 function audit(directory, args) {
   const queue = read(join(directory, 'sheet-queue.json'));
   const reserved = selectedOrigins(args);
@@ -237,15 +261,15 @@ function audit(directory, args) {
       continue;
     }
     const receipt = read(join(path, 'receipt.json'));
-    const result = verifyBlindReceipt(path, receipt, {
-      candidateRevision: queue.revisions.candidate, targetHashes, witnessRoot: root,
-    });
+    const options = { candidateRevision: queue.revisions.candidate, targetHashes, witnessRoot: root };
+    const result = verifyBlindReceipt(path, receipt, options);
+    const judges = Object.values(sheetJudges(directory, packet.id, path, result, options));
     const record = read(join(path, receipt.packet));
     const key = read(join(path, receipt.key));
-    const calibrated = result.buildEligible && result.witnessed && Object.values(result.judges).every(judge => judge.calibrated);
+    const calibrated = result.buildEligible && result.witnessed && judges.every(judge => judge.calibrated);
     for (const cell of packet.cells) {
       const evidence = checkPlots(cell, record, key, queue.revisions);
-      const observations = Object.values(result.judges).map(judge => judge.real.find(row => row.scene === cell.id));
+      const observations = judges.map(judge => judge.real.find(row => row.scene === cell.id));
       const allTiles = Array.from({ length: cell.tiles }, (_, index) => index + 1);
       const validIndices = tiles => Array.isArray(tiles) && new Set(tiles).size === tiles.length &&
         tiles.every(tile => Number.isInteger(tile) && tile > 0 && tile <= cell.tiles);
@@ -308,26 +332,46 @@ async function retryCalibration(directory, args) {
   if (!Number.isInteger(limit) || limit < 1) throw Error('Invalid retry limit');
   const mode = args.find(arg => arg.startsWith('--mode='))?.slice('--mode='.length);
   const reserved = selectedOrigins(args);
-  const selected = new Set();
+  const assignments = join(queue.report, 'packet-receipts');
+  const paths = [];
+  if (existsSync(assignments)) {
+    for (const file of readdirSync(assignments).filter(name => name.endsWith('.json')).sort()) {
+      const { path, entries } = read(join(assignments, file));
+      if (entries.every(({ id }) => {
+        const [layout, origin] = id.split('/');
+        return (!mode || layout === mode) && !reserved.has(origin);
+      })) paths.push(path);
+    }
+  }
   for (const packet of queue.packets) {
-    if (selected.size >= limit) break;
     if (packet.cells.some(cell => (mode && cell.mode !== mode) || reserved.has(cell.origin))) continue;
-    const path = join(directory, 'sealed', packet.id);
-    const archive = join(directory, 'attempts', packet.id);
-    if (existsSync(archive)) continue;
+    if (existsSync(join(directory, 'attempts', packet.id))) continue;
+    paths.push(join(directory, 'sealed', packet.id));
+  }
+  let count = 0;
+  for (const path of paths) {
+    if (count >= limit) break;
     if (!existsSync(join(path, 'receipt.json'))) continue;
-    const receipt = read(join(path, 'receipt.json'));
-    const verdict = verifyBlindReceipt(path, receipt, {
+    const verdict = verifyBlindReceipt(path, read(join(path, 'receipt.json')), {
       candidateRevision: queue.revisions.candidate, targetHashes, witnessRoot: root,
     });
-    if (!verdict.witnessed || !verdict.buildEligible || Object.values(verdict.judges).every(judge => judge.calibrated)) continue;
-    mkdirSync(archive, { recursive: true });
-    const attempt = hash(readFileSync(join(path, 'receipt.json'))).slice(0, 12);
-    renameSync(path, join(archive, attempt));
-    selected.add(packet.id);
+    if (!verdict.buildEligible || !verdict.witnessed) continue;
+    const failed = Object.entries(verdict.judges).filter(([provider, judge]) => !judge.calibrated && !judge.initial &&
+      !existsSync(join(path, 'replacement-' + provider)));
+    if (!failed.length) continue;
+    for (const [provider] of failed) {
+      const { stdout } = await runFile(process.execPath,
+        [join(root, 'tools/look/gauntlet-replace-judge.mjs'), path, provider], { cwd: root });
+      console.log(stdout.trim());
+    }
+    count++;
   }
-  if (!selected.size) { console.log('No sealed packets need a calibration retry'); return; }
-  await run(directory, args, selected);
+  if (!count) console.log('No eligible packets need a calibration retry');
+  if (count && existsSync(assignments)) {
+    const { stdout } = await runFile(process.execPath,
+      [join(root, 'tools/look/zone-report.mjs'), 'audit', queue.report, '--progress'], { cwd: root });
+    console.log(stdout.trim());
+  }
 }
 
 function spreadNative(report, pending, attempted, limit) {
