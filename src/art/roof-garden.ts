@@ -40,10 +40,11 @@ export function turfPigment(): THREE.DataTexture {
 
 /** Root-bound sheets of sod overlap across the pitch. Their broad backs meet
  * at the ridge and the lower, scalloped tongues roll back underneath. */
-export function roofShoulders(leaf: Geo, length: number, seed: number, surface: Surface, deepTurf = false): void {
+export function roofShoulders(leaf: Geo, length: number, seed: number, surface: Surface, deepTurf = false, weathered = false): void {
   const rand = mulberry32(seed*127+18019);
   const positions: number[] = [], indices: number[] = [], colors: number[] = [];
   const color = new THREE.Color();
+  const dampMoss = new THREE.Color(0x485f42), dryGrass = new THREE.Color(0xbb9c59);
   const count = Math.max(2, Math.round(length/3.7));
   const rows = [[.024,.08],[0,.28],[.040,.47],[.12,.57],[.29,.61],
     [.50,.59],[.71,.48],[.87,.39],[1,.12]];
@@ -82,6 +83,18 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
           const moss=layer ? (bank%3===1?0x8da94d:0xa4af56) : (bank%3===2?0x718d4a:0x74934e);
           const dye=j===0 ? 0x35432c : j===1 ? 0x496236 : j===2 ? rich : moss;
           color.setHex(dye);
+          if (weathered && j > 1) {
+            // Moist pockets and straw follow the turn of the existing sheet.
+            // Keep the crest, underside and thin return in their original dyes.
+            const edge = THREE.MathUtils.smoothstep(v, .025, .16) *
+              (1 - THREE.MathUtils.smoothstep(v, .38, .77)) *
+              (1 - THREE.MathUtils.smoothstep(angle, 1.22, 1.53));
+            const field = Math.sin(x * 1.43 + phase + v * 4.6) +
+              .55 * Math.sin(x * 3.1 - phase - v * 8.2);
+            const dry = THREE.MathUtils.smoothstep(field, .08, .85);
+            color.lerp(dampMoss, edge * (1-dry) * .81);
+            color.lerp(dryGrass, edge * dry * .84);
+          }
           const wash=.90+.14*patch+.065*Math.sin(u*8.5-v*3.7);
           colors.push(color.r*wash,color.g*wash,color.b*wash);
           if (!i || !j) continue;
@@ -105,6 +118,20 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
           color.setHex(low?0x546c38:0x70893b);colors.push(color.r,color.g,color.b);
         }
         if(side===1) indices.push(tip,tip+2,tip+1);else indices.push(tip,tip+1,tip+2);
+        if (weathered && layer === 0 && Math.cos(u*6+phase) > -.28) {
+          // Short straw and grass tips part beside the existing root fringe.
+          // Their bases share the cut face and their tips stay above its roots.
+          const shoot=positions.length/3;
+          for (const [t,drop] of [[.54,0],[.74,0],[.95,.61]]) {
+            const x=THREE.MathUtils.lerp(positions[e*3],positions[f*3],t);
+            const y=THREE.MathUtils.lerp(positions[e*3+1],positions[f*3+1],t);
+            const z=THREE.MathUtils.lerp(positions[e*3+2],positions[f*3+2],t);
+            positions.push(x,y-size*drop,z+side*(.008+drop*.047));
+            color.setHex(drop ? 0xa99c55 : 0x768649);
+            colors.push(color.r,color.g,color.b);
+          }
+          if(side===1) indices.push(shoot,shoot+2,shoot+1);else indices.push(shoot,shoot+1,shoot+2);
+        }
       }
     }
   }
@@ -117,8 +144,8 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
 }
 
 export function roofGarden(leaf: Geo, sod: Geo, length: number, seed: number, surface: Surface,
-    bedSurface: Surface = surface, deepTurf = false) {
-  roofShoulders(sod,length,seed,bedSurface,deepTurf);
+    bedSurface: Surface = surface, deepTurf = false, weathered = false) {
+  roofShoulders(sod,length,seed,bedSurface,deepTurf,weathered);
   const rng = mulberry32(seed + 21811);
   const fern: Paint = [0x28452f, 0x688642], moss: Paint = [0x476631, 0x96a941];
   const sedum: Paint = [0x648136, 0xb1b54a], sprout: Paint = [0x365936, 0x729844];
