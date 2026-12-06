@@ -100,7 +100,20 @@
       "golden/07-canopy@d",
       "dense-desktop/cell-10-01@11"
     ],
-    "weather": "Each clear/rain pair uses the same authored grounded segment, heading and game hour. Capture the actual rain system under normal gameplay input, and preserve distinct sky/light context in pair receipts."
+    "weather": "Each clear/rain pair uses the same authored grounded segment, heading and game hour. Capture the actual rain system under normal gameplay input, and preserve distinct sky/light context in pair receipts.",
+    "pigmentProxy": {
+      "meaning": "The share of pink/violet pixels in a fixed flower-bearing region. This excludes other flower colors and cannot count stems or distinguish all scenery pixels. Compare the proxy together with manual bloom and contact observations.",
+      "hueDegreesInclusive": [245, 339],
+      "saturationMinimum": 0.24,
+      "valueMinimum": 0.31,
+      "normalizedRegionsXYWH": {
+        "golden/06-meadow-awake@d": [0.02, 0.54, 0.45, 0.42],
+        "zone/meadow-ford@d": [0.70, 0.82, 0.26, 0.15],
+        "zone/thicket-dell@d": [0.44, 0.62, 0.51, 0.34],
+        "golden/07-canopy@d": [0.27, 0.68, 0.37, 0.27],
+        "dense-desktop/cell-10-01@11": [0.02, 0.38, 0.96, 0.57]
+      }
+    }
   },
   "weatherCameraLock": "../benchmarks/round-11-weather-camera-lock.json"
 }
