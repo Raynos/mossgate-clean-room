@@ -1,0 +1,7 @@
+# Round 25 white and blue flower range
+
+Both calibrated reviewers saw grouped attached heads in the exact and nearer portrait views. Codex failed the prior and passed the candidate at both distances. Opus passed both builds but preferred the candidate's readability at both distances. The farther portrait stays split. Opus could not identify the feature in either build and Codex passed both. The full three-distance criterion remains open.
+
+Both reviewers still saw the separated foreground cups at the close desktop control. Three pink-distance comparisons and all eight named sunny, rainy and village controls passed strict non-loss. Opus already could not identify the protected bells in the nearer pink frame and gave the same binary answer on both builds.
+
+All twelve new offsets passed capsule, dry ground and camera clearance in both builds. Both same-build repeats reproduced byte-for-byte, and both reviewers gave all twelve comparisons strict non-loss. Their 25-metre squares were familiar from the historical sweep, and their literal origins were at least 0.75 m from those already recorded. The separately seeded headings, elevations and camera positions were frozen before candidate image review. All eight packets calibrated on their initial runs. The localized recovery earns no counted loop because the required far view still lacks a paired pass. [Concealed origin lock](round-25-holdout.json) · [Sealed evidence](round-25/capture-summary.json)
