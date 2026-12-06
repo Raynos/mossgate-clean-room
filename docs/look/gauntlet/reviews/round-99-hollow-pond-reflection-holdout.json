@@ -1,0 +1,338 @@
+{
+  "predecessor": {
+    "source": "623f708ab21f94c29d84b7e86cf9dfa3e6554b9e",
+    "url": "http://127.0.0.1:5498",
+    "bundle": "index-BDM9Pw7K.js",
+    "sha256": "300bdfcce9a07d7a089991d6974d502319294203fb63e36258146d0faec696d7"
+  },
+  "registration": "1a2a4c5b2a7365d26d09cfaa614ca9f2cb8fae32",
+  "seedCommitment": "8394cc61de53b0ab86ba1fad8ccdf24fe488a86366a8aa50e3a676dee80cdb24",
+  "methodSha256": "270fda80c302b36790ae02a720bfca4273e92f870898903f4cabfd24c1cbc52b",
+  "screenSha256": "23b2404167a9bdb7f267611dd5d2fa55757caa4c7a8cd4bfca28e67e24f2107b",
+  "poolSha256": "c403c2b2ed29d2a97590898d8a6ed5012de8c08be28f99c05b904bb35a900839",
+  "privateDrawSha256": "4941660d6ed07185240449cf2fbbc036adf18615fa547157095dffd7fa3c3424",
+  "poolCount": 48,
+  "captured": 16,
+  "strata": {
+    "clear-daytime/desktop": 2,
+    "clear-daytime/portrait": 2,
+    "dawn-bank/desktop": 2,
+    "dawn-bank/portrait": 2,
+    "dawn-upper/desktop": 2,
+    "dawn-upper/portrait": 2,
+    "trusted-rain/desktop": 2,
+    "trusted-rain/portrait": 2
+  },
+  "nativeControls": [
+    {
+      "id": "features/day-dawn",
+      "layout": "desktop",
+      "alias": "village-dawn",
+      "targetAliases": [
+        "village-dawn",
+        "day-dawn",
+        "hollow-pond"
+      ],
+      "imageSha256": "3a2a847c84ad3232217db01a128738809d2697be9a95c0d3a2c1e0a09ae9e9b0",
+      "reflectionHeight": 235.15,
+      "moved": null,
+      "trustedEvents": []
+    },
+    {
+      "id": "features/day-dawn",
+      "layout": "portrait",
+      "alias": "village-dawn",
+      "targetAliases": [
+        "village-dawn",
+        "day-dawn",
+        "hollow-pond"
+      ],
+      "imageSha256": "f9d4f28b2171596084d89c43198e084d28aa4a59f22fb40d633ce4bb1930bf29",
+      "reflectionHeight": 235.15,
+      "moved": null,
+      "trustedEvents": []
+    },
+    {
+      "id": "golden/02-hollow-morning",
+      "layout": "desktop",
+      "alias": "hollow-morning",
+      "targetAliases": [
+        "02-hollow-morning"
+      ],
+      "imageSha256": "cad0e56c60b7f91065bcc6a0ea9a5943dc20c20ca2b9e09b07fedcb83958967c",
+      "reflectionHeight": 235.15,
+      "moved": null,
+      "trustedEvents": []
+    },
+    {
+      "id": "golden/02-hollow-morning",
+      "layout": "portrait",
+      "alias": "hollow-morning",
+      "targetAliases": [
+        "02-hollow-morning"
+      ],
+      "imageSha256": "11ffe50b7d79a042aaa7cdeb8f995ac5ec3c37fa04812e82713983b9ea7f36d0",
+      "reflectionHeight": 235.15,
+      "moved": null,
+      "trustedEvents": []
+    },
+    {
+      "id": "reachable/hollow-pond-east",
+      "layout": "desktop",
+      "alias": "east-bank-movement",
+      "targetAliases": [
+        "village-dawn",
+        "day-dawn",
+        "hollow-pond"
+      ],
+      "imageSha256": "a51a359e7532c073e0884b736bd807bb37f7b4cc0b15996c74866991137ba17b",
+      "reflectionHeight": 235.15,
+      "moved": 3.3471606050524083,
+      "trustedEvents": [
+        "keydown",
+        "keyup"
+      ]
+    },
+    {
+      "id": "reachable/hollow-pond-east",
+      "layout": "portrait",
+      "alias": "east-bank-movement",
+      "targetAliases": [
+        "village-dawn",
+        "day-dawn",
+        "hollow-pond"
+      ],
+      "imageSha256": "b978fa73d76d109e3b7e0ae419f56e1c17f51e2f36bc58ef9ad7998e70acff96",
+      "reflectionHeight": 235.15,
+      "moved": 3.3471606050524083,
+      "trustedEvents": [
+        "keydown",
+        "keyup"
+      ]
+    },
+    {
+      "id": "reachable/hollow-pond-west-rain",
+      "layout": "desktop",
+      "alias": "rain-bank-movement",
+      "targetAliases": [
+        "hollow-rain",
+        "hollow-pond",
+        "village-dawn"
+      ],
+      "imageSha256": "4288c457a591574cf74ee9f7055bc86f0d0c80f0245ceb617767826db4ccb11a",
+      "reflectionHeight": 235.15,
+      "moved": 3.347176122427772,
+      "trustedEvents": [
+        "keydown",
+        "keyup"
+      ]
+    },
+    {
+      "id": "reachable/hollow-pond-west-rain",
+      "layout": "portrait",
+      "alias": "rain-bank-movement",
+      "targetAliases": [
+        "hollow-rain",
+        "hollow-pond",
+        "village-dawn"
+      ],
+      "imageSha256": "fd9ccd77d2f2193a72200a844b72b4dfc4bb647e73d72f4d7fc45a23d49c3e32",
+      "reflectionHeight": 235.15,
+      "moved": 3.347176122427772,
+      "trustedEvents": [
+        "keydown",
+        "keyup"
+      ]
+    },
+    {
+      "id": "zone/hollow-pond",
+      "layout": "desktop",
+      "alias": "pond-bank-and-lilies",
+      "targetAliases": [
+        "hollow-pond"
+      ],
+      "imageSha256": "b62f4387e93f6e4835070cf3bc75d68a71d229f82b617e00ba1dc696b08a3518",
+      "reflectionHeight": 235.15,
+      "moved": null,
+      "trustedEvents": []
+    },
+    {
+      "id": "zone/hollow-pond",
+      "layout": "portrait",
+      "alias": "pond-bank-and-lilies",
+      "targetAliases": [
+        "hollow-pond"
+      ],
+      "imageSha256": "fd7cb2bc054abfb39f34d19d0960be77a6b9fe377d6689c6da1d0e33577c4b2b",
+      "reflectionHeight": 235.15,
+      "moved": null,
+      "trustedEvents": []
+    },
+    {
+      "id": "zone/meadow-millpond",
+      "layout": "desktop",
+      "alias": "mill-pond",
+      "targetAliases": [
+        "06-meadow-awake",
+        "meadow-awake"
+      ],
+      "imageSha256": "57a658aeabd17f700426770d000564e71108095c56629f93e67d37a728f99f6b",
+      "reflectionHeight": 262,
+      "moved": null,
+      "trustedEvents": []
+    },
+    {
+      "id": "zone/meadow-millpond",
+      "layout": "portrait",
+      "alias": "mill-pond",
+      "targetAliases": [
+        "06-meadow-awake",
+        "meadow-awake"
+      ],
+      "imageSha256": "218a4445fd8b0b7372298a890ffaf9afd64d0f396cbde9248062401e53df561f",
+      "reflectionHeight": 262,
+      "moved": null,
+      "trustedEvents": []
+    },
+    {
+      "id": "zone/ridge-tarn",
+      "layout": "desktop",
+      "alias": "ridge-tarn",
+      "targetAliases": [
+        "10-high-beacon",
+        "11-leap-dusk"
+      ],
+      "imageSha256": "6b0670a760d8fc3700c97e8525ff80a37240df2428cf41fa2c76dad744a224c7",
+      "reflectionHeight": 367.6,
+      "moved": null,
+      "trustedEvents": []
+    },
+    {
+      "id": "zone/ridge-tarn",
+      "layout": "portrait",
+      "alias": "ridge-tarn",
+      "targetAliases": [
+        "10-high-beacon",
+        "11-leap-dusk"
+      ],
+      "imageSha256": "a996e029e56fff0b23daa2537ab14dfa97b4467a983249d0a5abbc388729a961",
+      "reflectionHeight": 367.6,
+      "moved": null,
+      "trustedEvents": []
+    }
+  ],
+  "smallestWithinStratumEyeSeparationMetres": 5.961936346020692,
+  "smallestWithinStratumFootSeparationMetres": 5.754175472299322,
+  "captureRanges": {
+    "open": [
+      54,
+      103
+    ],
+    "lily": [
+      35,
+      118
+    ],
+    "bank": [
+      5,
+      28
+    ],
+    "waterHeightCss": [
+      93.16913021417938,
+      447.9841334565681
+    ],
+    "lilyWaterRgb": [
+      30,
+      134
+    ],
+    "bankWaterRgb": [
+      25,
+      142
+    ]
+  },
+  "compiledScene": {
+    "hour": 6.399999999999999,
+    "rain": 0,
+    "overcast": 0,
+    "waterline": 235.15,
+    "colliders": {
+      "count": 2746,
+      "sha256": "085391dfd6e6daaab822b22f6ea9c1b85af1b9d5c79b54b68191e07c3f9f8621"
+    },
+    "trunks": {
+      "count": 388,
+      "sha256": "24eff8792902b415848d991e233b998700a45d7a7b2498709884c93de1a8c4b2"
+    },
+    "lilySampleCount": 118,
+    "pondBed": {
+      "count": 104,
+      "sha256": "2d3522a8e019e43dc8d995acd8aa80298eaceb91d6fe47740b902e4d478cdf02"
+    },
+    "lilyGeometry": {
+      "count": 118,
+      "sha256": "81426b18574f3be31d1ed78fcd9a76d87c5652dfbb9131f234dfaefb55f36501"
+    },
+    "waterVertices": 774,
+    "triangles": 530,
+    "fires": [
+      "barrow_gate",
+      "barrow_king",
+      "barrow_road1",
+      "barrow_road2",
+      "barrow_step1",
+      "barrow_step2",
+      "barrow_step3",
+      "beacon_bog",
+      "beacon_downs",
+      "beacon_quarry",
+      "beacon_ridge",
+      "bog_causeway",
+      "bog_mill",
+      "bog_reeds",
+      "bog_stones",
+      "cold_hearth",
+      "deep_stair1",
+      "deep_stair2",
+      "downs_barrow",
+      "downs_ninewicks",
+      "downs_tumble",
+      "downs_wall",
+      "drowned_hall",
+      "drowned_steps",
+      "drowned_wheel",
+      "giant_knee",
+      "giant_palm",
+      "giant_shoulder",
+      "glow_sky",
+      "glow_swings",
+      "glow_updraft",
+      "hollow_gate",
+      "hollow_pond",
+      "hollow_shrine",
+      "hush_rest",
+      "market_hearth",
+      "meadow_ford",
+      "meadow_green",
+      "meadow_mill",
+      "meadow_stile",
+      "quarry_boots",
+      "quarry_floor",
+      "quarry_rim",
+      "quarry_road",
+      "ridge_crag",
+      "ridge_pass",
+      "ridge_saddle",
+      "ridge_tarn",
+      "root_arch",
+      "root_fall",
+      "root_pool",
+      "thicket_canopy",
+      "thicket_dell",
+      "thicket_edge",
+      "thicket_oak",
+      "thornring"
+    ],
+    "chapter": true,
+    "level": 19
+  },
+  "validation": "Exact rendered photo SHA and grounded footprint for every pose. Numeric photo contrasts use actual JPEG samples at native projected water, lily and bank locations. They are descriptive color separation, not an object-ID visibility pass. The optional GPU ID check stopped at a one-code restore difference after the first original photo repeated byte-identically."
+}
