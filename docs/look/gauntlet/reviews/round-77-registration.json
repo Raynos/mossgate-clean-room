@@ -1,0 +1,49 @@
+{
+  "seedCommitment": "round-77-seed.json",
+  "discoveryCommit": "cd3f413c3d41ca4966619ff04fabfe26e2bb0706",
+  "defect": {
+    "id": "VH-10-pond-margin-clearances",
+    "binary": "In the four exact released R72 poses, maintain a readable broken planted bank while clearing the visual west path of standing faceted boulders, opening water past the east reed tips, and separating the cap ends, working jetty planks and natural reflected water. No solid overlap between added rim and deck. Keep east and west walks, flowers, dusk sky, clear open water and jetty collision."
+  },
+  "required": [
+    {
+      "id": "dense-portrait-focus-west-revetment-1-0",
+      "source": "../mossgate-remaster-artifacts/round-72",
+      "pose": "f247246a20eab17695136c0e7d42adf3992e301729d6a771c8eb06768fe152f7",
+      "before": "0e4756ad0cf3c4178396307150a95ae721875a03a8393a7856707b91837a1745"
+    },
+    {
+      "id": "dense-portrait-focus-west-revetment-12-0",
+      "source": "../mossgate-remaster-artifacts/round-72",
+      "pose": "48321feebd2b3c019fa044e19c83568113b597c09d3c2b71029cf511a3b10038",
+      "before": "45876fa49973989caea14952ba554ef42f532e88ca0207e93a53d4c4f87f3d57"
+    },
+    {
+      "id": "dense-portrait-focus-east-revetment-6-0",
+      "source": "../mossgate-remaster-artifacts/round-72",
+      "pose": "9810807c89590aeea119b3b7c01062af40da5535d66e9ac0fb17d52df46348ee",
+      "before": "93a03a4c5a693a859934187d49da193851620e3376af4069893579b9bd6e128d"
+    },
+    {
+      "id": "dense-desktop-focus-south-raft-sightline-15-0",
+      "source": "../mossgate-remaster-artifacts/round-72",
+      "pose": "cd0e2429d24a0cd31bf7c7b27b284890643e9a519e6ffbdcf5a6cd316196b30a",
+      "before": "d6786d9194c345594b65c9dcd1b71969efab0d6d673ef679e7f6fceaa1188ed7"
+    }
+  ],
+  "targets": [
+    "hollow-pond.webp",
+    "village-dawn-target.png"
+  ],
+  "guards": [
+    "zone/hollow-pond",
+    "features/day-dawn",
+    "features/day-dusk",
+    "reachable/hollow-pond-east",
+    "reachable/hollow-pond-east-rain",
+    "reachable/hollow-pond-west",
+    "reachable/hollow-pond-west-rain",
+    "reachable/hollow-pond-west-dusk"
+  ],
+  "measurement": "Native buildHollow positions and indices, 6 cm horizontal grid of vertical ray intersections, terrain and true waterline cut, 6 pixel camera laydown for component identification. Source R72 turf and lily work is physically identical on R73. Verify R76 as immediate baseline."
+}
