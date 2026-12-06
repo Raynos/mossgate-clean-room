@@ -161,7 +161,7 @@ await Promise.all(['prior', 'candidate'].map(async role => {
       const suffix = '-' + role + (job.repeat ? '-repeat' : '');
       const image = join(output, job.stem + suffix + '.jpg');
       const receipt = join(output, job.stem + suffix + '.json');
-      const view = job.view ?? (job.entry.mode === 'dense-portrait' ? 'p' : 'd');
+      const view = job.view ?? (job.entry.mode?.endsWith('-portrait') ? 'p' : 'd');
       writeFileSync(image, picture);
       writeFileSync(receipt, JSON.stringify({ id: (routeMode ? 'route-stress/' : 'spatial/') + job.id, view, width: job.width, height: job.height, hud: false,
         cameraClass: routeMode ? 'frozen route stress lens' : 'frozen spatial lens', origin: job.entry.origin, frame: job.id.split('@').at(-1),
