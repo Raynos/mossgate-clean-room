@@ -198,6 +198,15 @@ function swardKind(world, x, z) {
 function screenCells(cells, underground, supportAt, cameraClearance, swardKind, hour) {
   const game = window.__mg;
   const camera = game.engine.camera;
+  const skyline = cells.some(cell => cell.focus?.surface === 'skyline') ? window.__holdoutSkyline : null;
+  const skylineMeshes = [];
+  if (skyline) {
+    game.engine.scene.updateMatrixWorld(true);
+    game.engine.scene.traverseVisible(mesh => {
+      if (mesh.isMesh && !mesh.isSkinnedMesh && camera.layers.test(mesh.layers) &&
+          mesh.material?.visible && !mesh.material.transparent && mesh.parent?.name !== 'grass') skylineMeshes.push(mesh);
+    });
+  }
   if (cells.some(cell => cell.habitat)) {
     game.world.sky.tod = hour / 24;
     game.world.sky.overcast = 0;
@@ -241,7 +250,12 @@ function screenCells(cells, underground, supportAt, cameraClearance, swardKind, 
         const range = cell.focus.distanceRange;
         if (range && (length < range[0] || length > range[1])) { reject('outside declared focus distance'); continue; }
         const unit = segment.map(value => value / length);
-        if (length < 2 || game.physics.sweep(eyeX, eyeY, eyeZ, ...unit, length, 0.05) < length - 0.5) {
+        if (length < 2) { reject('occluded focal point'); continue; }
+        if (cell.focus.surface === 'skyline') {
+          const ray = new skyline.Raycaster(new skyline.Vector3(eyeX, eyeY, eyeZ), new skyline.Vector3(...unit), 0.15);
+          const hit = ray.intersectObjects(skylineMeshes, false).find(row => row.object.material.side !== skyline.BackSide);
+          if (!hit || hit.object.name !== 'far-country') { reject('far country is obscured'); continue; }
+        } else if (game.physics.sweep(eyeX, eyeY, eyeZ, ...unit, length, 0.05) < length - 0.5) {
           reject('occluded focal point'); continue;
         }
         focusDistance = length;
@@ -269,6 +283,11 @@ try {
   await page.initScript('(' + seedBoot + ')(381725,' + startupTicks + ')');
   await page.open(new URL('/?title=0&look=cel', url).href);
   await page.eval('new Promise(resolve=>{const t=setInterval(()=>{if(window.__spatialBoot?.().ticks===' + startupTicks + '){clearInterval(t);resolve(true)}},100)})', 60000);
+  if (focus?.some(site => site.surface === 'skyline')) {
+    const geometrySource = readFileSync(resolve('node_modules/three/build/three.core.js'), 'utf8');
+    await page.eval(`import(URL.createObjectURL(new Blob([${JSON.stringify(geometrySource)}], {type:'text/javascript'})))
+      .then(module => { window.__holdoutSkyline = module; return true; })`, 60000);
+  }
   result = await page.eval(`(${screenCells})(${JSON.stringify(cells)}, ${underground}, (${supportAt}), (${dryCameraClearance}), (${swardKind}), ${hour})`, 60000);
 } finally {
   page.close();
