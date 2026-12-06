@@ -31,6 +31,8 @@ const REACHABLE_ROUTES = [
     start: [191, 230], stop: [196, 224], toward: [206.5, 212], target: '16-mill-wheel' },
   { ...MARKET_ROUTE, id: 'reachable/lantern-market-stalls', toward: [-48, 41] },
   { ...MARKET_ROUTE, id: 'reachable/lantern-market-wild-cap', toward: [-38, 34.5] },
+  { ...MARKET_ROUTE, id: 'reachable/lantern-market-drowned-passage', toward: [-32, 65],
+    passage: [[-42.3, 39.5], [-43, 46], [-38, 57]] },
 ];
 
 async function checkMarketMerchant(M, g, id, key, pointer) {
@@ -64,63 +66,61 @@ async function checkMarketMerchant(M, g, id, key, pointer) {
   return { merchant: prompt.id, prompt: prompt.shown, interactionKey: 'KeyE', option: 'Browse lanterns', opened: true };
 }
 
-async function reachableRoute(M, A, route) {
-  MS.late(A);
-  A.clear();
-  const g = A.g;
-  if (route.beatenBoss && !g.trials.saved.beaten.includes(route.beatenBoss)) g.trials.saved.beaten.push(route.beatenBoss);
-  const { start: origin, stop, toward } = route.points?.(A) ?? route;
-  const [sx, sz] = origin, [tx, tz] = stop;
-  const heading = Math.atan2(tx - sx, tz - sz);
-  const arrival = () => Math.hypot(g.player.pos.x - tx, g.player.pos.z - tz) <= 1.35;
-  const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
-  const pointer = (target, type, attributes) => target.dispatchEvent(new PointerEvent(type, {
-    bubbles: true, cancelable: true, pointerId: 51, ...attributes,
-  }));
-  const moved = () => g.player.pos.toArray();
+function reachKeys(type, code) {
+  window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
+}
 
-  A.place(sx, sz, heading, route.spawnY);
-  if (route.weather) { await A.weather(route.weather); await M.secs(2); }
-  await M.frames(18);
+function reachPointer(target, type, attributes) {
+  target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 51, ...attributes }));
+}
+
+async function walkReachable(M, g, route, stop) {
+  const [tx, tz] = stop;
+  const moved = () => g.player.pos.toArray();
+  const arrival = () => Math.hypot(g.player.pos.x - tx, g.player.pos.z - tz) <= 1.35;
   const start = moved();
   const walkStart = window.__media.frame;
-  key('keydown', 'KeyW');
+  reachKeys('keydown', 'KeyW');
   let arrived;
-  let floorSamples = 0, invalidFloorSamples = 0, minimumCeiling = Infinity;
+  let floorSamples = 0, invalidFloorSamples = 0, minimumCeiling = Infinity, nearestWildStemM = Infinity;
   const clearArrival = () => {
     if (route.merchant) {
       const { x, y, z } = g.player.pos;
       floorSamples++;
       minimumCeiling = Math.min(minimumCeiling, g.world.H.ceilAt(x, z) - y);
       if (!g.physics.fitsPlayer(x, y + 0.08, z) || !g.world.caves.isUnder(x, y, z)) invalidFloorSamples++;
+      if (route.passage) nearestWildStemM = Math.min(nearestWildStemM, Math.hypot(x + 38, z - 34.5));
     }
     return arrival();
   };
   try {
     arrived = await M.until(clearArrival, route.walkLimit ?? 150);
   } finally {
-    key('keyup', 'KeyW');
+    reachKeys('keyup', 'KeyW');
     // The original touch build needs an ordinary centred stick release when
     // switching from the physical keyboard back to touch.
     if (route.merchant && g.input.touch) {
       const stick = { pointerType: 'touch', clientX: innerWidth * 0.17, clientY: innerHeight * 0.70 };
-      pointer(g.ui, 'pointerdown', stick);
-      pointer(window, 'pointerup', stick);
+      reachPointer(g.ui, 'pointerdown', stick);
+      reachPointer(window, 'pointerup', stick);
     }
   }
   const walkFrames = window.__media.frame - walkStart;
   const keyReleasedAt = moved();
   await M.frames(18);
-  if (!arrived || !g.player.grounded) throw Error('Road stop not reached: ' + route.id + ' at ' + moved().join(', '));
-  let market;
-  if (route.merchant) {
-    if (invalidFloorSamples || minimumCeiling < 1.8) {
-      throw Error('Invalid market clearance: ' + invalidFloorSamples + ' failed frames over ' + floorSamples);
-    }
-    market = { ...await checkMarketMerchant(M, g, route.merchant, key, pointer), floorSamples, minimumCeiling,
-      invalidFloorSamples, touchStickRelease: g.input.touch };
+  if (!arrived || !g.player.grounded) {
+    throw Error('Road stop ' + stop.join(', ') + ' not reached: ' + route.id + ' at ' + moved().join(', '));
   }
+  const controls = { start, stop, keyReleasedAt, walkFrames, walkKey: 'KeyW' };
+  if (!route.merchant) return { controls };
+  if (invalidFloorSamples || minimumCeiling < 1.8) {
+    throw Error('Invalid market clearance: ' + invalidFloorSamples + ' failed frames over ' + floorSamples);
+  }
+  return { controls, clearance: { floorSamples, minimumCeiling, invalidFloorSamples, touchStickRelease: g.input.touch,
+    ...(route.passage ? { nearestWildStemM } : {}) } };
+}
 
+async function aimReachable(M, g, toward) {
   const [lookX, lookZ] = toward;
   const targetYaw = Math.atan2(lookX - g.player.pos.x, lookZ - g.player.pos.z);
   const diff = g.cam.yaw - targetYaw;
@@ -132,42 +132,74 @@ async function reachableRoute(M, A, route) {
     const pixels = angle * Math.min(innerWidth, innerHeight) / 2.6;
     const samples = Math.max(1, Math.ceil(Math.abs(pixels) / 3.9));
     const input = { pointerType: 'touch', clientX: x0, clientY: y };
-    pointer(g.ui, 'pointerdown', input);
+    reachPointer(g.ui, 'pointerdown', input);
     for (let i = 1; i <= samples; i++) {
       await M.frames(1);
-      pointer(window, 'pointermove', { ...input, clientX: x0 + pixels * i / samples });
+      reachPointer(window, 'pointermove', { ...input, clientX: x0 + pixels * i / samples });
     }
-    pointer(window, 'pointerup', { ...input, clientX: x0 + pixels });
+    reachPointer(window, 'pointerup', { ...input, clientX: x0 + pixels });
     orbit = { kind: 'touch look drag', pixels, samples };
   } else {
     if (!g.input.cursor) {
-      key('keydown', 'KeyX');
+      reachKeys('keydown', 'KeyX');
       await M.frames(1);
-      key('keyup', 'KeyX');
+      reachKeys('keyup', 'KeyX');
       await M.frames(24);
     }
     if (!g.input.cursor) throw Error('Desktop free mouse could not be enabled');
     const pixels = Math.round(angle / 0.0023);
     const samples = Math.max(1, Math.ceil(Math.abs(pixels) / 36));
     const input = { pointerType: 'mouse', button: 2, clientX: innerWidth * 0.5, clientY: innerHeight * 0.3 };
-    pointer(g.ui, 'pointerdown', { ...input, buttons: 2 });
+    reachPointer(g.ui, 'pointerdown', { ...input, buttons: 2 });
     for (let i = 1; i <= samples; i++) {
       await M.frames(1);
       const movementX = Math.round(pixels * i / samples) - Math.round(pixels * (i - 1) / samples);
-      pointer(window, 'pointermove', { ...input, buttons: 2, movementX });
+      reachPointer(window, 'pointermove', { ...input, buttons: 2, movementX });
     }
-    pointer(window, 'pointerup', { ...input, buttons: 0 });
+    reachPointer(window, 'pointerup', { ...input, buttons: 0 });
     orbit = { kind: 'right mouse drag', pixels, samples };
   }
   await M.frames(26);
   const error = Math.atan2(Math.sin(g.cam.yaw - targetYaw), Math.cos(g.cam.yaw - targetYaw));
   if (Math.abs(error) > 0.04 || g.cam.inCine || M.hold) throw Error('Gameplay orbit missed the target heading: ' + error);
-  const player = moved();
+  return { orbit, sightline: toward, headingError: error };
+}
+
+async function reachableRoute(M, A, route) {
+  MS.late(A);
+  A.clear();
+  const g = A.g;
+  if (route.beatenBoss && !g.trials.saved.beaten.includes(route.beatenBoss)) g.trials.saved.beaten.push(route.beatenBoss);
+  const { start: [sx, sz], stop, toward } = route.points?.(A) ?? route;
+  const heading = Math.atan2(stop[0] - sx, stop[1] - sz);
+  A.place(sx, sz, heading, route.spawnY);
+  if (route.weather) { await A.weather(route.weather); await M.secs(2); }
+  await M.frames(18);
+  const first = await walkReachable(M, g, route, stop);
+  let market;
+  if (route.merchant) {
+    market = { ...await checkMarketMerchant(M, g, route.merchant, reachKeys, reachPointer), ...first.clearance };
+  }
+  let passage;
+  if (route.passage) {
+    const legs = [];
+    for (const waypoint of route.passage) {
+      const aim = await aimReachable(M, g, waypoint);
+      const { controls, clearance } = await walkReachable(M, g, route, waypoint);
+      legs.push({ ...aim, ...controls, ...clearance, player: g.player.pos.toArray() });
+    }
+    const zone = g.world.caves.zoneAt(g.player.pos.x, g.player.pos.z);
+    if (zone !== 'drowned') throw Error('The hero did not enter the Drowned Places passage: ' + zone);
+    passage = { legs, zone };
+  }
+  const aim = await aimReachable(M, g, toward);
+  const player = g.player.pos.toArray();
+  const keyReleasedAt = (passage?.legs.at(-1) ?? first.controls).keyReleasedAt;
   const postKeyupDrift = Math.hypot(player[0] - keyReleasedAt[0], player[2] - keyReleasedAt[2]);
-  M.reachable = { route: route.id, target: route.target, start, stop, keyReleasedAt,
-    player, postKeyupDrift, walkFrames, walkKey: 'KeyW',
-    orbit, sightline: toward, headingError: error, grounded: g.player.grounded,
+  M.reachable = { route: route.id, target: route.target, ...first.controls,
+    player, postKeyupDrift, ...aim, grounded: g.player.grounded,
     ...(market ? { market } : {}),
+    ...(passage ? { passage } : {}),
     ...(route.beatenBoss ? { priorBossDefeat: route.beatenBoss } : {}) };
 }
 
