@@ -1,5 +1,7 @@
 // Mossgate Hollow itself: the walled yard round the pond, and everyone's place in it.
+import { Vector3 } from 'three';
 import { mulberry32 } from '../core/math';
+import { shrineOffering } from '../art/shrine-offering';
 import { lilyRaft, pondRevetment, wetBankRadius } from '../art/pond-garden';
 import { PropSet, C, barrel, basket, bench, brazier, cottage, crate, fence, hewnStone, hayBale, kiln, lanternPost, menhir, pedlarCart, signPost, stall, stoneWall, woodPile } from '../art/kit';
 import type { NpcId } from '../data/roster';
@@ -32,8 +34,22 @@ export const HOLLOW_NPCS: Partial<Record<NpcId, [number, number, number]>> = Obj
   Object.entries(NPC_PLAN).map(([k, v]) => [k, [v[0] * K, v[1] * K, v[2]]]),
 );
 
+class HollowProps extends PropSet {
+  readonly offeringCenter = new Vector3();
+  offeringYaw = 0;
+
+  override build(...args: Parameters<PropSet['build']>) {
+    const group = super.build(...args);
+    const offering = shrineOffering();
+    offering.position.copy(this.offeringCenter);
+    offering.rotation.y = this.offeringYaw;
+    group.add(offering);
+    return group;
+  }
+}
+
 export function buildHollow(H: Heights): PropSet {
-  const ps = new PropSet();
+  const ps = new HollowProps();
   const r = mulberry32(77);
   const gh = (x: number, z: number) => H.h(x, z);
   const face = (x: number, z: number, tx = P.pond[0], tz = P.pond[1]) => Math.atan2(tx - x * K, tz - z * K);
@@ -171,7 +187,8 @@ export function buildHollow(H: Heights): PropSet {
   });
 
   // ---- the moss shrine, with its brazier
-  put(-31, -18, face(-31, -18), 1, () => {
+  const shrineYaw = face(-31, -18);
+  put(-31, -18, shrineYaw, 1, () => {
     const S = ps.stone, L = ps.leaf;
     hewnStone(S, 0, -0.14, -0.68, 3.76, 0.36, 1.95, 0x676c62, 0xb2aa91);
     // Stone piers, joints and a cap with bearing at both ends.
@@ -193,9 +210,8 @@ export function buildHollow(H: Heights): PropSet {
       hewnStone(S, x, 2.41, -0.41, width, 0.47, 0.29, col, top);
     lintelMoss(L);
     hewnStone(S, 0, 0.22, -0.84, 1.47, 0.54, 0.90, 0x73796d, 0xa6a991);
-    hewnStone(S, 0, 0.74, -0.84, 1.70, 0.15, 1.02, 0x878b7d, 0xd1ccb0);
-    S.lathe([[0.05,0],[0.20,0.04],[0.28,0.12],[0.27,0.16],[0.16,0.13]], 10, [0,0.89,-0.84], {color:0x817c68,colorTop:0xc4b99b});
-    ps.glowG.ico(0.245, 1, [0, 1.32, -0.84, 0, 0.4, 0, 1, 1.08, 1], {color:0xb8ef8a,colorTop:0xedffb4});
+    ps.offeringCenter.copy(ps.world(0, 1.32, -0.84));
+    ps.offeringYaw = shrineYaw;
     for (let i = 0; i < 5; i++) { const a = -0.6 + i * 0.3; S.ico(0.22, 0, [Math.sin(a) * 2.2, 0.38, Math.cos(a) * 2.2], { color: C.stoneLight, flat: true, lumpy: 0.05, seed: i }); }
     ps.box(0, 1.4, -0.9, 1.9, 1.6, 0.6);
     ps.spot('poi:shrine', 0, 0, 2.6);
