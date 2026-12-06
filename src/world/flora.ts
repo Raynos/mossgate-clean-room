@@ -4,7 +4,7 @@ import { STAMPEDE_CLEARINGS } from './stampede';
 import * as THREE from 'three';
 import { Geo } from '../art/geo';
 import { fbm, mulberry32, segDist, type Rng } from '../core/math';
-import { InstanceField } from '../render/instances';
+import { InstanceField, type KindDef } from '../render/instances';
 import { toon } from '../render/toon';
 import { waterAt } from '../render/water';
 import { DRESSING_CLEARINGS } from './dressing-clearings';
@@ -69,9 +69,12 @@ function canopy(g: Geo, r: Rng, blobs: [number, number, number, number][], botto
   }
 }
 
-function buildTree(kind: TreeKind, lod: 0 | 1, seed: number, sheltered = false): THREE.BufferGeometry {
+type RootBed = (vertex: THREE.Vector3) => void;
+
+function buildTree(kind: TreeKind, lod: 0 | 1, seed: number, sheltered = false, bed?: RootBed): THREE.BufferGeometry {
   const g = new Geo();
   const r = mulberry32(seed);
+  let rootVertices = 0;
   const det = lod === 0 ? 1 : 0;
   const seg = lod === 0 ? 7 : 5;
   if (kind === 'oak') {
@@ -79,7 +82,21 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number, sheltered = false):
     g.sweep([[0,-0.12,0,0.81],[0.08,1.12,0.13,0.55],[-0.12,2.48,0.08,0.45],
       [0.22,3.64,-0.05,0.37],[0.46,5.61,-0.46,0.19]],
       seg, {color:bark,colorTop:barkTop,speckle:0.06});
-    if (lod === 0) {
+    if (bed) {
+      // Broad flutes leave the bole at different heights and narrow into the soil.
+      const roots = lod === 0 ? 6 : 4;
+      for (let i = 0; i < roots; i++) {
+        const angle = i * Math.PI * 2 / roots + r() * .46;
+        const dx = Math.cos(angle), dz = Math.sin(angle), bend = .09 * Math.sin(2*angle);
+        const reach = .98 + .38 * r();
+        g.sweep([[dx*.24,.94+r()*.25,dz*.24,.31],
+          [dx*.46,.58,dz*.46,.30], [dx*.70-dz*bend,.27,dz*.70+dx*bend,.21],
+          [dx*reach-dz*bend,.015,dz*reach+dx*bend,.115],
+          [dx*(reach+.25),-.19,dz*(reach+.25),.04]], lod === 0 ? 6 : 4,
+          {color:0x4e3e2d,colorTop:0x79654b,speckle:.045}, .84);
+      }
+      rootVertices = g.vertexCount;
+    } else if (lod === 0) {
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * Math.PI*2 + r();
         g.limb(Math.cos(a)*0.35, 0.5, Math.sin(a)*0.35, Math.cos(a)*1.15, -0.2, Math.sin(a)*1.15,
@@ -147,7 +164,21 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number, sheltered = false):
     canopy(g, r, [[0, 3.4, 0, 1.7], [1.3, 3.0, 0.4, 1.2], [-1.2, 3.1, -0.4, 1.25]], 0x3f8236, 0x93c552, det, 0.8);
     if (lod === 0) canopy(g, r, [[0.5, 4.1, 0.3, 0.8], [-0.7, 3.8, 0.5, 0.7], [1.5, 3.5, -0.2, 0.65], [-1.3, 3.6, -0.8, 0.6], [0.1, 3.4, -1.3, 0.6]], 0xf7b8cc, 0xfff0f4, 1, 0.6);
   }
-  return g.build();
+  const mesh = g.build();
+  if (bed && rootVertices) {
+    const p = mesh.getAttribute('position'), normals = mesh.getAttribute('normal');
+    const original = new Float32Array(normals.array), vertex = new THREE.Vector3();
+    for (let i=0; i<rootVertices; i++) {
+      vertex.fromBufferAttribute(p,i);
+      if (vertex.y > 1.2) continue;
+      bed(vertex);
+      p.setXYZ(i,vertex.x,vertex.y,vertex.z);
+    }
+    mesh.computeVertexNormals();
+    // The crown retains the original artist-authored normals and pigment.
+    (normals.array as Float32Array).set(original.subarray(rootVertices*3),rootVertices*3);
+  }
+  return mesh;
 }
 
 // The tarn and its glacial banks share water-rounded grey stone.
@@ -314,6 +345,7 @@ export function buildFlora(H: Heights): Flora {
     oak: [6.6, 3.6], birch: [5.6, 1.7], pine: [3.5, 1.9],
     willow: [4.1, 2.7], hawthorn: [3.25, 1.8], apple: [3.4, 2.1],
   };
+  const oakKinds = new Map<string, KindDef>();
   for (const k of Object.keys(crowns) as TreeKind[]) {
     const leaf = toon({ vertexColors: true, wind: 0.22, rim: 0.16, dabs: true, mottle: 0.22, treeCrown: crowns[k] });
     if (k === 'oak') {
@@ -322,10 +354,14 @@ export function buildFlora(H: Heights): Flora {
     }
     for (let v = 0; v < 2; v++) {
       const seed = 100 + v * 7 + k.length;
-      field.define(`${k}${v}`, { geo: buildTree(k, 0, seed), far: buildTree(k, 1, seed), mat: leaf, lodAt: 73, shadow: true });
-      if (k === 'oak') field.define(`woodlandOak${v}`, {
-        geo: buildTree(k, 0, seed, true), far: buildTree(k, 1, seed, true), mat: leaf, lodAt: 73, shadow: true,
-      });
+      const treeKind = { geo: buildTree(k,0,seed), far: buildTree(k,1,seed), mat: leaf, lodAt:73, shadow:true };
+      field.define(`${k}${v}`, treeKind);
+      if (k === 'oak') {
+        oakKinds.set(`oak${v}`, treeKind);
+        const woodland = { ...treeKind, geo: buildTree(k,0,seed,true), far: buildTree(k,1,seed,true) };
+        field.define(`woodlandOak${v}`,woodland);
+        oakKinds.set(`woodlandOak${v}`,woodland);
+      }
     }
   }
   const pollardLeaves = toon({ vertexColors:true, wind:.16, rim:.12, treeCrown:[9.8,6.9] });
@@ -392,7 +428,29 @@ export function buildFlora(H: Heights): Flora {
     // Keep the roots, orientation and seeded placement of the surrounding wood.
     const veteran = plantedPollard || (kind === 'oak' && (Math.hypot(x-34,z-24)<.35 ||
       Math.hypot(x+23,z+29)<.35 || Math.hypot(x+50.9,z-23.2)<.35));
-    field.add(veteran ? 'villagePollard' : `${model}${v}`, x, y, z, dice() * 6.28, scale, sy, scale, 0.86 + dice() * 0.28, (dice() - 0.5) * 0.08, dice() * 6.28);
+    const yaw=dice()*6.28, tint=.86+dice()*.28, tilt=(dice()-.5)*.08, tiltDir=dice()*6.28;
+    let name = veteran ? 'villagePollard' : `${model}${v}`;
+    // On the steep western escarpment the base spans metres of height change.
+    // Fit its downhill flutes in world space, using the same planting transform as the instance.
+    if (kind==='oak' && !veteran && Math.hypot((x+60)/36,(z+30)/32)<1 &&
+        Math.hypot(H.h(x+1,z)-H.h(x-1,z),H.h(x,z+1)-H.h(x,z-1))>1.36) {
+      const turn=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw);
+      const lean=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(tiltDir),0,Math.sin(tiltDir)),tilt);
+      const matrix=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),lean.multiply(turn),new THREE.Vector3(scale,sy,scale));
+      const inverse=matrix.clone().invert();
+      const bed:RootBed = point => {
+        const level=point.y, weight=1-THREE.MathUtils.smoothstep(level,.06,1.2);
+        point.applyMatrix4(matrix);
+        const foot=point.y-level*sy;
+        point.y+=Math.min(0,H.h(point.x,point.z)-foot-.24)*weight;
+        point.applyMatrix4(inverse);
+      };
+      const parent=oakKinds.get(name)!, seed=103+v*7;
+      name=`bankOak-${x.toFixed(2)}-${z.toFixed(2)}`;
+      field.define(name,{...parent,geo:buildTree(kind,0,seed,model==='woodlandOak',bed),
+        far:buildTree(kind,1,seed,model==='woodlandOak',bed)});
+    }
+    field.add(name,x,y,z,yaw,scale,sy,scale,tint,tilt,tiltDir);
     const tr = kind === 'oak' ? 0.62 : kind === 'willow' ? 0.45 : kind === 'pine' ? 0.28 : 0.2;
     // Preserve the seeded clearance check used by subsequent groves. Publish
     // the collider at the planted root when all other placements are settled.
