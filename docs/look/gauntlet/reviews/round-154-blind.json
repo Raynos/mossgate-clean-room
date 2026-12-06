@@ -1,0 +1,197 @@
+{
+  "round": 154,
+  "productionCommit": null,
+  "scope": "Does the stump and bracket-fungus grouping naturally root the clearing without interrupting the hero silhouette and the hands on the chest return?",
+  "builds": {
+    "prior": {
+      "head": "2098f0a6ec514deae0739f531c60a407d6267995",
+      "bundle": "index-16BQmz-j.js",
+      "bundleSha256": "e2cba4e9465c980e7fc69b4da96dcad985e9afd45299e213d9233d0626f7a3a6",
+      "sourceSha256": "008ae76d33f335df2812e9ee3f949f1d3571001d971c314a90953ae8b8023c85",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:51:43.486Z"
+    },
+    "candidate": {
+      "head": "d8dd52b0a25e3d534ed0840279c279521080d8b7",
+      "bundle": "index-GrN10Fc6.js",
+      "bundleSha256": "87bee1b6656a8a54c7c358355fefce1b57a83da16a755ee73b8c648def6bba86",
+      "sourceSha256": "6d5319728d42ffd1c476a4370f8d24b8615bac49f2041a81580a193139b54756",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:54:51.585Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-dell-east-verge-d",
+      "target": "07-canopy.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "7810f776293fda8bca3f882899502c448859be99407987dc748f25782e0b1ae4",
+        "candidate": "c6c7c5a049f388d6a1e2be71153696b7bf1b3d975a3f6917eb859886ea4a73fe"
+      }
+    },
+    {
+      "name": "reachable-dell-brazier-arrival-d",
+      "target": "07-canopy.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "5e98587473dad3284a62a5a81138c7c365329ff31507817361bdedd0d46fdd96",
+        "candidate": "3976eb4f94debd7b235d55d5aa5ecb6508e0c64e967aeb211663a11943ab43fd"
+      }
+    },
+    {
+      "name": "reachable-dell-chest-return-d",
+      "target": "07-canopy.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "c812b84be607006a48433dc00a3ac7e9d675dbf26ebca42dddf768211a58e43b",
+        "candidate": "5c7e00c1f8d8b279d5b42ae550ea158e3d1f735429da04dba341630e5ee71330"
+      }
+    },
+    {
+      "name": "reachable-dell-upper-return-d",
+      "target": "07-canopy.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "f6e211b7ac7cb3b39ae16c06e82134ae31b1a17169194abd5bd1e8cc18d268d9",
+        "candidate": "4ce31de96d88e2f94fd5c9a8e18d5fc0ee870c37abe1cb77ddba69b9d2d694f3"
+      }
+    }
+  ],
+  "seedCommitment": "round-154-dell-stump-sightline-seed.json",
+  "witnessed": false,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "f3077309430a28e08ee04ac74575e7c4cd2853a24fc3244d6d531811143ded85",
+  "codex": {
+    "session": "01a24ced-d71f-7712-919a-3a2ea8fcb1e1",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-dell-upper-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "prior",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "prior"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "reachable-dell-chest-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "prior",
+          "value": "prior",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "prior"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "reachable-dell-east-verge-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "candidate",
+          "materials": "tie",
+          "grounding": "candidate",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-dell-brazier-arrival-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "candidate",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

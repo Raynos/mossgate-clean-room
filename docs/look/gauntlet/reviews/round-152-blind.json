@@ -1,0 +1,197 @@
+{
+  "round": 152,
+  "productionCommit": "6836b330",
+  "scope": "Does the carved doorway read as aged stone with a supported capstone, a visible spiral and an unobscured descent from both sides?",
+  "builds": {
+    "prior": {
+      "head": "9d3af25010999f4e0b226d21c21616ff3909bd08",
+      "bundle": "index-16BQmz-j.js",
+      "bundleSha256": "e2cba4e9465c980e7fc69b4da96dcad985e9afd45299e213d9233d0626f7a3a6",
+      "sourceSha256": "008ae76d33f335df2812e9ee3f949f1d3571001d971c314a90953ae8b8023c85",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:53:24.890Z"
+    },
+    "candidate": {
+      "head": "c770dd841f8cd2576e169cc8a2764cc1eb911437",
+      "bundle": "index-DbPKydMv.js",
+      "bundleSha256": "0ab32d10e33cc41513c2710823587c32a085d9678d2dd229c32909278f5e40ac",
+      "sourceSha256": "bd4d9a5c5a2530dc1d84811c31fe44d1868ecd56675f5d2ed3c9fc83fda26ebd",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:53:42.360Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-barrow-grave-approach-d",
+      "target": "12-thornring.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "4dcce86eea0f3e2ceed92e99b14347edb89d907b04950a6f53c5de9e2e108907",
+        "candidate": "254b6a9c2d819adf7d4641e1e18bb8acec8356bc88f7d59ee120caf26befd99f"
+      }
+    },
+    {
+      "name": "reachable-r82-barrow-mouth-d",
+      "target": "12-thornring.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "f479749ef1f51c4bedbc620f0eeb07ae8e92518bcf727d2a1036f4d64e36b91b",
+        "candidate": "b07db844a3126a18ac79c4a83980d03a46f373747fc225dbb0090354c8d4184d"
+      }
+    },
+    {
+      "name": "reachable-barrow-grave-return-d",
+      "target": "12-thornring.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "9ffd7df6cfef5ff8e0527509922fcf43a1465f5c9079b5b720a1a0dba4b4bb89",
+        "candidate": "881a4248f3c4d58495e4d198988bcdc4c081af9a7c102e9ddf6a7d1c5fbd6927"
+      }
+    },
+    {
+      "name": "golden-12-thornring-d",
+      "target": "12-thornring.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "bfac1ab56e30d8a81b8a715a1bbf955f927b77b806bf27907fe4a7ae855d827b",
+        "candidate": "105af28c89679d93416e009940ca5fe191ec6e480801593eb363fd3caa302331"
+      }
+    }
+  ],
+  "seedCommitment": "round-152-great-barrow-lintel-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "8732a6a83bc317f6a5fd32c60d43d97df0f46ff1d9a12d3f1eedbfdf2e389c13",
+  "codex": {
+    "session": "01a24cec-b5f5-7861-a559-bac125e19daa",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-barrow-grave-approach-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "golden-12-thornring-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-barrow-grave-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "reachable-r82-barrow-mouth-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "candidate",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

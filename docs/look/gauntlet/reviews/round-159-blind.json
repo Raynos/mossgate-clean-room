@@ -1,0 +1,197 @@
+{
+  "round": 159,
+  "productionCommit": null,
+  "scope": "Which lamplighter reads closer to the expressive anime face in the approved art? Look for a coherent brow and cheek form, warm matte skin, readable eyes and identity at the native portrait scale.",
+  "builds": {
+    "prior": {
+      "head": "2ad15948bbf90f327b201b0d04883e74cd4771e5",
+      "bundle": "index-AYQOFSIQ.js",
+      "bundleSha256": "da7d8d33aba9a83b5bd254e38023d6398384b062d9c6fe968c00a0fa0ae97e9c",
+      "sourceSha256": "608115c8c41aa68c226db7a6e925ae84386e6ffc6dd47ad46ff9d0fe03b421d4",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:52:04.795Z"
+    },
+    "candidate": {
+      "head": "8689e0a4db61f70b15655bb309619e72282a3056",
+      "bundle": "index-Cb1yk5tJ.js",
+      "bundleSha256": "1f2224ac0d11fc0cfdb683f8ff4901f3bb54509364fb3c349c46adad696f5d1e",
+      "sourceSha256": "4f21dfa09d787df2f11feff281a4706ae94f20d1ef03cd434389b928f2c62df2",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T20:02:17.793Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "r97-front-desktop-1",
+      "target": "hero-lamplighter.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "e96b5333121aee7d098f21ea306d0c968b1908561a26a646e70f4dba983c408d",
+        "candidate": "82ae755296aac4b1e7fe59da2ba4f3f59521bef3f1004d9b8b06c872f7624340"
+      }
+    },
+    {
+      "name": "r97-front-portrait-1",
+      "target": "hero-lamplighter.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "328e923245d043ece79c3b709bb778fc2ce045da9ad6d0a707fb88b3cb0fa1eb",
+        "candidate": "bc829d550cdb22a24a8e264ed2adb816e7d61210939a5220af5c5498332d5077"
+      }
+    },
+    {
+      "name": "r97-wet-three-quarter-desktop-5",
+      "target": "rain-at-the-shrine.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "9962ffb85d3fe1f4b0840c11eb777634254ef43a9b11bcb32da7839e97516021",
+        "candidate": "1a1a7f73481d40d15feaa3576ff5c2b996ef6b9db248a322cb3ee535c566c301"
+      }
+    },
+    {
+      "name": "r97-wet-three-quarter-portrait-17",
+      "target": "rain-at-the-shrine.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "0f45112ce956b332e48a4c56bd31acb2d339cd17fe492d3740de63b325873e27",
+        "candidate": "9bf37c3d29b1babc4f47df3a82f34a11fd05da13ecbd66ec8be49dbae55889fc"
+      }
+    }
+  ],
+  "seedCommitment": "round-159-lamplighter-brow-planes-seed.json",
+  "witnessed": false,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "31c8dee38ffc8f9d3f5a94b35e4988e2d8b308e51acfadb666740241ecd65437",
+  "codex": {
+    "session": "01a24cf3-83d6-7c80-ab75-29c8109c64db",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "r97-front-portrait-1",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "r97-wet-three-quarter-desktop-5",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "r97-wet-three-quarter-portrait-17",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "r97-front-desktop-1",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

@@ -1,0 +1,197 @@
+{
+  "round": 156,
+  "productionCommit": null,
+  "scope": "Does the dark green wet shelf give the pool a readable waterline and leave the walkable bank and open crossing clear from either side?",
+  "builds": {
+    "prior": {
+      "head": "ed5d7734c13a54afd2fc8e15c133f95576017787",
+      "bundle": "index-BeparRUZ.js",
+      "bundleSha256": "ecf8e82284c7685fedab773f84763d416cc3a9d4207740479abc011b96d423e0",
+      "sourceSha256": "fb82489d46eec4fcdf9ba5cc5bbd5075394ffeb5d2c4b83b848ef5830abf7bc3",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:58:41.883Z"
+    },
+    "candidate": {
+      "head": "5b015b723a4d106b34fc8f37db14cea6aee0da29",
+      "bundle": "index-D41vFWQt.js",
+      "bundleSha256": "d0f37e0c48cd289b168aee5a8a3ecee9b7a9e6c279b930ab496e584c51ba3e63",
+      "sourceSha256": "b82b4071595b1b2f1af6c1ad633233564501edc616d72f6c34820e8c97586ee6",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:59:12.771Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-still-west-bank-d",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "5f7d5c7540eecab0b725f50bbfd494276797fb3ba0959fb4080539fd3a62de50",
+        "candidate": "ac048ea61d11d25245fbbc072f66779255cf0b577eeae71813b6da5c3e77a77b"
+      }
+    },
+    {
+      "name": "reachable-still-east-return-d",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "7ff52eb07364875c878779b8b22a07b5e4c1519ea78fbcb3fbe7b69202d575cd",
+        "candidate": "2b01183a2a46cf37dea3e550ca259811b9ed33833621440acd0f45c6786fd8da"
+      }
+    },
+    {
+      "name": "reachable-toad-drop-lip-d",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "af46bfbd5b7ed2a63650b62a45233d896115969822aa5866649df246ae5f4a2e",
+        "candidate": "af46bfbd5b7ed2a63650b62a45233d896115969822aa5866649df246ae5f4a2e"
+      }
+    },
+    {
+      "name": "zone-under-roothalls-d",
+      "target": "18-root-halls.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "7641a0cf443264fbb02b39261a7aa4c3594b9bbeb14b3098b039757fa432328a",
+        "candidate": "7641a0cf443264fbb02b39261a7aa4c3594b9bbeb14b3098b039757fa432328a"
+      }
+    }
+  ],
+  "seedCommitment": "round-156-still-pool-waterline-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "23f80e1103524ee8cc6f1020ad557899621ddc24874cc029c80a260670282800",
+  "codex": {
+    "session": "01a24cf1-6525-7a20-9ce3-1fa942d79513",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "zone-under-roothalls-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-still-east-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "tie",
+          "value": "prior",
+          "materials": "prior",
+          "grounding": "prior",
+          "readability": "prior"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "reachable-toad-drop-lip-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-still-west-bank-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "tie",
+          "value": "prior",
+          "materials": "prior",
+          "grounding": "prior",
+          "readability": "prior"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

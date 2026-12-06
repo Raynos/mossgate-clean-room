@@ -1,0 +1,203 @@
+{
+  "round": 158,
+  "productionCommit": null,
+  "scope": "Does the Tarn bank have a naturally rooted willow and coherent shoreline from both directions, with the hero and waterline unobscured?",
+  "builds": {
+    "prior": {
+      "head": "ed5d7734c13a54afd2fc8e15c133f95576017787",
+      "bundle": "index-BeparRUZ.js",
+      "bundleSha256": "ecf8e82284c7685fedab773f84763d416cc3a9d4207740479abc011b96d423e0",
+      "sourceSha256": "fb82489d46eec4fcdf9ba5cc5bbd5075394ffeb5d2c4b83b848ef5830abf7bc3",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:58:41.883Z"
+    },
+    "candidate": {
+      "head": "844ce270ea632072c37db65b7f59c7640b33a765",
+      "bundle": "index-BIT66Gl7.js",
+      "bundleSha256": "59221176e8e6f57494f7a5a1670918bc7de219afe52fea95d837afb76ed37f4b",
+      "sourceSha256": "7b62061e7861ff84ccdb3be10cc10e513fdd9e6b580975eea91d9920d54306b9",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T20:00:12.562Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-tarn-east-d",
+      "target": "11-leap-dusk.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "95804adcb938028f333a9ecd2329ac756387ab508e9ef2614aad62877b51f66f",
+        "candidate": "39dcc39255a8af4893c9ba2b12f965af4088cdce495a67415ae38d6a3b7a6e6b"
+      }
+    },
+    {
+      "name": "reachable-tarn-west-d",
+      "target": "11-leap-dusk.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "10eb4c94464f08653393fc282f42fbe4efc4b753f19d5cb5ce6b45d7a9430df2",
+        "candidate": "05f0edbce90b9f5c3d4c8430ef835f24bac6efeff004609d49ee70684af8b2b9"
+      }
+    },
+    {
+      "name": "reachable-tarn-scree-d",
+      "target": "11-leap-dusk.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "47164d9d2f6e0c97c1f8e8e96336671c38e893e0c318c1d2b251edfdb47b9971",
+        "candidate": "511837fe810bca10313321170b6056a795175505118b2ec62b835ded394008b0"
+      }
+    },
+    {
+      "name": "reachable-tarn-outward-d",
+      "target": "11-leap-dusk.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "41a936b9c6e73d6a9f3b38dfef53fc2ebe9e92b78857bfb4b361e0d6153ff49b",
+        "candidate": "23dd4f81c5cd3fab70a091df206267a41c58b3f35b16a5cc2a13381101beed05"
+      }
+    }
+  ],
+  "seedCommitment": "round-158-ridge-tarn-west-sightline-seed.json",
+  "witnessed": false,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "cf662e0255c22d4b5c9b804132409646783a50eb7c7b360e779ab0c0927b2530",
+  "codex": {
+    "session": "01a24cf2-4f81-7a62-a7af-16725b0632fc",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-tarn-west-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "prior",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "prior",
+          "readability": "prior"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "missing shoreline willow silhouette"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "reachable-tarn-scree-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "missing shoreline willow silhouette"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-tarn-east-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "prior"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "missing shoreline willow silhouette"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-tarn-outward-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

@@ -1,0 +1,201 @@
+{
+  "round": 157,
+  "productionCommit": "e4480842",
+  "scope": "Does the wheel\u2019s bearing give the turning axle a visibly supported mechanical connection to the pier without hiding the wheel and walking route?",
+  "builds": {
+    "prior": {
+      "head": "2c5fec16413a7cc61aaf0c6f0f1943886de570e5",
+      "bundle": "index-CW2O6DuY.js",
+      "bundleSha256": "cc2acfe0f3b8ee8d9b15260003d78cfbddd3aeb8822b8dea77ed3ae386e438d0",
+      "sourceSha256": "5d3d3819bfd977d044b591d088d575d9d96b4d4d6a1a6fb4345704455a07e02c",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:59:42.674Z"
+    },
+    "candidate": {
+      "head": "b8e94135e387161879102415affd7350cda0e591",
+      "bundle": "index-z7eZUWef.js",
+      "bundleSha256": "f3af09db51cf039aae6f3b7c6975f27bdab92bac7b9fd47f8b5fd03ae65449a7",
+      "sourceSha256": "3687b67174d0964dd2b63c1ec2699c00b94b8b10361baec80035d21651226ebf",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T20:00:07.870Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-sunken-mill-wheel-approach-d",
+      "target": "16-mill-wheel.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "0f73c646ec188235e58e58d6543bd130479ff9fbc3b43fbcadce7c914e11b407",
+        "candidate": "cb764aa42419e2d777fba3dd9a457bacfa7765ffd08d72601e87956f17f6700d"
+      }
+    },
+    {
+      "name": "reachable-mill-apron-return-d",
+      "target": "16-mill-wheel.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "b7759d0f40e51f421d0c57dd254044a40d680c417cabad3dfb9fa30ed8cd77f7",
+        "candidate": "13a17d9e61ac96b6ae18b5a8996456bf61be85eb947ecb0c7c582ac5f177fbca"
+      }
+    },
+    {
+      "name": "reachable-still-west-bank-d",
+      "target": "16-mill-wheel.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "73cc2ba2e71a6e199c4018a1893be2215a2cd2dde29f96da44a5a614852af9bc",
+        "candidate": "73cc2ba2e71a6e199c4018a1893be2215a2cd2dde29f96da44a5a614852af9bc"
+      }
+    },
+    {
+      "name": "zone-under-mill-d",
+      "target": "16-mill-wheel.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "ba441f8b0ada7f89e5a91ea7614a6a749dfa95b8397744705e425a0ffb4e903b",
+        "candidate": "8571ed08f770a96ab4038d63561eaa2ed56ffcfb80d1f9684f6ff8b08c357e71"
+      }
+    }
+  ],
+  "seedCommitment": "round-157-sunken-mill-bearing-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "76e914beb7e7addcd002e93f913d3c7fe08eaf666867acaf7abb65f3321ff295",
+  "codex": {
+    "session": "01a24cf1-dac5-7b03-82f3-2d5ac2801c3a",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-mill-apron-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-sunken-mill-wheel-approach-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "zone-under-mill-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-still-west-bank-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "wheel silhouette absent from view"
+          ],
+          "candidate": [
+            "wheel silhouette absent from view"
+          ]
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

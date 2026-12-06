@@ -1,0 +1,205 @@
+{
+  "round": 153,
+  "productionCommit": "2c5fec16",
+  "scope": "Does the hand read as a coherent carved giant with distinct curled fingertips and irregular mineral planes, leaving the approach and player visible?",
+  "builds": {
+    "prior": {
+      "head": "9d3af25010999f4e0b226d21c21616ff3909bd08",
+      "bundle": "index-16BQmz-j.js",
+      "bundleSha256": "e2cba4e9465c980e7fc69b4da96dcad985e9afd45299e213d9233d0626f7a3a6",
+      "sourceSha256": "008ae76d33f335df2812e9ee3f949f1d3571001d971c314a90953ae8b8023c85",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:53:24.890Z"
+    },
+    "candidate": {
+      "head": "c776276b951c1bb58247f84fa9f9826118c7a71e",
+      "bundle": "index-LzC7rhK8.js",
+      "bundleSha256": "f8ceb5a664d238eb231b11c046a2fdc362051946b408c30dff989e63dbde3863",
+      "sourceSha256": "0749922f09519d7337f0922495fa787bb9dbb73cd9779610532398d354492642",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:53:58.362Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-palm-arm-landing-d",
+      "target": "09-giant.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "4720e9ff008704baf04022d4b0d010f39a5e4eba7971ca32a9929335c5014934",
+        "candidate": "13d2234ec3441464cbb1cf59850bfc6ae77666e868563cc09391357dd362c729"
+      }
+    },
+    {
+      "name": "reachable-palm-return-d",
+      "target": "09-giant.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "8875880d25a245eeb8501f402af2f4a3a89db11a3c2ea02d1dc9e4f91af198bd",
+        "candidate": "6afef35b5726c27ca90bb54f71781ddc25d8008b616aca7436e41421fd6fd6cc"
+      }
+    },
+    {
+      "name": "reachable-palm-bowl-side-d",
+      "target": "09-giant.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "334edde0ab3a670c879de415fb079cb15c419b57e15549f16f39cb94428d972e",
+        "candidate": "dd5ec343190b82e77150dba2ddb85e6bbedc6a150296a14cfb35c4a0ab961574"
+      }
+    },
+    {
+      "name": "reachable-palm-shoulder-guard-d",
+      "target": "09-giant.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "0c01e763e39e2d6f7b5d2857a2ff0fbc8ce8b21cd19d320f54d95f10d029530b",
+        "candidate": "8eb7f7e9570577e4800727e6a7e61c9c541ea692ed7341be09035d52dacca687"
+      }
+    }
+  ],
+  "seedCommitment": "round-153-giant-palm-mineral-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "c4e1266a5e1cf5b41899fab4276231a983a61d46ed063ad68bdca59cd03c876c",
+  "codex": {
+    "session": "01a24ced-2a50-7e03-be2d-3d5fcf12ba6d",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-palm-arm-landing-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "hand silhouette hidden behind rail"
+          ],
+          "candidate": [
+            "hand silhouette hidden behind rail"
+          ]
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-palm-shoulder-guard-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "giant hand silhouette obscured"
+          ],
+          "candidate": [
+            "giant hand silhouette obscured"
+          ]
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-palm-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-palm-bowl-side-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}
