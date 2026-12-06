@@ -2,6 +2,8 @@
 
 The active graphics build follows the [Cel Adventure remaster plan](docs/CEL-ADVENTURE-PLAN.md). The V2 notes below record the preceding ink-and-wash build.
 
+Cel Adventure is playable from [the atlas](https://mossgate-hollow-remaster-atlas.raynos.chatgpt.site/play/). Game build `01d4b2e` includes the procedural cast, surface world, underworld, weather and sleeping paper. The plan links the frame comparisons, route checks and Mac timings.
+
 Written 2026-12-04, during the V2 remaster night. `README.md` is the brief,
 `docs/REMASTER-PLAN.md` is the plan and its decisions, and this file is where
 the work stands and what is owed.
