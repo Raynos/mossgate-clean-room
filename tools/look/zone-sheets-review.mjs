@@ -104,7 +104,10 @@ async function run(directory, args, selected) {
   if (![1, 2].includes(capacity)) throw Error('ZONE_SHEET_WORKERS must be 1 or 2');
   const limit = Number(args.find(arg => arg.startsWith('--limit='))?.split('=')[1] ?? queue.packets.length);
   if (!Number.isInteger(limit) || limit < 1) throw Error('Invalid packet limit');
-  const pending = queue.packets.filter(packet => (!selected || selected.has(packet.id)) &&
+  const through = args.find(arg => arg.startsWith('--through='))?.slice('--through='.length);
+  const throughIndex = through === undefined ? queue.packets.length - 1 : queue.packets.findIndex(packet => packet.id === through);
+  if (through !== undefined && throughIndex < 0) throw Error('Unknown final packet: ' + through);
+  const pending = queue.packets.slice(0, throughIndex + 1).filter(packet => (!selected || selected.has(packet.id)) &&
     !existsSync(join(directory, 'sealed', packet.id, 'receipt.json'))).slice(0, limit);
   await Promise.all(Array.from({ length: capacity }, async () => {
     for (let packet = pending.shift(); packet; packet = pending.shift()) {
