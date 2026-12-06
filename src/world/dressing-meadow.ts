@@ -192,7 +192,28 @@ export function buildMill(ps: PropSet, H: Heights): void {
       const x = lip.x + lx * i * 0.62, z = lip.z + lz * i * 0.62;
       S.box(0.66, 0.6, 0.9, [x, ly - 0.42, z, 0, Math.atan2(lip.dx, lip.dz), 0], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.05, seed: 40 + i });
     }
-    for (const s of [-1, 1]) { const x = lip.x + lx * s * 3.3, z = lip.z + lz * s * 3.3; S.box(1.0, 1.8, 1.4, [x, g(x, z) + 0.5, z], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.08, seed: 50 + s }); ps.box(x, g(x, z) + 0.6, z, 0.5, 1.0, 0.7, -Math.atan2(lip.dz, lip.dx)); }
+    // The cheek walls turn water over the sill. Their downstream tails step
+    // into the banks; each footing reaches the streambed beneath its own stone.
+    const yaw = Math.atan2(lip.dx, lip.dz);
+    for (const side of [-1, 1]) {
+      const x = lip.x + lx * side * 3.3, z = lip.z + lz * side * 3.3, bed = g(x, z);
+      const head = bed + 1.4;
+      for (const [run, length, width, drop] of [[0, 1.42, 1.0, 0], [1.09, 0.76, 0.84, 0.48], [1.78, 0.62, 0.68, 0.94]]) {
+        const cx = x + lip.dx * run, cz = z + lip.dz * run;
+        const top = Math.min(head - drop, g(cx, cz) + 1.4 - 0.48 * run);
+        const toe = g(cx + lip.dx * length / 2, cz + lip.dz * length / 2) - 0.38;
+        const base = Math.min(toe, g(cx, cz) - 0.3, top - 0.52);
+        ps.at(cx, base, cz, yaw, 1, () => {
+          const h = top - base;
+          S.box(width, h - 0.39, length, [0, (h - 0.39) / 2, 0],
+            { color: 0x5d6e69, colorTop: 0x85897a, lumpy: 0.025, flat: true, megalith: true });
+          // A projecting coping stone sheds water clear of the damp face.
+          S.box(width + 0.13, 0.36, length + 0.01, [0, h - 0.18, 0],
+            { color: 0x929287, colorTop: 0xbdb7a0, lumpy: 0.045, flat: true, megalith: true, seed: 60 + Math.round(run * 10) + side });
+        });
+      }
+      ps.box(x, bed + 0.6, z, 0.5, 1.0, 0.7, -Math.atan2(lip.dz, lip.dx));
+    }
     // white water down the chute (self-lit pale strips, no collider)
     for (let s = 18; s < 46; s += 2.2) {
       const p = streamAt(s);
