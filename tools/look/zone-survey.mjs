@@ -14,6 +14,18 @@ const out = resolve(destination);
 if (existsSync(join(out,'index.json'))) throw new Error('Choose a fresh directory for the next survey');
 mkdirSync(out, {recursive:true});
 const sites = [];
+// The map's physical walls have their inner face at 249 m. Leave room for
+// the player capsule and sample each edge at 25 m spacing and at both ends.
+const boundaries = [];
+for (const sign of [-1,1]) {
+  const edge = sign * 248.4;
+  for (const other of [-248.4,248.4]) boundaries.push({id:'corner-'+edge+'-'+other,x:edge,z:other,cx:edge,cz:other,layer:'surface'});
+  for (let i=0;i<20;i++) {
+    const along = -237.5 + i*25;
+    boundaries.push({id:'edge-x-'+sign+'-'+i,x:edge,z:along,cx:edge,cz:along,layer:'surface'},
+      {id:'edge-z-'+sign+'-'+i,x:along,z:edge,cx:along,cz:edge,layer:'surface'});
+  }
+}
 for (let z = 0; z < 20; z++) for (let x = 0; x < 20; x++) {
   const i = z * 20 + x;
   // A fixed centre on odd passes permits repeat comparisons. The even passes
@@ -102,6 +114,7 @@ function record(site, hour, iteration, mode, lock) {
     ox=x=best[0]; oz=z=best[1]; support=window.__surveySupport(x,z,underground);
   }
   const candidate=(px,pz)=>{
+    if((site.id.startsWith('corner-')||site.id.startsWith('edge-')) && (Math.abs(px)>248.4||Math.abs(pz)>248.4)) return false;
     if(site.id.startsWith('cell-') && (Math.abs(px-site.cx)>12.49||Math.abs(pz-site.cz)>12.49)) return false;
     const test=window.__surveySupport(px,pz,underground);
     if(test.kind!=='walkable')return false;
@@ -182,8 +195,8 @@ function record(site, hour, iteration, mode, lock) {
 const sessionBase='mossgate-zone-survey-'+process.pid;
 let generation=0, session=sessionBase;
 const mode = process.env.SURVEY_MODE || 'overview';
-if (!['overview','dense-desktop','dense-portrait'].includes(mode)) throw Error('Unknown survey mode');
-const viewport = mode==='dense-portrait'?[100,218]:mode==='dense-desktop'?[180,112]:[300,180];
+if (!['overview','dense-desktop','dense-portrait','boundary-desktop','boundary-portrait'].includes(mode)) throw Error('Unknown survey mode');
+const viewport = mode.endsWith('-portrait')?[100,218]:mode.endsWith('-desktop')?[180,112]:[300,180];
 const seed = Number.parseInt(createHash('sha256').update('whole-zone-v1:' + iteration + ':' + mode).digest('hex').slice(0,8),16);
 const url=new URL(base);url.searchParams.set('title','0');
 let page;
@@ -219,7 +232,7 @@ try {
   const shard=Number(process.env.SURVEY_SHARD??0), shards=Number(process.env.SURVEY_SHARDS??1);
   if(!Number.isInteger(shards)||shards<1||!Number.isInteger(shard)||shard<0||shard>=shards) throw Error('Invalid shard');
   const records=[];
-  const registered=mode==='overview'?sites:sites.filter(s=>s.id.startsWith('cell-'));
+  const registered=mode==='overview'?sites:mode.startsWith('boundary-')?boundaries:sites.filter(s=>s.id.startsWith('cell-'));
   const lockPath=process.env.SURVEY_POSE_LOCK;
   let lockHash, locked=new Map();
   if(lockPath){

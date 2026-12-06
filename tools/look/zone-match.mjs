@@ -5,9 +5,12 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const [before, after, number, priorDirectory, candidateDirectory] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const boundary = args[0] === '--boundary';
+if (boundary) args.shift();
+const [before, after, number, priorDirectory, candidateDirectory] = args;
 if (!before || !after || !/^\d+$/.test(number ?? '')) {
-  throw Error('Usage: node tools/look/zone-match.mjs <prior commit> <candidate commit> <round> [prior directory] [candidate directory]');
+  throw Error('Usage: node tools/look/zone-match.mjs [--boundary] <prior commit> <candidate commit> <round> [prior directory] [candidate directory]');
 }
 const commit = ref => execFileSync('git', ['rev-parse', '--verify', ref + '^{commit}'], { encoding: 'utf8' }).trim();
 const predecessor = commit(before), candidate = commit(after);
@@ -16,7 +19,9 @@ const sourceDirectories = [priorDirectory ?? '../mossgate-remaster-artifacts/zon
 const round = number.padStart(2, '0');
 const coverage = [];
 let bundle, bundleSha256;
-for (const [mode, origins, frames] of [['overview', 528, 5], ['dense-desktop', 400, 72], ['dense-portrait', 400, 72]]) {
+const modes = boundary ? [['boundary-desktop', 84, 72], ['boundary-portrait', 84, 72]] :
+  [['overview', 528, 5], ['dense-desktop', 400, 72], ['dense-portrait', 400, 72]];
+for (const [mode, origins, frames] of modes) {
   const files = sourceDirectories.map(dir => readFileSync(join(dir, mode, 'index.json')));
   const hashes = files.map(file => createHash('sha256').update(file).digest('hex'));
   const [prior, next] = files.map(file => JSON.parse(file));
@@ -41,11 +46,30 @@ for (const [mode, origins, frames] of [['overview', 528, 5], ['dense-desktop', 4
     assert.equal(row.poses.length, frames);
     assert.deepEqual(row.poses, existing.get(row.id), mode + '/' + row.id);
   }
-  coverage.push({ mode, origins, matchedPoses: origins * frames,
+  const footing = {};
+  if (boundary) {
+    const corners = next.records.filter(row => row.id.startsWith('corner-'));
+    assert.equal(corners.length, 4);
+    const registered = new Set(next.records.map(row => row.cx + ',' + row.cz));
+    assert.equal(registered.size, 84);
+    for (const edge of [-248.4, 248.4]) {
+      for (const end of [-248.4, 248.4]) assert(registered.has(edge + ',' + end));
+      for (let i = 0; i < 20; i++) {
+        const along = -237.5 + 25 * i;
+        assert(registered.has(edge + ',' + along) && registered.has(along + ',' + edge));
+      }
+    }
+    for (const row of next.records) assert(Math.abs(row.x) <= 248.4 && Math.abs(row.z) <= 248.4);
+    footing.corners = corners.map(({ id, x, z, groundKind, offsetFromCentre }) => ({ id, x, z, groundKind, offsetFromCentre }));
+    footing.exactWalkable = next.records.filter(row => row.groundKind === 'walkable' && row.offsetFromCentre === 0).length;
+    footing.shiftedWalkable = next.records.filter(row => row.groundKind === 'walkable' && row.offsetFromCentre > 0).length;
+    footing.inaccessibleDiagnostics = next.records.filter(row => row.groundKind !== 'walkable').length;
+  }
+  coverage.push({ mode, origins, matchedPoses: origins * frames, ...footing,
     predecessorIndexSHA256: hashes[0], candidateIndexSHA256: hashes[1] });
 }
 const matchedSpatialViews = coverage.reduce((n, mode) => n + mode.matchedPoses, 0);
-const output = 'docs/look/gauntlet/reviews/round-' + round + '-spatial-coverage.json';
+const output = 'docs/look/gauntlet/reviews/round-' + round + (boundary ? '-boundary-coverage.json' : '-spatial-coverage.json');
 const record = { candidate, predecessor, bundle, bundleSha256, sourceDirectories,
   checks: 'Full index, unique origins, capture time, viewport, quality, bundle and predecessor lock verified. Every recorded camera transform matches its predecessor exactly.',
   matchedSpatialViews, coverage, artVerdict: 'Open. See round-' + round + '.md for calibrated judgments.' };

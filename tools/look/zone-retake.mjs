@@ -59,7 +59,7 @@ const jobs = selection.map(request => {
   const site = indexes.get(entry.mode).records.find(record => record.id === entry.origin);
   const frame = explicit === undefined ? entry.representative ?? entry.retakes[0] : Number(explicit);
   if (!site?.poses[frame] || !Number.isInteger(frame)) throw Error('Invalid frame: ' + request);
-  const multiplier = entry.mode === 'dense-desktop' ? 8 : entry.mode === 'dense-portrait' ? 4 : 5;
+  const multiplier = entry.mode.endsWith('-desktop') ? 8 : entry.mode.endsWith('-portrait') ? 4 : 5;
   return { id: id + '@' + frame, stem: id.replace('/', '-') + '-' + frame, entry, site: { x: site.x, y: site.floor, z: site.z },
     pose: site.poses[frame], hour: mode.hour, overcast, width: mode.viewport[0] * multiplier, height: mode.viewport[1] * multiplier };
 });
