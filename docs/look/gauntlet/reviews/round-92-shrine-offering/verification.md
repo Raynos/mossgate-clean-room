@@ -4,6 +4,8 @@ Build `44da8b23` lights a pale green centre and a darker outer edge. A depth-tes
 
 Thirteen named camera locks and sixteen additional rainy views matched the immediate predecessor. The offering anchor, shrine markers, and 2,746 native world colliders matched. The held leaf stayed at the hand 3.5 seconds into full rain. All four native rain repeats matched image bytes. One ordinary dusk repeat differed slightly despite matched state. At the same lens both fixed-step repeats were byte-identical. The full source suite passed 895 tests with one skip.
 
-The first blind diagnostic preferred the new offering in all sixteen views and saw the intended light spill in all sixteen. Every scene remained below the approved painting. Its predecessor archive began before the Round 92 seed was registered, so this packet remains diagnostic. The exact predecessor is being recaptured under that seed before repeating the paired review. Claude’s separate review is pending.
+At 18:36, the full-zone overview matched 2,640 camera poses and all 10,201 ground probes. Of 528 contact sheets, 496 were byte-identical. The largest visible difference was in the shrine's own cell. No sheet had more than one percent of pixels change by over 24 RGB codes. [Matched dusk overview](dusk-zone.json)
 
-[Integrated native evidence](integrated-native.json) · [First blind diagnostic](independent-diagnostic-summary.json)
+The first blind review used a predecessor archive started one minute before the Round 92 seed registration. The corrected replay used new clean archives under the witnessed seed and reproduced all 32 images byte-for-byte. Calibrated Codex again preferred the new offering and saw the intended light spill in all sixteen views. Every scene remained below the approved painting. Claude’s separate review is pending.
+
+[Integrated native evidence](integrated-native.json) · [Witnessed blind diagnostic](seed-valid-diagnostic-summary.json) · [First blind diagnostic](independent-diagnostic-summary.json)
