@@ -19,12 +19,13 @@ const registry = verifyCameraTargets(root, lock);
 const targets = new Map(lock.files.map(file => [file.plate, file]));
 const targetHashes = new Set(lock.files.map(file => file.sha256));
 const [command, directory, ...args] = process.argv.slice(2);
-if (!['plan', 'run', 'audit', 'retake', 'retry-calibration'].includes(command) || !directory) {
-  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> [--exclude-origins=FILE] | run <queue directory> [--mode=MODE] [--through=PACKET] [--limit=N] [--exclude-origins=FILE] | audit <queue directory> | retake <queue directory> [--limit=N] | retry-calibration <queue directory> [--limit=N]');
+if (!['plan', 'extend', 'run', 'audit', 'retake', 'retry-calibration'].includes(command) || !directory) {
+  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> [--exclude-origins=FILE] | extend <queue> <supplement> | run <queue directory> [--mode=MODE] [--through=PACKET] [--limit=N] [--exclude-origins=FILE] | audit <queue directory> | retake <queue directory> [--limit=N] | retry-calibration <queue directory> [--limit=N]');
 }
 
-function excludedOrigins(option) {
-  const ids = option ? read(resolve(option.slice('--exclude-origins='.length))) : [];
+function selectedOrigins(options, name = '--exclude-origins=') {
+  const option = options.find(arg => arg.startsWith(name));
+  const ids = option ? read(resolve(option.slice(name.length))) : [];
   if (!Array.isArray(ids) || ids.some(id => typeof id !== 'string' || !id.trim())) {
     throw Error('Expected a JSON array of withheld origin IDs');
   }
@@ -42,7 +43,13 @@ function sourceMatrix(mode, role) {
 async function plan(reportDir, output, commitment, seed, options) {
   if (!output || !commitment || !seed) throw Error('A report, output, written commitment and private seed file are required');
   const report = read(join(reportDir, 'zone-report.json'));
-  const excluded = excludedOrigins(options.find(arg => arg.startsWith('--exclude-origins=')));
+  const excluded = selectedOrigins(options);
+  const included = selectedOrigins(options, '--only-origins=');
+  const prefix = options.find(arg => arg.startsWith('--packet-prefix='))?.slice('--packet-prefix='.length);
+  if (options.some(arg => arg.startsWith('--only-origins=')) && !included.size) throw Error('No released origins selected');
+  if ((included.size || prefix !== undefined) && !/^[a-z0-9-]+$/.test(prefix ?? '')) {
+    throw Error('A supplement requires a unique --packet-prefix');
+  }
   mkdirSync(output);
   mkdirSync(join(output, 'proofs'));
   mkdirSync(join(output, 'inputs'));
@@ -57,6 +64,7 @@ async function plan(reportDir, output, commitment, seed, options) {
     const tiles = mode.mode === 'overview' ? 5 : 72;
     for (const cell of mode.cells) {
       const id = 'sheet/' + mode.mode + '/' + cell.id;
+      if (included.size && !included.has(cell.id)) continue;
       if (excluded.has(cell.id)) {
         blocked.push({ id, mode: mode.mode, origin: cell.id, tiles, problem: 'withheld for a later blind review' });
         continue;
@@ -95,7 +103,7 @@ async function plan(reportDir, output, commitment, seed, options) {
     const rows = eligible.filter(entry => entry.mode === mode.mode);
     for (let next = 0; next < rows.length; next += 4) {
       const batch = rows.slice(next, next + 4);
-      const id = mode.mode + '-' + String(next / 4 + 1).padStart(3, '0');
+      const id = [prefix, mode.mode, String(next / 4 + 1).padStart(3, '0')].filter(Boolean).join('-');
       const input = join(output, 'inputs', id + '.json');
       save(input, { seedFile: resolve(seed), seedCommitment: resolve(commitment), frozenAt: report.revisions.candidate.finishedAt,
         calibration: { scene: 'village-dawn calibration', target: join(root, targets.get('village-dawn').path),
@@ -111,6 +119,31 @@ async function plan(reportDir, output, commitment, seed, options) {
   console.log(`${eligible.length} complete sheet pairs in ${packets.length} packets; ${withheld} withheld; ${blocked.length - withheld} blocked`);
 }
 
+function extend(directory, supplement) {
+  const path = join(directory, 'sheet-queue.json');
+  const original = read(path);
+  const extra = read(join(resolve(supplement), 'sheet-queue.json'));
+  if (original.report !== extra.report || JSON.stringify(original.revisions) !== JSON.stringify(extra.revisions)) {
+    throw Error('A supplement must use the original exact comparison');
+  }
+  const withheld = new Set(original.blocked.filter(row => row.problem === 'withheld for a later blind review').map(row => row.id));
+  const packetIds = new Set(original.packets.map(packet => packet.id));
+  const released = new Set();
+  for (const packet of extra.packets) {
+    if (packetIds.has(packet.id) || hash(readFileSync(packet.input)) !== packet.inputSha256) throw Error('Invalid supplemental packet ' + packet.id);
+    packetIds.add(packet.id);
+    for (const cell of packet.cells) {
+      if (!withheld.has(cell.id) || released.has(cell.id)) throw Error('Supplement can release only an originally withheld row: ' + cell.id);
+      released.add(cell.id);
+    }
+  }
+  const staging = path + '.supplement';
+  save(staging, { ...original, packets: [...original.packets, ...extra.packets],
+    blocked: original.blocked.filter(row => !released.has(row.id)) }, 'wx');
+  renameSync(staging, path);
+  console.log(`Added ${released.size} previously withheld layout rows in ${extra.packets.length} supplemental packets`);
+}
+
 const runFile = promisify(execFile);
 async function run(directory, args, selected) {
   const queue = read(join(directory, 'sheet-queue.json'));
@@ -122,10 +155,9 @@ async function run(directory, args, selected) {
   const packets = queue.packets.filter(packet => mode === undefined || packet.cells.every(cell => cell.mode === mode));
   if (mode !== undefined && !packets.length) throw Error('Unknown or empty review mode: ' + mode);
   const through = args.find(arg => arg.startsWith('--through='))?.slice('--through='.length);
-  const exclusion = args.find(arg => arg.startsWith('--exclude-origins='));
   const throughIndex = through === undefined ? packets.length - 1 : packets.findIndex(packet => packet.id === through);
   if (through !== undefined && throughIndex < 0) throw Error('Unknown final packet: ' + through);
-  const initiallyReserved = excludedOrigins(exclusion);
+  const initiallyReserved = selectedOrigins(args);
   const pending = packets.slice(0, throughIndex + 1).filter(packet => (!selected || selected.has(packet.id)) &&
     !packet.cells.some(cell => initiallyReserved.has(cell.origin)) &&
     !existsSync(join(directory, 'sealed', packet.id, 'receipt.json')));
@@ -137,7 +169,7 @@ async function run(directory, args, selected) {
   pending.splice(limit);
   await Promise.all(Array.from({ length: capacity }, async () => {
     for (let packet = pending.shift(); packet; packet = pending.shift()) {
-      const reserved = excludedOrigins(exclusion);
+      const reserved = selectedOrigins(args);
       if (packet.cells.some(cell => reserved.has(cell.origin))) {
         console.log(packet.id + ' remains pending because it includes a withheld origin');
         continue;
@@ -191,7 +223,7 @@ function checkPlots(cell, rawPacket, key, revisions) {
 
 function audit(directory, args) {
   const queue = read(join(directory, 'sheet-queue.json'));
-  const reserved = excludedOrigins(args.find(arg => arg.startsWith('--exclude-origins=')));
+  const reserved = selectedOrigins(args);
   const nativeAudit = join(queue.report, 'zone-verdict.json');
   const native = new Map(existsSync(nativeAudit) ? read(nativeAudit).coverage.flatMap(row => row.reviews)
     .filter(review => review.calibrated && review.matched && review.retainsPriorPose &&
@@ -274,7 +306,7 @@ async function retryCalibration(directory, args) {
   const limit = Number(args.find(arg => arg.startsWith('--limit='))?.split('=')[1] ?? 1);
   if (!Number.isInteger(limit) || limit < 1) throw Error('Invalid retry limit');
   const mode = args.find(arg => arg.startsWith('--mode='))?.slice('--mode='.length);
-  const reserved = excludedOrigins(args.find(arg => arg.startsWith('--exclude-origins=')));
+  const reserved = selectedOrigins(args);
   const selected = new Set();
   for (const packet of queue.packets) {
     if (selected.size >= limit) break;
@@ -306,7 +338,7 @@ async function retake(directory, args) {
   if (!queue.packets.length) throw Error('No committed packet inputs for this queue');
   const donePath = join(directory, 'native-attempts.json');
   const done = existsSync(donePath) ? read(donePath) : [];
-  const reserved = excludedOrigins(args.find(arg => arg.startsWith('--exclude-origins=')));
+  const reserved = selectedOrigins(args);
   const selection = pending.map(row => row.request).filter(request => !done.includes(request) &&
     !reserved.has(request.split('@')[0].split('/').at(-1))).slice(0, limit);
   if (!selection.length) { console.log('All flagged retakes have been attempted'); return; }
@@ -323,6 +355,7 @@ async function retake(directory, args) {
 }
 
 if (command === 'plan') await plan(resolve(directory), args[0] && resolve(args[0]), args[1], args[2], args.slice(3));
+else if (command === 'extend') extend(resolve(directory), args[0]);
 else if (command === 'run') await run(resolve(directory), args);
 else if (command === 'retake') await retake(resolve(directory), args);
 else if (command === 'retry-calibration') await retryCalibration(resolve(directory), args);
