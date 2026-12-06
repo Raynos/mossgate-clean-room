@@ -157,23 +157,23 @@ const shade = (hex: number, k: number): number => {
  * leather and lining colours, so the outline only follows the actual silhouette. */
 function walkingBoot(g: Geo, side: number, shin: B, leg: B, leather: number, lining: number, cloth: number): void {
   const hide = tint(leather, 0.92, 0.93, 1.06);
-  // Height, half-width, half-depth, forward offset, pigment, cuff drape, thigh weight.
-  const rings: [number, number, number, number, number, number, number][] = [
+  // Height, half-width, half-depth, forward offset, pigment, cuff drape, thigh weight, optional front pigment.
+  const rings: [number, number, number, number, number, number, number, number?][] = [
     [0.016, 0.085, 0.120, 0.056, 0x503125, 0, 0],
     [0.031, 0.088, 0.127, 0.056, 0x503326, 0, 0],
     [0.040, 0.086, 0.127, 0.056, shade(hide, 0.92), 0, 0],
-    [0.061, 0.084, 0.122, 0.054, tint(hide, 1.10, 1.10, 1.08), 0, 0],
-    [0.080, 0.078, 0.109, 0.044, tint(hide, 1.10, 1.09, 1.08), 0, 0],
+    [0.061, 0.084, 0.122, 0.054, tint(hide, 1.10, 1.10, 1.08), 0, 0, tint(hide, 1.19, 1.17, 1.12)],
+    [0.080, 0.078, 0.109, 0.044, tint(hide, 1.10, 1.09, 1.08), 0, 0, tint(hide, 1.18, 1.17, 1.12)],
     [0.101, 0.071, 0.092, 0.021, hide, 0, 0],
     [0.107, 0.069, 0.085, 0.017, hide, 0, 0],
     [0.115, 0.067, 0.082, 0.014, hide, 0, 0],
     [0.127, 0.064, 0.069, 0.002, shade(hide, 0.92), 0, 0],
-    [0.169, 0.071, 0.073, -0.001, hide, 0, 0],
+    [0.169, 0.071, 0.073, -0.001, hide, 0, 0, tint(hide, 1.07, 1.05, 1.03)],
     [0.198, 0.075, 0.076, -0.002, shade(hide, 0.82), 1, 0],
-    [0.193, 0.088, 0.085, -0.002, tint(lining, 0.76, 0.64, 0.53), 1, 0],
-    [0.201, 0.090, 0.086, -0.002, tint(lining, 0.94, 0.87, 0.82), 1, 0],
-    [0.235, 0.089, 0.084, -0.004, tint(lining, 0.96, 0.89, 0.84), 0.6, 0],
-    [0.239, 0.073, 0.070, -0.004, tint(lining, 0.87, 0.76, 0.62), 0.6, 0],
+    [0.193, 0.088, 0.085, -0.002, tint(lining, 0.76, 0.64, 0.53), 1, 0, 0x916841],
+    [0.201, 0.090, 0.086, -0.002, tint(lining, 0.94, 0.87, 0.82), 1, 0, 0xc5aa86],
+    [0.235, 0.089, 0.084, -0.004, tint(lining, 0.96, 0.89, 0.84), 0.6, 0, 0xefd8ae],
+    [0.239, 0.073, 0.070, -0.004, tint(lining, 0.87, 0.76, 0.62), 0.6, 0, 0xc4a07a],
     [0.234, 0.066, 0.063, -0.004, shade(cloth, 0.84), 0.6, 0],
     [0.281, 0.068, 0.064, -0.001, cloth, 0, 0.04],
     [0.333, 0.071, 0.070, 0.004, cloth, 0, 0.52],
@@ -182,9 +182,10 @@ function walkingBoot(g: Geo, side: number, shin: B, leg: B, leather: number, lin
     [0.613, 0.080, 0.079, 0, shade(cloth, 0.85), 0, 1],
   ];
   const sides = 10, position: number[] = [], color: number[] = [], weights: number[] = [], index: number[] = [];
-  const dye = new THREE.Color();
-  for (const [row, [y, width, depth, forward, hex, drape, thigh]] of rings.entries()) {
+  const dye = new THREE.Color(), accent = new THREE.Color();
+  for (const [row, [y, width, depth, forward, hex, drape, thigh, frontHex]] of rings.entries()) {
     dye.setHex(hex);
+    accent.setHex(frontHex ?? hex);
     for (let j = 0; j < sides; j++) {
       const a = 2 * Math.PI * j / sides + Math.PI / 2, x = Math.cos(a), z = Math.sin(a);
       // The outside of the turned lining hangs lower. The toe box rounds up
@@ -197,9 +198,14 @@ function walkingBoot(g: Geo, side: number, shin: B, leg: B, leather: number, lin
       // into the leather before reaching either side of the ankle.
       const toeFold = y >= 0.101 && y <= 0.115 ? Math.max(0, z) : 0;
       const arch = toeFold * (0.012 * z + side * x * 0.005);
-      const pigment = 1 - (y === 0.107 ? 0.50 * toeFold * toeFold : 0);
+      const pigment = 1 - (y === 0.107 ? 0.30 * toeFold * toeFold : 0);
       position.push(side * 0.105 + width * x * heel, y + cuff + lift + arch, forward + depth * z);
-      color.push(dye.r * pigment, dye.g * pigment, dye.b * pigment);
+      const front = THREE.MathUtils.smoothstep(z, -0.38, 0.48);
+      color.push(
+        THREE.MathUtils.lerp(dye.r, accent.r, front) * pigment,
+        THREE.MathUtils.lerp(dye.g, accent.g, front) * pigment,
+        THREE.MathUtils.lerp(dye.b, accent.b, front) * pigment,
+      );
       weights.push(thigh);
       if (row === 0) continue;
       const lower = (row - 1) * sides + j, next = (row - 1) * sides + (j + 1) % sides;
@@ -208,6 +214,36 @@ function walkingBoot(g: Geo, side: number, shin: B, leg: B, leather: number, lin
   }
   // Close the sole. The top of the trousers is inside the tunic.
   for (let j = 1; j < sides - 1; j++) index.push(0, j, j + 1);
+  // The narrow leather binding follows the shaft between two existing rings.
+  // Its cut ends tuck down at the sides, clear of the heel and the ground.
+  const ankle = rings.findIndex(([height]) => height === 0.127) * sides;
+  const stripStart = position.length / 3, lastSector = 3, stripWidth = 2 * lastSector + 1;
+  const binding = [
+    [0.03, 0.0016, shade(hide, 0.65)],
+    [0.13, 0.0036, tint(hide, 0.79, 0.76, 0.80)],
+    [0.46, 0.0030, tint(hide, 0.83, 0.78, 0.80)],
+    [0.62, 0.0016, tint(hide, 1.32, 1.34, 1.30)],
+  ];
+  for (const [band, [fraction, relief, hex]] of binding.entries()) {
+    dye.setHex(hex);
+    for (let j = 0; j < stripWidth; j++) {
+      const sector = j - lastSector, a = sector * 2 * Math.PI / sides;
+      const end = Math.abs(sector) / lastSector, x = -Math.sin(a), z = Math.cos(a);
+      const t = 0.09 * side * x + fraction * (1 - 0.24 * end * end) + 0.12;
+      const offset = relief * (1 - 0.42 * end);
+      const lower = 3 * (ankle + (sides + sector) % sides), upper = lower + sides * 3;
+      position.push(
+        THREE.MathUtils.lerp(position[lower], position[upper], t) + x * offset,
+        THREE.MathUtils.lerp(position[lower + 1], position[upper + 1], t),
+        THREE.MathUtils.lerp(position[lower + 2], position[upper + 2], t) + z * offset,
+      );
+      color.push(dye.r, dye.g, dye.b);
+      weights.push(0);
+      if (band === 0 || j === 0) continue;
+      const i = stripStart + band * stripWidth + j;
+      index.push(i - stripWidth - 1, i - 1, i - stripWidth, i - stripWidth, i - 1, i);
+    }
+  }
   const mesh = new THREE.BufferGeometry();
   mesh.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   mesh.setAttribute('color', new THREE.Float32BufferAttribute(color, 3));
