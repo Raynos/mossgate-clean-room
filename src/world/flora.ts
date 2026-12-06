@@ -740,11 +740,13 @@ export function buildFlora(H: Heights): Flora {
         lodAt: 9, maxDist: 185, shadow: 'far',
       });
     }
+    // Pull the leading edge uphill where the lane turns past the small oak.
+    // Lower stools under its crown leave room to see the forked trunk.
     const bank = mulberry32(9407);
     for (const [x, z, size] of [
-      [-39, -8.8, 0.89], [-45, -10.5, 1.55], [-37.8, -12.7, 0.98],
-      [-36.4, -16.3, 1.47], [-40.6, -18.9, 1.48], [-33.4, -19.1, 1.09],
-      [-35.8, -23.4, 1.03], [-32.8, -25.3, 1.16], [-30.6, -28.2, 1.17],
+      [-41.2, -10.1, 0.89], [-45, -10.5, 1.55], [-39.7, -14.1, 0.98],
+      [-38.3, -17.8, 1.47], [-40.6, -18.9, 1.48], [-36.5, -21, 0.83],
+      [-35.8, -23.4, 1.03], [-33.8, -26.7, 1.07], [-30.6, -28.2, 1.17],
       [-50.9, -9.4, 1.33], [-46.1, -15.5, 1.35], [-45.5, -23.7, 1.71],
     ]) {
       const kind = 'shrine-coppice' + (bank() < 0.5 ? 0 : 1);

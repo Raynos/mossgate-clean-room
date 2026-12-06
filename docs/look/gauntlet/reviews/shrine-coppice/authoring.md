@@ -33,3 +33,15 @@ Sixteen separate sealed native views replayed at 09:30 in full rain, 3.5 seconds
 The calibrated Codex judge preferred the updated grove in thirteen views and tied two. On one western-approach portrait it preferred the earlier gap beneath a small tree. The new shrubs merge its trunk and crown with the foreground leaves in that view. Ten views gained the requested separation between foliage, stone and path. All sixteen fall short of approved parity. Claude’s separate review remains open.
 
 [Matched shelter and painting](integrated-shelter.webp) · [Integrated game measurements](integrated-native.json) · [Sealed camera and weather receipt](../round-87-shrine-grove-holdout.json) · [Calibrated review](independent-diagnostic-summary.json)
+
+## The western oak
+
+From the western portrait camera, the nearest coppice at (−39, −8.8) covered most of the small oak. Removing one instance at a time exposed two more overlapping fans from (−36.4, −16.3) and (−33.4, −19.1). Five stools now step back along the slope, including two smaller ones near the oak. The same twelve instances use the same meshes and planting seed.
+
+The registered 400 × 872 portrait now shows the forked trunk and daylight at its right. Some foliage still overlaps the far left beneath the crown. Against the pre-grove frame, mean absolute RGB error in the tree patch at (0, 288)–(155, 437) fell from 28.48 to 4.40 on a 0–255 scale. The camera transform, 09:30 light, full rain and 3.5-second shelter phase matched. This measurement describes recovery of that specific opening.
+
+The signed shelter keeps a shaded background behind the cap. Mean luminance in the desktop bank patch left of the cap at (20, 244)–(330, 415) is 61, compared with 56 in the integrated grove and 95 before the grove. The wide wet view retains the planted bank above the wall. The pond view retains the roof and lane openings.
+
+The frozen western frame submitted exactly 3,427,798 triangles in 537 calls in both builds. The signed desktop shelter changed by 14 fewer triangles and kept its draw count. Both ordinary wet routes reached the same stop and heading. The full static collider fingerprint (3,302 records), western corridor fingerprint (150 records), trunk and canopy footprints (388 each) and baked terrain matched. All 864 root cap samples stayed below the rendered terrain, with the shallowest at −0.275 m. The production build and 895 tests passed, with one skipped test.
+
+[Western portrait and tree detail](west-gap.webp) · [Shelter, wide and across-pond controls](west-gap-controls.webp) · [Authoring receipts](west-gap-receipts.json)
