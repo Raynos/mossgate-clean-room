@@ -6,8 +6,9 @@
 //   Morning breaks: the High Beacon catches, and the morning rolls out over the whole zone.
 // It also tells the music and the ambience where you are and what is going on.
 import * as THREE from 'three';
+import { B } from '../art/human';
 import { Geo } from '../art/geo';
-import { mossSpirit, shelterLeaf, shrinePlanting, shrinePuddles } from '../art/shrine-garden';
+import { mossSpirit, shelterLeaf, shrinePlanting, shrinePuddles, shrineRain } from '../art/shrine-garden';
 import { Boar } from '../art/mounts';
 import { clamp, damp, dampAngle, lerp, mulberry32 } from '../core/math';
 import { Shape } from '../render/fx';
@@ -162,6 +163,7 @@ export class Happenings implements GameSystem {
     { const a = Math.atan2(-this.shrine.x, -this.shrine.z) - 1.25, x = this.shrine.x + Math.sin(a) * 3.6, z = this.shrine.z + Math.cos(a) * 3.6; this.spiritHome.set(x, H.h(x, z), z); }
     this.garden = shrinePlanting(H, this.spiritHome);
     this.puddles = shrinePuddles(H, this.spiritHome);
+    this.puddles.add(shrineRain());
     this.puddles.visible = false;
     g.engine.scene.add(this.garden, this.puddles);
     g.interact.add({
@@ -243,8 +245,8 @@ export class Happenings implements GameSystem {
       const c = g.cam.pos, fx = w.particles, n = this.rain * real * 1050;
       for (let i = Math.floor(n + Math.random()); i > 0; i--) {
         const near = i % 3 === 0;
-        const a = Math.random() * TAU, r = near ? 1.5 + Math.random() * 5 : Math.sqrt(Math.random()) * 17, sz = near ? 0.07 : 0.085 + Math.random() * 0.05;
-        fx.emit({ x: c.x + Math.cos(a) * r, y: c.y + 7 + Math.random() * 5, z: c.z + Math.sin(a) * r, vx: 1.6, vy: -21, vz: 0.6, life: 0.62, size: sz, sizeEnd: sz, color: 0xdce9ff, alpha: near ? 0.42 : 0.62 + Math.random() * 0.14, gravity: 0, drag: 0, shape: Shape.Drop, stretch: 9, lit: false });
+        const a = Math.random() * TAU, r = near ? 1.5 + Math.random() * 5 : Math.sqrt(Math.random()) * 17, sz = near ? 0.046 : 0.062 + Math.random() * 0.04;
+        fx.emit({ x: c.x + Math.cos(a) * r, y: c.y + 7 + Math.random() * 5, z: c.z + Math.sin(a) * r, vx: 1.6, vy: -21, vz: 0.6, life: 0.62, size: sz, sizeEnd: sz, color: 0xdce9ff, alpha: near ? 0.32 : 0.46 + Math.random() * 0.15, gravity: 0, drag: 0, shape: Shape.Drop, stretch: 9, lit: false });
       }
       for (let i = Math.floor(this.rain * real * 64 + Math.random()); i > 0; i--) {
         const a = Math.random() * TAU, r = 1.5 + Math.sqrt(Math.random()) * 11, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
@@ -296,14 +298,12 @@ export class Happenings implements GameSystem {
       this.leaf = shelterLeaf();
       g.engine.scene.add(this.leaf);
     }
-    const mx = (this.shelterAt.x + this.spiritHome.x) / 2, mz = (this.shelterAt.z + this.spiritHome.z) / 2;
-    this.leaf.position.set(mx - (dx / d) * 0.35, g.world.H.h(mx, mz) - 0.05, mz - (dz / d) * 0.35);
-    this.leaf.rotation.y = this.shelterYaw + 1.57;
+    g.player.rig.bones[B.WeapL].getWorldPosition(this.leaf.position);
+    this.leaf.rotation.y = this.shelterYaw;
     this.leaf.scale.setScalar(0.001);
     this.leaf.visible = true;
     g.hud.hidden(true);
-    _a.set(mx + (dx / d) * 4.6 - (dz / d) * 1.3, this.shelterAt.y + 1.0, mz + (dz / d) * 4.6 + (dx / d) * 1.3);
-    _b.set(mx, this.shelterAt.y + 1.15, mz);
+    this.shelterLens(0);
     g.cam.cineShot(_a, _b, 38, 1.4);
     g.sfx('ui_open');
   }
@@ -312,6 +312,8 @@ export class Happenings implements GameSystem {
     const g = this.g, t = (this.shelterT += dt), s = this.spirit!, leaf = this.leaf!;
     const dx = -this.spiritHome.x, dz = -this.spiritHome.z, d = Math.hypot(dx, dz) || 1;
     leaf.scale.setScalar(clamp(t < 8.6 ? (t - 0.5) / 0.7 : 1 - (t - 8.6) / 0.5, 0.001, 1) * (1 + Math.sin(clamp((t - 0.5) / 0.7, 0, 1) * Math.PI) * 0.15));
+    g.player.anim.shelter = clamp((t - 0.26) / 0.7, 0, 1) * clamp((9.05 - t) / 0.55, 0, 1);
+    g.player.rig.bones[B.WeapL].getWorldPosition(leaf.position);
     // three small hops in under the leaf, then a contented settle
     const hop = clamp((t - 1.3) / 1.5, 0, 1), tx = this.spiritHome.x - (dz / d) * 0.32, tz = this.spiritHome.z + (dx / d) * 0.32;
     const settle = clamp((t - 2.9) / 0.6, 0, 1);
@@ -323,22 +325,30 @@ export class Happenings implements GameSystem {
     const fx = g.world.particles;
     if (this.rain > 0.2) for (let i = Math.floor(dt * 40 + Math.random()); i > 0; i--) {
       const a = Math.random() * TAU, r = Math.random() * 1.2;
-      fx.emit({ x: leaf.position.x + Math.cos(a) * r, y: leaf.position.y + 2.55, z: leaf.position.z + Math.sin(a) * r, vx: Math.cos(a) * 1.4, vy: 1.2, vz: Math.sin(a) * 1.4, life: 0.4, size: 0.05, sizeEnd: 0.02, color: 0xe6f0ff, alpha: 0.7, gravity: 9, drag: 0, shape: Shape.Soft, lit: false });
+      fx.emit({ x: leaf.position.x + Math.cos(a) * r, y: leaf.position.y + 1.48, z: leaf.position.z + Math.sin(a) * r, vx: Math.cos(a) * 1.4, vy: 1.2, vz: Math.sin(a) * 1.4, life: 0.4, size: 0.05, sizeEnd: 0.02, color: 0xe6f0ff, alpha: 0.7, gravity: 9, drag: 0, shape: Shape.Soft, lit: false });
     }
     if (settle > 0.9 && Math.random() < dt * 1.6) fx.emit({ x: s.position.x, y: s.position.y + 0.9, z: s.position.z, vx: (Math.random() - 0.5) * 0.3, vy: 0.7, vz: (Math.random() - 0.5) * 0.3, life: 1.1, size: 0.16, sizeEnd: 0.05, color: 0xffe9a0, glow: 2, alpha: 0.9, gravity: -0.2, drag: 1, shape: Shape.Star, additive: true });
     // a slow push in
-    const mx = (this.shelterAt.x + this.spiritHome.x) / 2, mz = (this.shelterAt.z + this.spiritHome.z) / 2, back = 4.6 - Math.min(t, 8) * 0.14;
-    _a.set(mx + (dx / d) * back - (dz / d) * 1.3, this.shelterAt.y + 1.0 + t * 0.03, mz + (dz / d) * back + (dx / d) * 1.3);
-    _b.set(mx, this.shelterAt.y + 1.15, mz);
+    this.shelterLens(t);
     g.cam.cineMove(_a, _b);
     if (t > 2.6 && t - dt <= 2.6) g.hud.banner('A wonder', 'Rain at the Shrine', '', true);
     if (t > 5.6 && this.rainOn) { this.rainOn = false; this.rainCool = 1e9; }
     if (t > 9.1 || this.skip.update(dt, g.input.moving)) this.endShelter(true);
   }
 
+  private shelterLens(t: number): void {
+    const x = (this.shelterAt.x + this.spiritHome.x) / 2, z = (this.shelterAt.z + this.spiritHome.z) / 2;
+    const forwardX = Math.sin(this.shelterYaw), forwardZ = Math.cos(this.shelterYaw);
+    const narrow = 1 - smooth(0.46, 0.88, this.g.engine.camera.aspect);
+    const back = 4.52 - Math.min(t, 8) * 0.08 + narrow * 0.40, aim = 0.22 - narrow * 0.24;
+    _a.set(x + forwardX * back - forwardZ * 1.3, this.shelterAt.y + 1.0 + t * 0.03, z + forwardZ * back + forwardX * 1.3);
+    _b.set(x + forwardZ * aim, this.shelterAt.y + 1.24, z - forwardX * aim);
+  }
+
   private endShelter(done: boolean): void {
     const g = this.g;
     this.shelterT = -1;
+    g.player.anim.shelter = 0;
     if (this.leaf) this.leaf.visible = false;
     g.player.override = null; g.player.frozen = false;
     g.hud.hidden(false);

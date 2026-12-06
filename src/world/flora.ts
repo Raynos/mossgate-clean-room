@@ -85,7 +85,7 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number): THREE.BufferGeomet
     const blobs: [number, number, number, number][] = lod === 0
       ? [[0, 6.9, 0, 2.9], [2.4, 6.0, 0.8, 2.2], [-2.3, 6.2, -1.0, 2.3], [0.4, 6.0, -2.4, 2.1], [-0.6, 5.8, 2.3, 2.1], [1.5, 8.0, -0.6, 1.9], [-1.4, 8.1, 0.7, 1.8]]
       : [[0, 6.8, 0, 3.3], [2.2, 6.0, 0.4, 2.4], [-2.1, 6.2, -0.4, 2.5], [0, 8.0, 0, 2.2]];
-    canopy(g, r, blobs, 0x3b7c36, 0x86bd4c, det);
+    canopy(g, r, blobs, 0x246b49, 0x9ac14a, det);
   } else if (kind === 'birch') {
     g.cyl(0.11, 0.2, 5.2, seg, [0, 0, 0, 0.03, 0, 0.04], { color: 0xdedacb, colorTop: 0xf3f0e6 });
     if (lod === 0) for (let i = 0; i < 6; i++) g.box(0.26, 0.07, 0.26, [0.01 * i, 0.6 + i * 0.75 + r() * 0.3, 0.02 * i, 0, r() * 3, 0], { color: 0x3b382f });
@@ -162,11 +162,11 @@ function buildBoulder(seed: number): THREE.BufferGeometry {
   return g.build();
 }
 
-function buildBush(seed: number, berries: boolean): THREE.BufferGeometry {
+function buildBush(seed: number, berries: boolean, detail = 1): THREE.BufferGeometry {
   const g = new Geo();
   const r = mulberry32(seed);
-  canopy(g, r, [[0, 0.5, 0, 0.75], [0.6, 0.38, 0.2, 0.55], [-0.5, 0.4, -0.3, 0.6], [0.1, 0.36, -0.6, 0.5]], 0x2f6d2e, 0x7db548, 1, 0.85);
-  if (berries) for (let i = 0; i < 9; i++) { const a = r() * 6.28, e = r() * 1.2; g.ico(0.06, 0, [Math.cos(a) * Math.cos(e) * 0.72, 0.5 + Math.sin(e) * 0.62, Math.sin(a) * Math.cos(e) * 0.72], { color: 0xd8344a }); }
+  canopy(g, r, [[0, 0.5, 0, 0.75], [0.6, 0.38, 0.2, 0.55], [-0.5, 0.4, -0.3, 0.6], [0.1, 0.36, -0.6, 0.5]], 0x2f6d2e, 0x7db548, detail, 0.85);
+  if (berries && detail) for (let i = 0; i < 9; i++) { const a = r() * 6.28, e = r() * 1.2; g.ico(0.06, 0, [Math.cos(a) * Math.cos(e) * 0.72, 0.5 + Math.sin(e) * 0.62, Math.sin(a) * Math.cos(e) * 0.72], { color: 0xd8344a }); }
   return g.build();
 }
 
@@ -233,7 +233,16 @@ function buildToadstool(seed: number): THREE.BufferGeometry {
 function buildHeather(seed: number): THREE.BufferGeometry {
   const g = new Geo();
   const r = mulberry32(seed);
-  canopy(g, r, [[0, 0.22, 0, 0.5], [0.45, 0.18, 0.1, 0.36], [-0.35, 0.2, -0.25, 0.4]], 0x4f6b3a, 0xb07fd6, 1, 0.6);
+  // Heather carries clustered bells up each stem. A low spreading cushion
+  // remains visible in the spaces between its taller mauve flowering tips.
+  for (let i=0;i<7;i++) {
+    const a=i*2.40, d=r()*0.48, x=Math.cos(a)*d, z=Math.sin(a)*d;
+    const h=0.27+r()*0.34;
+    g.ico(0.30,0,[x,0.15,z,0,a,0,1.22,0.57,1],{color:0x405d3d,colorTop:0x78834f});
+    g.limb(x,0.08,z,x+0.08,h,z+0.07,0.033,0.012,3,{color:0x5e6140});
+    for(let j=0;j<3;j++) g.ico(0.065,0,[x+j*0.035,h-0.15+j*0.075,z+0.04,0,a,0,1,1.28,0.85],
+      {color:i%2?0x925673:0x825d91,colorTop:i%2?0xcd9aaf:0xb599c5,sway:[0.24,0.48]});
+  }
   return g.build();
 }
 
@@ -243,17 +252,18 @@ export interface Flora { field: InstanceField; trunks: TrunkCollider[]; }
 export function buildFlora(H: Heights): Flora {
   const field = new InstanceField();
   const trunks: TrunkCollider[] = [];
-  const leaf = toon({ vertexColors: true, wind: 0.22, rim: 0.25 });
+  const leaf = toon({ vertexColors: true, wind: 0.22, rim: 0.16, dabs: true, mottle: 0.22 });
   const rock = toon({ vertexColors: true, moss: 0.8, mossColor: 0x557f36, mottle: 0.5 });
   const low = toon({ vertexColors: true, wind: 0.1, noShadow: false });
 
   const trees: TreeKind[] = ['oak', 'birch', 'pine', 'willow', 'hawthorn', 'apple'];
   for (const k of trees) for (let v = 0; v < 2; v++) {
-    field.define(`${k}${v}`, { geo: buildTree(k, 0, 100 + v * 7 + k.length), far: buildTree(k, 1, 100 + v * 7 + k.length), mat: leaf, lodAt: 105, shadow: true });
+    field.define(`${k}${v}`, { geo: buildTree(k, 0, 100 + v * 7 + k.length), far: buildTree(k, 1, 100 + v * 7 + k.length), mat: leaf, lodAt: 73, shadow: true });
   }
   for (let v = 0; v < 3; v++) field.define(`boulder${v}`, { geo: buildBoulder(40 + v), mat: rock, maxDist: 330, shadow: true });
-  field.define('bush', { geo: buildBush(5, false), mat: low, maxDist: 190, shadow: true });
-  field.define('berry', { geo: buildBush(6, true), mat: low, maxDist: 190, shadow: true });
+  const farBush = buildBush(5, false, 0);
+  field.define('bush', { geo: buildBush(5, false), far: farBush, lodAt: 52, mat: low, maxDist: 190, shadow: true });
+  field.define('berry', { geo: buildBush(6, true), far: farBush, lodAt: 52, mat: low, maxDist: 190, shadow: true });
   field.define('reeds', { geo: buildReeds(7), mat: low, maxDist: 150 });
   field.define('fern', { geo: buildFern(8), mat: low, maxDist: 120 });
   field.define('toadstool', { geo: buildToadstool(9), mat: toon({ vertexColors: true }), maxDist: 80 });
@@ -321,6 +331,20 @@ export function buildFlora(H: Heights): Flora {
       if (roll < 0.011) tree('hawthorn', x, z, 0.9 + size * 0.6);
     }
   }
+  // Tidal shelves carry broad islands of reeds, with open channels between
+  // them. Multiple heights form a shore that reads from the causeway and tor.
+  const marshDice=mulberry32(11971);
+  for (let z=80;z<238;z+=4.8) for (let x=79;x<239;x+=4.8) {
+    const px=x+marshDice()*4.2, pz=z+marshDice()*4.2, y=H.h(px,pz);
+    if (zoneAt(px,pz)!=='bog' || y<BOG_WATER_Y-1.2 || y>BOG_WATER_Y+0.61 ||
+      inClearing(px,pz) || roadDist(px,pz)<3.3 || fbm(px*0.048,pz*0.048,2,38)<0.13) continue;
+    for (let j=0;j<4;j++) {
+      const xx=px+(marshDice()-0.5)*4, zz=pz+(marshDice()-0.5)*3, hh=H.h(xx,zz);
+      if(hh<BOG_WATER_Y-1.3 || roadDist(xx,zz)<3.2) continue;
+      const size=0.76+marshDice()*0.65;
+      field.add('reeds',xx,hh-0.12,zz,marshDice()*6.28,size*1.29,size,size*1.29);
+    }
+  }
   // ---- a stand of hawthorns along the crest of the bank above the Ford: seen from the pool it was the one bare
   // skyline in the meadow. Every one leans the same way, down the wind. (Their own dice: the pass above is not moved.)
   {
@@ -343,6 +367,14 @@ export function buildFlora(H: Heights): Flora {
     [-54, 19, 12, 7, 1.4], [43, 18, 13, 7, 1.27], [19, -48, 12, 8, 1.20],
     [-22, 51, 14, 7, 1.32], [72, 43, 16, 9, 1.18], [58, -85, 20, 11, 1.28],
   ];
+  // The open grazing land has wooded stream bends and dry headlands.
+  // Varying heights within each stand leaves the old roads readable from above.
+  for (const [cx, cz, radius, height] of [
+    [-85,42,19,1.54], [-67,79,13,1.32], [-122,68,24,1.62], [-173,138,15,1.28],
+    [34,79,14,1.36], [67,107,20,1.62], [112,32,17,1.52], [139,55,21,1.67],
+    [-61,-111,16,1.44], [-150,-51,18,1.3],
+    [71,-129,15,1.60], [107,-71,24,1.35], [-22,118,18,1.51],
+  ]) groves.push([cx, cz, radius, 17, height]);
   for (const [cx, cz, radius, attempts, size] of groves) {
     for (let i = 0; i < attempts; i++) {
       const angle = i * 2.4 + groveDice(), spread = Math.sqrt(groveDice()) * radius;
@@ -351,18 +383,35 @@ export function buildFlora(H: Heights): Flora {
           H.slope(x, z) > 0.56 || waterAt(H, x, z) > -1e8 ||
           trunks.some(t => Math.hypot(t.x - x, t.z - z) < 4.7)) continue;
       const kind = groveDice() < 0.78 ? 'oak' : 'birch';
-      tree(kind, x, z, size * (0.80 + groveDice() * 0.46));
+      tree(kind, x, z, size * (0.68 + groveDice() * 0.73));
+    }
+  }
+  // Shrub skirts fill the sheltered side of the groves. The lower, spreading
+  // crowns visually join groups even when the individual trees are far apart.
+  const scrub = new Geo();
+  for (const [x,y,z,radius] of [[0,1.09,0,1.67],[-1.1,0.69,0.16,1.28],[0.95,0.60,0.32,1.26],[0.18,0.59,-0.93,1.24]]) {
+    leafShelf(scrub,x,y,z,radius,0.61,x+1.7,radius*180,0x225544,0x83ad4f,false);
+  }
+  field.define('grove-scrub', {geo:scrub.build(), mat:low, maxDist:330});
+  for (const [cx, cz, radius, count] of groves) {
+    for (let i = 0; i < count * 2; i++) {
+      const a = groveDice() * Math.PI*2, d = radius*(0.47+groveDice()*0.65);
+      const x = cx+Math.cos(a)*d, z = cz+Math.sin(a)*d;
+      if (inClearing(x,z) || roadDist(x,z)<3.6 || waterAt(H,x,z)>-1e8 || H.slope(x,z)>0.65) continue;
+      const size = 0.75+groveDice()*0.96;
+      field.add('grove-scrub',x,H.h(x,z)-0.05,z,a,size,size*(0.8+groveDice()*0.65),size,0.85+groveDice()*0.24);
     }
   }
   // The walls enclose a flat radius of 31.5 m. Between that and the outer
   // woodland, hedges and smaller oak crowns stand immediately behind the shrine
   // and shade the lane outside the cottages.
   for (const [x,z,scale] of [
-    [-33,-12,0.96], [-30,-23,0.85], [-23,-29,1.12], [-15,-34,0.86],
-    [-33,14,1.12], [-24,27,0.94], [24,28,1.06], [33,14,1.02], [21,-28,0.92],
+    [-33,-12,1.10], [-30,-23,0.85], [-23,-29,1.12], [-15,-34,0.86],
+    [-33,14,1.68], [-24,27,0.94], [34,24,1.56], [33,14,1.02],
   ]) {
     if (roadDist(x,z) > 3.8) tree('oak', x, z, scale);
   }
+  field.add('grove-scrub', 21, H.h(21,-28)-0.08, -28, 1.0, 1.05, 1.35, 1.0);
   for (let i = 0; i < 33; i++) {
     const a = Math.PI + 0.10 + i * 0.046, radius = 33.5 + groveDice()*5.1;
     const x = Math.cos(a)*radius, z = Math.sin(a)*radius;

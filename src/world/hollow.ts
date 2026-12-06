@@ -78,6 +78,23 @@ export function buildHollow(H: Heights): PropSet {
     const runs: [number, number][] = g === undefined ? [[a0, a1]] : [[a0, a0 - wrap(a0 - g) - STILE], [a1 - wrap(a1 - g) + STILE, a1]];
     for (const [b0, b1] of runs) if (b1 - b0 > 0.012) stoneWall(ps, Math.cos(b0) * wob(b0), Math.sin(b0) * wob(b0), Math.cos(b1) * wob(b1), Math.sin(b1) * wob(b1), gh, r, 1.25);
   }
+  // Harebells and trailing stonecrop settle in the old joints near the shrine.
+  // Follow the uneven coping, with several courses left bare between clumps.
+  const wallGarden = mulberry32(7021);
+  for (let i = 0; i < 82; i++) {
+    const a = Math.PI + i * 0.014, rr = YARD_R + Math.sin(a*3)*0.8 + Math.sin(a*7+1)*0.4;
+    if (gaps.some(gap => Math.abs(wrap(a-gap)) < GAP+0.035) || Math.sin(a*18)<-0.37) continue;
+    const x = Math.cos(a)*rr, z = Math.sin(a)*rr, y = gh(x,z)+1.28;
+    const reach = 0.41+wallGarden()*0.42;
+    leafShelf(ps.leaf,x,y+0.08,z,reach,0.46,-a,i,0x3c6b3a,0xa2b94d,false,[0,0.18]);
+    for (let j=0;j<3;j++) {
+      const dx = x + (wallGarden()-0.5)*0.56, dz = z + (wallGarden()-0.5)*0.46;
+      const tip = y+0.25+wallGarden()*0.52;
+      ps.leaf.limb(dx,y,dz,dx+0.09,tip,dz+0.06,0.025,0.012,3,{color:0x68823a,sway:[0,0.52]});
+      for (let k=0;k<3;k++) ps.leaf.ico(0.077,0,[dx+0.07*Math.cos(k*2.4),tip-k*0.10,dz+0.06*Math.sin(k*2.4),
+        0,k,0,0.94,1.38,0.94],{color: j%2 ? 0xdf77a1 : 0x9167b3,colorTop:j%2 ? 0xffd2ce : 0xccb6ed,sway:[0.38,0.55]});
+    }
+  }
   for (const g of STILES) {
     const rr = YARD_R + Math.sin(g * 3.0) * 0.8 + Math.sin(g * 7.0 + 1) * 0.4;
     ps.at(Math.cos(g) * rr, gh(Math.cos(g) * rr, Math.sin(g) * rr), Math.sin(g) * rr, Math.PI / 2 - g, 1, () => {
@@ -96,8 +113,11 @@ export function buildHollow(H: Heights): PropSet {
     ps.at(x, gh(x, z), z, 0, 1, () => {
       ps.stone.box(1.0, 2.5, 1.0, [0, 1.1, 0, 0, a, 0], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.09, seed: Math.round(a * 10) });
       ps.stone.box(1.25, 0.25, 1.25, [0, 2.45, 0, 0, a, 0], { color: C.stone, lumpy: 0.05 });
-      ps.glowG.cyl(0.14, 0.16, 0.32, 6, [0, 2.62, 0], { color: C.glowHot, colorTop: C.glowWarm });
-      ps.wood.cone(0.24, 0.2, 6, [0, 2.94, 0], { color: C.iron });
+      ps.wood.box(0.56,0.10,0.56,[0,2.61,0,0,a,0],{color:C.iron,colorTop:C.brass});
+      for (const side of [-1,1]) for (const edge of [-1,1])
+        ps.wood.limb(side*0.19,2.62,edge*0.19,side*0.23,3.13,edge*0.23,0.04,0.04,4,{color:C.iron});
+      ps.glowG.cyl(0.22, 0.18, 0.50, 4, [0, 2.63, 0,0,Math.PI/4,0], { color: C.glowHot, colorTop: C.glowWarm });
+      ps.wood.cone(0.42, 0.31, 4, [0, 3.10, 0,0,Math.PI/4,0], { color: C.iron });
       ps.cyl(0, 1.2, 0, 0.6, 1.3);
       ps.spot(`lamp:gate${Math.round(a * 100)}`, 0, 2.7, 0);
     });

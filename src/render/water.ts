@@ -98,8 +98,16 @@ void main() {
     vec2 sheet = vec2(atan(away.y, away.x) * 3.8197186, dot(vWp.xz - uCamPos.xz, away));
     float ribbons = texture2D(uNoiseTex, sheet * vec2(1.0, 0.48) + rip * 0.14 + uTime * vec2(0.0, 0.009)).r;
     float glimmer = smoothstep(0.55, 0.60, ribbons) * smoothstep(0.41, 0.56, a.r);
+    // At low sun the pond takes the colour of the bright horizon opposite the
+    // reflected hills. Perspective and the normal of the ripple move the ribbon.
+    float lowSun = (1.0 - smoothstep(0.12, 0.44, uSunDir.y)) * (1.0 - uLamp.y);
+    float horizonBand = 1.0 - smoothstep(0.07, 0.87, R.y);
+    vec3 horizon = mix(uFogColor, uFogSun, smoothstep(-0.35, 0.78, dot(R.xz,uSunDir.xz)));
+    skyRef = mix(skyRef, horizon * 1.18, lowSun * (0.45 + 0.55 * horizonBand));
     vec3 clearWater = pond * light * (1.0 - 0.37 * inkBank);
     clearWater += skyRef * (0.11 + glimmer * 0.33 + 0.16 * fres) * (1.0 - 0.65 * inkBank);
+    clearWater = mix(clearWater, skyRef, (0.18 + 0.53 * lowSun) * (1.0 - inkBank * 0.78)
+                         * (0.62 + 0.28 * ribbons) * (1.0 - weed) * (1.0 - uFog.w * 0.45));
     vec3 lamps = pointLights(vWp, N) + texture2D(uLampTex, vWp.xz / 500.0 + 0.5).rgb * 2.0 * uLamp.x;
     clearWater += lamps * (0.12 + glimmer * 0.84) + uSunColor * glint * sh * sunVis * 1.2;
     col = mix(clearWater, col, max(murk, smoothstep(0.5, 1.8, speed)));

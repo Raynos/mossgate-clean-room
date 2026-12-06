@@ -12,7 +12,7 @@ function crownShape(variant: number, near: boolean): THREE.BufferGeometry {
   if (cached) return cached;
   const r = mulberry32(4019 + variant * 53);
   const lobes = 7 + variant % 3, samples = near ? 4 : 2, sides = lobes * samples;
-  const outline = Array.from({ length: lobes }, () => 0.68 + r() * 0.41);
+  const outline = Array.from({ length: lobes }, () => 0.74 + r() * 0.29);
   const dip = Array.from({ length: lobes }, () => 0.08 + r() * 0.30);
   const pos = [0, -0.62, 0], idx: number[] = [];
   const latitude = near ? [[0.49, -0.42], [1, -0.10], [0.86, 0.28], [0.44, 0.62]] : [[1, -0.1], [0.54, 0.52]];
@@ -21,8 +21,8 @@ function crownShape(variant: number, near: boolean): THREE.BufferGeometry {
       const lobe = Math.floor(i / samples), u = (i % samples) / samples;
       const theta = i * Math.PI * 2 / sides + (1 - width) * 0.23;
       const scallop = Math.sin(Math.PI * u);
-      const ledge = width * (outline[lobe] + 0.23 * scallop);
-      const y = height - dip[lobe] * width * scallop + Math.sin(theta * 2 + variant) * 0.14;
+      const ledge = width * (outline[lobe] + 0.28 * scallop);
+      const y = height + Math.cos(theta * 3 + variant) * (1 - width) * 0.13 - dip[lobe] * width * scallop + Math.sin(theta * 2 + variant) * 0.14;
       pos.push(Math.cos(theta) * ledge + height * 0.15, y, Math.sin(theta) * ledge);
     }
   }
@@ -37,6 +37,19 @@ function crownShape(variant: number, near: boolean): THREE.BufferGeometry {
     }
     const last = 1 + (latitude.length - 1) * sides;
     idx.push(last + i, peak, last + next);
+  }
+  // Broadleaf sprays fan out from the margin. Each has a folded midrib
+  // and three tapered tips so light breaks over the outer contour.
+  if (near) for (let l = 0; l < lobes; l++) {
+    const a = (l + 0.48) * Math.PI * 2 / lobes, dx = Math.cos(a), dz = Math.sin(a);
+    const edge = outline[l] + 0.19, y = -dip[l] + Math.sin(a * 2 + variant) * 0.14;
+    const from = pos.length / 3;
+    for (const [out, cross, lift] of [
+      [-0.28, 0, 0.34], [0.02,-0.22,0.09], [0.12,-0.24,-0.11],
+      [0.10,-0.06,-0.03], [0.23,0.01,-0.20], [0.09,0.09,-0.02],
+      [0.14,0.24,-0.11], [-0.03,0.23,0.12], [0.03,0.0,0.15],
+    ]) pos.push(dx*(edge+out)-dz*cross, y+lift, dz*(edge+out)+dx*cross);
+    for (let j = 0; j < 8; j++) idx.push(from+8, from+(j+1)%8, from+j);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

@@ -131,8 +131,12 @@ export function buildMaps(H: Heights): Maps {
     // the yard of the Hollow is trodden earth and cobble around the pond
     const dh = Math.hypot(x, z);
     const dp = Math.hypot(x - P.pond[0], (z - P.pond[1]) * 1.15);
-    const yard = smoothstep(10.4, 11.6, dp + wob * 0.6) * (1 - smoothstep(14.6, 16.6, dp + wob * 1.6));
-    road = Math.max(road, yard * 0.8);
+    const yard = smoothstep(9.25, 10.45, dp + wob * 0.73) * (1 - smoothstep(12.55, 14.15, dp + wob * 1.4));
+    road = Math.max(road, yard * 0.97);
+    // Feet and hot ash wear the turf away around the nine fire bowls.
+    const wickRadius = Math.hypot(x - P.nine_wicks[0], z - P.nine_wicks[1]);
+    const wickCircuit = 1 - smoothstep(0.48, 1.42, Math.abs(wickRadius - 8.48 + wob * 0.42));
+    road = Math.max(road, wickCircuit * 0.83);
     const h = H.h(x, z);
     // the quarry's pit floor is stone dust trodden hard, in worn patches; as turf it lay in the walls' shade as a
     // black-green lawn

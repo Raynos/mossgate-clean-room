@@ -200,7 +200,10 @@ export function bigTrunk(ps: PropSet, x: number, y0: number, z: number, h: numbe
   const W = ps.wood, L = ps.leaf;
   const r = mulberry32(seed);
   const lean = (r() - 0.5) * 0.6;
-  W.limb(x, y0 - 0.6, z, x + lean, y0 + h, z + lean * 0.5, r0, r1, 9, { color: BARK, colorTop: BARK_TOP, lumpy: r0 * 0.08, seed, speckle: 0.08 });
+  W.sweep([[x,y0-0.6,z,r0*1.15],[x-lean,y0+h*0.16,z+lean,r0*0.97],
+    [x+lean,y0+h*0.46,z-lean*0.7,r0*0.79+r1*0.21],
+    [x+lean*1.32,y0+h*0.72,z+lean*0.32,r0*0.30+r1*0.70],[x+lean,y0+h,z+lean*0.5,r1]],
+    9,{color:BARK,colorTop:BARK_TOP,speckle:0.09});
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2 + r() * 0.5;
     W.limb(x + Math.cos(a) * r0 * 0.5, y0 + r0 * 1.2, z + Math.sin(a) * r0 * 0.5, x + Math.cos(a) * r0 * 2.1, y0 - 0.25, z + Math.sin(a) * r0 * 2.1, r0 * 0.42, r0 * 0.16, 5, { color: BARK_DARK, colorTop: BARK, seed: seed + i });
@@ -213,7 +216,12 @@ export function bigTrunk(ps: PropSet, x: number, y0: number, z: number, h: numbe
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + r() * 0.8, y = y0 + h * (crownFrom + r() * 0.15);
     const ex = x + Math.cos(a) * (3 + r() * 2), ez = z + Math.sin(a) * (3 + r() * 2), ey = top + 1 + r() * 2;
-    W.limb(x + lean * 0.8, y, z, ex, ey, ez, r1 * 0.55, r1 * 0.25, 6, { color: BARK, colorTop: BARK_TOP });
+    const bendX=x+(ex-x)*0.48+Math.sin(a)*0.58, bendZ=z+(ez-z)*0.48-Math.cos(a)*0.58;
+    W.sweep([[x+lean*0.8,y,z,r1*0.58],[bendX,y+(ey-y)*0.56,bendZ,r1*0.37],[ex,ey,ez,r1*0.17]],
+      6,{color:BARK,colorTop:BARK_TOP});
+    const spurX=bendX+Math.sin(a)*1.75, spurZ=bendZ-Math.cos(a)*1.75;
+    W.limb(bendX,y+(ey-y)*0.56,bendZ,spurX,ey-0.3,spurZ,r1*0.24,r1*0.09,5,{color:BARK,colorTop:BARK_TOP});
+    leafShelf(L,spurX,ey+0.38,spurZ,2.30,0.68,a,seed+i,0x2d6344,0x86a84d,false,[0.05,0.25]);
     const gc = GREENS[Math.floor(r() * GREENS.length)];
     leafShelf(L, ex, ey + 1.52, ez, 2.6 + r()*1.4, 0.74, r()*6, seed*13+i, gc[0], gc[1], true, [0.05,0.25]);
   }

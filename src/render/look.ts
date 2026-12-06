@@ -389,6 +389,17 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
     vec3 deep = body * mix(vec3(0.6, 0.74, 0.68), vec3(0.36, 0.54, 0.5), clump);
     vec3 lit = body * vec3(1.55, 1.38, 0.8) + vec3(0.03, 0.03, 0.0);
     vec3 al = mix(mix(deep, body, smoothstep(0.0, 0.5, t)), lit, smoothstep(0.45, 1.0, t) * (0.35 + 0.65 * aBlade.y));
+    #ifdef LOOK_CEL
+      // A folded blade presents two facets to the same light. Under cloud its lit
+      // face reflects sky; the crowded side keeps a cool green occlusion colour.
+      float bearing = ang + aFold.y;
+      vec2 sideDir = vec2(-sin(bearing), cos(bearing));
+      float turn = dot(sideDir, uSunDir.xz) * aFold.x;
+      float facet = smoothstep(-0.20, 0.30, turn);
+      al *= mix(vec3(0.65,0.77,0.78), vec3(1.18,1.14,0.96), facet * smoothstep(0.0,0.42,t));
+      float wetTip = uFog.w * t * smoothstep(0.83,0.985, dot(sideDir * aFold.x, V.xz)) * sh;
+      al += wetTip * vec3(0.085,0.16,0.17);
+    #endif
     // a seed head: pale straw on the top of a tall stalk
     al = mix(al, vec3(0.86, 0.74, 0.44), plume * smoothstep(0.72, 0.86, t));
     float lw;

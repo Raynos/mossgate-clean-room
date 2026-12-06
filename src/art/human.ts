@@ -79,7 +79,7 @@ export interface HumanLook {
 
 export const HERO_LOOK: HumanLook = {
   // Gold cap, short yolk-coloured mantle and a red scarf above a reed-teal tunic.
-  skin: 0xf6c9a0, hair: 0x603725, hairStyle: 'tuft', hat: 'hood', hatColor: 0xf6aa30, face: 0,
+  skin: 0xffc79e, hair: 0x70402a, hairStyle: 'tuft', hat: 'hood', hatColor: 0xf6aa30, face: 0,
   top: 0x2a6f6c, trim: 0xfff0c4, sleeves: 0x337f78, legs: 0x4a3b34, boots: 0x8a4f2a, cape: 0xe8922c, capeLen: 0.27, capeW: 0.25, mantle: 0xf2a93a, scarf: 0xd8443a, scarfBig: true, lantern: true, satchel: 0x8a5a34,
 };
 
@@ -126,24 +126,52 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   const tw = 0.17 * bulk;
   // torso: tunic that flares over the hips
   g.lathe([[0.0, 0.66], [tw * 0.95 + belly * 0.05, 0.68], [tw + belly * 0.07, 0.8], [tw * 0.98, 0.94], [tw * 0.72, 1.03], [0.07, 1.07], [0.0, 1.07]], 8, [0, 0, 0, 0, 0, 0, 1, 1, 0.82 + belly * 0.25], { color: shade(top, 0.82), colorTop: top, bone: B.Spine });
-  g.lathe([[tw * 1.22, 0.5], [tw * 1.08, 0.62], [tw * 0.97, 0.7]], 8, [0, 0, 0, 0, 0, 0, 1, 1, 0.84 + belly * 0.2], { color: shade(top, 0.74), colorTop: shade(top, 0.86), bone: B.Hips });
-  g.cyl(tw * 1.0, tw * 1.02, 0.05, 8, [0, 0.685, 0, 0, 0, 0, 1, 1, 0.86 + belly * 0.22], { color: 0x4a3423, bone: B.Hips });
-  g.box(0.06, 0.06, 0.03, [0, 0.71, tw * 0.86 + belly * 0.04], { color: 0xd0a444, bone: B.Hips });
-  g.lathe([[tw * 1.24, 0.5], [tw * 1.25, 0.53]], 8, [0, 0, 0, 0, 0, 0, 1, 1, 0.84 + belly * 0.2], { color: trim, bone: B.Hips });
+  if (lamplighter) {
+    // Dipped skirt front and alternating folds over the legs. The belt sits above both overlapping panels.
+    g.loft([[0.506, 0.224, 0.167, -0.008, 0.008], [0.547, 0.218, 0.162, -0.006, 0.005],
+      [0.619, 0.185, 0.154, -0.002, 0.003], [0.705, 0.161, 0.142, 0, 0]], 18,
+      { color: shade(top, 0.76), colorTop: top, bone: B.Hips }, 0.016);
+    g.loft([[0.49, 0.224, 0.167, -0.008, 0.008], [0.511, 0.225, 0.168, -0.008, 0.008]], 18,
+      {color: shade(trim, 0.91), colorTop: trim, bone: B.Hips}, 0.012);
+    g.loft([[0.67, 0.175, 0.152, 0, 0], [0.718, 0.176, 0.153, 0, 0]], 16,
+      { color: 0x603a26, colorTop: 0x885639, bone: B.Hips });
+    g.box(0.068, 0.056, 0.018, [0, 0.694, 0.155], {color: 0xe0ab53, bone: B.Hips});
+    g.box(0.041, 0.030, 0.012, [0, 0.694, 0.166], {color: 0x614029, bone: B.Hips});
+    g.limb(-0.005, 0.695, 0.174, 0.027, 0.695, 0.174, 0.004, 0.004, 5, {color: 0xdfb165, bone: B.Hips});
+  } else {
+    g.lathe([[tw * 1.22, 0.5], [tw * 1.08, 0.62], [tw * 0.97, 0.7]], 8, [0, 0, 0, 0, 0, 0, 1, 1, 0.84 + belly * 0.2], { color: shade(top, 0.74), colorTop: shade(top, 0.86), bone: B.Hips });
+    g.cyl(tw * 1.0, tw * 1.02, 0.05, 8, [0, 0.685, 0, 0, 0, 0, 1, 1, 0.86 + belly * 0.22], { color: 0x4a3423, bone: B.Hips });
+    g.box(0.06, 0.06, 0.03, [0, 0.71, tw * 0.86 + belly * 0.04], { color: 0xd0a444, bone: B.Hips });
+    g.lathe([[tw * 1.24, 0.5], [tw * 1.25, 0.53]], 8, [0, 0, 0, 0, 0, 0, 1, 1, 0.84 + belly * 0.2], { color: trim, bone: B.Hips });
+  }
   if (L.apron !== undefined) g.box(tw * 1.5, 0.42, 0.03, [0, 0.72, tw * 0.84 + belly * 0.05 + 0.01, -0.05, 0, 0], { color: shade(L.apron, 0.85), colorTop: L.apron, bone: B.Hips });
   if (L.skirt !== undefined) g.lathe([[0.3 * bulk, 0.08], [0.26 * bulk, 0.3], [tw * 1.15, 0.66]], 9, [0, 0, 0], { color: shade(L.skirt, 0.75), colorTop: L.skirt, bone: B.Hips });
   // legs
   for (const s of [1, -1]) {
     const leg = s > 0 ? B.LegL : B.LegR, shin = s > 0 ? B.ShinL : B.ShinR;
-    g.limb(s * 0.1, 0.62, 0, s * 0.105, 0.33, 0, 0.078, 0.066, 6, { color: legs, bone: leg });
-    g.limb(s * 0.105, 0.35, 0, s * 0.105, 0.14, 0, 0.066, 0.07, 6, { color: shade(legs, 0.9), bone: shin });
-    g.limb(s * 0.105, 0.2, 0, s * 0.105, 0.03, 0.0, 0.082, 0.085, 6, { color: boots, colorTop: shade(boots, 1.2), bone: shin });
-    g.sphere(0.088, [s * 0.105, 0.065, 0.06, 0, 0, 0, 0.95, 0.72, 1.45], { color: boots, bone: shin }, 7, 5);
     if (lamplighter) {
+      const x = s * 0.105;
+      g.loft([[0.315, 0.058, 0.067, x, 0.008], [0.369, 0.073, 0.073, x, 0.006],
+        [0.484, 0.087, 0.088, x, -0.007], [0.614, 0.084, 0.078, x, 0]], 10,
+        { color: shade(legs, 0.88), colorTop: legs, bone: leg });
+      g.loft([[0.16, 0.061, 0.061, x, -0.006], [0.234, 0.073, 0.070, x, -0.012],
+        [0.312, 0.064, 0.07, x, 0.006], [0.35, 0.066, 0.064, x, 0.007]], 10, {color: legs, bone: shin});
+      g.loft([[0.026, 0.083, 0.125, x, 0.052], [0.061, 0.087, 0.122, x, 0.051],
+        [0.088, 0.08, 0.102, x, 0.037], [0.115, 0.072, 0.073, x, 0.001],
+        [0.17, 0.077, 0.081, x, -0.005], [0.201, 0.085, 0.081, x, -0.003]], 12,
+        {color: shade(boots, 0.86), colorTop: shade(boots, 1.15), bone: shin });
       g.loft([[0.167, 0.09, 0.084, s * 0.105, 0], [0.205, 0.101, 0.091, s * 0.105, 0], [0.224, 0.095, 0.091, s * 0.105, 0]],
         9, { color: shade(trim, 0.77), colorTop: trim, bone: shin }, 0.006);
+      g.loft([[0.016, 0.085, 0.12, s * 0.105, 0.056], [0.03, 0.09, 0.128, s * 0.105, 0.057],
+        [0.043, 0.084, 0.126, s * 0.105, 0.058]], 12, { color: 0x543526, colorTop: 0x795038, bone: shin });
       g.box(0.14, 0.028, 0.11, [s * 0.105, 0.116, 0.051, -0.22, 0, s * 0.09], { color: shade(boots, 0.68), bone: shin });
-    } else g.cyl(0.088, 0.088, 0.035, 6, [s * 0.105, 0.2, 0], { color: trim, bone: shin });
+    } else {
+      g.limb(s * 0.1, 0.62, 0, s * 0.105, 0.33, 0, 0.078, 0.066, 6, { color: legs, bone: leg });
+      g.limb(s * 0.105, 0.35, 0, s * 0.105, 0.14, 0, 0.066, 0.07, 6, { color: shade(legs, 0.9), bone: shin });
+      g.limb(s * 0.105, 0.2, 0, s * 0.105, 0.03, 0.0, 0.082, 0.085, 6, { color: boots, colorTop: shade(boots, 1.2), bone: shin });
+      g.sphere(0.088, [s * 0.105, 0.065, 0.06, 0, 0, 0, 0.95, 0.72, 1.45], { color: boots, bone: shin }, 7, 5);
+      g.cyl(0.088, 0.088, 0.035, 6, [s * 0.105, 0.2, 0], { color: trim, bone: shin });
+    }
   }
   // arms
   for (const s of [1, -1]) {
@@ -153,7 +181,20 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     g.limb(s * 0.235, 0.78, 0, s * 0.25, 0.6, 0.02, 0.056, 0.062, 6, { color: shade(sleeves, 0.92), bone: fore });
     g.cyl(lamplighter ? 0.079 : 0.066, lamplighter ? 0.075 : 0.066, lamplighter ? 0.054 : 0.035, 8,
       [s * 0.248, 0.593, 0.02], { color: shade(trim, 0.87), colorTop: trim, bone: fore });
-    g.sphere(0.062, [s * 0.25, 0.545, 0.03, 0, 0, 0, 0.9, 1.05, 1], { color: L.mossy ? skin : shade(skin, 0.97), bone: fore }, 6, 5);
+    if (lamplighter) {
+      // The elbow gathers the sleeve; a small turned seam follows its outside edge.
+      g.loft([[0.607, 0.059, 0.055, s * 0.25, 0.02], [0.672, 0.073, 0.065, s * 0.248, 0.014],
+        [0.735, 0.062, 0.064, s * 0.238, 0.003], [0.775, 0.052, 0.052, s * 0.235, 0]], 11,
+        { color: shade(sleeves, 0.85), colorTop: sleeves, bone: fore }, 0.005);
+      g.sweep([[s * 0.288, 0.757, 0.019, 0.006], [s * 0.307, 0.675, 0.038, 0.008],
+        [s * 0.306, 0.607, 0.043, 0.005]], 6, {color: 0xdab56e, bone: fore});
+      g.sphere(0.024, [s * 0.216, 0.551, 0.068, -0.48, 0, s * 0.16, 0.76, 1.34, 0.92], {color: skin, bone: fore}, 8, 6);
+    }
+    if (lamplighter) {
+      g.loft([[0.494, 0.024, 0.027, s * 0.255, 0.037], [0.507, 0.043, 0.039, s * 0.255, 0.038],
+        [0.534, 0.051, 0.045, s * 0.252, 0.035], [0.561, 0.042, 0.047, s * 0.249, 0.03],
+        [0.587, 0.035, 0.034, s * 0.248, 0.023]], 10, {color: shade(skin, 0.96), colorTop: skin, bone: fore});
+    } else g.sphere(0.062, [s * 0.25, 0.545, 0.03, 0, 0, 0, 0.9, 1.05, 1], { color: L.mossy ? skin : shade(skin, 0.97), bone: fore }, 6, 5);
   }
   // The jaw tapers forward below the wide cheekbones. Face bones share the same sockets across the cast.
   const hy = 1.275;
@@ -187,10 +228,14 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
       [s * (eyeGap - eyeR * 0.30), hy + eyeR * eyeH * 1.10, 0.228, 0.007],
       [s * (eyeGap + eyeR * 0.52), hy + eyeR * eyeH, 0.215, 0.009],
       [s * (eyeGap + eyeR * 1.3), hy + 0.017, 0.205, 0.003]], 5, { color: shade(hair, 0.55), bone: B.Head });
-    g.ico(0.009, 1, [s * eyeGap - 0.008, hy + eyeR * eyeH * 0.43, 0.242], { color: 0xfff6df, bone: B.Head });
+    g.ico(lamplighter ? 0.012 : 0.009, 1, [s * eyeGap - 0.008, hy + eyeR * eyeH * 0.43, 0.242], { color: 0xfff6df, bone: B.Head });
     if (blush) g.sphere(ruddy ? 0.05 : 0.04, [s * 0.148, hy - 0.075, 0.165, 0, s * 0.7, 0, 1, 0.7, 0.3], { color: ruddy ? 0xe07a66 : 0xf09a8a, bone: B.Head }, 6, 4);
     g.sphere(0.05, [s * 0.228, hy - 0.01, 0, 0, 0, 0, 0.45, 1, 0.8], { color: shade(skin, 0.9), bone: B.Head }, 5, 4);
-    g.box(browW, browT, 0.02, [s * eyeGap, browY, 0.228, 0, 0, s * browTilt], { color: shade(hair, 0.8), bone: B.Brow });
+    if (lamplighter) {
+      g.sweep([[s * 0.046, browY - 0.005, 0.239, 0.006], [s * 0.073, browY + 0.008, 0.233, 0.010],
+        [s * 0.099, browY + 0.011, 0.223, 0.009], [s * 0.131, browY, 0.207, 0.002]], 6,
+        { color: shade(hair, 0.72), bone: B.Brow });
+    } else g.box(browW, browT, 0.02, [s * eyeGap, browY, 0.228, 0, 0, s * browTilt], { color: shade(hair, 0.8), bone: B.Brow });
     // a heavy upper lid that never quite lifts: a sleepy, kindly or doubtful look, by the brow over it
     if (hooded) g.sphere(eyeR * 1.04, [s * eyeGap, hy - 0.005 + eyeR * eyeH * 0.7, 0.214, 0.3, s * 0.3, 0, 1.0, eyeH * 0.36, 0.5], { color: skin, bone: B.Head }, 6, 4);
     // a lid with a lash line, at rest inside the head behind the eye: it comes forward over the eye for a blink
@@ -203,7 +248,11 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   else g.sphere(0.03, [0, hy - 0.05, 0.228, 0, 0, 0, 1.5, 0.62, 0.7], { color: shade(skin, 0.86), bone: B.Head }, 6, 4);
   // a small mouth, a little to one side: a brush mark, not a feature
   // (it is a flat oval seen edge on: turned on its bone it opens)
-  if (lamplighter) g.sweep([[-0.032, hy - 0.091, 0.214, 0.002], [-0.009, hy - 0.101, 0.226, 0.004], [0.017, hy - 0.098, 0.228, 0.004], [0.036, hy - 0.089, 0.217, 0.002]], 5, { color: 0x904d3b, bone: B.Mouth });
+  if (lamplighter) {
+    g.sweep([[-0.042, hy - 0.091, 0.227, 0.002], [-0.019, hy - 0.10, 0.231, 0.005],
+      [0.009, hy - 0.102, 0.232, 0.005], [0.031, hy - 0.095, 0.230, 0.004],
+      [0.047, hy - 0.085, 0.227, 0.002]], 6, { color: 0x824133, bone: B.Mouth });
+  }
   else if (L.beard === undefined) g.sphere(0.02, [mouthX, hy - 0.096, 0.218, 0.25, 0, 0.05, mouthW, 0.24, 0.8], { color: 0x8a3a30, bone: B.Mouth }, 6, 4);
   // The smile is a second mouth: an upturned line, at rest sunk SMILE_SUNK inside the head behind the plain one
   // (as the lids wait behind the eyes). Gladness brings it forward and sends the plain mouth back (animateHuman).
@@ -240,12 +289,23 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     }
     if (lamplighter) {
       // Part at the right temple. One longer lock crosses the brow; the outward lock reveals the ear.
-      for (const [root, mid, end, tipY, z] of [[0.048, -0.026, -0.113, 0.039, 0.212],
-        [-0.05, -0.132, -0.205, -0.014, 0.188], [-0.15, -0.197, -0.233, -0.041, 0.132],
-        [0.071, 0.141, 0.207, 0.016, 0.185]]) {
-        g.sweep([[root, hy + 0.126, z - 0.055, 0.032], [mid, hy + 0.085, z + 0.003, 0.053],
-          [(mid + end) * 0.5, hy + 0.052, z + 0.018, 0.043], [end, hy + tipY, z + 0.003, 0.005]], 7,
-          { color: shade(hair, 0.79), colorTop: tint(hair, 1.24, 1.11, 1.04), bone: B.Head }, 0.57);
+      for (const [root, mid, end, tipY, z] of [[0.092, 0.048, -0.034, 0.054, 0.238],
+        [0.017, -0.099, -0.246, 0.010, 0.21], [-0.076, -0.171, -0.296, -0.018, 0.148],
+        [0.103, 0.177, 0.268, 0.072, 0.179]]) {
+        g.sweep([[root, hy + 0.126, z - 0.055, 0.032], [mid, hy + 0.098, z + 0.003, 0.068],
+          [(mid + end) * 0.5, hy + 0.061, z + 0.018, 0.047], [end, hy + tipY, z + 0.003, 0.005]], 7,
+          { color: shade(hair, 0.79), colorTop: tint(hair, 1.42, 1.28, 1.11), bone: B.Head }, 0.57);
+      }
+      // Broad chestnut ribbons curl clear of the cheek. The second tier flips up past the ears.
+      for (const side of [-1, 1]) {
+        const dy = side > 0 ? 0.021 : -0.003;
+        g.sweep([[side * 0.145, hy + 0.123, 0.157, 0.054], [side * 0.192, hy + 0.064 + dy, 0.157, 0.062],
+          [side * 0.221, hy + 0.021 + dy, 0.143, 0.052], [side * 0.282, hy + 0.012 + dy, 0.121, 0.032],
+          [side * 0.339, hy + 0.046 + dy, 0.092, 0.002]], 8,
+          { color: 0x673922, colorTop: 0x985b39, bone: B.Head }, 0.58);
+        g.sweep([[side * 0.205, hy + 0.029, 0.098, 0.039], [side * 0.227, hy - 0.052, 0.102, 0.051],
+          [side * 0.243, hy - 0.088, 0.101, 0.039], [side * 0.297, hy - 0.102 + dy, 0.093, 0.003]], 7,
+          { color: 0x573121, colorTop: 0x78462e, bone: B.Head }, 0.58);
       }
       // The nape shows in the chase camera. The hair breaks into flared wedges around each ear.
       for (const side of [-1, 1]) {
@@ -280,12 +340,12 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   if (hat === 'hood') {
     const shadeFold = tint(hc, 0.78, 0.64, 0.58);
     // The cap rests above the hairline. Its folded welt dips at one temple, while the soft crown flops to the other.
-    g.push().move(0, hy + 0.178, 0).rot(0.044, 0, -0.115).move(0, -hy - 0.155, 0);
-    g.loft([[hy + 0.098, 0.242, 0.228, 0, -0.012], [hy + 0.108, 0.303, 0.276, 0.008, 0.014],
+    g.push().move(0, hy + 0.178, 0).rot(-0.03, 0, 0.141).move(0, -hy - 0.155, 0);
+    g.loft([[hy + 0.098, 0.251, 0.238, 0, -0.012], [hy + 0.108, 0.309, 0.279, 0.008, 0.014],
       [hy + 0.142, 0.298, 0.27, 0.009, 0.012], [hy + 0.176, 0.233, 0.223, 0.008, -0.02]],
       18, { color: shadeFold, colorTop: hc, bone: B.Head }, 0.022);
     g.pop();
-    g.sweep([[0.009, hy + 0.143, -0.016, 0.235], [0.02, hy + 0.245, -0.044, 0.21],
+    g.sweep([[0.006, hy + 0.124, -0.016, 0.225], [0.02, hy + 0.245, -0.044, 0.21],
       [0.002, hy + 0.37, -0.076, 0.144], [-0.053, hy + 0.453, -0.105, 0.105],
       [-0.134, hy + 0.492, -0.117, 0.078], [-0.213, hy + 0.484, -0.115, 0.064],
       [-0.278, hy + 0.438, -0.106, 0.049], [-0.31, hy + 0.376, -0.102, 0.037], [-0.316, hy + 0.325, -0.098, 0.021]], 14,
@@ -313,6 +373,10 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   }
   if (L.scarf !== undefined) {
     if (L.scarfBig) {
+      // Diagonal overlapping turns gather beside the jaw.
+      g.sweep([[-0.178, 1.076, 0.035, 0.029], [-0.134, 1.062, 0.141, 0.031],
+        [-0.036, 1.046, 0.18, 0.026], [0.084, 1.037, 0.169, 0.022],
+        [0.176, 1.041, 0.094, 0.010]], 8, { color: shade(L.scarf, 0.82), colorTop: tint(L.scarf, 1.13, 1.18, 1.12), bone: B.Spine });
       // the hero's: a thick wrap that sits over the mantle and reads from behind at any size, with two tails that
       // taper down the back outside the cloak
       g.loft([[0.993, 0.159, 0.15, -0.019, 0.006], [1.024, 0.216, 0.185, -0.016, 0.008],
@@ -330,12 +394,34 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   }
   if (L.mantle !== undefined) {
     const mc = L.mantle;
-    // Dropped shoulder mantle and a turned cream lining. Its lower edge scallops around the hands.
-    g.loft([[0.826, 0.321, 0.205, 0, -0.014], [0.846, 0.329, 0.215, 0, -0.014],
-      [0.867, 0.319, 0.209, 0, -0.012]], 18, { color: shade(trim, 0.86), colorTop: trim, bone: B.Spine }, 0.012);
-    g.loft([[0.851, 0.322, 0.211, 0, -0.013], [0.901, 0.303, 0.196, 0, -0.007],
-      [0.994, 0.263, 0.171, 0, 0.002], [1.047, 0.159, 0.128, 0, 0.002],
-      [1.064, 0.113, 0.107, 0, 0.003]], 18, { color: shade(mc, 0.94), colorTop: mc, bone: B.Spine }, 0.011);
+    // The wool falls well below the elbows at the back and parts over the belt in front.
+    // All three strips use the same angular folds so their sewn edges meet.
+    const mantleBand = (from: number, to: number, rows: number, color: number, topColor: number) => {
+      const points: number[] = [], faces: number[] = [], sides = 48;
+      for (let row = 0; row <= rows; row++) {
+        const drop = from + (to - from) * row / rows;
+        for (let i = 0; i < sides; i++) {
+          const a = Math.PI * 2 * i / sides, front = Math.sin(a), side = Math.cos(a);
+          const fold = (0.022 * Math.cos(7 * a + drop) + 0.01 * Math.sin(4 * a)) * drop;
+          const spread = Math.sin(Math.sqrt(drop) * 1.39);
+          const hem = 0.789 + 0.047 * front + 0.023 * side + 0.012 * Math.sin(5 * a + 0.8);
+          points.push(side * (0.146 + spread * 0.19 + fold), 1.071 + drop * (hem - 1.071),
+            front * (0.11 + spread * 0.107 + fold) - drop * 0.022);
+          if (row) {
+            const v = (row - 1) * sides + i, n = (row - 1) * sides + (i + 1) % sides;
+            faces.push(v, n, v + sides, n, n + sides, v + sides);
+          }
+        }
+      }
+      const cloth = new THREE.BufferGeometry();
+      cloth.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+      cloth.setIndex(faces);
+      cloth.computeVertexNormals();
+      g.add(cloth, { color, colorTop: topColor, bone: B.Spine });
+    };
+    mantleBand(0, 0.885, 7, shade(mc, 0.85), mc);
+    mantleBand(0.885, 0.915, 1, 0xb87832, 0xe9ad59);
+    mantleBand(0.915, 1, 2, 0xeac990, trim);
     // a brass clasp at the throat
     g.ico(0.03, 0, [0, 1.03, 0.19], { color: 0xd0a444, bone: B.Spine });
   }
@@ -365,6 +451,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   }
   if (L.tradeKit) tradeKit(g, L.tradeKit);
   const rig = new Rig(BONES, g, { outline: lamplighter ? 0.0095 : 0.012, mat: toon({ vertexColors: true, rim: 0.35, side: THREE.DoubleSide, hide: 5 }) });
+  rig.root.userData.lamplighter = lamplighter;
   rig.root.scale.setScalar(L.size ?? 1);
   return rig;
 }
@@ -721,6 +808,8 @@ export interface HumanAnim {
   speaking?: boolean;
   /** glad of something just now, 0..1: a smile, lifted brows and a tilt of the head */
   glad?: number;
+  /** Blend into sharing the shrine leaf, held in the left hand. */
+  shelter?: number;
   /** weapon in hand changes how the arms rest */
   armed: 'none' | 'one' | 'two' | 'dual';
   /** side lean while turning, -1..1 */
@@ -762,6 +851,14 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
   // Settle on the right leg with the loose hand at the strap. Action and locomotion recover the full rig.
   if (!a.action && a.mode === 'none') {
     const rest = (1 - moving) * (1 - a.air) * (1 - (a.swim ?? 0));
+    if (rig.root.userData.lamplighter) {
+      rig.p(B.Hips, -0.027 * rest, -0.009 * rest, 0);
+      rig.r(B.LegL, -0.15 * rest, 0.20 * rest, 0.12 * rest);
+      rig.r(B.ShinL, 0.22 * rest);
+      rig.r(B.LegR, 0.055 * rest, -0.12 * rest, -0.06 * rest);
+      rig.r(B.Spine, 0, 0.055 * rest, -0.045 * rest);
+      rig.r(B.Head, 0, -0.07 * rest, 0.065 * rest);
+    }
     rig.r(B.Hips, 0, -0.045 * rest, 0.035 * rest);
     rig.r(B.Spine, 0, 0.07 * rest, -0.035 * rest);
     rig.r(B.LegL, -0.09 * rest, -0.09 * rest); rig.r(B.ShinL, 0.105 * rest);
@@ -881,6 +978,21 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
     case 'carry':
       rig.set(B.ArmL, -1.0, -0.3, 0, 1); rig.set(B.ForeL, -1.0, 0, 0, 1); rig.set(B.ArmR, -1.0, 0.3, 0, 1); rig.set(B.ForeR, -1.0, 0, 0, 1);
       break;
+  }
+
+  if (a.shelter) {
+    const w = a.shelter;
+    rig.p(B.Hips, -0.042 * w, -0.018 * w, 0);
+    rig.set(B.Hips, -0.035, -0.16, 0.055, w);
+    rig.set(B.Spine, 0.085, 0.24, -0.095, w);
+    rig.set(B.Head, 0.14 + breath * 0.025, 0.10, 0.105, w);
+    rig.set(B.LegR, 0.045, -0.12, -0.08, w);
+    rig.set(B.LegL, -0.32, 0.21, 0.19, w);
+    rig.set(B.ShinL, 0.39, 0, 0, w);
+    rig.set(B.ArmL, -0.72, 0.16, 0.26, w);
+    rig.set(B.ForeL, -1.81, 0.04, -0.14, w);
+    rig.set(B.ArmR, 0.16, -0.12, -0.13, w);
+    rig.set(B.ForeR, -0.45, -0.10, 0.06, w);
   }
 
   // ---- one-shot clips over the top

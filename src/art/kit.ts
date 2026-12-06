@@ -194,7 +194,7 @@ function turfProfile(a: number): number {
   const rounded = Math.sin(a);
   if (rounded < 0) return rounded;
   const pitched = 1 - Math.abs(Math.cos(a)) ** 1.12;
-  return rounded * 0.48 + pitched * 0.52;
+  return rounded * 0.80 + pitched * 0.20;
 }
 
 function archRoof(len: number, half: number, rise: number, seg = 9, droop = 0.25, inside = false, seed?: number): THREE.BufferGeometry {
@@ -280,6 +280,15 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       W.box(0.09, h * 0.62, 0.11, [ex, base + h * 0.3, sz * d * 0.24, sz * 0.62, 0, 0], { color: C.timber });
     }
     W.box(0.1, 0.13, d - 0.1, [ex, base + h * 0.6, 0], { color: C.timber });
+    // Boarded end doors face the approach when the long wall runs along a lane.
+    const doorZ = d*0.18, front = sx*(w/2+0.16);
+    W.box(0.16,1.84,1.07,[front,base+0.89,doorZ],{color:0x47372d,colorTop:0x63503d});
+    for (let j=0;j<5;j++) W.box(0.09,1.53,0.157,[front+sx*0.09,base+0.77,doorZ+(j-2)*0.176],
+      {color:j%2?0x68503c:0x786044,colorTop:j%2?0x91734c:0x957853});
+    for (const side of [-1,1]) W.limb(front+sx*0.09,base+0.12,doorZ+side*0.54,front+sx*0.09,base+1.83,doorZ+side*0.54,
+      0.095,0.08,5,{color:C.timber,colorTop:C.timberLight});
+    W.box(0.37,0.15,1.58,[front,base+1.85,doorZ],{color:C.timberLight});
+    S.box(0.64,0.16,1.40,[front,0.15,doorZ],{color:C.stone,colorTop:C.stoneLight});
     W.box(0.1, 0.13, d - 0.1, [ex, base + 0.08, 0], { color: C.timber });
     W.box(0.06, 0.5, 0.46, [ex + sx * 0.02, base + h + rise * 0.2, 0], { color: o.shutter ?? C.clothGreen, flat: true });
     W.box(0.08, 0.07, 0.6, [ex + sx * 0.03, base + h + rise * 0.2 - 0.29, 0], { color: C.timber });
@@ -292,19 +301,30 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     W.box(0.1, 0.14, gz * 1.5, [sx * (w / 2 + 0.03), base + h + rise * 0.4, 0], { color: C.timber });
   }
   // the turf roof, thick, with a plank fascia
-  const half = d / 2 + 0.75, len = w + 1.1;
+  const half = d / 2 + 0.95, len = w + 1.58;
   const roofSeed = o.seed ?? 1, roofRng = mulberry32(8100 + roofSeed);
   const sod = [[0x486d35, 0x89a545], [0x526e32, 0xb1b451], [0x3e6943, 0x819d4e], [0x536e36, 0xa2ab46]][Math.abs(roofSeed) % 4];
   L.add(archRoof(len, half, rise + 0.35, 12, 0.25, false, o.seed ?? 1), { color: sod[0], colorTop: sod[1] }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
   // the underside: dark boards, for anyone standing in a doorway looking up
   W.add(archRoof(len - 0.06, half - 0.05, rise + 0.3, 12, 0.25, true, o.seed ?? 1), { color: C.timber, colorTop: C.plank }, new THREE.Matrix4().makeTranslation(0, base + h - 0.07, 0));
   for (const sx of [-1, 1]) {
-    W.add(gableFan(half, rise + 0.35), { color: 0x5b4028, colorTop: 0x7c5a3a }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (len / 2), base + h - 0.05, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
-    W.add(gableFan(half - 0.3, rise + 0.02), { color: wall, colorTop: C.plasterWarm, plain: true }, new THREE.Matrix4().compose(new THREE.Vector3(sx * (len / 2 + 0.02), base + h - 0.02, 0), new THREE.Quaternion().setFromAxisAngle(_up, sx > 0 ? 0 : Math.PI), new THREE.Vector3(1, 1, 1)));
-    // The gable is the front seen by anyone coming round the yard wall. Its
-    // tie beam and diagonal braces stand proud of the limewashed end board.
-    const end = sx * (len/2 + 0.075), eave = base + h;
-    W.box(0.15, 0.22, half*1.91, [end, eave+0.03, 0], {color:C.timber,colorTop:C.timberLight});
+    // The roof projects past the limewash. A bent bargeboard follows the curve;
+    // daylight under the overhang separates the end wall from the turf.
+    for (let j = 0; j < 14; j++) {
+      const a = -0.24 + j*(Math.PI+0.48)/14, b = -0.24 + (j+1)*(Math.PI+0.48)/14;
+      const x = sx*(len/2-0.075);
+      W.limb(x, base+h-0.14+turfProfile(a)*(rise+0.35), Math.cos(a)*half,
+        x, base+h-0.14+turfProfile(b)*(rise+0.35), Math.cos(b)*half, 0.20, 0.20, 5,
+        {color: j%4 === 0 ? 0x5c4230 : 0x503927, colorTop:0x856749});
+    }
+    const end = sx*(w/2+0.085), eave = base+h;
+    // Feet of the end truss brace outward beneath the long verge.
+    for (const side of [-1,1]) {
+      const foot=side*(d*0.5+0.36);
+      W.limb(end,0.12,foot,end,eave+0.22,side*d*0.47,0.19,0.13,5,{color:C.timber,colorTop:C.timberLight});
+      W.limb(end,base+0.11,side*d*0.42,end,base+h*0.55,side*d*0.19,0.088,0.073,4,{color:C.timber});
+    }
+    W.box(0.15, 0.22, d*0.99, [end, eave+0.03, 0], {color:C.timber,colorTop:C.timberLight});
     W.limb(end, eave+0.09, 0, end, eave+rise*0.95, 0, 0.13, 0.095, 4, {color:C.timber});
     for (const side of [-1,1]) {
       W.limb(end, eave+0.10, side*half*0.70, end, eave+rise*0.64, side*half*0.18, 0.10, 0.08, 4, {color:C.timber});
@@ -336,6 +356,39 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       }
       // Exposed rafter tails carry the fascia above the wall.
       W.limb(x, base + h - 0.12, side * (d/2 - 0.12), x, lip - 0.07, side * (half + 0.08), 0.12, 0.09, 4, {color:C.timber,colorTop:C.timberLight});
+    }
+  }
+  // Moss pillows and warm exposed thatch grow between sod courses. The patch
+  // follows the same curve as the roof, even where it curls under at the verge.
+  for (let j=0;j<Math.ceil(len*2.0);j++) {
+    const px=(roofRng()-0.5)*(len-1.08), a=roofRng()*Math.PI;
+    const rx=0.44+roofRng()*0.69, ra=0.14+roofRng()*0.29;
+    const verts:number[] = [], faces:number[] = [];
+    for (let k=-1;k<10;k++) {
+      const angle=k*Math.PI/5, edge=0.80+0.2*Math.sin(k*2.7+j);
+      const x= k<0 ? px : px+rx*edge*Math.cos(angle);
+      const t= k<0 ? a : a+ra*edge*Math.sin(angle);
+      const lift=k<0?0.10:0.04;
+      verts.push(x,base+h-0.05+turfProfile(t)*(rise+0.35)+roofSag(x,len,roofSeed)+lift,Math.cos(t)*(half+0.035));
+      if(k>=0) faces.push(0,k+1,1+(k+1)%10);
+    }
+    const tuft=new THREE.BufferGeometry();
+    tuft.setAttribute('position',new THREE.Float32BufferAttribute(verts,3)); tuft.setIndex(faces); tuft.computeVertexNormals();
+    L.add(tuft,{color:j%4===1?0x826b37:0x4b692f,colorTop:j%4===1?0xb5a15e:0x75963e});
+  }
+  // Sprouting sedum and wind-bent blades soften the cut edges of the sod.
+  // Each tuft grows from one joint; the rest of the verge shows the dark wood.
+  for (let j=0;j<Math.ceil(len*2.4);j++) {
+    const x=(roofRng()-0.5)*(len-0.35), side=j%2?1:-1;
+    const az=roofRng()<0.64?0.12+roofRng()*0.51:0.76+roofRng()*0.74;
+    const a=side===1?az:Math.PI-az;
+    const z=Math.cos(a)*half, y=base+h-0.05+turfProfile(a)*(rise+0.35)+roofSag(x,len,roofSeed);
+    for (let k=0;k<5;k++) {
+      const angle=k*2.4+j, dx=Math.cos(angle), dz=Math.sin(angle), stalk=0.18+roofRng()*0.25;
+      L.sweep([[x,y,z,0.055],[x+dx*0.09,y+stalk*0.65,z+dz*0.09,0.055],
+        [x+dx*0.19,y+stalk,z+dz*0.17,0.008]],3,{color:0x59723e,colorTop:0xb5bc68,sway:[0,0.22]},0.43);
+      if(k<2 && j%4===1) L.ico(0.061,0,[x+dx*0.19,y+stalk,z+dz*0.17,0,angle,0],
+        {color:0xc893a7,colorTop:0xf6e4cd,sway:[0.13,0.26]});
     }
   }
   // Gabled dormers mark occupied rooms from across the pond. They face into
@@ -408,10 +461,14 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   }
   // chimney
   if (o.chimney ?? true) {
-    const cx = w / 2 - 0.9, cz = -d * 0.18, ch = h + rise + 1.3;
+    const cx = w / 2 - 0.9, cz = -d * 0.18, ch = h + rise + 1.43;
     S.box(0.95, ch, 0.95, [cx, ch / 2, cz], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.07, seed: 3 });
     S.box(1.15, 0.2, 1.15, [cx, ch, cz], { color: C.stone, lumpy: 0.04 });
-    W.cyl(0.2, 0.26, 0.5, 7, [cx, ch + 0.1, cz], { color: 0xb5633c });
+    for (const side of [-1,1]) {
+      hewnStone(S,cx+side*0.43,ch+0.09,cz,0.25,0.29,1.10,C.stone,C.stoneLight);
+      hewnStone(S,cx,ch+0.09,cz+side*0.43,0.64,0.27,0.24,C.stone,C.stoneLight);
+    }
+    W.box(0.58,0.02,0.59,[cx,ch+0.11,cz],{color:0x382e29,plain:true});
     ps.spot(`smoke:${o.name ?? o.seed}`, cx, ch + 0.7, cz);
   }
 }

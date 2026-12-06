@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { mulberry32 } from '../core/math';
 import { G } from './globals';
 import { UNIFORMS } from './glsl';
-import { LOOK_FLOWER, LOOK_GRASS_BLADE, LOOK_GRASS_FOG, LOOK_SURFACE, LOOK_VEIL_ALPHA } from './look';
+import { LOOK, LOOK_FLOWER, LOOK_GRASS_BLADE, LOOK_GRASS_FOG, LOOK_SURFACE, LOOK_VEIL_ALPHA } from './look';
 import { GRID_N, Heights } from '../world/heights';
 import { HALF } from '../world/layout';
 import type { Maps } from '../world/maps';
@@ -91,7 +91,10 @@ vec3 dewy(vec3 albedo, float wake) {
 
 const grassVert = /* glsl */ `
 ${shared}
-attribute vec2 aBlade; // x: 0 at the root → 1 at the tip, y: per-blade random
+attribute vec2 aBlade; // blade height and individual colour
+#ifdef LOOK_CEL
+attribute vec2 aFold; // signed side of the fold and the leaf's local bearing
+#endif
 void main() {
   vec2 base = mod(aOff.xy - uCenter, uPatch) - uPatch * 0.5 + uCenter;
   vec2 uv = base / 500.0 + 0.5;
@@ -135,6 +138,10 @@ void main() {
   float shiver = sin(uTime * 3.1 + seed * 40.0 + base.x * 0.7) * 0.12;
   float bend = ((gust - 0.35) * 1.5 + shiver) * uWind.z;
   float ang = seed * 6.2831;
+  #ifdef LOOK_CEL
+    // Neighbouring tussocks comb in the same direction, with an irregular spread.
+    ang = clump * 3.1 + seed * 2.7 + dot(gn.xz, wdir) * 0.7;
+  #endif
   float ca = cos(ang), sa = sin(ang);
   vec3 p = position;
   p.xz = vec2(ca * p.x - sa * p.z, sa * p.x + ca * p.z);
@@ -142,6 +149,11 @@ void main() {
   // close to the lens a blade is drawn fine: at arm's length a wide one is a green triangle as broad as a boot
   p.xz *= (0.42 + 0.5 * hgt) * step(0.004, hgt) * mix(0.5, 1.0, smoothstep(2.5, 11.0, camD));
   p.xz += wdir * bend * t * t * hgt * 0.9;
+  #ifdef LOOK_CEL
+    // Rain weighs down the tip while the lower stalk holds its shape.
+    p.xz += vec2(ca, sa) * hgt * t * t * (0.22 + 0.31 * uFog.w);
+    p.y *= 1.0 - t * t * (0.06 + uFog.w * 0.15);
+  #endif
   // the grass parts round your feet
   vec2 away = base - uPlayer.xz;
   float pd = length(away);
@@ -296,7 +308,7 @@ export class Grass {
       uCenter: { value: new THREE.Vector2() },
       uPalette: { value: pal },
     };
-    this.group.add(this.make(tuftGeometry(), tufts, patch, grassVert, 11));
+    this.group.add(this.make(LOOK === 'cel' ? foldedTuft() : tuftGeometry(), tufts, patch, grassVert, 11));
     this.group.add(this.make(flowerGeometry(), flowers, patch, flowerVert, 23));
     this.group.name = 'grass';
   }
@@ -352,6 +364,43 @@ export class Grass {
   }
 }
 const _d = new THREE.Vector3();
+
+// Three blades grow out of one crown. Their folded, ribbon and hooked profiles
+// share nine triangles per tuft with the original grass, at all quality tiers.
+function foldedTuft(): THREE.BufferGeometry {
+  const position: number[] = [], blade: number[] = [], fold: number[] = [], index: number[] = [];
+  const bearings = [0.24, 2.35, 4.28];
+  const heights = [0.98, 0.73, 0.91];
+  for (let b = 0; b < bearings.length; b++) {
+    const angle = bearings[b], dx = Math.cos(angle), dz = Math.sin(angle);
+    const emit = (t: number, side: number, width: number, reach: number, y = t) => {
+      const across = side * width, along = 0.025 + reach;
+      position.push(dx * along - dz * across, heights[b] * y, dz * along + dx * across);
+      blade.push(t, 0.38 + 0.27 * b);
+      fold.push(side, angle);
+    };
+    const j = position.length / 3;
+    if (b === 0) {
+      emit(0, 0, 0, 0);
+      emit(0.48, -1, 0.088, 0.13); emit(0.48, 0, 0, 0.18, 0.465); emit(0.48, 1, 0.088, 0.13);
+      emit(1, 0, 0, 0.53, 0.85);
+      index.push(j,j+1,j+2, j,j+2,j+3, j+1,j+4,j+2, j+2,j+4,j+3);
+    } else if (b === 1) {
+      emit(0,-1,0.027,0); emit(0,1,0.027,0); emit(0.53,-1,0.063,0.11);
+      emit(0.53,1,0.063,0.13); emit(1,0,0,0.39,0.87);
+      index.push(j,j+1,j+2, j+1,j+3,j+2, j+2,j+3,j+4);
+    } else {
+      emit(0,0,0,0); emit(0.61,-1,0.059,0.075); emit(0.61,1,0.059,0.085); emit(1,0,0,0.28);
+      index.push(j,j+1,j+2, j+1,j+3,j+2);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geo.setAttribute('aBlade', new THREE.Float32BufferAttribute(blade, 2));
+  geo.setAttribute('aFold', new THREE.Float32BufferAttribute(fold, 2));
+  geo.setIndex(index);
+  return geo;
+}
 
 function tuftGeometry(): THREE.BufferGeometry {
   const pos: number[] = [], blade: number[] = [], idx: number[] = [];

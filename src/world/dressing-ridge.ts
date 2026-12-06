@@ -8,7 +8,7 @@ import { FLAG_COLS, GREENS, benchSeat, bunting, cairn, flowers, hangingLantern, 
 import { cairnGarden, forkPost, shepherdHut, sheepfold, trough } from './dressing-props';
 import { postById } from './posts';
 import { Heights } from './heights';
-import { POND_Y } from './layout';
+import { P, POND_Y, TARN_Y, roadDist } from './layout';
 
 // ------------------------------------------------------------------ Hob's Crag
 /** The climbing ropes up the crag's faces, ledge to ledge. */
@@ -205,6 +205,25 @@ export function buildRidgeShelter(ps: PropSet, H: Heights): void {
 
 // ------------------------------------------------------------------ the ridge's small stories
 export function buildRidgeDressing(ps: PropSet, H: Heights): void {
+  // Glacial scree gathers along three stretches of the tarn. Find the actual
+  // waterline on each bearing so wet stones step down into the shallows.
+  const scree = mulberry32(41029);
+  for (const [start, extent, count] of [[1.05,0.82,19],[2.44,1.16,27],[4.24,0.74,13]]) {
+    for (let i=0;i<count;i++) {
+      const a=start+extent*i/count, dx=Math.cos(a), dz=Math.sin(a);
+      let radius=21;
+      while(radius>6 && H.h(P.tarn[0]+dx*radius,P.tarn[1]+dz*radius)>TARN_Y) radius-=0.25;
+      radius+=scree()*2.5-1.36;
+      const x=P.tarn[0]+dx*radius,z=P.tarn[1]+dz*radius, y=H.h(x,z);
+      if (roadDist(x,z)<2.8) continue;
+      const size=0.44+scree()**2*1.8;
+      ps.stone.ico(1,0,[x,y+0.07,z,0.10+scree()*0.25,0.60+scree()*0.22,0.12,size*1.42,size*0.52,size*0.84],
+        {color:0x526879,colorTop:i%4?0x9d9990:0xb8ac92,flat:true,lumpy:0.11,seed:i});
+      if (i%4===0 && y>TARN_Y-0.3) ps.leaf.ico(1,0,[x,y+size*0.44,z,0.10,0.74,0.1,size*0.82,size*0.13,size*0.43],
+        {color:0x5b6842,colorTop:0x9ca456});
+    }
+  }
+
   const g: Ground = (x, z) => H.h(x, z);
   const put = (x: number, z: number, ry: number, fn: () => void, sink = 0, rad = 0) => ps.at(x, (rad ? seat(g, x, z, rad) : g(x, z)) - sink, z, ry, 1, fn);
   const yaw = (dx: number, dz: number) => Math.atan2(dx, dz);

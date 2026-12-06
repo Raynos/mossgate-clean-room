@@ -250,7 +250,21 @@ export class Sky {
       cl.lerp(_a.setHex(DUSK_TINT.cloudLit, THREE.SRGBColorSpace), dusk * 0.7);
       zen.lerp(_a.setHex(DUSK_TINT.zenith, THREE.SRGBColorSpace), dusk * 0.4);
     }
-    const sunI = lerp(a.sunI, b.sunI, t), skyI = lerp(a.skyI, b.skyI, t), grI = lerp(a.groundI, b.groundI, t);
+    // Before the sun clears the hill the eastern sky is already a broad light
+    // source. Its reflected pink warms the plaster while the sky side stays violet.
+    const dawn = LOOK === 'cel' && this.tod < 0.5
+      ? smoothstep(-0.095, 0.045, e) * (1 - smoothstep(0.13, 0.34, e)) * (1 - this.overcast) * (1 - this.mistfall)
+      : 0;
+    if (dawn > 0) {
+      hor.lerp(_a.setHex(0xf5bdaf, THREE.SRGBColorSpace), dawn * 0.74);
+      hs.lerp(_a.setHex(0xffd593, THREE.SRGBColorSpace), dawn * 0.91);
+      cl.lerp(_a.setHex(0xffc899, THREE.SRGBColorSpace), dawn * 0.87);
+      cs.lerp(_a.setHex(0xb695b3, THREE.SRGBColorSpace), dawn * 0.66);
+      fog.lerp(_a.setHex(0xc0a8ba, THREE.SRGBColorSpace), dawn * 0.64);
+      sky.lerp(_a.setHex(0xc5b4c7, THREE.SRGBColorSpace), dawn * 0.79);
+      gr.lerp(_a.setHex(0x9a8563, THREE.SRGBColorSpace), dawn * 0.65);
+    }
+    const sunI = lerp(a.sunI, b.sunI, t), skyI = lerp(a.skyI, b.skyI, t) * (1 + dawn * 0.35), grI = lerp(a.groundI, b.groundI, t);
     (u.uSunDisk.value as THREE.Color).copy(sun).multiplyScalar(e > -0.08 ? 1 : 0);
 
     // overcast and Mistfall flatten and cool everything

@@ -1,12 +1,12 @@
 // The land above: chunked heightfield mesh + its painterly ground shader, and the
 // far country beyond the cube's edge (scenery only).
 import * as THREE from 'three';
-import { fbm, ridged, smoothstep } from '../core/math';
+import { fbm, mulberry32, ridged, smoothstep } from '../core/math';
 import { castShadow } from '../render/engine';
 import { G } from '../render/globals';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
 import { CELL, GRID_N, HOLE_A, HOLE_B, Heights } from './heights';
-import { BOG_WATER_Y, HALF, P, QUARRY_FLOOR_Y } from './layout';
+import { BOG_WATER_Y, HALF, P, QUARRY_FLOOR_Y, roadDist } from './layout';
 import type { Maps } from './maps';
 
 const vert = /* glsl */ `
@@ -182,6 +182,10 @@ void main() {
   // turf sits on the ledges where the face lies back
   float ledge = smoothstep(0.7, 0.77, fr + (r3 - 0.5) * 0.6 + (r1 - 0.5) * 0.16) * smoothstep(0.7, 0.4, slope);
   rock = mix(rock, mix(uRockMoss, grass, 0.5) * (0.85 + n2 * 0.3), ledge * 0.9);
+#ifdef LOOK_CEL
+  float slab = smoothstep(0.40, 0.58, r3 * 0.72 + r2 * 0.28 + N.z * 0.16);
+  rock = mix(rock, mix(uRockB * vec3(0.72, 0.85, 1.02), uRockC * vec3(1.04, 1.01, 0.83), slab), 0.67);
+#endif
 
   // trodden earth and yard cobble
   vec3 dirt = mix(uDirtA, uDirtB, smoothstep(0.3, 0.7, n2) * 0.6 + n3 * 0.25);
@@ -354,6 +358,30 @@ void main() {
   }
 #endif
 #ifdef LOOK_CEL
+  // Warm, scuffed soil picks up a little bounced light in the shade between
+  // houses. The ring road stays muddy in rain and cools under the night sky.
+  float yardRoad = (1.0-smoothstep(33.0,57.0,length(vWp.xz))) * road * pl.wake * (1.0-uFog.w) *
+    smoothstep(-0.03,0.14,uSunDir.y) * (1.0-rockAmt);
+  col += dirt * vec3(0.19,0.105,0.041) * yardRoad;
+  // Larger facets stay legible along sheer quarries and river cuts. Project
+  // the bedding onto an upright face so its strata turn the corner with it.
+  vec2 faceUV = abs(N.x) > abs(N.z) ? vWp.zy : vWp.xy;
+  vec2 jointMap = faceUV * vec2(0.18, 0.31);
+  jointMap.y += 0.13 * jointMap.x + 0.66 * texture2D(uNoiseTex, faceUV * 0.012).r;
+  jointMap.x += 0.18 * jointMap.y + 0.31 * texture2D(uNoiseTex, faceUV * 0.019).g;
+  float bedNumber = floor(jointMap.y);
+  jointMap.x += fract(sin(bedNumber * 49.15) * 153.91);
+  float block = fract(sin(dot(floor(jointMap), vec2(73.53,141.35))) * 679.8);
+  vec2 edge = min(fract(jointMap), 1.0 - fract(jointMap));
+  float bedding = texture2D(uNoiseTex, faceUV * 0.043).r;
+  float lip = (1.0 - smoothstep(0.015,0.10,edge.y)) * smoothstep(0.35,0.65,bedding);
+  float split = (1.0 - smoothstep(0.012,0.044,edge.x)) * smoothstep(0.52,0.70,bedding);
+  float aspect = dot(N, uSunDir);
+  vec3 cliffTint = mix(vec3(0.10,0.130,0.15), vec3(0.29,0.27,0.20),
+    smoothstep(-0.39,0.63,aspect+(block-0.5)*0.38+(bedding-0.5)*0.24));
+  cliffTint *= 0.88 + 0.20 * block - 0.20 * lip - 0.16 * split;
+  vec3 cliffLit = cliffTint * (uSkyColor * 0.74 + uSunColor * (0.25+0.38*smoothstep(-0.35,0.50,aspect)));
+  col = mix(col, cliffLit, smoothstep(0.23,0.57,slope)*0.91*pl.wake*(1.0-0.88*uLamp.x));
   // A valley wall reflects the sky, but a sunward ridge still catches the key.
   // Keep that relief as the playable landscape gives way to the distant ranges.
   float foothills = smoothstep(12.0, 125.0, offMap) * smoothstep(0.15, 0.65, pl.wake);
@@ -362,6 +390,14 @@ void main() {
   float sunPlane = smoothstep(-0.17, 0.48, ridgeFace + (fieldWash - 0.5) * 0.22);
   vec3 wooded = mix(vec3(0.030, 0.092, 0.071), vec3(0.16, 0.24, 0.088), sunPlane);
   vec3 distant = mix(vec3(0.085, 0.14, 0.19), vec3(0.23, 0.29, 0.27), sunPlane);
+  // Tree belts follow the gullies and thin where the bare shoulders round
+  // into sunlight. Their broken margins give scale to the outer ranges.
+  vec2 contour = vWp.xz * 0.0013 + N.xz * 0.052;
+  float grove = texture2D(uNoiseTex, contour).r * 0.64
+    + texture2D(uNoiseTex, contour * 3.4).g * 0.26 + r3 * 0.10;
+  float belt = smoothstep(0.46, 0.55, grove - 0.14 * N.y + 0.095);
+  wooded *= mix(vec3(1.30, 1.24, 0.93), vec3(0.57, 0.78, 0.92), belt);
+  distant *= mix(vec3(1.13, 1.12, 1.01), vec3(0.78, 0.89, 1.0), belt);
   vec3 ridgeLight = mix(wooded, distant, farLayer) * (uSkyColor * 0.76 + uSunColor * 0.43);
   vec3 highCountry = mix(ridgeLight, lookHazeCol(uFogColor, 0.0), 0.04 + 0.20 * farLayer);
   col = mix(applyFog(col, vWp, pl), highCountry, foothills);
@@ -370,6 +406,9 @@ void main() {
 #endif
   // the pen goes on last, over the mist that lies on sleeping land: an unpainted hill is still a drawn one
   col = mix(col, col * vec3(0.4, 0.36, 0.46), hInk * mix(0.5, 1.0, pl.wake));
+#ifdef RIDGE_TREES
+  col *= mix(vec3(0.70, 0.78, 0.74), vec3(0.87, 0.92, 0.84), n1);
+#endif
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -442,12 +481,51 @@ export function buildTerrain(H: Heights, maps: Maps): THREE.Group {
     group.add(mesh);
   }
   castShadow(group);
+  group.add(exposedRock(H, mat));
   group.add(buildFarCountry(H, mat));
   return group;
 }
 
+/** Fractured granite at the ford and the quarry shows real ledges in grazing light. */
+function exposedRock(H: Heights, material: THREE.Material): THREE.Mesh {
+  const pos: number[] = [], idx: number[] = [];
+  const random = mulberry32(49317), n = new THREE.Vector3();
+  const grain = [0, 0.92, 2.15, 3.24, 4.12, 5.24];
+  for (const [x0, x1, z0, z1] of [[56, 139, 60, 143], [78, 221, -203, -69]]) {
+    for (let iz = z0; iz < z1; iz += 2.6) for (let ix = x0; ix < x1; ix += 3.4) {
+      const x = ix + random() * 2.8, z = iz + random() * 2.4;
+      H.normal(x, z, n);
+      if (n.y > 0.54 || H.isHole(x, z) || roadDist(x, z) < 2.2 || fbm(x * 0.053, z * 0.053, 2, 471) < -0.14) continue;
+      const horizontal = Math.hypot(n.x, n.z), tx = n.z / horizontal, tz = -n.x / horizontal;
+      const width = 1.25 + random() * 2.7, depth = 0.35 + random() * 0.79;
+      const peel = 0.26 + random() * 0.48, first = pos.length / 3;
+      for (let ring = 0; ring < 2; ring++) {
+        for (const angle of grain) {
+          const along = Math.cos(angle) * width * (ring ? 0.82 : 1);
+          const across = Math.sin(angle) * depth * (ring ? 0.70 : 1) + along * 0.12;
+          const px = x + tx * along + tz * across, pz = z + tz * along - tx * across;
+          const push = ring ? peel : -0.18;
+          pos.push(px + n.x * push, H.h(px, pz) + n.y * push, pz + n.z * push);
+        }
+      }
+      for (let k = 0; k < grain.length; k++) {
+        const next = (k + 1) % grain.length;
+        idx.push(first+k, first+next, first+6+k, first+6+k, first+next, first+6+next);
+        if (k > 0 && k < grain.length - 1) idx.push(first+6, first+6+k, first+6+next);
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  const facets = geo.toNonIndexed(); facets.computeVertexNormals();
+  const mesh = new THREE.Mesh(facets, material);
+  mesh.name = 'exposed-granite';
+  return mesh;
+}
+
 /** Scenery beyond the cube: hills rolling away into the haze. You can never go there. */
-function buildFarCountry(H: Heights, mat: THREE.Material): THREE.Mesh {
+function buildFarCountry(H: Heights, mat: THREE.ShaderMaterial): THREE.Mesh {
   const rings = 44, segs = 192;
   const pos: number[] = [], nor: number[] = [], idx: number[] = [];
   const hAt = (x: number, z: number): number => {
@@ -463,8 +541,8 @@ function buildFarCountry(H: Heights, mat: THREE.Material): THREE.Mesh {
     const range = crest(765 + 145 * Math.sin(3 * angle - 0.6), 305);
     const fold = ridged(x * 0.0022, z * 0.0022, 4, 611);
     const far = 182 + fbm(x * 0.003, z * 0.003, 4, 601) * 59
-      + foothill * (28 + fold * 53) + middle * (60 + fold * 109)
-      + range * (122 + fold * 131);
+      + foothill * (20 + fold * 48) + middle * (52 + fold * 111)
+      + range * (146 + fold * 178);
     const t = smoothstep(0, 140, out);
     return edge + (far - edge) * t;
   };
@@ -492,8 +570,55 @@ function buildFarCountry(H: Heights, mat: THREE.Material): THREE.Mesh {
   geo.setIndex(idx);
   geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, mat);
+  m.add(foothillWoods(pos, idx, geo.getAttribute('normal'), mat));
   m.name = 'far-country';
   m.matrixAutoUpdate = false;
   m.frustumCulled = false;
   return m;
+}
+
+/** Tree belts on the inaccessible ranges follow the planes and light of the hills beneath them. */
+function foothillWoods(ground: number[], faces: number[], groundNormals: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, terrain: THREE.ShaderMaterial): THREE.Mesh {
+  const positions: number[] = [], normals: number[] = [], indices: number[] = [];
+  const dice = mulberry32(58112);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), foot = new THREE.Vector3(), normal = new THREE.Vector3();
+
+  for (let i = 0; i < faces.length; i += 3) {
+    a.fromArray(ground, faces[i] * 3);
+    b.fromArray(ground, faces[i + 1] * 3);
+    c.fromArray(ground, faces[i + 2] * 3);
+    foot.copy(a).add(b).add(c).multiplyScalar(1 / 3);
+    const outside = Math.max(Math.abs(foot.x), Math.abs(foot.z)) - HALF;
+    if (outside < 22 || outside > 470 || fbm(foot.x * 0.022, foot.z * 0.022, 2, 702) < 0.28) continue;
+
+    normal.fromBufferAttribute(groundNormals, faces[i]);
+    const branch = dice(), height = 5.0 + dice() * 3.3;
+    const count = 4 + Math.floor(dice() * 3);
+    for (let j = 0; j < count; j++) {
+      const u = (j + dice()) / count * 0.78, v = (1 - u) * (branch * 0.72 + dice() * 0.21);
+      foot.copy(a).multiplyScalar(1 - u - v).addScaledVector(b, u).addScaledVector(c, v);
+      const h = height * (0.64 + dice() * 0.66), width = h * (0.33 + dice() * 0.15);
+      const first = positions.length / 3, yaw = dice() * Math.PI * 2;
+      for (let k = 0; k < 5; k++) {
+        const angle = yaw + k * Math.PI * 2 / 5;
+        positions.push(foot.x + Math.cos(angle) * width, foot.y - 1.0, foot.z + Math.sin(angle) * width);
+        normals.push(normal.x, normal.y, normal.z);
+      }
+      positions.push(foot.x + width * 0.12, foot.y + h, foot.z - width * 0.19);
+      normals.push(normal.x, normal.y, normal.z);
+      for (let k = 0; k < 5; k++) indices.push(first + k, first + 5, first + (k + 1) % 5);
+    }
+  }
+
+  const woods = new THREE.BufferGeometry();
+  woods.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  woods.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  woods.setIndex(indices);
+  const material = new THREE.ShaderMaterial({
+    uniforms: terrain.uniforms, vertexShader: terrain.vertexShader, fragmentShader: terrain.fragmentShader,
+    defines: { ...terrain.defines, RIDGE_TREES: '' },
+  });
+  const mesh = new THREE.Mesh(woods, material);
+  mesh.name = 'foothill-woods';
+  return mesh;
 }
