@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "seedCommitment": "round-47-seed.json",
+  "holdoutMethod": "novel-holdout-origins.md",
+  "discoveryPair": {
+    "priorCommit": "c786120031b385aea420e345f0585de75f3d162f",
+    "candidateCommit": "6f589e2c47e35c7bfb9ef14d3a4b37758cff1e05",
+    "candidateBundleSha256": "57991116565bbb3f0e11f0bd248b202e6eebed5a02ab90e52c36fb6cbcf52b14",
+    "publicReview": "round-43.md"
+  },
+  "defect": {
+    "id": "H-10-rain-pond",
+    "scope": "In the normal rainy East Pond portrait, a broad white foreground stripe runs along the left side from sky through shore and reflected water. Both calibrated reviewers prefer the prior clean view. The desktop counterpart loses recognizability of nearby warm window color in the ripples.",
+    "binary": "In the original rainy portrait camera, rain remains visible as separate fine marks and ripples while the left shore, pond and sky remain readable throughout the held stop. A bright continuous broad streak crossing both sky and pond for at least half the frame height fails. In the original desktop, nearby warm window color and cool sky reflections stay distinguishable through the rain ripples. An unbroken wash, a missing reflection or a clear-weather substitution fails.",
+    "protection": [
+      "Repeat from fresh production starts with the same seeded W input, wet weather, time, state, pose and touch HUD. Confirm motion after the stop as well as the original native stop.",
+      "Keep four official matched optical movement instants per layout: arrival, two shoreline steps and turn. Preserve physical mirrored subject correspondence, camera, player/tick agreement, fit and water height.",
+      "Preserve the normal dry Dawn East Pond route, the localized dusk water reflection, noon lily shelf, night shore lighting and the unaffected Tarn and tier transfer.",
+      "Screen and lock twelve new predecessor-only literal camera positions before viewing the official candidate. Keep the R43 failed native evidence and actual thermal/rain qualities in the blind packet."
+    ]
+  },
+  "required": [
+    {
+      "id": "reachable/hollow-pond-east-rain@p",
+      "frames": {
+        "prior": {
+          "frame": "../mossgate-remaster-artifacts/round-47/discovery/prior/hollow-pond-east-rain-p.jpg",
+          "frameSha256": "fb153c877e059d7cae9a5d5496bab2660e07166174ddc0593a42e40a13936dfd",
+          "receipt": "../mossgate-remaster-artifacts/round-47/discovery/prior/hollow-pond-east-rain-p.json",
+          "receiptSha256": "43e169c909a48572988c4b07532e030ecb9b03875aeeafe43c9eca8682dff1b2",
+          "bundle": "index-DlUIpk8O.js",
+          "position": [
+            16.809685947254888,
+            240.323375518622,
+            9.977946493216843
+          ],
+          "orientation": [
+            -0.05403658512357726,
+            0.4327266183793096,
+            0.02599479834984804,
+            0.89952876089258
+          ],
+          "fov": 78.86792296403722,
+          "hour": 6.400256410256409
+        },
+        "candidate": {
+          "frame": "../mossgate-remaster-artifacts/round-47/discovery/candidate/hollow-pond-east-rain-p.jpg",
+          "frameSha256": "c0947fb78a4a073ce27070767efa4d8e7a99dbd28f8f4a84175a69abe5449394",
+          "receipt": "../mossgate-remaster-artifacts/round-47/discovery/candidate/hollow-pond-east-rain-p.json",
+          "receiptSha256": "0ed2c4636f553bd2e1e1dd996cec077bbda3b5d57c49b4fd1c6e1c2f7a089d47",
+          "bundle": "index-BTgNZEPQ.js",
+          "position": [
+            16.809685947254888,
+            240.323375518622,
+            9.977946493216843
+          ],
+          "orientation": [
+            -0.05403658512357726,
+            0.4327266183793096,
+            0.02599479834984804,
+            0.89952876089258
+          ],
+          "fov": 78.86792296403722,
+          "hour": 6.400256410256409
+        }
+      }
+    },
+    {
+      "id": "reachable/hollow-pond-east-rain@d",
+      "frames": {
+        "prior": {
+          "frame": "../mossgate-remaster-artifacts/round-47/discovery/prior/hollow-pond-east-rain-d.jpg",
+          "frameSha256": "d6f2abbb4441310c5074ef73c0254456b3aa48336fe3150b0e70c27ed069092c",
+          "receipt": "../mossgate-remaster-artifacts/round-47/discovery/prior/hollow-pond-east-rain-d.json",
+          "receiptSha256": "242a3fcce21009ab7f9b729ca92f6320d1b51ecdab813d7c71ad2efa06ad8c9c",
+          "bundle": "index-DlUIpk8O.js",
+          "position": [
+            17.02450705729447,
+            238.60074384799927,
+            9.889088987524726
+          ],
+          "orientation": [
+            -0.054029081235638154,
+            0.4329861884105496,
+            0.026010391267716183,
+            0.8994038462073849
+          ],
+          "fov": 56,
+          "hour": 6.400256410256409
+        },
+        "candidate": {
+          "frame": "../mossgate-remaster-artifacts/round-47/discovery/candidate/hollow-pond-east-rain-d.jpg",
+          "frameSha256": "a894893ff9696752719ca56fbd1e48edab2cde0fdb0a76c4b8717b7875afdb05",
+          "receipt": "../mossgate-remaster-artifacts/round-47/discovery/candidate/hollow-pond-east-rain-d.json",
+          "receiptSha256": "7c7b4812cc71a341dd76fd53de61970b11ec98bc583d6531227e061eac412173",
+          "bundle": "index-BTgNZEPQ.js",
+          "position": [
+            17.02450705729447,
+            238.60074384799927,
+            9.889088987524726
+          ],
+          "orientation": [
+            -0.054029081235638154,
+            0.4329861884105496,
+            0.026010391267716183,
+            0.8994038462073849
+          ],
+          "fov": 56,
+          "hour": 6.400256410256409
+        }
+      }
+    }
+  ],
+  "sameBuildStripe": {
+    "source": "6f589e2c47e35c7bfb9ef14d3a4b37758cff1e05",
+    "captures": 2,
+    "imageSha256": "fd08add22d3c578d75eb8be251dea829fca78192492d41bf22f14b280a011907",
+    "paths": [
+      "/tmp/mossgate-r43-rain-repeat-1/reachable/hollow-pond-east-rain-p.jpg",
+      "/tmp/mossgate-r43-rain-repeat-2/reachable/hollow-pond-east-rain-p.jpg"
+    ]
+  },
+  "opticalControl": {
+    "path": "../mossgate-remaster-artifacts/round-47/discovery/official-optical-control.json",
+    "sha256": "3a202522567d2c88fa6f679052bdf3fa262682da2015b328a0ffa236dad101c1",
+    "matchedInstants": 8
+  },
+  "immediatePredecessor": "Repeat the exact two rain captures and physical pond trajectory on the immediate frozen pre-R47 build before changing this feature. If the stripe or desktop reflection loss has already changed, record which part is still reproducible and keep closure tied to the witnessed baseline."
+}
