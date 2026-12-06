@@ -54,7 +54,14 @@ const storyBoot = screen.captureStory ? {
   captureStory: screen.captureStory,
   adapterSha256: hash(readFileSync(new URL('../media/adapter.js', import.meta.url))),
 } : undefined;
-writeFileSync(join(reportPath, 'zone-report.json'), JSON.stringify({ cleanRuns, revisions, modes, holdout, storyBoot }, null, 2) + '\n');
+const wetBoot = screen.wetFixture ? {
+  scene: screen.wetFixture,
+  driverSha256: hash(readFileSync(new URL('./shrine-wet-fixture.mjs', import.meta.url))),
+} : undefined;
+if (wetBoot && (!storyBoot || wetBoot.driverSha256 !== screen.fixtureDriverSha256 || wetBoot.scene.overcast !== screen.overcast)) {
+  throw Error('The shrine rain fixture does not match the sealed geometry screen');
+}
+writeFileSync(join(reportPath, 'zone-report.json'), JSON.stringify({ cleanRuns, revisions, modes, holdout, storyBoot, wetBoot }, null, 2) + '\n');
 writeFileSync(join(reportPath, 'queue.json'), JSON.stringify({ entries }, null, 2) + '\n');
 const cli = join(dirname(fileURLToPath(import.meta.url)), 'zone-retake.mjs');
 const result = spawnSync(process.execPath, [cli, reportPath, resolve(output), ...selected], { stdio: 'inherit' });

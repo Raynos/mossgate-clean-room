@@ -5,6 +5,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { preview } from 'vite';
+import { installShrineBoot } from './shrine-wet-fixture.mjs';
 import { dryCameraClearance, seedBoot, startupTicks, supportAt } from './spatial-boot.mjs';
 import { browserUrlAsync, closeSession, connect } from '../media/cdp.mjs';
 
@@ -37,7 +38,8 @@ const indexes = new Map(report.modes.map(mode => {
   if (hash(bytes) !== mode.priorSha256) throw Error('Predecessor survey index changed for ' + mode.mode);
   return [mode.mode, JSON.parse(bytes)];
 }));
-const overcast = Number(process.env.ZONE_RETAKE_OVERCAST ?? 0);
+const wetBoot = report.wetBoot;
+const overcast = Number(process.env.ZONE_RETAKE_OVERCAST ?? wetBoot?.scene.overcast ?? 0);
 if (!Number.isFinite(overcast) || overcast < 0 || overcast > 1) throw Error('ZONE_RETAKE_OVERCAST must be 0–1');
 const dollyMeters = Number(process.env.ZONE_RETAKE_DOLLY_METERS ?? 0);
 if (!Number.isFinite(dollyMeters) || Math.abs(dollyMeters) > 10 || (routeMode && dollyMeters)) {
@@ -50,6 +52,10 @@ const storyBoot = report.storyBoot;
 const storyAdapter = storyBoot ? readFileSync(new URL('../media/adapter.js', import.meta.url), 'utf8') : '';
 if (storyBoot && (liveBoot || routeMode || hash(storyAdapter) !== storyBoot.adapterSha256)) {
   throw Error('Locked story retakes require fixed-step spatial boot and the registered media adapter');
+}
+if (wetBoot && (!storyBoot || wetBoot.scene.overcast !== overcast ||
+    hash(readFileSync(new URL('./shrine-wet-fixture.mjs', import.meta.url))) !== wetBoot.driverSha256)) {
+  throw Error('Locked shrine rain retakes require the sealed fixture and overcast state');
 }
 mkdirSync(output, { recursive: resume });
 
@@ -91,6 +97,7 @@ const jobs = selection.map(request => {
     dryGroundScreen: indexes.get(entry.mode).dryGroundScreen === true,
     poseSource: mode.poseSource,
     captureStory: storyBoot?.captureStory,
+    wetScene: wetBoot?.scene,
     pose, basePose, hour: mode.hour, overcast, width: mode.viewport[0] * multiplier, height: mode.viewport[1] * multiplier };
 });
 
@@ -129,7 +136,13 @@ function render(job, supportAt, cameraClearance) {
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
   world.grass.uniforms.uCamPos.value.copy(camera.position);
+  const rain = job.wetScene ? window.MEDIA_ADAPTER.hap : null;
+  if (rain && (!rain.rainOn || rain.rain !== job.wetScene.rain || Math.abs(rain.shelterT - job.wetScene.shelterSeconds) > .03)) {
+    throw Error('Registered shrine rain did not survive the spatial replay');
+  }
+  if (rain) g.cam.pos.set(x, y, z);
   for (let i = 0; i < 3; i++) {
+    rain?.updateRain(0, 1 / 60);
     world.update(1 / 60, camera, subject);
     world.endLights();
     engine.render(1 / 60);
@@ -143,7 +156,8 @@ function render(job, supportAt, cameraClearance) {
     wetOrigin, waterHeight: wetOrigin ? waterHeight : null,
     position: camera.position.toArray(), orientation: camera.quaternion.toArray(),
     scale: engine.dynScale, hour: job.hour, overcast: world.sky.overcast, underground,
-    fov: camera.fov, story: job.captureStory ?? { survey: 'fully awake, all fires lit' } };
+    fov: camera.fov, story: job.captureStory ?? { survey: 'fully awake, all fires lit' },
+    ...(rain ? { wetFixture: { rain: rain.rain, shelterSeconds: rain.shelterT } } : {}) };
 }
 
 const results = {};
@@ -174,18 +188,21 @@ async function retakeRole(role) {
       const image = join(output, job.stem + suffix + '.jpg');
       const receipt = join(output, job.stem + suffix + '.json');
       const view = job.view ?? (job.entry.mode?.endsWith('-portrait') ? 'p' : 'd');
-      const seed = Number.parseInt(hash('mossgate-spatial-v1:' + job.id).slice(0, 8), 16);
+      const seed = wetBoot ? 381725 : Number.parseInt(hash('mossgate-spatial-v1:' + job.id).slice(0, 8), 16);
       const expected = { id: (routeMode ? 'route-stress/' : 'spatial/') + job.id, view, width: job.width,
         height: job.height, hud: false, cameraClass: routeMode ? 'frozen route stress lens' : 'frozen spatial lens',
         origin: job.entry.origin, frame: job.id.split('@').at(-1), sourceRevision: revision.head,
         poseSource: job.poseSource ?? report.revisions.prior.head, poseSha256: hash(JSON.stringify(job.pose)),
         ...(storyBoot ? { storyBootSha256: hash(JSON.stringify(storyBoot)) } : {}),
+        ...(wetBoot ? { wetBootSha256: hash(JSON.stringify(wetBoot)) } : {}),
         ...(dollyMeters ? { dollyMeters, registeredPoseSha256: hash(JSON.stringify(job.basePose)) } : {}) };
       let state;
       if (resume && existsSync(image) && existsSync(receipt)) {
         state = read(receipt);
         if (Object.entries(expected).some(([key, value]) => state[key] !== value) ||
             state.bundle !== revision.bundle || state.startup?.seed !== seed || state.startup?.ticks !== startupTicks ||
+            (wetBoot && (state.wetFixture?.rain !== wetBoot.scene.rain ||
+              Math.abs((state.wetFixture?.shelterSeconds ?? -1) - wetBoot.scene.shelterSeconds) > .03)) ||
             state.hour !== job.hour || state.overcast !== job.overcast || state.imageSha256 !== hash(readFileSync(image))) {
           throw Error('Existing native frame failed its identity check: ' + image);
         }
@@ -198,7 +215,7 @@ async function retakeRole(role) {
         if (!liveBoot || viewport !== next) {
           if (viewport !== next) await page.viewport(job.width, job.height, 1);
           const registration = liveBoot ? null : await page.send('Page.addScriptToEvaluateOnNewDocument', {
-            source: storyAdapter + '\n;(' + seedBoot + ')(' +
+            source: storyAdapter + '\n;(' + (wetBoot ? installShrineBoot : seedBoot) + ')(' +
               [seed, startupTicks, JSON.stringify(storyBoot?.captureStory ?? null)].join(',') + ')',
           });
           try {
@@ -207,6 +224,10 @@ async function retakeRole(role) {
             await page.eval('new Promise(resolve=>{const id=setInterval(()=>{if(' + ready + '){clearInterval(id);resolve(true)}},100)})', 60000);
           } finally {
             if (registration) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: registration.identifier });
+          }
+          if (wetBoot) {
+            const wet = await page.eval('window.__r87Wet.stage()', 90000);
+            if (JSON.stringify(wet) !== JSON.stringify(wetBoot.scene)) throw Error('Registered shrine rain stage failed verification');
           }
           identity = await page.eval('(' + prepare + ')(' + JSON.stringify(storyBoot?.captureStory ?? null) + ')');
           if (identity.bundle !== revision.bundle) throw Error('Browser loaded a different game bundle');
