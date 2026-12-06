@@ -5,6 +5,7 @@ import { mulberry32, type Rng } from '../core/math';
 import { castShadow } from '../render/engine';
 import { glow, toon } from '../render/toon';
 import { Geo } from './geo';
+import { roofGarden } from './roof-garden';
 
 /** A colour made lighter or darker by a factor (sRGB hex in and out). */
 function shadeHex(c: number, k: number): number {
@@ -189,6 +190,17 @@ function roofSag(x: number, length: number, seed: number): number {
   return -(0.19 + 0.012 * (seed % 9)) * (1 - t*t) * (1 + 0.27 * Math.sin(t*4 + seed));
 }
 
+/** Shallow arches carry the eave across the window bays. The ridge stays on
+ * its original rafters, and the springing vanishes into the gable boards. */
+function eaveLift(x: number, angle: number, length: number, seed: number): number {
+  const u = x / length;
+  const bays = length > 10 ? 3 : length > 6 ? 2 : 1;
+  const spring = Math.cos(Math.PI * 2 * (u * bays + 0.12 + (seed % 4) * 0.018));
+  const end = Math.min(1, (0.5 - Math.abs(u)) * 12);
+  const strength = Math.max(0, 1 - Math.max(0, Math.sin(angle)) * 1.38);
+  return (0.05 + spring * 0.24) * Math.max(0, end) * strength * strength;
+}
+
 /** Bent rafters make a rising pitch above the eave and meet at a defined ridge. */
 function turfProfile(a: number): number {
   const rounded = Math.sin(a);
@@ -206,7 +218,7 @@ function archRoof(len: number, half: number, rise: number, seg = 9, droop = 0.25
     const sag = seed === undefined ? 0 : roofSag(x, len, seed);
     for (let i = 0; i <= seg; i++) {
       const a = a0 + ((a1 - a0) * i) / seg;
-      pos.push(x, (seed === undefined ? Math.sin(a) : turfProfile(a)) * rise + sag, Math.cos(a) * half);
+      pos.push(x, (seed === undefined ? Math.sin(a) : turfProfile(a)) * rise + sag + (seed === undefined ? 0 : eaveLift(x,a,len,seed)), Math.cos(a) * half);
       if (i === seg || e === bays) continue;
       const k = e*n+i;
       if (inside) idx.push(k, k+1, k+n, k+1, k+n+1, k+n);
@@ -361,7 +373,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   }
   // the turf roof, thick, with a plank fascia
   const half = d / 2 + 0.98, len = w + 1.78;
-  const roofSeed = o.seed ?? 1, roofRng = mulberry32(8100 + roofSeed);
+  const roofSeed = o.seed ?? 1;
   const sod = [[0x486d35, 0x89a545], [0x526e32, 0xb1b451], [0x3e6943, 0x819d4e], [0x536e36, 0xa2ab46]][Math.abs(roofSeed) % 4];
   L.add(archRoof(len, half, rise + 0.35, 14, 0.14, false, o.seed ?? 1), { color: sod[0], colorTop: sod[1] }, new THREE.Matrix4().makeTranslation(0, base + h - 0.05, 0));
   // the underside: dark boards, for anyone standing in a doorway looking up
@@ -416,7 +428,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
           const [angle, depth] = rows[row];
           const end = (Math.pow(Math.abs(2 * u - 1), 10)) * (0.065 * Math.cos(angle * 6 + phase));
           pos.push(x + Math.sign(x) * end, base + h - 0.05 + turfProfile(angle) * profileHeight
-            + roofSag(x, len, roofSeed) + depth * Math.sin(angle),
+            + roofSag(x, len, roofSeed) + eaveLift(x,angle,len,roofSeed) + depth * Math.sin(angle),
             side * (half + depth) * Math.cos(angle));
           if (col === 0 || row === 0) continue;
           const k = col * rows.length + row, n = rows.length;
@@ -449,11 +461,30 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     // A continuous hewn curb keeps the soil on the roof. The rafter ends
     // beneath it project past the fascia, exposing end grain along the eave.
     const bays = Math.ceil(len / 1.5), span = len / bays;
-    const eaveY = (x: number) => base + h - 0.05 - 0.13 * profileHeight + roofSag(x, len, roofSeed);
+    const eaveY = (x: number) => base + h - 0.05 - 0.13 * profileHeight
+      + roofSag(x, len, roofSeed) + eaveLift(x, 0, len, roofSeed);
+    // The bevel catches daylight between hanging plants. Its continuous face
+    // follows the carved arch and exposes amber end grain at the rafter tails.
+    const board: number[] = [], faces: number[] = [], cuts = Math.ceil(len * 3);
+    for (let j=0; j<=cuts; j++) {
+      const x=len*(j/cuts-.5), y=eaveY(x);
+      for (const [height,depth] of [[.16,.01],[.095,.15],[-.085,.145],[-.15,.065],[-.14,-.045]]) {
+        board.push(x,y+height,side*(half+depth));
+      }
+      if(j) for(let row=0;row<4;row++) {
+        const a=(j-1)*5+row,b=j*5+row;
+        if(side>0)faces.push(a,a+1,b,a+1,b+1,b);
+        else faces.push(a,b,a+1,a+1,b,b+1);
+      }
+    }
+    const fascia=new THREE.BufferGeometry();
+    fascia.setAttribute('position',new THREE.Float32BufferAttribute(board,3));
+    fascia.setIndex(faces);fascia.computeVertexNormals();
+    W.add(fascia,{color:0x5c4030,colorTop:0x936c49});fascia.dispose();
     for (let bay = 0; bay < bays; bay++) {
       const left = -len / 2 + bay * span, right = left + span, x = (left + right) / 2;
-      W.limb(left, eaveY(left), side * (half + 0.01), right, eaveY(right), side * (half + 0.01),
-        0.14, 0.14, 5, { color: 0x614930, colorTop: 0x896a48 });
+      W.limb(x, eaveY(x)-.005, side*(half+.13), x, eaveY(x)-.005, side*(half+.165),
+        .051,.047,6,{color:0x664730,colorTop:0x977246});
       W.limb(x, base + h - 0.05, side * (d / 2 - 0.12), x, eaveY(x) - 0.10, side * (half + 0.16),
         0.135, 0.115, 4, { color: C.timber, colorTop: C.timberLight });
     }
@@ -463,21 +494,11 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
         0.10, 0.095, 4, { color: C.timber, colorTop: C.timberLight });
     }
   }
-  // Sprouting sedum and wind-bent blades soften the cut edges of the sod.
-  // Each tuft grows from one joint; the rest of the verge shows the dark wood.
-  for (let j=0;j<Math.ceil(len*2.4);j++) {
-    const x=(roofRng()-0.5)*(len-0.35), side=j%2?1:-1;
-    const az=roofRng()<0.64?0.12+roofRng()*0.51:0.76+roofRng()*0.74;
-    const a=side===1?az:Math.PI-az;
-    const z=Math.cos(a)*(half+0.23), y=base+h-0.05+turfProfile(a)*(rise+0.35)+roofSag(x,len,roofSeed)+0.25*Math.sin(a);
-    for (let k=0;k<5;k++) {
-      const angle=k*2.4+j, dx=Math.cos(angle), dz=Math.sin(angle), stalk=0.18+roofRng()*0.25;
-      L.sweep([[x,y,z,0.055],[x+dx*0.09,y+stalk*0.65,z+dz*0.09,0.055],
-        [x+dx*0.19,y+stalk,z+dz*0.17,0.008]],3,{color:0x59723e,colorTop:0xb5bc68,sway:[0,0.22]},0.43);
-      if(k<2 && j%4===1) L.ico(0.061,0,[x+dx*0.19,y+stalk,z+dz*0.17,0,angle,0],
-        {color:0xc893a7,colorTop:0xf6e4cd,sway:[0.13,0.26]});
-    }
-  }
+  roofGarden(L,len,roofSeed,(x,angle,side,offset) => [
+    x, base+h-0.05 + turfProfile(angle)*profileHeight + roofSag(x,len,roofSeed)
+      + eaveLift(x,angle,len,roofSeed) + offset*Math.sin(angle),
+    side*(half+offset)*Math.cos(Math.max(0,angle)),
+  ]);
   // Gabled dormers mark occupied rooms from across the pond. They face into
   // the yard, and the long inn has a pair with separate eaves.
   if (!o.open && w >= 4) {
