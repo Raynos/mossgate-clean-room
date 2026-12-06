@@ -120,7 +120,7 @@ for (const reviewer of reviewers) {
       const input = isAbsolute(scene[role]) ? scene[role] : join(sourceDir, scene[role]);
       const id = String(panels.length + 1).padStart(2, '0');
       const name = id + '.jpg';
-      const alignment = (scene.nativeComparison || scene.spatialComparison || scene.compositionChanged) && role !== 'target' ? [] :
+      const alignment = (scene.nativeComparison || scene.spatialComparison || scene.compositionChanged || scene.hudComparison) && role !== 'target' ? [] :
         ['-resize', dimensions, '-gravity', 'center', '-background', '#181818', '-extent', dimensions];
       const args = [input, '-auto-orient', '-colorspace', 'sRGB', '-strip', ...alignment, '-sampling-factor', '4:4:4', '-quality', '92', join(cwd, name)];
       const conversion = spawnSync('magick', args, { encoding: 'utf8' });
@@ -133,7 +133,9 @@ for (const reviewer of reviewers) {
     }
     const target = entries.find(entry => entry.role === 'target');
     const pair = entries.filter(entry => entry.role !== 'target');
-    const scope = scene.cellSheet ?
+    const scope = scene.hudComparison ?
+      ' A and B show the same game input or HUD workload. Compare visible interface layout, value contrast, visual grouping and legibility. Notice which controls overlap, get hidden or lose visible focus. The target informs the style of the game behind the UI. Give parity based on readable and coherent HUD finish rather than whether the concept image contains a UI. Do not infer whether an untested action works.' :
+      scene.cellSheet ?
       ` A and B are complete matched diagnostic cell sheets with ${scene.cellSheet.columns} columns and ${scene.cellSheet.rows} rows. Compare every matching tile in row-major order. In this group add "inspectedTiles" (the count of readable tile pairs actually inspected) and "flaggedTiles" (1-based tile indices with a suspected defect or unreadable comparison). If a tile is too small or unclear, flag it and exclude it from the inspected count. Use the target for shared habitat traits only. A landmark absent from both game views is not a missing silhouette merely because it appears in the concept. Foreground fill is a flag if it visibly clips the camera or obscures a subject the corresponding older tile shows. Do not infer cell coverage from a few examples.` :
       scene.compositionChanged ?
       ' A and B may have different framing. Describe any framing difference separately from materials, lighting, and environmental detail.' :

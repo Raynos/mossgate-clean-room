@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "priorCommit": "69f792cec762a87282698fbcd2c7f4de91f51a19",
+  "seedCommitment": "round-06-seed.json",
+  "heldOutPool": "round-06-holdout.json",
+  "defects": [
+    {
+      "id": "M-01",
+      "check": "Keep near path, middle crown and far beacon separately readable. Verify actual follow camera after ordinary movement and two-view input release."
+    },
+    {
+      "id": "M-02",
+      "check": "Compare distinct flower groups and worn paths across near, middle and far ground without new blocked views. Repeat warm clear views and a wet view where registered."
+    },
+    {
+      "id": "H-01",
+      "check": "Keep planted pond edges and a readable surface from three ordinary starts and inhabited paths, in warm and wet lighting."
+    },
+    {
+      "id": "S-02",
+      "check": "Look for camera clipping, silhouette loss and detached foliage along cliffs, rock ledges, slopes and dense foreground. Preserve fixed historical comparisons and fresh unseen samples."
+    },
+    {
+      "id": "U-02",
+      "check": "Confirm vault form and glowworm identity in the staged Market and in ordinary reachable gameplay evidence where captured."
+    }
+  ],
+  "chunks": [
+    {
+      "id": "meadow-depth",
+      "units": [
+        "golden/06-meadow-awake@d",
+        "zone/meadow-archery@d",
+        "zone/meadow-ford@d",
+        "zone/meadow-millpond@d"
+      ]
+    },
+    {
+      "id": "meadow-control",
+      "units": [
+        "reachable/meadow-fork@d",
+        "reachable/meadow-fork@p",
+        "reachable/meadow-east-branch@d",
+        "reachable/meadow-east-branch@p"
+      ]
+    },
+    {
+      "id": "hollow-starts",
+      "units": [
+        "reachable/hollow-east-gate@d",
+        "reachable/hollow-east-gate@p",
+        "reachable/hollow-pond-east@d",
+        "reachable/hollow-ashby-road@d"
+      ]
+    },
+    {
+      "id": "hollow-warm-wet",
+      "units": [
+        "features/day-dawn@d",
+        "features/day-dusk@d",
+        "zone/hollow-rain@d",
+        "features/wet-spirit@d"
+      ]
+    },
+    {
+      "id": "cliff-depth",
+      "units": [
+        "zone/ridge-crag@d",
+        "zone/ridge-from-tarn@d",
+        "zone/quarry-wide@d",
+        "zone/bog-tor@d"
+      ]
+    },
+    {
+      "id": "starting-paths",
+      "units": [
+        "zone/hollow-gate@d",
+        "zone/hollow-yard@p",
+        "zone/hollow-inn@d",
+        "zone/hollow-pond@p"
+      ]
+    },
+    {
+      "id": "enclosed-spaces",
+      "units": [
+        "golden/07-canopy@d",
+        "golden/14-market@d",
+        "zone/under-market@d",
+        "zone/under-longstair@d"
+      ]
+    }
+  ],
+  "functionalMovement": {
+    "rule": "Replay the ordinary route input path in both orientations. Measure movement while held, key release and stop error separately from fixed-pose environment comparisons.",
+    "sources": [
+      "reachable/hollow-east-gate",
+      "reachable/hollow-pond-east",
+      "reachable/meadow-fork",
+      "reachable/meadow-east-branch"
+    ]
+  }
+}
