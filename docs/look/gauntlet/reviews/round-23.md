@@ -1,0 +1,7 @@
+# Round 23 deterministic traveller startup
+
+The R22 global-random perturbation changed five of twelve traveller states during ordinary Meadow walking in each layout. R23 matched all twelve IDs, modes, assignments, positions and headings on departure, release and stop under the same perturbation and input. The Inn desktop approach matched too. Three distinct ordinary R23 sessions still produced five or six different traveller states in each pair at the stop, with enabled walking actors in all three. The perturbation consumed four ambient random draws at startup as a proxy for cosmetic resource allocation. [Input and actor state receipt](round-23/life-route-receipt.json) · [Probe method](../life-seed.md)
+
+Both calibrated reviewers preferred the prior silhouette and readability in the rainy forward and dry reverse portrait comparisons. Codex saw the companion largely cut off at the lower-left edge on the latter. Opus also preferred prior readability in rainy reverse desktop. All four Inn and Stable comparisons tied across all criteria. The verified startup isolation holds for a selected seed, while some intended live placements still obscure the normal camera.
+
+All twelve fresh spatial comparisons and three historical controls passed strict non-loss, and all six packets calibrated on their first sessions. Engine implementation had already started when the full diagnostic was registered. The record earns no loop credit. [Registration](round-23-registration.json) · [Sealed evidence](round-23/capture-summary.json)
