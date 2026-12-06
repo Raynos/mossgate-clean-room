@@ -642,6 +642,11 @@ export function buildFlora(H: Heights): Flora {
       !trunks.some(t => Math.hypot(t.x - 41.4, t.z - 38.9) < 4)) {
     tree('oak', 41.4, 38.9, 1.21);
   }
+  // A little copse grows up the folded bank beyond the shrine. Its upper
+  // stems follow the contour while the low lane stays open below the wall.
+  for (const [x,z,size] of [[-58,-11.8,1.18],[-55.4,-8.1,1.30],[-61.9,-2.7,1.09]]) {
+    tree('oak',x,z,size);
+  }
   field.build();
   field.group.name = 'flora';
   return { field, trunks, canopy };
