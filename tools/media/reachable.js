@@ -16,6 +16,7 @@ const REACHABLE_ROUTES = [
   { id: 'reachable/hollow-ashby-road', hour: 6.4, start: [0.2, -31.4], stop: [0.2, -22.0], toward: [2, 7], target: 'village-dawn' },
   { id: 'reachable/hollow-inn-approach', hour: 8, start: [-3, -5], stop: [-6.5, -11.5], toward: [-11.5, -17.6], target: 'hollow-inn' },
   { ...MEADOW_FORK_ROUTE, id: 'reachable/meadow-fork', target: 'meadow-awake' },
+  { ...MEADOW_FORK_ROUTE, id: 'reachable/meadow-fork-noon', hour: 12, target: 'meadow-awake', neutralTouchStop: true },
   { ...MEADOW_FORK_ROUTE, id: 'reachable/meadow-fork-rain', weather: 'rain', target: 'meadow-awake' },
   { ...MEADOW_FORK_RETURN, id: 'reachable/meadow-fork-return', target: 'meadow-awake' },
   { ...MEADOW_FORK_RETURN, id: 'reachable/meadow-fork-return-rain', weather: 'rain', target: 'meadow-awake' },
@@ -106,7 +107,7 @@ async function walkReachable(M, g, route, stop, walkKey = 'KeyW') {
     reachKeys('keyup', walkKey);
     // The original touch build needs an ordinary centred stick release when
     // switching from the physical keyboard back to touch.
-    if ((route.merchant || route.camp || route.dry) && g.input.touch) {
+    if ((route.merchant || route.camp || route.dry || route.neutralTouchStop) && g.input.touch) {
       const stick = { pointerType: 'touch', clientX: innerWidth * 0.17, clientY: innerHeight * 0.70 };
       reachPointer(g.ui, 'pointerdown', stick);
       reachPointer(window, 'pointerup', stick);
