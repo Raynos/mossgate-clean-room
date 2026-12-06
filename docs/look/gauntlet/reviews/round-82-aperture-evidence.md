@@ -1,0 +1,11 @@
+# R82 aperture engineering controls
+
+The starting evidence is the [R76 aperture isolation](round-76-physical-light.md#open-sky-guard-diagnosis). The root lift showed a dark sawtooth rim, and the Barrow mouth showed a broad dark side. The binary aperture mask introduced both effects even when the normal shadow map was disabled. The cut meshes still exposed real blue sky and the exterior Downs.
+
+The known root-lift and Barrow cameras stay fixed. The supplementary Way Down camera views the cut at `[-170, -28]` from just below its upper rim. The Well-house camera is on the accessible stair at `[24.2, -4.45]`, looking toward the original Well-house entrance. The geometry screen records three real openings along the Well-house stairs and both Barrow mouths. The enclosed Hall and the actual torch stop and reverse remain guards. The separate [concealed method](round-82-holdout-method.json) uses legal camera support near the shallow Well-house and Barrow cuts.
+
+The physical controls require an open skyline, a continuous rock edge, a gradual change in illumination at the rim, and steady light from real nearby lamps. The deeply enclosed stone must retain its dark ceiling. The roof and cut remain the same colliders and rendered triangles. The four known exposed loci and the closed Hall can be audited against `../mossgate-remaster-artifacts/round-82/` relative to the game repository. Open-cut crops, the independently measured sky views, and the dark Hall retain distinct camera and lighting receipts.
+
+## R76 material follow-up
+
+The released R76 other-room guards are `zone/under-{market-hearth,coldhearth,rootfall,mill}-{d,p}`. Those eight native pose pairs are in `../mossgate-remaster-artifacts/round-76/public-engineering/{prior,candidate}/media/zone/`. The field preference loss at `reachable/kings-hall-torch-stop-d` is in the neighboring `media/reachable/` directory. Market and Cold Hearth ceiling legibility, local fungus colour in the Root Halls, and blue relief behind the Sunken Mill waterwheel require their own material comparisons. These receivers see the height-dependent light atlas and have room optics distinct from the sky-aperture rays. Preserve the four original R76 engineering measurements for actual raised light, extinguish/relight, floor paths and GPU limits while reviewing those material cases.
