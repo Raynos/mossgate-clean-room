@@ -8,7 +8,8 @@ import { InstanceField } from '../render/instances';
 import { toon } from '../render/toon';
 import { waterAt } from '../render/water';
 import { DRESSING_CLEARINGS } from './dressing-clearings';
-import { leafShelf } from './crown';
+import { hazelStool } from './hazel';
+import { foldedLeaf, leafShelf } from './crown';
 import { orchardGrass } from './meadow-grass';
 import { LOOK } from '../render/look';
 import { willowBoughs } from './willow';
@@ -168,25 +169,7 @@ function buildBush(seed: number, berries: boolean, detail = 1): THREE.BufferGeom
     leafShelf(g, Math.cos(a) * spread, i ? 0.33 : 0.53, Math.sin(a) * spread,
       i ? 0.46 : 0.55, 0.82, a, seed + i, 0x244d3c, 0x567c39, false);
   }
-  const blade = new THREE.BufferGeometry();
-  const edges = [
-    [0, 0, 0], [0.26, 0.03, -0.20], [0.62, 0.01, -0.27], [0.85, -0.06, -0.18],
-    [1, -0.12, 0.02], [0.75, -0.06, 0.22], [0.33, -0.02, 0.26],
-  ];
-  // Separate upper and lower rim vertices so their opposing normals do not
-  // average into a horizontal normal on the sunlit side of a thin leaf.
-  const underside = edges.length + 1;
-  const vertices = [...edges.flat(), 0.51, 0.16, 0];
-  if (detail) vertices.push(...edges.flat(), 0.51, -0.07, 0);
-  blade.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-  const faces: number[] = [];
-  for (let i = 0; i < edges.length; i++) {
-    const next = (i + 1) % edges.length;
-    faces.push(i, edges.length, next);
-    if (detail) faces.push(i + underside, next + underside, edges.length + underside);
-  }
-  blade.setIndex(faces);
-  blade.computeVertexNormals();
+  const blade = foldedLeaf(detail > 0);
 
   for (let stem = 0; stem < 13; stem++) {
     const bearing = stem * 2.40 + r() * 0.35, upper = stem % 3 === 0;
@@ -684,6 +667,33 @@ export function buildFlora(H: Heights): Flora {
   // The eastern pollard has its own planting seed; regrowth along the
   // opposite bank leaves its fork, lean and crown footprint in place.
   tree('oak',24,24.9,.98,true,mulberry32(2054162773));
+  if (LOOK === 'cel') {
+    const leaf = toon({ vertexColors: true, wind: 0.18, mottle: 0.16, dabs: true });
+    field.define('hazel', { geo: hazelStool(true), far: hazelStool(false), mat: leaf,
+      lodAt: 32, maxDist: 190, shadow: true });
+    // Coppiced hazel follows the shoulders of the Hollow's western banks.
+    // Group the stools in fingers along the contour with open turf in between.
+    const dice = mulberry32(690153);
+    for (const [cx, cz, span, spread, bearing] of [
+      [-54,-29,12,4.8,-0.22], [-70,-20,11,4.7,-0.39],
+      [-43,-37,10,4.2,0.37], [-85,1,9.2,4.0,0.19],
+      [-97,-4,13,5.0,0.52], [-112,6,13,4.7,-0.13],
+    ]) {
+      for (let i = 0; i < 32; i++) {
+        const along = (dice() - 0.5) * 2, cross = (dice() - 0.5) * 2;
+        if (along * along + cross * cross > 1) continue;
+        const x = cx + Math.cos(bearing) * along * span - Math.sin(bearing) * cross * spread;
+        const z = cz + Math.sin(bearing) * along * span + Math.cos(bearing) * cross * spread;
+        const size = 1.06 + dice() * 1.06;
+        if (inClearing(x, z, 1) || roadDist(x, z) < 4.7 + size || waterAt(H, x, z) > -1e8 ||
+            trunks.some(t => Math.hypot(t.x - x, t.z - z) < 1.25 + size)) continue;
+        const y = H.h(x, z) - 0.12;
+        field.add('hazel', x, y, z, dice() * Math.PI * 2, size, size * (0.88 + dice() * 0.31), size, 0.86 + dice() * 0.16);
+        trunks.push({ x, y, z, r: 0.15 * size, h: 1.35 * size });
+        canopy.push({ x, y: y + 2.25 * size, z, radius: 1.85 * size });
+      }
+    }
+  }
   field.build();
   field.group.name = 'flora';
   return { field, trunks, canopy };

@@ -106,3 +106,27 @@ export function leafShelf(g: Geo, x: number, y: number, z: number, radius: numbe
   if (near) g.add(crown.lights, { color: mix(bottom, 0x587446, 0.34), colorTop: mix(top, 0xb0c45a, 0.24), sway });
   g.pop();
 }
+
+/** A folded blade with separate normals on its upper and lower surfaces. */
+export function foldedLeaf(detail: boolean): THREE.BufferGeometry {
+  const blade = new THREE.BufferGeometry();
+  const edges = [
+    [0, 0, 0], [0.26, 0.03, -0.20], [0.62, 0.01, -0.27], [0.85, -0.06, -0.18],
+    [1, -0.12, 0.02], [0.75, -0.06, 0.22], [0.33, -0.02, 0.26],
+  ];
+  // Separate upper and lower rim vertices so their opposing normals do not
+  // average into a horizontal normal on the sunlit side of a thin leaf.
+  const underside = edges.length + 1;
+  const vertices = [...edges.flat(), 0.51, 0.16, 0];
+  if (detail) vertices.push(...edges.flat(), 0.51, -0.07, 0);
+  blade.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  const faces: number[] = [];
+  for (let i = 0; i < edges.length; i++) {
+    const next = (i + 1) % edges.length;
+    faces.push(i, edges.length, next);
+    if (detail) faces.push(i + underside, next + underside, edges.length + underside);
+  }
+  blade.setIndex(faces);
+  blade.computeVertexNormals();
+  return blade;
+}
