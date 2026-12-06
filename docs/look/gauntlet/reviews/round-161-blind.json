@@ -1,0 +1,217 @@
+{
+  "round": 161,
+  "productionCommit": "e00ab81b4be8b85aaca9192768857e91763f2960",
+  "scope": "Does the exposed rock on the switchback read as a natural, weathered cliff with coherent relief and unobstructed travel on its dirt trail?",
+  "builds": {
+    "prior": {
+      "head": "52578cf1e38a92c3bb3a35fe6a901dff54555df9",
+      "bundle": "index-CW2O6DuY.js",
+      "bundleSha256": "cc2acfe0f3b8ee8d9b15260003d78cfbddd3aeb8822b8dea77ed3ae386e438d0",
+      "sourceSha256": "5d3d3819bfd977d044b591d088d575d9d96b4d4d6a1a6fb4345704455a07e02c",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T20:04:10.270Z"
+    },
+    "candidate": {
+      "head": "812fd43e627e56f4414ab2814963a3868f4cd597",
+      "bundle": "index-BQaHkJHE.js",
+      "bundleSha256": "38e36721dff94390bbd54bf8e0acd28e1639a70b559fbc6fb1998782451d50bf",
+      "sourceSha256": "19e0eab1c4de42729239b2292e65aabdfd03ad23fe0a9aab76ff5f141ae3543c",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T20:04:32.365Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-tor-rock-climb-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "151fe2e4789482d55027bf0475788a8aff9fa902eb21efc6909d800da040b26b",
+        "candidate": "e95d5532442b06b0bcf456e24d0a0db853e7a31d07362250b62e0d66dd524d00"
+      }
+    },
+    {
+      "name": "reachable-tor-rock-descend-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "16691db6ab2df0fee95cef2fce8ecbb54ef1d2fc72724a93ec70d29080359acb",
+        "candidate": "68d1da447d4c4915cf160514f678ab7a4af521299ddfda374dbe36b1cbf2d569"
+      }
+    },
+    {
+      "name": "checks-tor-causeway-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "1dfece1f0a2b6e022ca4a5d6647c7e09f33f941888375384a87339387645201f",
+        "candidate": "181ac771a3acce908398f7d6319b4f35bcd3c9bf61c9b72144a42edb9e04191f"
+      }
+    },
+    {
+      "name": "golden-08-bog-tor-d",
+      "target": "08-bog-tor.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "32e1ede80707c1f6ef9d37f1ae4e2ea2308aaf238dace9c3f8125484d92ff56b",
+        "candidate": "ead06c941e245581858e1f7559ddd9f82357477cbe640fff563e6bd8f3fde8ff"
+      }
+    }
+  ],
+  "seedCommitment": "round-161-sedge-tor-granite-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "dbc500fe9870b4f0e5c0bc42c271808520b853dd1cca3c15fc9c07be80a3aacd",
+  "codex": {
+    "session": "01a24cf5-e7c9-76c1-a222-17a82b09ff80",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "checks-tor-causeway-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "reachable-tor-rock-climb-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "reachable-tor-rock-descend-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "candidate",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "golden-08-bog-tor-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false,
+  "productionRetakes": [
+    {
+      "scene": "reachable/tor-rock-climb-d",
+      "meanRgbDifference255": 0.0532616,
+      "hash": "8a35f962afaa8c8f7ed62e3625ed9a3c8d449841aed448e5113dbbb72350a7af",
+      "cameraAndDrawCountMatched": true
+    },
+    {
+      "scene": "reachable/tor-rock-descend-d",
+      "meanRgbDifference255": 0,
+      "hash": "68d1da447d4c4915cf160514f678ab7a4af521299ddfda374dbe36b1cbf2d569",
+      "cameraAndDrawCountMatched": true
+    },
+    {
+      "scene": "checks/tor-causeway-d",
+      "meanRgbDifference255": 0.0164311,
+      "hash": "d2dbe9f26ef219a0dcdc62961ddcd3f0be9f12b5966f81b173cfd590c4f528db",
+      "cameraAndDrawCountMatched": true
+    }
+  ]
+}

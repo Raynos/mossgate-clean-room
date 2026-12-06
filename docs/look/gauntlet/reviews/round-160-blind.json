@@ -1,0 +1,197 @@
+{
+  "round": 160,
+  "productionCommit": "5eb42f86",
+  "scope": "Do the ford\u2019s damp stones ground the crossing and clarify the open foot passage from both banks without making the lane look blocked?",
+  "builds": {
+    "prior": {
+      "head": "78a3d5e8c130c186bef84aaf51353b4819bd8bc6",
+      "bundle": "index-CW2O6DuY.js",
+      "bundleSha256": "cc2acfe0f3b8ee8d9b15260003d78cfbddd3aeb8822b8dea77ed3ae386e438d0",
+      "sourceSha256": "5d3d3819bfd977d044b591d088d575d9d96b4d4d6a1a6fb4345704455a07e02c",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T20:03:27.294Z"
+    },
+    "candidate": {
+      "head": "a8901c91fe370c7b1d713030551bc33f4581ee6d",
+      "bundle": "index-hBShslv0.js",
+      "bundleSha256": "e51aa4422dba7b1191f7463423c29e1754fe932b00ea4195ac1324e336a276de",
+      "sourceSha256": "e8b08104ac249dbc301af84ef673e07a84f38ce35bf32f13c5e23d850af5b85f",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T20:03:49.410Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-ford-causeway-d",
+      "target": "06-meadow-awake.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "02a7332776f8065af5a50ba917440338ed7c52500e732169149ae549735caf17",
+        "candidate": "1c3616dd198c4d6aed09af5ef357c1bd2af2217ba10134cb2bab9aed21a5953e"
+      }
+    },
+    {
+      "name": "reachable-ford-lane-d",
+      "target": "06-meadow-awake.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "e7ed3062de7c7e19f906f60a9000e1974c2d71fd75cc75d71cfe16d28ada3434",
+        "candidate": "557052bc65f5c1404be8eac83d0fedbc61e39cd80cc3da03748d3f10a0e74551"
+      }
+    },
+    {
+      "name": "reachable-weir-upper-bank-d",
+      "target": "06-meadow-awake.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "99863efab89569c0c6d5a35552e9c26c68953b882dbc64ad4b9ec16c2cb59c28",
+        "candidate": "99863efab89569c0c6d5a35552e9c26c68953b882dbc64ad4b9ec16c2cb59c28"
+      }
+    },
+    {
+      "name": "reachable-ford-water-entry-d",
+      "target": "06-meadow-awake.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "a61dd491d8092d33aa68acc6e54866906ebf83c245a65b9248418427a18d5c74",
+        "candidate": "fd82db276f3fc4324ff608a3e68683d358ca4171181bc9e67febd3a937175277"
+      }
+    }
+  ],
+  "seedCommitment": "round-160-ford-shoulder-stones-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "bab99976a3a3ebadc14e5b823dcca438f145b42f98a9eccd95fb30f5405be78f",
+  "codex": {
+    "session": "01a24cf5-742c-7242-85c4-1b9ad3878bdf",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-ford-causeway-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-ford-water-entry-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-ford-lane-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-weir-upper-bank-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

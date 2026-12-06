@@ -296,6 +296,7 @@ async function take(P, job, v, wk, reframe) {
         camera.fov = pose.fov;
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
+        g.world.grass.uniforms.uCamPos.value.copy(camera.position);
         g.engine.render(0);
       })()`);
     }
