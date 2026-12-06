@@ -210,13 +210,15 @@ void main() {
   // flowers grow in drifts
   float drift = texture2D(uNoiseTex, base * 0.021).g;
   float keep = (1.0 - smoothstep(0.2, 0.5, mask.r)) * (1.0 - smoothstep(0.3, 0.7, mask.g)) * smoothstep(0.76, 0.84, gn.y) * gt.a * inside;
-  // (the drifts have edges: thick at the heart, then plain grass, so a verge has shapes in it and not an even scatter)
-  float heart = smoothstep(0.56, 0.74, drift);
-  keep *= step(seed2, (mask.b * 0.55 + smoothstep(0.5, 0.66, drift) * 1.3) * biome.a);
+  // Flowers gather along the grassy side of the road and in scattered drifts.
+  float verge = smoothstep(0.015,0.12,mask.r) * (1.0-smoothstep(0.18,0.39,mask.r));
+  float heart = smoothstep(0.47, 0.67, drift + verge * 0.14);
+  keep *= step(seed2, (mask.b * 0.66 + heart * 1.32 + verge * 0.86) * biome.a);
   float dist = distance(base, uCenter);
   float fade = 1.0 - smoothstep(uPatch * 0.34, uPatch * 0.47, dist);
   // (a flower right under the lens folds away, as the blades do)
-  float size = mix(0.8, 1.3, seed) * mix(1.0, 1.5, heart) * fade * keep * smoothstep(0.7, 2.6, distance(vec3(base.x, gt.r, base.y), uCamPos));
+  float size = mix(0.82, 1.40, seed) * mix(1.0, 1.56, heart) * fade * keep * smoothstep(0.7, 2.6, distance(vec3(base.x, gt.r, base.y), uCamPos));
+  if (size < 0.007) { gl_Position=vec4(2.0,2.0,2.0,1.0); return; }
   // and none grows through whoever stands there
   for (int i = 0; i < 8; i++) size *= 1.0 - 0.85 * uBodies[i].w * (1.0 - smoothstep(uBodies[i].z * 0.6, uBodies[i].z * 1.5, distance(base, uBodies[i].xy)));
   // closed and nodding while the land sleeps; open when the morning reaches them
@@ -227,11 +229,7 @@ void main() {
   float t = aPart.x;
   float ang = seed * 6.2831;
   float ca = cos(ang), sa = sin(ang);
-  // three flowers share the mesh; each plant keeps one and folds the others away
-  // and a stand is mostly one kind: umbels here, spikes a few strides on, with the odd stranger among them
-  float kindN = texture2D(uNoiseTex, base * 0.043 + 0.37).b;
-  float kindSel = floor(fract(kindN * 2.6 + seed * 0.2 + drift * 0.3) * 3.0);
-  vec3 p = position * (1.0 - step(0.5, abs(aKind.x - kindSel)));
+  vec3 p = position;
   // the head shrinks to a bud
   float headScale = mix(0.42, 1.0, open);
   vec3 headC = vec3(0.0, aKind.y, 0.0);
@@ -249,7 +247,7 @@ void main() {
   vec3 wp = vec3(base.x, gt.r - 0.02, base.y) + p;
 
   // which flower: palette by biome zone-ish hash
-  float zoneSel = kindSel;
+  float zoneSel = aKind.x;
   // pick a row of the palette from the ground's own colour: thicket (3), thin country (2), downs (1), meadow (0)
   float yel = biome.r / max(biome.g, 0.01);
   float row = biome.g < 0.33 ? 3.0 : (biome.a < 0.85 ? 2.0 : (yel > 0.6 ? 1.0 : 0.0));
@@ -308,32 +306,29 @@ export class Grass {
       uCenter: { value: new THREE.Vector2() },
       uPalette: { value: pal },
     };
-    this.group.add(this.make(LOOK === 'cel' ? foldedTuft() : tuftGeometry(), tufts, patch, grassVert, 11));
-    this.group.add(this.make(flowerGeometry(), flowers, patch, flowerVert, 23));
+    this.group.add(this.make(LOOK === 'cel' ? foldedTuft() : tuftGeometry(), plantOffsets(tufts, patch, 11), grassVert));
+    // A draw contains one species. Previously every visible daisy also
+    // submitted the geometry of a collapsed umbel and a collapsed foxglove.
+    const positions = plantOffsets(flowers, patch, 23);
+    const stands: number[][] = [[], [], []];
+    for (let i = 0; i < positions.length; i += 3) {
+      const x = positions[i], z = positions[i+1], seed = positions[i+2];
+      const a = x / patch * Math.PI*2, b = z / patch * Math.PI*2;
+      const stand = Math.sin(3*a + Math.sin(b)) + Math.cos(4*b - 2*a) + (seed-0.5)*1.6;
+      const species = stand < -0.58 ? 2 : stand > 0.70 ? 1 : 0;
+      stands[species].push(x, z, seed);
+    }
+    for (const [species, offsets] of stands.entries()) {
+      this.group.add(this.make(flowerGeometry(species), new Float32Array(offsets), flowerVert));
+    }
     this.group.name = 'grass';
   }
 
-  private make(base: THREE.BufferGeometry, count: number, patch: number, vert: string, seed: number): THREE.Mesh {
+  private make(base: THREE.BufferGeometry, off: Float32Array, vert: string): THREE.Mesh {
     const g = new THREE.InstancedBufferGeometry();
     g.index = base.index;
     for (const k in base.attributes) g.setAttribute(k, base.attributes[k]);
-    const off = new Float32Array(count * 3);
-    const r = mulberry32(seed);
-    // jittered grid, so cover is even with no clumps or bald spots
-    const side = Math.ceil(Math.sqrt(count));
-    const cell = patch / side;
-    for (let i = 0; i < count; i++) {
-      const gx = i % side, gz = Math.floor(i / side);
-      off[i * 3] = (gx + r()) * cell;
-      off[i * 3 + 1] = (gz + r()) * cell;
-      off[i * 3 + 2] = r();
-    }
-    // In a shuffled order, so drawing only the first part of them thins the cover evenly (setShare) and does not
-    // cut a strip off one side of the patch.
-    for (let i = count - 1; i > 0; i--) {
-      const j = Math.floor(r() * (i + 1));
-      for (let k = 0; k < 3; k++) { const t = off[i * 3 + k]; off[i * 3 + k] = off[j * 3 + k]; off[j * 3 + k] = t; }
-    }
+    const count = off.length / 3;
     g.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 3));
     g.instanceCount = count;
     this.full.push([g, count]);
@@ -364,6 +359,24 @@ export class Grass {
   }
 }
 const _d = new THREE.Vector3();
+
+function plantOffsets(count: number, patch: number, seed: number): Float32Array {
+  const off = new Float32Array(count * 3), r = mulberry32(seed);
+  const side = Math.ceil(Math.sqrt(count)), cell = patch / side;
+  for (let i = 0; i < count; i++) {
+    off[3*i] = (i % side + r()) * cell;
+    off[3*i+1] = (Math.floor(i / side) + r()) * cell;
+    off[3*i+2] = r();
+  }
+  // Each prefix covers the whole patch when the frame governor thins it.
+  for (let i = count - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    for (let k = 0; k < 3; k++) {
+      const t = off[i*3+k]; off[i*3+k] = off[j*3+k]; off[j*3+k] = t;
+    }
+  }
+  return off;
+}
 
 // Three blades grow out of one crown. Their folded, ribbon and hooked profiles
 // share nine triangles per tuft with the original grass, at all quality tiers.
@@ -429,7 +442,7 @@ function tuftGeometry(): THREE.BufferGeometry {
   return g;
 }
 
-function flowerGeometry(): THREE.BufferGeometry {
+function flowerGeometry(species: number): THREE.BufferGeometry {
   const pos: number[] = [], part: number[] = [], kind: number[] = [], idx: number[] = [];
   // (tone is the paint's own light and dark on a petal, a bell or a stalk: no line is drawn on a flower, so its form is all in this)
   const v = (x: number, y: number, z: number, t: number, petal: number, centre: number, k: number, hy: number, tone = 1): number => {
@@ -447,7 +460,7 @@ function flowerGeometry(): THREE.BufferGeometry {
   };
   // 0, the daisy: eight blunt petals in a shallow cup round a domed eye, the whole face turned a little off the sky
   // so it is a face from the side and not a line
-  {
+  if (species === 0) {
     const sh = 0.42, petals = 8, r = 0.105, lean = 0.035, ct = Math.cos(0.55), st = Math.sin(0.55);
     stem(0, sh, lean);
     const h = (x: number, y: number, z: number, petal: number, centre: number, tone: number): number =>
@@ -466,7 +479,7 @@ function flowerGeometry(): THREE.BufferGeometry {
   }
   // 1, the umbel: a tall stalk that breaks into rays, each carrying a flat lens of florets; the outer lenses lean out
   // so the whole is one shallow dome, and a lens is dappled round its rim
-  {
+  if (species === 1) {
     const sh = 0.6;
     stem(1, sh);
     const heads: [number, number, number, number][] = [[0, 0.06, 0, 0.062]];
@@ -488,7 +501,7 @@ function flowerGeometry(): THREE.BufferGeometry {
   }
   // 2, the spike: bells hung round a spire, big at the foot and small at the tip, each a flared tube that looks out
   // and down, pale at its lip and deep at its throat; each closes to a bud where it hangs
-  {
+  if (species === 2) {
     const foot = 0.4, top = 0.78, bells = 7;
     stem(2, top + 0.04);
     for (let i = 0; i < bells; i++) {

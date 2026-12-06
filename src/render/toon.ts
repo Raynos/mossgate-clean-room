@@ -60,6 +60,7 @@ uniform float uWindAmt;
 #endif
 #ifdef TREE
 uniform vec2 uTreeCrown;
+varying float vLeaf;
 #endif
 #if defined(GRAIN) || defined(COURSE)
 attribute vec3 aGrain;
@@ -97,6 +98,7 @@ void main() {
   #endif
   gl_Position = projectionMatrix * viewMatrix * wp;
   #if defined(TREE) && defined(USE_INSTANCING)
+    vLeaf = smoothstep(0.15,0.26,aSway);
     // Make one visibility decision for the rooted tree. Cutting fragments from
     // its bark left a floating crown above a stump when the camera turned.
     vec3 ray = uPlayer.xyz + vec3(0.0, 1.0, 0.0) - cameraPosition;
@@ -132,6 +134,9 @@ uniform vec3 uMossCol;
 varying vec3 vWp;
 varying vec3 vN;
 varying vec3 vCol;
+#ifdef TREE
+varying float vLeaf;
+#endif
 #ifdef CAVE_SHELL
 varying float vPaving;
 #endif
@@ -404,6 +409,17 @@ void main() {
     albedo = mix(albedo, uMossCol * (0.8 + mn * 0.45), mossy);
   #endif
   vec3 col = shade(albedo, N, vWp, pl, sh, uRim, uEmissive + lit * 1.6);
+  #if defined(TREE) && defined(LOOK_CEL)
+    // The light-facing rim of each leaf spray catches the sun. A broader
+    // middle value joins it to the cool underside of the same branch.
+    float lightSide = dot(N, uSunDir);
+    float broken = texture2D(uNoiseTex,vWp.xz*0.53+vWp.y*vec2(0.24,-0.31)).g - 0.5;
+    float edge = smoothstep(0.33,0.48,lightSide + 0.25*N.y + 0.34*broken);
+    float leaf = vLeaf * pl.wake * (1.0-uLamp.x) * (1.0-uFog.w*0.82);
+    vec3 green = mix(vec3(0.61,0.83,0.88),vec3(1.06,1.09,0.84),smoothstep(-0.48,0.25,lightSide));
+    col *= mix(vec3(1.0),green,leaf);
+    col += leaf * edge * sh * max(N.y+0.26,0.0) * uSunColor * vec3(0.135,0.107,0.018);
+  #endif
   col = mix(col, uFlash.rgb, uFlash.a);
   col = applyFog(col, vWp, pl);
   gl_FragColor = vec4(col, uOpacity);

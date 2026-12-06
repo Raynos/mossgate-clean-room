@@ -40,22 +40,25 @@ vec3 cloudBank(vec3 behind, vec3 d, float count, float base, float seed) {
     float cell = floor(u) + float(i);
     vec3 key = vec3(mod(cell, count), seed, 0.27);
     float size = hash13(key), offset = hash13(key + 3.4);
-    float radius = 0.11 + 0.34 * size;
-    float level = height - 0.08*sin(cell * 1.7 + seed);
+    float radius = 0.13 + 0.39 * size;
+    float level = height - 0.13*sin(cell * 1.7 + seed);
     // Let the wind carry the bright tops beyond a narrower shaded base.
     float x = u - cell - 0.22 - 0.54 * offset - level * (0.26+0.42*offset);
-    float bulb = radius - length(vec2(x * 0.88, level - radius * 0.43));
-    float shoulder = radius * 0.66 - length(vec2((x + radius * 0.73) * 0.87, level - radius * 0.23));
+    float bulb = radius - length(vec2(x * (0.79+0.18*offset), level - radius * 0.43));
+    float shoulder = radius * 0.66 - length(vec2((x + radius * 0.83) * 0.77, level - radius * 0.23));
     float cap = radius * 0.48 - length(vec2((x - radius * 0.14), level - radius * (0.83 + 0.24 * offset)));
-    float tail = radius * 0.43 - length(vec2((x - radius * 0.95) * 0.74, level - radius * 0.16));
-    float coverage = smoothstep(0.26, 0.72, uCover + size * 0.56);
+    float tail = radius * 0.50 - length(vec2((x - radius * 1.03) * 0.61, level - radius * 0.16));
+    float coverage = smoothstep(0.16, 0.66, uCover + size * 0.67);
     float shape = max(max(bulb, shoulder), max(cap, tail)) - (1.0 - coverage) * 0.43;
     field = max(field, min(shape, height * 1.4 + radius * 0.17));
     top = max(top, smoothstep(radius * 0.30, radius * 1.45, level + x * dot(uTrueSun.xz, vec2(-d.z, d.x)) * 0.5) * smoothstep(-0.05, 0.06, shape));
   }
   float outline = texture2D(uNoiseTex, uv * 0.93 + vec2(d.y * 2.3, seed)).b - 0.5;
   float edge = smoothstep(-0.007, 0.012, field + outline * 0.096);
-  vec3 luminous = mix(uCloudShade * vec3(0.77, 0.90, 1.12), uCloudLit, smoothstep(0.22, 0.43, top + grain.y * 0.43));
+  float billow = top + grain.y*0.47 + outline*0.11;
+  vec3 penumbra = mix(uCloudShade * vec3(0.83,0.90,1.10),uCloudLit,0.37);
+  vec3 luminous = mix(uCloudShade,penumbra,smoothstep(0.12,0.26,billow));
+  luminous = mix(luminous,uCloudLit,smoothstep(0.42,0.53,billow));
   return mix(behind, luminous, edge * (1.0 - 0.40 * uVeil));
 }
 #endif
@@ -85,8 +88,8 @@ void main() {
   float day = 1.0 - uStars;
   float clear = day * (1.0-smoothstep(0.55,0.90,uCover)) * (1.0-uVeil);
   float blueAboveRidge = smoothstep(0.015,0.31,h);
-  col = mix(col,uZenith * vec3(0.68,0.91,1.12),blueAboveRidge * clear * 0.79);
-  col *= mix(vec3(1.0), vec3(0.52, 0.76, 1.07), smoothstep(0.01, 0.56, h) * day);
+  col = mix(col,uZenith * vec3(0.90,0.98,1.06),blueAboveRidge * clear * 0.58);
+  col *= mix(vec3(1.0), vec3(0.85, 0.91, 1.01), smoothstep(0.01, 0.56, h) * day);
   float sy = dot(col, vec3(0.30, 0.59, 0.11));
   col = mix(col, vec3(1.04, 1.0, 0.92) * max(sy, 0.23), uVeil * day * 0.89);
 #elif defined(LOOK_INK)
@@ -126,8 +129,10 @@ void main() {
     float fade = smoothstep(-0.02, 0.2, h);
 #ifdef LOOK_CEL
     // A broad, shadowed overcast replaces the banks in rain. Keep a sky light behind it.
-    col = cloudBank(col, d, 41.0, 0.066, 12.6);
-    col = cloudBank(col, d, 32.0, 0.128, 5.8);
+    col = cloudBank(col, d, 39.0, 0.046, 12.6);
+    col = cloudBank(col, d, 46.0, 0.107, 34.8);
+    col = cloudBank(col, d, 25.0, 0.151, 5.8);
+    col = cloudBank(col, d, 17.0, 0.300, 18.4);
     float cover = smoothstep(0.53, 0.89, uCover);
     col = mix(col, cc, cover * smoothstep(cov - 0.10, cov + 0.08, dens) * 0.93);
 #elif defined(LOOK_INK)
@@ -261,6 +266,7 @@ export class Sky {
       ? smoothstep(-0.095, 0.045, e) * (1 - smoothstep(0.13, 0.34, e)) * (1 - this.overcast) * (1 - this.mistfall)
       : 0;
     if (dawn > 0) {
+      zen.lerp(_a.setHex(0x9286b4, THREE.SRGBColorSpace), dawn * 0.78);
       hor.lerp(_a.setHex(0xf5bdaf, THREE.SRGBColorSpace), dawn * 0.74);
       hs.lerp(_a.setHex(0xffd593, THREE.SRGBColorSpace), dawn * 0.91);
       cl.lerp(_a.setHex(0xffc899, THREE.SRGBColorSpace), dawn * 0.87);

@@ -26,7 +26,8 @@ import { buildHollow } from '../world/hollow';
 import { buildLandmarks } from '../world/landmarks';
 import { Contact } from '../render/contact';
 import { LampMap, type LampSource } from '../world/lampmap';
-import { buildMaps, WorldMap, type Maps } from '../world/maps';
+import { buildMaps, shadeGroveFloor, WorldMap, type Maps } from '../world/maps';
+import { LOOK } from '../render/look';
 import { buildTerrain } from '../world/terrainMesh';
 
 export class World {
@@ -89,6 +90,7 @@ export class World {
     scene.add(water);
     this.flora = buildFlora(this.H);
     this.trunks = this.flora.trunks;
+    if (LOOK === 'cel') shadeGroveFloor(this.maps, this.trunks);
     scene.add(this.flora.field.group);
 
     this.fires = new FireSystem(this.flames, this.particles, this.map, bus);

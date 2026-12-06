@@ -116,14 +116,15 @@ void main() {
     clearWater = mix(clearWater, skyRef, (0.18 + 0.53 * lowSun) * (1.0 - inkBank * 0.78)
                          * (0.62 + 0.28 * ribbons) * (1.0 - weed) * (1.0 - uFog.w * 0.45));
     if (abs(vWp.y-uReflectHeight)<0.025 && speed<0.1) {
-      vec4 clip = uReflectedCamera * vec4(vWp,1.0);
+      // Disturb a reflected point in metres. Its wobble then shrinks into the
+      // distance along with the projected tree, even when the lake is cropped.
+      vec4 clip = uReflectedCamera * vec4(vWp + vec3(rip.x,0.0,rip.y)*0.26*calm,1.0);
       vec2 projected = clip.xy / max(clip.w,0.01) * 0.5 + 0.5;
-      vec2 distorted = projected + rip * vec2(0.009,0.006) * calm;
-      float border = min(min(distorted.x,1.0-distorted.x),min(distorted.y,1.0-distorted.y));
+      float border = min(min(projected.x,1.0-projected.x),min(projected.y,1.0-projected.y));
       float reflection = smoothstep(0.0,0.045,border) * step(0.01,clip.w);
-      vec3 bankAndSky = texture2D(uReflection,clamp(distorted,0.0,1.0)).rgb;
-      float film = (0.26 + 0.44*fres + 0.14*shelf) * (1.0-0.77*weed);
-      clearWater = mix(clearWater,bankAndSky*vec3(0.91,0.97,0.99),film*reflection);
+      vec3 bankAndSky = texture2D(uReflection,clamp(projected,0.0,1.0)).rgb;
+      float film = (0.14 + 0.41*fres + 0.11*shelf) * (1.0-0.77*weed);
+      clearWater = mix(clearWater,bankAndSky*vec3(0.76,0.92,0.99),film*reflection);
     }
     vec3 lamps = pointLights(vWp, N) + texture2D(uLampTex, vWp.xz / 500.0 + 0.5).rgb * 2.0 * uLamp.x;
     clearWater += lamps * (0.12 + glimmer * 0.84) + uSunColor * glint * sh * sunVis * 1.2;
@@ -393,7 +394,7 @@ export function prepareLakeReflection(engine: Engine, water: THREE.Mesh, banks: 
   const uniforms = (water.material as THREE.ShaderMaterial).uniforms;
   const mirror = new THREE.PerspectiveCamera();
   mirror.layers.set(lakeLayer);
-  const target = new THREE.WebGLRenderTarget(224, 224, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  const target = new THREE.WebGLRenderTarget(288, 288, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
   const bounds = [
     new THREE.Sphere(new THREE.Vector3(P.pond[0], POND_Y, P.pond[1]), 12.5),
     new THREE.Sphere(new THREE.Vector3(P.millpond[0], MILLPOND_Y, P.millpond[1]), 27),
@@ -402,6 +403,8 @@ export function prepareLakeReflection(engine: Engine, water: THREE.Mesh, banks: 
   const frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
   const ahead = new THREE.Vector3(), up = new THREE.Vector3(), normal = new THREE.Vector3(0, 1, 0);
   const plane = new THREE.Plane(), clip = new THREE.Vector4(), corner = new THREE.Vector4();
+  const rim = new THREE.Vector3(), lastEye = new THREE.Vector3(), lastAim = new THREE.Quaternion();
+  const lakeCircle = Array.from({length:16}, (_,i)=>new THREE.Vector2(Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)));
   let elapsed = 1;
   engine.prepareSurfaceReflection = dt => {
     elapsed += dt;
@@ -417,18 +420,55 @@ export function prepareLakeReflection(engine: Engine, water: THREE.Mesh, banks: 
     }
     if (!lake) { uniforms.uReflectHeight.value = -1e5; return; }
     const height = lake.center.y;
-    if (uniforms.uReflectHeight.value === height && elapsed < (engine.quality.name === 'low' ? 0.40 : 0.20)) return;
+    if (uniforms.uReflectHeight.value === height && elapsed < (engine.quality.name === 'low' ? 0.40 : 0.20) &&
+        lastEye.distanceToSquared(eye.position)<2.25 && Math.abs(lastAim.dot(eye.quaternion))>0.994) return;
     elapsed = 0;
+    lastEye.copy(eye.position); lastAim.copy(eye.quaternion);
     mirror.position.copy(eye.position); mirror.position.y = 2 * height - eye.position.y;
     eye.getWorldDirection(ahead); ahead.y = -ahead.y;
     up.set(0, 1, 0).applyQuaternion(eye.quaternion); up.y = -up.y;
     mirror.up.copy(up); mirror.lookAt(ahead.add(mirror.position));
     mirror.aspect = eye.aspect; mirror.fov = eye.fov; mirror.near = eye.near; mirror.far = 190;
     mirror.updateProjectionMatrix(); mirror.updateMatrixWorld(true);
+    // Spend the reflection texture on the visible water. From the overhead
+    // village lens the pond otherwise occupied only a few dozen texels.
+    let left = 1,
+      right = -1,
+      bottom = 1,
+      top = -1,
+      inFront = true;
+    for (const point of lakeCircle) {
+      rim
+        .set(lake.center.x + point.x * lake.radius, height, lake.center.z + point.y * lake.radius)
+        .applyMatrix4(mirror.matrixWorldInverse);
+      if (rim.z >= -mirror.near) {
+        inFront = false;
+        break;
+      }
+      rim.applyMatrix4(mirror.projectionMatrix);
+      left = Math.min(left, rim.x);
+      right = Math.max(right, rim.x);
+      bottom = Math.min(bottom, rim.y);
+      top = Math.max(top, rim.y);
+    }
+    const projection = mirror.projectionMatrix.elements;
+    if (inFront) {
+      left = Math.max(-1.15, left - 0.07);
+      right = Math.min(1.15, right + 0.07);
+      bottom = Math.max(-1.15, bottom - 0.07);
+      top = Math.min(1.15, top + 0.07);
+      if (right <= left || top <= bottom) {
+        uniforms.uReflectHeight.value = -1e5;
+        return;
+      }
+      projection[0] *= 2 / (right - left);
+      projection[5] *= 2 / (top - bottom);
+      projection[8] = (right + left) / (right - left);
+      projection[9] = (top + bottom) / (top - bottom);
+    }
     // Oblique near-plane clipping keeps submerged banks out of the reflected view.
     plane.set(normal, -height - 0.018).applyMatrix4(mirror.matrixWorldInverse);
     clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
-    const projection = mirror.projectionMatrix.elements;
     corner.set((Math.sign(clip.x) + projection[8]) / projection[0], (Math.sign(clip.y) + projection[9]) / projection[5],
       -1, (1 + projection[10]) / projection[14]);
     const denominator = clip.dot(corner);
