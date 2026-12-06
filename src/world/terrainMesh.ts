@@ -182,6 +182,28 @@ void main() {
   float fieldWash = texture2D(uNoiseTex, hills * vec2(0.009, 0.021)).g;
   vec3 pasture = biome.rgb * mix(vec3(0.72, 0.84, 0.63), vec3(1.52, 1.24, 0.68), smoothstep(0.37, 0.66, fieldWash));
   grass = mix(grass, pasture, 0.28 + distantLand * 0.43);
+  // Fallen leaves lie on the soil round real trunks. Rain darkens the curled
+  // edges. Distance fades subpixel leaves into the colour of the litter bed.
+  float rootCover = mask.a * (1.0 - mask.r) * (1.0 - mask.g);
+  float leafPixel = clamp(length(fwidth(hills)) * 2.6, 0.012, 0.25);
+  if (rootCover > 0.02) {
+    float bed = rootCover * smoothstep(0.20, 0.65, n2 * 0.62 + n3 * 0.38);
+    vec3 humus = mix(vec3(0.073, 0.065, 0.034), vec3(0.147, 0.133, 0.059), n3);
+    grass = mix(grass, humus, bed * 0.57);
+    vec2 litterUV = hills * 3.8 + vec2(n2, r3);
+    vec2 cell = floor(litterUV), p = fract(litterUV) - 0.5;
+    float seed = hash12(cell + 13.8);
+    float angle = seed * 6.283185, cs = cos(angle), sn = sin(angle);
+    vec2 axis = mat2(cs, -sn, sn, cs) * p;
+    float halfLength = 0.19 + 0.12 * seed;
+    float edge = abs(axis.y - 0.12 * axis.x * axis.x) +
+                 0.095 * pow(abs(axis.x) / halfLength, 1.7) - 0.095;
+    float aa = leafPixel;
+    float leaf = (1.0 - smoothstep(-aa, aa, edge)) * smoothstep(0.48, 0.76, seed);
+    vec3 leafColor = mix(vec3(0.205, 0.104, 0.041), vec3(0.35, 0.27, 0.087), seed);
+    leafColor *= mix(0.63, 1.18, smoothstep(-0.035, 0.035, axis.y)) * (1.0 - 0.28 * uFog.w);
+    grass = mix(grass, leafColor, leaf * bed * (1.0 - smoothstep(5.0, 16.0, gdCel)));
+  }
   // Beyond the modelled stems, hold the heads in irregular colonies. The
   // cell hash fixes each floret to the slope and pixel derivatives soften
   // dabs as they shrink into a distant flowering field.
@@ -470,7 +492,7 @@ const hexLin = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 
 // The terrain's private road channel stores the irregular verge below 0.75 and wheel
 // wear above it. Both come from the same filtered sample as the shore, flowers and scree.
-function laneSurfaceMask(source: THREE.DataTexture): THREE.DataTexture {
+function laneSurfaceMask(source: THREE.DataTexture, rootCover?: Float32Array): THREE.DataTexture {
   const size = source.image.width, step = HALF * 2 / size;
   const data = new Uint8Array(size * size).fill(255);
   for (const { pts, w } of ROADS) {
@@ -496,6 +518,7 @@ function laneSurfaceMask(source: THREE.DataTexture): THREE.DataTexture {
     }
   }
   const surface = new Uint8Array(source.image.data as Uint8Array);
+  const rootWidth = rootCover ? Math.sqrt(rootCover.length) : 0;
   for (let i = 0; i < data.length; i++) {
     const k = i * 4, coverage = surface[k] / 255;
     const across = data[i] * 1.5 / 255;
@@ -503,6 +526,11 @@ function laneSurfaceMask(source: THREE.DataTexture): THREE.DataTexture {
     const fringe = smoothstep(0.54, 0.97, across) * (1 - smoothstep(1.02, 1.4, across));
     const earth = coverage * (1 - 0.25 * fringe);
     surface[k] = Math.round(255 * (0.75 * earth + 0.25 * rut * smoothstep(0.92, 1, coverage)));
+    // The cel terrain derives scree from slope. Its alpha channel can carry
+    // the rooted canopy footprint without adding a fragment texture sample.
+    const rootX = Math.floor((i % size + 0.5) * rootWidth / size);
+    const rootZ = Math.floor((Math.floor(i / size) + 0.5) * rootWidth / size);
+    surface[k + 3] = rootCover ? Math.round(255 * rootCover[rootZ * rootWidth + rootX]) : 0;
   }
   const tex = new THREE.DataTexture(surface, size, size, THREE.RGBAFormat);
   tex.minFilter = source.minFilter;
@@ -512,13 +540,13 @@ function laneSurfaceMask(source: THREE.DataTexture): THREE.DataTexture {
   return tex;
 }
 
-export function terrainMaterial(maps: Maps): THREE.ShaderMaterial {
+export function terrainMaterial(maps: Maps, rootCover?: Float32Array): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       ...G,
       uBiomeTex: { value: maps.biomeTex },
       uEarthTex: { value: maps.earthTex },
-      uMaskTex: { value: LOOK === 'cel' ? laneSurfaceMask(maps.maskTex) : maps.maskTex },
+      uMaskTex: { value: LOOK === 'cel' ? laneSurfaceMask(maps.maskTex, rootCover) : maps.maskTex },
       uRockA: { value: hexLin(0x8f8d80) },
       uRockB: { value: hexLin(0x6b6f69) },
       uRockC: { value: hexLin(0xb3a88c) },
@@ -533,10 +561,10 @@ export function terrainMaterial(maps: Maps): THREE.ShaderMaterial {
   });
 }
 
-export function buildTerrain(H: Heights, maps: Maps): THREE.Group {
+export function buildTerrain(H: Heights, maps: Maps, rootCover?: Float32Array): THREE.Group {
   const group = new THREE.Group();
   group.name = 'terrain';
-  const mat = terrainMaterial(maps);
+  const mat = terrainMaterial(maps, rootCover);
   const n = GRID_N;
   const CH = 40; // cells per chunk side
   const chunks = (n - 1) / CH;

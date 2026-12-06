@@ -81,7 +81,10 @@ export class World {
     // (on a stair under the hills the wash lies on the tread a body is drawn on, not on the ramp under the steps)
     this.contact = new Contact(scene, (x, y, z) => { const gy = this.H.ground(x, y, z); return gy + this.caves.treadLift(x, gy, z); });
     scene.add(this.sky.mesh);
-    const terrain = buildTerrain(this.H, this.maps);
+    this.flora = buildFlora(this.H);
+    this.trunks = this.flora.trunks;
+    const rootCover = LOOK === 'cel' ? shadeGroveFloor(this.maps, this.trunks) : undefined;
+    const terrain = buildTerrain(this.H, this.maps, rootCover);
     scene.add(terrain);
     const cv = this.caves.build();
     scene.add(cv.group);
@@ -91,10 +94,7 @@ export class World {
     scene.add(this.grass.group);
     const water = buildWater(this.H, this.grass.groundTex);
     scene.add(water);
-    this.flora = buildFlora(this.H);
-    this.trunks = this.flora.trunks;
     if (LOOK === 'cel') {
-      shadeGroveFloor(this.maps, this.trunks);
       this.groveShadows = new GroveShadows(this.maps, this.H, this.flora.canopy);
     }
     scene.add(this.flora.field.group);

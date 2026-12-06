@@ -172,8 +172,61 @@ function buildBoulder(seed: number): THREE.BufferGeometry {
 function buildBush(seed: number, berries: boolean, detail = 1): THREE.BufferGeometry {
   const g = new Geo();
   const r = mulberry32(seed);
-  canopy(g, r, [[0, 0.5, 0, 0.75], [0.6, 0.38, 0.2, 0.55], [-0.5, 0.4, -0.3, 0.6], [0.1, 0.36, -0.6, 0.5]], 0x2f6d2e, 0x7db548, detail, 0.85);
-  if (berries && detail) for (let i = 0; i < 9; i++) { const a = r() * 6.28, e = r() * 1.2; g.ico(0.06, 0, [Math.cos(a) * Math.cos(e) * 0.72, 0.5 + Math.sin(e) * 0.62, Math.sin(a) * Math.cos(e) * 0.72], { color: 0xd8344a }); }
+  // The interior holds its shape from across the field. In reach of the
+  // player, forked woody stems carry overlapping pairs of folded leaves.
+  for (let i = 0; i < 5; i++) {
+    const a = i * 2.40, spread = i ? 0.34 : 0;
+    leafShelf(g, Math.cos(a) * spread, i ? 0.33 : 0.53, Math.sin(a) * spread,
+      i ? 0.46 : 0.55, 0.82, a, seed + i, 0x244d3c, 0x567c39, false);
+  }
+  const blade = new THREE.BufferGeometry();
+  const edges = [
+    [0, 0, 0], [0.26, 0.03, -0.20], [0.62, 0.01, -0.27], [0.85, -0.06, -0.18],
+    [1, -0.12, 0.02], [0.75, -0.06, 0.22], [0.33, -0.02, 0.26],
+  ];
+  // Separate upper and lower rim vertices so their opposing normals do not
+  // average into a horizontal normal on the sunlit side of a thin leaf.
+  const underside = edges.length + 1;
+  const vertices = [...edges.flat(), 0.51, 0.16, 0];
+  if (detail) vertices.push(...edges.flat(), 0.51, -0.07, 0);
+  blade.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  const faces: number[] = [];
+  for (let i = 0; i < edges.length; i++) {
+    const next = (i + 1) % edges.length;
+    faces.push(i, edges.length, next);
+    if (detail) faces.push(i + underside, next + underside, edges.length + underside);
+  }
+  blade.setIndex(faces);
+  blade.computeVertexNormals();
+
+  for (let stem = 0; stem < 13; stem++) {
+    const bearing = stem * 2.40 + r() * 0.35, upper = stem % 3 === 0;
+    const reach = (upper ? 0.38 : 0.83) + r() * 0.16;
+    const height = (upper ? 0.83 : 0.49) + r() * 0.18;
+    const dx = Math.cos(bearing), dz = Math.sin(bearing);
+    if (detail) g.sweep([[dx * 0.10, 0.07, dz * 0.10, 0.031],
+      [dx * reach * 0.52, height * 0.52 + 0.12, dz * reach * 0.52, 0.024],
+      [dx * reach, height, dz * reach, 0.013]], 4, { color: 0x62462f, colorTop: 0x8c703e });
+    const pairs = detail ? 4 : 2;
+    for (let j = 0; j < pairs; j++) {
+      const t = 0.40 + j * 0.50 / (pairs - 1);
+      const y = height * t + Math.sin(t * Math.PI) * 0.12;
+      const size = (detail ? 0.32 : 0.39) + (1 - t) * 0.12 + r() * 0.055;
+      for (const side of [-1, 1]) {
+        const angle = bearing + side * (0.61 + (1 - t) * 0.76);
+        g.push().move(dx * reach * t, y, dz * reach * t)
+          .rot(side * (0.32 + 0.27 * Math.sin(stem + j)), -angle,
+            0.68 - t * 0.41 + 0.25 * Math.sin(stem * 1.7 + j * 1.3)).scale(size);
+        g.add(blade, { color: upper ? 0x4e783b : 0x315a3d,
+          colorTop: tone(0x7aa243, 0xb0bc58, upper ? 0.64 : 0.18 + 0.24 * t), sway: [0.19, 0.5] });
+        g.pop();
+      }
+    }
+    if (berries && detail && stem % 2 === 0) {
+      for (const shift of [-0.04, 0.04]) g.ico(0.052, 0, [dx * reach * 0.78 + dz * shift,
+        height * 0.79, dz * reach * 0.78 - dx * shift], { color: 0xad3546, colorTop: 0xe65a60 });
+    }
+  }
   return g.build();
 }
 

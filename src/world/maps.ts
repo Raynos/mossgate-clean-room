@@ -44,11 +44,12 @@ export interface Maps {
 /** Under a tree, the turf and blades share the cooler soil around its roots.
  * Bake that into their existing colour lookup. Keep the illustrated map's CPU
  * palette separate and leave the live directional shadow to the renderer. */
-export function shadeGroveFloor(maps: Maps, trunks: readonly { x: number; z: number; r: number; h: number }[]): void {
+export function shadeGroveFloor(maps: Maps, trunks: readonly { x: number; z: number; r: number; h: number }[]): Float32Array {
   const n = MAP_N, spacing = 2 * HALF / n;
   const shade = new Float32Array(n * n);
   for (const trunk of trunks) {
-    const radius = Math.min(6.5, 1 + trunk.h * 0.31 + trunk.r * 2.8);
+    // Wind carries leaves out beyond the root hollow into the edge of the crown.
+    const radius = Math.min(11, 1.75 * (1 + trunk.h * 0.31 + trunk.r * 2.8));
     const cx = (trunk.x + HALF) / spacing - 0.5, cz = (trunk.z + HALF) / spacing - 0.5;
     const extent = radius / spacing;
     for (let j = Math.max(0, Math.ceil(cz - extent)); j <= Math.min(n - 1, Math.floor(cz + extent)); j++) {
@@ -62,13 +63,14 @@ export function shadeGroveFloor(maps: Maps, trunks: readonly { x: number; z: num
   }
   const rgb = maps.biome.slice();
   for (let k = 0; k < shade.length; k++) {
-    const s = shade[k], i = k * 4;
+    const s = shade[k] * shade[k] * shade[k], i = k * 4;
     rgb[i] = Math.round(rgb[i] * (1 - 0.24 * s));
     rgb[i + 1] = Math.round(rgb[i + 1] * (1 - 0.18 * s));
     rgb[i + 2] = Math.round(rgb[i + 2] * (1 - 0.07 * s));
   }
   maps.biomeTex.image.data = rgb;
   maps.biomeTex.needsUpdate = true;
+  return shade;
 }
 
 export function buildMaps(H: Heights): Maps {

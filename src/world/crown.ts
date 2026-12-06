@@ -29,7 +29,7 @@ function crownShape(variant: number, near: boolean): Crown {
   const samples = near ? 4 : 2;
   const sides = lobes * samples;
   const phase = rand() * Math.PI * 2;
-  const margin = Array.from({ length: lobes }, () => 0.79 + rand() * 0.21);
+  const margin = Array.from({ length: lobes }, () => 0.65 + rand() * 0.32);
   const folds = Array.from({ length: lobes }, () => 0.08 + rand() * 0.13);
   const rings = near
     ? [[0.62, -0.30], [1, -0.045], [0.86, 0.34], [0.44, 0.60]]
@@ -40,7 +40,8 @@ function crownShape(variant: number, near: boolean): Crown {
       const lobe = Math.floor(i / samples), fraction = (i % samples) / samples;
       const angle = phase + i * 2 * Math.PI / sides + (1 - width) * 0.11;
       const bow = Math.sin(fraction * Math.PI), end = margin[(lobe + 1) % lobes];
-      const radius = width * (margin[lobe] + fraction * (end - margin[lobe]) + bow * 0.20);
+      const scallop = bow * (0.26 + 0.045 * Math.sin(fraction * Math.PI * 2 + lobe));
+      const radius = width * (margin[lobe] + fraction * (end - margin[lobe]) + scallop);
       const y = height + 0.12 * Math.sin(2 * angle + phase) + 0.05 * Math.cos(3 * angle)
         - folds[lobe] * bow * width;
       leaves.pos.push(Math.cos(angle) * radius - height * 0.13, y, Math.sin(angle) * radius + height * 0.07);
@@ -64,22 +65,22 @@ function crownShape(variant: number, near: boolean): Crown {
   if (near) for (let lobe = 0; lobe < lobes; lobe++) {
     const angle = phase + (lobe + 0.48) * 2 * Math.PI / lobes;
     const dx = Math.cos(angle), dz = Math.sin(angle);
-    const rim = (margin[lobe] + margin[(lobe + 1) % lobes]) * 0.5 + 0.20;
+    const rim = (margin[lobe] + margin[(lobe + 1) % lobes]) * 0.5 + 0.26 - 0.045 * Math.sin(lobe);
     const bias = 0.12 * Math.sin(2 * angle + phase) + 0.05 * Math.cos(3 * angle);
-    const atEdge = (lobe + variant) % 3 === 1;
-    const root = atEdge ? 0.78 : 0.56 + 0.04 * Math.cos(lobe);
+    const atEdge = (lobe + variant) % 3 !== 1;
+    const root = atEdge ? 0.84 : 0.58 + 0.04 * Math.cos(lobe);
     for (const side of [-1, 0, 1]) {
       const begin = lights.pos.length / 3;
       for (const [along, cross, fold] of [
         [0, 0, 0], [0.30, -0.075, 0.016], [0.70, -0.083, 0.014], [1, -0.015, 0],
         [0.79, 0.065, 0.015], [0.40, 0.082, 0.018], [0.51, 0, 0.065],
       ]) {
-        const t = root + along * (atEdge ? 0.14 : 0.19) * (1.10 - 0.17 * Math.abs(side));
-        const across = side * (0.025 + along * 0.071) + cross * 0.46;
+        const t = root + along * (atEdge ? 0.23 : 0.24) * (1.10 - 0.17 * Math.abs(side));
+        const across = side * (0.032 + along * 0.092) + cross * 0.67;
         const height = t < 0.86
           ? 0.60 - (t - 0.44) * (0.26 / 0.42)
-          : 0.34 - (t - 0.86) * (0.385 / 0.14);
-        const y = height + bias - folds[lobe] * t + fold * 0.62 + 0.014;
+          : 0.34 - (Math.min(t, 1.0) - 0.86) * (0.385 / 0.14) - Math.max(0, t - 1.0) * 0.48;
+        const y = height + bias - folds[lobe] * t + fold * 0.81 + 0.026;
         lights.pos.push(dx * rim * t - dz * across - height * 0.13, y, dz * rim * t + dx * across + height * 0.07);
       }
       for (let k = 0; k < 6; k++) lights.idx.push(begin + k, begin + 6, begin + (k + 1) % 6);
