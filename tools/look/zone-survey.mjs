@@ -123,14 +123,16 @@ function record(site, hour, iteration, mode, lock) {
   const subject=e.shadowFocus;
   subject.set(lock?.x??x,lock?.floor??floor,lock?.z??z);
   uniforms.uPlayer.value.set(subject.x,subject.y,subject.z,1);
-  const canvas=e.renderer.domElement, sheet=document.createElement('canvas');
+  const canvas=e.renderer.domElement, sheet=window.__surveySheet ??= document.createElement('canvas');
   const dense = mode !== 'overview';
   const wide = innerWidth, high = innerHeight;
   const headings = dense ? 12 : 4;
   const count = dense ? 72 : 5;
-  sheet.width = wide * (dense ? headings : count);
-  sheet.height = high * (dense ? 6 : 1);
+  const sheetWidth = wide * (dense ? headings : count), sheetHeight = high * (dense ? 6 : 1);
+  if (sheet.width !== sheetWidth) sheet.width = sheetWidth;
+  if (sheet.height !== sheetHeight) sheet.height = sheetHeight;
   const ctx=sheet.getContext('2d');
+  ctx.clearRect(0, 0, sheet.width, sheet.height);
   const offset=site.yaw??((iteration%2===0?Math.PI/4:0));
   const poses=[];
   const feet = subject.clone().set(x,viewY-1.55,z);
@@ -175,24 +177,29 @@ function record(site, hour, iteration, mode, lock) {
     moved:lock?.moved??Math.hypot(x-ox,z-oz),offsetFromCentre:Math.hypot(subject.x-site.x,subject.z-site.z),poses};
 }
 
-const session='mossgate-zone-survey-'+process.pid;
+const sessionBase='mossgate-zone-survey-'+process.pid;
+let generation=0, session=sessionBase;
 const mode = process.env.SURVEY_MODE || 'overview';
 if (!['overview','dense-desktop','dense-portrait'].includes(mode)) throw Error('Unknown survey mode');
 const viewport = mode==='dense-portrait'?[100,218]:mode==='dense-desktop'?[180,112]:[300,180];
 const url=new URL(base);url.searchParams.set('title','0');
 let page;
-try {
+async function startBrowser() {
   page=await connect(await browserUrlAsync(session));
   await page.viewport(...viewport,1);
   await page.open(url.href);
   await page.eval('new Promise((ok,fail)=>{let i=0;const t=setInterval(()=>{if(window.__mg?.time>.3){clearInterval(t);ok()}else if(++i>600){clearInterval(t);fail(Error("boot timed out"))}},100)})');
   const environment=await page.eval('('+prepare+')()');
-  const hour=Number(process.env.SURVEY_HOUR??8);
   const asset=new URL(environment.bundle,base);
   const response=await fetch(asset);
   if(!response.ok) throw Error('Bundle unavailable: '+asset);
   environment.bundleSha256=createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
   await page.eval('window.__surveySupport=('+supportAt+');true');
+  return environment;
+}
+try {
+  const environment=await startBrowser();
+  const hour=Number(process.env.SURVEY_HOUR??8);
   const lattice=await page.eval('('+probeLattice+')()');
   writeFileSync(join(out,'lattice.json'),JSON.stringify(lattice));
   const anchors={};
@@ -225,6 +232,7 @@ try {
   mkdirSync(checkpoints,{recursive:true});
   const digest=data=>createHash('sha256').update(data).digest('hex');
   const runId=digest(JSON.stringify([environment.bundleSha256,mode,viewport,iteration,hour,shard,shards,lockHash,lattice]));
+  let rendered=0;
   for(const site of seen) {
     const receipt=join(checkpoints,site.id+'.json'), frame=join(out,site.id+'.webp');
     if(existsSync(receipt)) {
@@ -234,6 +242,16 @@ try {
       }
       records.push(saved.record); continue;
     }
+    // A dense survey renders 28,800 GPU frames. Renew the browser in bounded
+    // batches and verify that every batch still loads the same game and tier.
+    if (mode!=='overview' && rendered===120) {
+      page.close(); await closeSession(session);
+      session=sessionBase+'-'+(++generation);
+      const resumed=await startBrowser();
+      if (JSON.stringify(resumed)!==JSON.stringify(environment)) throw Error('Survey environment changed after browser restart');
+      await page.eval('window.__surveyAnchors='+JSON.stringify(anchors)+';true');
+      rendered=0;
+    }
     const args=[site,hour,iteration,mode,locked.get(site.id)??null];
     const result=await page.eval('('+record+')(...'+JSON.stringify(args)+')');
     const {image,...state}=result;
@@ -242,6 +260,7 @@ try {
     writeFileSync(receipt+'.tmp',JSON.stringify({runId,imageSha256:digest(bytes),record:completed}));
     renameSync(receipt+'.tmp',receipt);
     records.push(completed);
+    rendered++;
     if(records.length%50===0) console.log(records.length+' / '+seen.length+' origins');
   }
   writeFileSync(join(out,'index.json'),JSON.stringify({iteration,hour,environment,mode,shard,shards,poseLockSha256:lockHash,registered:registered.length,expected:shardSites.length,complete:records.length===shardSites.length,framesPerOrigin:mode==='overview'?5:72,records}));
