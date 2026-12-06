@@ -4,7 +4,9 @@ import { bootDone, bootFailed, bootStage } from './ui/loading';
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const ui = document.getElementById('ui') as HTMLElement;
 
-Game.create(canvas, ui, bootStage).then(async (game) => {
+// Capture harnesses supply this before loading the module. Ordinary visits use fresh session entropy.
+const { __mossgateLifeSeed: lifeSeed } = window as Window & { __mossgateLifeSeed?: number };
+Game.create(canvas, ui, bootStage, lifeSeed).then(async (game) => {
   await bootStage('light');
   game.start();
   // debug handle for automated looks and play-tests

@@ -24,6 +24,7 @@ export function supportAt(x, z, underground) {
 }
 
 export function seedBoot(seed, maxTicks) {
+  window.__mossgateLifeSeed = seed >>> 0;
   let randomState = seed;
   const nextRandom = () => {
     randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
