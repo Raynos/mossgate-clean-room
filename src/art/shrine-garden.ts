@@ -100,22 +100,24 @@ export function mossSpirit(g: Geo, scale = 1): void {
   g.pop();
 }
 
+// The stalk joins the blade off centre. Each rib curves towards a scalloped tip.
+export function shelterSurface(a: number, t: number): [number, number, number] {
+  const rib = Math.pow(0.5 + Math.cos(8 * a) * 0.5, 3);
+  const radius = t * (1 + 0.11 * rib * t + 0.045 * Math.sin(3 * a));
+  const bend = 0.09 * Math.sin(3 * a + 0.6) * t;
+  const x = 0.16 + Math.cos(a + bend) * radius * 1.34;
+  const z = -0.12 + Math.sin(a + bend) * radius * 0.98;
+  return [x, 1.43 + 0.28 * Math.sin(Math.PI * t) - 0.055 * t - 0.12 * rib * t * t + 0.17 * z + 0.05 * x, z];
+}
+
 export function shelterLeaf(): THREE.Mesh {
   const g = new Geo();
-  const rings = 8, sectors = 80;
+  const rings = 12, sectors = 96;
   const positions: number[] = [], indices: number[] = [];
-  // Each major vein ends at a downturned tooth between two scallops.
-  function point(a: number, t: number): [number, number, number] {
-    const rib = Math.pow(0.5 + Math.cos(8 * a) * 0.5, 3);
-    const radius = t * (1 + 0.11 * rib * t + 0.045 * Math.sin(3 * a));
-    const x = 0.16 + Math.cos(a) * radius * 1.34;
-    const z = -0.12 + Math.sin(a) * radius * 0.98;
-    return [x, 1.43 + 0.28 * Math.sin(Math.PI * t) - 0.055 * t - 0.12 * rib * t * t + 0.17 * z + 0.05 * x, z];
-  }
-  positions.push(...point(0, 0));
+  positions.push(...shelterSurface(0, 0));
   for (let ring = 1; ring <= rings; ring++)
     for (let s = 0; s < sectors; s++) {
-      positions.push(...point((circle * s) / sectors, ring / rings));
+      positions.push(...shelterSurface((circle * s) / sectors, ring / rings));
       const a = 1 + (ring - 1) * sectors + s,
         b = 1 + (ring - 1) * sectors + ((s + 1) % sectors);
       if (ring === 1) indices.push(0, b, a);
@@ -133,12 +135,22 @@ export function shelterLeaf(): THREE.Mesh {
   leafMaterial.fragmentShader = 'varying vec3 leafLocal;\n' + leafMaterial.fragmentShader.replace('vec3 col = shade', `vec2 blade = (leafLocal.xz - vec2(.16,-.12))/vec2(1.34,.98);
     float a = atan(blade.y,blade.x);
     float t = length(blade);
-    float panel = .5 + .5*cos(8.*a);
+    float ribAngle = a - .09*sin(3.*a+.6)*t;
+    float panel = .5 + .5*cos(8.*ribAngle);
+    // Pairs of lateral veins curve away from each major rib towards its tip.
+    float sector = abs(fract(ribAngle*1.27323954+.5)-.5);
+    float lateral = t - .34*sector - .42*sector*sector;
+    float course = abs(fract(lateral*6.+.14*sin(ribAngle*3.))-.5);
+    float vein = (1.-smoothstep(.018,.065+fwidth(course),course))
+               *smoothstep(.20,.38,t)*(1.-smoothstep(.33,.50,sector));
+    albedo = mix(albedo,vec3(.40,.49,.12),vein*.55);
     float grain = texture2D(uNoiseTex,leafLocal.xz*.31).g;
     albedo *= .84 + grain*.23;
     vec3 col = shade`).replace('gl_FragColor =', `float sunward = dot(normalize(blade+.001),normalize(uSunDir.xz+.001))*.5+.5;
     float light = (.20 + .48*sunward + .25*panel)*(.73+.27*t);
-    col += albedo*(uSkyColor*.31 + uSunColor*.76)*light;
+    float edgeLight = smoothstep(.80,1.07,t);
+    col += albedo*(uSkyColor*.38 + uSunColor*.82)*light;
+    col += vec3(.18,.21,.035)*edgeLight*(.24+.76*sunward);
     gl_FragColor =`);
   g.add(canopy, { color: 0x365b24, colorTop: 0x91b547 });
   const bladeMesh = new THREE.Mesh(g.build({ smooth: true }), leafMaterial);
@@ -147,13 +159,13 @@ export function shelterLeaf(): THREE.Mesh {
   const frame = new Geo();
   frame.limb(-0.012, -0.21, 0, 0, 0, 0, 0.019, 0.027, 8, { color: 0x89963e });
   frame.limb(0, 0, 0, 0.062, 0.66, -0.055, 0.027, 0.03, 8, { color: 0x8fa744 });
-  frame.limb(0.062, 0.66, -0.055, ...point(0, 0), 0.03, 0.039, 8, { color: 0xa5b94b });
+  frame.limb(0.062, 0.66, -0.055, ...shelterSurface(0, 0), 0.03, 0.039, 8, { color: 0xa5b94b });
   for (let s = 0; s < 8; s++) {
     const a = (s * circle) / 8;
     for (let ring = 0; ring < rings; ring++) {
       const t = ring / rings,
-        start = point(a, t),
-        end = point(a, (ring + 1) / rings);
+        start = shelterSurface(a, t),
+        end = shelterSurface(a, (ring + 1) / rings);
       frame.limb(
         start[0],
         start[1] - 0.020,
@@ -166,16 +178,16 @@ export function shelterLeaf(): THREE.Mesh {
         5,
         { color: 0xb4ca61 },
       );
-      if (ring === 3 || ring === 5)
+      if (ring === 4 || ring === 7 || ring === 9)
         for (const side of [-1, 1]) {
-          const fork = point(a + side * 0.28, (ring + 2.4) / rings);
+          const fork = shelterSurface(a + side * 0.23, (ring + 2.3) / rings);
           frame.limb(start[0], start[1] - 0.020, start[2], fork[0], fork[1] - 0.016, fork[2], 0.011, 0.003, 4, {
             color: 0xc4ce70,
           });
         }
     }
     if (s % 3 !== 1) {
-      const [x, y, z] = point(a, 1);
+      const [x, y, z] = shelterSurface(a, 1);
       frame.sphere(1, [x, y - 0.041, z, 0, 0, 0, 0.028, 0.05, 0.028], { color: 0xa5d5bd, colorTop: 0xeff4c8 }, 8, 6);
     }
   }
@@ -354,12 +366,12 @@ export function shrinePuddles(heights: Heights, spirit: THREE.Vector3): THREE.Me
       float grazing=1.-abs(normalize(uCamPos-wp).y);
       float fleck=texture2D(uNoiseTex,wp.xz*vec2(.043,.17)+vec2(uTime*.004,0.)).g;
       vec3 cloudySky=mix(uSkyColor,vec3(dot(uSkyColor,vec3(.21,.72,.07))),.57);
-      vec3 water=mix(vec3(.037,.057,.049),cloudySky*(.23+grazing*.27),smoothstep(.32,.72,fleck));
+      vec3 water=mix(vec3(.037,.057,.049),cloudySky*(.40+grazing*.58),smoothstep(.32,.72,fleck));
       vec3 reflected=reflect(normalize(wp-uCamPos),vec3(0.,1.,0.));
       float skyBreak=texture2D(uNoiseTex,reflected.xz*.34 + wp.xz*.014).b;
       water*=.72+.46*smoothstep(.35,.64,skyBreak);
       water+=ring*(uSkyColor*1.1+uSunColor*.35);
-      gl_FragColor=vec4(water,smoothstep(.02,.27,uFog.w)*smoothstep(.015,.42,shore+(.5-fleck)*.18)*(.37+grazing*.29));}`,
+      gl_FragColor=vec4(water,smoothstep(.02,.27,uFog.w)*smoothstep(.015,.42,shore+(.5-fleck)*.18)*(.50+grazing*.30));}`,
   });
   veilBlend(mat, false);
   const mesh = new THREE.Mesh(geo, mat);

@@ -8,11 +8,12 @@
 import * as THREE from 'three';
 import { B } from '../art/human';
 import { Geo } from '../art/geo';
-import { mossSpirit, shelterLeaf, shrinePlanting, shrinePuddles, shrineRain } from '../art/shrine-garden';
+import { mossSpirit, shelterLeaf, shelterSurface, shrinePlanting, shrinePuddles, shrineRain } from '../art/shrine-garden';
 import { Boar } from '../art/mounts';
 import { clamp, damp, dampAngle, lerp, mulberry32 } from '../core/math';
 import { Shape } from '../render/fx';
 import { G } from '../render/globals';
+import { BODIES } from '../render/contact';
 import { toon } from '../render/toon';
 import { STAMPEDE_RUN, STAMPEDE_WALL } from '../world/stampede';
 import { Encounter, snufferRaidWaves } from './combat/encounters';
@@ -257,7 +258,14 @@ export class Happenings implements GameSystem {
     // the small one, out in the wet
     const want = this.rainOn || this.shelterT >= 0 ? 1 : 0;
     this.spiritIn = damp(this.spiritIn, want, 3, dt);
-    if (this.spiritIn > 0.01 && !this.spirit) { this.spirit = makeSpirit(); g.engine.scene.add(this.spirit); this.spirit.position.copy(this.spiritHome); }
+    if (this.spiritIn > 0.01 && !this.spirit) {
+      this.spirit = makeSpirit();
+      const body = { root: this.spirit, girth: 0.39 };
+      this.spirit.addEventListener('added', () => BODIES.add(body));
+      this.spirit.addEventListener('removed', () => BODIES.delete(body));
+      this.spirit.position.copy(this.spiritHome);
+      g.engine.scene.add(this.spirit);
+    }
     if (this.spirit) {
       this.spirit.visible = this.spiritIn > 0.01;
       if (this.shelterT < 0) {
@@ -317,15 +325,22 @@ export class Happenings implements GameSystem {
     // three small hops in under the leaf, then a contented settle
     const hop = clamp((t - 1.3) / 1.5, 0, 1), tx = this.spiritHome.x - (dz / d) * 0.32, tz = this.spiritHome.z + (dx / d) * 0.32;
     const settle = clamp((t - 2.9) / 0.6, 0, 1);
-    s.position.set(lerp(this.spiritHome.x, tx, ease(hop)), this.spiritHome.y + Math.abs(Math.sin(hop * Math.PI * 3)) * 0.28 * (1 - settle), lerp(this.spiritHome.z, tz, ease(hop)));
+    const x = lerp(this.spiritHome.x, tx, ease(hop)), z = lerp(this.spiritHome.z, tz, ease(hop));
+    s.position.set(x, g.world.H.h(x, z) + Math.abs(Math.sin(hop * Math.PI * 3)) * 0.28 * (1 - settle), z);
     s.rotation.y = dampAngle(s.rotation.y, this.shelterYaw + Math.sin(t * 0.9) * 0.25 * settle, 5, dt);
     const sq = 1 + Math.sin(t * 2.4) * 0.05 * settle;
     s.scale.set(1 / sq, sq, 1 / sq);
     // rain on the leaf
     const fx = g.world.particles;
-    if (this.rain > 0.2) for (let i = Math.floor(dt * 40 + Math.random()); i > 0; i--) {
-      const a = Math.random() * TAU, r = Math.random() * 1.2;
-      fx.emit({ x: leaf.position.x + Math.cos(a) * r, y: leaf.position.y + 1.48, z: leaf.position.z + Math.sin(a) * r, vx: Math.cos(a) * 1.4, vy: 1.2, vz: Math.sin(a) * 1.4, life: 0.4, size: 0.05, sizeEnd: 0.02, color: 0xe6f0ff, alpha: 0.7, gravity: 9, drag: 0, shape: Shape.Soft, lit: false });
+    if (this.rain > 0.2 && leaf.scale.x > 0.6) for (let i = Math.floor(dt * 27 + Math.random()); i > 0; i--) {
+      const spill = Math.random() < 0.38;
+      const angle = spill ? Math.floor(Math.random() * 8) * TAU / 8 : Math.random() * TAU;
+      const sample = shelterSurface(angle, spill ? 1 : Math.sqrt(Math.random()));
+      const drop = leaf.localToWorld(_c.set(...sample));
+      fx.emit({ x: drop.x, y: drop.y + (spill ? -0.04 : 0.02), z: drop.z,
+        vx: spill ? 0.04 : Math.cos(angle) * 0.55, vy: spill ? -0.9 : 0.65, vz: spill ? 0 : Math.sin(angle) * 0.55,
+        life: spill ? 0.55 : 0.22, size: spill ? 0.033 : 0.024, sizeEnd: 0.014, color: 0xdaf2ee,
+        alpha: 0.68, gravity: 10, drag: 0, shape: spill ? Shape.Drop : Shape.Soft, lit: false });
     }
     if (settle > 0.9 && Math.random() < dt * 1.6) fx.emit({ x: s.position.x, y: s.position.y + 0.9, z: s.position.z, vx: (Math.random() - 0.5) * 0.3, vy: 0.7, vz: (Math.random() - 0.5) * 0.3, life: 1.1, size: 0.16, sizeEnd: 0.05, color: 0xffe9a0, glow: 2, alpha: 0.9, gravity: -0.2, drag: 1, shape: Shape.Star, additive: true });
     // a slow push in

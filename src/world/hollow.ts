@@ -163,7 +163,7 @@ export function buildHollow(H: Heights): PropSet {
       const spread = 0.43 + moss()*0.14;
       for (const edge of [-1,1]) {
         leafShelf(L, x, 2.94 + moss()*0.05, -0.9 + edge*0.27, spread, 0.28, moss()*6,
-          i*4+edge, 0x657d36, 0xaac353, false, [0.01,0.08]);
+          i*4+edge, 0x587138, 0xbccd54, true, [0.01,0.08]);
       }
       // Water draws moss down only at joints. Stagger the front edge, so
       // stretches of weathered lintel remain visible between the dense pads.
@@ -174,6 +174,20 @@ export function buildHollow(H: Heights): PropSet {
           L.sweep([[px,2.94,-0.44,0.13],[px+0.06,2.79,-0.27,0.10],[px+0.02,bottom,-0.23,0.035]],
             5, {color:0x61823c,colorTop:0xa8c157,sway:[0.13,0.01]}, 0.6);
         }
+      }
+    }
+    // Stonecrop follows water over the exposed front lip. Small rosettes
+    // break up the slab's silhouette and retain some visible stone between mats.
+    for (let i = 0; i < 29; i++) {
+      const x = -1.92 + i * 0.136;
+      const density = Math.sin(x * 5.1) + 0.52 * Math.sin(x * 8.7 + 1);
+      if (density < -0.53) continue;
+      const reach = 0.10 + moss() * 0.14 + Math.max(0, density) * 0.07;
+      for (let j = 0; j < 5; j++) {
+        const angle = j * 2.4 + i, length = reach * (0.52 + moss() * 0.48);
+        L.sphere(1, [x + Math.sin(angle) * length * 0.51, 2.88 - Math.max(0, Math.cos(angle)) * length * 0.27,
+          -0.33 + Math.cos(angle) * length * 0.48, 0.53, angle, 0, 0.048, 0.035, length * 0.70],
+          { color: 0x607e37, colorTop: 0xb8c950 }, 5, 3);
       }
     }
     hewnStone(S, 0, 0.22, -0.84, 1.47, 0.54, 0.90, 0x73796d, 0xa6a991);
