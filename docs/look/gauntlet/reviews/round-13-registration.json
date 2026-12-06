@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "discoveryCommit": "4bd21ee8c0944e6a08faf783ac706d82498e73c5",
+  "discoveryBundle": "index-Dwp4UpiJ.js",
+  "discoveryBundleSha256": "dd1220a658f9ae8e132ac2143b7eafaa465e1fa1df5997b8457b1fb2f305b76e",
+  "comparisonPredecessor": "Use the frozen immediate predecessor after round 12. Recapture every required view and verify the same existing fault before examining the round 13 candidate.",
+  "seedCommitment": "round-13-seed.json",
+  "defect": {
+    "id": "C-02",
+    "scope": "The cap/fringe silhouette crowds the eyebrow into the blunt overhang, so the near brow cannot be traced as a distinct arc above the exposed eye.",
+    "binary": "Both calibrated reviewers can trace an unbroken visible band of forehead skin between the swept forelock and a distinct curved near eyebrow in all required cast-front and shrine three-quarter frames. Both eye openings remain readable where the fixed original camera exposes them. A merged hair-to-brow edge or newly hidden eye fails that frame.",
+    "rubric": "Ask independently of each comparison image whether the exposed forehead strip and distinct brow can both be traced. The cloth peak, hanging taper and tilted welt support the eye clearance. Neither a cap color preference nor overall reference parity decides this defect.",
+    "mechanics": [
+      "Keep locked registered lenses, field of view, stage, weather and face expression in all four required views.",
+      "Use a matched documentation crop only for inspection and retain and inspect each original native frame.",
+      "A face-assembly change must preserve character readability at profile and rear angles, the cap pom, and the separation between rear hair and the neck."
+    ]
+  },
+  "baseline": [
+    {
+      "id": "cast/hero-lamplighter@d",
+      "frame": "round-13-before/cast-hero-lamplighter-d.jpg",
+      "frameSha256": "755d3c35f05127a60c8dcedeed9163e067adb6ad0d0fe85b800b7660c760ec0a",
+      "receipt": "round-13-before/cast-hero-lamplighter-d.json",
+      "receiptSha256": "6deafc2ee88cd7dac2427b462e9b9500ed25d5e41f3a2ab6ed12c43109b7f89a",
+      "target": {
+        "plate": "hero-lamplighter",
+        "path": "docs/look/targets/approved/hero-lamplighter.webp",
+        "sha256": "6fb783e2bdf4330a9ce76a2a5e97826f8500f87f38249dc4cc26d902d26d8f9c"
+      }
+    },
+    {
+      "id": "cast/hero-lamplighter@p",
+      "frame": "round-13-before/cast-hero-lamplighter-p.jpg",
+      "frameSha256": "0bf6157b19f8a880c0b83827a59c14ce8e825fe8a349ef7d04df2c9aac003b56",
+      "receipt": "round-13-before/cast-hero-lamplighter-p.json",
+      "receiptSha256": "8c1947d40a519bace69f2f21a882911ab453884f81bc73dabd54dc51ced47f07",
+      "target": {
+        "plate": "hero-lamplighter",
+        "path": "docs/look/targets/approved/hero-lamplighter.webp",
+        "sha256": "6fb783e2bdf4330a9ce76a2a5e97826f8500f87f38249dc4cc26d902d26d8f9c"
+      }
+    },
+    {
+      "id": "features/rain-at-the-shrine@d",
+      "frame": "round-13-before/features-rain-at-the-shrine-d.jpg",
+      "frameSha256": "a8962a98e2239497365d8e2a5b54774b62c12b37d1d17481dc8f555c87d12bd7",
+      "receipt": "round-13-before/features-rain-at-the-shrine-d.json",
+      "receiptSha256": "beefbcca4528d6ee55d452a90f061c529173762f4946807a03fbaee2891e9428",
+      "target": {
+        "plate": "rain-at-the-shrine",
+        "path": "docs/look/targets/approved/rain-at-the-shrine.webp",
+        "sha256": "1a2c8e4ccf903bbbb915a572bb61329a37e671c5adcf2599d2d468e810a523d5"
+      }
+    },
+    {
+      "id": "features/rain-at-the-shrine@p",
+      "frame": "round-13-before/features-rain-at-the-shrine-p.jpg",
+      "frameSha256": "39920c00a01a59437d501eca51b877479a4d731ad8dd25550ded7827c2950d88",
+      "receipt": "round-13-before/features-rain-at-the-shrine-p.json",
+      "receiptSha256": "d9635a83f58b6c0fc5f4024e9784066fe9127b3d91c876f3985e26e5b9de0554",
+      "target": {
+        "plate": "rain-at-the-shrine",
+        "path": "docs/look/targets/approved/rain-at-the-shrine.webp",
+        "sha256": "1a2c8e4ccf903bbbb915a572bb61329a37e671c5adcf2599d2d468e810a523d5"
+      }
+    }
+  ],
+  "chunks": [
+    {
+      "id": "folded-cap-and-brow",
+      "units": [
+        "cast/hero-lamplighter@d",
+        "cast/hero-lamplighter@p",
+        "features/rain-at-the-shrine@d",
+        "features/rain-at-the-shrine@p"
+      ]
+    },
+    {
+      "id": "back-view-controls",
+      "units": [
+        "features/wet-spirit@d",
+        "features/wet-spirit@p",
+        "reachable/shrine-rain-approach@d",
+        "reachable/shrine-rain-approach@p"
+      ]
+    }
+  ],
+  "controls": [
+    "Preserve the wide shrine shelter, spirit, rain and interactions.",
+    "Check actual wet shrine approach motion at profile/rear angles, including hand and hood movement, in both layouts.",
+    "Keep whole-zone deterministic and concealed spatial non-loss gates, and keep paired preference and absolute target parity separate from this closure."
+  ],
+  "heldOutPool": "round-13-holdout.json"
+}
