@@ -1,0 +1,317 @@
+{
+  "candidate": "c5a163500d9d91ad6e448f69454f05089d7f87a6",
+  "predecessor": "f4d8c26f76319c63aa3e81ad8dba8492cab17c30",
+  "scope": "Two named cave interiors",
+  "matchedNativeCameras": 12,
+  "nativeRender": [
+    {
+      "scene": "diagnostic/west-counting-house",
+      "view": "d",
+      "calls": 65,
+      "submittedTriangleDelta": 784
+    },
+    {
+      "scene": "diagnostic/west-from-shelves",
+      "view": "d",
+      "calls": 267,
+      "submittedTriangleDelta": 784
+    },
+    {
+      "scene": "diagnostic/south-sleepers",
+      "view": "d",
+      "calls": 62,
+      "submittedTriangleDelta": 1206
+    },
+    {
+      "scene": "diagnostic/south-door-return",
+      "view": "d",
+      "calls": 421,
+      "submittedTriangleDelta": 1224
+    },
+    {
+      "scene": "zone/under-barrowroads",
+      "view": "d",
+      "calls": 634,
+      "submittedTriangleDelta": -6
+    },
+    {
+      "scene": "zone/under-kingshall",
+      "view": "d",
+      "calls": 242,
+      "submittedTriangleDelta": 16
+    },
+    {
+      "scene": "diagnostic/west-counting-house",
+      "view": "p",
+      "calls": 56,
+      "submittedTriangleDelta": 784
+    },
+    {
+      "scene": "diagnostic/west-from-shelves",
+      "view": "p",
+      "calls": 211,
+      "submittedTriangleDelta": 784
+    },
+    {
+      "scene": "diagnostic/south-sleepers",
+      "view": "p",
+      "calls": 55,
+      "submittedTriangleDelta": 1206
+    },
+    {
+      "scene": "diagnostic/south-door-return",
+      "view": "p",
+      "calls": 307,
+      "submittedTriangleDelta": 1224
+    },
+    {
+      "scene": "zone/under-barrowroads",
+      "view": "p",
+      "calls": 429,
+      "submittedTriangleDelta": -6
+    },
+    {
+      "scene": "zone/under-kingshall",
+      "view": "p",
+      "calls": 146,
+      "submittedTriangleDelta": 16
+    }
+  ],
+  "nativePriorSha256": "ed579d34a7865fa12264e455848e9a2e3f38de0b827120862d2e6a9bb9efa9c1",
+  "nativeFinalSha256": "717f5ad24d1cd22fa38c9013fbaca00c2d6018ea4227c68b3a874c35909878fe",
+  "claude": "deferred due to account rate limit",
+  "scopes": {
+    "western": {
+      "codexModel": "gpt-6.2-astra",
+      "codexSession": "01a24cb6-b6a0-7342-b5b5-398a0482a7f1",
+      "calibration": {
+        "tie": true,
+        "parity": true,
+        "duplicate": true
+      },
+      "votes": [
+        {
+          "scene": "west-from-shelves-d",
+          "kind": "real",
+          "votes": {
+            "overall": "tie",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "unreadable",
+            "candidate": "unreadable"
+          }
+        },
+        {
+          "scene": "west-counting-house-d",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "candidate",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [
+              "gold pile appears suspended above the floor"
+            ],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "no",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "west-from-shelves-p",
+          "kind": "real",
+          "votes": {
+            "overall": "tie",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "unreadable",
+            "candidate": "unreadable"
+          }
+        },
+        {
+          "scene": "west-counting-house-p",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "tie",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "candidate",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [
+              "gold pile appears suspended above the floor"
+            ],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "no",
+            "candidate": "yes"
+          }
+        }
+      ],
+      "voteTotals": {
+        "tie": 2,
+        "candidate": 2
+      },
+      "packetSha256": "d0d23084b819f7a45d0bdbd8af6c57045929472909dcfb5bab7281adbca54c96",
+      "rawVoteSha256": "ed1b58c3e483d4efa42c33830d818d4480c379a89877664a837230a907c3cb7f",
+      "rawSealSha256": "7832f780a44dfcee165b7f36ceaa2cfc0065f68644f8270a272687e948822a32"
+    },
+    "southern": {
+      "codexModel": "gpt-6.2-astra",
+      "codexSession": "01a24cb7-2dda-7582-86ca-cc17d1a1ebb3",
+      "calibration": {
+        "tie": true,
+        "parity": true,
+        "duplicate": true
+      },
+      "votes": [
+        {
+          "scene": "south-door-return-d",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "candidate",
+            "value": "tie",
+            "materials": "candidate",
+            "grounding": "candidate",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "unreadable",
+            "candidate": "unreadable"
+          }
+        },
+        {
+          "scene": "south-sleepers-d",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "candidate",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "candidate",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "no",
+            "candidate": "yes"
+          }
+        },
+        {
+          "scene": "south-door-return-p",
+          "kind": "real",
+          "votes": {
+            "overall": "tie",
+            "silhouette": "tie",
+            "value": "tie",
+            "materials": "tie",
+            "grounding": "tie",
+            "readability": "tie"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "fail"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "unreadable",
+            "candidate": "unreadable"
+          }
+        },
+        {
+          "scene": "south-sleepers-p",
+          "kind": "real",
+          "votes": {
+            "overall": "candidate",
+            "silhouette": "candidate",
+            "value": "candidate",
+            "materials": "candidate",
+            "grounding": "candidate",
+            "readability": "candidate"
+          },
+          "parity": {
+            "prior": "fail",
+            "candidate": "borderline"
+          },
+          "blockers": {
+            "prior": [],
+            "candidate": []
+          },
+          "feature": {
+            "prior": "no",
+            "candidate": "yes"
+          }
+        }
+      ],
+      "voteTotals": {
+        "candidate": 3,
+        "tie": 1
+      },
+      "packetSha256": "f42572c6cb62488fb1ba23a42a432ccf39836c6bac28a2d17ff3735b9b0735da",
+      "rawVoteSha256": "26e4158606ce73f8273487543cdbabe6d4c6564d7cc15c411e6f707f5ea64dc8",
+      "rawSealSha256": "f1616488ba116eaa52a12ca2b2c3ac9f75ca6fc84856fe2489a4c3389321eaef"
+    }
+  }
+}
