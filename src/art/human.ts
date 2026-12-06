@@ -1229,8 +1229,10 @@ export function poseHuman(rig: Rig, a: HumanAnim): number {
   const bl = (t * 0.27 + a.seed * 0.37) % 1;
   if (rig.root.userData.lamplighter) {
     const shut = THREE.MathUtils.smoothstep(bl, 0, 0.017) * (1 - THREE.MathUtils.smoothstep(bl, 0.027, 0.056));
+    // Fold the last sliver of eye paint into the recessed socket as the lids meet.
+    const socketScale = 1 - 0.98 * THREE.MathUtils.smoothstep(shut, 0.82, 0.97);
     for (const eye of [B.EyeL, B.EyeR]) {
-      rig.bones[eye].scale.y = 1 - 0.985 * shut;
+      rig.bones[eye].scale.set(socketScale, 1 - 0.985 * shut, socketScale);
       rig.p(eye, 0, -0.009 * shut, 0.003 * shut);
     }
     rig.p(B.Lids, 0, 0, shut * 0.040);
