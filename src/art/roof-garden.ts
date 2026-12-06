@@ -53,7 +53,7 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
       const centre=(bank+.5+.13*(layer-.5))*pitch-length/2;
       const width=pitch*(.62+.14*rand()), lean=(rand()-.5)*pitch*.84;
       const fall=.32+rand()*.36, phase=rand()*Math.PI*2, thickness=.82+rand()*.55;
-      const base=positions.length/3, cols=Math.ceil(width*7);
+      const base=positions.length/3, cols=Math.ceil(width*4.4);
       for (let i=0;i<=cols;i++) {
         const u=2*i/cols-1, shoulder=Math.pow(Math.max(0,1-u*u),.57);
         const scallop=.07*Math.sin(2.1*Math.PI*u+phase)+.045*Math.cos(3.2*Math.PI*u-.5*phase);
@@ -64,7 +64,11 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
           const [v,height]=rows[j], angle=lip+(summit-lip)*v;
           const x=Math.max(-length*.488,Math.min(length*.488,
             centre+width*u+lean*(1-v)*shoulder));
-          const offset=(layer ? .25 : .09)+gathered*height*thickness*(layer ? 1.04 : .84);
+          // Fold the underside into the underlying turf course. The narrow
+          // return at the verge seats on the timber curb at either gable.
+          const end = Math.min(1, Math.max(0, (length*.49 - Math.abs(x)) / .60));
+          const crest = (layer ? .10 : .035) + gathered*height*thickness*(layer ? .78 : .68);
+          const offset = -.07 + end*(crest+.07) * (j === 0 ? .10 : 1);
           positions.push(...surface(x,angle,side,offset));
           // The rolled return exposes roots before the dense moss turns
           // into brighter new growth. Broken dark patches follow the slope.
@@ -108,8 +112,9 @@ export function roofShoulders(leaf: Geo, length: number, seed: number, surface: 
   mesh.dispose();
 }
 
-export function roofGarden(leaf: Geo, sod: Geo, length: number, seed: number, surface: Surface) {
-  roofShoulders(sod,length,seed,surface);
+export function roofGarden(leaf: Geo, sod: Geo, length: number, seed: number, surface: Surface,
+    bedSurface: Surface = surface) {
+  roofShoulders(sod,length,seed,bedSurface);
   const rng = mulberry32(seed + 21811);
   const fern: Paint = [0x28452f, 0x688642], moss: Paint = [0x476631, 0x96a941];
   const sedum: Paint = [0x648136, 0xb1b54a], sprout: Paint = [0x365936, 0x729844];

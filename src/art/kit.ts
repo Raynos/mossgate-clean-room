@@ -556,6 +556,20 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
           (field > 0.81 ? straw : green).push(...quad);
         }
       }
+      // A cut end shows a thin skin of roots and soil above the bargeboard.
+      // Close the lifted courses onto the underlying arch at both loft verges.
+      if (o.open) for (const col of [0, columns]) {
+        const column = col*6;
+        const bottom = pos.length/3;
+        for (let j=0;j<6;j++) {
+          const i = (column+j)*3;
+          pos.push(pos[i], pos[i+1]-.21, pos[i+2]*.982);
+          if (!j) continue;
+          const a = column+j-1, b = bottom+j-1;
+          if ((col===0) === (side===1)) green.push(a,a+1,b+1,a,b+1,b);
+          else green.push(a,b+1,a+1,a,b,b+1);
+        }
+      }
       const turf = new THREE.BufferGeometry();
       turf.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       turf.setIndex(idx);
@@ -607,15 +621,43 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
         0.10, 0.095, 4, { color: C.timber, colorTop: C.timberLight });
     }
   }
-  roofGarden(L,ps.turf,len,roofSeed,(x,angle,side,offset) => [
+  const dormers = o.open || w < 4 ? [] : w >= 9
+    ? [[-0.25, 1], [0.22, 1], [-0.12, -1]]
+    : [[0.12, 1], [-0.24, -1]];
+  const gardenFace = (x: number, angle: number, side: number, offset: number): [number, number, number] => [
     x, base+h-0.05 + turfProfile(angle)*profileHeight + roofSag(x,len,roofSeed)
       + eaveLift(x,angle,len,roofSeed) + offset*Math.sin(angle),
     side*(half+offset)*Math.cos(Math.max(0,angle)),
-  ]);
-  // Gabled dormers mark occupied rooms from across the pond. They face into
-  // the yard, and the long inn has a pair with separate eaves.
-  if (!o.open && w >= 4) {
-    const dormers = w >= 9 ? [[-0.25, 1], [0.22, 1], [-0.12, -1]] : [[0.12, 1], [-0.24, -1]];
+  ];
+  const plantingFace: typeof gardenFace = (x,angle,side,offset) => {
+    // The ridge planting stops on the soil inside the last bargeboard.
+    // Retain the trailing flower beds on the low eave.
+    if (o.open && angle > .82) {
+      const edge = Math.min(1, Math.max(0, (len*.48-Math.abs(x))/.63));
+      x = Math.max(-len*.48, Math.min(len*.48,x));
+      offset = -.11 + (offset+.11)*edge;
+    }
+    return gardenFace(x,angle,side,offset);
+  };
+  roofGarden(L,ps.turf,len,roofSeed,plantingFace,(x,angle,side,offset) => {
+    const z = side*half*Math.cos(angle);
+    let clearance = 1;
+    // Earth settles against the cheeks of an occupied dormer. Turn it down
+    // along the sill and flank, leaving the main ridge behind the gable.
+    for (const [fraction, face] of dormers) {
+      if (face !== side) continue;
+      const along = (Math.abs(x-fraction*w)-.64)/.58;
+      const behind = (half*.71-Math.abs(z))/.62;
+      clearance = Math.min(clearance, Math.max(0,along,behind));
+    }
+    if (o.chimney ?? true) {
+      const distance = Math.max(Math.abs(x-(w/2-.9)), Math.abs(z+d*.18));
+      clearance = Math.min(clearance, Math.max(0,(distance-.53)/.70));
+    }
+    return gardenFace(x, angle, side, -.12 + (offset+.12)*clearance);
+  });
+  // Gabled dormers mark occupied rooms from across the pond.
+  if (dormers.length) {
     for (const [fraction, side] of dormers) {
       const x = fraction*w, z = side*(half*0.91 + 0.08), y = base+h+rise*0.40+roofSag(x,len,roofSeed);
       ps.at(x, y, z, side === 1 ? 0 : Math.PI, 1, () => {
