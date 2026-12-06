@@ -20,6 +20,8 @@
 // Everything is modelled in the Giant's own frame: x across his body (his
 // left is +x), z out of the cliff toward the pit (he faces +z), y up from the
 // quarry floor. `giantToWorld` maps it onto the map.
+import * as THREE from 'three';
+import { Geo } from '../art/geo';
 import type { FireId } from '../data/roster';
 import { hewnStone, PropSet } from '../art/kit';
 import { mulberry32 } from '../core/math';
@@ -332,6 +334,70 @@ function elbow(ps: PropSet): void {
   }
 }
 
+// A mineral joint runs obliquely across the hand. Subdivide only faces
+// traversed by its edge; all new vertices lie in the original knuckle planes.
+function weatherFinger(stone: Geo, shell: THREE.BufferGeometry, center: number, rise: number): void {
+  const points = shell.getAttribute('position'), normals = shell.getAttribute('normal');
+  const out: number[] = [], colors: number[] = [], indices: number[] = [];
+  const shade = new THREE.Color(0xa5937c), crown = new THREE.Color(HS.hi);
+  const iron = new THREE.Color(0xbc9877), seam = new THREE.Color(0x756855);
+  const pigment = new THREE.Color();
+  type Sample = { p: THREE.Vector3; bed: number };
+  function split(poly: Sample[], level: number): [Sample[], Sample[]] {
+    const low: Sample[] = [], high: Sample[] = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      (a.bed < level ? low : high).push(a);
+      if ((a.bed < level) === (b.bed < level)) continue;
+      const cut = { p: a.p.clone().lerp(b.p, (level-a.bed)/(b.bed-a.bed)), bed: level };
+      low.push(cut);
+      high.push(cut);
+    }
+    return [low, high];
+  }
+  for (let v = 0; v < points.count; v += 3) {
+    let face: Sample[] = [];
+    for (let j = v; j < v + 3; j++) {
+      const p = new THREE.Vector3().fromBufferAttribute(points, j);
+      const across = p.x - center;
+      // The joint breaks direction at the central facet, then runs under the lip.
+      const dip = 0.76 * across + 0.18 * Math.abs(across - 0.23)
+        + 0.21 * Math.sin(p.y * 2.7 + center * 0.65) + 0.48 * Math.sin(center * 0.81);
+      face.push({ p, bed: 0.59 * (p.y - 48.21 - rise) - dip - 0.36 * (p.z - 34.15) });
+    }
+    const pieces: Sample[][] = [];
+    for (const level of [-0.075, -0.014, 0.032]) {
+      if (!face.some(q => q.bed < level) || !face.some(q => q.bed >= level)) continue;
+      const [low, high] = split(face, level);
+      pieces.push(low);
+      face = high;
+    }
+    pieces.push(face);
+    for (const poly of pieces) {
+      const start = out.length / 3;
+      for (const {p, bed} of poly) {
+        const height = THREE.MathUtils.clamp((p.y - 44.7) / 5.4, 0, 1);
+        const ridge = Math.max(0, 1 - Math.abs(bed - 0.6) / 1.6);
+        const fracture = Math.max(0, 1 - Math.abs(bed + 0.014) / (bed < -0.014 ? 0.061 : 0.046));
+        const rim = Math.max(0, 1 - Math.abs(bed - 0.032) / 0.09);
+        const exposure = 0.35 + 0.65 * Math.max(0, Math.cos(p.y * 1.7 + p.z * 0.59 + center));
+        pigment.copy(shade).lerp(crown, 0.22 + height * 0.70)
+          .lerp(iron, ridge * (0.24 + 0.10 * normals.getX(v)))
+          .lerp(crown, rim * 0.23).lerp(seam, fracture * exposure * 0.66);
+        out.push(p.x,p.y,p.z);
+        colors.push(pigment.r,pigment.g,pigment.b);
+      }
+      for (let i = 1; i < poly.length - 1; i++) indices.push(start,start+i,start+i+1);
+    }
+  }
+  const painted = new THREE.BufferGeometry();
+  painted.setAttribute('position',new THREE.Float32BufferAttribute(out,3));
+  painted.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  painted.setIndex(indices);
+  stone.add(painted, { painted: true, flat: true, megalith: true });
+  painted.dispose();
+}
+
 /** The open right hand, palm up: the third beat. */
 function hand(ps: PropSet): void {
   const S = ps.stone;
@@ -341,9 +407,22 @@ function hand(ps: PropSet): void {
   const lines: [number, number, number, number][] = [[-24, 23.5, 9, 0.5], [-20, 27.5, 10, -0.35], [-17.5, 24, 6, 1.1]];
   for (const [x, z, l, ry] of lines) S.box(0.3, 0.06, l, [x, 46.52, z, 0, ry, 0], { color: HS.chisel });
   // fingers curling up at the far end: a kerb you can lean on
-  [-26.2, -22.7, -19.2, -15.8].forEach((fx, i) => {
-    S.limb(fx, 44.6, 32.4, fx, 47.2, 35.1, 1.7, 1.55, 7, warmStone(0.1, 52 + i));
-    S.ico(1, 1, [fx, 48.3, 35.4, 0, 0, 0, 1.6, 1.4, 1.5], warmStone(0.1, 56 + i));
+  // Each finger rises from the palm into a knuckle, then curls
+  // back toward the open hand. The shorter little finger leaves the bowl clear.
+  const fingers = [
+    [-26.2, -0.19, -0.47, 0.91], [-22.7, -0.06, 0.12, 0.99],
+    [-19.2, 0.07, 0.42, 1.02], [-15.8, 0.18, -0.12, 0.98],
+  ];
+  fingers.forEach(([x, splay, rise, width]) => {
+    const shell = new Geo().sweep([
+      [x, 44.45, 31.95, 1.48 * width], [x, 45.15, 33.52, 1.67 * width],
+      [x + splay, 46.36, 35.03, 1.46 * width], [x + splay, 47.30 + rise, 35.67, 1.50 * width],
+      [x + splay, 48.18 + rise, 35.72, 1.34 * width], [x + splay, 48.67 + rise, 35.26, 1.24 * width],
+      [x + splay * 1.25, 48.65 + rise, 34.55, 1.09 * width],
+      [x + splay * 1.25, 48.46 + rise, 34.15, 0.76 * width],
+    ], 8, { flat: true }, 0.84).build();
+    weatherFinger(S, shell, x, rise);
+    shell.dispose();
   });
   ps.box(-21, 45.5, 34.6, 7, 3, 1.3);
   // the thumb along the inner edge
