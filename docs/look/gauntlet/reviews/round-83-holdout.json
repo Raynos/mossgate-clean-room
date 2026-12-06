@@ -1,0 +1,86 @@
+{
+  "poseSource": "de1fd609bcd9fd29afb29d67b3aca305d48156aa",
+  "predecessorBundleSha256": "8593c2f1fb771d012a0bcd216157d3085e79bc35a20e940ecf3f4e7e74f4f76d",
+  "seedCommitment": "92ca5804c458fb3f4ca41c029591eba9374cfe4c1f9b1626fddd773fbfb56ed2",
+  "hour": 7.5,
+  "drawCount": 16,
+  "posesPerCombinedStratum": 2,
+  "drawCountsByStratum": {
+    "awake-south-southeast-range/dense-desktop": 2,
+    "awake-south-southeast-range/dense-portrait": 2,
+    "farther-backdrop-shoulder/dense-desktop": 2,
+    "farther-backdrop-shoulder/dense-portrait": 2,
+    "independent-east-seam/dense-desktop": 2,
+    "independent-east-seam/dense-portrait": 2,
+    "northwest-raised-ridge/dense-desktop": 2,
+    "northwest-raised-ridge/dense-portrait": 2
+  },
+  "eligibleCountsByStratum": {
+    "awake-south-southeast-range/dense-desktop": 8,
+    "awake-south-southeast-range/dense-portrait": 8,
+    "northwest-raised-ridge/dense-desktop": 8,
+    "northwest-raised-ridge/dense-portrait": 8,
+    "independent-east-seam/dense-desktop": 8,
+    "independent-east-seam/dense-portrait": 8,
+    "farther-backdrop-shoulder/dense-desktop": 8,
+    "farther-backdrop-shoulder/dense-portrait": 8
+  },
+  "minimumEarlierOriginDistanceMetres": 0.75,
+  "closestEarlierOriginMetres": 0.771,
+  "minimumR78HeadingDifferenceDegrees": 10.05,
+  "earlierIndexCount": 118,
+  "earlierIndexManifestSha256": "34a5301aa87e7d35aaf756cab8352fe9cd7ab60634fc167025bc78fe89cc63c4",
+  "sourceIndexes": {
+    "dense-desktop": "f0de4c1519c12b4a3f375d3ed2d8d458881bee2d844b15f4d7275d0a7cead72d",
+    "dense-portrait": "41368614b2455a8517013e65ec1be766858efbb8130870b76744f45f920f19cb"
+  },
+  "poolSha256": "eb85979d157f8b871b5e79caebcd48a8db7238f01c30c7c0e9d5dcb18bd67562",
+  "geometryScreenSha256": "eee75eda6200de7fb02fe5452c6b23fa3d5ca40aaed91b610fc898906376d6b1",
+  "sealedDrawSha256": "616d8e7bcf8b61fadd01ac3cd49d30f1c23134679df0ce2efef9407d170e4300",
+  "lockedAt": "2026-12-06T13:56:38.114Z",
+  "registration": {
+    "seed": {
+      "file": "round-83-seed.json",
+      "sha256": "73b1dee9c5c27c262f04b24cb3d9dc0cbe736f97985ec24b0bc11aa7bec4086e"
+    },
+    "method": {
+      "file": "round-83-holdout-method.json",
+      "sha256": "01cb021e5fc0904c13fd0225a628aa64c786f624add32a4a0f6fca61ba33ee0e"
+    },
+    "measuredFocusGeographySha256": "5af813abbd435c1588561453f041f7ad15910ad48711515fcea8c2767c9e7f7e"
+  },
+  "captureStory": {
+    "survey": "fully awake, all fires lit",
+    "overcast": 0,
+    "startupTicks": 24
+  },
+  "visibilityEvidence": {
+    "source": "The actual camera-visible production far-country mesh and visible opaque scene meshes on the frozen R82 build.",
+    "support": "Dry native surface, standing capsule fit, eye above terrain, and production camera sphere sweep.",
+    "center": "The first opaque geometry hit of the exact central camera ray reached a far-country triangle at the registered depth.",
+    "eastSeam": "Every eligible eastern frame has additional nearby in-frame first-hit rays on the positive and negative sides of the east mesh wrap.",
+    "scope": "The geometry witness uses CPU triangles from the awake scene. Shader-displaced grass, skinned actors and image parity are outside this screen.",
+    "beyondPlayableMetresByFocus": {
+      "awake-south-southeast-range": [
+        594,
+        595
+      ],
+      "northwest-raised-ridge": [
+        546,
+        547
+      ],
+      "independent-east-seam": [
+        459,
+        460
+      ],
+      "farther-backdrop-shoulder": [
+        909,
+        910
+      ]
+    },
+    "geometryPilotSha256": "c796271761b5d230ea23bd48cc5ef6230e787e5e9e50f530792a920b49493a80",
+    "originToolSha256": "f4106b0ac1b987dd5fd919daa8924efd6438f4528389209f31b011cb1eb44265",
+    "supplementedOriginToolSha256": "165dd812b11dc66a6c1ef4f2a8cf9f62e9303f91ac9f37ee7d51e545d5d17cf5",
+    "terrainWitnessSha256": "35532fabbc2b27d87c3d154a3c638338c8491e421129e855daf5ce9dff15dff4"
+  }
+}
