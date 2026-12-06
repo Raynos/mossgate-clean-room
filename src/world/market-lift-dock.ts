@@ -17,16 +17,17 @@ export function marketLiftDock(ps: PropSet, h: Heights, x: number, z: number): v
     }
   }
 
-  // Seat the brake in the existing collidable northeast root, facing the sill.
-  const angle = 0.3;
-  const px = x + Math.cos(angle) * 3.2, pz = z + Math.sin(angle) * 3.2;
+  // Keep the brake beside the root post and outside the line from the
+  // deck to the keeper. Its shorter mounting lets both read on approach.
+  const angle = 0.19, setback = 3.63;
+  const px = x + Math.cos(angle) * setback, pz = z + Math.sin(angle) * setback;
   ps.at(px, h.floorAt(px, pz), pz, -angle, 1, () => {
     const timber = { color: 0x5e3b2d, colorTop: 0xa97646 };
     const rim = { color: 0x8d5938, colorTop: 0xc99a61 };
-    hewnStone(ps.stone, 0, -0.24, 0, 1.18, 0.68, 1.32, 0x544c49, 0x99846a);
-    ps.wood.box(0.52, 1.7, 0.48, [0, 1.14, 0.03], timber);
-    ps.wood.limb(0, 1.95, -0.36, 0, 1.95, 0.62, 0.22, 0.18, 8, timber);
-    const wheelY = 1.95, wheelZ = 0.57, radius = 0.84;
+    hewnStone(ps.stone, 0, -0.24, 0, 0.99, 0.55, 1.12, 0x544c49, 0x99846a);
+    ps.wood.box(0.44, 1.53, 0.44, [0, 1.00, 0.03], timber);
+    const wheelY = 1.72, wheelZ = 0.48, radius = 0.73;
+    ps.wood.limb(0, wheelY, -0.33, 0, wheelY, wheelZ + 0.05, 0.20, 0.16, 8, timber);
     for (let i = 0; i < 10; i++) {
       const a = i * Math.PI / 5, b = (i + 1) * Math.PI / 5;
       const ax = Math.cos(a) * radius, ay = Math.sin(a) * radius;
@@ -34,6 +35,6 @@ export function marketLiftDock(ps: PropSet, h: Heights, x: number, z: number): v
         wheelZ, 0.095, 0.095, 6, rim);
       if (i % 2 === 0) ps.wood.limb(0, wheelY, wheelZ, ax, wheelY + ay, wheelZ, 0.075, 0.06, 5, timber);
     }
-    ps.wood.limb(0, wheelY, wheelZ, 0, wheelY, 0.71, 0.19, 0.14, 8, rim);
+    ps.wood.limb(0, wheelY, wheelZ, 0, wheelY, wheelZ + 0.13, 0.17, 0.12, 8, rim);
   });
 }
