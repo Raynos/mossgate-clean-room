@@ -1,0 +1,226 @@
+// The oak's limbs carry groups of foliage, with a cool inner mass and smaller
+// sprays turning out toward the sun. The same limbs survive the distant mesh.
+import * as THREE from 'three';
+import { Geo } from '../art/geo';
+import { mulberry32 } from '../core/math';
+
+const boughs = [
+  // x, y, z, width, depth, height, major-axis rotation
+  [-2.03, 6.04, -1.04, 2.07, 1.63, 1.49, -0.54],
+  [1.99, 6.17, 0.79, 2.1, 1.51, 1.6, -0.36],
+  [0.4, 6.45, -2.03, 1.88, 1.61, 1.69, 0.38],
+  [-0.63, 5.75, 1.94, 1.9, 1.48, 1.42, 0.73],
+  [-1.22, 7.47, 0.52, 1.89, 1.71, 1.76, -0.8],
+  [1.12, 7.65, -0.54, 1.85, 1.58, 1.55, 0.61],
+  [0.13, 6.71, -0.03, 2.16, 1.89, 2.12, 0.23],
+];
+
+const cached = new Map<string, THREE.BufferGeometry>();
+
+// A spray is a folded, irregular cushion. Its long outer edge divides into
+// unequal leaf groups, with the tips rolling down below the upper surface.
+function spray(variant: number, sides: number): THREE.BufferGeometry {
+  const key = variant + '-' + sides;
+  const old = cached.get(key);
+  if (old) return old;
+  const random = mulberry32(7151 + 193 * variant);
+  const phase = random() * Math.PI * 2;
+  const groups = 3 + (variant % 3);
+  const shoulder = Array.from({ length: groups }, () => 0.68 + 0.2 * random());
+  const sag = Array.from({ length: groups }, () => 0.09 + 0.21 * random());
+  const pos = [0.03, -0.55, -0.05],
+    idx: number[] = [];
+  const rings =
+    sides > 10
+      ? [
+          [0.71, -0.31],
+          [1, -0.015],
+          [0.8, 0.42],
+          [0.39, 0.69],
+        ]
+      : sides === 5
+        ? [[1, 0.035]]
+        : [
+            [1, -0.06],
+            [0.66, 0.48],
+          ];
+  for (const [width, y] of rings)
+    for (let i = 0; i < sides; i++) {
+      const t = (i * groups) / sides,
+        g = Math.floor(t),
+        f = t - g;
+      const angle = phase + (i * 2 * Math.PI) / sides;
+      const lobe = Math.sin(Math.PI * f);
+      const radial = width * (shoulder[g] * (1 - f) + shoulder[(g + 1) % groups] * f + 0.32 * lobe);
+      const lift = 0.1 * Math.sin(angle * 2 + phase) + 0.065 * Math.sin(angle * 3 - 0.67);
+      pos.push(
+        Math.cos(angle) * radial + 0.14 * y,
+        y + lift - sag[g] * lobe * width,
+        Math.sin(angle) * radial - 0.13 * y,
+      );
+    }
+  const end = pos.length / 3;
+  pos.push(0.09, 0.78, -0.08);
+  for (let i = 0; i < sides; i++) {
+    const a = 1 + i,
+      b = 1 + ((i + 1) % sides);
+    idx.push(0, a, b);
+    for (let j = 0; j < rings.length - 1; j++) {
+      const u = a + j * sides,
+        v = b + j * sides;
+      idx.push(u, u + sides, v, v, u + sides, v + sides);
+    }
+    const last = (rings.length - 1) * sides;
+    idx.push(a + last, end, b + last);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setIndex(idx);
+  geometry.computeVertexNormals();
+  cached.set(key, geometry);
+  return geometry;
+}
+
+// An oak shoot carries several lobed leaves along a short, arched twig.
+// The bases share a shadow; the free ends roll out over the edge of the bough.
+const shoots = new Map<number, THREE.BufferGeometry>();
+function shoot(variant: number): THREE.BufferGeometry {
+  const old = shoots.get(variant);
+  if (old) return old;
+  const random = mulberry32(811 + 37 * variant);
+  const pos: number[] = [],
+    idx: number[] = [];
+  for (let i = 0; i < 3; i++) {
+    const start = i * 0.115,
+      side = i % 2 ? 1 : -1;
+    const angle = side * (0.4 + 0.65 * random());
+    const length = 0.56 + random() * 0.38,
+      width = 0.14 + 0.07 * random();
+    const dx = Math.cos(angle),
+      dz = Math.sin(angle);
+    const base = pos.length / 3;
+    const outline = [
+      [0, 0, 0],
+      [0.3, -0.73, 0.1],
+      [0.54, -0.99, 0.12],
+      [0.71, -0.75, 0.07],
+      [1, 0, 0],
+      [0.78, 0.62, 0.045],
+      [0.51, 0.95, 0.11],
+      [0.28, 0.53, 0.1],
+      [0.52, 0, 0.17],
+    ];
+    for (const [t, lobe, fold] of outline) {
+      const along = t * length,
+        cross = lobe * width;
+      pos.push(
+        start + along * dx - cross * dz,
+        0.04 + fold + Math.sin(t * 2.8) * 0.15 - t * t * 0.25 - i * 0.016,
+        along * dz + cross * dx + side * 0.033,
+      );
+    }
+    for (let j = 0; j < 8; j++) idx.push(base + j, base + 8, base + ((j + 1) % 8));
+  }
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geom.setIndex(idx);
+  geom.computeVertexNormals();
+  shoots.set(variant, geom);
+  return geom;
+}
+
+export function oakCrown(g: Geo, seed: number, near: boolean): void {
+  const random = mulberry32(seed * 7 + 1721);
+  for (const [i, [x, y, z, w, d, h, turn]] of boughs.entries()) {
+    const phase = random() * Math.PI * 2;
+    g.push().move(x, y, z).rot(0, turn, 0).scale(w, h, d);
+    g.push().scale(0.89, 0.75, 0.88);
+    g.add(spray((seed + i) % 8, near ? 14 : i === 6 ? 5 : 7), {
+      color: 0x204e48,
+      colorTop: i % 2 ? 0x658d45 : 0x658c42,
+      sway: [0.22, 0.54],
+    });
+    g.pop();
+
+    // Stagger the outer groups above and below the limb, with shorter
+    // sprays nesting in the grooves of the larger ones.
+    const count = near ? 7 : i === 6 ? 0 : 1;
+    for (let j = 0; j < count; j++) {
+      const angle = phase + j * 2.39996;
+      const upper = (i + j) % 3 === 0 || (!near && j === 0);
+      const outer = upper ? 0.37 + 0.09 * Math.sin(angle) : 0.72 + 0.09 * Math.sin(angle * 3 + 0.3);
+      const spread = upper ? 0.42 : 0.34 + 0.085 * Math.sin(angle * 2 + 1.7);
+      const height = upper ? 0.57 + 0.06 * Math.cos(angle) : 0.15 + 0.17 * Math.sin(angle * 2 + 0.67);
+      const bright = (j + i) % 4 !== 2;
+      g.push()
+        .move(Math.cos(angle) * outer, height, Math.sin(angle) * outer)
+        .rot(0, -angle, 0)
+        .scale(spread * 1.2, spread, spread * 1.07);
+      g.add(spray((seed + j * 3 + i) % 8, near ? 8 : 5), {
+        color: bright ? 0x376448 : 0x315c48,
+        colorTop: bright ? 0x99b84a : 0x7f9c46,
+        sway: [0.32, 0.64],
+      });
+      if (near && (i + j) % 3 !== 1) {
+        g.push()
+          .move(0.27, 0.32, -0.16)
+          .rot(0, 0.28 * Math.sin(angle), 0.04)
+          .scale(0.99, 1.18, 0.96);
+        g.add(shoot((i + j) % 5), {
+          color: 0x567b37,
+          colorTop: bright ? 0xb6c849 : 0x92ae47,
+          sway: [0.42, 0.71],
+        });
+        g.pop();
+      }
+      g.pop();
+    }
+    g.pop();
+  }
+}
+
+// A wrapping brush tile carries the smaller groups across the curved leaf
+// surfaces. Its mip chain keeps the painted edges quiet beyond the near mesh.
+export function oakLeafPigment(): THREE.DataTexture {
+  const size = 128,
+    pixels = new Uint8Array(size * size * 4),
+    random = mulberry32(1672);
+  for (let i = 0; i < pixels.length; i += 4) pixels[i + 3] = 255;
+  for (let spray = 0; spray < 52; spray++) {
+    const x = random() * size,
+      z = random() * size,
+      direction = random() * Math.PI * 2;
+    const count = 3 + Math.floor(random() * 4);
+    const tone = 0.58 + 0.42 * random();
+    for (let i = 0; i < count; i++) {
+      const angle = direction + (i % 2 ? 1 : -1) * (0.29 + random() * 0.74);
+      const dx = Math.cos(angle),
+        dz = Math.sin(angle);
+      const length = 4.8 + 4.7 * random(),
+        width = 1.9 + 1.8 * random();
+      const cx = x + i * 2.0 * Math.cos(direction),
+        cz = z + i * 2.0 * Math.sin(direction);
+      const reach = Math.ceil(length + width);
+      for (let yy = Math.floor(cz - reach); yy <= cz + reach; yy++)
+        for (let xx = Math.floor(cx - reach); xx <= cx + reach; xx++) {
+          const px = xx + 0.5 - cx,
+            pz = yy + 0.5 - cz;
+          const along = (px * dx + pz * dz) / length;
+          if (along <= 0 || along >= 1) continue;
+          const across = (-px * dz + pz * dx) / width;
+          const edge = Math.sin(along * Math.PI) ** 0.78 * (0.83 + 0.17 * Math.cos(along * Math.PI * 5));
+          const coverage = Math.min(1, Math.max(0, (edge - Math.abs(across)) * width));
+          const j = 4 * (((yy + size) % size) * size + ((xx + size) % size));
+          pixels[j] = Math.max(pixels[j], Math.round(255 * tone * coverage));
+          pixels[j + 1] = Math.max(pixels[j + 1], Math.round(255 * coverage * (across < 0 ? 0.8 : 0.33)));
+        }
+    }
+  }
+  const texture = new THREE.DataTexture(pixels, size, size);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}

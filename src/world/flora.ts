@@ -9,6 +9,7 @@ import { toon } from '../render/toon';
 import { waterAt } from '../render/water';
 import { DRESSING_CLEARINGS } from './dressing-clearings';
 import { leafShelf } from './crown';
+import { oakCrown, oakLeafPigment } from './oak-crown';
 import { distantFieldFlowers, fieldFlowers, fieldStone } from './field-flowers';
 import { Heights } from './heights';
 import { BOG_WATER_Y, P, roadDist, streamDist, zoneAt, type V2 } from './layout';
@@ -84,10 +85,7 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number): THREE.BufferGeomet
     }
     // Carry a visible fork up into the canopy even when the mesh changes LOD.
     g.limb(-0.10,2.85,0.05,-1.62,5.65,-0.76,0.33,0.17,5,{color:barkTop,sway:[0,0.15]});
-    const blobs: [number, number, number, number][] = lod === 0
-      ? [[0, 6.9, 0, 2.9], [2.4, 6.0, 0.8, 2.2], [-2.3, 6.2, -1.0, 2.3], [0.4, 6.0, -2.4, 2.1], [-0.6, 5.8, 2.3, 2.1], [1.5, 8.0, -0.6, 1.9], [-1.4, 8.1, 0.7, 1.8]]
-      : [[0, 6.8, 0, 3.3], [2.2, 6.0, 0.4, 2.4], [-2.1, 6.2, -0.4, 2.5], [0, 8.0, 0, 2.2]];
-    canopy(g, r, blobs, 0x246b49, 0x9ac14a, det);
+    oakCrown(g, seed, lod === 0);
   } else if (kind === 'birch') {
     g.cyl(0.11, 0.2, 5.2, seg, [0, 0, 0, 0.03, 0, 0.04], { color: 0xdedacb, colorTop: 0xf3f0e6 });
     if (lod === 0) for (let i = 0; i < 6; i++) g.box(0.26, 0.07, 0.26, [0.01 * i, 0.6 + i * 0.75 + r() * 0.3, 0.02 * i, 0, r() * 3, 0], { color: 0x3b382f });
@@ -344,6 +342,10 @@ export function buildFlora(H: Heights): Flora {
   };
   for (const k of Object.keys(crowns) as TreeKind[]) {
     const leaf = toon({ vertexColors: true, wind: 0.22, rim: 0.16, dabs: true, mottle: 0.22, treeCrown: crowns[k] });
+    if (k === 'oak') {
+      leaf.defines.OAK_FOLIAGE = '';
+      leaf.uniforms.uOakPigment = { value: oakLeafPigment() };
+    }
     for (let v = 0; v < 2; v++) {
       const seed = 100 + v * 7 + k.length;
       field.define(`${k}${v}`, { geo: buildTree(k, 0, seed), far: buildTree(k, 1, seed), mat: leaf, lodAt: 73, shadow: true });

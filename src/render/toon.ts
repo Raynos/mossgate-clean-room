@@ -51,6 +51,9 @@ ${VERT_COMMON}
 varying vec3 vWp;
 varying vec3 vN;
 varying vec3 vCol;
+#ifdef OAK_FOLIAGE
+varying vec2 vOakUV;
+#endif
 #ifdef CAVE_SHELL
 varying float vPaving;
 #endif
@@ -80,6 +83,10 @@ void main() {
   #endif
   #if defined(GRAIN) || defined(COURSE)
     vGrain = mat3(modelMatrix) * aGrain;
+  #endif
+  #ifdef OAK_FOLIAGE
+    // Use the resting wood coordinates so the brushwork travels with a gust.
+    vOakUV = vec2(dot(wp.xz, vec2(.82,.57)), wp.y + dot(wp.xz, vec2(-.58,.82))*.57)*.194;
   #endif
   #ifdef WIND
     float ph = uTime * 1.5 + wp.x * 0.09 + wp.z * 0.12;
@@ -127,6 +134,9 @@ uniform float uRim;
 uniform float uEmissive;
 uniform vec4 uFlash;
 uniform float uOpacity;
+#ifdef OAK_FOLIAGE
+uniform sampler2D uOakPigment;
+#endif
 uniform float uMottle;
 uniform float uMoss;
 uniform float uStrata;
@@ -134,6 +144,9 @@ uniform vec3 uMossCol;
 varying vec3 vWp;
 varying vec3 vN;
 varying vec3 vCol;
+#ifdef OAK_FOLIAGE
+varying vec2 vOakUV;
+#endif
 #ifdef TREE
 varying float vLeaf;
 #endif
@@ -433,6 +446,14 @@ void main() {
     vec3 green = mix(vec3(0.61,0.83,0.88),vec3(1.06,1.09,0.84),smoothstep(-0.48,0.25,lightSide));
     col *= mix(vec3(1.0),green,leaf);
     col += leaf * edge * sh * max(N.y+0.26,0.0) * uSunColor * vec3(0.135,0.107,0.018);
+    #ifdef OAK_FOLIAGE
+      vec2 frond = texture2D(uOakPigment,vOakUV).rg;
+      float litShoot = smoothstep(-.15,.48,lightSide + .34*N.y + .35*broken);
+      float mark = smoothstep(.18,.66,frond.r);
+      col *= 1.0 - leaf*.20*mark*(1.0-litShoot);
+      col += leaf*mark*(1.0-litShoot*sh)*vec3(.017,.033,.017);
+      col += leaf*litShoot*sh*mark*(.52+.48*frond.g)*uSunColor*vec3(.29,.235,.062);
+    #endif
   #endif
   col = mix(col, uFlash.rgb, uFlash.a);
   col = applyFog(col, vWp, pl);
@@ -542,8 +563,14 @@ const glowFrag = /* glsl */ `
 ${UNIFORMS}
 uniform vec3 uTint;
 uniform float uOpacity;
+#ifdef OAK_FOLIAGE
+uniform sampler2D uOakPigment;
+#endif
 varying vec3 vWp;
 varying vec3 vCol;
+#ifdef OAK_FOLIAGE
+varying vec2 vOakUV;
+#endif
 varying vec3 vN;
 ${COMMON}
 ${LIGHTING}
