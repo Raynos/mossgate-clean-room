@@ -559,10 +559,22 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
           + 0.053 * Math.cos(x * 5.2 + phase);
         // Sod is cut back above the tie beam and held by a timber curb.
         // At the gables it thins onto the bargeboards instead of hiding them.
-        const lip = course === 0 ? -0.035 + wave * 0.42 : -0.18 + course * 0.56 + wave;
+        // Small shelves of sod settle over the low curb at the occupied
+        // gables. Vary their length and crown while keeping each shelf rooted.
+        let settle = 0;
+        if (course === 0 && (inn || o.name === 'ashby')) {
+          for (const end of [-1, 1]) {
+            const fromVerge = len / 2 - end * x;
+            const center = .91 + .26 * Math.sin(roofSeed + side * 2 + end);
+            const width = .69 + .19 * Math.cos(roofSeed - side + end);
+            const t = Math.max(0, 1 - Math.abs(fromVerge - center) / width);
+            settle += t * t * (3 - 2 * t);
+          }
+        }
+        const lip = course === 0 ? -0.035 + wave * 0.42 - settle * .09 : -0.18 + course * 0.56 + wave;
         const top = course === 2 ? Math.PI / 2 + 0.018 : 0.76 + course * 0.56 + wave * 0.18;
         const edgeRoll = 1 - 0.75 * Math.pow(Math.abs(2 * u - 1), 7);
-        const bulge = (0.25 + 0.085 * Math.cos(x * 1.3 + phase)) * edgeRoll;
+        const bulge = (0.25 + 0.085 * Math.cos(x * 1.3 + phase)) * edgeRoll + settle * .12;
         const rows = [[lip + 0.02, 0.01], [lip, bulge * 0.7], [lip + 0.10, bulge],
           [lip * 0.6 + top * 0.4, bulge * 0.88], [lip * 0.26 + top * 0.74, bulge * 0.56], [top, 0.065]];
         for (let row = 0; row < rows.length; row++) {
