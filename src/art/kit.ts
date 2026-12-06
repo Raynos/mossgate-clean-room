@@ -292,6 +292,29 @@ function stableVerge(wood: Geo, x: number, y: number, side: number, half: number
   }
 }
 
+/** Sawn oak lengths meet on slanting scarfs under the cut turf. The end
+ * faces are broad at the spring and taper into the rafters at the ridge. */
+function scarfedVerge(wood: Geo, x: number, y: number, side: number, half: number, rise: number): void {
+  const joints = [-.17, .46, 1.14, 1.90, 2.64, Math.PI + .17];
+  for (let bay = 0; bay < joints.length - 1; bay++) {
+    const outline = new THREE.Shape();
+    for (const outer of [true, false]) for (let j = 0; j <= 5; j++) {
+      const t = outer ? j / 5 : 1 - j / 5;
+      const a = THREE.MathUtils.lerp(joints[bay], joints[bay + 1], t);
+      const cut = outer ? a : a + .047 * Math.sin((a + .17) * Math.PI / (Math.PI + .34));
+      const z = Math.cos(cut) * (half + (outer ? .085 : -.23));
+      const h = turfProfile(cut) * rise + (outer ? .04 : -.33);
+      if (outer && j === 0) outline.moveTo(-side * z, h);
+      else outline.lineTo(-side * z, h);
+    }
+    outline.closePath();
+    const plank = new THREE.ExtrudeGeometry(outline, { depth: bay % 2 ? .31 : .36, bevelEnabled: false });
+    wood.add(plank, { color: bay % 2 ? 0x664833 : 0x71513a, colorTop: 0xa08059, flat: true },
+      new THREE.Matrix4().makeRotationY(side * Math.PI / 2).setPosition(x, y, 0));
+    plank.dispose();
+  }
+}
+
 export interface CottageOpts {
   w?: number; d?: number; h?: number; rise?: number;
   wall?: number; doorColor?: number; shutter?: number;
@@ -470,6 +493,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   }
   const half = d / 2 + (occupied ? .72 : .98), len = w + 1.78;
   const roofSeed = o.seed ?? 1;
+  const hewnVerge = inn || o.name === 'ashby';
   // Occupied rooms end at a recessed plaster partition. The stable has
   // an open hayloft with daylight visible through its opposite end frame.
   if (!o.open) for (const side of [-1, 1]) {
@@ -494,12 +518,28 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     // The roof projects past the limewash. A bent bargeboard follows the curve;
     // daylight under the overhang separates the end wall from the turf.
     if (o.open) stableVerge(W, sx * (len / 2 - .07), base + h - .07, sx, half, rise + .35);
+    else if (hewnVerge) scarfedVerge(W, sx * (len / 2 - .19), base + h - .09, sx, half, rise + .35);
     else for (let j = 0; j < 14; j++) {
       const a = -0.17 + j*(Math.PI+0.34)/14, b = -0.17 + (j+1)*(Math.PI+0.34)/14;
       const x = sx*(len/2+0.025);
       W.limb(x, base+h-0.14+turfProfile(a)*(rise+0.35), Math.cos(a)*half,
         x, base+h-0.14+turfProfile(b)*(rise+0.35), Math.cos(b)*half, 0.20, 0.20, 5,
         {color: j%4 === 0 ? 0x5c4230 : 0x503927, colorTop:0x856749});
+    }
+    if (hewnVerge) {
+      // The ridge pole and side purlins span the recess. Their cut ends
+      // emerge just below the lip, staggered with the projecting oak scarfs.
+      const back = w / 2 - recess - .10;
+      for (const angle of [.62, Math.PI / 2, 2.48]) {
+        const ridge = angle === Math.PI / 2;
+        const z = Math.cos(angle) * (half - .23);
+        const y = base + h + turfProfile(angle) * (rise + .35) - .42;
+        const tip = len / 2 + (ridge ? .24 : .14);
+        W.box(tip - back, ridge ? .29 : .23, ridge ? .34 : .27,
+          [sx * (back + tip) / 2, y, z], { color: 0x584130, colorTop: 0x856648 });
+        W.box(.025, ridge ? .27 : .21, ridge ? .32 : .25,
+          [sx * (tip + .006), y, z], { color: 0x825f40, colorTop: 0x9a7753, plain: true });
+      }
     }
     const end = sx*(w/2+0.085), eave = base+h;
     // Feet of the end truss brace outward beneath the long verge.
@@ -512,7 +552,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     // rafter feet bear on longitudinal plates running back into the roof.
     const outer = sx * (len / 2 - .19);
     const tieY = eave + .23;
-    W.box(.28, .27, half * 1.86, [outer, tieY, 0], { color: 0x795634, colorTop: 0xae8653 });
+    W.box(hewnVerge ? .36 : .28, hewnVerge ? .35 : .27, half * 1.86, [outer, tieY, 0], { color: 0x795634, colorTop: 0xae8653 });
     W.limb(outer, tieY, 0, outer, eave + rise + .10, 0, .12, .085, 5,
       { color: 0x805d3c, colorTop: 0xab885c });
     for (const side of [-1, 1]) {
@@ -623,14 +663,18 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       + roofSag(x, len, roofSeed) + eaveLift(x, 0, len, roofSeed);
     // The bevel catches daylight between hanging plants. Its continuous face
     // follows the carved arch and exposes amber end grain at the rafter tails.
+    // The soffit returns to the wall plate above each rafter tail. Its
+    // downward-facing boards stay in shade even on the sunward elevation.
+    const curb = [[.16,.01],[.095,.15],[-.085,.145],[-.15,.065],[-.14,-.045]];
+    if (hewnVerge) curb.push([.015, -.71 + (side < 0 ? rearBayDepth : 0)]);
     const board: number[] = [], faces: number[] = [], cuts = Math.ceil(len * 3);
     for (let j=0; j<=cuts; j++) {
       const x=len*(j/cuts-.5), y=eaveY(x);
-      for (const [height,depth] of [[.16,.01],[.095,.15],[-.085,.145],[-.15,.065],[-.14,-.045]]) {
+      for (const [height,depth] of curb) {
         board.push(x,y+height,side*(half+depth));
       }
-      if(j) for(let row=0;row<4;row++) {
-        const a=(j-1)*5+row,b=j*5+row;
+      if(j) for(let row=0;row<curb.length-1;row++) {
+        const a=(j-1)*curb.length+row,b=j*curb.length+row;
         if(side>0)faces.push(a,a+1,b,a+1,b+1,b);
         else faces.push(a,b,a+1,a+1,b,b+1);
       }
@@ -641,6 +685,12 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     W.add(fascia,{color:0x5c4030,colorTop:0x936c49});fascia.dispose();
     for (let bay = 0; bay < bays; bay++) {
       const left = -len / 2 + bay * span, right = left + span, x = (left + right) / 2;
+      if (hewnVerge) {
+        const reach = .21 + .08 * Math.sin(bay * 2.3 + side + roofSeed);
+        W.limb(x, base + h - .08, side * (d / 2 - .12), x, eaveY(x) - .14, side * (half + reach),
+          .18, .155, 4, { color: 0x513c2e, colorTop: 0x89684a, flat: true });
+        continue;
+      }
       W.limb(x, eaveY(x)-.005, side*(half+.13), x, eaveY(x)-.005, side*(half+.165),
         .051,.047,6,{color:0x664730,colorTop:0x977246});
       W.limb(x, base + h - 0.05, side * (d / 2 - 0.12), x, eaveY(x) - 0.10, side * (half + 0.16),
