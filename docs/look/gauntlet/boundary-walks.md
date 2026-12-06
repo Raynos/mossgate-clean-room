@@ -15,3 +15,9 @@ The observed R52 frames and trace receipts are in `/tmp/mossgate-r56-native-r52-
 All 12 R52 camera and environment receipts matched the [ordinary camera lock](benchmarks/boundary-walking-camera-lock.json) independently captured from the original `01d4b2e` production bundle. Original captures and route receipts are in `/tmp/mossgate-r56-native-original/reachable/`.
 
 The shared evidence archive contains byte-verified copies under `round-56/ordinary-original/` and `round-56/ordinary-r52/`.
+
+## West edge travel
+
+A supplemental route walks 80 W ticks from `[-239, 137.5]` toward `[-247.5, 137.5]`. The outward chase aims at `[-260, 137.5]` and the along-edge chase at `[-251, 156]`, with the same pitches and settle times as the registered routes. The hero remains 3.462 m inside the west edge.
+
+Frozen R55 `cad1e644` and R56 `4526ed3` match in all four lenses and in every sampled projection of the west seam. All 640 capsule checks passed, and the faint join visible in the R55 outward view disappeared in R56. The shared archive stores both sets of raw images and receipts under `round-56/ordinary-west-prior/` and `round-56/ordinary-west-candidate/`. The fingerprinted comparison is `round-56/ordinary-west-receipt.json`. These observations supplement the registered set.
