@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { createServer } from 'vite';
 import { verifyCameraTargets, verifyTargets } from './gauntlet-evidence.mjs';
+import { zoneHabitat } from './zone-habitat.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -28,27 +29,20 @@ const vite = await createServer({ configFile: false, root, server: { middlewareM
 const { zoneAt } = await vite.ssrLoadModule('/src/world/layout.ts');
 await vite.close();
 
-function habitat(entry) {
-  if (entry.layer === 'surface') return zoneAt(entry.x, entry.z);
-  if (/drowned|mill|sinkhole|steps_hall|hall_mill/.test(entry.origin)) return 'cave-mill';
-  if (/glow|updraft|swing/.test(entry.origin)) return 'cave-glowworms';
-  if (/stair|hearth|landing/.test(entry.origin)) return 'cave-hearth';
-  if (/market|root_lift/.test(entry.origin)) return 'cave-market';
-  if (/barrow|crypt|king/.test(entry.origin)) return 'transition';
-  return 'cave-roots';
-}
-
 const plans = [];
 const unavailable = [];
 for (const [pose, frames] of Object.entries(retakes.entries)) {
   const [origin] = pose.split('@');
-  const entry = queue.entries.find(row => row.id === origin);
+  const [mode, originId] = origin.split('/');
+  const cell = report.modes.find(row => row.mode === mode)?.cells.find(row => row.id === originId);
+  const entry = queue.entries.find(row => row.id === origin) ??
+    (cell ? { ...cell, id: origin, origin: originId } : null);
   if (!entry) throw Error('Native pair was not in the spatial queue: ' + pose);
   if (frames.prior.inTerrain || frames.candidate.inTerrain) {
     unavailable.push({ pose, problem: 'Frozen lens intersects terrain; requires a second safe-pose retake' });
     continue;
   }
-  const zone = habitat(entry);
+  const zone = zoneHabitat(entry, zoneAt);
   const weather = read(frames.candidate.receipt).overcast > 0.3 ? 'rain' : 'clear';
   const variants = registry.variants[zone];
   const target = locked.get((variants?.[weather] ?? variants?.clear)?.[0]);

@@ -133,7 +133,9 @@ for (const reviewer of reviewers) {
     }
     const target = entries.find(entry => entry.role === 'target');
     const pair = entries.filter(entry => entry.role !== 'target');
-    const scope = scene.compositionChanged ?
+    const scope = scene.cellSheet ?
+      ` A and B are complete matched diagnostic cell sheets with ${scene.cellSheet.columns} columns and ${scene.cellSheet.rows} rows. Compare every matching tile in row-major order. In this group add "inspectedTiles" (the count of readable tile pairs actually inspected) and "flaggedTiles" (1-based tile indices with a suspected candidate defect or unreadable comparison). If a tile is too small or unclear, flag it and exclude it from the inspected count. Use the target for shared habitat traits. Do not infer cell coverage from a few examples.` :
+      scene.compositionChanged ?
       ' A and B may have different framing. Describe any framing difference separately from materials, lighting, and environmental detail.' :
       scene.spatialComparison ?
       ' A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.' :

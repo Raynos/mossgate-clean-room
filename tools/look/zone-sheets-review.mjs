@@ -1,0 +1,228 @@
+#!/usr/bin/env node
+// Plan, resume and audit independent reviews of complete spatial cell sheets.
+import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { createServer } from 'vite';
+import { verifyBlindReceipt, verifyCameraTargets, verifyTargets } from './gauntlet-evidence.mjs';
+import { zoneHabitat } from './zone-habitat.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const read = path => JSON.parse(readFileSync(path, 'utf8'));
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const save = (path, data, flag = 'w') => writeFileSync(path, JSON.stringify(data, null, 2) + '\n', { flag });
+const lock = verifyTargets(root, read(join(root, 'docs/look/gauntlet/cel-mappings.json')));
+const registry = verifyCameraTargets(root, lock);
+const targets = new Map(lock.files.map(file => [file.plate, file]));
+const targetHashes = new Set(lock.files.map(file => file.sha256));
+const [command, directory, ...args] = process.argv.slice(2);
+if (!['plan', 'run', 'audit', 'retake'].includes(command) || !directory) {
+  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> | run <queue directory> [--limit=N] | audit <queue directory> | retake <queue directory> [--limit=N]');
+}
+
+function sourceMatrix(mode, role) {
+  const path = join(mode[role + 'Index'], 'index.json');
+  const data = readFileSync(path);
+  if (hash(data) !== mode[role + 'Sha256']) throw Error('Original survey index changed: ' + path);
+  const survey = JSON.parse(data);
+  return { survey, records: new Map(survey.records.map(record => [record.id, record])) };
+}
+
+async function plan(reportDir, output, commitment, seed) {
+  if (!output || !commitment || !seed) throw Error('A report, output, written commitment and private seed file are required');
+  const report = read(join(reportDir, 'zone-report.json'));
+  mkdirSync(output);
+  mkdirSync(join(output, 'proofs'));
+  mkdirSync(join(output, 'inputs'));
+  mkdirSync(join(output, 'sealed'));
+  const vite = await createServer({ configFile: false, root, server: { middlewareMode: true, hmr: false }, logLevel: 'error' });
+  const { zoneAt } = await vite.ssrLoadModule('/src/world/layout.ts');
+  await vite.close();
+
+  const eligible = [], blocked = [];
+  for (const mode of report.modes) {
+    const sources = Object.fromEntries(['prior', 'candidate'].map(role => [role, sourceMatrix(mode, role)]));
+    const tiles = mode.mode === 'overview' ? 5 : 72;
+    for (const cell of mode.cells) {
+      const id = 'sheet/' + mode.mode + '/' + cell.id;
+      const habitat = zoneHabitat({ ...cell, origin: cell.id }, zoneAt);
+      const target = targets.get(registry.variants[habitat]?.clear?.[0]);
+      if (!target || !cell.before || !cell.after || cell.retakes.length || cell.poseRows.length !== tiles) {
+        blocked.push({ id, mode: mode.mode, origin: cell.id, tiles,
+          problem: !target ? 'no approved habitat reference' : 'incomplete exact-pose sheet pair',
+          retakes: cell.retakes });
+        continue;
+      }
+      const proof = {};
+      const images = { prior: cell.before, candidate: cell.after };
+      for (const role of ['prior', 'candidate']) {
+        const { survey, records } = sources[role];
+        const record = records.get(cell.id);
+        const filepath = join(output, 'proofs', mode.mode + '-' + cell.id + '-' + role + '.json');
+        save(filepath, { id, sourceCommit: report.revisions[role].head,
+          bundle: survey.environment.bundle, bundleSha256: survey.environment.bundleSha256,
+          imageSha256: images[role].sha256, indexSha256: mode[role + 'Sha256'], settings: {
+            viewport: survey.environment.viewport, hour: survey.hour, quality: survey.environment.quality,
+          }, poses: record.poses });
+        proof[role] = filepath;
+      }
+      const columns = tiles === 72 ? 12 : 5;
+      eligible.push({ id, mode: mode.mode, origin: cell.id, tiles, targetSha256: target.sha256,
+        targetPlate: target.plate, imageSha256: { prior: cell.before.sha256, candidate: cell.after.sha256 },
+        proofSha256: Object.fromEntries(Object.entries(proof).map(([role, filepath]) => [role, hash(readFileSync(filepath))])),
+        scene: { name: id, target: join(root, target.path), prior: cell.before.path, candidate: cell.after.path,
+          receipts: proof, nativeComparison: true, cellSheet: { columns, rows: tiles / columns } } });
+    }
+  }
+  const packets = [];
+  for (const mode of report.modes) {
+    const rows = eligible.filter(entry => entry.mode === mode.mode);
+    for (let next = 0; next < rows.length; next += 4) {
+      const batch = rows.slice(next, next + 4);
+      const id = mode.mode + '-' + String(next / 4 + 1).padStart(3, '0');
+      const input = join(output, 'inputs', id + '.json');
+      save(input, { seedFile: resolve(seed), seedCommitment: resolve(commitment), frozenAt: report.revisions.candidate.finishedAt,
+        calibration: { scene: 'village-dawn calibration', target: join(root, targets.get('village-dawn').path),
+          baseline: join(root, 'docs/look/gauntlet/benchmarks/village-dawn-clean-control.jpg') },
+        build: { prior: { run: report.cleanRuns.prior }, candidate: { run: report.cleanRuns.candidate } },
+        scenes: batch.map(entry => entry.scene) });
+      packets.push({ id, input, inputSha256: hash(readFileSync(input)),
+        cells: batch.map(({ scene, ...entry }) => entry) });
+    }
+  }
+  save(join(output, 'sheet-queue.json'), { version: 1, report: reportDir, revisions: report.revisions, packets, blocked });
+  console.log(`${eligible.length} complete sheet pairs in ${packets.length} packets; ${blocked.length} cells await a matched sheet pair`);
+}
+
+const runFile = promisify(execFile);
+async function run(directory, args) {
+  const queue = read(join(directory, 'sheet-queue.json'));
+  const capacity = Number(process.env.ZONE_SHEET_WORKERS ?? 2);
+  if (![1, 2].includes(capacity)) throw Error('ZONE_SHEET_WORKERS must be 1 or 2');
+  const limit = Number(args.find(arg => arg.startsWith('--limit='))?.split('=')[1] ?? queue.packets.length);
+  if (!Number.isInteger(limit) || limit < 1) throw Error('Invalid packet limit');
+  const pending = queue.packets.filter(packet => !existsSync(join(directory, 'sealed', packet.id, 'receipt.json'))).slice(0, limit);
+  await Promise.all(Array.from({ length: capacity }, async () => {
+    for (let packet = pending.shift(); packet; packet = pending.shift()) {
+      if (hash(readFileSync(packet.input)) !== packet.inputSha256) throw Error('Packet input changed: ' + packet.id);
+      try {
+        const { stdout } = await runFile(process.execPath, [join(root, 'tools/look/gauntlet-blind.mjs'), packet.input],
+          { cwd: root, maxBuffer: 4 * 1024 * 1024 });
+        const coordinator = join(stdout.trimStart().split('\n', 1)[0], 'coordinator');
+        if (!existsSync(join(coordinator, 'receipt.json'))) throw Error('No sealed receipt');
+        const saved = join(directory, 'sealed', packet.id);
+        mkdirSync(saved, { recursive: true });
+        for (const file of ['packet.json', 'key.json', 'key.commitment', 'raw-seal.json', 'claude.stdout', 'claude.stderr', 'codex.stdout', 'codex.stderr', 'receipt.json']) {
+          cpSync(join(coordinator, file), join(saved, file));
+        }
+        console.log(packet.id + ': ' + packet.cells.length + ' independent paired cell observations sealed');
+      } catch (error) {
+        save(join(directory, 'sealed', packet.id + '-error.json'), { packet: packet.id, error: error.stderr ?? error.message });
+        console.error(packet.id + ' remains pending: ' + error.message);
+        process.exitCode = 1;
+      }
+    }
+  }));
+}
+
+function checkPlots(cell, rawPacket, key, revisions) {
+  const scenes = key.claude.filter(panel => panel.kind === 'real' && panel.scene === cell.id);
+  const target = scenes.find(panel => panel.role === 'target');
+  if (target?.sourceSha256 !== cell.targetSha256 || targets.get(cell.targetPlate)?.sha256 !== cell.targetSha256) return false;
+  const proofByRole = {};
+  const complete = ['prior', 'candidate'].every(role => {
+    const raw = rawPacket.captures[cell.id]?.[role];
+    const imagePanel = scenes.find(panel => panel.role === role);
+    if (!raw || hash(raw.raw) !== cell.proofSha256[role] || imagePanel?.sourceSha256 !== cell.imageSha256[role]) return false;
+    const proof = JSON.parse(raw.raw);
+    proofByRole[role] = proof;
+    return proof.poses.length === cell.tiles && proof.imageSha256 === cell.imageSha256[role] &&
+      proof.sourceCommit === revisions[role].head && proof.bundleSha256 === revisions[role].bundleSha256;
+  });
+  if (!complete) return false;
+  const { prior, candidate } = proofByRole;
+  return JSON.stringify(prior.settings) === JSON.stringify(candidate.settings) && prior.poses.every((a, index) => {
+    const b = candidate.poses[index];
+    const distance = Math.hypot(...a.position.map((value, axis) => value - b.position[axis]));
+    const dot = a.quaternion.reduce((sum, component, i) => sum + component * b.quaternion[i], 0);
+    const lengths = Math.hypot(...a.quaternion) * Math.hypot(...b.quaternion);
+    const degrees = 2 * Math.acos(Math.min(1, Math.abs(dot / lengths))) * 180 / Math.PI;
+    return a.mode === b.mode && distance <= 0.01 && degrees <= 0.05 && Math.abs(a.fov - b.fov) <= 0.005;
+  });
+}
+
+function audit(directory) {
+  const queue = read(join(directory, 'sheet-queue.json'));
+  const rows = [];
+  for (const packet of queue.packets) {
+    const path = join(directory, 'sealed', packet.id);
+    if (!existsSync(join(path, 'receipt.json'))) {
+      rows.push(...packet.cells.map(cell => ({ ...cell, status: 'pending' })));
+      continue;
+    }
+    const receipt = read(join(path, 'receipt.json'));
+    const result = verifyBlindReceipt(path, receipt, {
+      candidateRevision: queue.revisions.candidate, targetHashes, witnessRoot: root,
+    });
+    const record = read(join(path, receipt.packet));
+    const key = read(join(path, receipt.key));
+    const calibrated = result.buildEligible && result.witnessed && Object.values(result.judges).every(judge => judge.calibrated);
+    for (const cell of packet.cells) {
+      const evidence = checkPlots(cell, record, key, queue.revisions);
+      const observations = Object.values(result.judges).map(judge => judge.real.find(row => row.scene === cell.id));
+      const validTiles = row => Number.isInteger(row?.inspectedTiles) && row.inspectedTiles >= 0 &&
+        row.inspectedTiles <= cell.tiles && Array.isArray(row.flaggedTiles) &&
+        new Set(row.flaggedTiles).size === row.flaggedTiles.length &&
+        row.flaggedTiles.every(tile => Number.isInteger(tile) && tile > 0 && tile <= cell.tiles);
+      const wholeCell = calibrated && evidence && observations.every(row => validTiles(row) && row.inspectedTiles === cell.tiles);
+      const flags = new Set(observations.filter(validTiles).flatMap(row => row.flaggedTiles));
+      const loss = observations.some(row => row && (Object.values(row.votes).includes('prior') || row.blockers.candidate.length));
+      const status = !calibrated || !evidence ? 'unverified' : !wholeCell ? 'incomplete visual review' :
+        loss || flags.size ? 'native follow-up' : 'non-loss';
+      const retakes = status === 'native follow-up' || status === 'incomplete visual review' ?
+        (flags.size ? [...flags].map(tile => tile - 1).sort((a, b) => a - b) : Array.from({ length: cell.tiles }, (_, index) => index)) : [];
+      rows.push({ ...cell, status, wholeCell, observations, nativeRetakes: retakes });
+    }
+  }
+  const whole = rows.filter(row => row.wholeCell);
+  const stats = { cells: rows.length + queue.blocked.length, wholeCellsInspected: whole.length,
+    entireCellsWithNoLoss: rows.filter(row => row.status === 'non-loss').length,
+    pending: rows.filter(row => ['pending', 'unverified', 'incomplete visual review'].includes(row.status)).length + queue.blocked.length,
+    exactPosesAwaitingNativeReview: rows.reduce((sum, row) => sum + (row.nativeRetakes?.length ?? 0), 0) };
+  save(join(directory, 'sheet-audit.json'), { ...stats, rows, blocked: queue.blocked });
+  save(join(directory, 'native-follow-up.json'), rows.flatMap(row =>
+    (row.nativeRetakes ?? []).map(frame => ({ frame, request: row.mode + '/' + row.origin + '@' + frame, status: row.status }))));
+  console.log(JSON.stringify(stats));
+  if (stats.pending || stats.exactPosesAwaitingNativeReview) process.exitCode = 1;
+}
+
+async function retake(directory, args) {
+  const queue = read(join(directory, 'sheet-queue.json'));
+  const pending = read(join(directory, 'native-follow-up.json'));
+  const limit = Number(args.find(arg => arg.startsWith('--limit='))?.split('=')[1] ?? 12);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 48) throw Error('Native batch size must be 1–48');
+  if (!pending.length) { console.log('No flagged native retakes'); return; }
+  if (!queue.packets.length) throw Error('No committed packet inputs for this queue');
+  const donePath = join(directory, 'native-attempts.json');
+  const done = existsSync(donePath) ? read(donePath) : [];
+  const selection = pending.map(row => row.request).filter(request => !done.includes(request)).slice(0, limit);
+  if (!selection.length) { console.log('All flagged retakes have been attempted'); return; }
+  const committed = read(queue.packets[0].input);
+  const output = join(directory, 'native-' + hash(selection.join('\n')).slice(0, 10));
+  if (!existsSync(join(output, 'retakes.json'))) {
+    const { stdout } = await runFile(process.execPath, [join(root, 'tools/look/zone-retake.mjs'), queue.report, output, ...selection], { cwd: root });
+    console.log(stdout.trim());
+  }
+  const { stdout } = await runFile(process.execPath, [join(root, 'tools/look/zone-packet.mjs'), queue.report, output,
+    committed.seedCommitment, committed.seedFile, '--run'], { cwd: root });
+  console.log(stdout.trim());
+  save(donePath, [...done, ...selection]);
+}
+
+if (command === 'plan') await plan(resolve(directory), args[0] && resolve(args[0]), args[1], args[2]);
+else if (command === 'run') await run(resolve(directory), args);
+else if (command === 'retake') await retake(resolve(directory), args);
+else audit(resolve(directory));

@@ -173,7 +173,10 @@ function scorePacket(panels, answer) {
         typeof row.evidence !== 'string' || !row.evidence.trim()) throw Error('Missing parity or explanation');
     const parity = { prior: row.parity[prior.id], candidate: row.parity[candidate.id] };
     const blockers = { prior: row.blockers[prior.id], candidate: row.blockers[candidate.id] };
-    results.push({ scene: prior.scene, kind: prior.kind, votes, parity, blockers });
+    const tileCoverage = row.inspectedTiles === undefined && row.flaggedTiles === undefined ? {} : {
+      inspectedTiles: row.inspectedTiles, flaggedTiles: row.flaggedTiles, evidence: row.evidence.trim(),
+    };
+    results.push({ scene: prior.scene, kind: prior.kind, votes, parity, blockers, ...tileCoverage });
   }
   const real = results.filter(row => row.kind === 'real');
   const controls = Object.fromEntries(results.filter(row => row.kind !== 'real').map(row => [row.kind, row]));
