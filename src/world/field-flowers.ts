@@ -95,7 +95,7 @@ export function fieldFlowers(spikes: boolean, distant = false): THREE.BufferGeom
           z*(0.14+0.86*t) + Math.sin(angle)*thickness, t ? 0x829057 : 0x557347);
       }
     }
-    for (let j=0; j<3; j++) {
+    for (let j=0; j<(distant ? 1 : 3); j++) {
       const left=root+j, right=root+(j+1)%3;
       index.push(left,left+3,right+3,left,right+3,right);
     }
@@ -108,6 +108,7 @@ export function fieldFlowers(spikes: boolean, distant = false): THREE.BufferGeom
       }
       // A dry, ridged capsule remains on one spent stalk in each clump.
       const spent = i === 2;
+      if (distant && !spent) continue;
       const bud = vertex(x,h+(spent ? 0.066 : 0.034),z,spent ? 0xb4a779 : 0xb4a7b1);
       const foot = vertex(x,h-0.026,z,0x748152);
       for (let j = 0; j < 5; j++) {

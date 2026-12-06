@@ -354,12 +354,12 @@ export function buildFlora(H: Heights): Flora {
   field.define('bush', { geo: buildBush(5, false), far: farBush, lodAt: 52, mat: low, maxDist: 190, shadow: true });
   field.define('berry', { geo: buildBush(6, true), far: farBush, lodAt: 52, mat: low, maxDist: 190, shadow: true });
   field.define('reeds', { geo: buildReeds(7), mat: low, maxDist: 150 });
-  field.define('fern', { geo: buildFern(8), far: buildFern(8, true), lodAt: 28, mat: low, maxDist: 120 });
+  field.define('fern', { geo: buildFern(8), far: buildFern(8, true), lodAt: 15, mat: low, maxDist: 120 });
   field.define('toadstool', { geo: buildToadstool(9), mat: toon({ vertexColors: true }), maxDist: 80 });
   field.define('heather', { geo: buildHeather(10), mat: low, maxDist: 150 });
   const petals = toon({vertexColors:true,wind:0.13,side:THREE.DoubleSide});
-  field.define('oxeye', { geo: fieldFlowers(false), far: distantFieldFlowers(false), lodAt: 38, mat: petals, maxDist: 125 });
-  field.define('vetch', { geo: fieldFlowers(true), far: distantFieldFlowers(true), lodAt: 42, mat: petals, maxDist: 120 });
+  field.define('oxeye', { geo: fieldFlowers(false), far: distantFieldFlowers(false), lodAt: 15, mat: petals, maxDist: 125 });
+  field.define('vetch', { geo: fieldFlowers(true), far: distantFieldFlowers(true), lodAt: 15, mat: petals, maxDist: 120 });
   field.define('field-slate', { geo: fieldStone(), mat: rock, shadow: true, maxDist: 140 });
   const bankNormal = new THREE.Vector3();
   const stoneOnBank = (x: number, z: number, bearing: number, width: number, height: number, depth: number) => {
