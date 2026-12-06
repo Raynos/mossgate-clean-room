@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "priorCommit": "6756232fc4b7c83a3fc579580c18f59137947ebd",
+  "seedCommitment": "round-10-seed.json",
+  "heldOutPool": "round-10-holdout.json",
+  "defects": [
+    {
+      "id": "U-03",
+      "check": "Compare the dark wheel and quay to the locked mill target. Inspect wheel against dark water, legible crossing edges, submerged or wet contact, shadow hierarchy, and interior backdrop in both layouts."
+    },
+    {
+      "id": "S-02",
+      "check": "Recheck literal historical cameras for the pale left foreground shrub, displaced foreground shadow, staircase visibility, and overlapping thicket crowns. Keep the separately drawn fresh poses hidden until raw answers seal."
+    },
+    {
+      "id": "M-02",
+      "check": "Check natural meadow fork and east branch routes, ridge sight lines, broken ground, and planted foreground separation during normal walking and look inputs."
+    }
+  ],
+  "chunks": [
+    {
+      "id": "mill-wheel-target",
+      "units": [
+        "golden/16-mill-wheel@d",
+        "golden/16-mill-wheel@p",
+        "zone/under-mill@d",
+        "zone/under-mill@p"
+      ]
+    },
+    {
+      "id": "mill-natural-quay",
+      "units": [
+        "reachable/sunken-mill-west-quay@d",
+        "reachable/sunken-mill-west-quay@p",
+        "reachable/sunken-mill-wheel-approach@d",
+        "reachable/sunken-mill-wheel-approach@p"
+      ]
+    },
+    {
+      "id": "drowned-approaches",
+      "units": [
+        "zone/under-drowned@d",
+        "zone/under-drowned@p",
+        "hud/boss-mill@d",
+        "hud/boss-mill@p"
+      ]
+    },
+    {
+      "id": "surface-mill-and-ford",
+      "units": [
+        "zone/meadow-millpond@d",
+        "zone/meadow-ford@p",
+        "features/course-millrace@d",
+        "features/course-millrace@p"
+      ]
+    },
+    {
+      "id": "crown-structure",
+      "units": [
+        "golden/07-canopy@d",
+        "zone/thicket-canopy@p",
+        "zone/thicket-dell@d",
+        "features/course-canopy@d"
+      ]
+    },
+    {
+      "id": "meadow-ridge",
+      "units": [
+        "golden/06-meadow-awake@d",
+        "zone/meadow-awake@p",
+        "zone/ridge-from-tarn@d",
+        "zone/ridge-crag@d"
+      ]
+    },
+    {
+      "id": "meadow-natural-fork",
+      "units": [
+        "reachable/meadow-fork@d",
+        "reachable/meadow-fork@p",
+        "reachable/meadow-east-branch@d",
+        "reachable/meadow-east-branch@p"
+      ]
+    }
+  ],
+  "carryover": [
+    "dense-desktop/cell-18-11@46",
+    "dense-desktop/cell-10-01@11",
+    "dense-desktop/cell-11-19@30",
+    "dense-portrait/cell-13-05@43",
+    "dense-portrait/cell-11-04@5"
+  ]
+}

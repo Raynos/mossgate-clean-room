@@ -15,12 +15,17 @@ const REACHABLE_ROUTES = [
       const spirit = A.hap.spiritHome;
       return { start: [spirit.x + 7, spirit.z + 2], stop: [spirit.x + 3, spirit.z + 2], toward: [spirit.x - 0.5, spirit.z + 3.5] };
     } },
+  { id: 'reachable/sunken-mill-west-quay', hour: 9, spawnY: 121.3, beatenBoss: 'grindle',
+    start: [182, 228], stop: [188, 226], toward: [205, 212], target: '16-mill-wheel' },
+  { id: 'reachable/sunken-mill-wheel-approach', hour: 9, spawnY: 121.3, beatenBoss: 'grindle',
+    start: [191, 230], stop: [196, 224], toward: [206.5, 212], target: '16-mill-wheel' },
 ];
 
 async function reachableRoute(M, A, route) {
   MS.late(A);
   A.clear();
   const g = A.g;
+  if (route.beatenBoss && !g.trials.saved.beaten.includes(route.beatenBoss)) g.trials.saved.beaten.push(route.beatenBoss);
   const { start: origin, stop, toward } = route.points?.(A) ?? route;
   const [sx, sz] = origin, [tx, tz] = stop;
   const heading = Math.atan2(tx - sx, tz - sz);
@@ -31,7 +36,7 @@ async function reachableRoute(M, A, route) {
   }));
   const moved = () => g.player.pos.toArray();
 
-  A.place(sx, sz, heading);
+  A.place(sx, sz, heading, route.spawnY);
   if (route.weather) { A.weather(route.weather); await M.secs(2); }
   await M.frames(18);
   const start = moved();
@@ -89,7 +94,8 @@ async function reachableRoute(M, A, route) {
   const postKeyupDrift = Math.hypot(player[0] - keyReleasedAt[0], player[2] - keyReleasedAt[2]);
   M.reachable = { route: route.id, target: route.target, start, stop, keyReleasedAt,
     player, postKeyupDrift, walkFrames, walkKey: 'KeyW',
-    orbit, sightline: toward, headingError: error, grounded: g.player.grounded };
+    orbit, sightline: toward, headingError: error, grounded: g.player.grounded,
+    ...(route.beatenBoss ? { priorBossDefeat: route.beatenBoss } : {}) };
 }
 
 const MEDIA_REACHABLE = REACHABLE_ROUTES.map(route => ({
