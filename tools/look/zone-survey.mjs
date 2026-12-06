@@ -1,6 +1,6 @@
 // Walkable-origin and aerial coverage independent of the handpicked media cameras.
 // node tools/look/zone-survey.mjs <frozen local URL> <new output directory> [iteration]
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createServer } from 'vite';
@@ -221,12 +221,27 @@ try {
   }
   const shardSites=registered.filter((_,i)=>i%shards===shard);
   const seen=process.env.SURVEY_LIMIT?shardSites.slice(0,Number(process.env.SURVEY_LIMIT)):shardSites;
+  const checkpoints=join(out,'receipts');
+  mkdirSync(checkpoints,{recursive:true});
+  const digest=data=>createHash('sha256').update(data).digest('hex');
+  const runId=digest(JSON.stringify([environment.bundleSha256,mode,viewport,iteration,hour,shard,shards,lockHash,lattice]));
   for(const site of seen) {
+    const receipt=join(checkpoints,site.id+'.json'), frame=join(out,site.id+'.webp');
+    if(existsSync(receipt)) {
+      const saved=JSON.parse(readFileSync(receipt,'utf8'));
+      if(saved.runId!==runId || saved.record.id!==site.id || digest(readFileSync(frame))!==saved.imageSha256) {
+        throw Error('Survey checkpoint no longer matches its frozen image and run: '+site.id);
+      }
+      records.push(saved.record); continue;
+    }
     const args=[site,hour,iteration,mode,locked.get(site.id)??null];
     const result=await page.eval('('+record+')(...'+JSON.stringify(args)+')');
     const {image,...state}=result;
-    writeFileSync(join(out,site.id+'.webp'),Buffer.from(image,'base64'));
-    records.push({...site,...state});
+    const bytes=Buffer.from(image,'base64'), completed={...site,...state};
+    writeFileSync(frame,bytes);
+    writeFileSync(receipt+'.tmp',JSON.stringify({runId,imageSha256:digest(bytes),record:completed}));
+    renameSync(receipt+'.tmp',receipt);
+    records.push(completed);
     if(records.length%50===0) console.log(records.length+' / '+seen.length+' origins');
   }
   writeFileSync(join(out,'index.json'),JSON.stringify({iteration,hour,environment,mode,shard,shards,poseLockSha256:lockHash,registered:registered.length,expected:shardSites.length,complete:records.length===shardSites.length,framesPerOrigin:mode==='overview'?5:72,records}));
