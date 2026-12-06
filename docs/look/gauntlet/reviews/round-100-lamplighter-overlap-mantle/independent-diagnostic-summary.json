@@ -1,0 +1,801 @@
+{
+  "archive": "../mossgate-remaster-artifacts/round-100/mantle-review",
+  "candidate": "1e9c1378f18a15301d12e27a869e48adee33951b",
+  "packets": [
+    {
+      "name": "character",
+      "receiptSha256": "efb9a89e640a85182cb8c0ae37ed1cc4b741f3ec9712b88f75f1b7331665500f",
+      "buildEligible": true,
+      "witnessed": true,
+      "comparisons": {
+        "character-desktop": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "character-portrait": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "claude": "Reviewer did not complete: Review deferred before launch",
+      "codex": {
+        "session": "01a24c52-9b7c-7e50-8a1c-927622ccc152",
+        "model": "gpt-6.2-astra",
+        "calibration": {
+          "tie": true,
+          "parity": true,
+          "duplicate": true
+        },
+        "calibrated": true,
+        "judgments": [
+          {
+            "scene": "character-portrait",
+            "kind": "real",
+            "votes": {
+              "overall": "tie",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "tie",
+              "grounding": "tie",
+              "readability": "tie"
+            },
+            "parity": {
+              "prior": "borderline",
+              "candidate": "borderline"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "yes"
+            }
+          },
+          {
+            "scene": "character-desktop",
+            "kind": "real",
+            "votes": {
+              "overall": "tie",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "tie",
+              "grounding": "tie",
+              "readability": "tie"
+            },
+            "parity": {
+              "prior": "pass",
+              "candidate": "pass"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "yes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "chase",
+      "receiptSha256": "650e3bce6a9558435ae239f4c19f7c4c6214c2e23e189241c7ade65f1c20a128",
+      "buildEligible": true,
+      "witnessed": true,
+      "comparisons": {
+        "r100-chase-desktop-2": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-chase-portrait-0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-chase-portrait-2": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-chase-desktop-1": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "claude": "Reviewer did not complete: Review deferred before launch",
+      "codex": {
+        "session": "01a24c52-c966-7931-a0ea-cbf9161cd44c",
+        "model": "gpt-6.2-astra",
+        "calibration": {
+          "tie": true,
+          "parity": true,
+          "duplicate": true
+        },
+        "calibrated": true,
+        "judgments": [
+          {
+            "scene": "r100-chase-portrait-2",
+            "kind": "real",
+            "votes": {
+              "overall": "tie",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "tie",
+              "grounding": "tie",
+              "readability": "tie"
+            },
+            "parity": {
+              "prior": "borderline",
+              "candidate": "borderline"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "yes"
+            }
+          },
+          {
+            "scene": "r100-chase-desktop-1",
+            "kind": "real",
+            "votes": {
+              "overall": "tie",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "tie",
+              "grounding": "tie",
+              "readability": "tie"
+            },
+            "parity": {
+              "prior": "borderline",
+              "candidate": "borderline"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "yes"
+            }
+          },
+          {
+            "scene": "r100-chase-portrait-0",
+            "kind": "real",
+            "votes": {
+              "overall": "tie",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "tie",
+              "grounding": "tie",
+              "readability": "tie"
+            },
+            "parity": {
+              "prior": "borderline",
+              "candidate": "borderline"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "yes"
+            }
+          },
+          {
+            "scene": "r100-chase-desktop-2",
+            "kind": "real",
+            "votes": {
+              "overall": "tie",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "tie",
+              "grounding": "tie",
+              "readability": "tie"
+            },
+            "parity": {
+              "prior": "borderline",
+              "candidate": "borderline"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "yes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "front",
+      "receiptSha256": "62d2a63033b0cc6ecce1141ffce77ffde656f23b3cf640a439dbd6a9816340fc",
+      "buildEligible": true,
+      "witnessed": true,
+      "comparisons": {
+        "r100-front-portrait-3": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-front-desktop-0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-front-desktop-2": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-front-portrait-1": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "claude": "Reviewer did not complete: Review deferred before launch",
+      "codex": {
+        "session": "01a24c52-5795-79a2-acfe-991e509abfdf",
+        "model": "gpt-6.2-astra",
+        "calibration": {
+          "tie": true,
+          "parity": true,
+          "duplicate": true
+        },
+        "calibrated": true,
+        "judgments": [
+          {
+            "scene": "r100-front-desktop-2",
+            "kind": "real",
+            "votes": {
+              "overall": "candidate",
+              "silhouette": "candidate",
+              "value": "tie",
+              "materials": "candidate",
+              "grounding": "tie",
+              "readability": "candidate"
+            },
+            "parity": {
+              "prior": "fail",
+              "candidate": "fail"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "no",
+              "candidate": "yes"
+            }
+          },
+          {
+            "scene": "r100-front-portrait-1",
+            "kind": "real",
+            "votes": {
+              "overall": "candidate",
+              "silhouette": "candidate",
+              "value": "tie",
+              "materials": "candidate",
+              "grounding": "tie",
+              "readability": "candidate"
+            },
+            "parity": {
+              "prior": "fail",
+              "candidate": "fail"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "no",
+              "candidate": "yes"
+            }
+          },
+          {
+            "scene": "r100-front-desktop-0",
+            "kind": "real",
+            "votes": {
+              "overall": "candidate",
+              "silhouette": "candidate",
+              "value": "tie",
+              "materials": "candidate",
+              "grounding": "tie",
+              "readability": "candidate"
+            },
+            "parity": {
+              "prior": "fail",
+              "candidate": "fail"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "no",
+              "candidate": "yes"
+            }
+          },
+          {
+            "scene": "r100-front-portrait-3",
+            "kind": "real",
+            "votes": {
+              "overall": "candidate",
+              "silhouette": "candidate",
+              "value": "tie",
+              "materials": "candidate",
+              "grounding": "tie",
+              "readability": "candidate"
+            },
+            "parity": {
+              "prior": "fail",
+              "candidate": "fail"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "no",
+              "candidate": "yes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "opposite-shoulder",
+      "receiptSha256": "e60bebe2e981a061b2a95c9a760026b7de15e90bbf9ec19f28b13a60a8705512",
+      "buildEligible": true,
+      "witnessed": true,
+      "comparisons": {
+        "r100-opposite-shoulder-portrait-1": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-opposite-shoulder-desktop-5": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-opposite-shoulder-portrait-0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-opposite-shoulder-desktop-4": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "claude": "Reviewer did not complete: Review deferred before launch",
+      "codex": {
+        "session": "01a24c51-e350-7190-a30c-b217392eada3",
+        "model": "gpt-6.2-astra",
+        "calibration": {
+          "tie": true,
+          "parity": true,
+          "duplicate": true
+        },
+        "calibrated": true,
+        "judgments": [
+          {
+            "scene": "r100-opposite-shoulder-portrait-0",
+            "kind": "real",
+            "votes": {
+              "overall": "candidate",
+              "silhouette": "candidate",
+              "value": "tie",
+              "materials": "candidate",
+              "grounding": "tie",
+              "readability": "candidate"
+            },
+            "parity": {
+              "prior": "borderline",
+              "candidate": "borderline"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "no",
+              "candidate": "yes"
+            }
+          },
+          {
+            "scene": "r100-opposite-shoulder-desktop-4",
+            "kind": "real",
+            "votes": {
+              "overall": "tie",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "tie",
+              "grounding": "tie",
+              "readability": "tie"
+            },
+            "parity": {
+              "prior": "fail",
+              "candidate": "fail"
+            },
+            "blockers": {
+              "prior": [
+                "foreground stone post obscures most of the character silhouette"
+              ],
+              "candidate": [
+                "foreground stone post obscures most of the character silhouette"
+              ]
+            },
+            "feature": {
+              "prior": "unreadable",
+              "candidate": "unreadable"
+            }
+          },
+          {
+            "scene": "r100-opposite-shoulder-desktop-5",
+            "kind": "real",
+            "votes": {
+              "overall": "prior",
+              "silhouette": "prior",
+              "value": "tie",
+              "materials": "prior",
+              "grounding": "tie",
+              "readability": "prior"
+            },
+            "parity": {
+              "prior": "borderline",
+              "candidate": "borderline"
+            },
+            "blockers": {
+              "prior": [
+                "foreground post hides the rear outline of the character"
+              ],
+              "candidate": [
+                "foreground post hides the rear outline of the character"
+              ]
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "no"
+            }
+          },
+          {
+            "scene": "r100-opposite-shoulder-portrait-1",
+            "kind": "real",
+            "votes": {
+              "overall": "candidate",
+              "silhouette": "candidate",
+              "value": "tie",
+              "materials": "candidate",
+              "grounding": "tie",
+              "readability": "candidate"
+            },
+            "parity": {
+              "prior": "borderline",
+              "candidate": "borderline"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "no",
+              "candidate": "yes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "turn",
+      "receiptSha256": "5bd939c08eba6b5897dfb9675036c4b5ba025873e02708ec86f18f0ed6598583",
+      "buildEligible": true,
+      "witnessed": true,
+      "comparisons": {
+        "trusted-turn-desktop": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "trusted-turn-portrait": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "claude": "Reviewer did not complete: Review deferred before launch",
+      "codex": {
+        "session": "01a24c51-e256-7b62-83e4-7664c52eb740",
+        "model": "gpt-6.2-astra",
+        "calibration": {
+          "tie": true,
+          "parity": true,
+          "duplicate": true
+        },
+        "calibrated": true,
+        "judgments": [
+          {
+            "scene": "trusted-turn-portrait",
+            "kind": "real",
+            "votes": {
+              "overall": "prior",
+              "silhouette": "prior",
+              "value": "tie",
+              "materials": "prior",
+              "grounding": "tie",
+              "readability": "prior"
+            },
+            "parity": {
+              "prior": "fail",
+              "candidate": "fail"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": [
+                "visible sleeve clipping through mantle hem"
+              ]
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "no"
+            }
+          },
+          {
+            "scene": "trusted-turn-desktop",
+            "kind": "real",
+            "votes": {
+              "overall": "candidate",
+              "silhouette": "candidate",
+              "value": "tie",
+              "materials": "candidate",
+              "grounding": "tie",
+              "readability": "candidate"
+            },
+            "parity": {
+              "prior": "fail",
+              "candidate": "fail"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "no",
+              "candidate": "yes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "weapon-release",
+      "receiptSha256": "17022386ed705a0f3648668d1c81a5f5bd7deefbea4b33a65b3eaaf3f2479074",
+      "buildEligible": true,
+      "witnessed": true,
+      "comparisons": {
+        "weapon-release-desktop": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "weapon-release-portrait": {
+          "matched": false,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "claude": "Reviewer did not complete: Review deferred before launch",
+      "codex": {
+        "session": "01a24c52-43f1-7590-9eb2-b14ca84b43e2",
+        "model": "gpt-6.2-astra",
+        "calibration": {
+          "tie": true,
+          "parity": true,
+          "duplicate": true
+        },
+        "calibrated": true,
+        "judgments": [
+          {
+            "scene": "weapon-release-portrait",
+            "kind": "real",
+            "votes": {
+              "overall": "tie",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "tie",
+              "grounding": "tie",
+              "readability": "tie"
+            },
+            "parity": {
+              "prior": "borderline",
+              "candidate": "borderline"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "yes"
+            }
+          },
+          {
+            "scene": "weapon-release-desktop",
+            "kind": "real",
+            "votes": {
+              "overall": "tie",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "tie",
+              "grounding": "tie",
+              "readability": "tie"
+            },
+            "parity": {
+              "prior": "borderline",
+              "candidate": "borderline"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "yes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "wet",
+      "receiptSha256": "fb83edeea93bf1b7426b002fce5094953b0822817a8c670eacb687e0d5093d73",
+      "buildEligible": true,
+      "witnessed": true,
+      "comparisons": {
+        "r100-wet-portrait-0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-wet-desktop-2": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-wet-portrait-2": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "r100-wet-desktop-0": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "claude": "Reviewer did not complete: Review deferred before launch",
+      "codex": {
+        "session": "01a24c53-3b80-7062-9a53-c17b02444435",
+        "model": "gpt-6.2-astra",
+        "calibration": {
+          "tie": true,
+          "parity": true,
+          "duplicate": true
+        },
+        "calibrated": true,
+        "judgments": [
+          {
+            "scene": "r100-wet-portrait-2",
+            "kind": "real",
+            "votes": {
+              "overall": "prior",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "prior",
+              "grounding": "tie",
+              "readability": "prior"
+            },
+            "parity": {
+              "prior": "fail",
+              "candidate": "fail"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "no"
+            }
+          },
+          {
+            "scene": "r100-wet-desktop-0",
+            "kind": "real",
+            "votes": {
+              "overall": "prior",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "prior",
+              "grounding": "tie",
+              "readability": "prior"
+            },
+            "parity": {
+              "prior": "fail",
+              "candidate": "fail"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "no"
+            }
+          },
+          {
+            "scene": "r100-wet-desktop-2",
+            "kind": "real",
+            "votes": {
+              "overall": "prior",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "prior",
+              "grounding": "tie",
+              "readability": "prior"
+            },
+            "parity": {
+              "prior": "fail",
+              "candidate": "fail"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "no"
+            }
+          },
+          {
+            "scene": "r100-wet-portrait-0",
+            "kind": "real",
+            "votes": {
+              "overall": "prior",
+              "silhouette": "tie",
+              "value": "tie",
+              "materials": "prior",
+              "grounding": "tie",
+              "readability": "prior"
+            },
+            "parity": {
+              "prior": "fail",
+              "candidate": "fail"
+            },
+            "blockers": {
+              "prior": [],
+              "candidate": []
+            },
+            "feature": {
+              "prior": "yes",
+              "candidate": "no"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
