@@ -1,0 +1,5 @@
+# R105 Hollow Pond broken reflections
+
+The playable shader `fae58b70` breaks the warm reflection along the pond’s existing waves. The native camera, waterline, footing and submitted render counts matched across 28 views. All four Mill Pond and ridge tarn images were byte-identical. The dawn overview matched 2,640 camera transforms, and 521 of 528 sheets were byte-identical. All 10,201 footing probes matched. Beyond 45 metres from the pond, no overview sheet had a pixel change greater than 24 RGB codes. [Native evidence](round-105-hollow-pond-broken-reflections/integrated-native.json) · [Dawn overview](round-105-hollow-pond-broken-reflections/dawn-overview-scope.json)
+
+Cleanroom Codex preferred the correction in ten views and tied 18. The two previously rejected elevated views both preferred the new water. The new shader is on `main`. All 88 test suites passed, with 895 passing tests and one skip. Overall art parity and the Opus 5.5 review remain open. [Blind review receipts](round-105-hollow-pond-broken-reflections/independent-diagnostic-summary.json)
