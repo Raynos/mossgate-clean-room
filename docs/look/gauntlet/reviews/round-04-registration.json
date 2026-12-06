@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "priorCommit": "24017070d8e06a4cfa36f2dda5aa3864b9bf606c",
+  "seedCommitment": "round-04-seed.json",
+  "defects": [
+    {
+      "id": "H-01",
+      "observation": "Check the idle pond for open reflective water and a planted shoreline. Obtain a real-input glide finish separately.",
+      "chunks": [
+        "pond"
+      ]
+    },
+    {
+      "id": "H-02",
+      "observation": "Check both turf slopes and gables, visible height variation, and structural eaves from pond and lane. Keep hidden faces open.",
+      "chunks": [
+        "roof-front",
+        "roof-road"
+      ]
+    },
+    {
+      "id": "M-01",
+      "observation": "Check player, fork, crown and path separation. Record keyboard release and drift separately.",
+      "chunks": [
+        "meadow-lens",
+        "meadow-road"
+      ]
+    }
+  ],
+  "chunks": [
+    {
+      "id": "pond",
+      "units": [
+        "features/day-dawn@d",
+        "zone/hollow-pond@d",
+        "reachable/hollow-pond-east@d",
+        "reachable/hollow-pond-east@p"
+      ]
+    },
+    {
+      "id": "roof-front",
+      "units": [
+        "zone/hollow-inn@d",
+        "zone/hollow-inn@p",
+        "zone/hollow-yard@d",
+        "zone/hollow-yard@p"
+      ]
+    },
+    {
+      "id": "roof-road",
+      "units": [
+        "reachable/hollow-east-gate@d",
+        "reachable/hollow-east-gate@p",
+        "features/day-noon@d"
+      ]
+    },
+    {
+      "id": "meadow-lens",
+      "units": [
+        "golden/06-meadow-awake@d",
+        "zone/meadow-awake@d"
+      ]
+    },
+    {
+      "id": "meadow-road",
+      "units": [
+        "reachable/meadow-fork@d",
+        "reachable/meadow-fork@p",
+        "reachable/meadow-east-branch@d",
+        "reachable/meadow-east-branch@p"
+      ]
+    },
+    {
+      "id": "shrine",
+      "units": [
+        "features/rain-at-the-shrine@d",
+        "features/rain-at-the-shrine@p",
+        "features/wet-spirit@d",
+        "features/wet-spirit@p"
+      ]
+    },
+    {
+      "id": "cast",
+      "units": [
+        "cast/hero-lamplighter@d",
+        "cast/hero-lamplighter@p",
+        "hud/talk@d",
+        "combat/elite-brindle@p"
+      ]
+    },
+    {
+      "id": "surface",
+      "units": [
+        "golden/07-canopy@d",
+        "golden/08-bog-tor@d",
+        "golden/09-giant@d",
+        "golden/10-high-beacon@d"
+      ]
+    },
+    {
+      "id": "caves",
+      "units": [
+        "golden/14-market@d",
+        "golden/15-glowworms@d",
+        "golden/16-mill-wheel@d",
+        "golden/18-root-halls@d"
+      ]
+    },
+    {
+      "id": "combat",
+      "units": [
+        "combat/boss-oldhush@p",
+        "combat/longbow-shot@p",
+        "combat/kettle@p",
+        "features/boar-ride@p"
+      ]
+    }
+  ]
+}

@@ -120,7 +120,7 @@ for (const reviewer of reviewers) {
       const input = isAbsolute(scene[role]) ? scene[role] : join(sourceDir, scene[role]);
       const id = String(panels.length + 1).padStart(2, '0');
       const name = id + '.jpg';
-      const alignment = scene.nativeComparison && role !== 'target' ? [] :
+      const alignment = (scene.nativeComparison || scene.spatialComparison || scene.compositionChanged) && role !== 'target' ? [] :
         ['-resize', dimensions, '-gravity', 'center', '-background', '#181818', '-extent', dimensions];
       const args = [input, '-auto-orient', '-colorspace', 'sRGB', '-strip', ...alignment, '-sampling-factor', '4:4:4', '-quality', '92', join(cwd, name)];
       const conversion = spawnSync('magick', args, { encoding: 'utf8' });
@@ -133,7 +133,11 @@ for (const reviewer of reviewers) {
     }
     const target = entries.find(entry => entry.role === 'target');
     const pair = entries.filter(entry => entry.role !== 'target');
-    const scope = scene.nativeComparison ? ' The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.' : '';
+    const scope = scene.compositionChanged ?
+      ' A and B may have different framing. Describe any framing difference separately from materials, lighting, and environmental detail.' :
+      scene.spatialComparison ?
+      ' A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability.' :
+      scene.nativeComparison ? ' The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.' : '';
     promptGroups.push(`Group ${index + 1}: TARGET / reference ${target.id}. A is ${pair[0].id}. B is ${pair[1].id}.${scope}`);
   }
   const prompt = `Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: ${panels.map(panel => panel.id).join(', ')}.\n${promptGroups.join('\n')}\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use "tie" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. A parity pass requires comparable visual finish and composition. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {"groups":[{"group":1,"overall":"02","silhouette":"02","value":"tie","materials":"03","grounding":"tie","readability":"02","parity":{"02":"borderline","03":"fail"},"blockers":{"02":[],"03":["visible clipping"]},"evidence":"brief concrete detail and largest gaps"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or "tie". Parity for each comparison is "pass", "borderline" or "fail". Report one row per group. If an image did not load say so in evidence and omit that group.`;
