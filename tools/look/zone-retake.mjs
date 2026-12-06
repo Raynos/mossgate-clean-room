@@ -46,6 +46,11 @@ if (!Number.isFinite(dollyMeters) || Math.abs(dollyMeters) > 10 || (routeMode &&
 const liveBoot = process.env.ZONE_RETAKE_LIVE_BOOT === '1';
 const resume = process.env.ZONE_RETAKE_RESUME === '1';
 if (resume && liveBoot) throw Error('Only fixed-step retakes can resume from screenshots');
+const storyBoot = report.storyBoot;
+const storyAdapter = storyBoot ? readFileSync(new URL('../media/adapter.js', import.meta.url), 'utf8') : '';
+if (storyBoot && (liveBoot || routeMode || hash(storyAdapter) !== storyBoot.adapterSha256)) {
+  throw Error('Locked story retakes require fixed-step spatial boot and the registered media adapter');
+}
 mkdirSync(output, { recursive: resume });
 
 const jobs = selection.map(request => {
@@ -85,11 +90,16 @@ const jobs = selection.map(request => {
   return { id: id + '@' + frame, stem: id.replace('/', '-') + '-' + frame, entry, site: { x: site.x, y: site.floor, z: site.z },
     dryGroundScreen: indexes.get(entry.mode).dryGroundScreen === true,
     poseSource: mode.poseSource,
+    captureStory: storyBoot?.captureStory,
     pose, basePose, hour: mode.hour, overcast, width: mode.viewport[0] * multiplier, height: mode.viewport[1] * multiplier };
 });
 
-function prepare() {
+function prepare(captureStory) {
   const g = window.__mg;
+  if (captureStory && (g.sim.state.level !== captureStory.level || !g.quests.isActive(captureStory.chapter) ||
+      (captureStory.fires === 'all' && ![...g.world.fires.all()].every(fire => fire.lit)))) {
+    throw Error('Native boot did not reach the locked story fixture');
+  }
   g.frame = () => {};
   g.engine.governor = () => {};
   g.world.sky.running = false;
@@ -133,7 +143,7 @@ function render(job, supportAt, cameraClearance) {
     wetOrigin, waterHeight: wetOrigin ? waterHeight : null,
     position: camera.position.toArray(), orientation: camera.quaternion.toArray(),
     scale: engine.dynScale, hour: job.hour, overcast: world.sky.overcast, underground,
-    fov: camera.fov, story: { survey: 'fully awake, all fires lit' } };
+    fov: camera.fov, story: job.captureStory ?? { survey: 'fully awake, all fires lit' } };
 }
 
 const results = {};
@@ -169,6 +179,7 @@ async function retakeRole(role) {
         height: job.height, hud: false, cameraClass: routeMode ? 'frozen route stress lens' : 'frozen spatial lens',
         origin: job.entry.origin, frame: job.id.split('@').at(-1), sourceRevision: revision.head,
         poseSource: job.poseSource ?? report.revisions.prior.head, poseSha256: hash(JSON.stringify(job.pose)),
+        ...(storyBoot ? { storyBootSha256: hash(JSON.stringify(storyBoot)) } : {}),
         ...(dollyMeters ? { dollyMeters, registeredPoseSha256: hash(JSON.stringify(job.basePose)) } : {}) };
       let state;
       if (resume && existsSync(image) && existsSync(receipt)) {
@@ -187,7 +198,8 @@ async function retakeRole(role) {
         if (!liveBoot || viewport !== next) {
           if (viewport !== next) await page.viewport(job.width, job.height, 1);
           const registration = liveBoot ? null : await page.send('Page.addScriptToEvaluateOnNewDocument', {
-            source: '(' + seedBoot + ')(' + seed + ',' + startupTicks + ')',
+            source: storyAdapter + '\n;(' + seedBoot + ')(' +
+              [seed, startupTicks, JSON.stringify(storyBoot?.captureStory ?? null)].join(',') + ')',
           });
           try {
             await page.open(address);
@@ -196,7 +208,7 @@ async function retakeRole(role) {
           } finally {
             if (registration) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: registration.identifier });
           }
-          identity = await page.eval('(' + prepare + ')()');
+          identity = await page.eval('(' + prepare + ')(' + JSON.stringify(storyBoot?.captureStory ?? null) + ')');
           if (identity.bundle !== revision.bundle) throw Error('Browser loaded a different game bundle');
           if (!liveBoot && (identity.startup.seed !== seed || identity.startup.ticks !== startupTicks)) {
             throw Error('Spatial boot did not use the registered seed and tick count');

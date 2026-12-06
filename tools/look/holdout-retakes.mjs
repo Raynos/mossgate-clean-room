@@ -50,7 +50,11 @@ if (entries.length !== selected.length) throw Error('A selected transform is mis
 const reportPath = resolve(output + '-report');
 mkdirSync(reportPath);
 const holdout = { geometryScreenSha256: hash(readFileSync(screenPath)), drawSha256: hash(readFileSync(drawPath)) };
-writeFileSync(join(reportPath, 'zone-report.json'), JSON.stringify({ cleanRuns, revisions, modes, holdout }, null, 2) + '\n');
+const storyBoot = screen.captureStory ? {
+  captureStory: screen.captureStory,
+  adapterSha256: hash(readFileSync(new URL('../media/adapter.js', import.meta.url))),
+} : undefined;
+writeFileSync(join(reportPath, 'zone-report.json'), JSON.stringify({ cleanRuns, revisions, modes, holdout, storyBoot }, null, 2) + '\n');
 writeFileSync(join(reportPath, 'queue.json'), JSON.stringify({ entries }, null, 2) + '\n');
 const cli = join(dirname(fileURLToPath(import.meta.url)), 'zone-retake.mjs');
 const result = spawnSync(process.execPath, [cli, reportPath, resolve(output), ...selected], { stdio: 'inherit' });

@@ -45,7 +45,7 @@ export function dryCameraClearance(origin, eye, support, underground) {
   return null;
 }
 
-export function seedBoot(seed, maxTicks) {
+export function seedBoot(seed, maxTicks, captureStory) {
   window.__mossgateLifeSeed = seed >>> 0;
   let randomState = seed;
   const nextRandom = () => {
@@ -68,6 +68,7 @@ export function seedBoot(seed, maxTicks) {
       const frame = game.frame.bind(game);
       game.frame = () => {
         if (tick < maxTicks) {
+          if (tick === 0 && captureStory) window.MEDIA_ADAPTER.story(captureStory);
           frame(1 / 60);
           tick++;
         }
