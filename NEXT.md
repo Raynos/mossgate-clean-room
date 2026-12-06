@@ -1,10 +1,12 @@
 # What is next
 
+The active graphics build follows the [Cel Adventure remaster plan](docs/CEL-ADVENTURE-PLAN.md). The V2 notes below record the preceding ink-and-wash build.
+
 Written 2026-12-04, during the V2 remaster night. `README.md` is the brief,
 `docs/REMASTER-PLAN.md` is the plan and its decisions, and this file is where
 the work stands and what is owed.
 
-## Where it stands
+## Where V2 stood on December 4
 
 - The look is ink and wash, in the game by default: sleeping land is pencil
   on warm paper, woken land is painted, the living are always in colour.

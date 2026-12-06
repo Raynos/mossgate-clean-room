@@ -1,5 +1,7 @@
 # Mossgate V2: the plan and the resume state
 
+The new graphics build follows the [Cel Adventure remaster plan](CEL-ADVENTURE-PLAN.md).
+
 > Written by: Claude (Fable 5.2, lead of the V2 build)
 
 Started 2026-12-03 on `5517ccf`. Jake's words: "the full V2", "all the
