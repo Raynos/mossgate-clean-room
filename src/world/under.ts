@@ -571,6 +571,15 @@ export class Under {
           float edge = vDepth + (a.r - 0.5) * 0.12;
           float foam = 1.0 - smoothstep(0.04, 0.14, edge);
           col = mix(col, (vec3(0.5, 0.95, 0.85) * 0.3 + light * 0.3), foam * 0.7);
+          // A broken fringe of submerged algae clings to the Still Pool's shallows.
+          // Use stationary grain so the fringe stays rooted as ripples cross it.
+          if (vDepth < 0.48 && distance(vWp.xz, vec2(-128.,52.)) < 27.) {
+            vec2 grain = texture2D(uNoiseTex, vWp.xz * vec2(.094, .16)).rg;
+            float fringe = 1.0 - smoothstep(.08, .27, vDepth + (grain.r - .5) * .36);
+            float tips = smoothstep(.38, .68, grain.g + vDepth * .24);
+            vec3 algae = mix(vec3(.027,.080,.059), vec3(.14,.26,.13), tips);
+            col = mix(col, algae * (.72 + light * .8), fringe * .87);
+          }
           float alpha = max(mix(0.5, 0.93, dz), max(foam, fres * 0.8)) * smoothstep(-0.03, 0.03, vDepth);
           col = applyFog(col, vWp, pl);
           gl_FragColor = vec4(col, alpha);
