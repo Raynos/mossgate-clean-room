@@ -7,3 +7,9 @@ All 123 village colliders and the registered location map match the prototype’
 These comparisons record the authoring prototype. The blind and hardware checks on the final adjacent builds remain open.
 
 [Signed dawn wall crops](dawn-walls.jpg) · [Ordinary walking views](ordinary-paths.jpg) · [Geometry and route receipts](collider-and-route-probe.json)
+
+## Integrated build
+
+The wall source is in playable build `19368b26`. All 18 registered integrated camera and route receipts match the R80 comparison. The full source suite recorded 894 passes and one skip. The paired overview covers 528 origins and 2,640 camera views per build. The dense and boundary captures and independent visual review are underway.
+
+[Integrated dawn and stile comparison](integrated-dawn-and-walk.webp) · [Integrated receipts](integrated-receipts.json)

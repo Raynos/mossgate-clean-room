@@ -1,0 +1,151 @@
+{
+  "baseline": "07d41325",
+  "candidate": "19639fdb",
+  "cameras": {
+    "cast/hero-lamplighter-d.json": {
+      "positionDeltaM": 0.0,
+      "quaternionDelta": 0.0,
+      "fovDelta": 0,
+      "calls": [
+        382,
+        382
+      ],
+      "frameTriangleDelta": 1242,
+      "headRootErrorM": 2.869792300935272e-14,
+      "heldLeaf": null,
+      "walk": null,
+      "blink": null
+    },
+    "check/blink-d.json": {
+      "positionDeltaM": 0.0,
+      "quaternionDelta": 0.0,
+      "fovDelta": 0,
+      "calls": [
+        382,
+        382
+      ],
+      "frameTriangleDelta": 1238,
+      "headRootErrorM": 2.865666069755988e-14,
+      "heldLeaf": null,
+      "walk": null,
+      "blink": 0.015000000000000013
+    },
+    "check/hood-profile-d.json": {
+      "positionDeltaM": 0.0,
+      "quaternionDelta": 0.0,
+      "fovDelta": 0,
+      "calls": [
+        396,
+        396
+      ],
+      "frameTriangleDelta": 1238,
+      "headRootErrorM": 2.869792300935272e-14,
+      "heldLeaf": null,
+      "walk": null,
+      "blink": null
+    },
+    "check/rain-close-d.json": {
+      "positionDeltaM": 0.0,
+      "quaternionDelta": 0.0,
+      "fovDelta": 0,
+      "calls": [
+        320,
+        320
+      ],
+      "frameTriangleDelta": 1250,
+      "headRootErrorM": 2.8435583831733384e-14,
+      "heldLeaf": {
+        "distance": 0,
+        "scale": 1,
+        "shelter": 1
+      },
+      "walk": null,
+      "blink": null
+    },
+    "check/spawn-walk-d.json": {
+      "positionDeltaM": 0.0,
+      "quaternionDelta": 0.0,
+      "fovDelta": 0,
+      "calls": [
+        506,
+        506
+      ],
+      "frameTriangleDelta": 1266,
+      "headRootErrorM": 0,
+      "heldLeaf": null,
+      "walk": {
+        "start": [
+          2.9999592304229736,
+          235.99498107910156,
+          21
+        ],
+        "end": [
+          2.9980990886688232,
+          235.98762634277344,
+          18.40658950805664
+        ],
+        "travel": 2.5934215877862394,
+        "speed": 4.446000000000001,
+        "phase": 3.033491347043083,
+        "weapon": "spine",
+        "alive": true
+      },
+      "blink": null
+    },
+    "features/rain-at-the-shrine-d.json": {
+      "positionDeltaM": 0.0,
+      "quaternionDelta": 0.0,
+      "fovDelta": 0.0,
+      "calls": [
+        335,
+        335
+      ],
+      "frameTriangleDelta": 1252,
+      "headRootErrorM": 2.8435583831733384e-14,
+      "heldLeaf": {
+        "distance": 0,
+        "scale": 1,
+        "shelter": 1
+      },
+      "walk": null,
+      "blink": null
+    }
+  },
+  "gpu": {
+    "method": "16 warmup frames and 48 EXT_disjoint_timer_query_webgl2 samples per run, fixed complete 1440x900 medium-tier walk frame; prior/current/current/prior order on Apple M5 Pro",
+    "runs": [
+      {
+        "run": "prior-1",
+        "medianMs": 7.84,
+        "p95Ms": 10.7
+      },
+      {
+        "run": "current-1",
+        "medianMs": 8.69,
+        "p95Ms": 12.1
+      },
+      {
+        "run": "current-2",
+        "medianMs": 6.85,
+        "p95Ms": 12.03
+      },
+      {
+        "run": "prior-2",
+        "medianMs": 9.71,
+        "p95Ms": 14.52
+      }
+    ],
+    "pooledMedianMs": {
+      "prior": 8.58,
+      "current": 8.21
+    },
+    "pilotMedianMs": {
+      "prior": 8.54,
+      "current": 13.71
+    }
+  },
+  "heroTriangles": [
+    14400,
+    14816
+  ]
+}
