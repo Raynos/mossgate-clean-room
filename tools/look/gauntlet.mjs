@@ -64,7 +64,7 @@ const matches = (selector, id, type) => selector === type || selector === id
 async function capture() {
   if (existsSync(run)) throw Error('Choose a new output directory for each build: ' + run);
   const workers = Number(process.env.LOOK_WORKERS || 4);
-  if (![3, 4, 5].includes(workers)) throw Error('LOOK_WORKERS must be 3, 4 or 5');
+  if (!Number.isInteger(workers) || workers < 1 || workers > 5) throw Error('LOOK_WORKERS must be an integer from 1 to 5');
   const { stills, clips, reachable } = registry(root);
   for (const selector of args) {
     if (!stills.some(({ id }) => matches(selector, id, 'stills')) &&
