@@ -398,12 +398,13 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   // hats
   const hc = L.hatColor ?? top;
   const hat = L.hat ?? 'none';
-  if (hat === 'hood') {
+  if (hat === 'hood' && lamplighter) {
+    foldedCap(g, hy, hc, B.Head, B.Hat, tint(hc, 0.78, 0.64, 0.58));
+  } else if (hat === 'hood') {
     const shadeFold = tint(hc, 0.78, 0.64, 0.58);
     // A turned welt follows the skull. Its rolled edge rises over the part and
     // a shallow dart pinches the brim at the far temple.
-    const welt: number[] = [], faces: number[] = [], colors: number[] = [], sides = 30;
-    const gold = new THREE.Color(hc), underfold = new THREE.Color(shadeFold);
+    const welt: number[] = [], faces: number[] = [], sides = 32;
     const sections = [
       [0.231, 0.215, 0.148], [0.278, 0.247, 0.139], [0.288, 0.256, 0.153],
       [0.279, 0.243, 0.178], [0.258, 0.228, 0.201], [0.233, 0.216, 0.224],
@@ -412,17 +413,10 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
       const t = row / (sections.length - 1);
       for (let i = 0; i < sides; i++) {
         const a = i * Math.PI * 2 / sides, x = Math.cos(a), z = Math.sin(a);
-        const rearGather = Math.max(0, Math.cos(a + 1.69 - t * 0.35)) ** 10;
-        const temple = Math.max(0, Math.cos(a - 0.51 - t * 0.46)) ** 14;
-        const pinch = Math.max(0, Math.cos(a - 2.34 + t * 0.32)) ** 12;
-        const roll = Math.sin(Math.PI * t), breadth = 1 + (0.13 * temple - 0.13 * pinch - 0.09 * rearGather) * roll;
-        welt.push(x * rx * breadth + 0.005, hy + height + 0.072 * x + 0.015 * z
-          + (0.009 - t * 0.017) * Math.cos(3 * a)
-          + 0.035 * temple * (1 - t) - 0.025 * rearGather * (1 - t) + 0.022 * pinch * t,
-          z * rz * breadth + 0.002);
-        const turned = row === 0 ? 0.82 : row === 1 ? 0.43 : 0.09;
-        const c = gold.clone().lerp(underfold, Math.min(1, turned + roll * (0.55 * pinch + 0.46 * rearGather)));
-        colors.push(...c.toArray());
+        const dart = Math.max(0, Math.cos(a - 0.57 - t * 0.44)) ** 16;
+        const breadth = 1 - 0.065 * dart * Math.sin(Math.PI * t);
+        welt.push(x * rx * breadth + 0.005, hy + height + 0.060 * x + 0.018 * z
+          + (0.010 - t * 0.018) * Math.cos(3 * a) + 0.012 * dart * t, z * rz * breadth + 0.002);
         if (row) {
           const lo = (row - 1) * sides + i, next = (row - 1) * sides + (i + 1) % sides;
           faces.push(lo, lo + sides, next, next, lo + sides, next + sides);
@@ -433,7 +427,6 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     for (const row of [0, sections.length - 1]) {
       const center = welt.length / 3;
       welt.push(0.005, hy + sections[row][2], 0.002);
-      colors.push(...(row === 0 ? underfold : gold).toArray());
       for (let i = 0; i < sides; i++) {
         const a = row * sides + i, b = row * sides + (i + 1) % sides;
         if (row === 0) faces.push(center, a, b);
@@ -442,12 +435,28 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     }
     const brim = new THREE.BufferGeometry();
     brim.setAttribute('position', new THREE.Float32BufferAttribute(welt, 3));
-    brim.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     brim.setIndex(faces);
     brim.computeVertexNormals();
-    g.add(brim, { painted: true, bone: B.Head });
+    g.add(brim, { color: shadeFold, colorTop: hc, bone: B.Head });
     brim.dispose();
-    foldedCap(g, hy, hc, B.Head, B.Hat);
+    // The weight of the tip pulls two diagonal creases through the sewn
+    // crown. Carry them around the curl so they hold up in profile and motion.
+    const capFold = (along: number, angle: number) => {
+      const seam = Math.max(0, Math.cos(angle * 2 - along * 5.7 + 0.42));
+      const gathering = Math.sin(Math.PI * (0.13 + along * 0.78));
+      // The front pinches under the hanging crown and opens toward the brim.
+      const dart = Math.max(0, Math.cos(angle + 1.27 + along * 2.3)) ** 15;
+      return 1 + 0.035 * Math.sin(3 * angle + along * 3.2)
+        - gathering * (0.22 * seam ** 4 + 0.21 * dart);
+    };
+    g.sweep([[0.006, hy + 0.138, -0.016, 0.226], [0.019, hy + 0.251, -0.032, 0.213],
+      [0.001, hy + 0.373, -0.063, 0.161], [-0.062, hy + 0.459, -0.088, 0.111],
+      [-0.142, hy + 0.497, -0.102, 0.072], [-0.205, hy + 0.486, -0.107, 0.051],
+      [-0.260, hy + 0.449, -0.103, 0.037], [-0.303, hy + 0.396, -0.099, 0.024],
+      [-0.317, hy + 0.343, -0.095, 0.013]], 24,
+      { color: shade(hc, 0.80), colorTop: hc, bone: B.Head, bone2: B.Hat }, 0.93, capFold);
+    g.ico(0.047, 1, [-0.319, hy + 0.314, -0.095, 0, 0, 0, 1, 1.07, 1],
+      { color: shadeFold, colorTop: 0xffcd56, bone: B.Head, bone2: B.Hat });
   } else if (hat === 'wide') {
     g.cyl(0.4, 0.42, 0.03, 10, [0, hy + 0.15, 0, -0.08, 0, 0], { color: shade(hc, 0.8), colorTop: hc, bone: B.Head });
     g.lathe([[0.21, 0], [0.17, 0.12], [0.06, 0.2], [0, 0.21]], 8, [0, hy + 0.16, 0, -0.08, 0, 0], { color: hc, bone: B.Head });
