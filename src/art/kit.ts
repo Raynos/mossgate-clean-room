@@ -301,7 +301,9 @@ export interface CottageOpts {
 
 /** A turf-roofed cottage. Front (door) faces +Z. Origin on the ground at the centre. */
 export function cottage(ps: PropSet, o: CottageOpts = {}): void {
-  const w = o.w ?? 6, d = o.d ?? 4.6, h = o.h ?? 2.4, rise = o.rise ?? 2.0;
+  const w = o.w ?? 6, d = o.d ?? 4.6, wallHeight = o.h ?? 2.4, rise = o.rise ?? 2.0;
+  const occupied = !o.open && ['inn', 'ashby', 'teasel'].includes(o.name ?? '');
+  const h = wallHeight + (occupied ? (o.name === 'ashby' ? 1.38 : 1.02) : 0);
   const r = mulberry32(o.seed ?? 1);
   const base = 0.45;
   const wall = o.wall ?? C.plaster;
@@ -309,7 +311,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
   // footing of rough stones
   const dx = o.doorX ?? -w * 0.12;
   const inn = o.name === 'inn' && !o.open;
-  if (inn) innDoorBay(ps,w,d,h,base,dx,wall);
+  if (inn) innDoorBay(ps,w,d,h,base,dx,wall,wallHeight);
   else S.box(w + 0.45, base + 0.2, d + 0.45, [0, base / 2 - 0.1, 0], { color: C.stoneDark, colorTop: C.stone, lumpy: 0.06, seed: o.seed });
   for (let i = 0; i < 10; i++) {
     const side = i % 2 ? 1 : -1, along = (r() - 0.5) * w;
@@ -441,7 +443,30 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       }
     }
   }
-  const half = d / 2 + 0.98, len = w + 1.78;
+  // The garden elevation steps out above a stone plinth. The broad lime
+  // panels and oak posts meet the soffit just inside the turf drip line.
+  const rearBayDepth = occupied ? .145 : 0;
+  if (occupied) {
+    const rear = -d / 2, face = rear - rearBayDepth;
+    const span = w - .34, sill = base + .26;
+    S.box(span + .18, sill, rearBayDepth + .04, [0, sill / 2, rear - rearBayDepth / 2],
+      { color: 0x817666, colorTop: 0xae9d80, built: true });
+    W.box(span, h + base - sill, rearBayDepth, [0, (sill + h + base) / 2, rear - rearBayDepth / 2],
+      { color: 0xcba98b, colorTop: 0xf1dfbc, plain: true });
+    const bays = inn ? 4 : 3;
+    for (let i = 0; i <= bays; i++) {
+      const x = span * (i / bays - .5);
+      W.box(.16, h + base - sill + .06, .19, [x, (sill + h + base) / 2, face],
+        { color: 0x594231, colorTop: 0x84664b });
+      if (i === 0 || i === bays) {
+        const sign = i === 0 ? 1 : -1;
+        W.limb(x + sign * .06, sill + .48, face - .035, x + sign * span / bays * .76,
+          sill + 1.59, face - .035, .085, .065, 4, { color: 0x745740 });
+      }
+    }
+    W.box(span + .25, .18, .22, [0, sill + .03, face], { color: C.timber, colorTop: C.timberLight });
+  }
+  const half = d / 2 + (occupied ? .72 : .98), len = w + 1.78;
   const roofSeed = o.seed ?? 1;
   // Occupied rooms end at a recessed plaster partition. The stable has
   // an open hayloft with daylight visible through its opposite end frame.
@@ -723,8 +748,12 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
     };
     if (nw >= 1) win(dx + w * 0.38, d / 2 + 0.04, 0);
     if (nw >= 2) win(dx - w * 0.3 < -w / 2 + 0.9 ? w * 0.36 : dx - w * 0.3, d / 2 + 0.04, 0);
-    if (nw >= 3) win(w * 0.1, -d / 2 - 0.04, Math.PI);
-    if (!inn) ps.box(0, base + h / 2, 0, w / 2 + 0.15, h / 2 + base, d / 2 + 0.15);
+    if (occupied) {
+      const span = w - .34;
+      const xs = inn ? [-span * .125, span * .125] : [0];
+      for (const x of xs) win(x, -d / 2 - rearBayDepth - .045, Math.PI);
+    } else if (nw >= 3) win(w * 0.1, -d / 2 - 0.04, Math.PI);
+    if (!inn) ps.box(0, base + wallHeight / 2, 0, w / 2 + 0.15, wallHeight / 2 + base, d / 2 + 0.15);
   } else {
     ps.box(0, base + h / 2, -d / 2 + 0.12, w / 2, h / 2 + base, 0.2);
     ps.box(-w / 2 + 0.12, base + h / 2, 0, 0.2, h / 2 + base, d / 2);

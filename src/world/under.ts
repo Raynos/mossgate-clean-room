@@ -674,6 +674,31 @@ export class Under {
         S.box(L, wall, 0.6, [xc, wall / 2 - 0.2, zc + s * hw], { ...sc, seed: 3 + s });
         S.box(L + 0.5, 0.7, 0.85, [xc, 0.15, zc + s * hw], { color: 0x5a5c58, colorTop: C.stone, lumpy: 0.1, seed: 5 + s });
         ps.box(xc, wall / 2, zc + s * hw, L / 2, wall / 2 + 0.4, 0.3);
+        // Lime infill above the stone shoes keeps the stair house legible
+        // across the green. Frame the two real lights with timber reveals.
+        const panelZ = zc + s * (hw + .32), frameZ = zc + s * (hw + .39);
+        const bottom = .63, top = wall - .16;
+        const panel = (left: number, right: number, low: number, high: number) =>
+          W.box(right - left, high - low, .11, [(left + right) / 2, (low + high) / 2, panelZ],
+            { color: 0xc8a78a, colorTop: 0xf0d9b1, plain: true, speckle: .025 });
+        const posts = [0, .22, .50, .78, 1].map(f => x0 + L * f);
+        for (let bay = 0; bay < posts.length - 1; bay++) {
+          const left = posts[bay] + .05, right = posts[bay + 1] - .05;
+          if (bay === 1 || bay === 2) {
+            const centre = (left + right) / 2;
+            panel(left, centre - .52, bottom, top);
+            panel(centre + .52, right, bottom, top);
+            panel(centre - .52, centre + .52, bottom, 1.42);
+            panel(centre - .52, centre + .52, 2.37, top);
+            W.box(1.40, .15, .21, [centre, 2.41, frameZ], beam);
+          } else {
+            panel(left, right, bottom, top);
+            W.limb(left, bay === 0 ? bottom : top, frameZ, right, bay === 0 ? top : bottom, frameZ,
+              .095, .073, 4, beam);
+          }
+        }
+        for (const x of posts) W.box(.20, top - bottom + .16, .18, [x, (top + bottom) / 2, frameZ], beam);
+        for (const level of [bottom, top]) W.box(L + .16, .16, .20, [xc, level, frameZ], beam);
         // buttresses and little shuttered windows
         for (const u of [0.22, 0.5, 0.78]) S.box(0.7, wall * 0.8, 0.5, [x0 + L * u, wall * 0.36, zc + s * (hw + 0.4), s * -0.12, 0, 0], { ...sc, seed: Math.round(u * 40) + s });
         for (const u of [0.36, 0.64]) {

@@ -20,7 +20,7 @@ function plank(g: Geo, profile: Point[], rear: number, face: number, color: numb
   board.dispose();
 }
 
-export function innDoorBay(ps: PropSet,w:number,d:number,h:number,base:number,dx:number,wall:number) {
+export function innDoorBay(ps: PropSet,w:number,d:number,h:number,base:number,dx:number,wall:number,occupiedHeight = h) {
   const wood=ps.wood,stone=ps.stone,face=d/2;
   const sill=.315,spring=base+1.46, rise=.71, outerRise=.99;
   const leafZ=face-.48;
@@ -117,7 +117,7 @@ export function innDoorBay(ps: PropSet,w:number,d:number,h:number,base:number,dx
     }
     ps.box(dx,(t.top-.13)/2,z,t.width/2,(t.top+.13)/2,(t.front-t.back)/2);
   }
-  const floor=-.16,ceiling=base+h+.20, midY=(ceiling+floor)/2,halfY=(ceiling-floor)/2;
+  const floor=-.16,ceiling=base+occupiedHeight+.20, midY=(ceiling+floor)/2,halfY=(ceiling-floor)/2;
   const rear=-d/2-.15,stop=leafZ+.035;
   ps.box(0,midY,(rear+stop)/2,w/2+.15,halfY,(stop-rear)/2);
   for(const [a,b] of [[-w/2-.15,dx-OPENING],[dx+OPENING,w/2+.15]]) {
