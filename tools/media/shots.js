@@ -132,6 +132,7 @@ const MEDIA_SECTIONS = {
   golden: ['Golden frames', 'Fixed lenses with the HUD off: the frames every change to the look is measured against. Each names its lens, hour and save, so a re-shoot frames the same picture.'],
   hud: ['The HUD', 'The HUD in its contexts and every window, in portrait and landscape (touch) and on desktop. Files end -p, -l or -d for the layout.'],
   combat: ['Combat', 'Weapons, skills, the flame on a weapon, every enemy kind, the elites and the bosses. The hero is not shielded (each still is a second or two into its fight, and the shooter logs the hero\'s lowest health) and the camera is held; enemies are spawned where the shot needs them, at their own level.'],
+  cast: ['Character studies', 'The playable lamplighter at the Hollow pond.'],
   features: ['Features', 'One showcase per system: braziers and the waking land, gliding, the boar, the courses, the happenings, Mistfall, the clock and the rain.'],
   clips: ['Clips', 'Short gameplay videos, each 10 s or less, H.264 at 30 fps with no sound, frame-stepped on a fixed clock: the game is frozen, stepped two frames, shot, and so on, so every clip is smooth.'],
 };
@@ -396,6 +397,17 @@ const MEDIA_SHOTS = [
     why: 'A deep shaft of giant toadstools to bounce down, cap to cap (ZONE-DESCRIPTION.md, "The Toadstool Drop").',
     async setup(M, A) { MS.late(A); await MS.boom(M, A, -204, -74, -216, -84, { under: true, zoom: 1.5, pitch: 0.3 }); },
     what: 'Giant toadstools and glowworm motes in the dark at the foot of the shaft, the hero among them.' },
+
+  { id: 'cast/hero-lamplighter', hour: 9.5, hud: false, title: 'The lamplighter at the Hollow pond',
+    where: 'The south bank at (6.7, 17.7). The lens looks past the lamplighter toward the pond, clear of Marigold’s cart.',
+    why: 'Compare the playable rig with the front-facing hero study, from hat bell to boot sole.',
+    async setup(M, A) {
+      A.story({ chapter: 'main_meadow_wakes', level: 3 });
+      const x = 6.7, z = 17.7, bearing = 0.42, distance = 3.15, ground = A.ground(x, z);
+      await MS.lens(M, A, [x + Math.sin(bearing) * distance, ground + 1.15, z + Math.cos(bearing) * distance],
+        [x, ground + 1.01, z], [x, z, bearing], { fov: 39 });
+    },
+    what: 'The cel lamplighter holding still on the bank in the morning.' },
 
   // ================================================================ golden: fixed lenses, HUD off
   { id: 'golden/01-title', titleScreen: true, env: false, title: '01. The title screen',

@@ -68,6 +68,18 @@ window.MEDIA_ADAPTER = {
 
   get g() { return window.__mg; },
 
+  /** Read the staged camera, environment and total renderer work for this exact still. */
+  receipt() {
+    const { engine, world } = this.g;
+    const camera = engine.camera;
+    const { calls, triangles } = engine.renderer.info.render;
+    return {
+      tier: engine.quality.name, scale: engine.dynScale, hour: world.sky.tod * 24,
+      overcast: world.sky.overcast, underground: world.sky.cave > 0.5, fov: camera.fov,
+      position: camera.position.toArray(), orientation: camera.quaternion.toArray(), calls, triangles,
+      bundle: new URL(document.querySelector('script[type="module"][src]').src).pathname.split('/').pop()
+    };
+  },
   defaults: { hour: 9.5, weather: 'clear' },
   /** where the walking hill starts its round, in metres along it (src/game/happenings.ts, HILL_PATH): the
    * zone's east edge near (214, 10), out of the way of the lenses that look over the meadow and the quarry */

@@ -78,6 +78,7 @@ const ONLY = opt('view', '').split(',').filter(Boolean);
 const WORKERS = Math.max(1, Number(opt('workers', process.env.MEDIA_WORKERS || 3)) | 0);
 const RECYCLE = Math.max(0, Number(opt('recycle', 40)) | 0);
 const BENCH = opt('bench', '');
+const RECEIPTS = flag('receipts');
 const FRAMES0 = opt('frames', '');
 const CUT = opt('cut', '');
 const AUDIO = !flag('no-audio');
@@ -267,6 +268,10 @@ async function take(P, job, v, wk, reframe) {
     const t = Date.now();
     const scale = item.detail ? 1 : 1 / dpr;
     writeFileSync(join(OUT, name + '.jpg'), await P.shot(w, h, scale, 80));
+    if (RECEIPTS && ADAPTER.receipt) {
+      const state = await P.eval('MEDIA.A.receipt()');
+      writeFileSync(join(OUT, name + '.json'), JSON.stringify({id:item.id, view:v, width:w, height:h, ...state}, null, 2));
+    }
     B.shot = secs(Date.now() - t);
     B.total = secs(Date.now() - t0);
     bench.push(B);
