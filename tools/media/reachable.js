@@ -40,11 +40,21 @@ const REACHABLE_ROUTES = [
   { ...MARKET_ROUTE, id: 'reachable/lantern-market-wild-cap', toward: [-38, 34.5] },
   { ...MARKET_ROUTE, id: 'reachable/lantern-market-drowned-passage', toward: [-32, 65],
     passage: [[-42.3, 39.5], [-43, 46], [-38, 57]] },
+  { id: 'reachable/glow-crystal-lower', hour: 9.5, spawnY: 'under', dry: true, walkLimit: 230,
+    start: [-50, -33], stop: [-47.8, -29.8], toward: [-45.7, -26.7], pitch: -0.1, target: '15-glowworms' },
+  { id: 'reachable/glow-crystal-upper', hour: 9.5, spawnY: 'under', dry: true, walkLimit: 230,
+    start: [-43, -23.6], stop: [-44.5, -25.0], toward: [-45.7, -26.7], pitch: -0.22, target: '15-glowworms' },
   { id: 'reachable/meadow-mossling-boulder', hour: 9.5, target: 'meadow-awake', natural: true, awake: true, restage: true,
     start: [58, 96], stop: [62, 62], toward: [62, 47], walkLimit: 420,
     camp: 'meadow_mossling_1', retreat: [64, 72], encounterToward: [67, 49], boulder: [66, 69] },
   { id: 'reachable/tarn-east-bank', hour: 12.5, target: '10-high-beacon',
     start: [-96.7, -137.5], stop: [-97.1, -147], toward: [-94.6, -167.6], pitch: 0.48, dry: true },
+  { id: 'reachable/nw-ridge-summit-lip', hour: 9.5, target: '10-high-beacon',
+    start: [-198, -198.6], stop: [-198, -206.5], toward: [-210, -238], pitch: -0.2, dry: true, walkLimit: 210 },
+  { id: 'reachable/nw-ridge-wall-west', hour: 9.5, target: '10-high-beacon',
+    start: [-217, -235], stop: [-211, -237], toward: [-206, -230], pitch: 0.22, dry: true, walkLimit: 300 },
+  { id: 'reachable/nw-ridge-wall-east', hour: 9.5, target: '10-high-beacon',
+    start: [-190, -242], stop: [-188, -236], toward: [-190, -226], pitch: 0.32, dry: true, walkLimit: 300 },
 ];
 
 async function checkMarketMerchant(M, g, id, key, pointer) {
@@ -101,7 +111,7 @@ async function walkReachable(M, g, route, stop, walkKey = 'KeyW') {
       floorSamples++;
       minimumCeiling = Math.min(minimumCeiling, g.world.H.ceilAt(x, z) - y);
       if (!g.physics.fitsPlayer(x, y + 0.08, z) ||
-          (route.merchant && !g.world.caves.isUnder(x, y, z)) ||
+          ((route.merchant || route.spawnY === 'under') && !g.world.caves.isUnder(x, y, z)) ||
           (route.dry && g.world.waterAt(x, z, y) > y)) invalidFloorSamples++;
       if (route.passage) nearestWildStemM = Math.min(nearestWildStemM, Math.hypot(x + 38, z - 34.5));
     }
