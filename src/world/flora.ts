@@ -8,6 +8,7 @@ import { InstanceField, type KindDef } from '../render/instances';
 import { toon } from '../render/toon';
 import { waterAt } from '../render/water';
 import { DRESSING_CLEARINGS } from './dressing-clearings';
+import { shrineCoppice } from './shrine-coppice';
 import { hazelStool } from './hazel';
 import { foldedLeaf, leafShelf } from './crown';
 import { orchardGrass } from './meadow-grass';
@@ -730,6 +731,26 @@ export function buildFlora(H: Heights): Flora {
   tree('oak',24,24.9,.98,true,mulberry32(2054162773));
   if (LOOK === 'cel') {
     const leaf = toon({ vertexColors: true, wind: 0.18, mottle: 0.16, dabs: true });
+    // Several stools share a patch of shade, with daylight falling between
+    // patches. Keep the arch, brazier and whole western road inside their edges.
+    for (const variant of [0, 1]) {
+      const seed = 5649 + variant * 13;
+      field.define('shrine-coppice' + variant, {
+        geo: shrineCoppice(seed, true), far: shrineCoppice(seed, false), mat: leaf,
+        lodAt: 24, maxDist: 185, shadow: 'far',
+      });
+    }
+    const bank = mulberry32(9407);
+    for (const [x, z, size] of [
+      [-39, -8.8, 0.89], [-45, -10.5, 1.55], [-37.8, -12.7, 0.98],
+      [-36.4, -16.3, 1.47], [-40.6, -18.9, 1.48], [-33.4, -19.1, 1.09],
+      [-35.8, -23.4, 1.03], [-32.8, -25.3, 1.16], [-30.6, -28.2, 1.17],
+      [-50.9, -9.4, 1.33], [-46.1, -15.5, 1.35], [-45.5, -23.7, 1.71],
+    ]) {
+      const kind = 'shrine-coppice' + (bank() < 0.5 ? 0 : 1);
+      field.add(kind, x, H.h(x, z) - 0.13, z, bank() * Math.PI * 2,
+        size, size * (0.87 + bank() * 0.42), size, 0.84 + bank() * 0.12);
+    }
     field.define('hazel', { geo: hazelStool(true), far: hazelStool(false), mat: leaf,
       lodAt: 18, maxDist: 190, smallCells: true, shadow: 'far' });
     // Outer shoulders collect woody growth while the hollow between them
