@@ -353,7 +353,15 @@ export class Under {
       const pal = PALETTE[ZONES[Math.max(0, this.zone[k] - 1)]];
       const tall = H.ceil[k] - H.floor[k];
       let v = 0.9 + fbm(x * 0.21, z * 0.21, 2, 5) * 0.16;
-      if (roof) { col.setHex(pal[2]); v *= 0.82; }
+      if (roof) {
+        col.setHex(pal[2]); v *= 0.82;
+        // A dipping iron-rich bed shows through the roof above the arch's north flank.
+        if (x > -207 && x < -184 && z > 11 && z < 25 && y > 153) {
+          const flank = 1 - ((x + 195.5) / 11.5) ** 2 - ((z - 18) / 7) ** 2;
+          const bed = Math.max(0, 1 - Math.abs(y - 160.3 + (x + 195) * 0.19) / 3.9);
+          col.lerp(col2.setHex(0xa07d82), Math.max(0, flank) * bed);
+        }
+      }
       else {
         // soft patches (moss, sand, worn flags) over the open floor; bare rock where it climbs into a wall
         const patch = Math.min(1, Math.max(0, fbm(x * 0.045, z * 0.045, 3, 31) * 2.2 + 0.35));
