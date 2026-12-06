@@ -6,6 +6,7 @@ import { FIRES, type FireId, type FireKind } from '../data/roster';
 import { Flames, Particles, type Flame } from '../render/fx';
 import { LightPool } from '../render/globals';
 import type { WorldMap, WakeSource } from './maps';
+import type { CaveLight } from './cave-light';
 import { P } from './layout';
 
 /** Surface fires: [x, z]. Their height comes from the prop that holds them. */
@@ -32,6 +33,7 @@ export interface Fire {
   lit: boolean;
   flame: Flame;
   wake: WakeSource | null;
+  baked: CaveLight | null;
   /** seconds since lit, for the spreading light */
   age: number;
   under: boolean;
@@ -51,7 +53,7 @@ export class FireSystem {
     const size = def.kind === 'beacon' ? 4.6 : def.kind === 'hearth' ? 2.2 : def.kind === 'lantern' ? 0.9 : 1.25;
     const flame = this.flames.add(x, y, z, size, false);
     if (def.kind === 'beacon' || under) flame.steady = true;
-    const f: Fire = { id, kind: def.kind, pos: new THREE.Vector3(x, y, z), lit: false, flame, wake: null, age: 0, under, smokeT: 0 };
+    const f: Fire = { id, kind: def.kind, pos: new THREE.Vector3(x, y, z), lit: false, flame, wake: null, baked: null, age: 0, under, smokeT: 0 };
     this.fires.set(id, f);
     this.list.push(f);
     return f;
@@ -73,7 +75,13 @@ export class FireSystem {
     } else if (f.under) {
       // a hearth warms a hall and a lantern a cave; down the barrow stair each fire only wins back its own stretch of the dark
       const road = def.zone === 'barrowroads' && f.kind !== 'hearth';
-      this.world.cave.push({ x: f.pos.x, z: f.pos.z, radius: f.kind === 'hearth' ? 84 : road ? (f.kind === 'brazier' ? 27 : 34) : 56, r: road ? 0.8 : 0.95, g: road ? 0.54 : 0.72, b: road ? 0.3 : 0.46 });
+      f.baked = {
+        x: f.pos.x, y: f.pos.y, z: f.pos.z,
+        radius: f.kind === 'hearth' ? 84 : road ? (f.kind === 'brazier' ? 27 : 34) : 56,
+        verticalReach: f.kind === 'hearth' ? 9 : 5.4,
+        r: road ? 0.8 : 0.95, g: road ? 0.54 : 0.72, b: road ? 0.3 : 0.46,
+      };
+      this.world.cave.push(f.baked);
       this.world.invalidateCave();
     }
     if (!quiet) {
@@ -95,6 +103,12 @@ export class FireSystem {
     f.lit = false;
     f.flame.on = false;
     if (f.wake) { const i = this.world.wake.indexOf(f.wake); if (i >= 0) this.world.wake.splice(i, 1); f.wake = null; this.world.dirty = true; }
+    if (f.baked) {
+      const index = this.world.cave.indexOf(f.baked);
+      if (index >= 0) this.world.cave.splice(index, 1);
+      f.baked = null;
+      this.world.invalidateCave();
+    }
     if (!quiet) {
       this.particles.puff(f.pos.x, f.pos.y + 0.3, f.pos.z, 10, 0x8f96a8, 1.2, 1.4, 1.5);
       this.bus.emit('fireSnuffed', { id });

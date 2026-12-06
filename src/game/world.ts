@@ -77,7 +77,7 @@ export class World {
     this.caves = new Under(this.H);
     this.maps = buildMaps(this.H);
     G.uCaveVolume.value = buildCaveVolume(this.H);
-    this.map = new WorldMap();
+    this.map = new WorldMap(this.H);
     this.lamps = new LampMap(this.H);
     const scene = engine.scene;
     // (on a stair under the hills the wash lies on the tread a body is drawn on, not on the ramp under the steps)

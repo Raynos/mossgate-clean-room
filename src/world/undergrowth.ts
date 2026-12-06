@@ -11,6 +11,7 @@ import { matureCap, type FungusHue } from './fungus-cap';
 import { UPDRAFT_FOOT } from '../game/updraftride';
 import { ventKerb, windColumn, windRibbons } from './dressing-props';
 import type { Heights } from './heights';
+import type { CaveLight } from './cave-light';
 import { ROOMS, SHAFTS, TUNNELS, UNDER_FIRE_XZ, type Under, type UnderZone } from './under';
 
 const TAU = Math.PI * 2;
@@ -392,9 +393,12 @@ function marketVault(ps: PropSet, H: Heights): void {
   }
 }
 
+type LanternGlow = (position: THREE.Vector3, color: number, scale: number) => void;
+
 /** A hanging lantern: a little glass gourd on a thread. */
-function hangLantern(ps: PropSet, x: number, y: number, z: number, col: number, s = 1): void {
+function hangLantern(ps: PropSet, emit: LanternGlow, x: number, y: number, z: number, col: number, s = 1): void {
   ps.at(x, y, z, 0, s, () => {
+    emit(ps.world(0, 0, 0), col, s);
     ps.leaf.lathe([[.045,-.23],[.13,-.17],[.17,.07],[.095,.19]],8,[0,0,0],{color:col,glow:.82});
     ps.wood.lathe([[.05,-.27],[.12,-.22],[.14,-.17]],8,[0,0,0],{color:C.iron});
     ps.wood.lathe([[.20,.14],[.15,.20],[.045,.27]],8,[0,0,0],{color:C.iron,colorTop:C.plank});
@@ -406,13 +410,13 @@ function hangLantern(ps: PropSet, x: number, y: number, z: number, col: number, 
 }
 
 /** A string of lanterns sagging between two points. */
-function lanternString(ps: PropSet, ax: number, ay: number, az: number, bx: number, by: number, bz: number, n: number, cols: number[]): void {
+function lanternString(ps: PropSet, emit: LanternGlow, ax: number, ay: number, az: number, bx: number, by: number, bz: number, n: number, cols: number[]): void {
   let px = ax, py = ay, pz = az;
   for (let i = 1; i <= n; i++) {
     const t = i / n, sag = Math.sin(t * Math.PI) * Math.hypot(bx - ax, bz - az) * 0.13;
     const x = ax + (bx - ax) * t, y = ay + (by - ay) * t - sag, z = az + (bz - az) * t;
     ps.wood.limb(px, py, pz, x, y, z, 0.022, 0.022, 3, { color: 0x3a2c20 });
-    if (i < n) hangLantern(ps, x, y - 0.26, z, cols[i % cols.length], 0.9);
+    if (i < n) hangLantern(ps, emit, x, y - 0.26, z, cols[i % cols.length], 0.9);
     px = x; py = y; pz = z;
   }
 }
@@ -435,12 +439,17 @@ function rib(ps: PropSet, w: number, head: number, seed: number): void {
 }
 
 // ---------------------------------------------------------------- the planting
-export interface GlowPool { x: number; z: number; radius: number; r: number; g: number; b: number }
 const rgb = (hex: number, k: number): [number, number, number] => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
 
-export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, PropSet>; stars: THREE.Points; glows: GlowPool[] } {
-  const glows: GlowPool[] = [];
-  const pool = (x: number, z: number, radius: number, hex: number, k: number): void => { const [cr, cg, cb] = rgb(hex, k); glows.push({ x, z, radius, r: cr, g: cg, b: cb }); };
+export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, PropSet>; stars: THREE.Points; glows: CaveLight[] } {
+  const glows: CaveLight[] = [];
+  const pool = (x: number, z: number, radius: number, hex: number, k: number, y = H.floorAt(x, z) + 1,
+    verticalReach = Math.max(3.5, radius * 0.58)): void => {
+    const [r, g, b] = rgb(hex, k);
+    glows.push({ x, y, z, radius, verticalReach, r, g, b });
+  };
+  const lantern: LanternGlow = ({ x, y, z }, color, scale) =>
+    pool(x, z, 3.8 + scale, color, 0.42, y, 2.3 + scale * 1.4);
   const sets = new Map<UnderZone, PropSet>();
   const set = (z: UnderZone): PropSet => { let s = sets.get(z); if (!s) sets.set(z, (s = new PropSet())); return s; };
   const r = mulberry32(8807);
@@ -510,7 +519,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       if (p.head < 7 || !flat(x, z)) return;
       const h = Math.min(p.head * 0.6, 2.4 + r() * r() * 7), cr = h * (0.42 + r() * 0.2), hue = pick();
       ps.at(x, p.f, z, r() * TAU, 1, () => toadstool(ps, h, cr, hue, 0.25 + r() * 0.3 * F.lit, Math.floor(r() * 1e4), 0.06 + r() * 0.1, zone));
-      pool(x, z, cr * 2.2 + 3, HUES[hue][1], 0.75);
+      pool(x, z, cr * 2.2 + 3, HUES[hue][1], 0.75, p.f + h);
       if (cr >= 1.3) BOUNCERS.push({ x, y: p.f + h * 1.04, z, r: cr * 0.9, power: 11 + Math.min(5, h * 0.5) });
     }, 2.5);
     for (let i = 0; i < n * F.small; i++) tryAt((x, z, p) => {
@@ -523,11 +532,12 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
           return foot + capHeight <= H.ceilAt(stemX, stemZ) ? foot - p.f : null;
         }));
       // The ambient pool shades the actual rock and stair meshes.
-      pool(x, z, 4.5, HUES[hue][1], 0.6);
+      pool(x, z, 4.5, HUES[hue][1], 0.6, p.f + 0.55);
     });
     for (let i = 0; i < n * F.crystal; i++) tryAt((x, z, p) => {
-      ps.at(x, p.f, z, r() * TAU, 1, () => crystals(ps, r, 0.7 + r() * r() * 2.2, F.cry[0], F.cry[1], (0.5 + r() * 0.7) * F.lit));
-      pool(x, z, 7, F.cry[0], 0.8);
+      const yaw = r() * TAU, height = 0.7 + r() * r() * 2.2;
+      ps.at(x, p.f, z, yaw, 1, () => crystals(ps, r, height, F.cry[0], F.cry[1], (0.5 + r() * 0.7) * F.lit));
+      pool(x, z, 7, F.cry[0], 0.8, p.f + height * 0.6);
     }, 0.5, true);
     for (let i = 0; i < n * F.mites; i++) tryAt((x, z, p) => {
       const h = Math.min(p.head * 0.5, 1 + r() * r() * 5);
@@ -678,7 +688,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
         ps.leaf.ico(1,0,[lx,y,lz,0,-a,0,0.41,0.105,0.28],
           {color:0x638d7d,colorTop:0x9ac8ae,glow:j===1?0.08:0});
       }
-      if (i === 1 || i === 3) pool(x,z,8,0x86c9ac,0.55);
+      if (i === 1 || i === 3) pool(x,z,8,0x86c9ac,0.55,top - 0.45);
       ps.cyl(x,(foot+top)/2,z,0.65,(top-foot)/2);
     }
     for (let spanIndex = 1; spanIndex < 3; spanIndex++) {
@@ -716,7 +726,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
         stall(ps, cols[i][0], cols[i][1]);
         if (i % 2) { barrel(ps, 1.9, 0.3); basket(ps, -1.8, 0.5, 0, 1.1); } else { crate(ps, -1.9, 0.2); crate(ps, -1.8, 0.3, 0.7, 0.5, 0.4); basket(ps, 1.8, 0.6); }
         marketGoods(ps, i, cols[i][0], cols[i][1]);
-        for (const s of [-1, 1]) hangLantern(ps, s * 1.1, 2.2, 0.75, [0xffc46b, 0x8fe8c8][(i + (s > 0 ? 1 : 0)) % 2]);
+        for (const s of [-1, 1]) hangLantern(ps, lantern, s * 1.1, 2.2, 0.75, [0xffc46b, 0x8fe8c8][(i + (s > 0 ? 1 : 0)) % 2]);
       });
     }
     ps.spot('npc:glim', UNDER_NPCS.glim[0], fl(UNDER_NPCS.glim[0], UNDER_NPCS.glim[1]), UNDER_NPCS.glim[1], UNDER_NPCS.glim[2]);
@@ -726,10 +736,10 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       const y = fl(x, z);
       ps.wood.limb(x, y - 0.3, z, x + 0.15, y + 7.2, z, 0.16, 0.1, 5, { color: C.timber, colorTop: C.plank });
       ps.cyl(x, y + 1.5, z, 0.2, 1.6);
-      hangLantern(ps, x + 0.15, y + 7.5, z, 0xffd27a, 1.6);
+      hangLantern(ps, lantern, x + 0.15, y + 7.5, z, 0xffd27a, 1.6);
       const [nx, nz] = poles[(i + 1) % poles.length];
-      lanternString(ps, x + 0.15, y + 7.1, z, nx + 0.15, fl(nx, nz) + 7.1, nz, 9, [0xffc46b, 0xff9a6a, 0x8fe8c8, 0xffe2a0]);
-      lanternString(ps, x + 0.15, y + 7.1, z, -52, fl(-52, 18) + 9.5, 18 - 0.01 * i, 7, [0xffc46b, 0xffe2a0]);
+      lanternString(ps, lantern, x + 0.15, y + 7.1, z, nx + 0.15, fl(nx, nz) + 7.1, nz, 9, [0xffc46b, 0xff9a6a, 0x8fe8c8, 0xffe2a0]);
+      lanternString(ps, lantern, x + 0.15, y + 7.1, z, -52, fl(-52, 18) + 9.5, 18 - 0.01 * i, 7, [0xffc46b, 0xffe2a0]);
     });
     // the elder's seat: a throne of roots on a low mound
     {
@@ -738,7 +748,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
         ps.stone.cyl(2.6, 3.0, 0.4, 10, [0, -0.1, 0], { color: 0x6a5a48, colorTop: 0x9a8668, lumpy: 0.05, flat: true });
         for (let i = 0; i < 7; i++) { const a = Math.PI + (i - 3) * 0.32; ps.wood.limb(Math.sin(a) * 1.9, 0.2, Math.cos(a) * 1.9, Math.sin(a) * (1.2 - Math.abs(i - 3) * 0.1), 3.4 - Math.abs(i - 3) * 0.5, Math.cos(a) * 1.3, 0.24, 0.1, 5, { color: 0x4a3626, colorTop: 0x7a5a3a, lumpy: 0.03 }); }
         ps.leaf.ico(0.9, 1, [0, 3.5, -1.2, 0, 0, 0, 1.6, 0.6, 1], { color: 0x3f7a4a, colorTop: 0x8fd070, lumpy: 0.2 });
-        hangLantern(ps, -1.5, 2.6, -0.6, 0x8fe8c8, 1.3); hangLantern(ps, 1.5, 2.3, -0.7, 0xffc46b, 1.3);
+        hangLantern(ps, lantern, -1.5, 2.6, -0.6, 0x8fe8c8, 1.3); hangLantern(ps, lantern, 1.5, 2.3, -0.7, 0xffc46b, 1.3);
         ps.cyl(0, 0.1, 0, 2.7, 0.2);
         ps.box(0, 1.2, -1.6, 1.6, 1.4, 0.3);
         ps.spot('npc:rootwhistle', 0, 0.3, -0.3, 0);
@@ -960,7 +970,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       Gl.ico(0.2, 1, [0, 4.6, 0, 0, 0, 0, 1, 1.3, 1], { color: 0xc8f0ff });
       ps.cyl(0, 2.2, 0, 0.62, 2.2);
     });
-    pool(wx, wz, 12, 0x9ad0ff, 1.0);
+    pool(wx, wz, 12, 0x9ad0ff, 1.0, fy(wx, wz) + 4.6);
     // lamps on chains over the meeting
     ps.at(mx, 0, mz, 0, 1, () => {
       for (let q = 0; q < 5; q++) {
@@ -968,7 +978,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
         if (!H.caveOpen(mx + x, mz + z)) continue;
         const f = fy(mx + x, mz + z), c = H.ceilAt(mx + x, mz + z), y = f + Math.min(c - f - 1.6, 4.4 + (q % 3) * 0.5);
         W.limb(x, c + 0.3, z, x, y + 0.2, z, 0.02, 0.02, 3, { color: C.iron });
-        hangLantern(ps, x, y, z, q % 2 ? 0x9ad0ff : 0xd8f4ff, 1.5);
+        hangLantern(ps, lantern, x, y, z, q % 2 ? 0x9ad0ff : 0xd8f4ff, 1.5);
       }
     });
     pool(mx, mz, 15, 0x8fc8f0, 0.85);
@@ -1065,7 +1075,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
       const x = R.x + dx, z = R.z + dz;
       if (!H.caveOpen(x, z)) return;
       const f = fy(x, z), c = H.ceilAt(x, z), y = f + Math.min(c - f - 1.2, 3.5);
-      ps.at(x, 0, z, 0, 1, () => { W.limb(0, c + 0.3, 0, 0, y + 0.2, 0, 0.02, 0.02, 3, { color: C.iron }); hangLantern(ps, 0, y, 0, col, 1.4); });
+      ps.at(x, 0, z, 0, 1, () => { W.limb(0, c + 0.3, 0, 0, y + 0.2, 0, 0.02, 0.02, 3, { color: C.iron }); hangLantern(ps, lantern, 0, y, 0, col, 1.4); });
     };
 
     // -- the counting-house
@@ -1269,7 +1279,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
           for (let k = 0; k < 2; k++) Gl.cyl(0.47 - k * 0.035, 0.49 - k * 0.035, 0.05, 5, [0, 0.9 + k * 0.4, 0], { color: 0xb8a4ff }, true);
           ps.cyl(0, 1.4, 0, 0.5, 1.5);
         });
-        pool(x, z, 9, 0xffc66e, 0.9);
+        pool(x, z, 9, 0xffc66e, 0.9, fy(x, z) + 2.46);
       }
     };
     rest('landing_1', -Math.PI / 2, -0.1, Math.atan2(-34 + 42, 158 - 154), 1);

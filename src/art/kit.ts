@@ -65,7 +65,8 @@ export class PropSet {
     this.m = top.m; this.yaw = top.yaw;
   }
 
-  private world(x: number, y: number, z: number): THREE.Vector3 { return new THREE.Vector3(x, y, z).applyMatrix4(this.m); }
+  /** Resolve a light or attachment in the same placement transform as the mesh. */
+  world(x: number, y: number, z: number): THREE.Vector3 { return new THREE.Vector3(x, y, z).applyMatrix4(this.m); }
   private scaleNow(): number { return Math.hypot(this.m.elements[0], this.m.elements[1], this.m.elements[2]); }
 
   box(x: number, y: number, z: number, hx: number, hy: number, hz: number, ry = 0): void {

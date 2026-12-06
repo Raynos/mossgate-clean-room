@@ -160,8 +160,10 @@ void main() {
   vec3 col = mix(min(vCol.rgb, vec3(0.085, 0.045, 0.062)), vCol.rgb, core);
   if (vLit > 0.5) {
     vec4 w = texture2D(uWorldTex, worldUv(vWp));
-    float under = caveLightMask(vWp, false);
-    vec3 light = mix(uSkyColor * 0.9 + uSunColor * 0.45 * mix(0.34, 1.0, w.a), uCaveAmb + w.rgb * 2.0, under);
+    vec4 column = caveColumn(vWp.xz);
+    float under = caveLightMask(vWp, column, false);
+    vec3 light = uSkyColor * 0.9 + uSunColor * 0.45 * mix(0.34, 1.0, w.a);
+    if (under > 0.0) light = uCaveAmb + caveBounce(vWp, column.x);
     col *= light;
     float f = 1.0 - exp(-distance(vWp, uCamPos) * uFog.x * (1.0 + (1.0 - w.a) * 2.0));
     col = mix(col, uFogColor, f * (1.0 - under));

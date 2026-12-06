@@ -28,8 +28,10 @@ export const G = {
   uShadowMatrix: { value: new THREE.Matrix4() },
   /** x: texel size, y: strength, z: fade start (m), w: fade end (m) */
   uShadow: { value: new THREE.Vector4(1 / 2048, 1, 60, 75) },
-  /** rgb: light under the hills (x2), a: how awake the land above is */
+  /** Alpha stores how awake the land above is. */
   uWorldTex: { value: null as THREE.Texture | null },
+  /** RGB indirect light below the hills, sampled above the local cave floor. */
+  uCaveLightTex: { value: null as THREE.Data3DTexture | null },
   /** r: surface height, g: blurred surface height, b: hollowness (mist pools here) */
   uHeightTex: { value: null as THREE.Texture | null },
   /** Rooted meadow shade and the grassy skirt below each planted copse. */

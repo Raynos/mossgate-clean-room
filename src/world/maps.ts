@@ -5,6 +5,7 @@ import { fbm, hash2, sat, smoothstep, vnoise } from '../core/math';
 import { G } from '../render/globals';
 import { LOOK } from '../render/look';
 import { Heights } from './heights';
+import { CaveLightMap, type CaveLight } from './cave-light';
 import { BOG_WATER_Y, HALF, MILLPOND_Y, P, POND_Y, QUARRY_FLOOR_Y, TARN_Y, roadDist, streamDist, zoneWeights } from './layout';
 
 export const MAP_N = 256;
@@ -355,9 +356,8 @@ function boxBlur(src: Float32Array, n: number, r: number): Float32Array {
 
 // ------------------------------------------------------------------ the live world map
 export interface WakeSource { x: number; z: number; radius: number; /** 0..1, grows as the light spreads */ grow: number; }
-export interface CaveLight { x: number; z: number; radius: number; r: number; g: number; b: number; }
 
-/** rgb = light under the hills, a = how awake the land above is. Redrawn when fires change. */
+/** How awake the land above is, with a separate volumetric cave-light bake. */
 export class WorldMap {
   readonly n = MAP_N;
   readonly data = new Uint8Array(MAP_N * MAP_N * 4);
@@ -369,13 +369,16 @@ export class WorldMap {
   /** Added to wake everywhere (0 normally; 1 when the whole zone has woken). */
   baseWake = 0;
   dirty = true;
-  private caveStatic: Float32Array | null = null;
+  private readonly caveLighting: CaveLightMap;
+  private caveDirty = true;
 
-  constructor() {
+  constructor(H: Heights) {
     this.tex = new THREE.DataTexture(this.data, MAP_N, MAP_N, THREE.RGBAFormat, THREE.UnsignedByteType);
     this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter;
     this.tex.needsUpdate = true;
     G.uWorldTex.value = this.tex;
+    this.caveLighting = new CaveLightMap(H, this.n);
+    G.uCaveLightTex.value = this.caveLighting.texture;
   }
 
   /** How awake the land is at a point, from the CPU copy. */
@@ -387,45 +390,16 @@ export class WorldMap {
   }
 
   /** Call after changing cave lights. */
-  invalidateCave(): void { this.caveStatic = null; this.dirty = true; }
+  invalidateCave(): void { this.caveDirty = true; }
 
   update(): void {
+    if (this.caveDirty) {
+      this.caveLighting.update(this.ambient, this.cave);
+      this.caveDirty = false;
+    }
     if (!this.dirty) return;
     this.dirty = false;
     const n = this.n, d = this.data;
-    if (!this.caveStatic) {
-      const cs = (this.caveStatic = new Float32Array(n * n * 3));
-      for (const L of this.ambient) {
-        const r = L.radius;
-        const i0 = Math.max(0, Math.floor(((L.x - r + HALF) / 500) * n)), i1 = Math.min(n - 1, Math.ceil(((L.x + r + HALF) / 500) * n));
-        const j0 = Math.max(0, Math.floor(((L.z - r + HALF) / 500) * n)), j1 = Math.min(n - 1, Math.ceil(((L.z + r + HALF) / 500) * n));
-        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-          const x = -HALF + ((i + 0.5) / n) * 500, z = -HALF + ((j + 0.5) / n) * 500;
-          const t = 1 - Math.hypot(x - L.x, z - L.z) / r;
-          if (t <= 0) continue;
-          const a = Math.min(1, t * 2.2), k = (j * n + i) * 3;
-          cs[k] = Math.max(cs[k], L.r * a); cs[k + 1] = Math.max(cs[k + 1], L.g * a); cs[k + 2] = Math.max(cs[k + 2], L.b * a);
-        }
-      }
-      for (const L of this.cave) {
-        const r = L.radius;
-        const i0 = Math.max(0, Math.floor(((L.x - r + HALF) / 500) * n)), i1 = Math.min(n - 1, Math.ceil(((L.x + r + HALF) / 500) * n));
-        const j0 = Math.max(0, Math.floor(((L.z - r + HALF) / 500) * n)), j1 = Math.min(n - 1, Math.ceil(((L.z + r + HALF) / 500) * n));
-        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-          const x = -HALF + ((i + 0.5) / n) * 500, z = -HALF + ((j + 0.5) / n) * 500;
-          const t = 1 - Math.hypot(x - L.x, z - L.z) / r;
-          if (t <= 0) continue;
-          const a = t * t * (3 - 2 * t);
-          const k = (j * n + i) * 3;
-          cs[k] += L.r * a; cs[k + 1] += L.g * a; cs[k + 2] += L.b * a;
-        }
-      }
-      for (let k = 0; k < n * n; k++) {
-        d[k * 4] = Math.min(255, cs[k * 3] * 127.5);
-        d[k * 4 + 1] = Math.min(255, cs[k * 3 + 1] * 127.5);
-        d[k * 4 + 2] = Math.min(255, cs[k * 3 + 2] * 127.5);
-      }
-    }
     const base = this.baseWake * 255;
     for (let k = 0; k < n * n; k++) d[k * 4 + 3] = base;
     for (const s of this.wake) {

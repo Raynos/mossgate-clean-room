@@ -4,6 +4,7 @@
 
 import { LOOK_DEFINES, LOOK_FOG, LOOK_FOG_CALL, LOOK_LIGHT, LOOK_SHADE_CALL, LOOK_SURFACE } from './look';
 import { CAVE_SHELL_EPSILON, CELL } from '../world/heights';
+import { CAVE_LIGHT_LEVELS, CAVE_LIGHT_STEP } from '../world/cave-light';
 import { HALF } from '../world/layout';
 
 export const UNIFORMS = /* glsl */ `${LOOK_DEFINES}
@@ -27,6 +28,7 @@ uniform highp sampler2DShadow uShadowMap;
 uniform mat4 uShadowMatrix;
 uniform vec4 uShadow;
 uniform sampler2D uWorldTex;
+uniform highp sampler3D uCaveLightTex;
 uniform sampler2D uHeightTex;
 uniform sampler2D uNoiseTex;
 uniform sampler2D uLampTex;
@@ -72,8 +74,12 @@ vec4 caveColumn(vec2 xz) {
   return vec4(d + (c - d) * (1.0 - f.x) + (b - d) * (1.0 - f.y), float((cut >> 1) & 1));
 }
 
-float caveLightMask(vec3 wp, bool shell) {
-  vec4 column = caveColumn(wp.xz);
+vec3 caveBounce(vec3 wp, float floorHeight) {
+  float level = max(0.0, (wp.y - floorHeight) / ${CAVE_LIGHT_STEP}.0);
+  return texture(uCaveLightTex, vec3(worldUv(wp), (level + 0.5) / ${CAVE_LIGHT_LEVELS}.0)).rgb * 2.0;
+}
+
+float caveLightMask(vec3 wp, vec4 column, bool shell) {
   float top = mix(min(column.y, column.z), column.z, column.w);
   if (!shell && (column.y - column.x <= 0.6 || wp.y < column.x - ${CAVE_SHELL_EPSILON}
       || wp.y >= column.z || wp.y > top + ${CAVE_SHELL_EPSILON})) return 0.0;
@@ -128,13 +134,17 @@ Place placeAt(vec3 wp) {
   p.wake = max(w.a, alt) * (1.0 - uFog.z);
   #ifdef SURFACE
     p.under = 0.0;
-  #elif defined(CAVE_SHELL)
-    // The mesh includes the bank where floor and ceiling converge to a shared edge.
-    p.under = caveLightMask(wp, true);
+    p.caveLight = vec3(0.0);
   #else
-    p.under = caveLightMask(wp, false);
+    vec4 column = caveColumn(wp.xz);
+    #ifdef CAVE_SHELL
+      // The mesh includes the bank where floor and ceiling converge to a shared edge.
+      p.under = caveLightMask(wp, column, true);
+    #else
+      p.under = caveLightMask(wp, column, false);
+    #endif
+    p.caveLight = p.under > 0.0 ? caveBounce(wp, column.x) : vec3(0.0);
   #endif
-  p.caveLight = w.rgb * 2.0;
   p.hollow = h.b;
   p.ground = h.r;
   p.canopyLight = h.a;

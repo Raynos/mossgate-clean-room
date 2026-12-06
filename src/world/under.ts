@@ -18,6 +18,7 @@ import { G } from '../render/globals';
 import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
 import { toon } from '../render/toon';
 import { CELL, GRID_N, HOLE_A, HOLE_B, type Heights } from './heights';
+import type { CaveLight } from './cave-light';
 import { stairTreads, TreadIndex } from './treads';
 import { HALF, roadDist } from './layout';
 
@@ -522,7 +523,8 @@ export class Under {
             float bend = sin(flow.x + sin(flow.y * 1.6 + uTime*.53)) +
                          cos(flow.y + sin(flow.x * .88 - uTime*.42));
             float lacing = (1.0-smoothstep(.035,.115,abs(bend))) * calm;
-            vec3 reflected = texture2D(uWorldTex, worldUv(vWp) + V.xz*.026 + rip*.005).rgb;
+            vec2 reflectedXz = vWp.xz + (V.xz * .026 + rip * .005) * 500.0;
+            vec3 reflected = caveBounce(vec3(reflectedXz.x, vWp.y, reflectedXz.y), caveColumn(reflectedXz).x) * 0.5;
             col = mix(body * vec3(.62,1.28,1.22), ref*.65 + reflected*vec3(.26,.58,.61), fres*.68);
             col += lacing * (.10 + light * .62) * mix(.54,.17,dz);
             col += pts * glint * .54;
@@ -584,18 +586,27 @@ export class Under {
   }
 
   /** Each place under the hills has a little light of its own, so nothing down there is ever simply black. */
-  ambientLights(): { x: number; z: number; radius: number; r: number; g: number; b: number }[] {
-    const out: { x: number; z: number; radius: number; r: number; g: number; b: number }[] = [];
+  ambientLights(): CaveLight[] {
+    const out: CaveLight[] = [];
     for (const R of ROOMS) {
       // the Sunken Mill keeps its dark until a flame finds the wheel
       const c = ZONE_GLOW[R.zone], k = R.id === 'sunken_mill' ? 0.3 : 1;
-      out.push({ x: R.x, z: R.z, radius: Math.max(R.r, R.rz ?? 0) * 1.45 + 6, r: c[0] * k, g: c[1] * k, b: c[2] * k });
+      out.push({
+        x: R.x, y: this.H.floorAt(R.x, R.z) + 1, z: R.z, radius: Math.max(R.r, R.rz ?? 0) * 1.45 + 6,
+        verticalReach: 7, r: c[0] * k, g: c[1] * k, b: c[2] * k,
+      });
     }
     for (const T of TUNNELS) {
       const c = ZONE_GLOW[T.zone];
       for (let q = 0; q < T.pts.length - 1; q++) {
         const a = T.pts[q], b = T.pts[q + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(len / 9));
-        for (let i = 0; i <= n; i++) out.push({ x: a[0] + ((b[0] - a[0]) * i) / n, z: a[1] + ((b[1] - a[1]) * i) / n, radius: T.w * 2 + 9, r: c[0] * 0.5, g: c[1] * 0.5, b: c[2] * 0.5 });
+        for (let i = 0; i <= n; i++) {
+          const x = a[0] + ((b[0] - a[0]) * i) / n, z = a[1] + ((b[1] - a[1]) * i) / n;
+          out.push({
+            x, y: this.H.floorAt(x, z) + 1, z, radius: T.w * 2 + 9,
+            verticalReach: 5, r: c[0] * 0.5, g: c[1] * 0.5, b: c[2] * 0.5,
+          });
+        }
       }
     }
     return out;
