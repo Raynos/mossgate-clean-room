@@ -4,12 +4,13 @@ import { Geo, type PartOpts } from './geo';
 
 type Surface = (u: number, v: number) => THREE.Vector3;
 type Paint = (u: number, v: number) => THREE.Color;
+type ShapeNormal = (p: THREE.Vector3, n: THREE.Vector3) => void;
 const point = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const pigment = (hex: number) => new THREE.Color(hex);
 const blend = THREE.MathUtils.lerp;
 const clamp = THREE.MathUtils.clamp;
 
-function patch(g: Geo, cols: number, rows: number, sample: Surface, opts: PartOpts, paint?: Paint): void {
+function patch(g: Geo, cols: number, rows: number, sample: Surface, opts: PartOpts, paint?: Paint, shapeNormal?: ShapeNormal): void {
   const positions: number[] = [], indices: number[] = [], colors: number[] = [];
   for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
     const u = i / cols, v = j / rows;
@@ -25,14 +26,22 @@ function patch(g: Geo, cols: number, rows: number, sample: Surface, opts: PartOp
   if (paint) geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geo.setIndex(indices);
   geo.computeVertexNormals();
+  if (shapeNormal) {
+    const normal = geo.getAttribute('normal'), position = geo.getAttribute('position');
+    const p = new THREE.Vector3(), n = new THREE.Vector3();
+    for (let i = 0; i < position.count; i++) {
+      shapeNormal(p.fromBufferAttribute(position, i), n.fromBufferAttribute(normal, i));
+      normal.setXYZ(i, n.x, n.y, n.z);
+    }
+  }
   g.add(geo, { ...opts, painted: !!paint });
   geo.dispose();
 }
 
 // Horizontal sections carry the full cheek forward above a short rounded chin.
 const skull = [
-  [-0.192, 0.007, 0.011, 0.082], [-0.183, 0.083, 0.077, 0.079],
-  [-0.153, 0.156, 0.144, 0.054], [-0.103, 0.211, 0.182, 0.042],
+  [-0.192, 0.007, 0.011, 0.082], [-0.181, 0.076, 0.073, 0.080],
+  [-0.150, 0.147, 0.147, 0.057], [-0.102, 0.208, 0.184, 0.042],
   [-0.050, 0.239, 0.207, 0.025], [0.005, 0.241, 0.215, 0.015],
   [0.096, 0.228, 0.209, 0.010], [0.158, 0.191, 0.181, 0.002],
   [0.205, 0.120, 0.126, -0.006], [0.226, 0.006, 0.008, -0.008],
@@ -47,9 +56,10 @@ function section(y: number) {
 
 const gaussian = (x: number, y: number) => Math.exp(-x * x - y * y);
 function relief(x: number, y: number) {
-  return 0.019 * gaussian(x / 0.024, (y + 0.044) / 0.020)
-    + 0.008 * gaussian(x / 0.025, (y + 0.020) / 0.048)
-    + 0.009 * gaussian((Math.abs(x) - 0.148) / 0.048, (y + 0.061) / 0.035);
+  return 0.022 * gaussian((x - 0.002) / 0.021, (y + 0.044) / 0.019)
+    + 0.009 * gaussian(x / 0.017, (y + 0.020) / 0.043)
+    + 0.009 * gaussian((Math.abs(x) - 0.149) / 0.053, (y + 0.059) / 0.034)
+    - 0.008 * gaussian((Math.abs(x) - 0.105) / 0.051, (y - 0.011) / 0.044);
 }
 
 function faceDepth(x: number, y: number) {
@@ -57,24 +67,97 @@ function faceDepth(x: number, y: number) {
   return center + rz * Math.sqrt(Math.max(0, 1 - (x / rx) ** 2)) + relief(x, y);
 }
 
+// The iris, pupil, reflections and upper lash share one eyelid surface. Each
+// texel uses the same aperture as the mesh; mip levels keep the shapes together
+// when the face occupies only a few screen pixels.
+const eyeHalfWidth = 0.045;
+
+function aperture(t: number) {
+  const arch = Math.max(0, Math.sin(Math.PI * t)), corner = -0.005 + 0.016 * t;
+  const bottom = corner - 0.044 * arch ** 0.58 * (1.02 - 0.07 * t);
+  const lash = corner + 0.052 * arch ** 0.67 * (1.08 - 0.12 * t);
+  const thickness = 0.002 + 0.009 * arch ** 0.64 + 0.002 * t;
+  return {bottom, lash, top: lash + thickness};
+}
+
+let eyeTexture: THREE.DataTexture | undefined;
+function paintedEyes(): THREE.DataTexture {
+  if (eyeTexture) return eyeTexture;
+  const size = 128, data = new Uint8Array(2 * size * size * 4);
+  const sclera = pigment(0xfff4df), shade = pigment(0xcbb3a1), upper = pigment(0x4b3430);
+  const amber = pigment(0xad7350), rim = pigment(0x5b392e), pupil = pigment(0x2b2425);
+  const gloss = pigment(0xfffae8), bounce = pigment(0xe9af70), ink = pigment(0x38272a);
+  const c = new THREE.Color(), mask = THREE.MathUtils.smoothstep;
+  const ellipse = (x: number, y: number, w: number, h: number) => Math.hypot(x / w, y / h);
+  for (let j = 0; j < size; j++) for (let i = 0; i < size * 2; i++) {
+    const side = i < size ? -1 : 1, t = (i % size) / (size - 1), v = j / (size - 1);
+    const {bottom, lash, top} = aperture(t), x = (2 * t - 1) * eyeHalfWidth, y = blend(bottom, top, v);
+    c.copy(sclera).lerp(shade, 0.67 * mask(y - lash, -0.018, 0));
+    const dx = x + 0.002, iris = ellipse(dx, y - 0.006, 0.033, 0.057);
+    if (iris < 1) {
+      c.copy(upper).lerp(amber, 0.82 * (1 - mask(y, -0.032, 0.010)))
+        .lerp(rim, mask(iris, 0.88, 1) * 0.89);
+      c.lerp(pupil, 1 - mask(ellipse(dx, y - 0.010, 0.020, 0.029), 0.91, 1.04));
+      c.lerp(bounce, 0.53 * (1 - mask(ellipse(dx + side * 0.012, y + 0.024, 0.0036, 0.0040), 0.62, 1.1)));
+      c.lerp(gloss, 1 - mask(ellipse(dx - side * 0.009, y - 0.029, 0.0067, 0.0082), 0.64, 1.06));
+    }
+    c.lerp(ink, mask(y - lash, -0.0015, 0.0003));
+    c.convertLinearToSRGB();
+    const k = 4 * (j * size * 2 + i);
+    data[k] = Math.round(255 * c.r); data[k + 1] = Math.round(255 * c.g);
+    data[k + 2] = Math.round(255 * c.b); data[k + 3] = 255;
+  }
+  eyeTexture = new THREE.DataTexture(data, size * 2, size);
+  eyeTexture.colorSpace = THREE.SRGBColorSpace;
+  eyeTexture.generateMipmaps = true;
+  eyeTexture.minFilter = THREE.LinearMipmapLinearFilter;
+  eyeTexture.magFilter = THREE.LinearFilter;
+  eyeTexture.needsUpdate = true;
+  return eyeTexture;
+}
+
+export function paintLamplighterEyes(material: THREE.ShaderMaterial) {
+  material.uniforms.uEyePaint = {value: paintedEyes()};
+  material.fragmentShader = 'uniform sampler2D uEyePaint;\n' + material.fragmentShader.replace(
+    'vec3 albedo = vCol * uTint;',
+    'vec3 albedo = (vCol.b < 0.0 ? texture2D(uEyePaint, vCol.rg).rgb : vCol) * uTint;'
+  );
+}
+
 export function lamplighterFace(g: Geo, hy: number, skin: number,
   bones: { head: number; lids: number; brow: number; mouth: number; eyeL: number; eyeR: number }): void {
   const {head, brow, lids, mouth} = bones;
-  const skinPaint = pigment(skin), flush = pigment(0xf39280), rose = pigment(0xe77969);
+  const step = THREE.MathUtils.smoothstep;
+  const skinPaint = pigment(skin).lerp(pigment(0xffdcab), 0.37);
+  const warm = pigment(0xe8a27f), coral = pigment(0xe77b67);
+  const sidePlane = (x: number, y: number) =>
+    step(Math.abs(x) + 0.42 * Math.max(0, -y - 0.052), 0.143, 0.183);
+  // Keep one light direction across the central facial plane. The cheek
+  // turns toward the ear and the jaw turns underneath in narrower bands.
+  // All paint sitting on the cheek receives the same incident light.
+  const shapeNormal: ShapeNormal = (p, n) => {
+    const y = p.y - hy, cheek = sidePlane(p.x, y), under = step(-y + 0.18 * Math.abs(p.x), 0.128, 0.183);
+    const front = step(n.z, 0.02, 0.45);
+    const plane = point(Math.sign(p.x) * (0.10 * Math.abs(p.x) / 0.20 + 0.70 * cheek),
+      0.05 - 0.78 * under + 0.10 * step(y, 0.045, 0.17), 1 - 0.27 * cheek).normalize();
+    n.lerp(plane, 0.94 * front).normalize();
+  };
+  const faceAngle = (u: number) => (u - 0.5) * Math.PI * (1.22 + 0.78 * (Math.abs(u - 0.5) * 2) ** 3);
   const sampleSkin = (u: number, v: number) => {
-    // Concentrate the samples at the eyes and nose. The back of the skull sits under hair.
-    const angle = (u - 0.5) * Math.PI * (1.22 + 0.78 * (Math.abs(u - 0.5) * 2) ** 3), y = blend(skull[0][0], skull[skull.length - 1][0], v);
-    const [rx, rz, center] = section(y), x = rx * Math.sin(angle), front = Math.cos(angle);
+    const a = faceAngle(u), y = blend(skull[0][0], skull[skull.length - 1][0], v);
+    const [rx, rz, center] = section(y), x = rx * Math.sin(a), front = Math.cos(a);
     return point(x, hy + y, center + rz * front + relief(x, y) * Math.max(front, 0) ** 0.1);
   };
   patch(g, 54, 38, sampleSkin, {bone: head}, (u, v) => {
-    const p = sampleSkin(u, v), y = p.y - hy;
-    const cheek = gaussian((Math.abs(p.x) - 0.159) / 0.039, (y + 0.065) / 0.025);
-    const nose = gaussian(p.x / 0.024, (y + 0.048) / 0.015);
-    const front = Math.max(0, Math.cos((u - 0.5) * 2 * Math.PI));
-    return skinPaint.clone().lerp(flush, front * (0.52 * cheek + 0.56 * nose))
-      .lerp(rose, front * THREE.MathUtils.smoothstep(cheek, 0.43, 0.77) * 0.85);
-  });
+    const p = sampleSkin(u, v), y = p.y - hy, front = Math.max(0, Math.cos(faceAngle(u)));
+    const jaw = step(-y + 0.30 * Math.abs(p.x), 0.147, 0.166);
+    const fringeEdge = 0.127 - 0.054 * gaussian((p.x - 0.040) / 0.035, 0)
+      - 0.034 * gaussian((p.x + 0.143) / 0.063, 0) - 0.025 * gaussian((p.x - 0.162) / 0.050, 0);
+    const fringe = step(y, fringeEdge - 0.007, fringeEdge + 0.005) * front;
+    const cheek = gaussian((Math.abs(p.x) - 0.161) / 0.044, (y + 0.059) / 0.030);
+    return skinPaint.clone().lerp(warm, Math.min(0.80, 0.34 * sidePlane(p.x, y) + 0.36 * jaw + 0.34 * fringe))
+      .lerp(coral, 0.19 * cheek * front);
+  }, shapeNormal);
 
   // Every strip is wound across the screen from left to right. Marks remain
   // flush with the cheek, so their edges do not get a second silhouette in ink.
@@ -83,58 +166,68 @@ export function lamplighterFace(g: Geo, hy: number, skin: number,
     patch(g, 18, 2, (u, v) => {
       const x = blend(x0, x1, u), [lo, hi] = bounds(x, u), y = blend(lo, hi, v);
       return point(x, hy + y, faceDepth(x, y) + (typeof lift === 'number' ? lift : lift(y)));
-    }, {bone, color}, paint);
+    }, {bone, color}, paint, shapeNormal);
   }
-  function oval(bone: number, cx: number, cy: number, w: number, h: number, z: number, color: number) {
-    strip(cx - w, cx + w, (_, u) => {
-      const span = h * Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2));
-      return [cy - span, cy + span];
-    }, z, bone, color);
-  }
-
   for (const s of [-1, 1]) {
-    const cheekX = s * 0.161;
-    strip(cheekX - 0.027, cheekX + 0.027, (x, u) => {
-      const arc = 0.020 * Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)), y = -0.064 + s * (x - cheekX) * 0.09;
-      return [y - arc, y + arc];
-    }, 0.002, head, 0xe98779);
-    const eye = s > 0 ? bones.eyeL : bones.eyeR;
-    const cx = s * 0.093, cy = 0.001, halfW = 0.048;
-    const outline = (x: number): [number, number] => {
-      const t = (x - cx) / halfW, arc = Math.sqrt(Math.max(0, 1 - t * t));
-      const tilt = s * t * 0.006;
-      return [cy + tilt - 0.044 * arc, cy + tilt + 0.052 * arc];
-    };
-    strip(cx - halfW, cx + halfW, outline, 0.0028, eye, 0xfff0d9);
-    const ink = pigment(0x38252b), honey = pigment(0x8c583e);
-    const irisX = cx - s * 0.003, irisW = 0.034;
-    strip(irisX - irisW, irisX + irisW, (x, u) => {
-      const arc = Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)), [lo, hi] = outline(x);
-      return [Math.max(lo + 0.001, cy + 0.006 - 0.047 * arc), Math.min(hi, cy + 0.006 + 0.056 * arc)];
-    }, 0.0039, eye, 0xffffff, (_, v) => honey.clone().lerp(ink, THREE.MathUtils.smoothstep(v, 0.12, 0.72)));
-    oval(eye, irisX, cy + 0.011, 0.021, 0.032, 0.0051, 0x33232a);
-    oval(eye, irisX - 0.010, cy + 0.029, 0.0090, 0.0105, 0.0065, 0xfff6dc);
-    oval(eye, irisX + 0.013, cy - 0.017, 0.0031, 0.0038, 0.0065, 0xffdc97);
-    strip(cx - halfW, cx + halfW, (x, u) => {
-      const hi = outline(x)[1], outer = s > 0 ? u : 1 - u;
-      const width = Math.sin(Math.PI * u) ** 0.54 * (0.008 + 0.009 * outer);
-      return [hi - width * 0.6, hi + width * 0.4];
-    }, 0.007, eye, 0x38242b);
-    strip(cx - halfW, cx + halfW, (x, u) => {
-      const arc = Math.sin(Math.PI * u), y = 0.061 + arc * 0.015 + s * (x - cx) * 0.11;
-      return [y, y + 0.015 * arc ** 0.65];
-    }, 0.005, brow, 0x65402e);
+    // The ear turns toward the cheek. Its rolled rim catches the sky, with
+    // a warm hollow that remains visible between the two hooked side locks.
+    const earRings = [[1, -0.009], [0.88, 0.004], [0.72, 0.009], [0.54, 0.006], [0.30, 0.004], [0, 0.004]];
+    patch(g, 18, earRings.length - 1, (u, v) => {
+      const a = u * 2 * Math.PI, [r, depth] = earRings[Math.round(v * (earRings.length - 1))];
+      const t = Math.cos(a) * r * 0.039 + s * 0.008 * (1 - r), up = Math.sin(a) * r * 0.048 - 0.006 * (1 - r);
+      return point(s * (0.240 + 0.88 * depth) + 0.49 * t, hy - 0.041 + up,
+        0.070 + 0.49 * depth - s * 0.88 * t);
+    }, {bone: head}, (u, v) => {
+      const hollow = Math.sin(v * Math.PI) ** 1.2 * step(v, 0.28, 0.65);
+      return skinPaint.clone().lerp(warm, 0.12 + 0.42 * hollow)
+        .lerp(pigment(0xb67a59), hollow * (0.18 + 0.24 * Math.sin(u * 2 * Math.PI)));
+    });
+    patch(g, 2, 9, (u, v) => {
+      const arc = Math.sin(Math.PI * v), t = s * (0.010 + 0.010 * arc - 0.019 * v)
+        + (u - 0.5) * 0.005 * arc;
+      return point(s * 0.249 + 0.49 * t, hy - 0.054 + 0.036 * v, 0.075 - s * 0.88 * t);
+    }, {bone: head, color: 0xbf8368});
+    const cheekX = s * 0.163;
+    strip(cheekX - 0.023, cheekX + 0.023, (x, u) => {
+      const t = s * (2 * u - 1);
+      const arc = Math.sqrt(Math.max(0, 1 - t * t)), y = -0.060 + s * (x - cheekX) * 0.18;
+      return [y - 0.020 * arc, y + 0.023 * arc * (0.90 - 0.10 * t)];
+    }, 0.002, head, 0xffffff, (u, v) => coral.clone().lerp(pigment(0xf3a089), 0.24 * (1 - v) + 0.10 * u));
 
-    // At full closure the compressed eye meets this upturned lower lash.
+    const eye = s > 0 ? bones.eyeL : bones.eyeR;
+    const cx = s * 0.095, halfW = eyeHalfWidth;
+    patch(g, 22, 8, (u, v) => {
+      const t = s > 0 ? u : 1 - u, {bottom, top} = aperture(t);
+      const x = cx + (2 * u - 1) * halfW, y = blend(bottom, top, v);
+      return point(x, hy + y, faceDepth(x, y) + 0.003);
+    }, {bone: eye}, (u, v) => {
+      const t = s > 0 ? u : 1 - u;
+      // Only the two eye patches use negative blue. Red and green address
+      // texel centres in the shared paint, carried by the existing blink bones.
+      return new THREE.Color().setRGB(((s > 0 ? 128 : 0) + 0.5 + t * 127) / 256,
+        (0.5 + v * 127) / 128, -1);
+    }, shapeNormal);
+    strip(cx - 0.049, cx + 0.055, x => {
+      const t = clamp((s * (x - cx) + 0.051) / 0.103, 0, 1), arch = Math.sin(Math.PI * t);
+      const y = 0.059 + 0.013 * Math.min(1, t * 3.1) - 0.014 * Math.max(0, (t - 0.64) / 0.36);
+      return [y, y + (0.019 - 0.007 * t) * arch ** 0.44];
+    }, 0.005, brow, 0x503329);
     strip(cx - halfW, cx + halfW, (_, u) => {
       const arc = Math.sin(Math.PI * u), y = -0.008 - arc * 0.009;
       return [y, y + 0.0055 * arc];
     }, -0.017, lids, 0x644039);
   }
-  strip(-0.043, 0.054, (_, u) => {
-    const arc = Math.sin(Math.PI * u), y = -0.088 - 0.017 * arc + 0.006 * u;
-    return [y - arc * 0.0075, y];
-  }, 0.004, mouth, 0x994f48);
+
+  // A single warm hook describes the turning plane of the nose.
+  patch(g, 2, 9, (u, v) => {
+    const arc = Math.sin(Math.PI * v), x = 0.002 + 0.011 * arc - 0.003 * v
+      + (u - 0.5) * 0.0065 * arc ** 0.7, y = -0.054 + 0.026 * v;
+    return point(x, hy + y, faceDepth(x, y) + 0.0028);
+  }, {bone: head, color: 0xa77251}, undefined, shapeNormal);
+  strip(-0.047, 0.054, (_, u) => {
+    const arc = Math.sin(Math.PI * u), y = -0.088 - 0.014 * arc + 0.004 * u;
+    return [y - arc ** 0.58 * 0.0065, y];
+  }, 0.004, mouth, 0x89513e);
 }
 
 type Knot = [x: number, y: number, z: number, width: number];

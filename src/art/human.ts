@@ -5,7 +5,7 @@ import type { NpcId, WeaponId } from '../data/roster';
 import { castShadow } from '../render/engine';
 import { glow, outlineMaterial, toon } from '../render/toon';
 import { Geo } from './geo';
-import { foldedCap, lamplighterFace, lamplighterFringe, lamplighterHairline } from './lamplighter-head';
+import { foldedCap, lamplighterFace, paintLamplighterEyes, lamplighterFringe, lamplighterHairline } from './lamplighter-head';
 import { shoulderMantle, wrappedScarf } from './mantle';
 import { clip, play, Rig, type BoneDef, type Clip, type Key, type V3 } from './rig';
 
@@ -257,8 +257,8 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
   const noseKind = fseed === 0 ? 0 : Math.floor(fv() * 4), blush = fseed === 0 || fv() < 0.6, ruddy = fseed !== 0 && fv() < 0.28;
   const mouthW = fseed === 0 ? 1.15 : 0.8 + fv() * 0.85, mouthX = fseed === 0 ? 0.004 : (fv() - 0.5) * 0.02;
   for (const s of [1, -1]) {
-    g.sphere(0.05, [s * 0.228, hy - 0.01, 0, 0, 0, 0, 0.45, 1, 0.8], { color: shade(skin, 0.9), bone: B.Head }, 5, 4);
     if (lamplighter) continue;
+    g.sphere(0.05, [s * 0.228, hy - 0.01, 0, 0, 0, 0, 0.45, 1, 0.8], { color: shade(skin, 0.9), bone: B.Head }, 5, 4);
     const pale = L.mossy ? 0xecf7bc : 0xffecd8;
     const iris = tint(hair, 0.78, 0.67, 0.57);
     if (L.tradeKit === 'wren') {
@@ -524,6 +524,7 @@ export function buildHuman(look: HumanLook = HERO_LOOK): Rig {
     {name: 'eyeR', parent: B.Head, at: [-eyeGap, hy - 0.003, 0.186]},
   ]) : BONES;
   const rig = new Rig(bones, g, { outline: lamplighter ? 0.0095 : 0.012, mat: toon({ vertexColors: true, rim: 0.35, side: THREE.DoubleSide, hide: 5 }) });
+  if (lamplighter) paintLamplighterEyes(rig.mat);
   rig.root.userData.lamplighter = lamplighter;
   rig.root.scale.setScalar(L.size ?? 1);
   return rig;
