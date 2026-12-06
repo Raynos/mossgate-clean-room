@@ -2,6 +2,7 @@
 // far country beyond the cube's edge (scenery only).
 import * as THREE from 'three';
 import { fbm, mulberry32, ridged, smoothstep } from '../core/math';
+import { rockCleavage } from '../art/rock-cleavage';
 import { Geo } from '../art/geo';
 import { toon } from '../render/toon';
 import { castShadow } from '../render/engine';
@@ -53,6 +54,7 @@ ${LIGHTING}
 ${GROVE_LIGHT}
 ${FOG}
 #ifdef LOOK_CEL
+uniform sampler2D uCleavage;
 float wetLampGlint(vec2 tap, vec3 point, vec3 reflected) {
   vec4 lamp = texture2D(uWetLampTex, tap);
   vec3 toLamp = lamp.xyz - point;
@@ -483,6 +485,20 @@ void main() {
     face = mix(face,vec3(0.062,0.081,0.094),min(0.76,0.72*bedOpen+0.74*jointOpen));
     face += vec3(0.092,0.082,0.055)*lip;
     vec3 chippedN = normalize(N+vec3(-0.15,0.07,0.11)*(slabId-0.42));
+    // At arm's length, exposed flakes reveal a second, much finer dip.
+    // Blend the two strikes around the cliff so the study has no UV seam.
+    float handRange = 1.0-smoothstep(2.5,8.0,distance(uCamPos,vWp));
+    if (handRange > 0.0) {
+      float downDip = dot(vWp,vec3(0.15,0.65,-0.22));
+      vec2 warpUV = (pigment-0.5)*0.035;
+      vec4 flakes = mix(texture2D(uCleavage,vec2(vWp.x*0.615,downDip)+warpUV),
+                        texture2D(uCleavage,vec2(vWp.z*0.615,downDip)+warpUV+0.27),
+                        smoothstep(-0.30,0.30,abs(N.x)-abs(N.z))) - 0.5;
+      face *= mix(vec3(1.0),vec3(0.59,0.72,0.91),handRange);
+      face *= 1.0+handRange*(flakes.b*2.1+flakes.a*0.23);
+      face += vec3(0.075,0.079,0.081)*handRange*smoothstep(0.14,0.34,flakes.a);
+      chippedN = normalize(chippedN+handRange*vec3(flakes.r*0.98, flakes.g*1.25,-flakes.r*0.81));
+    }
     // cliffWeight is applied after lighting. Divide by its remaining
     // coverage so the mineral pigment keeps its original share of the face.
     float pigmentWeight = detailWeight / (1.0-cliffWeight);
@@ -701,6 +717,7 @@ export function terrainMaterial(maps: Maps, rootCover?: Float32Array): THREE.Sha
   return new THREE.ShaderMaterial({
     uniforms: {
       ...G,
+      uCleavage: { value: LOOK === 'cel' ? rockCleavage() : null },
       uBiomeTex: { value: maps.biomeTex },
       uMarshTex: { value: maps.marshTex },
       uEarthTex: { value: maps.earthTex },
