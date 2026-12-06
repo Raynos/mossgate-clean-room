@@ -30,18 +30,18 @@ export function rootArchBanks(ps: PropSet, H: Heights, passage: Tunnel): void {
     };
     const bark = { color: 0x68513f, colorTop: 0xb79968 };
     // The wide toe divides around the mineral seam and narrows at the
-    // shoulder. The main rib crosses high, then disappears into the vault.
-    const [vaultX, vaultZ] = point(along + 3.4, -3.9 * side);
+    // shoulder. The rib turns up into the side of the vault over its own bank.
+    const [vaultX, vaultZ] = point(along + 2.65, 2.42 * side);
     const vaultY = H.ceilAt(vaultX, vaultZ) + 0.55;
     const bole = [
       foot(5.0, -2.6, 0.52),
       knot(4.52, -1.4, 1.05, 0.79),
       knot(4.13, -0.25, 2.5, 0.69),
       knot(3.81, 0.34, crown * 0.57, 0.58),
-      knot(2.58, 0.58, crown * 0.81, 0.48),
-      knot(0.66, 1.43, crown * 0.97, 0.4),
-      knot(-1.65, 2.25, crown + 0.1, 0.35),
-      knot(-3.05, 2.78, crown + 0.32 * (vaultY - base - crown), 0.31),
+      knot(3.34, 0.70, crown * 0.83, 0.45),
+      knot(2.97, 1.25, crown * 0.98, 0.36),
+      knot(2.69, 1.93, crown + 0.15, 0.29),
+      knot(2.50, 2.21, crown + 0.32 * (vaultY - base - crown), 0.25),
       [vaultX, vaultY, vaultZ, 0.46] as Knot,
     ];
     ps.wood.sweep(bole, 10, bark, 0.84, (t, angle) => 1 + 0.11 * Math.cos(3 * angle + t * 2.8));
@@ -62,8 +62,8 @@ export function rootArchBanks(ps: PropSet, H: Heights, passage: Tunnel): void {
         knot(4.18, -1.48, 0.99, 0.2),
         knot(3.65, -0.29, 2.58, 0.24),
         knot(3.45, 0.1, crown * 0.59, 0.19),
-        knot(2.37, 0.29, crown * 0.8, 0.12),
-        knot(0.72, 1.12, crown * 0.96, 0.042),
+        knot(3.07, 0.49, crown * 0.8, 0.12),
+        knot(2.78, 1.06, crown * 0.96, 0.042),
       ],
       7,
       { color: 0x886942, colorTop: 0xc8aa78 },
