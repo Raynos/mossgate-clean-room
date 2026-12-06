@@ -686,7 +686,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       clearance = Math.min(clearance, Math.max(0,(distance-.53)/.70));
     }
     return gardenFace(x, angle, side, -.12 + (offset+.12)*clearance);
-  },o.deepTurf);
+  },o.deepTurf,inn || o.name === 'ashby');
   // Gabled dormers mark occupied rooms from across the pond.
   if (dormers.length) {
     for (const [fraction, side] of dormers) {
