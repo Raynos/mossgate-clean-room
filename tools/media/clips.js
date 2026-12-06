@@ -38,9 +38,9 @@ const MEDIA_CLIPS = [
     },
     what: 'Weak: the crow is in frame only in the first seconds and the rest is sky. First person over the bow, three draws loosed upward.' },
   { id: 'clips/elite', secs: 8, hour: 10, poster: 0.15, title: 'The Bellwether charges',
-    where: 'Dewfall Meadow (60, 70) facing east; the Bellwether (gate elite, level 16) set 10 m out and 4 m to the right of the hero, in the open beside the boulder up the slope; the hero rolls left, away from the boulder.',
+    where: 'The High Pass on Beacon Ridge (15.5, -170), looking down the approach toward the Bellwether’s usual ground. The ram starts 8 m ahead.',
     why: 'Elites telegraph their big moves on the ground and take the bar (src/game/combat/world.ts).',
-    async setup(M, A) { await MS.duel(M, A, 60, 70, Math.PI / 2, [[{ elite: 'bellwether' }, 10, -4]], { zoom: 1.7, off: 0.35, wait: 0.2, act: async () => {} }); },
+    async setup(M, A) { await MS.duel(M, A, 15.5, -170, -0.12, [[{ elite: 'bellwether' }, 8, 0]], { zoom: 1.7, off: 0, wait: 0.2, act: async () => {} }); },
     async act(M, A) {
       M.camFree();
       await M.secs(1.6);
@@ -48,7 +48,7 @@ const MEDIA_CLIPS = [
       for (let i = 0; i < 4; i++) await A.tap('attack', M, 14);
       await M.secs(1); await A.tap('skill', M, 4); await M.secs(2.5);
     },
-    what: 'Weak: the Bellwether charges through and out of the frame and the hero chases. His charge mark on the grass, the roll, the blows and his bar at the top.' },
+    what: 'The Bellwether’s orange charge line crosses the High Pass. The hero rolls across the slope and follows up while the elite health bar stays visible.' },
   { id: 'clips/boss-old-hush', secs: 8, hour: 10, poster: 0.5, title: 'Old Hush at the Cold Hearth',
     where: 'The Cold Hearth (84, 16), deep under the hills; Old Hush (final boss, level 20) set on the hero.',
     why: 'The last fight of the story (src/data/roster.ts, ELITES.oldhush).',
