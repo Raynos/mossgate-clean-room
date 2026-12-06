@@ -9,3 +9,9 @@ A raw portrait return receipt appeared to lose 83 draws. A pass-by-pass check at
 The production build passed. The full test suite recorded 894 passes and one skip.
 
 [Crown authoring comparison](crown-study.jpg) · [Ordinary walk study](walking-study.jpg) · [Exact integrated capture receipts](named-captures.json) · [R79 portrait render passes](r79-portrait-passes.json) · [R80 portrait render passes](r80-portrait-passes.json)
+
+## Lower-detail shadow trial
+
+The lower-detail oak caster reduced the portrait return shadow pass from 596,470 to 513,374 triangles. The same-frame comparison produced a visible change of more than eight channel values on 14,144 pixels in the fork view and 40,871 in the golden view. Repeating the active candidate in the same context produced zero changed pixels. GPU medians moved in opposite directions in the two views. The current game retains the authored near shadow caster.
+
+[Fork shadow and timing data](shadow-probe/fork.json) · [Golden shadow and timing data](shadow-probe/golden.json)
