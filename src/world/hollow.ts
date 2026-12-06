@@ -317,7 +317,7 @@ export function buildHollow(H: Heights): PropSet {
 
   // ---- Old Ashby's, with a stone he is fond of
   put(15, -34, face(15, -34), 1.15, () => {
-    cottage(ps, { w: 5.6, d: 4.4, seed: 41, name: 'ashby', shutter: 0x7a5aa6, doorColor: 0x5a4a7a, wall: 0xe4dccb });
+    cottage(ps, { w: 5.6, d: 4.4, seed: 41, name: 'ashby', deepTurf: true, shutter: 0x7a5aa6, doorColor: 0x5a4a7a, wall: 0xe4dccb });
     cottageGarden(5.6,4.4,117,0xc78076);
     ps.at(-4.6, 0, 2.6, 0, 1, () => menhir(ps, 2.6, 17, 0.12));
     ps.at(-5.6, 0, 1.2, 0, 1, () => menhir(ps, 1.5, 19, 0.2));

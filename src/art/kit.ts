@@ -293,6 +293,7 @@ function stableVerge(wood: Geo, x: number, y: number, side: number, half: number
 export interface CottageOpts {
   w?: number; d?: number; h?: number; rise?: number;
   wall?: number; doorColor?: number; shutter?: number;
+  deepTurf?: boolean;
   chimney?: boolean; seed?: number; windows?: number; doorX?: number; name?: string;
   /** Leave the front open (stable, stall). */
   open?: boolean;
@@ -566,8 +567,11 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
           pos.push(pos[i], pos[i+1]-.21, pos[i+2]*.982);
           if (!j) continue;
           const a = column+j-1, b = bottom+j-1;
-          if ((col===0) === (side===1)) green.push(a,a+1,b+1,a,b+1,b);
-          else green.push(a,b+1,a+1,a,b,b+1);
+          const face = (col===0) === (side===1)
+            ? [a,a+1,b+1,a,b+1,b]
+            : [a,b+1,a+1,a,b,b+1];
+          idx.push(...face);
+          green.push(...face);
         }
       }
       const turf = new THREE.BufferGeometry();
@@ -655,7 +659,7 @@ export function cottage(ps: PropSet, o: CottageOpts = {}): void {
       clearance = Math.min(clearance, Math.max(0,(distance-.53)/.70));
     }
     return gardenFace(x, angle, side, -.12 + (offset+.12)*clearance);
-  });
+  },o.deepTurf);
   // Gabled dormers mark occupied rooms from across the pond.
   if (dormers.length) {
     for (const [fraction, side] of dormers) {
