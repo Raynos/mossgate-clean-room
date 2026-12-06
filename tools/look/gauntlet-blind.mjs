@@ -66,7 +66,7 @@ const { calibration } = manifest;
 if (!calibration?.target || !calibration?.baseline || !calibration?.scene) {
   throw Error('Register a target and visibly short baseline for calibration in the manifest.');
 }
-const packetRoot = await mkdtemp(join(tmpdir(), 'image-review-'));
+const packetRoot = await mkdtemp(join(process.env.LOOK_PACKET_TRANSPORT ?? tmpdir(), 'image-review-'));
 const receivedDir = join(packetRoot, 'coordinator');
 await mkdir(receivedDir, { mode: 0o700 });
 console.log(packetRoot);

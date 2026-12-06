@@ -2,12 +2,12 @@
 // Turn native paired retakes into calibrated, independent review packets.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { createServer } from 'vite';
-import { verifyCameraTargets, verifyTargets } from './gauntlet-evidence.mjs';
+import { verifyBlindReceipt, verifyCameraTargets, verifyTargets } from './gauntlet-evidence.mjs';
 import { zoneHabitat } from './zone-habitat.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -25,6 +25,7 @@ const retakes = read(join(nativeDir, 'retakes.json'));
 const mapping = verifyTargets(root, read(join(root, 'docs/look/gauntlet/cel-mappings.json')));
 const registry = verifyCameraTargets(root, mapping);
 const locked = new Map(mapping.files.map(file => [file.plate, file]));
+const targetHashes = new Set(mapping.files.map(file => file.sha256));
 const vite = await createServer({ configFile: false, root, server: { middlewareMode: true, hmr: false }, logLevel: 'error' });
 const { zoneAt } = await vite.ssrLoadModule('/src/world/layout.ts');
 await vite.close();
@@ -91,11 +92,23 @@ if (options.includes('--run')) {
     const assignment = join(assignmentsDir, key + '.json');
     if (existsSync(assignment)) continue;
     try {
-      const argv = [join(root, 'tools/look/gauntlet-blind.mjs'), input.path];
-      const { stdout } = await run(process.execPath, argv, { cwd: root, maxBuffer: 4 * 1024 * 1024 });
-      const packet = stdout.trimStart().split('\n', 1)[0];
-      const path = join(packet, 'coordinator');
-      if (!existsSync(join(path, 'receipt.json'))) throw Error('Blind run produced no sealed receipt');
+      // Keep the raw seal under the native batch. If capture stopped after
+      // sealing, recover that same reviewer pair before starting a new one.
+      const transport = join(packetsDir, 'transport', key);
+      mkdirSync(transport, { recursive: true, mode: 0o700 });
+      const sealed = readdirSync(transport).filter(name => name.startsWith('image-review-'))
+        .map(name => join(transport, name, 'coordinator'))
+        .filter(path => existsSync(join(path, 'receipt.json')));
+      if (sealed.length > 1) throw Error('Multiple sealed receipts for one packet');
+      let path = sealed[0];
+      if (!path) {
+        const argv = [join(root, 'tools/look/gauntlet-blind.mjs'), input.path];
+        const { stdout } = await run(process.execPath, argv,
+          { cwd: root, maxBuffer: 4 * 1024 * 1024, env: { ...process.env, LOOK_PACKET_TRANSPORT: transport } });
+        path = join(stdout.trimStart().split('\n', 1)[0], 'coordinator');
+      }
+      const receipt = read(join(path, 'receipt.json'));
+      verifyBlindReceipt(path, receipt, { candidateRevision: report.revisions.candidate, targetHashes, witnessRoot: root });
       writeFileSync(assignment, JSON.stringify({ path, entries: input.entries }, null, 2) + '\n', { flag: 'wx' });
       console.log(input.entries.length + ' independent verdicts sealed at ' + path);
     } catch (error) {
