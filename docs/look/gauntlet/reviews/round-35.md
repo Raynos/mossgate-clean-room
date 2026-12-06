@@ -1,0 +1,7 @@
+# Round 35 cave fungus species and gills
+
+Both calibrated reviewers passed the new violet Glowworms folds and attached cap in both layouts. Both passed the locally tinted stems and clean native caps in the Root Halls and saw the Market portrait's rooted golden daughter stalks and warm gill band. The Market desktop feature also passed both reviewers. These six results verify the specific U-05 species repair and the previously unresolved Market portrait appearance.
+
+All fourteen named comparisons held strict non-loss. The official physical route receipts preserve the ordinary market turns, wild cap and Drowned Places passage on both layouts. At the exact historical Fall-toad tunnel portrait, both preferred the revised materials and readability. Opus still saw a very large foreground form in both exact frames. The production capsule and camera clearance passed there, and both reviewers rated the full tunnel appearance below reference parity. [Ordinary Market route receipts](../lantern-market.md)
+
+All twelve new cave transforms passed capsule, floor, ceiling, water and camera checks and reproduced consistently within each build. Eight had calibrated paired verdicts and all eight passed strict non-loss. The other four remained unpaired after the permitted replacement. Eight of nine packets had calibrated paired verdicts. Missing full fresh adjudication keeps this round outside counted credit. [Registration](round-35-registration.json) · [Concealed cave origin lock](round-35-holdout.json) · [Sealed evidence](round-35/capture-summary.json)
