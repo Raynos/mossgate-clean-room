@@ -24,6 +24,10 @@ const EDGE_ROUTES = [
 
 const REACHABLE_ROUTES = [
   ...EDGE_ROUTES,
+  { id: 'reachable/deep-stair-fungus-approach', hour: 8, spawnY: 'under', dry: true, walkLimit: 220,
+    start: [167.5, 2.5], stop: [166, -3.5], toward: [163.4398, -6.35664], pitch: 0.11, target: '15-glowworms' },
+  { id: 'reachable/deep-stair-fungus-side', hour: 8, spawnY: 'under', dry: true, walkLimit: 240,
+    start: [167.5, 2.5], stop: [166.5, -6.0], toward: [163.4398, -6.35664], pitch: 0, target: '15-glowworms' },
   { ...EAST_GATE_ROUTE, id: 'reachable/hollow-east-gate', hour: 6.4, target: 'village-dawn' },
   { ...EAST_GATE_ROUTE, id: 'reachable/hollow-east-gate-night', hour: 21, target: '04-hollow-night' },
   { ...POND_EAST_ROUTE, id: 'reachable/hollow-pond-east', target: 'village-dawn' },
