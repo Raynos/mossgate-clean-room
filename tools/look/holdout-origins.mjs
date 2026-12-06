@@ -9,6 +9,7 @@ const [url, bundleSha256, commit, commitmentPath, destination, ...options] = pro
 const underground = options.includes('--cave');
 const elevated = options.includes('--elevated');
 const perimeter = options.includes('--perimeter');
+const sward = options.includes('--sward');
 const regionFlags = options.filter(argument => argument.startsWith('--region='));
 const region = regionFlags[0]?.slice('--region='.length).split(',').map(Number);
 const hourFlags = options.filter(argument => argument.startsWith('--hour='));
@@ -16,11 +17,12 @@ const hourText = hourFlags[0]?.slice('--hour='.length);
 const hour = hourText === undefined ? 8 : Number(hourText);
 const additionalIndexes = options.filter(argument => !argument.startsWith('--'));
 if (!url || !/^[a-f0-9]{64}$/.test(bundleSha256 ?? '') || !/^[a-f0-9]{40}$/.test(commit ?? '') ||
-    !commitmentPath || !destination || (underground && elevated) || (perimeter && (underground || elevated || region)) ||
+    !commitmentPath || !destination || [underground, elevated, perimeter, sward].filter(Boolean).length > 1 ||
+    (perimeter && region) || (sward && !region) ||
     regionFlags.length > 1 || (region && (region.length !== 3 || !region.every(Number.isFinite) || region[2] <= 0)) ||
     hourFlags.length > 1 || hourText === '' || !Number.isFinite(hour) || hour < 0 || hour >= 24 ||
-    options.some(argument => argument.startsWith('--') && !['--cave', '--elevated', '--perimeter', regionFlags[0], hourFlags[0]].includes(argument))) {
-  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave, --elevated or --perimeter] [--region=x,z,radius] [--hour=0–23.999] [earlier index JSON ...]');
+    options.some(argument => argument.startsWith('--') && !['--cave', '--elevated', '--perimeter', '--sward', regionFlags[0], hourFlags[0]].includes(argument))) {
+  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave, --elevated, --perimeter or --sward] [--region=x,z,radius] [--hour=0–23.999] [earlier index JSON ...]');
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -62,7 +64,7 @@ const squares = Array.from({ length: 400 }, (_, index) => {
 const caveStations = underground ? JSON.parse(readFileSync(indexPath('overview'), 'utf8')).records
   .filter(record => record.layer === 'under' && /^(room|tunnel)-/.test(record.id)) : [];
 const isUnseen = point => earlierOrigins.every(previous => Math.hypot(previous.x - point.x, previous.z - point.z) >= 0.75);
-const cells = perimeter ? perimeterCells() : (underground ? caveStations : squares).map(({ id, x, z }) => {
+const cells = perimeter ? perimeterCells() : sward ? swardCells() : (underground ? caveStations : squares).map(({ id, x, z }) => {
   const mode = sample(id + ':layout') < 0.5 ? 'dense-desktop' : 'dense-portrait';
   const width = underground ? 7 : 18;
   const alternatives = Array.from({ length: underground ? 10 : 6 }, (_, attempt) => {
@@ -109,9 +111,58 @@ function perimeterCells() {
     }))));
 }
 
-function screenCells(cells, underground, supportAt, cameraClearance) {
+function swardCells() {
+  return squares.filter(({x,z}) => Math.hypot(x - region[0], z - region[1]) <= region[2] + 13)
+    .flatMap(({id: square, x, z}) => modes.flatMap(([mode]) => ['grass', 'verge', 'tree-shade'].flatMap(habitat =>
+      ['near', 'middle'].map(scale => {
+        const stratum = [habitat, scale, mode].join('/');
+        const id = [square, habitat, scale].join('-');
+        const alternatives = Array.from({ length: 8 }, (_, attempt) => {
+          const key = 'sward:' + stratum + ':' + square + ':' + attempt;
+          return {
+            x: x + 20 * (sample(key + ':x') - 0.5),
+            z: z + 20 * (sample(key + ':z') - 0.5),
+            heading: sample(key + ':yaw') * Math.PI * 2,
+            pitch: (-28 + 12 * sample(key + ':pitch')) * Math.PI / 180,
+            distance: scale === 'near' ? 3.1 + sample(key + ':distance') : 6 + 2 * sample(key + ':distance'),
+          };
+        }).filter(point => Math.hypot(point.x - region[0], point.z - region[1]) <= region[2] && isUnseen(point));
+        return { id, mode, stratum, habitat, scale, alternatives };
+      }))));
+}
+
+function swardKind(world, x, z) {
+  const width = world.maps.maskTex.image.width;
+  const ix = Math.floor((x / 500 + 0.5) * width);
+  const iz = Math.floor((z / 500 + 0.5) * width);
+  const k = 4 * (iz * width + ix);
+  const road = world.maps.mask[k] / 255;
+  const wet = world.maps.mask[k + 1] / 255;
+  const scree = world.maps.mask[k + 3] / 255;
+  if (road > 0.20 || wet > 0.06 || scree > 0.65) return 'non-sward surface';
+  const ground = world.H.h(x, z);
+  const sun = world.sky.trueSun;
+  const inShade = world.flora.canopy.some(crown => {
+    const dx = crown.x - x;
+    const dy = crown.y - ground;
+    const dz = crown.z - z;
+    const along = dx * sun.x + dy * sun.y + dz * sun.z;
+    const acrossSquared = dx * dx + dy * dy + dz * dz - along * along;
+    return along > 0 && acrossSquared <= (0.8 * crown.radius) ** 2;
+  });
+  const habitat = inShade ? 'tree-shade' : road >= 0.015 ? 'verge' : 'grass';
+  return { habitat, ground, road, wet, scree };
+}
+
+function screenCells(cells, underground, supportAt, cameraClearance, swardKind, hour) {
   const game = window.__mg;
   const camera = game.engine.camera;
+  if (cells.some(cell => cell.habitat)) {
+    game.world.sky.tod = hour / 24;
+    game.world.sky.overcast = 0;
+    game.world.sky.mistfall = 0;
+    game.world.sky.update(0);
+  }
   const rejected = {};
   const reject = reason => { rejected[reason] = (rejected[reason] ?? 0) + 1; };
   const admitted = [];
@@ -119,7 +170,10 @@ function screenCells(cells, underground, supportAt, cameraClearance) {
     for (const point of cell.alternatives) {
       const { x, z, heading, distance, pitch } = point;
       if (admitted.some(earlier => Math.hypot(earlier.x - x, earlier.z - z) < 0.75)) { reject('near an admitted origin'); continue; }
+      const sward = cell.habitat ? swardKind(game.world, x, z) : null;
+      if (sward && sward.habitat !== cell.habitat) { reject('outside declared sward type'); continue; }
       const support = supportAt(x, z, underground);
+      if (sward && Math.abs(sward.ground - support.floor) > 0.20) { reject('raised or paved footing'); continue; }
       const eyeX = x - Math.sin(heading) * distance;
       const eyeY = support.floor + (underground ? 1.9 : 2.5);
       const eyeZ = z - Math.cos(heading) * distance;
@@ -129,7 +183,8 @@ function screenCells(cells, underground, supportAt, cameraClearance) {
       camera.position.set(eyeX, eyeY, eyeZ);
       camera.lookAt(x, eyeY + distance * Math.tan(pitch), z);
       admitted.push({ id: cell.id, mode: cell.mode, stratum: cell.stratum, x, z, floor: support.floor, layer: underground ? 'under' : 'surface',
-        ...(cell.stratum ? { inwardRetry: point.inwardRetry, edgeDistanceMetres: 250 - Math.max(Math.abs(x), Math.abs(z)) } : {}),
+        ...(sward ? { sward: { ...sward, scale: cell.scale, distance } } : cell.stratum
+          ? { inwardRetry: point.inwardRetry, edgeDistanceMetres: 250 - Math.max(Math.abs(x), Math.abs(z)) } : {}),
         poses: [{ position: camera.position.toArray(), quaternion: camera.quaternion.toArray(),
           fov: cell.mode === 'dense-desktop' ? 56 : 79.01955844940153, heading, pitch, mode: 'boom' }] });
       break;
@@ -146,7 +201,7 @@ try {
   await page.initScript('(' + seedBoot + ')(381725,' + startupTicks + ')');
   await page.open(new URL('/?title=0&look=cel', url).href);
   await page.eval('new Promise(resolve=>{const t=setInterval(()=>{if(window.__spatialBoot?.().ticks===' + startupTicks + '){clearInterval(t);resolve(true)}},100)})', 60000);
-  result = await page.eval(`(${screenCells})(${JSON.stringify(cells)}, ${underground}, (${supportAt}), (${dryCameraClearance}))`, 60000);
+  result = await page.eval(`(${screenCells})(${JSON.stringify(cells)}, ${underground}, (${supportAt}), (${dryCameraClearance}), (${swardKind}), ${hour})`, 60000);
 } finally {
   page.close();
   await closeSession(session);
@@ -156,10 +211,10 @@ const nearBoundaryStrata = perimeter ? new Set(result.admitted.filter(point => !
 const eligible = elevated ? result.admitted.toSorted((a, b) => b.floor - a.floor).slice(0, Math.ceil(result.admitted.length / 4))
   : perimeter ? result.admitted.filter(point => !point.inwardRetry || !nearBoundaryStrata.has(point.stratum)) : result.admitted;
 if (eligible.length < 12) throw Error('Fewer than twelve legal new origins');
-const strata = perimeter ? [...new Set(eligible.map(cell => cell.stratum))].sort() : [];
-if (perimeter && strata.length !== 32) {
+const strata = perimeter || sward ? [...new Set(eligible.map(cell => cell.stratum))].sort() : [];
+if ((perimeter && strata.length !== 32) || (sward && strata.length !== 12)) {
   const missing = [...new Set(cells.map(cell => cell.stratum))].filter(stratum => !strata.includes(stratum));
-  throw Error('No legal options for boundary strata ' + missing.join(', ') + '. Rejections: ' + JSON.stringify(result.rejected));
+  throw Error('No legal options for strata ' + missing.join(', ') + '. Rejections: ' + JSON.stringify(result.rejected));
 }
 const directory = resolve(destination);
 mkdirSync(directory);
@@ -178,6 +233,7 @@ for (const [mode, viewport] of modes) {
 const poolFile = join(directory, 'pool.json');
 save(poolFile, eligible.map(cell => ({ id: cell.mode + '/' + cell.id + '@0',
   ...(perimeter ? { stratum: cell.stratum, edgeDistanceMetres: cell.edgeDistanceMetres, inwardRetry: cell.inwardRetry } : {}),
+  ...(sward ? { stratum: cell.stratum, sward: cell.sward } : {}),
 })));
 save(join(directory, 'geometry-screen.json'), { poseSource: commit, predecessorBundleSha256: bundleSha256,
   seedCommitment: commitment.sha256, hour, sourceIndexes, sourceDirectories, poolFile, poolSha256: hash(readFileSync(poolFile)),
@@ -185,6 +241,6 @@ save(join(directory, 'geometry-screen.json'), { poseSource: commit, predecessorB
   poses: eligible.length, rejected: result.rejected, familiarSquares: !underground, familiarCaveStations: underground, newOrigins: true,
   ...(region ? { region: { center: region.slice(0, 2), radiusMetres: region[2] } } : {}),
   ...(elevated ? { elevation: { available: result.admitted.length, minimumFloorMetres: eligible.at(-1).floor, topFraction: 0.25 } } : {}),
-  ...(perimeter ? { strata } : {}),
+  ...(perimeter || sward ? { strata } : {}),
   eligibility: 'Dry offsets, real capsule fit, unobstructed camera sphere sweep. No visual candidate inspection.' });
 console.log(`Screened ${eligible.length} unseen ${underground ? 'cave' : 'surface'} camera origins`);

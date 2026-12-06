@@ -26,14 +26,21 @@ export function drawHeldOutPoses(pool, seed, count) {
   const ranked = rankBySeed(canonical, seed, 'held-out-poses');
   if (!ranked.some(pose => pose.stratum !== undefined)) return ranked.slice(0, count);
   const strata = new Set(ranked.map(pose => pose.stratum));
-  if (strata.size !== count || [...strata].some(stratum => typeof stratum !== 'string' || !stratum)) {
-    throw Error('A stratified pose draw needs one pose per declared stratum.');
+  const perStratum = count / strata.size;
+  if (!Number.isSafeInteger(perStratum) || perStratum < 1 ||
+      [...strata].some(stratum => typeof stratum !== 'string' || !stratum)) {
+    throw Error('A stratified pose draw needs equal coverage of every declared stratum.');
   }
-  const selected = new Map();
+  const counts = new Map();
+  const selected = [];
   for (const pose of ranked) {
-    if (!selected.has(pose.stratum)) selected.set(pose.stratum, pose);
+    const taken = counts.get(pose.stratum) ?? 0;
+    if (taken === perStratum) continue;
+    selected.push(pose);
+    counts.set(pose.stratum, taken + 1);
   }
-  return [...selected.values()];
+  if (selected.length !== count) throw Error('A stratified pose draw has insufficient eligible poses.');
+  return selected;
 }
 
 export function verifySeedWitness(repo, commitment, freezes = []) {
