@@ -4,9 +4,9 @@ import { writeFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { browserUrlAsync, closeSession, connect } from '../media/cdp.mjs';
 
-const [url, expectedBundleSha256, output] = process.argv.slice(2);
-if (!url || !/^[a-f0-9]{64}$/.test(expectedBundleSha256 ?? '') || !output) {
-  throw Error('Usage: cel-smoke.mjs <frozen game URL> <bundle SHA-256> <new report JSON>');
+const [url, expectedBundleSha256, output, mode] = process.argv.slice(2);
+if (!url || !/^[a-f0-9]{64}$/.test(expectedBundleSha256 ?? '') || !output || (mode && mode !== '--wet-day')) {
+  throw Error('Usage: cel-smoke.mjs <frozen game URL> <bundle SHA-256> <new report JSON> [--wet-day]');
 }
 
 const session = 'mossgate-smoke-' + randomUUID();
@@ -55,10 +55,22 @@ function sample() {
   }
   return {
     time: game.time, position: game.player.pos.toArray(), alive: game.player.alive, hp: game.sim.state.hp,
+    environment: { hour: game.world.sky.tod * 24, overcast: game.world.sky.overcast, cave: game.world.under },
     contextLost: gl.isContextLost(), webgl2: gl instanceof WebGL2RenderingContext, version: gl.getParameter(gl.VERSION),
     draws: renderer.info.render.calls, bundleUrl: document.querySelector('script[type="module"][src]').src,
     programs: { total: programs.length, linked, shadersChecked, failures },
   };
+}
+
+function startWetDay() {
+  const game = window.__mg;
+  const weather = game.systems.find(system => 'rainOn' in system && 'hillU' in system);
+  if (!weather) throw Error('Game weather system is missing');
+  weather.rainOn = true;
+  weather.rain = 1;
+  weather.rainT = 0;
+  game.world.sky.running = false;
+  game.world.sky.tod = 9.5 / 24;
 }
 
 function healthyRender(state) {
@@ -100,12 +112,20 @@ try {
   receipt.after = await page.eval(`(${sample})()`, 60_000);
   const { first, after } = receipt;
   receipt.moved = Math.hypot(after.position[0] - first.position[0], after.position[2] - first.position[2]);
+  if (mode === '--wet-day') {
+    await page.eval(`(${startWetDay})()`);
+    await ready(page, `window.__mg.time > ${after.time + 1} && window.__mg.world.sky.overcast >= 0.95`);
+    receipt.wetDay = await page.eval(`(${sample})()`, 60_000);
+  }
   const bundle = await fetch(after.bundleUrl);
   if (!bundle.ok) throw Error('Could not read the served bundle');
   receipt.bundleSha256 = createHash('sha256').update(Buffer.from(await bundle.arrayBuffer())).digest('hex');
   receipt.passed = receipt.bundleSha256 === expectedBundleSha256 && first.bundleUrl === after.bundleUrl &&
     first.alive && after.alive && after.hp > 0 && after.time > first.time && receipt.moved > 1 &&
-    healthyRender(first) && healthyRender(after) && !receipt.runtimeErrors.length && !receipt.shaderConsoleErrors.length;
+    healthyRender(first) && healthyRender(after) && !receipt.runtimeErrors.length && !receipt.shaderConsoleErrors.length &&
+    (mode !== '--wet-day' || (receipt.wetDay.alive && healthyRender(receipt.wetDay) &&
+      receipt.wetDay.environment.overcast >= 0.95 && Math.abs(receipt.wetDay.environment.hour - 9.5) < 0.1 &&
+      !receipt.wetDay.environment.cave));
 } catch (error) {
   receipt.error = error.message;
 } finally {
