@@ -7,6 +7,7 @@ import { mulberry32, type Rng } from '../core/math';
 import { BOUNCERS, SWINGS, ZIPLINES } from '../game/data/rigs';
 import { G } from '../render/globals';
 import { caveEaves, caveFlagstones } from './cave-stone';
+import { matureCap } from './fungus-cap';
 import { UPDRAFT_FOOT } from '../game/updraftride';
 import { ventKerb, windColumn, windRibbons } from './dressing-props';
 import type { Heights } from './heights';
@@ -57,6 +58,21 @@ function toadstool(ps: PropSet, h: number, r: number, hue: keyof typeof HUES, li
   // the ring: what is left of the veil hangs off the stem under the cap, ragged at its hem
   const ru = 0.76, ry = ru * top, rw = Math.min(rs * 1.3, h * 0.13);
   L.lathe([[rs * 0.84, ry - h * 0.012], [rs * 0.84 + rw * 0.35, ry - h * 0.02], [rs * 0.84 + rw * 0.75, ry - h * 0.05], [rs * 0.84 + rw, ry - h * 0.09], [rs * 0.84 + rw * 0.9, ry - h * 0.045], [rs * 0.84 + rw * 0.5, ry - h * 0.004], [rs * 0.84, ry + h * 0.012]], 9, [sx(ru), 0, sz(ru)], { color: 0xc9bd9c, colorTop: 0xfff6e0, lumpy: rs * 0.12, seed: seed + 3 });
+  ps.cyl(0, h * 0.4, 0, rs * 1.1, h * 0.42);
+  if (r >= 1.3) ps.cyl(tx, h * 0.94, tz, r * 0.92, h * 0.1);
+  if (r >= 1.3 && h >= 2.2 && r < h * 1.1) {
+    ps.at(tx, 0, tz, 0, 1, () => matureCap(ps, {
+      radius: r, crown: h * 1.071, edge: h * .88, neck: h * .705, collar: rs / r * .93,
+      seed, colors: HUES[hue], red: hue === 'red',
+    }));
+    // Ripened toes and moss collect inside the stalk's existing swollen foot.
+    for(let i=0;i<4;i++){
+      const a=seed+i*2.35, width=rs*(.26+.09*(i%3));
+      W.ico(width,0,[Math.cos(a)*rs*1.60,width*.40,Math.sin(a)*rs*1.60,0,a,.16,1.4,.72,1],
+        {color:i%3?0x786d53:0x718052,colorTop:i%3?0xb9a47b:0x92a366,plain:true});
+    }
+    return;
+  }
   // under the cap: a pale funnel, and the gills hanging from it as thin dark blades from the stem to the rim
   L.cyl(r * 0.93, rs, h * 0.1, 12, [tx, h * 0.76, tz], { color: 0xd8c8a0, colorTop: c1, glow: lit * 0.5 }, true);
   {
@@ -125,8 +141,6 @@ function toadstool(ps: PropSet, h: number, r: number, hue: keyof typeof HUES, li
     W.ico(r * (0.07 + 0.05 * ((i * 0.37) % 1)), 0, [tx + Math.cos(a)*d,y,tz + Math.sin(a)*d,0,0,0,1,0.34,1],
       {color:sp, glow:lit*0.48, plain:true});
   }
-  ps.cyl(0, h * 0.4, 0, rs * 1.1, h * 0.42);
-  if (r >= 1.3) ps.cyl(tx, h * 0.94, tz, r * 0.92, h * 0.1);
 }
 
 /** A huddle of little glowing mushrooms. */
@@ -282,38 +296,11 @@ function root(ps: PropSet, r: Rng, drop: number, thick: number, pillar: boolean)
 
 /** A root-folk house: a fat toadstool with a round door and warm windows. Door faces +z. */
 function shroomHouse(ps: PropSet, s: number, hue: keyof typeof HUES, seed: number): void {
-  const [c0, c1, sp] = HUES[hue], W = ps.wood;
+  const W = ps.wood;
   ps.at(0, 0, 0, 0, s, () => {
     W.lathe([[0, -0.3], [2.5, -0.3], [2.25, 0.8], [1.95, 2.2], [2.05, 3.3], [0, 3.4]], 10, [0, 0, 0], { color: 0xcfc4a4, colorTop: 0xf4ecd4, lumpy: 0.07, seed });
-    // The cap forms both roof and eave. Folds radiate from its eccentric peak
-    // to a rolled lip; the lamellae below catch light from the doorway.
-    const roof = new THREE.BufferGeometry(), positions: number[] = [], indices: number[] = [];
-    const profile = [[1.86,3.16],[3.76,2.87],[4.14,3.08],[4.19,3.33],[3.70,4.34],[2.52,5.18],[1.14,5.70],[0.03,5.86]];
-    const sides = 28;
-    for (const [ring, [radius, height]] of profile.entries()) {
-      for (let j = 0; j < sides; j++) {
-        const angle = j * TAU / sides, wave = Math.cos(angle*5+seed)*0.12 + Math.sin(angle*3-seed)*0.12;
-        const width = radius * (0.97+0.11*wave), fold = wave * radius * 0.26;
-        positions.push(Math.cos(angle)*width+(4.2-radius)*0.09, height+fold, Math.sin(angle)*width*0.93);
-        if (!ring) continue;
-        const k = ring*sides+j, next = ring*sides+(j+1)%sides;
-        indices.push(k-sides,k,next-sides,next-sides,k,next);
-      }
-    }
-    roof.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-    roof.setIndex(indices); roof.computeVertexNormals();
-    W.add(roof,{color:c0,colorTop:c1,speckle:0.09,seed,plain:true});
-    for (let j=0; j<sides; j++) {
-      const a=j*TAU/sides, dx=Math.cos(a), dz=Math.sin(a)*0.93;
-      const fall=(Math.cos(a*5+seed)+Math.sin(a*3-seed))*0.12;
-      W.sweep([[dx*2.0,3.15,dz*2.0,0.08],[dx*2.78,2.87+fall*0.6,dz*2.78,0.105],
-        [dx*3.84,2.93+fall,dz*3.84,0.032]],3,{color:lerpHex(c0,0x322538,0.58),colorTop:lerpHex(c1,0xf2d8aa,0.46)});
-    }
-    for (let i = 0; i < 12; i++) {
-      const a = seed+i*2.4, d = 1.2+((i*0.618)%1)*2.1;
-      W.ico(0.21+((i*0.37)%1)*0.18,0,[Math.cos(a)*d+0.17,5.75-d*d*0.13,Math.sin(a)*d*0.93,0,a,0,1.25,0.37,0.83],
-        {color:sp,colorTop:lerpHex(sp,0xfff4d3,0.4)});
-    }
+    matureCap(ps, { radius:4.19, crown:5.86, edge:3.30, neck:3.02, collar:.44,
+      seed, colors: HUES[hue], red: hue === 'red', house:true });
     // door, step, windows, a crooked chimney
     W.cyl(0.78, 0.78, 0.16, 10, [0, 1.05, 2.12, Math.PI / 2, 0, 0], { color: 0x6a3f24, colorTop: 0x9a6236 });
     W.cyl(0.92, 0.92, 0.1, 10, [0, 1.05, 2.06, Math.PI / 2, 0, 0], { color: 0x3c2a1c });
