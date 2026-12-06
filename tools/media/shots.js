@@ -409,6 +409,18 @@ const MEDIA_SHOTS = [
     },
     what: 'The cel lamplighter holding still on the bank in the morning.' },
 
+  { id: 'cast/character-sheet-plate', hour: 9.5, hud: false, title: 'The Character sheet plate',
+    where: 'The south bank of the Hollow pond while the yard still sleeps.',
+    why: 'The Character sheet prints the real lamplighter on the sleeping landscape.',
+    async setup(M, A) {
+      A.story({ chapter: 'main_first_light', level: 1, fires: 'none', melee: 'staff', ranged: null });
+      const x = 6.7, z = 17.7, bearing = 0.42, distance = 3.25, ground = A.ground(x, z);
+      const offsetX = 0.54 * Math.cos(bearing), offsetZ = -0.54 * Math.sin(bearing);
+      await MS.lens(M, A, [x + Math.sin(bearing) * distance + offsetX, ground + 1.035, z + Math.cos(bearing) * distance + offsetZ],
+        [x + offsetX, ground + 0.895, z + offsetZ], [x, z, bearing - 0.35], { fov: 40 });
+    },
+    what: 'The full lamplighter turned slightly in the unlit Hollow.' },
+
   // ================================================================ golden: fixed lenses, HUD off
   { id: 'golden/01-title', titleScreen: true, env: false, title: '01. The title screen',
     where: 'The first thing on a new visit: the title over the Hollow at first light, before the tap.',
