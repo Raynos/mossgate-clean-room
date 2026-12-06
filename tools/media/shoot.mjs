@@ -80,6 +80,8 @@ const WORKERS = Math.max(1, Number(opt('workers', process.env.MEDIA_WORKERS || 3
 const RECYCLE = Math.max(0, Number(opt('recycle', 40)) | 0);
 const BENCH = opt('bench', '');
 const RECEIPTS = flag('receipts');
+// Native scene retakes can replay a previously recorded staged camera after the action settles.
+const STAGED_POSES = opt('staged-pose-dir', '');
 const MOTION_SAMPLES = flag('motion-samples');
 const HIDE_HUD = flag('hide-hud');
 const FRAMES0 = opt('frames', '');
@@ -275,11 +277,33 @@ async function take(P, job, v, wk, reframe) {
   if (!item.clip) {
     const t = Date.now();
     const scale = item.detail ? 1 : 1 / dpr;
+    let stagedSource;
+    if (STAGED_POSES) {
+      const path = join(STAGED_POSES, item.id + '-' + v + '.json');
+      const locked = JSON.parse(readFileSync(path, 'utf8'));
+      if (!RECEIPTS || item.id.startsWith('reachable/') || locked.cameraClass !== 'staged-rig' ||
+          locked.id !== item.id || locked.view !== v || locked.width !== w || locked.height !== h ||
+          !Array.isArray(locked.position) || locked.position.length !== 3 ||
+          !Array.isArray(locked.orientation) || locked.orientation.length !== 4 ||
+          ![...locked.position, ...locked.orientation, locked.fov].every(Number.isFinite)) {
+        throw Error('Invalid staged camera source for ' + name);
+      }
+      stagedSource = { bundle: locked.bundle, position: locked.position, orientation: locked.orientation, fov: locked.fov };
+      await P.eval(`(() => {
+        const g = window.__mg, camera = g.engine.camera, pose = ${JSON.stringify(stagedSource)};
+        camera.position.fromArray(pose.position);
+        camera.quaternion.fromArray(pose.orientation);
+        camera.fov = pose.fov;
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        g.engine.render(0);
+      })()`);
+    }
     if (HIDE_HUD && ADAPTER.trailer?.hud) await P.eval('MEDIA.A.trailer.hud(false)');
     writeFileSync(join(OUT, name + '.jpg'), await P.shot(w, h, scale, 80));
     if (RECEIPTS && ADAPTER.receipt) {
       const state = await P.eval('MEDIA.A.receipt()');
-      writeFileSync(join(OUT, name + '.json'), JSON.stringify({id:item.id, view:v, width:w, height:h, ...state}, null, 2));
+      writeFileSync(join(OUT, name + '.json'), JSON.stringify({id:item.id, view:v, width:w, height:h, ...state, stagedCameraReplay: stagedSource}, null, 2));
     }
     B.shot = secs(Date.now() - t);
     B.total = secs(Date.now() - t0);
