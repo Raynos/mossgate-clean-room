@@ -230,6 +230,21 @@ void main() {
     albedo *= mix(vec3(1.0),pigment,leaf*daylight);
     albedo += vec3(0.097,0.10,0.018)*leaf*rim*daylight*smoothstep(0.50,0.73,fleck);
   #endif
+  #if defined(FIELD_BOULDER) && defined(LOOK_CEL)
+    // Warm exposures alternate with violet-grey mineral in the tilted bed.
+    // Lichen takes hold in clusters on sheltered shoulders. All marks are
+    // attached to the rock in metres, including across its sharp faces.
+    vec2 bedding = vec2(dot(vWp, vec3(0.43,0.17,0.88)), dot(vWp, vec3(-0.30,0.91,0.22)));
+    float eroded = texture2D(uNoiseTex, bedding * vec2(0.089,0.16)).r;
+    float chips = texture2D(uNoiseTex, bedding * 0.39).g;
+    float grain = eroded + (chips - 0.5) * 0.29;
+    float plane = smoothstep(0.40, 0.55, grain);
+    albedo *= mix(vec3(0.47,0.61,0.88), vec3(0.85,0.87,0.91), plane);
+    float cleft = (1.0 - smoothstep(0.026,0.079,abs(grain - 0.54))) * smoothstep(0.34,0.59, chips);
+    albedo *= 1.0 - cleft * 0.28;
+    float lichen = smoothstep(0.57,0.63,grain + 0.085 * N.y) * smoothstep(0.08,0.75,N.y);
+    albedo = mix(albedo, vec3(0.166, 0.193, 0.092) * (0.63 + 0.53 * chips), lichen * 0.67);
+  #endif
   #ifdef CAVE_SHELL
     // Calcite seams take the dip of the rock. Local colour comes through
     // between the ridges and small fractured flakes catch the cave light.

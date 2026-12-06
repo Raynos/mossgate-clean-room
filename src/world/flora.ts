@@ -10,6 +10,7 @@ import { waterAt } from '../render/water';
 import { DRESSING_CLEARINGS } from './dressing-clearings';
 import { leafShelf } from './crown';
 import { oakCrown, oakLeafPigment } from './oak-crown';
+import { fieldBoulder } from './field-boulder';
 import { distantFieldFlowers, fieldFlowers, fieldStone } from './field-flowers';
 import { Heights } from './heights';
 import { BOG_WATER_Y, P, roadDist, streamDist, zoneAt, type V2 } from './layout';
@@ -156,14 +157,6 @@ function buildTree(kind: TreeKind, lod: 0 | 1, seed: number): THREE.BufferGeomet
     canopy(g, r, [[0, 3.4, 0, 1.7], [1.3, 3.0, 0.4, 1.2], [-1.2, 3.1, -0.4, 1.25]], 0x3f8236, 0x93c552, det, 0.8);
     if (lod === 0) canopy(g, r, [[0.5, 4.1, 0.3, 0.8], [-0.7, 3.8, 0.5, 0.7], [1.5, 3.5, -0.2, 0.65], [-1.3, 3.6, -0.8, 0.6], [0.1, 3.4, -1.3, 0.6]], 0xf7b8cc, 0xfff0f4, 1, 0.6);
   }
-  return g.build();
-}
-
-function buildBoulder(seed: number): THREE.BufferGeometry {
-  const g = new Geo();
-  const r = mulberry32(seed);
-  g.ico(1, 1, [0, 0.35, 0, r(), r() * 6, r(), 1, 0.68 + r() * 0.2, 0.85 + r() * 0.3], { color: 0x77766c, colorTop: 0x9d9b8c, lumpy: 0.2, flat: true, seed, speckle: 0.05 });
-  if (r() > 0.4) g.ico(0.55, 1, [0.8, 0.1, 0.35, r(), r() * 6, r(), 1, 0.7, 1], { color: 0x6f6e66, colorTop: 0x94927f, lumpy: 0.12, flat: true, seed: seed + 1 });
   return g.build();
 }
 
@@ -351,7 +344,12 @@ export function buildFlora(H: Heights): Flora {
       field.define(`${k}${v}`, { geo: buildTree(k, 0, seed), far: buildTree(k, 1, seed), mat: leaf, lodAt: 73, shadow: true });
     }
   }
-  for (let v = 0; v < 3; v++) field.define(`boulder${v}`, { geo: buildBoulder(40 + v), mat: rock, maxDist: 330, shadow: true });
+  const fieldstone = toon({ vertexColors: true, moss: 0.36, mossColor: 0x788252, mottle: 0.40 });
+  fieldstone.defines.FIELD_BOULDER = '';
+  for (let v = 0; v < 3; v++) {
+    const seed = 40 + v;
+    field.define(`boulder${v}`, { geo: fieldBoulder(seed), far: fieldBoulder(seed, true), lodAt: 38, mat: fieldstone, maxDist: 330, shadow: true });
+  }
   const farBush = buildBush(5, false, 0);
   field.define('bush', { geo: buildBush(5, false), far: farBush, lodAt: 52, mat: low, maxDist: 190, shadow: true });
   field.define('berry', { geo: buildBush(6, true), far: farBush, lodAt: 52, mat: low, maxDist: 190, shadow: true });
