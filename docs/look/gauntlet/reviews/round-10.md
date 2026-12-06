@@ -19,6 +19,8 @@ Seven earlier public poses were re-run under the fixed boot. At R8 `dense-deskto
 
 `U-03` stays open. The wheel and quay improved, but neither the required wall/water light separation nor clear wheel framing held across all four normal views. `S-02` stays open because the shrub contact and foreground silhouette issues persist in the affected exact views. `M-02` stays open because the playable meadow views tied and the ridge crag retained a prior preference. These closure decisions follow the registered defects independently of target parity and relative preference.
 
+![Approved Sunken Mill, previous game and rebuilt playable wheel](round-10/mill-comparison.webp)
+
 ## Capture and provenance
 
 The clean predecessor `6756232` and candidate `63f2eab` each produced 53 requested frames and matched all eight natural walk locks. The production bundle served on `5404` matched the archived candidate script. All 19 spatial pairs retook their exact transforms without terrain intersections. The retaker applied per-pose seeding and 24 fixed real game ticks with actors retained. Four desktop/portrait same-build verification frames matched pixel hashes across repeat boots.
