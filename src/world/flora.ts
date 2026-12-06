@@ -9,6 +9,8 @@ import { toon } from '../render/toon';
 import { waterAt } from '../render/water';
 import { DRESSING_CLEARINGS } from './dressing-clearings';
 import { leafShelf } from './crown';
+import { orchardGrass } from './meadow-grass';
+import { LOOK } from '../render/look';
 import { willowBoughs } from './willow';
 import { oakCrown, oakLeafPigment } from './oak-crown';
 import { fieldBoulder } from './field-boulder';
@@ -470,6 +472,30 @@ export function buildFlora(H: Heights): Flora {
       if (h < 400 && roll < 0.05 + Math.max(0, copse) * 0.3) tree('pine', x, z, 0.85 + size * 0.9);
     } else if (zone === 'downs') {
       if (roll < 0.011) tree('hawthorn', x, z, 0.9 + size * 0.6);
+    }
+  }
+  // In uncropped pasture the taller orchard grass grows in broken drifts.
+  // Every tiller is planted separately, including across a sloping road verge.
+  if (LOOK === 'cel') {
+    const sward = toon({ vertexColors: true, wind: 0.17, side: THREE.DoubleSide });
+    sward.defines.THIN_GRASS = '';
+    field.define('orchard-grass', { geo: orchardGrass(false), far: orchardGrass(true), mat: sward, lodAt: 22, maxDist: 112 });
+    const dice = mulberry32(48621);
+    for (let iz = -245; iz < 245; iz += 5) for (let ix = -245; ix < 245; ix += 5) {
+      const cx = ix + 5 * dice(), cz = iz + 5 * dice();
+      if (zoneAt(cx, cz) !== 'meadow' || inClearing(cx, cz)) continue;
+      const bank = fbm(cx * 0.055, cz * 0.055, 3, 649);
+      const verge = roadDist(cx, cz);
+      if (bank < (verge > 1 && verge < 8 ? -0.16 : 0.02)) continue;
+      const angle = 3.5 * bank + dice(), alongX = Math.cos(angle), alongZ = Math.sin(angle);
+      const length = 2 + 5 * dice(), height = 0.61 + 0.40 * dice();
+      for (let shoot = 0; shoot < 13; shoot++) {
+        const along = (dice() - 0.5) * length, across = (dice() - 0.5) * 1.9;
+        const x = cx + alongX * along - alongZ * across, z = cz + alongZ * along + alongX * across;
+        if (H.isHole(x, z) || H.slope(x, z) > 0.47 || roadDist(x, z) < 0.85 || inClearing(x, z) || Number.isFinite(waterAt(H, x, z))) continue;
+        const size = (0.65 + 0.7 * dice()) * height;
+        field.add('orchard-grass', x, H.h(x, z) - 0.06, z, angle + dice() * 2.4, size, size, size, 0.87 + 0.17 * dice());
+      }
     }
   }
   // Meadows flower in colonies. Each shoot stands on the sampled ground, so a

@@ -7,7 +7,7 @@ import { G } from './globals';
 import { GROVE_LIGHT, UNIFORMS } from './glsl';
 import { LOOK, LOOK_FLOWER, LOOK_GRASS_BLADE, LOOK_GRASS_FOG, LOOK_SURFACE, LOOK_VEIL_ALPHA } from './look';
 import { GRID_N, Heights } from '../world/heights';
-import { HALF } from '../world/layout';
+import { HALF, zoneWeights } from '../world/layout';
 import type { Maps } from '../world/maps';
 
 /** Height + ground normal on the terrain grid, for exact footing in vertex shaders. */
@@ -99,12 +99,13 @@ vec3 dewy(vec3 albedo, float wake) {
 
 const grassVert = /* glsl */ `
 ${shared}
+uniform vec2 uBladeCenter;
 attribute vec2 aBlade; // blade height and individual colour
 #ifdef LOOK_CEL
 attribute vec2 aFold; // signed side of the fold and the leaf's local bearing
 #endif
 void main() {
-  vec2 base = mod(aOff.xy - uCenter, uPatch) - uPatch * 0.5 + uCenter;
+  vec2 base = mod(aOff.xy - uBladeCenter, uPatch) - uPatch * 0.5 + uBladeCenter;
   vec2 uv = base / 500.0 + 0.5;
   vec4 gt = texture2D(uGroundTex, groundUv(base));
   vec4 biome = texture2D(uBiomeTex, uv);
@@ -120,7 +121,7 @@ void main() {
   float keep = (1.0 - smoothstep(0.25, 0.6, mask.r)) * (1.0 - smoothstep(0.3, 0.7, mask.g)) * smoothstep(0.6, 0.72, gn.y) * gt.a * inside;
   keep *= grassAboveWater(base);
   keep *= step(seed2, biome.a * 1.15);
-  float dist = distance(base, uCenter);
+  float dist = distance(base, uBladeCenter);
   float fade = 1.0 - smoothstep(uPatch * 0.36, uPatch * 0.49, dist);
   // blades right under the camera shrink away so they never fill the screen
   float camD = distance(vec3(base.x, gt.r, base.y), uCamPos);
@@ -331,8 +332,8 @@ export class Grass {
   private full: [THREE.InstancedBufferGeometry, number][] = [];
   private share = 1;
 
-  constructor(H: Heights, maps: Maps, density: number) {
-    this.groundTex = buildGroundTex(H);
+  constructor(private readonly heights: Heights, maps: Maps, density: number) {
+    this.groundTex = buildGroundTex(heights);
     const patch = density >= 1 ? 68 : density > 0.6 ? 58 : 46;
     const tufts = Math.round(64000 * density);
     const flowers = Math.round(6600 * density);
@@ -354,6 +355,7 @@ export class Grass {
       uWetSoil: { value: null }, uWetBounds: { value: new THREE.Vector3() },
       uPatch: { value: patch },
       uCenter: { value: new THREE.Vector2() },
+      uBladeCenter: { value: new THREE.Vector2() },
       uPalette: { value: pal },
     };
     this.group.add(this.make(LOOK === 'cel' ? foldedTuft() : tuftGeometry(), plantOffsets(tufts, patch, 11), grassVert));
@@ -410,10 +412,34 @@ export class Grass {
     const patch = this.uniforms.uPatch.value as number;
     const l = Math.hypot(_d.x, _d.z) || 1;
     const ahead = patch * 0.3 * Math.min(1, l * 1.4);
-    (this.uniforms.uCenter.value as THREE.Vector2).set(cam.position.x + (_d.x / l) * ahead, cam.position.z + (_d.z / l) * ahead);
+    const center = this.uniforms.uCenter.value as THREE.Vector2;
+    center.set(cam.position.x + (_d.x / l) * ahead, cam.position.z + (_d.z / l) * ahead);
+    const bladeCenter = (this.uniforms.uBladeCenter.value as THREE.Vector2).copy(center);
+    const clearance = cam.position.y - this.heights.h(cam.position.x, cam.position.z);
+    if (LOOK !== 'cel' || clearance <= 7) return;
+
+    // A high eye looks over the nearest ground. Find the foreground actually
+    // seen through the lens, so the fine meadow grass meets the rooted sward.
+    _groundRay.set(0, -0.72, 0.5).unproject(cam).sub(cam.position).normalize();
+    const step = patch / 10;
+    let above = clearance;
+    for (let distance = step; distance <= patch * 2; distance += step) {
+      _hit.copy(cam.position).addScaledVector(_groundRay, distance);
+      if (Math.abs(_hit.x) >= HALF || Math.abs(_hit.z) >= HALF) break;
+      const height = _hit.y - this.heights.h(_hit.x, _hit.z);
+      if (height <= 0) {
+        _hit.addScaledVector(_groundRay, step * height / (above - height));
+        zoneWeights(_hit.x, _hit.z, _zones);
+        const weight = (_zones.meadow || 0) * THREE.MathUtils.smoothstep(clearance, 7, 17);
+        bladeCenter.lerp(_foot.set(_hit.x, _hit.z), weight);
+        break;
+      }
+      above = height;
+    }
   }
 }
-const _d = new THREE.Vector3();
+const _d = new THREE.Vector3(), _groundRay = new THREE.Vector3(), _hit = new THREE.Vector3();
+const _foot = new THREE.Vector2(), _zones: Record<string, number> = {};
 
 function plantOffsets(count: number, patch: number, seed: number): Float32Array {
   const off = new Float32Array(count * 3), r = mulberry32(seed);

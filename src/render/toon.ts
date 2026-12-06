@@ -205,7 +205,7 @@ void main() {
   #ifdef FLAT
     N = normalize(cross(dFdx(vWp), dFdy(vWp)));
   #endif
-  #ifdef DOUBLE_SIDED
+  #if defined(DOUBLE_SIDED) && !defined(THIN_GRASS)
     if (!gl_FrontFacing) N = -N;
   #endif
   Place pl = placeAt(vWp);
