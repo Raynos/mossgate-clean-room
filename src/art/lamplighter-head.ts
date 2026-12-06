@@ -168,13 +168,24 @@ function forelock(g: Geo, hy: number, head: number, knots: Knot[], top: number, 
   }, {bone: head}, (_, v) => light.clone().lerp(gloss, 0.50 * Math.sin(v * Math.PI)));
 }
 
+// A thin scalp follows the section of the underlying head. Its hairline rises
+// over the eyes and drops at the nape so skin only shows at the cheek and ear.
+export function lamplighterHairline(g: Geo, hy: number, head: number, hair: number) {
+  patch(g, 22, 5, (u, v) => {
+    const a = u * Math.PI * 2, front = Math.cos(a);
+    const edge = -0.125 + 0.272 * THREE.MathUtils.smoothstep(front, -0.36, 0.73);
+    const y = blend(edge, 0.207, v), [rx, rz, center] = section(y);
+    return point((rx + 0.015) * Math.sin(a), hy + y, center + (rz + 0.016) * front);
+  }, {bone: head, color: pigment(hair).multiplyScalar(0.68).getHex(), colorTop: hair});
+}
+
 export function lamplighterFringe(g: Geo, hy: number, head: number) {
   for (const s of [-1, 1]) {
     const lift = s > 0 ? 0.016 : -0.010;
-    const temple: Knot[] = [[0.12, 0.164, 0.122, 0.012], [0.176, 0.101, 0.153, 0.051],
-      [0.218, 0.065, 0.144, 0.044], [0.273, 0.047, 0.116, 0.033], [0.34, 0.070, 0.047, 0.001]];
+    const temple: Knot[] = [[0.12, 0.164, 0.122, 0.012], [0.176, 0.107, 0.153, 0.046],
+      [0.218, 0.063, 0.144, 0.039], [0.283, 0.040, 0.118, 0.023], [0.351, 0.087, 0.063, 0.001]];
     const curl: Knot[] = [[0.188, 0.075, 0.116, 0.040], [0.211, 0.014, 0.137, 0.041],
-      [0.206, -0.048, 0.146, 0.030], [0.229, -0.081, 0.119, 0.021], [0.269, -0.086, 0.074, 0.001]];
+      [0.206, -0.048, 0.146, 0.030], [0.238, -0.084, 0.112, 0.016], [0.279, -0.066, 0.068, 0.001]];
     for (const lock of [curl, temple]) {
       forelock(g, hy, head, lock.map(([x,y,z,w]) => [s*x,y+lift,z,w]), lock === curl ? 0x89513c : 0xa66b47, 0x422a30);
     }
@@ -183,9 +194,76 @@ export function lamplighterFringe(g: Geo, hy: number, head: number) {
     [-0.024, 0.148, 0.221, 0.035], [-0.091, 0.126, 0.220, 0.038],
     [-0.154, 0.096, 0.204, 0.026], [-0.236, 0.103, 0.157, 0.001]], 0xae7151, 0x512f30);
   forelock(g, hy, head, [[0.078, 0.194, 0.144, 0.023], [0.123, 0.162, 0.190, 0.047],
-    [0.172, 0.130, 0.191, 0.039], [0.223, 0.114, 0.16, 0.025], [0.279, 0.141, 0.116, 0.001]],
+    [0.172, 0.130, 0.191, 0.039], [0.225, 0.111, 0.16, 0.020], [0.296, 0.153, 0.113, 0.001]],
     0x9d6144, 0x49282c);
   forelock(g, hy, head, [[0.092, 0.186, 0.162, 0.020], [0.069, 0.161, 0.211, 0.040],
     [0.023, 0.129, 0.233, 0.042], [0.020, 0.102, 0.244, 0.031], [0.041, 0.066, 0.245, 0.001]],
     0x955c41, 0x4b2c2f);
+}
+
+// Each ring spans the tucked inner edge to the outside ridge. At the elbow
+// the inner edges almost meet while the outside cloth continues over them.
+export function foldedCap(g: Geo, hy: number, color: number, head: number, hat: number) {
+  // inner x/y, outer x/y, centre z, front-to-back radius
+  const rings = [
+    [-0.182, 0.146, 0.190, 0.263, -0.009, 0.178],
+    [-0.207, 0.205, 0.204, 0.290, -0.019, 0.198],
+    [-0.188, 0.289, 0.159, 0.336, -0.040, 0.177],
+    [-0.166, 0.353, 0.080, 0.421, -0.053, 0.142],
+    [-0.172, 0.395, -0.017, 0.500, -0.067, 0.110],
+    [-0.178, 0.387, -0.109, 0.535, -0.084, 0.082],
+    [-0.204, 0.395, -0.171, 0.523, -0.095, 0.068],
+    [-0.249, 0.384, -0.242, 0.488, -0.103, 0.050],
+    [-0.289, 0.355, -0.296, 0.437, -0.108, 0.035],
+    [-0.309, 0.325, -0.327, 0.377, -0.110, 0.021],
+    [-0.317, 0.305, -0.340, 0.322, -0.110, 0.012],
+    [-0.317, 0.306, -0.338, 0.310, -0.110, 0.010],
+    // A narrow neck and a rounder weight terminate the same animated mesh.
+    [-0.307, 0.308, -0.349, 0.308, -0.110, 0.023],
+    [-0.288, 0.285, -0.371, 0.285, -0.110, 0.040],
+    [-0.287, 0.265, -0.373, 0.265, -0.110, 0.042],
+    [-0.304, 0.240, -0.353, 0.240, -0.110, 0.024],
+    [-0.326, 0.236, -0.332, 0.236, -0.110, 0.003],
+  ];
+  const sides = 22, positions: number[] = [], colors: number[] = [], indices: number[] = [];
+  const gold = pigment(color), ochre = gold.clone().multiply(pigment(0xb78c73));
+  const edge = gold.clone().lerp(pigment(0xffe99e), 0.39);
+  for (const [i, [ix, iy, ox, oy, cz, depth]] of rings.entries()) {
+    const t = i / 10;
+    for (let j = 0; j < sides; j++) {
+      // Put adjacent columns on the lip and in the hollow of a diagonal fold.
+      // It stays continuous as the crown narrows, even with just 22 sides.
+      const step = Math.min(j, sides - j), regular = step * 2 * Math.PI / sides;
+      const crease = Math.acos(0.78 - 1.44 * Math.min(t, 0.8));
+      const angle = step < 4 ? step / 4 * (crease - 0.18) :
+        step < 6 ? crease - 0.18 + (step - 4) * 0.18 :
+        blend(crease + 0.18, Math.PI, (step - 6) / 5);
+      const a = blend(angle, regular, THREE.MathUtils.smoothstep(t, 0.62, 0.96));
+      const cross = Math.cos(a), z = Math.sin(a) * (j > sides / 2 ? -1 : 1);
+      const gather = Math.exp(-(((t - 0.27) / 0.22) ** 2));
+      const tuck = Math.exp(-(((a - crease) / 0.11) ** 2)) * gather;
+      const ridge = Math.exp(-(((a - crease + 0.18) / 0.20) ** 2)) * gather;
+      const hem = gaussian((cross + 0.72 - 0.48 * t) / 0.24, (t - 0.54) / 0.19);
+      const k = (1 + cross) / 2;
+      positions.push(blend(ix, ox, k), hy + blend(iy, oy, k),
+        cz + depth * z * (1 - 0.29 * tuck - 0.29 * hem + 0.085 * ridge));
+      const underside = Math.max(0, -cross) * Math.exp(-((t - 0.68) ** 2) / 0.13);
+      const tone = gold.clone().lerp(ochre, Math.min(1, 0.78 * tuck + 0.55 * hem + 0.71 * underside))
+        .lerp(edge, 0.56 * ridge + (i >= 12 ? 0.35 : 0));
+      colors.push(...tone.toArray());
+      if (i) {
+        const lo = (i - 1) * sides + j, next = (i - 1) * sides + (j + 1) % sides;
+        indices.push(lo, lo + sides, next, next, lo + sides, next + sides);
+      }
+    }
+  }
+  const tip = (rings.length - 1) * sides;
+  for (let j = 1; j < sides - 1; j++) indices.push(0, j, j + 1, tip, tip + j + 1, tip + j);
+  const cloth = new THREE.BufferGeometry();
+  cloth.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  cloth.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  cloth.setIndex(indices);
+  cloth.computeVertexNormals();
+  g.add(cloth, {bone: head, bone2: hat, painted: true});
+  cloth.dispose();
 }
