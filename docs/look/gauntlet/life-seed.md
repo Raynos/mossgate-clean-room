@@ -20,3 +20,19 @@ Media cases use `0x2f6e2b1`. Five states differed between each adjacent pre-fix 
 To reproduce, build and serve each revision on a separate local port. Pass a JSON array of `{"name":"R18","url":"http://127.0.0.1:5414"}` cases to `node tools/look/life-seed-probe.mjs PLAN.json NEW-RECEIPT.json`. Use `"extra":4` for the shifted global stream and `"ordinary":true` for a browser boot without media seed. The receipt contains IDs, positions, modes, errands, route progress and seed values for each case. Hash `JSON.stringify(case.actors)` to compare the full initial states.
 
 Production build and all 39 life tests passed.
+
+## Official R22 and R23 fixed-input controls
+
+This diagnostic used the served R22 `13693c7` and R23 `7e94b58` production bundles. Each page staged its registered road start through the media adapter. It ran the real rendered game at 60 game ticks per second, dispatched normal keyboard events, then sampled at departure, W release, and 18 ticks after release. The fixed-input lanes followed the Meadow fork approach in both layouts and the Inn approach in desktop. The Meadow used 100 W ticks and the Inn used 74. The camera stayed under its ordinary chase rig. This probe measures the approach and actor state, with Inn service interaction and framing judged separately.
+
+| Lane | R22 changed travellers at departure, approach, stop | R23 changed travellers at departure, approach, stop | R23 player movement |
+| --- | --- | --- | ---: |
+| Meadow desktop | 5, 5, 5 | 0, 0, 0 | 9.19 m |
+| Meadow portrait | 4, 5, 5 | 0, 0, 0 | 9.19 m |
+| Inn desktop | 5, 5, 5 | 0, 0, 0 | 6.94 m |
+
+Four extra ambient startup draws changed observable legacy traveller positions and activity in R22. Its biggest enabled rig displacement was 46.64 m in Meadow desktop and 14.98 m in Meadow portrait. The R23 comparison matched all 12 IDs, modes, assignments, world coordinates, headings and enabled rig roots exactly at every sampling tick. The player and camera positions matched within each pair. Fergus Brack was still walking on the R23 Meadow route, with his enabled rig at `[6.9664, 238.8986, 72.8710]` when the player stopped in either layout. An enabled rig can be outside the image.
+
+Three ordinary R23 boots used fresh seeds `965367567`, `180012044` and `2109681179`. Each got the same desktop Meadow input trace. Each pair differed for five or six traveller states at stop, and all three had enabled walking rigs.
+
+Run the same CLI with `"route":"d"` or `"route":"p"` for the Meadow lane, and `"lane":"inn"` to select the Inn approach. The coordinator receipt `/tmp/mossgate-r23-life-route-receipt.json` has SHA-256 `b56a41e5b61c5130f5ba6d127f27db25f48643ccf0899773927a3c5606dcd4d0` and holds all 15 cases, actor names, live positions, modes and headings. The comparison tolerances were 1 mm and 0.1°.
