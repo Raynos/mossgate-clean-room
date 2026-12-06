@@ -8,6 +8,7 @@ import { glow, toon } from '../render/toon';
 import { Geo } from './geo';
 import { roofGarden, turfPigment } from './roof-garden';
 import { innDoorBay } from './inn-portal';
+import { dryStoneBay } from './field-wall';
 
 /** A colour made lighter or darker by a factor (sRGB hex in and out). */
 function shadeHex(c: number, k: number): number {
@@ -787,21 +788,10 @@ export function stoneWall(ps: PropSet, ax: number, az: number, bx: number, bz: n
     // Keep the caller's seed stream stable for props placed after this wall.
     const rolls = Array.from({ length: 11 }, () => r());
     const hh = height * (0.85 + rolls[0] * 0.3);
-    const width = len / n, depth = 0.65 + rolls[1]*0.11, split = 0.42 + rolls[2]*0.17;
-    const rock = i % 4 === 0 ? 0x959681 : 0x85877b;
+    const width = len / n, depth = 0.65 + rolls[1] * 0.11;
     ps.stone.push().move(x, y, z).rot(0, ry, 0);
-    // A continuous footing holds the wall together as it steps up the hill.
-    ps.stone.box(width + 0.07, hh*0.57, depth, [0, hh*0.27 - 0.12, 0],
-      {color: C.stoneDark, colorTop: rock, plain: true});
-    for (const [start, end] of [[0, split], [split, 1]]) {
-      const cx = width * ((start+end)/2 - 0.5);
-      ps.stone.box(width*(end-start)-0.025, hh*0.45, depth - 0.06, [cx, hh*0.75 - 0.12, 0, 0, (rolls[start === 0 ? 3 : 4]-0.5)*0.05, 0],
-        {color: rock, colorTop: C.stoneLight, plain: true});
-    }
-    hewnStone(ps.stone, 0, hh*0.97 - 0.12, 0, width*0.99, 0.23 + rolls[5]*0.07, depth+0.09, C.stone, C.stoneLight);
+    dryStoneBay(ps.stone, width, hh, depth, Math.floor(rolls[2] * 0xffffffff));
     ps.stone.pop();
-    if (rolls[6] < 0.41) ps.leaf.ico(1, 0, [x, y+hh+0.13, z, 0, ry, 0, width*(0.23+rolls[7]*0.15), 0.10, depth*0.42],
-      {color: 0x658039, colorTop: 0xa2b756});
   }
   if (collide) {
     const mx = (ax + bx) / 2, mz = (az + bz) / 2;
