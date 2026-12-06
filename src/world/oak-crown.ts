@@ -323,25 +323,41 @@ export function oakCrown(g: Geo, seed: number, near: boolean, sheltered = false)
   if (!sheltered) g.add(crownSurface(boughs, wide, near), {
     color: 0x214a44, colorTop: 0x89a34e, sway: [0.22, 0.54],
   });
+  const farWoodland = sheltered && !near;
+  if (farWoodland) {
+    // Distant sprays merge in projection. Keep the shadowed inner shoulder
+    // between the upper leader and the two lower, outward-growing limbs.
+    // The lower edge stops inside those limbs, leaving their fork visible.
+    g.push().move(0,6.55,0).scale(.96).move(0,-6.55,0);
+    const shoulders = boughs.map(([x,y,z,w,d,h,turn]) => {
+      const rise = (wide ? -x : z)*.13;
+      return [x*.91,y+rise,z*.91,w*.91,d*.85,h*.88,turn];
+    });
+    g.add(crownSurface(shoulders,wide,false),{
+      color:0x1b4b43,colorTop:0x819e53,sway:[.22,.54],
+    });
+  }
   for (const [i, [x, y, z, w, d, h, turn]] of boughs.entries()) {
     const phase = random() * Math.PI * 2;
     g.push().move(x, y, z).rot(0, turn, 0).scale(w, h, d);
     if (sheltered) {
       // Keep daylight between occupied branches instead of filling the
       // heart with the single canopy of an open-grown pasture oak.
-      g.push().scale(.89,.75,.88);
-      g.add(spray((seed + i) % 8, near ? 14 : 7), {
-        color: 0x204e48, colorTop: 0x658d45, sway: [.22,.54],
-      });
-      g.pop();
+      if (near) {
+        g.push().scale(.89,.75,.88);
+        g.add(spray((seed + i) % 8,14),{
+          color:0x204e48,colorTop:0x658d45,sway:[.22,.54],
+        });
+        g.pop();
+      }
       g.scale(.80,.76,.80);
     }
     // Stagger the outer groups above and below the limb, with shorter
     // sprays nesting in the grooves of the larger ones.
-    const count = near ? 6 : 1;
+    const count = near ? 6 : sheltered ? 3 : 1;
     for (let j = 0; j < count; j++) {
       const angle = phase + j * 2.39996;
-      const upper = (i + j) % 3 === 0 || (!near && j === 0);
+      const upper = farWoodland ? j === 0 : (i + j) % 3 === 0 || (!near && j === 0);
       const outer = upper ? 0.48 + 0.09 * Math.sin(angle) : 0.80 + 0.09 * Math.sin(angle * 3 + 0.3);
       const spread = upper ? 0.57 : 0.49 + 0.085 * Math.sin(angle * 2 + 1.7);
       const height = upper ? 0.76 + 0.06 * Math.cos(angle) : 0.24 + 0.28 * Math.sin(angle * 2 + 0.67);
@@ -371,6 +387,7 @@ export function oakCrown(g: Geo, seed: number, near: boolean, sheltered = false)
     }
     g.pop();
   }
+  if (farWoodland) g.pop();
 }
 
 // A wrapping brush tile carries the smaller groups across the curved leaf
