@@ -1,0 +1,249 @@
+{
+  "seedCommitment": {
+    "sha256": "a674362eeb9b08ad2a0e6b3b4c9fec5235f1015a7c9ff8278cdfbaabe552412b",
+    "createdAt": "2026-12-06T06:35:23.022Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "ff21ce1025943bf0ff9a8c849267c4c831f073b5"
+    }
+  },
+  "keyCommitment": "a8288ee9e947fe210622b65402823534882a38b99c33c5475b5d73f1ca0322c7",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "reachable/meadow-mossling-boulder@d",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/meadow-mossling-boulder@p",
+      "kind": "real"
+    },
+    {
+      "name": "reachable/meadow-mossling-boulder@p",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "a83adff55618415502a5488f3f783fc7a4708fe9",
+        "bundle": "index-D61AJd8_.js",
+        "bundleSha256": "84985a7bb571d623bb38215fd2eb5cef2aeb094bfad7e3a017281699485fde68",
+        "sourceSha256": "e0d56f74ea33aaa47634c8b4518e51da52640a2b7c76014c77f8603ae089f509",
+        "toolingSha256": "c4dc6802c86beecf3ac3679a5c67d2dfbd74a2943884a16695af895788307b1c",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "combat/mossling-burrback",
+          "combat/elite-burrbeard",
+          "reachable/meadow-mossling-boulder",
+          "golden/06-meadow-awake",
+          "reachable/meadow-east-branch",
+          "zone/ridge-tarn"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T06:57:57.228Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "2479c9c81ee08cd4cce1941e076c7ce1803343b85310cfce5a8f22f37d0e3248"
+        },
+        "url": "http://127.0.0.1:61656",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T07:00:23.203Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "5dbaf946c66fa539975e5f77dc83b051c8b3f4b6",
+        "bundle": "index-BmokPG-z.js",
+        "bundleSha256": "dc92fa1d300aa7ee409f0c3c9b146a1c404d763a8c3c1e1f138ddf2483b045bc",
+        "sourceSha256": "ca584a6b3c47a22e2e1a25d0914ceb831f88a89b1efdd46e84d09b4a7813536a",
+        "toolingSha256": "c4dc6802c86beecf3ac3679a5c67d2dfbd74a2943884a16695af895788307b1c",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "combat/mossling-burrback",
+          "combat/elite-burrbeard",
+          "reachable/meadow-mossling-boulder",
+          "golden/06-meadow-awake",
+          "reachable/meadow-east-branch",
+          "zone/ridge-tarn"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T06:57:58.039Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "2479c9c81ee08cd4cce1941e076c7ce1803343b85310cfce5a8f22f37d0e3248"
+        },
+        "url": "http://127.0.0.1:61665",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T07:00:14.597Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "reachable/meadow-mossling-boulder@d": {
+      "prior": {
+        "sha256": "0771b42edb8a2d2cfc3c0312668ffa4e732a5e5b20fe98b16e4bb126f8749b17",
+        "raw": "{\n  \"id\": \"reachable/meadow-mossling-boulder\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56.02601114641106,\n  \"position\": [\n    64.22265136903174,\n    263.1433868255073,\n    78.90423697585355\n  ],\n  \"orientation\": [\n    0.05984446375759834,\n    0.06299883080999846,\n    0.0037844723056685583,\n    -0.9962105526662054\n  ],\n  \"calls\": 658,\n  \"triangles\": 2668451,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/meadow-mossling-boulder\",\n    \"target\": \"meadow-awake\",\n    \"start\": [\n      58.02616882324219,\n      249.3446209716797,\n      96.02479553222656\n    ],\n    \"stop\": [\n      64,\n      72\n    ],\n    \"keyReleasedAt\": [\n      64.11515045166016,\n      259.4338696289062,\n      70.72129821777344\n    ],\n    \"walkFrames\": 359,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      64.16716766357422,\n      259.42303588867185,\n      71.28389739990234\n    ],\n    \"postKeyupDrift\": 0.5649987876689885,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 95,\n      \"samples\": 3\n    },\n    \"sightline\": [\n      67,\n      49\n    ],\n    \"headingError\": 0.00013764892829426498,\n    \"grounded\": true,\n    \"approach\": {\n      \"start\": [\n        58.02616882324219,\n        249.3446209716797,\n        96.02479553222656\n      ],\n      \"stop\": [\n        62,\n        62\n      ],\n      \"keyReleasedAt\": [\n        63.28873062133789,\n        259.41021850585935,\n        62.39739227294922\n      ],\n      \"walkFrames\": 359,\n      \"walkKey\": \"KeyW\"\n    },\n    \"retreat\": {\n      \"start\": [\n        63.36045455932617,\n        259.34689453125,\n        61.7877082824707\n      ],\n      \"stop\": [\n        64,\n        72\n      ],\n      \"keyReleasedAt\": [\n        64.11515045166016,\n        259.4338696289062,\n        70.72129821777344\n      ],\n      \"walkFrames\": 98,\n      \"walkKey\": \"KeyS\"\n    },\n    \"encounter\": {\n      \"camp\": \"meadow_mossling_1\",\n      \"kind\": \"mossling\",\n      \"name\": \"Mossling\",\n      \"state\": \"chase\",\n      \"tier\": \"normal\",\n      \"position\": [\n        63.09880021152548,\n        259.2880413693855,\n        66.65541377778834\n      ],\n      \"yaw\": 0.226851329156058,\n      \"range\": 4.752104078512175,\n      \"imageCentre\": [\n        -0.2534993914971942,\n        -0.2798599376410919,\n        0.98061502704468\n      ],\n      \"seed\": 1007,\n      \"waitTicks\": 1,\n      \"player\": [\n        64.16716766357422,\n        259.42303588867185,\n        71.28389739990234\n      ],\n      \"boulder\": {\n        \"position\": [\n          66,\n          261.348193359375,\n          69\n        ],\n        \"projectedCentre\": [\n          0.059423843172919655,\n          -0.10683486626816245,\n          0.976550654451533\n        ]\n      }\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_way_down\",\n    \"level\": 5,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-D61AJd8_.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "3670087c755b5e0d1223be81a75a871ead0edb1ab08885c48888f4d028102959",
+        "raw": "{\n  \"id\": \"reachable/meadow-mossling-boulder\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 56.02601114641106,\n  \"position\": [\n    64.2224886549546,\n    263.1438703924977,\n    78.90551834277686\n  ],\n  \"orientation\": [\n    0.05984446375759834,\n    0.06299883080999846,\n    0.0037844723056685583,\n    -0.9962105526662054\n  ],\n  \"calls\": 658,\n  \"triangles\": 2667467,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/meadow-mossling-boulder\",\n    \"target\": \"meadow-awake\",\n    \"start\": [\n      58.02616882324219,\n      249.3446209716797,\n      96.02479553222656\n    ],\n    \"stop\": [\n      64,\n      72\n    ],\n    \"keyReleasedAt\": [\n      64.11515045166016,\n      259.4338696289062,\n      70.72129821777344\n    ],\n    \"walkFrames\": 359,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      64.16716766357422,\n      259.42303588867185,\n      71.28389739990234\n    ],\n    \"postKeyupDrift\": 0.5649987876689885,\n    \"orbit\": {\n      \"kind\": \"right mouse drag\",\n      \"pixels\": 95,\n      \"samples\": 3\n    },\n    \"sightline\": [\n      67,\n      49\n    ],\n    \"headingError\": 0.00013764892829426498,\n    \"grounded\": true,\n    \"approach\": {\n      \"start\": [\n        58.02616882324219,\n        249.3446209716797,\n        96.02479553222656\n      ],\n      \"stop\": [\n        62,\n        62\n      ],\n      \"keyReleasedAt\": [\n        63.28873062133789,\n        259.41021850585935,\n        62.39739227294922\n      ],\n      \"walkFrames\": 359,\n      \"walkKey\": \"KeyW\"\n    },\n    \"retreat\": {\n      \"start\": [\n        63.36045455932617,\n        259.34689453125,\n        61.7877082824707\n      ],\n      \"stop\": [\n        64,\n        72\n      ],\n      \"keyReleasedAt\": [\n        64.11515045166016,\n        259.4338696289062,\n        70.72129821777344\n      ],\n      \"walkFrames\": 98,\n      \"walkKey\": \"KeyS\"\n    },\n    \"encounter\": {\n      \"camp\": \"meadow_mossling_1\",\n      \"kind\": \"mossling\",\n      \"name\": \"Mossling\",\n      \"state\": \"chase\",\n      \"tier\": \"normal\",\n      \"position\": [\n        63.09880021152548,\n        259.2880413693855,\n        66.65541377778831\n      ],\n      \"yaw\": 0.22685132915605666,\n      \"range\": 4.752104078512201,\n      \"imageCentre\": [\n        -0.25347181210731995,\n        -0.27987915055580903,\n        0.9806171469069824\n      ],\n      \"seed\": 1007,\n      \"waitTicks\": 1,\n      \"player\": [\n        64.16716766357422,\n        259.42303588867185,\n        71.28389739990234\n      ],\n      \"boulder\": {\n        \"position\": [\n          66,\n          261.348193359375,\n          69\n        ],\n        \"projectedCentre\": [\n          0.05941602981662009,\n          -0.10688083651611012,\n          0.9765537508427564\n        ]\n      }\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_way_down\",\n    \"level\": 5,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-BmokPG-z.js\"\n}"
+      }
+    },
+    "reachable/meadow-mossling-boulder@p": {
+      "prior": {
+        "sha256": "cfcace26fc98e576c522055cd291342a5beb1f9780bf455df1beffa3c19529cc",
+        "raw": "{\n  \"id\": \"reachable/meadow-mossling-boulder\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.87383192144833,\n  \"position\": [\n    63.590485517572496,\n    264.98291620064794,\n    77.71947244227955\n  ],\n  \"orientation\": [\n    0.05981142257570647,\n    0.07116482513303625,\n    0.004275020764527868,\n    -0.9956605272836307\n  ],\n  \"calls\": 450,\n  \"triangles\": 1860894,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/meadow-mossling-boulder\",\n    \"target\": \"meadow-awake\",\n    \"start\": [\n      58.02616882324219,\n      249.3446209716797,\n      96.02479553222656\n    ],\n    \"stop\": [\n      64,\n      72\n    ],\n    \"keyReleasedAt\": [\n      63.76679992675781,\n      259.30426147460935,\n      70.68155670166016\n    ],\n    \"walkFrames\": 353,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      63.82597732543945,\n      259.3100598144531,\n      70.98290252685547\n    ],\n    \"postKeyupDrift\": 0.30710140162065314,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 53.85055643123418,\n      \"samples\": 14\n    },\n    \"sightline\": [\n      67,\n      49\n    ],\n    \"headingError\": 0.0006876891677864984,\n    \"grounded\": true,\n    \"approach\": {\n      \"start\": [\n        58.02616882324219,\n        249.3446209716797,\n        96.02479553222656\n      ],\n      \"stop\": [\n        62,\n        62\n      ],\n      \"keyReleasedAt\": [\n        62.5530891418457,\n        259.2402661132812,\n        63.14671325683594\n      ],\n      \"walkFrames\": 353,\n      \"walkKey\": \"KeyW\"\n    },\n    \"retreat\": {\n      \"start\": [\n        62.48870086669922,\n        259.19928100585935,\n        62.53620910644531\n      ],\n      \"stop\": [\n        64,\n        72\n      ],\n      \"keyReleasedAt\": [\n        63.76679992675781,\n        259.30426147460935,\n        70.68155670166016\n      ],\n      \"walkFrames\": 91,\n      \"walkKey\": \"KeyS\"\n    },\n    \"encounter\": {\n      \"camp\": \"meadow_mossling_1\",\n      \"kind\": \"mossling\",\n      \"name\": \"Mossling\",\n      \"state\": \"chase\",\n      \"tier\": \"normal\",\n      \"position\": [\n        62.76092065828212,\n        259.1747016185612,\n        66.70516970055003\n      ],\n      \"yaw\": 0.24401551590815432,\n      \"range\": 4.410404253433297,\n      \"imageCentre\": [\n        -0.5567969035261164,\n        -0.4204081497533013,\n        0.9789257302037535\n      ],\n      \"seed\": 1007,\n      \"waitTicks\": 1,\n      \"player\": [\n        63.82597732543945,\n        259.3100598144531,\n        70.98290252685547\n      ],\n      \"boulder\": {\n        \"position\": [\n          66,\n          261.348193359375,\n          69\n        ],\n        \"projectedCentre\": [\n          0.32388268256438524,\n          -0.32975955959770553,\n          0.974414101292048\n        ]\n      }\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_way_down\",\n    \"level\": 5,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-D61AJd8_.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "d5f1f8ea761e97d946f41a9813f417813c5eb2f2d44ab9cbae780cff089faa78",
+        "raw": "{\n  \"id\": \"reachable/meadow-mossling-boulder\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.500256410256409,\n  \"overcast\": 0,\n  \"underground\": false,\n  \"fov\": 78.87383192144833,\n  \"position\": [\n    63.5904855175725,\n    264.98291620064794,\n    77.71947244227955\n  ],\n  \"orientation\": [\n    0.05981142257570647,\n    0.0711648251330358,\n    0.004275020764527841,\n    -0.9956605272836307\n  ],\n  \"calls\": 449,\n  \"triangles\": 1860544,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"route\": \"reachable/meadow-mossling-boulder\",\n    \"target\": \"meadow-awake\",\n    \"start\": [\n      58.02616882324219,\n      249.3446209716797,\n      96.02479553222656\n    ],\n    \"stop\": [\n      64,\n      72\n    ],\n    \"keyReleasedAt\": [\n      63.76679992675781,\n      259.30426147460935,\n      70.68155670166016\n    ],\n    \"walkFrames\": 353,\n    \"walkKey\": \"KeyW\",\n    \"player\": [\n      63.82597732543945,\n      259.3100598144531,\n      70.98290252685547\n    ],\n    \"postKeyupDrift\": 0.30710140162065314,\n    \"orbit\": {\n      \"kind\": \"touch look drag\",\n      \"pixels\": 53.85055643123431,\n      \"samples\": 14\n    },\n    \"sightline\": [\n      67,\n      49\n    ],\n    \"headingError\": 0.0006876891677869424,\n    \"grounded\": true,\n    \"approach\": {\n      \"start\": [\n        58.02616882324219,\n        249.3446209716797,\n        96.02479553222656\n      ],\n      \"stop\": [\n        62,\n        62\n      ],\n      \"keyReleasedAt\": [\n        62.5530891418457,\n        259.2402661132812,\n        63.14671325683594\n      ],\n      \"walkFrames\": 353,\n      \"walkKey\": \"KeyW\"\n    },\n    \"retreat\": {\n      \"start\": [\n        62.48870086669922,\n        259.19928100585935,\n        62.53620910644531\n      ],\n      \"stop\": [\n        64,\n        72\n      ],\n      \"keyReleasedAt\": [\n        63.76679992675781,\n        259.30426147460935,\n        70.68155670166016\n      ],\n      \"walkFrames\": 91,\n      \"walkKey\": \"KeyS\"\n    },\n    \"encounter\": {\n      \"camp\": \"meadow_mossling_1\",\n      \"kind\": \"mossling\",\n      \"name\": \"Mossling\",\n      \"state\": \"chase\",\n      \"tier\": \"normal\",\n      \"position\": [\n        62.760920658282124,\n        259.1747016185612,\n        66.70516970055004\n      ],\n      \"yaw\": 0.24401551590815507,\n      \"range\": 4.410404253433281,\n      \"imageCentre\": [\n        -0.556796903526109,\n        -0.4204081497532977,\n        0.9789257302037535\n      ],\n      \"seed\": 1007,\n      \"waitTicks\": 1,\n      \"player\": [\n        63.82597732543945,\n        259.3100598144531,\n        70.98290252685547\n      ],\n      \"boulder\": {\n        \"position\": [\n          66,\n          261.348193359375,\n          69\n        ],\n        \"projectedCentre\": [\n          0.3238826825643883,\n          -0.32975955959770825,\n          0.9744141012920481\n        ]\n      }\n    }\n  },\n  \"story\": {\n    \"chapter\": \"main_way_down\",\n    \"level\": 5,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\"\n    ]\n  },\n  \"hud\": true,\n  \"bundle\": \"index-BmokPG-z.js\"\n}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "02",
+        "sha256": "f58603d62c38db64e2544d29a4f1653e674fd473f157e2d0e5550da3cadb8b63"
+      },
+      {
+        "id": "03",
+        "sha256": "b18554421d3d4ab97f416beea608142b27a2f8589d6abc8571e15ece0f100ff4"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "b18554421d3d4ab97f416beea608142b27a2f8589d6abc8571e15ece0f100ff4"
+      },
+      {
+        "id": "09",
+        "sha256": "f58603d62c38db64e2544d29a4f1653e674fd473f157e2d0e5550da3cadb8b63"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "c28321ea1f1267c24eb161a1b103e04f451ff36cd6d88124c8e285ec5f123f94"
+      },
+      {
+        "id": "12",
+        "sha256": "3aa19f90b1aa8b718642c8a4d08498fe5fd2d54fc06e6565d322110aed3c0e73"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "15",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "02",
+        "sha256": "b18554421d3d4ab97f416beea608142b27a2f8589d6abc8571e15ece0f100ff4"
+      },
+      {
+        "id": "03",
+        "sha256": "f58603d62c38db64e2544d29a4f1653e674fd473f157e2d0e5550da3cadb8b63"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "08",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "09",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "3aa19f90b1aa8b718642c8a4d08498fe5fd2d54fc06e6565d322110aed3c0e73"
+      },
+      {
+        "id": "12",
+        "sha256": "c28321ea1f1267c24eb161a1b103e04f451ff36cd6d88124c8e285ec5f123f94"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "b18554421d3d4ab97f416beea608142b27a2f8589d6abc8571e15ece0f100ff4"
+      },
+      {
+        "id": "15",
+        "sha256": "f58603d62c38db64e2544d29a4f1653e674fd473f157e2d0e5550da3cadb8b63"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: At both normal-focal battle lenses there is a continuous grounded stone with at least one visibly chipped shelf, an oblique dark fracture separating two stone planes and a smaller attached or bedded shoulder. Light catches the top edge while the broken face retains a distinct mineral shade. A uniform face carrying a repeated stripe, loose floating chips, or a different camera fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: At both normal-focal battle lenses there is a continuous grounded stone with at least one visibly chipped shelf, an oblique dark fracture separating two stone planes and a smaller attached or bedded shoulder. Light catches the top edge while the broken face retains a distinct mineral shade. A uniform face carrying a repeated stripe, loose floating chips, or a different camera fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: At both normal-focal battle lenses there is a continuous grounded stone with at least one visibly chipped shelf, an oblique dark fracture separating two stone planes and a smaller attached or bedded shoulder. Light catches the top edge while the broken face retains a distinct mineral shade. A uniform face carrying a repeated stripe, loose floating chips, or a different camera fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: At both normal-focal battle lenses there is a continuous grounded stone with at least one visibly chipped shelf, an oblique dark fracture separating two stone planes and a smaller attached or bedded shoulder. Light catches the top edge while the broken face retains a distinct mineral shade. A uniform face carrying a repeated stripe, loose floating chips, or a different camera fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 4: TARGET / reference 10. A is 11. B is 12. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: At both normal-focal battle lenses there is a continuous grounded stone with at least one visibly chipped shelf, an oblique dark fracture separating two stone planes and a smaller attached or bedded shoulder. Light catches the top edge while the broken face retains a distinct mineral shade. A uniform face carrying a repeated stripe, loose floating chips, or a different camera fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits. For A and B independently answer this visible-feature question: At both normal-focal battle lenses there is a continuous grounded stone with at least one visibly chipped shelf, an oblique dark fracture separating two stone planes and a smaller attached or bedded shoulder. Light catches the top edge while the broken face retains a distinct mineral shade. A uniform face carrying a repeated stripe, loose floating chips, or a different camera fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}
