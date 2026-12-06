@@ -7,3 +7,7 @@ The original Meadow golden and actual summit portrait each submitted 9,304 of th
 The Meadow median was 5.722 to 5.339 ms with 64 interleaved measurements. The matching no-change comparison was 5.090 to 4.796 ms. The summit median was 2.067 to 1.986 ms and its p95 was 3.944 to 2.685 ms. These samples establish the rendering and geometry checks for these two cameras. A stable frame-time recovery remains open.
 
 [Meadow comparison](meadow-sector.json) · [Summit comparison](summit-sector.json) · [Unchanged-render timing control](r78-repeat.json)
+
+The implementation is in build `87884241`. Each render pass uses its own camera and restores the full index range afterward so raycasts see the complete mesh. All 16 independently sealed desktop and portrait poses, including both sides of the east seam and the far shoulder, produced byte-identical images across R82 and R83. Four repeated capture controls were byte-identical. The full suite passed 895 tests with one skip.
+
+[Sealed camera receipt](../round-83-holdout.json) · [Integrated native comparison](integrated-native.json)
