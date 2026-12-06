@@ -42,7 +42,9 @@ vec3 lookPigment(vec3 albedo, vec3 wp, float wake, out float w) {
     float foliage = smoothstep(0.025, 0.16, albedo.g - max(albedo.r, albedo.b));
     albedo = mix(albedo, mix(vec3(l), albedo, 0.78) * mix(vec3(0.89, 0.79, 0.83), vec3(0.50, 0.64, 0.88), uFog.w), foliage);
   #endif
-  return mix(LK_PAPER * (0.65 + 0.48 * l) + albedo * 0.075, albedo, w);
+  // Keep the value of dark timber and foliage visible through the unpainted wash.
+  vec3 paper = LK_PAPER * mix(0.39, 0.98, smoothstep(0.035, 0.49, l));
+  return mix(paper + albedo * 0.042, albedo, w);
 #else
   // gouache, not light: chroma is capped, and a loud yellow-green leans back to moss
   vec3 p = mix(vec3(l), albedo, 0.86);
@@ -105,7 +107,9 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
   #endif
   vec3 painted = a * mix(shade, sun, band);
   float paperKey = lkLuma(uSunColor) * 0.62 + lkLuma(fill) * 0.96;
-  vec3 paper = a * paperKey * mix(vec3(0.78, 0.80, 0.90), vec3(1.04, 1.02, 0.98), band);
+  // Sepia deepens on the sides of trunks and walls while open ground keeps the sheet's light.
+  float paperLight = mix(smoothstep(-0.22, 0.75, N.y), band, 0.67);
+  vec3 paper = a * paperKey * mix(vec3(0.39, 0.30, 0.24), vec3(1.06, 1.03, 0.99), paperLight);
   return mix(paper, painted, w);
 #else
   // two tones and a soft half-tone between
@@ -151,8 +155,8 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
 float lookHaze(float dist, float asleep, float pool) {
 #ifdef LOOK_CEL
   float beyond = max(dist - 10.0, 0.0);
-  float density = uFog.x * mix(0.83, 1.85, asleep) * (1.0 + uFog.w * 0.30);
-  return min(0.92, 1.0 - exp(-beyond * (density + 0.0045 * pool)));
+  float density = uFog.x * mix(0.83, 0.92, asleep) * (1.0 + uFog.w * 0.30);
+  return min(mix(0.92, 0.76, asleep), 1.0 - exp(-beyond * (density + 0.0028 * pool)));
 #else
   // thinner mist: the sleeping land is told by its paper and its line, not by a white sheet
   float f = 1.0 - exp(-dist * uFog.x * (1.0 + asleep * 1.7 * uFog.y));
