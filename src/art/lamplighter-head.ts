@@ -38,20 +38,22 @@ function patch(g: Geo, cols: number, rows: number, sample: Surface, opts: PartOp
   geo.dispose();
 }
 
-// Horizontal sections carry the full cheek forward above a short rounded chin.
+// Height, width, depth, forward offset and optional jaw width. The hairline
+// uses the original cranial width while the face tapers below the cheeks.
 const skull = [
-  [-0.192, 0.007, 0.011, 0.082], [-0.181, 0.076, 0.073, 0.080],
-  [-0.150, 0.147, 0.147, 0.057], [-0.102, 0.208, 0.184, 0.042],
+  [-0.192, 0.007, 0.011, 0.082], [-0.181, 0.076, 0.073, 0.080, 0.060],
+  [-0.150, 0.147, 0.147, 0.057, 0.130], [-0.102, 0.208, 0.184, 0.042, 0.194],
   [-0.050, 0.239, 0.207, 0.025], [0.005, 0.241, 0.215, 0.015],
   [0.096, 0.228, 0.209, 0.010], [0.158, 0.191, 0.181, 0.002],
   [0.205, 0.120, 0.126, -0.006], [0.226, 0.006, 0.008, -0.008],
 ];
 
-function section(y: number) {
+function section(y: number, face = true) {
   const hi = skull.findIndex((ring, i) => i > 0 && ring[0] >= y);
   const b = skull[hi < 0 ? skull.length - 1 : hi], a = skull[hi < 0 ? skull.length - 2 : hi - 1];
   const t = clamp((y - a[0]) / (b[0] - a[0]), 0, 1);
-  return [blend(a[1], b[1], t), blend(a[2], b[2], t), blend(a[3], b[3], t)];
+  const width = (r: number[]) => face ? r[4] ?? r[1] : r[1];
+  return [blend(width(a), width(b), t), blend(a[2], b[2], t), blend(a[3], b[3], t)];
 }
 
 const gaussian = (x: number, y: number) => Math.exp(-x * x - y * y);
@@ -130,6 +132,7 @@ export function lamplighterFace(g: Geo, hy: number, skin: number,
   const step = THREE.MathUtils.smoothstep;
   const skinPaint = pigment(skin).lerp(pigment(0xffdcab), 0.37);
   const warm = pigment(0xe8a27f), coral = pigment(0xe77b67);
+  const castShadow = pigment(0xc67d60);
   const sidePlane = (x: number, y: number) =>
     step(Math.abs(x) + 0.42 * Math.max(0, -y - 0.052), 0.143, 0.183);
   // Keep one light direction across the central facial plane. The cheek
@@ -143,20 +146,37 @@ export function lamplighterFace(g: Geo, hy: number, skin: number,
     n.lerp(plane, 0.94 * front).normalize();
   };
   const faceAngle = (u: number) => (u - 0.5) * Math.PI * (1.22 + 0.78 * (Math.abs(u - 0.5) * 2) ** 3);
+  const templeEdge = (y: number) => 0.149 - 0.38 * y + 0.043 * step(-y, 0.029, 0.072);
+  // Two neighbouring meridians follow the cast-shadow edge. This preserves a
+  // deliberate paint boundary under both sidelocks without another surface.
+  const inner = faceAngle(0.5 + 9 / 54), outer = faceAngle(0.5 + 10 / 54);
   const sampleSkin = (u: number, v: number) => {
-    const a = faceAngle(u), y = blend(skull[0][0], skull[skull.length - 1][0], v);
-    const [rx, rz, center] = section(y), x = rx * Math.sin(a), front = Math.cos(a);
+    const y = blend(skull[0][0], skull[skull.length - 1][0], v), [rx, rz, center] = section(y);
+    const angle = faceAngle(u), meridian = Math.abs(angle);
+    const edge = Math.asin(clamp(templeEdge(y) / rx, 0, 1));
+    const aligned = meridian <= inner ? meridian * (edge - 0.008) / inner
+      : meridian <= outer ? blend(edge - 0.008, edge + 0.008, (meridian - inner) / (outer - inner))
+      : blend(edge + 0.008, Math.PI / 2, (meridian - outer) / (Math.PI / 2 - outer));
+    const weight = step(y, -0.084, -0.034) * (1 - step(y, 0.09, 0.16));
+    const a = meridian < Math.PI / 2 ? Math.sign(angle) * blend(meridian, aligned, weight) : angle;
+    const x = rx * Math.sin(a), front = Math.cos(a);
     return point(x, hy + y, center + rz * front + relief(x, y) * Math.max(front, 0) ** 0.1);
   };
   patch(g, 54, 38, sampleSkin, {bone: head}, (u, v) => {
     const p = sampleSkin(u, v), y = p.y - hy, front = Math.max(0, Math.cos(faceAngle(u)));
-    const jaw = step(-y + 0.30 * Math.abs(p.x), 0.147, 0.166);
-    const fringeEdge = 0.127 - 0.054 * gaussian((p.x - 0.040) / 0.035, 0)
-      - 0.034 * gaussian((p.x + 0.143) / 0.063, 0) - 0.025 * gaussian((p.x - 0.162) / 0.050, 0);
-    const fringe = step(y, fringeEdge - 0.007, fringeEdge + 0.005) * front;
-    const cheek = gaussian((Math.abs(p.x) - 0.161) / 0.044, (y + 0.059) / 0.030);
-    return skinPaint.clone().lerp(warm, Math.min(0.80, 0.34 * sidePlane(p.x, y) + 0.36 * jaw + 0.34 * fringe))
-      .lerp(coral, 0.19 * cheek * front);
+    // Cast paint follows the points of the swept fringe, with a wedge at
+    // either temple. The mouth and lower centre keep one continuous skin tone.
+    const x = p.x, cheekX = Math.abs(x);
+    const fringeEdge = Math.min(0.125, 0.043 + 0.82 * Math.abs(x - 0.041),
+      0.063 + 0.44 * Math.abs(x + 0.140), 0.055 + 0.60 * Math.abs(x - 0.177));
+    const fringe = step(y, fringeEdge - 0.004, fringeEdge + 0.005);
+    const temple = step(cheekX, templeEdge(y) - 0.0012, templeEdge(y) + 0.0012);
+    const underCheek = step(cheekX - 1.24 * y, 0.287, 0.300) * (1 - step(y, -0.084, -0.054));
+    const side = sidePlane(x, y);
+    const cheek = gaussian((cheekX - 0.153) / 0.051, (y + 0.054) / 0.026);
+    const shadow = Math.max(0.85 * fringe, 0.75 * temple, 0.62 * underCheek) * step(front, 0, 0.42);
+    return skinPaint.clone().lerp(warm, 0.15 * side).lerp(castShadow, shadow)
+      .lerp(coral, 0.20 * cheek * front);
   }, shapeNormal);
 
   // Every strip is wound across the screen from left to right. Marks remain
@@ -192,7 +212,7 @@ export function lamplighterFace(g: Geo, hy: number, skin: number,
       const t = s * (2 * u - 1);
       const arc = Math.sqrt(Math.max(0, 1 - t * t)), y = -0.060 + s * (x - cheekX) * 0.18;
       return [y - 0.020 * arc, y + 0.023 * arc * (0.90 - 0.10 * t)];
-    }, 0.002, head, 0xffffff, (u, v) => coral.clone().lerp(pigment(0xf3a089), 0.24 * (1 - v) + 0.10 * u));
+    }, 0.0034, head, 0xffffff, (u, v) => coral.clone().lerp(pigment(0xf3a089), 0.24 * (1 - v) + 0.10 * u));
 
     const eye = s > 0 ? bones.eyeL : bones.eyeR;
     const cx = s * 0.095, halfW = eyeHalfWidth;
@@ -267,7 +287,7 @@ export function lamplighterHairline(g: Geo, hy: number, head: number, hair: numb
   patch(g, 22, 5, (u, v) => {
     const a = u * Math.PI * 2, front = Math.cos(a);
     const edge = -0.125 + 0.272 * THREE.MathUtils.smoothstep(front, -0.36, 0.73);
-    const y = blend(edge, 0.207, v), [rx, rz, center] = section(y);
+    const y = blend(edge, 0.207, v), [rx, rz, center] = section(y, false);
     return point((rx + 0.015) * Math.sin(a), hy + y, center + (rz + 0.016) * front);
   }, {bone: head, color: pigment(hair).multiplyScalar(0.68).getHex(), colorTop: hair});
 }
