@@ -64,6 +64,8 @@ With flame phases fixed, the dry replay matched all **72,336** camera views from
 
 Build `8366a738` adjusts three shrubs to expose forked branches, distant flowers and the hillside beside the held leaf. It matched sixteen fresh views and all seven historical controls in full rain. All four same-build repeats matched image bytes. The roof, routes, terrain contacts, colliders and render counts matched the immediate predecessor. An independent terrain probe checked all 12 stools in both detail levels. The shallowest sampled root cap remained 0.275 metres below the rendered ground.
 
-The three exact previously losing views all changed. In the shelter portrait, the visible changes are limited to an area at the left edge. In the western entry and return, the changes include the flowers and hillside beside the shelter. The local visual review remains open.
+The three exact previously losing views all changed. In the shelter portrait, the visible changes are limited to an area at the left edge. In the western entry and return, the changes include the flowers and hillside beside the shelter.
 
-[Native game evidence](west-depth-integrated-native.json) · [Root contact measurements](west-depth-root-contact.json)
+Calibrated blind Codex preferred the new spacing in two of 23 views, tied 17 and preferred the previous spacing in four. The four losses cluster on the western entry, including one view that had scored better in Round 91. The playable branch restored the R94 placement. These pairs retain the exact angles for the next grove correction. Claude’s separate review is pending.
+
+[Native game evidence](west-depth-integrated-native.json) · [Root contact measurements](west-depth-root-contact.json) · [Blind diagnostic judgments](west-depth-independent-review.json)
