@@ -252,6 +252,17 @@ export function buildSunkenMill(H: Heights): { ps: PropSet; wheel: THREE.Group }
       const row=(WHEEL.y+0.59-foot)/courses;
       hewnStone(S,x,foot+row*k,WHEEL.z,1.99+(k%2)*0.09,row-0.035,3.15,0x49595a,0x87948b);
     }
+    // A fixed flanged bush carries the shaft through the quay-facing stone.
+    // The recessed bronze lip leaves daylight around the turning timber.
+    const bearingFace = x - 1.06;
+    const iron = { color: 0x3b4440, colorTop: 0x746b55, flat: true };
+    W.lathe([[0.66,-0.08],[1.06,-0.08],[1.09,0.04],[1.01,0.13],[0.78,0.13],[0.66,0.09]],
+      14, [bearingFace,WHEEL.y,WHEEL.z,0,0,Math.PI/2], iron);
+    W.lathe([[0.64,0.08],[0.78,0.08],[0.78,0.16],[0.72,0.21],[0.64,0.18]],
+      14, [bearingFace,WHEEL.y,WHEEL.z,0,0,Math.PI/2], {color:0x665036,colorTop:0xa98a54});
+    for (const side of [-1,1]) for (const level of [-1,1]) {
+      W.cyl(0.095,0.11,0.09,6,[bearingFace-0.12,WHEEL.y+level*0.60,WHEEL.z+side*0.69,0,0,Math.PI/2],iron);
+    }
     for (let i=0;i<9;i++) {
       const a=i*2.4, xx=x+0.77*Math.cos(a), zz=WHEEL.z+1.20*Math.sin(a);
       ps.leaf.ico(1,0,[xx,WHEEL.y+1.06,zz,0,a,0,0.43,0.12,0.44],{color:0x526d37,colorTop:0x9aab53});
