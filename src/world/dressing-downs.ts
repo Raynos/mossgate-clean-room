@@ -8,6 +8,7 @@ import { FLAG_COLS, GREENS, benchSeat, bunting, cairn, flowers, hangingLantern, 
 import { beehives, bellFrame, campRing, forkPost, kiteTree, sheepfold, statueHand, washingLine } from './dressing-props';
 import { postById } from './posts';
 import { Heights } from './heights';
+import { downsFlag } from './downs-stone';
 
 // ------------------------------------------------------------------ the Great Barrow's door
 /** The walk-in trench the lead cuts: from `start`, `len` m along `dir`, `w` wide. */
@@ -139,9 +140,30 @@ export function buildTumbledown(ps: PropSet, H: Heights): void {
       const e = len / n / 2;
       const gl = Math.min(lg(f, x - (x1 - x0) / len * e, z - (z1 - z0) / len * e), lg(f, x + (x1 - x0) / len * e, z + (z1 - z0) / len * e)) - 0.5;
       const top = Math.max(lg(f, x, z), gl + 0.5) + h;
-      S.box(len / n + 0.05, top - gl, 0.55, [x, (top + gl) / 2, z, 0, wr, 0], stone(seed + i));
+      const rubble = stone(seed + i);
+      S.box(len / n + 0.01, top - gl - .12, 0.41, [x, (top + gl) / 2 - .06, z, 0, wr, 0],
+        { ...rubble, color: 0x646253, colorTop: 0x858170, plain: true });
+      // Split local sandstone shows long beds and occasional short headers.
+      // A recessed rubble core is visible in the open joints between courses.
+      const masonry = mulberry32(seed * 31 + i);
+      const beds = Math.max(2, Math.round((top - gl) / .55));
+      const pitch = (top - gl) / beds;
+      for (let row = 0; row < beds; row++) {
+        const joint = row % 2 === 0 && 2 * e > 1.05 ? (.35 + masonry() * .28) * 2 * e : 2 * e;
+        let left = -e;
+        for (const right of joint < 2 * e ? [joint - e, e] : [e]) {
+          const mid = (left + right) / 2;
+          const pale = masonry() < .4;
+          downsFlag(S, x + Math.cos(wr) * mid, gl + row * pitch,
+            z - Math.sin(wr) * mid, right - left - .016, pitch - .014,
+            .51 + masonry() * .09, pale ? 0x807765 : 0x706e61,
+            pale ? 0xad9e80 : 0x9b9580, wr + (masonry() - .5) * .065, seed + row + Math.round(left + e));
+          left = right;
+        }
+      }
       S.box(len / n * 0.6, 0.25, 0.6, [x + (r() - 0.5) * 0.3, top - 0.15, z, 0, wr + (r() - 0.5) * 0.3, (r() - 0.5) * 0.2], { color: C.stone, colorTop: C.stoneLight, lumpy: 0.05, flat: true });
-      if (r() < 0.4) L.ico(0.4, 1, [x, top + 0.05, z, 0, 0, 0, 1.4, 0.35, 0.9], { color: 0x3f7a2e, colorTop: 0x7db548 });
+      if (r() < .4) L.ico(.4, 1, [x, top + .015, z, 0, wr, 0, 1.28, .18, .72],
+        { color: 0x606d47, colorTop: 0x969756, flat: true, lumpy: .065, seed: seed + i });
       ps.box(x, (top + gl) / 2, z, len / n / 2, (top - gl) / 2, 0.28, wr);
     }
   };

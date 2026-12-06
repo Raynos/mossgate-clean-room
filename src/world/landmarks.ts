@@ -1,10 +1,12 @@
 // Hand-placed landmarks out in the hills: the four gates, the beacon towers,
 // every brazier, the standing stones.
+import * as THREE from 'three';
 import { mulberry32 } from '../core/math';
 import { C, PropSet, beaconTower, brazier, menhir, oldGate, signPost } from '../art/kit';
 import { FIRES, type FireId } from '../data/roster';
 import { FIRE_XZ } from './fires';
 import { Heights } from './heights';
+import { downsFlag } from './downs-stone';
 import { P, roadDist } from './layout';
 
 /** A stone of the Thornring: a tall tapered slab with flat faces in and out (+z looks at the fire), cut with its ring's sign, capped with moss and bound at the foot with dead briar. */
@@ -32,6 +34,40 @@ function ringStone(ps: PropSet, h: number, seed: number, k: number, sign: number
     }
   }
   if (r() < 0.7) ps.leaf.ico(w * 0.55, 1, [(r() - 0.5) * w * 0.8, h - 0.42, 0, 0, r() * 6, 0, 1.3, 0.4, 0.8], { color: 0x4d7a36, colorTop: 0x8cb850, lumpy: 0.2, seed });
+}
+
+/** Two dipping joints split the wick stone while its broad east and west
+ * faces remain flush with the carved tallies and its crown bears the cup. */
+function wickStone(ps: PropSet): void {
+  const positions: number[] = [], indices: number[] = [], colors: number[] = [];
+  const pigment = new THREE.Color(), lichen = new THREE.Color(0x94965c);
+  const beds = [[-.30, 0, 0], [.88, .19, 0], [.93, .19, -.105], [.99, .19, .014],
+    [2.08, -.13, 0], [2.12, -.13, -.072], [2.17, -.13, .009], [3.01, 0, 0], [3.10, 0, -.055]];
+  for (const [row, [level, dip, lip]] of beds.entries()) {
+    for (let j = 0; j < 6; j++) {
+      const a = j * Math.PI / 3, x = Math.sin(a), z = Math.cos(a);
+      const y = level + dip * (z + .48 * x);
+      const r = 1 - .38 * (y + .3) / 3.4 + lip;
+      positions.push(x * r, y, z * r * .66);
+      // Crustose lichen stains the sheltered cheek and fades into the
+      // weathered face above the joint; the chipped recess stays bare.
+      pigment.setHex(y > 2.1 ? 0xb2a789 : 0x9a927e);
+      const cover = Math.max(0, z * .74 - x * .31) * Math.max(0, 1 - Math.abs(y - 1.1) / 1.6);
+      pigment.lerp(lichen, lip < 0 ? 0 : cover).multiplyScalar(lip < -.06 ? .70 : 1);
+      colors.push(pigment.r, pigment.g, pigment.b);
+      if (row === 0) continue;
+      const lo = (row - 1) * 6, next = (j + 1) % 6;
+      indices.push(lo + j, lo + next, lo + j + 6, lo + next, lo + next + 6, lo + j + 6);
+    }
+  }
+  const crown = positions.length / 3 - 6;
+  for (let j = 1; j < 5; j++) indices.push(crown, crown + j, crown + j + 1);
+  const mesh = new THREE.BufferGeometry();
+  mesh.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  mesh.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  mesh.setIndex(indices);
+  ps.stone.add(mesh, { painted: true, megalith: true, flat: true });
+  mesh.dispose();
 }
 
 export function buildLandmarks(H: Heights): PropSet {
@@ -77,14 +113,17 @@ export function buildLandmarks(H: Heights): PropSet {
         for (let j = 0; j < 5; j++) {
           const angle = a + j * Math.PI * 2 / 5;
           const sx = fx + Math.cos(angle) * 0.96, sz = fz + Math.sin(angle) * 0.96;
-          ps.stone.ico(0.48, 0, [sx, H.h(sx, sz) + 0.06, sz, 0, -angle, 0, 1.18, 0.42, 0.73],
-            {color:0x616966,colorTop:0xbbb49c,flat:true,seed:i * 7 + j});
+          // Split flags make a low collar around each iron bowl. The cropped
+          // ends and gaps let grass grow between the five pieces of its kerb.
+          downsFlag(ps.stone, sx, H.h(sx, sz) - .12, sz, 1.02 + .12 * Math.sin(i + j),
+            .34 + .08 * Math.cos(i * 2 + j), .48 + .06 * Math.sin(j), 0x726f60, 0xaa9d82,
+            Math.PI / 2 - angle, i * 5 + j);
         }
       }
       put(x, z, 0, 1, () => {
         const S = ps.stone, W = ps.wood;
         // the wick stone: a tall six-sided tooth of the downs, squared off enough to carve
-        S.cyl(0.62, 1.0, 3.4, 6, [0, -0.3, 0, 0, 0, 0, 1, 1, 0.66], { color: C.stoneDark, colorTop: C.stoneLight, lumpy: 0.05, flat: true, seed: 5, speckle: 0.05 });
+        wickStone(ps);
         ps.cyl(0, 1.7, 0, 0.85, 1.7);
         // nine tallies cut up each narrow face, one for every wick, still holding a little of the old light
         for (const side of [1, -1]) for (let i = 0; i < 9; i++) {
@@ -97,14 +136,12 @@ export function buildLandmarks(H: Heights): PropSet {
         // a kerb of nine set stones round its foot, one for each wick, and the stubs of old candles between them
         for (let i = 0; i < 9; i++) {
           const a = (i / 9) * 6.2832 + 0.2, c = Math.cos(a), n = Math.sin(a);
-          S.ico(0.34, 0, [c * 1.75, 0.12, n * 1.75, 0, a, 0, 1.15, 0.7 + (i % 3) * 0.14, 0.85], { color: 0x6f7069, colorTop: 0xa9a892, lumpy: 0.1, flat: true, seed: 420 + i });
+          downsFlag(S, c * 1.70, -.12, n * 1.70, .94 + .10 * Math.cos(i), .32 + (i % 3) * .045,
+            .51, 0x777260, 0xb5a788, Math.PI / 2 - a, i);
           const b = a + 0.35, r2 = 1.5 + (i % 2) * 0.28, hh = 0.14 + (i % 3) * 0.07;
           W.cyl(0.055, 0.07, hh, 6, [Math.cos(b) * r2, 0.02, Math.sin(b) * r2], { color: 0xd9cfae, colorTop: 0xf1ead0 });
           W.cyl(0.01, 0.01, 0.05, 3, [Math.cos(b) * r2, 0.02 + hh, Math.sin(b) * r2], { color: 0x2a241c });
         }
-        // moss up its weather side and a cap of lichen
-        ps.leaf.ico(0.5, 1, [-0.32, 1.0, 0.3, 0, 0.6, 0, 0.9, 1.5, 0.5], { color: 0x4d7a36, colorTop: 0x8cb850, lumpy: 0.2, seed: 431 });
-        ps.leaf.ico(0.36, 1, [0.3, 2.1, -0.26, 0, 2.1, 0, 0.8, 1.2, 0.45], { color: 0x4d7a36, colorTop: 0x8cb850, lumpy: 0.2, seed: 432 });
         ps.spot(`fire:${id}`, 0, 3.4, 0);
       });
     } else if (id === 'thornring') {
