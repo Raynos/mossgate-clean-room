@@ -427,8 +427,11 @@ void main() {
 #ifdef LOOK_CEL
   // An open field reflects warm light between the heads of flowering grasses.
   // Cast shade and the damp banks keep their separate, cooler value group.
+  float openTurf = (1.0 - rockAmt) * (1.0 - mask.g) * (1.0 - road);
+  float pastureKey = pastureSun(N, sh, fieldWash);
+  col = mix(col, pastureShade(col, pastureKey, pl.wake), openTurf);
   float sunMeadow = pl.wake * (1.0 - uFog.w) * (1.0 - uLamp.x) * (1.0 - rockAmt) * (1.0 - road)
-    * smoothstep(0.64, 0.91, N.y) * (1.0 - mask.g) * smoothstep(0.32, 0.92, sh);
+    * smoothstep(0.64, 0.91, N.y) * (1.0 - mask.g) * pastureKey;
   float swath = smoothstep(0.35, 0.63, fieldWash + 0.16 * (n2 - 0.5));
   col += grass * vec3(0.59, 0.37, 0.075) * sunMeadow * (0.23 + 0.77 * swath);
 #endif
@@ -449,6 +452,12 @@ void main() {
   float yardRoad = (1.0-smoothstep(33.0,57.0,length(vWp.xz))) * road * pl.wake * (1.0-uFog.w) *
     smoothstep(-0.03,0.14,uSunDir.y) * (1.0-rockAmt);
   col += dirt * vec3(0.19,0.105,0.041) * yardRoad;
+  // The same lee crosses the cart track. Under grazing light the ochre soil
+  // picks up violet from the sky, and the change continues over the shoulders.
+  float laneLee = (1.0 - pastureKey) * road * (1.0 - rockAmt) * (1.0 - mask.g)
+    * pl.wake * (1.0 - uFog.w) * (1.0 - uLamp.x) * smoothstep(0.09, 0.37, uSunDir.y);
+  vec3 shadedEarth = mix(col, vec3(lkLuma(col)) * vec3(1.06, 0.91, 1.12), 0.56);
+  col = mix(col, shadedEarth * vec3(0.60, 0.64, 0.79), laneLee);
   // Water settles in wheel tracks and along the compacted edge. The rough
   // film reflects the sky and the actual lantern/window facing this ground.
   float wetRoad = uFog.w * road * (1.0 - rockAmt) * smoothstep(0.70,0.97,N.y);

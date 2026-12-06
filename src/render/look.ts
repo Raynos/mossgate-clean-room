@@ -166,6 +166,23 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
 #endif
 }
 
+#ifdef LOOK_CEL
+// Read the hillside's own orientation through the grass that grows on it.
+// Grazing daylight leaves a cool connected plane on the lee side. Small
+// variations in the turf break only its boundary, preserving the large mass.
+float pastureSun(vec3 normal, float visibility, float variation) {
+  float facing = dot(normal, uSunDir) + (variation - 0.5) * 0.11;
+  return smoothstep(0.085, 0.27, facing) * smoothstep(0.25, 0.83, visibility);
+}
+vec3 pastureShade(vec3 color, float sun, float wake) {
+  float clearDay = wake * (1.0 - uFog.w) * (1.0 - uLamp.x)
+    * smoothstep(0.09, 0.37, uSunDir.y);
+  vec3 lee = color * vec3(0.33, 0.43, 0.70);
+  vec3 lit = color * vec3(1.025, 0.982, 0.80);
+  return mix(color, mix(lee, lit, sun), clearDay);
+}
+#endif
+
 // How much air lies over \`dist\` metres.
 float lookHaze(float dist, float asleep, float pool) {
 #ifdef LOOK_CEL
@@ -427,6 +444,9 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
     float lw;
     vec3 pg = lookPigment(al, vec3(base.x, gt.r, base.y), wake, lw);
     vec3 c = lookOver(pg, gn, sh, lw);
+    #ifdef LOOK_CEL
+      c = pastureShade(c, pastureSun(gn, sh, hueP), lw);
+    #endif
     vec3 lampL = lookPools(wp, gn, gt.r, lw);
     for (int i = 0; i < 4; i++) {
       float la = clamp(1.0 - length(uLightPos[i].xyz - wp) / uLightPos[i].w, 0.0, 1.0);
