@@ -387,7 +387,7 @@ export function buildFlora(H: Heights): Flora {
 
   const r = mulberry32(20240);
   const { start: [cragX, cragZ], gates: [firstLedge] } = COURSES_AT.crag!;
-  const tree = (kind: TreeKind, x: number, z: number, scale: number, plantedPollard = false) => {
+  const tree = (kind: TreeKind, x: number, z: number, scale: number, plantedPollard = false, dice: Rng = r) => {
     // The eastern fork looks back toward the Hollow pond. Keep its viewing
     // gap open by planting the young birch out on the shoulder of the grove.
     const fromX = x, fromZ = z;
@@ -401,15 +401,15 @@ export function buildFlora(H: Heights): Flora {
       z = cragZ + Math.sin(turn) * clearance;
     }
     const y = H.h(x, z) - 0.15;
-    const v = r() < 0.5 ? 0 : 1;
-    const sy = scale * (0.9 + r() * 0.25);
+    const v = dice() < 0.5 ? 0 : 1;
+    const sy = scale * (0.9 + dice() * 0.25);
     const zone = zoneAt(x,z);
     const model = kind === 'oak' && (zone === 'thicket' || zone === 'hollow') ? 'woodlandOak' : kind;
     // Veteran oaks occupy the old boundary at the meadow, Inn and west lane.
     // Keep the roots, orientation and seeded placement of the surrounding wood.
     const veteran = plantedPollard || (kind === 'oak' && (Math.hypot(x-34,z-24)<.35 ||
       Math.hypot(x+23,z+29)<.35 || Math.hypot(x+50.9,z-23.2)<.35));
-    field.add(veteran ? 'villagePollard' : `${model}${v}`, x, y, z, r() * 6.28, scale, sy, scale, 0.86 + r() * 0.28, (r() - 0.5) * 0.08, r() * 6.28);
+    field.add(veteran ? 'villagePollard' : `${model}${v}`, x, y, z, dice() * 6.28, scale, sy, scale, 0.86 + dice() * 0.28, (dice() - 0.5) * 0.08, dice() * 6.28);
     const tr = kind === 'oak' ? 0.62 : kind === 'willow' ? 0.45 : kind === 'pine' ? 0.28 : 0.2;
     // Preserve the seeded clearance check used by subsequent groves. Publish
     // the collider at the planted root when all other placements are settled.
@@ -678,14 +678,12 @@ export function buildFlora(H: Heights): Flora {
       !trunks.some(t => Math.hypot(t.x - 41.4, t.z - 38.9) < 4)) {
     tree('oak', 41.4, 38.9, 1.21);
   }
-  // A little copse grows up the folded bank beyond the shrine. Its upper
-  // stems follow the contour while the low lane stays open below the wall.
-  for (const [x,z,size] of [[-58,-11.8,1.18],[-55.4,-8.1,1.30],[-61.9,-2.7,1.09]]) {
-    tree('oak',x,z,size);
-  }
-  // Outside the eastern wall a younger pollard shares the larger oak's
-  // bank; the pasture beyond the pair remains open.
-  tree('oak',24,24.9,.98,true);
+  // The western lane has a single oak rooted on its upper lip. Open grass
+  // continues around the bend and down to the shrine wall.
+  tree('oak',-75,4,1.05);
+  // The eastern pollard has its own planting seed; regrowth along the
+  // opposite bank leaves its fork, lean and crown footprint in place.
+  tree('oak',24,24.9,.98,true,mulberry32(2054162773));
   field.build();
   field.group.name = 'flora';
   return { field, trunks, canopy };
