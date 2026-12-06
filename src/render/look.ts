@@ -140,6 +140,22 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w, vec3 wp) {
     // visibility here before separating cast shade from western illumination.
     float radius = max(abs(wp.x),abs(wp.z));
     float yard = 1.0-smoothstep(39.0,107.0,radius);
+    if (dawn > 0.001) {
+      // Open sky supplies a common violet-blue to cast shade across moss,
+      // timber and road. Keep some local pigment and the darkest contact cuts.
+      float pigment = lkLuma(a);
+      vec3 skylit = mix(a, vec3(pigment), 0.64) * vec3(0.58,0.53,0.90);
+      float skyView = 0.55 + 0.45 * up;
+      painted = mix(painted, skylit*skyView, dawn*yard*(1.0-band)*0.82);
+
+      // Air between the settlement and the next ridge catches blue skylight.
+      // The sunlit side keeps its value while its yellow-green recedes.
+      float hollowView = 1.0-smoothstep(54.0,113.0,max(abs(uCamPos.x),abs(uCamPos.z)));
+      float distanceToEye = length(wp-uCamPos);
+      float air = dawn*hollowView*smoothstep(58.0,195.0,distanceToEye);
+      vec3 distant = lkLuma(painted)*vec3(.83,.86,1.08) + vec3(.037,.041,.070);
+      painted = mix(painted,distant,air*.57);
+    }
     if (uAfterglow * yard > 0.001) {
       float directVisibility = 1.0-clamp((1.0-shadowed)/max(uShadow.y,0.20),0.0,1.0);
       float west = smoothstep(-0.07,0.24,ndl) * smoothstep(0.19,0.82,directVisibility);
@@ -519,6 +535,8 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
       float sun = pastureSun(gn, sh, hueP);
       vec2 bed = pastureLight(uv,hueP,sun);
       c = meadowUnderstory(pastureShade(c, sun, lw), bed.x*mix(0.15,1.0,sun), lw);
+      float seedLight = uDawn * plume * smoothstep(.72,.90,t) * sh * lw;
+      c = mix(c,vec3(.96,.68,.43),seedLight*.62);
       // A sun-facing fold takes a warm tip beyond the crown shadow.
       c *= 1.0 + vec3(.18,.115,-.065) * bed.y * lw * facet * smoothstep(.12,.82,t);
     #endif

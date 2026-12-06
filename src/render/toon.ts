@@ -508,6 +508,13 @@ void main() {
     albedo = mix(albedo, uMossCol * (0.8 + mn * 0.45), mossy);
   #endif
   vec3 col = shade(albedo, N, vWp, pl, sh, uRim, uEmissive + lit * 1.6);
+  #if defined(GRAIN) && defined(LOOK_CEL)
+    // Grazing sunlight picks out the cut timber planes and the pale daub
+    // between them. The dark cuts under the eaves keep their silhouette.
+    float village = 1.0-smoothstep(32.0,66.0,max(abs(vWp.x),abs(vWp.z)));
+    float beam = uDawn * village * pl.wake * smoothstep(.13,.64,dot(N,uSunDir)) * sh;
+    col += vec3(.28,.16,.095) * sqrt(max(lkLuma(albedo),0.0)) * beam;
+  #endif
   #ifdef ROOF_TURF
     float skyBounce = (.25+.75*max(N.y,0.0))*pl.wake*(1.0-uLamp.y);
     col += albedo*uSkyColor*(.23+.17*blades)*skyBounce;
