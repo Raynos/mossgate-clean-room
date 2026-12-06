@@ -6,6 +6,7 @@ import { C, PropSet, barrel, basket, bench, crate, stall } from '../art/kit';
 import { mulberry32, type Rng } from '../core/math';
 import { BOUNCERS, SWINGS, ZIPLINES } from '../game/data/rigs';
 import { G } from '../render/globals';
+import { drownedLandings } from './drowned-landing';
 import { caveEaves, caveFlagstones } from './cave-stone';
 import { matureCap, type FungusHue } from './fungus-cap';
 import { UPDRAFT_FOOT } from '../game/updraftride';
@@ -673,6 +674,7 @@ export function buildUndergrowth(H: Heights, U: Under): { sets: Map<UnderZone, P
   // the water and the tide line runs across the surviving piers.
   {
     const ps = set('drowned'), stone = ps.stone;
+    drownedLandings(ps, H, U.waterAt(146, 186));
     const deck = 123.83, z = 206.0, x0 = 136.5, span = 5.4;
     for (let i = 0; i < 4; i++) {
       const x = x0 + i*span, foot = H.floorAt(x,z)-0.42;
