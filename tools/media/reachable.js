@@ -33,6 +33,9 @@ const REACHABLE_ROUTES = [
   { ...MARKET_ROUTE, id: 'reachable/lantern-market-wild-cap', toward: [-38, 34.5] },
   { ...MARKET_ROUTE, id: 'reachable/lantern-market-drowned-passage', toward: [-32, 65],
     passage: [[-42.3, 39.5], [-43, 46], [-38, 57]] },
+  { id: 'reachable/meadow-mossling-boulder', hour: 9.5, target: 'meadow-awake', natural: true, awake: true, restage: true,
+    start: [58, 96], stop: [62, 62], toward: [62, 47], walkLimit: 420,
+    camp: 'meadow_mossling_1', retreat: [64, 72], encounterToward: [67, 49], boulder: [66, 69] },
 ];
 
 async function checkMarketMerchant(M, g, id, key, pointer) {
@@ -74,13 +77,13 @@ function reachPointer(target, type, attributes) {
   target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 51, ...attributes }));
 }
 
-async function walkReachable(M, g, route, stop) {
+async function walkReachable(M, g, route, stop, walkKey = 'KeyW') {
   const [tx, tz] = stop;
   const moved = () => g.player.pos.toArray();
   const arrival = () => Math.hypot(g.player.pos.x - tx, g.player.pos.z - tz) <= 1.35;
   const start = moved();
   const walkStart = window.__media.frame;
-  reachKeys('keydown', 'KeyW');
+  reachKeys('keydown', walkKey);
   let arrived;
   let floorSamples = 0, invalidFloorSamples = 0, minimumCeiling = Infinity, nearestWildStemM = Infinity;
   const clearArrival = () => {
@@ -96,10 +99,10 @@ async function walkReachable(M, g, route, stop) {
   try {
     arrived = await M.until(clearArrival, route.walkLimit ?? 150);
   } finally {
-    reachKeys('keyup', 'KeyW');
+    reachKeys('keyup', walkKey);
     // The original touch build needs an ordinary centred stick release when
     // switching from the physical keyboard back to touch.
-    if (route.merchant && g.input.touch) {
+    if ((route.merchant || route.camp) && g.input.touch) {
       const stick = { pointerType: 'touch', clientX: innerWidth * 0.17, clientY: innerHeight * 0.70 };
       reachPointer(g.ui, 'pointerdown', stick);
       reachPointer(window, 'pointerup', stick);
@@ -111,7 +114,7 @@ async function walkReachable(M, g, route, stop) {
   if (!arrived || !g.player.grounded) {
     throw Error('Road stop ' + stop.join(', ') + ' not reached: ' + route.id + ' at ' + moved().join(', '));
   }
-  const controls = { start, stop, keyReleasedAt, walkFrames, walkKey: 'KeyW' };
+  const controls = { start, stop, keyReleasedAt, walkFrames, walkKey };
   if (!route.merchant) return { controls };
   if (invalidFloorSamples || minimumCeiling < 1.8) {
     throw Error('Invalid market clearance: ' + invalidFloorSamples + ' failed frames over ' + floorSamples);
@@ -120,7 +123,7 @@ async function walkReachable(M, g, route, stop) {
     ...(route.passage ? { nearestWildStemM } : {}) } };
 }
 
-async function aimReachable(M, g, toward) {
+async function aimReachable(M, g, toward, useAlt = false) {
   const [lookX, lookZ] = toward;
   const targetYaw = Math.atan2(lookX - g.player.pos.x, lookZ - g.player.pos.z);
   const diff = g.cam.yaw - targetYaw;
@@ -140,6 +143,10 @@ async function aimReachable(M, g, toward) {
     reachPointer(window, 'pointerup', { ...input, clientX: x0 + pixels });
     orbit = { kind: 'touch look drag', pixels, samples };
   } else {
+    if (useAlt) {
+      reachKeys('keydown', 'AltLeft');
+      await M.frames(1);
+    }
     if (!g.input.cursor) {
       reachKeys('keydown', 'KeyX');
       await M.frames(1);
@@ -157,6 +164,7 @@ async function aimReachable(M, g, toward) {
       reachPointer(window, 'pointermove', { ...input, buttons: 2, movementX });
     }
     reachPointer(window, 'pointerup', { ...input, buttons: 0 });
+    if (useAlt) reachKeys('keyup', 'AltLeft');
     orbit = { kind: 'right mouse drag', pixels, samples };
   }
   await M.frames(26);
@@ -166,13 +174,18 @@ async function aimReachable(M, g, toward) {
 }
 
 async function reachableRoute(M, A, route) {
-  MS.late(A);
-  A.clear();
+  if (!route.natural) {
+    MS.late(A);
+    A.clear();
+  } else {
+    A.story({ chapter: 'main_way_down', level: 5 });
+  }
   const g = A.g;
   if (route.beatenBoss && !g.trials.saved.beaten.includes(route.beatenBoss)) g.trials.saved.beaten.push(route.beatenBoss);
   const { start: [sx, sz], stop, toward } = route.points?.(A) ?? route;
   const heading = Math.atan2(stop[0] - sx, stop[1] - sz);
   A.place(sx, sz, heading, route.spawnY);
+  const encounterSeed = route.camp ? restartNativeCamps(g) : null;
   if (route.weather) { await A.weather(route.weather); await M.secs(2); }
   await M.frames(18);
   const first = await walkReachable(M, g, route, stop);
@@ -192,18 +205,76 @@ async function reachableRoute(M, A, route) {
     if (zone !== 'drowned') throw Error('The hero did not enter the Drowned Places passage: ' + zone);
     passage = { legs, zone };
   }
-  const aim = await aimReachable(M, g, toward);
+  let aim = await aimReachable(M, g, toward, Boolean(route.camp));
+  const retreat = route.retreat && await walkReachable(M, g, route, route.retreat, 'KeyS');
+  if (route.encounterToward) aim = await aimReachable(M, g, route.encounterToward, true);
   const player = g.player.pos.toArray();
-  const keyReleasedAt = (passage?.legs.at(-1) ?? first.controls).keyReleasedAt;
+  const last = retreat?.controls ?? passage?.legs.at(-1) ?? first.controls;
+  const { keyReleasedAt } = last;
   const postKeyupDrift = Math.hypot(player[0] - keyReleasedAt[0], player[2] - keyReleasedAt[2]);
-  M.reachable = { route: route.id, target: route.target, ...first.controls,
+  M.reachable = { route: route.id, target: route.target, ...first.controls, stop: last.stop, keyReleasedAt,
     player, postKeyupDrift, ...aim, grounded: g.player.grounded,
+    ...(passage || retreat ? { approach: first.controls } : {}),
     ...(market ? { market } : {}),
     ...(passage ? { passage } : {}),
+    ...(retreat ? { retreat: retreat.controls } : {}),
     ...(route.beatenBoss ? { priorBossDefeat: route.beatenBoss } : {}) };
+  if (route.camp) await witnessFieldEncounter(M, g, route, encounterSeed);
+}
+
+function restartNativeCamps(g) {
+  // Use the shipped camp layouts and the normal wake/spawn rules. The media
+  // fixture starts them at the road origin rather than after variable boot frames.
+  const combat = g.foes.combat;
+  const camps = [], elites = [];
+  for (const camp of combat.camps) {
+    if (camp.elite) elites.push({ elite: camp.elite, x: camp.x, y: camp.y, z: camp.z, respawn: camp.respawn });
+    else camps.push({ id: camp.id, kind: camp.kind, level: camp.level, x: camp.x, y: camp.y, z: camp.z,
+      respawn: camp.respawn, radius: camp.radius, count: camp.slots.length });
+  }
+  combat.setCamps(camps, elites);
+  combat.campAcc = 0;
+  combat.mobUid = 1;
+  const seed = 1007;
+  let state = seed;
+  combat.env.rng = () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ (state >>> 15), 1 | state);
+    value ^= value + Math.imul(value ^ (value >>> 7), 61 | value);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+  return seed;
+}
+
+async function witnessFieldEncounter(M, g, { camp, boulder }, seed) {
+  const camera = g.engine.camera;
+  const screen = g.player.pos.clone();
+  const start = window.__media.frame;
+  let encounter;
+  const found = () => {
+    for (const enemy of g.foes.combat.enemies) {
+      if (enemy.group !== camp || enemy.kind !== 'mossling' || enemy.hidden || enemy.state === 'dead') continue;
+      const player = g.player.pos;
+      const range = Math.hypot(enemy.x - player.x, enemy.y - player.y, enemy.z - player.z);
+      if (range < 2 || range > 6) continue;
+      screen.set(enemy.x, enemy.y + enemy.height * 0.7, enemy.z).project(camera);
+      if (Math.abs(screen.x) > 0.69 || Math.abs(screen.y) > 0.65 || Math.abs(screen.z) > 1) continue;
+      encounter = { camp, kind: enemy.kind, name: enemy.name, state: enemy.state, tier: enemy.tier,
+        position: [enemy.x, enemy.y, enemy.z], yaw: enemy.yaw, range, imageCentre: screen.toArray() };
+      return true;
+    }
+    return false;
+  };
+  if (!await M.freezeWhen(found, 210) || !g.player.alive) {
+    throw Error('The natural meadow camp did not produce a visible live encounter');
+  }
+  const [x, z] = boulder;
+  const position = [x, g.world.H.h(x, z) + 1.2, z];
+  M.reachable.encounter = { ...encounter, seed, waitTicks: window.__media.frame - start, player: g.player.pos.toArray(),
+    boulder: { position, projectedCentre: screen.set(...position).project(camera).toArray() } };
 }
 
 const MEDIA_REACHABLE = REACHABLE_ROUTES.map(route => ({
-  ...route, title: route.id, views: ['p', 'd'], single: 'Linked desktop and portrait control views', hud: false,
+  ...route, title: route.id, views: ['p', 'd'], single: 'Linked desktop and portrait control views', hud: Boolean(route.camp),
   async setup(M, A) { await reachableRoute(M, A, route); },
 }));
