@@ -7,3 +7,11 @@ The east ridge intercepted seven of the eight rays toward the current 18.78° su
 The ridge lies about 19.7°–23.0° above the tested receivers. A small increase in solar elevation at fixed azimuth could let the sun reach parts of the coping. This is recorded as a graphics study awaiting native comparison, with the visible sun, shadows, and neighboring paths all included in the acceptance check.
 
 [Wall receiver and shadow probe](probe.json)
+
+## Native elevation study
+
+The matched game frames preserve position, azimuth, geometry, and time. They move the sun disk and shadow camera together. At 20°, one of the eight registered wall samples gained at least 25 sRGB luma values. At 21°, four reached that threshold. At 22°, the same four brightened. The share of two foreground ground patches that crossed the threshold increased from 4.3% at 20° to 15.9% at 21° and 26.9% at 22°. Three central stones and the right return stayed in shade at 21°.
+
+The 21° sample gives selective first sun with less change across open ground than 22°. The continuous warm band in the approved painting still needs an art solution. The runtime sun schedule has yet to receive a candidate change. Restoring the original sun reproduced the baseline frame pixel for pixel.
+
+[Matched angle comparison](elevations.jpg) · [Pixel and sun direction receipts](elevations.json)
