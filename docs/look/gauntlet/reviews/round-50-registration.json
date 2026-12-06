@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "discoveryCommit": "5616d73d46d09a603b2158ed2647454817dc00c7",
+  "seedCommitment": "round-50-seed.json",
+  "defect": {
+    "id": "T-10-woodland-oak-distance",
+    "scope": "At all four ordinary meadow fork and east branch cameras, the R44 reviewers found that smaller woodland oaks farther along the ridge became thin stacked tiers instead of recognizable crowns. The full R38 nearby meadow oak shape was retained. Native ray intersections on the current build place the affected tree beyond the sign or roof around (-33,14) at 87\u201395m on the far model; other upper-left clusters are 80\u2013137m away. One subject at (-24,27) changes from near to far between the two approaches.",
+    "binary": "On all four previously losing ordinary views and the previously losing portrait cell-19-04 view, the distant woodland oaks read as rooted asymmetric crowns with distinct outer shoulders and a connected canopy against the pale slope. The same tree retains its broad profile through the normal near/far transition. The nearby field oaks keep two separate growth forms and the small sheltered flame-side tree still reads as overlapping boughs. The shrine still separates the held leaf from the forest canopy.",
+    "protection": [
+      "Use the full route and both sides of the woodland oak distance threshold, with normal W movement and near/far meshes at real physical positions. Keep positions, tints, occupancy, the surrounding species and every collision bound. Capture the three original R38 historic understorey cells and both raised and ordinary meadow and shrine controls.",
+      "Retain the rooted shape through rain and sunset. Compare real hardware draw calls, triangle count and distant crown coverage, including touch viewport. Do not vary the asset by shot, orientation or camera pose."
+    ]
+  },
+  "targets": [
+    {
+      "path": "docs/look/targets/approved/06-meadow-awake.webp",
+      "sha256": "6a2d2237cefe08ac231b9e8939f16b7498834b3c8496b642bfcdd5a01ee1b0a8"
+    },
+    {
+      "path": "docs/look/targets/approved/meadow-awake-target.png",
+      "sha256": "f1fd883782bb8b124e96a12e93dff679de41c84fda8a039902bde8588f75aa32"
+    },
+    {
+      "path": "docs/look/targets/approved/07-canopy.webp",
+      "sha256": "33db6adfdad6a4186b35b2e9d465d99cd43974d636fc5acd26e744a137ff5eff"
+    },
+    {
+      "path": "docs/look/targets/approved/rain-at-the-shrine.webp",
+      "sha256": "1a2c8e4ccf903bbbb915a572bb61329a37e671c5adcf2599d2d468e810a523d5"
+    }
+  ],
+  "required": [
+    {
+      "id": "reachable/meadow-fork-d",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/reachable/meadow-fork-d.jpg",
+      "frameSha256": "e1a4e305f45a271b28e9c64cdab33c9c71d4f9486464853099addb51801b2e2a",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/reachable/meadow-fork-d.json",
+      "receiptSha256": "ebd299841e66946af6c8436c765a498388070547d6205624b1729010e650acb1",
+      "pose": {
+        "position": [
+          13.250591866879132,
+          245.49069942172994,
+          86.82931564506978
+        ],
+        "orientation": [
+          -0.12776024571279337,
+          0.31165177041422426,
+          0.042330454736716754,
+          0.9406160886434322
+        ],
+        "fov": 56.005894076205365
+      },
+      "hour": 7.50025641025641,
+      "cameraClass": "reachable",
+      "bundle": "index-BCq-RXrc.js"
+    },
+    {
+      "id": "reachable/meadow-fork-p",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/reachable/meadow-fork-p.jpg",
+      "frameSha256": "7c6c65067391f582c630689f2b1b8292931645c6657434da6baa6f3b5300ab29",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/reachable/meadow-fork-p.json",
+      "receiptSha256": "1e63d6e7875c354b198bfa0230401c7d88ee246f58f56806dea111675d61f455",
+      "pose": {
+        "position": [
+          13.121756063580557,
+          246.2508670751381,
+          86.99357442541415
+        ],
+        "orientation": [
+          -0.05692327242357225,
+          0.3138340066414365,
+          0.018852669032756415,
+          0.9475824682856453
+        ],
+        "fov": 78.87387196814802
+      },
+      "hour": 7.50025641025641,
+      "cameraClass": "reachable",
+      "bundle": "index-BCq-RXrc.js"
+    },
+    {
+      "id": "reachable/meadow-east-branch-d",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/reachable/meadow-east-branch-d.jpg",
+      "frameSha256": "0fd6d7ede4427c6d5791d1a54f114ea70aed223275114c736cf5516233c76c66",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/reachable/meadow-east-branch-d.json",
+      "receiptSha256": "1e396ecb5b2e05f8549fd8d1e26034b093f32ee83076d8ba69b93529e7763124",
+      "pose": {
+        "position": [
+          30.251744357751505,
+          249.99032734769756,
+          83.14882719347352
+        ],
+        "orientation": [
+          0.12682193142959317,
+          -0.3317757853798068,
+          -0.04506382551106774,
+          -0.9337078116704326
+        ],
+        "fov": 56.0060165042004
+      },
+      "hour": 7.50025641025641,
+      "cameraClass": "reachable",
+      "bundle": "index-BCq-RXrc.js"
+    },
+    {
+      "id": "reachable/meadow-east-branch-p",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/reachable/meadow-east-branch-p.jpg",
+      "frameSha256": "fc54a9bbb66b9fa5b12ea1d93c9217ecd00498e955ce06719fcda95dec72733b",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/reachable/meadow-east-branch-p.json",
+      "receiptSha256": "41207dd85fe697d177a1a65179d7f9e871a0fefcd4cc222c1167826ee2844605",
+      "pose": {
+        "position": [
+          30.126900575150888,
+          250.74601339034325,
+          83.31642137253424
+        ],
+        "orientation": [
+          0.05650734681595958,
+          -0.3340142763687308,
+          -0.020064940291158025,
+          -0.940658695334714
+        ],
+        "fov": 78.87399553335585
+      },
+      "hour": 7.50025641025641,
+      "cameraClass": "reachable",
+      "bundle": "index-BCq-RXrc.js"
+    }
+  ],
+  "guards": [
+    {
+      "id": "golden/06-meadow-awake-d",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/golden/06-meadow-awake-d.jpg",
+      "frameSha256": "c65e716e95771f799c4f70f7a9971d1cde6f40f4974e5fbad6ea81a386eaef3e",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/golden/06-meadow-awake-d.json",
+      "receiptSha256": "d630341b3b89bf13e5ac205827c5b3144f78d623d159e8c48e3bbc37e3c6d314",
+      "pose": {
+        "position": [
+          -0.9764310306396755,
+          261.8547302246094,
+          17.226910856609713
+        ],
+        "orientation": [
+          0.01768887200914319,
+          0.9708916865759397,
+          0.07581913416019155,
+          -0.22651246243853934
+        ],
+        "fov": 48
+      },
+      "hour": 7.50025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-BCq-RXrc.js"
+    },
+    {
+      "id": "golden/06-meadow-awake-p",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/golden/06-meadow-awake-p.jpg",
+      "frameSha256": "37db145c22236595649d4f6c1165731d7e2089d67b753d090f7705dd70af0926",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/golden/06-meadow-awake-p.json",
+      "receiptSha256": "f2cf86552e5681a4b7eca4b8cc0add085d49585a06b4b57a5048dd187b7db61e",
+      "pose": {
+        "position": [
+          -0.9764310306396737,
+          261.8547302246094,
+          17.226910856609713
+        ],
+        "orientation": [
+          0.01768887200914319,
+          0.9708916865759397,
+          0.07581913416019155,
+          -0.22651246243853934
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 7.50025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-BCq-RXrc.js"
+    },
+    {
+      "id": "golden/07-canopy-d",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/golden/07-canopy-d.jpg",
+      "frameSha256": "da44a3e1cbd83ff3c05469fa252b18d9510b853338649d9fb8d653901cf06092",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/golden/07-canopy-d.json",
+      "receiptSha256": "61bc3fa134e4439649933c1ef5816767fcc2e6e254b7f5f252900beda2adb838",
+      "pose": {
+        "position": [
+          -97.92645075960517,
+          295.0597290039062,
+          72.01511529340699
+        ],
+        "orientation": [
+          -0.12743652353317486,
+          0.4743438175065922,
+          0.06961889010321023,
+          0.8682805338160292
+        ],
+        "fov": 48
+      },
+      "hour": 9.00025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-BCq-RXrc.js"
+    },
+    {
+      "id": "golden/07-canopy-p",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/golden/07-canopy-p.jpg",
+      "frameSha256": "8079d362c26d67838726f10d609242137d1db3fe6480a597d3e4cdd38b0d9ff2",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/golden/07-canopy-p.json",
+      "receiptSha256": "e233aa84a5d212b23be490159b04bed6a4d26c5d5107c8512a39d8511c85eb0c",
+      "pose": {
+        "position": [
+          -97.92645075960517,
+          295.0597290039062,
+          72.01511529340699
+        ],
+        "orientation": [
+          -0.12743652353317486,
+          0.4743438175065922,
+          0.06961889010321023,
+          0.8682805338160292
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 9.00025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-BCq-RXrc.js"
+    },
+    {
+      "id": "zone/thicket-canopy-d",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/zone/thicket-canopy-d.jpg",
+      "frameSha256": "8324ee0ed180b35de5f9747e75a408d5f2c118b14de21c3b8ef895180d07a098",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/zone/thicket-canopy-d.json",
+      "receiptSha256": "3a88910db4249c77b102120f2bd4513e2add5db688ce84218e6f52d8ccef5643",
+      "pose": {
+        "position": [
+          -97.92645075960517,
+          295.0597290039062,
+          72.01511529340699
+        ],
+        "orientation": [
+          -0.12743652353317486,
+          0.4743438175065922,
+          0.06961889010321023,
+          0.8682805338160292
+        ],
+        "fov": 48
+      },
+      "hour": 9.00025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-BCq-RXrc.js"
+    },
+    {
+      "id": "zone/thicket-canopy-p",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/zone/thicket-canopy-p.jpg",
+      "frameSha256": "d3725945d38042807741b8dab1da1ff9f53fd6e35672dc206ca060434f393657",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/zone/thicket-canopy-p.json",
+      "receiptSha256": "2cc950b1a098646da81e88d00bcb4271e9ba3cf675d4b112046a5522624dd7d4",
+      "pose": {
+        "position": [
+          -97.92645075960517,
+          295.0597290039062,
+          72.01511529340699
+        ],
+        "orientation": [
+          -0.12743652353317486,
+          0.4743438175065922,
+          0.06961889010321023,
+          0.8682805338160292
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 9.00025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-BCq-RXrc.js"
+    },
+    {
+      "id": "features/rain-at-the-shrine-d",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/features/rain-at-the-shrine-d.jpg",
+      "frameSha256": "73aef007882ad814d1178f6c798902b3316977aa4a9fa9e5e5ba896c7153c58c",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/features/rain-at-the-shrine-d.json",
+      "receiptSha256": "3f15b95e2a10af1de9d0dc615687105978bf6a82c10e695d2cbfec1f08c7c389",
+      "pose": {
+        "position": [
+          -18.071256434081985,
+          236.9822255118269,
+          -4.816460764442895
+        ],
+        "orientation": [
+          0.014630868795895013,
+          0.42364350502042425,
+          -0.0068437400205511355,
+          0.9056849792034856
+        ],
+        "fov": 38.00327988338192
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "staged-rig",
+      "bundle": "index-BCq-RXrc.js"
+    },
+    {
+      "id": "features/rain-at-the-shrine-p",
+      "frame": "../mossgate-remaster-artifacts/round-50/discovery/features/rain-at-the-shrine-p.jpg",
+      "frameSha256": "94efd1881e7d9dfad1c850edf66a32ada143f99964ab976121120411407a86b4",
+      "receipt": "../mossgate-remaster-artifacts/round-50/discovery/features/rain-at-the-shrine-p.json",
+      "receiptSha256": "268d0f2f08d05b590e99ad6aa16845820015bc08d7bc4dda00f3b7608d80bc33",
+      "pose": {
+        "position": [
+          -17.69846757275113,
+          236.98890127517964,
+          -4.677756346196958
+        ],
+        "orientation": [
+          0.01346060401661563,
+          0.4566659366572979,
+          -0.006910548839988104,
+          0.8895095720402063
+        ],
+        "fov": 55.10017614188533
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "staged-rig",
+      "bundle": "index-BCq-RXrc.js"
+    }
+  ],
+  "immediatePredecessor": "Use the public R44 primary ordinary d/p and held cell-19-04 portrait transformations, plus R38 and R44 thicket/shrine guards. Repeat all on R49 before shipping the next form."
+}
