@@ -670,34 +670,69 @@ export function shelterLeaf(): THREE.Mesh {
   return mesh;
 }
 
-function foxglove(g: Geo, height: number, hue: number, rand: () => number): void {
+/** A hanging corolla with a hood, a lower landing lip and a recessed throat. */
+function foxgloveBell(violet: boolean): THREE.BufferGeometry {
+  const positions: number[] = [], colors: number[] = [], indices: number[] = [];
+  const petal = new THREE.Color(violet ? 0x8550bc : 0xba438f);
+  const rim = new THREE.Color(violet ? 0xd9b6ed : 0xf5afce);
+  const throat = new THREE.Color(violet ? 0xa65b76 : 0xb06669);
+  const pigment = new THREE.Color();
+  const sides = 8;
+  // Radius, height and reach from the pedicel. The last two rings turn
+  // back inside the mouth, so its depth and light change with the view.
+  const rings = [
+    [0.012, 0.000, 0.000], [0.036, -0.005, 0.032], [0.051, -0.029, 0.075],
+    [0.071, -0.078, 0.126], [0.063, -0.077, 0.122], [0.035, -0.045, 0.085],
+  ];
+  for (let row = 0; row < rings.length; row++) {
+    const [radius, height, reach] = rings[row];
+    for (let j = 0; j < sides; j++) {
+      const angle = circle * j / sides;
+      const x = Math.cos(angle), up = Math.sin(angle);
+      const lip = row === 3 || row === 4;
+      const lobe = lip ? 0.87 + 0.13 * Math.cos(4 * angle) : 1;
+      const landing = lip ? Math.max(-up, 0) ** 2 : 0;
+      positions.push(radius * lobe * x, height + radius * up * 0.72 - landing * 0.014,
+        reach + radius * up * 0.62 + landing * 0.049);
+      pigment.copy(petal);
+      if (lip) pigment.lerp(rim, row === 4 ? 0.94 : 0.39 + 0.27 * landing);
+      else if (row === 5) pigment.copy(throat).multiplyScalar(j % 3 === 1 ? 0.55 : 1);
+      else pigment.multiplyScalar(0.75 + row * 0.12 + 0.09 * up);
+      colors.push(pigment.r, pigment.g, pigment.b);
+      if (row > 0) {
+        const k = row * sides, next = (j + 1) % sides;
+        indices.push(k - sides + j, k - sides + next, k + j, k - sides + next, k + next, k + j);
+      }
+    }
+  }
+  const center = positions.length / 3;
+  positions.push(0, -0.034, 0.064);
+  pigment.setHex(0x79454e);
+  colors.push(pigment.r, pigment.g, pigment.b);
+  for (let j = 0; j < sides; j++) {
+    const k = center - sides;
+    indices.push(k + j, k + (j + 1) % sides, center);
+  }
+  const bell = new THREE.BufferGeometry();
+  bell.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  bell.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  bell.setIndex(indices);
+  bell.computeVertexNormals();
+  return bell;
+}
+
+const pinkBell = foxgloveBell(false), violetBell = foxgloveBell(true);
+
+function foxglove(g: Geo, height: number, bell: THREE.BufferGeometry, rand: () => number): void {
   const lean = 0.12 * height;
   g.limb(0, 0, 0, lean, height, 0, 0.016, 0.006, 5, { color: 0x49723e });
   for (let i = 0; i < 6; i++) {
-    const y = height * (0.38 + i * 0.104),
-      side = i * 0.93,
-      petals = 0.1 - i * 0.007;
-    g.push()
-      .move((lean * y) / height, y, 0)
-      .rot(0, side, 0);
-    g.limb(0, 0, 0, 0, 0.025, 0.075, 0.011, 0.009, 4, { color: 0x628942 });
-    g.push()
-      .move(0, 0.024, 0.073)
-      .rot(0.58, 0, 0.12 * (rand() - 0.5));
-    g.lathe(
-      [
-        [0.008, 0],
-        [petals * 0.59, -0.014],
-        [petals * 0.64, -0.084],
-        [petals, -0.156],
-        [petals * 0.73, -0.15],
-      ],
-      8,
-      [0, 0, 0],
-      { color: hue, colorTop: 0xf1b7ec },
-    );
-    g.sphere(1, [0, -0.119, 0.011, 0, 0, 0, petals * 0.67, 0.022, petals * 0.67], { color: 0x7f3e83 }, 7, 4);
-    g.pop().pop();
+    const t = 0.38 + i * 0.104, reach = 0.072 - i * 0.006;
+    g.push().move(lean * t, height * t, 0).rot(0, i * 2.12, 0);
+    g.limb(0, 0, 0, 0, 0.025, reach, 0.011, 0.009, 4, { color: 0x628942 });
+    g.move(0, 0.025, reach).rot(0.08 * i, 0, 0.24 * (rand() - 0.5)).scale(1.16 - i * 0.113);
+    g.add(bell, { painted: true });
+    g.pop();
   }
 }
 
@@ -713,7 +748,7 @@ function flowers(g: Geo, rand: () => number, daisy: boolean): void {
     g.pop();
   }
   if (!daisy) {
-    foxglove(g, h, rand() > 0.45 ? 0xae579a : 0x7864b0, rand);
+    foxglove(g, h, rand() > 0.45 ? pinkBell : violetBell, rand);
     return;
   }
   g.limb(0, 0, 0, 0.04, h, 0.01, 0.012, 0.007, 5, { color: 0x567b39 });
