@@ -1,12 +1,29 @@
 # The look of Mossgate Hollow
 
+## Cel Adventure
+
+The gold cap and red scarf lead the eye through a rainy green village. A single ribbed leaf shelters the lamplighter and the round sprout spirit. The village uses curved turf roofs and exposed timber gables. High Beacon rises out of a wooded valley. The four approved plates and their in-game cameras are in the [Cel Adventure plan](CEL-ADVENTURE-PLAN.md).
+
+The default renderer uses the cel palette. Sleeping land starts as paper and gains colour around fires. Both the close view and the usual player camera use the same rig, spirit, planting and weather. The gallery captures this live world in three layouts. The shader comparison is available at `?look=ink`.
+
+### Construction notes
+
+| Bible section | Application |
+|---|---|
+| §§1.8b, 2.4–2.5, 10.12–10.13 | The sunlight ramp, aerial colour, rim, post grade and water treatment share a cel look. A change to a ramp is checked at noon, in rain, on sleeping ground, at night and under the hills. |
+| §§5.4–5.6, 6.2–6.3 | Seeded tree crowns join real branches. Near and far crown geometry share a silhouette. Overlapping skyline meshes extend the vista beyond the walkable boundary. |
+| §§4.9, 5.9, 11.7 | Turf eaves, gables, tower window reveals, lamp cages and mill arches get their depth from mesh geometry. The mushroom margins curl over their gills. Below ground, neighbouring flagstones share clipped cell edges and sample the playable floor. |
+| §§6.1–6.3, 7 | Human eyes, hair, garment edges and trade tools attach to animated bones. The moss spirit has a folded sprout and a belly patch that follows its body. The shelter leaf carries its ribs and droplets; rings expand in rain pools at foot level. |
+
+## Ink and wash · V2 record
+
 > Written by: Claude (Fable 5.2, lead of the V2 build)
 
 The declaration comes first (bible §11.2.2). Read receipts for each
 area follow it, written before that area is built. The plan is
 `docs/REMASTER-PLAN.md`.
 
-## The look, declared
+### The V2 look, declared
 
 **A picture book that colours itself in.** Mossgate is drawn, not
 rendered: low-poly toon forms under an ink line, lit in two tones of

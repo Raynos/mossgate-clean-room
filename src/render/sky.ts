@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { clamp, lerp, sat, smoothstep } from '../core/math';
 import { airAt, plainAir, type Air } from './air';
 import { G } from './globals';
+import { LOOK, LOOK_DEFINES } from './look';
 
 /** The haze of the plain day (globals.ts uFog.x); a country's air thickens or thins it. */
 const FOG_THIN = 0.0015;
-import { LOOK_DEFINES } from './look';
 
 const skyVert = /* glsl */ `
 varying vec3 vDir;
@@ -24,6 +24,39 @@ uniform sampler2D uNoiseTex;
 varying vec3 vDir;
 #define sat(x) clamp(x, 0.0, 1.0)
 float hash13(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+#ifdef LOOK_CEL
+// Overlapping billows share a level base. Periodic cells keep the skyline continuous across north.
+vec3 cloudBank(vec3 behind, vec3 d, float count, float base, float seed) {
+  float angle = atan(d.z, d.x) / 6.2831853 + 0.5;
+  float u = angle * count + uTime * 0.0009;
+  float height = (d.y - base) * count / 6.2831853;
+  if (height < -0.15 || height > 1.4) return behind;
+  // Break the level base and soften individual lobes into one irregular bank.
+  vec2 uv = d.xz * count / 6.2831853;
+  vec2 grain = texture2D(uNoiseTex, uv * 0.44 + vec2(d.y * 0.8, seed)).rg - 0.5;
+  height += grain.x * 0.10;
+  float field = -2.0, top = 0.0;
+  for (int i = -1; i <= 1; i++) {
+    float cell = floor(u) + float(i);
+    vec3 key = vec3(mod(cell, count), seed, 0.27);
+    float size = hash13(key), offset = hash13(key + 3.4);
+    float radius = 0.12 + 0.32 * size;
+    float x = u - cell - 0.22 - 0.54 * offset;
+    float bulb = radius - length(vec2(x * 0.88, height - radius * 0.43));
+    float shoulder = radius * 0.66 - length(vec2((x + radius * 0.73) * 0.87, height - radius * 0.23));
+    float cap = radius * 0.48 - length(vec2((x - radius * 0.14), height - radius * (0.83 + 0.24 * offset)));
+    float tail = radius * 0.43 - length(vec2((x - radius * 0.95) * 0.74, height - radius * 0.16));
+    float coverage = smoothstep(0.26, 0.72, uCover + size * 0.56);
+    float shape = max(max(bulb, shoulder), max(cap, tail)) - (1.0 - coverage) * 0.43;
+    field = max(field, min(shape, height * 1.4 + radius * 0.17));
+    top = max(top, smoothstep(radius * 0.32, radius * 1.25, height + x * dot(uTrueSun.xz, vec2(-d.z, d.x)) * 0.5) * smoothstep(-0.05, 0.06, shape));
+  }
+  float outline = texture2D(uNoiseTex, uv * 0.93 + vec2(d.y * 2.3, seed)).b - 0.5;
+  float edge = smoothstep(-0.007, 0.012, field + outline * 0.096);
+  vec3 luminous = mix(uCloudShade * vec3(0.77, 0.90, 1.12), uCloudLit, smoothstep(0.22, 0.43, top + grain.y * 0.43));
+  return mix(behind, luminous, edge * (1.0 - 0.40 * uVeil));
+}
+#endif
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
@@ -46,7 +79,12 @@ void main() {
   // sun: a soft storybook disc with a wide glow
   float disc = smoothstep(0.99905, 0.99935, sd);
   col += uSunDisk * (disc * 6.0 + pow(sat(sd), 900.0) * 1.5 + pow(sat(sd), 48.0) * 0.32 + pow(sat(sd), 7.0) * 0.12);
-#ifdef LOOK_INK
+#ifdef LOOK_CEL
+  float day = 1.0 - uStars;
+  col *= mix(vec3(1.0), vec3(0.52, 0.76, 1.07), smoothstep(0.01, 0.56, h) * day);
+  float sy = dot(col, vec3(0.30, 0.59, 0.11));
+  col = mix(col, vec3(1.04, 1.0, 0.92) * max(sy, 0.23), uVeil * day * 0.89);
+#elif defined(LOOK_INK)
   // the sky is a graded wash: the pigment settles into the paper's tooth, pools in soft blooms, and thins
   // toward the horizon until the paper shows
   {
@@ -81,7 +119,13 @@ void main() {
     vec3 cc = mix(uCloudShade, uCloudLit, lit);
     cc += uSunDisk * pow(sat(sd), 10.0) * 0.5;
     float fade = smoothstep(-0.02, 0.2, h);
-#ifdef LOOK_INK
+#ifdef LOOK_CEL
+    // A broad, shadowed overcast replaces the banks in rain. Keep a sky light behind it.
+    col = cloudBank(col, d, 52.0, 0.035, 12.6);
+    col = cloudBank(col, d, 29.0, 0.25, 5.8);
+    float cover = smoothstep(0.53, 0.89, uCover);
+    col = mix(col, cc, cover * smoothstep(cov - 0.10, cov + 0.08, dens) * 0.93);
+#elif defined(LOOK_INK)
     // a cloud is paper left unpainted: a crisp reserved shape, one grey-violet wash on its shade side, and the
     // sky's pigment pooled a little darker along its edge
     float edge = smoothstep(cov, cov + 0.028, dens);
@@ -247,6 +291,16 @@ export class Sky {
     sun.multiplyScalar(sunI * (1 - grey * 0.6) * (1 - this.overcast * 0.4));
     sky.multiplyScalar(skyI * (1 - this.mistfall * 0.15));
     gr.multiplyScalar(grI);
+    if (LOOK === 'cel') {
+      // A storm removes ground bounce first. Sky-facing faces keep a cool key while
+      // the faces below the canopy recede and unattenuated local lights read warm.
+      const rain = this.overcast * smoothstep(-0.04, 0.22, e) * (1 - this.cave);
+      sky.r *= 1 - rain * 0.54;
+      sky.g *= 1 - rain * 0.38;
+      sky.b *= 1 - rain * 0.17;
+      gr.multiplyScalar(1 - rain * 0.65);
+      fog.multiplyScalar(1 - rain * 0.27);
+    }
 
     // shading uses the sun by day and the moon by night, swapping while both are dim
     const day = smoothstep(-0.1, -0.02, e);
@@ -257,6 +311,7 @@ export class Sky {
     sun.multiplyScalar(0.25 + 0.75 * swap);
 
     u.uCover.value = clamp(this.cover + this.overcast * 0.72 + this.mistfall * 0.6, 0, 0.98);
+    G.uFog.value.w = this.overcast;
     u.uStars.value = lerp(a.stars, b.stars, t) * (1 - grey);
     u.uVeil.value = Math.max(this.veil, this.mistfall * 0.9);
     u.uCave.value = this.cave;

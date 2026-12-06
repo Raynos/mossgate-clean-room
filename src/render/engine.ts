@@ -154,8 +154,8 @@ export class Engine {
   shadowsOn = true;
 
   readonly post = {
-    bloom: 0.55,
-    threshold: 0.92,
+    bloom: LOOK === 'cel' ? 0.25 : 0.55,
+    threshold: LOOK === 'cel' ? 1.35 : 0.92,
     /** 0..1: how far the eye adapts to a view full of sunlit ground (daylight only) */
     adapt: 1,
     exposure: 1.0,

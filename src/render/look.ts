@@ -1,20 +1,21 @@
 import * as THREE from 'three';
 
-// The look: ink and wash (docs/LOOK.md). Shading, the post chain, fog and grass colour all pass through here.
-// With `?look=old` every export is empty or null and each shader compiles from the text it had before the look.
+// Game-wide look selection. The original ink rendering remains available for same-camera comparisons.
 
-export type LookName = 'ink';
+export type LookName = 'ink' | 'cel';
 
-// The look is ink and wash. `?look=old` gives the picture as it was before it, for comparing; it goes when the look is done.
 function read(): LookName | null {
   if (typeof location === 'undefined') return null;
-  return new URLSearchParams(location.search).get('look') === 'old' ? null : 'ink';
+  const mode = new URLSearchParams(location.search).get('look');
+  if (mode === 'old') return null;
+  return mode === 'ink' ? 'ink' : 'cel';
 }
 
 export const LOOK: LookName | null = read();
 /** The look reads the scene's depth in its post chain (the ink line). */
-export const LOOK_DEPTH = LOOK === 'ink';
-export const LOOK_DEFINES = LOOK ? '#define LOOK_INK\n' : '';
+export const LOOK_DEPTH = LOOK !== null;
+// Both painted looks use the authored wood, stone, planted roof, wake and contact detail.
+export const LOOK_DEFINES = LOOK === 'cel' ? '#define LOOK_INK\n#define LOOK_CEL\n' : LOOK ? '#define LOOK_INK\n' : '';
 
 // ---------------------------------------------------------------- surfaces
 // Shared by every lit fragment shader (through glsl.ts) and by the grass, which lights per vertex.
@@ -29,6 +30,20 @@ const float LK_BODY = 0.7;
 // What the look does to a surface colour. \`w\` comes back as how painted the land is here (the look's own wake).
 vec3 lookPigment(vec3 albedo, vec3 wp, float wake, out float w) {
   float l = lkLuma(albedo);
+#ifdef LOOK_CEL
+  // Pigment arrives by the original world wake field. A fully woken surface carries its local colour cleanly.
+  float front = wake;
+  if (wake > 0.02 && wake < 0.98) front += (texture2D(uNoiseTex, wp.xz * 0.052).r - 0.5) * 0.19;
+  w = smoothstep(0.14, 0.60, front);
+  #ifdef ALIVE
+    w = 1.0;
+  #else
+    // In wet foliage a cool half-tone shows between sunny tops. Keep the same material identity in full sun.
+    float foliage = smoothstep(0.025, 0.16, albedo.g - max(albedo.r, albedo.b));
+    albedo = mix(albedo, mix(vec3(l), albedo, 0.78) * mix(vec3(0.89, 0.79, 0.83), vec3(0.50, 0.64, 0.88), uFog.w), foliage);
+  #endif
+  return mix(LK_PAPER * (0.65 + 0.48 * l) + albedo * 0.075, albedo, w);
+#else
   // gouache, not light: chroma is capped, and a loud yellow-green leans back to moss
   vec3 p = mix(vec3(l), albedo, 0.86);
   float lime = clamp((albedo.g - max(albedo.r, albedo.b)) * 4.0, 0.0, 1.0) * smoothstep(0.45, 0.85, albedo.r / max(albedo.g, 0.001));
@@ -55,6 +70,7 @@ vec3 lookPigment(vec3 albedo, vec3 wp, float wake, out float w) {
   // pigment gathers at the wet edge
   float rim = wFront * (1.0 - smoothstep(0.5, 0.66, front));
   return c * (1.0 - 0.3 * rim);
+#endif
 }
 
 // Lamp and fire light lying on the ground, from the baked map: strongest by night and where the land is still paper.
@@ -73,6 +89,25 @@ vec3 lookPools(vec3 wp, vec3 N, float ground, float w) {
 vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
   float ndl = dot(N, uSunDir);
   float up = N.y * 0.5 + 0.5;
+#ifdef LOOK_CEL
+  // A single shadow family across the cast shadow, the terminator and instanced foliage.
+  // Rain keeps the same sun direction but softens the step and cools its fill.
+  float wet = uFog.w;
+  float turn = smoothstep(0.14 - wet * 0.10, 0.27 + wet * 0.12, ndl);
+  float band = turn * smoothstep(0.18, 0.78, shadowed);
+  vec3 fill = mix(uGroundColor, uSkyColor, 0.35 + up * 0.65);
+  fill = mix(vec3(lkLuma(fill)) * vec3(0.80, 0.95, 1.12), fill, 0.43);
+  vec3 shade = fill * mix(0.77, 1.10, wet) + uSunColor * vec3(0.035, 0.042, 0.063);
+  vec3 sun = fill * mix(0.74, 1.04, wet) + uSunColor * vec3(0.78, 0.76, 0.69) * mix(0.69, 1.0, smoothstep(0.35, 0.79, ndl));
+  #ifdef ALIVE
+    // Preserve local face and cloth hues on the lee side of the leaf.
+    shade = max(shade, vec3(lkLuma(sun) * 0.34) * vec3(1.04, 0.98, 0.91));
+  #endif
+  vec3 painted = a * mix(shade, sun, band);
+  float paperKey = lkLuma(uSunColor) * 0.62 + lkLuma(fill) * 0.96;
+  vec3 paper = a * paperKey * mix(vec3(0.78, 0.80, 0.90), vec3(1.04, 1.02, 0.98), band);
+  return mix(paper, painted, w);
+#else
   // two tones and a soft half-tone between
   float t = smoothstep(-0.03, 0.17, ndl) * shadowed;
   float lit = t * 0.86 + smoothstep(0.5, 0.7, ndl) * shadowed * 0.14;
@@ -109,17 +144,29 @@ vec3 lookOver(vec3 a, vec3 N, float shadowed, float w) {
   vec3 c = mix(paper, paint, w);
   // and the wash pools a little darker along the edge of a shade
   return c * (1.0 - 0.2 * t * (1.0 - t) * 4.0);
+#endif
 }
 
 // How much air lies over \`dist\` metres.
 float lookHaze(float dist, float asleep, float pool) {
+#ifdef LOOK_CEL
+  float beyond = max(dist - 10.0, 0.0);
+  float density = uFog.x * mix(0.83, 1.85, asleep) * (1.0 + uFog.w * 0.30);
+  return min(0.92, 1.0 - exp(-beyond * (density + 0.0045 * pool)));
+#else
   // thinner mist: the sleeping land is told by its paper and its line, not by a white sheet
   float f = 1.0 - exp(-dist * uFog.x * (1.0 + asleep * 1.7 * uFog.y));
   return 1.0 - (1.0 - f) * exp(-dist * 0.012 * pool * 0.7);
+#endif
 }
 // Mist over sleeping land is the paper showing through.
 vec3 lookHazeCol(vec3 fc, float asleep) {
+#ifdef LOOK_CEL
+  vec3 air = mix(fc * vec3(0.31, 0.49, 0.68), uSkyColor * 0.77, 0.24);
+  return mix(air, vec3(lkLuma(fc)) * vec3(1.01, 1.0, 0.96), asleep * 0.68);
+#else
   return mix(fc, vec3(lkLuma(fc)) * vec3(1.07, 1.0, 0.86), 0.25 + 0.6 * asleep);
+#endif
 }
 `;
 
@@ -148,6 +195,31 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
   float side = dot(N.xz, vec2(0.6, 0.8));
   float k = smoothstep(-0.05, 0.3, N.y * 0.7 + side * 0.4);
   vec3 shadeA = mix(a, vec3(lkLuma(a)) * vec3(0.94, 0.9, 1.16), 0.3);
+#ifdef LOOK_CEL
+  vec3 under = vec3(0.0);
+  if (pl.under > 0.0) {
+    // The room map supplies the source colour. Key the upward faces from one side
+    // and leave the reverse plane in reflected light from the surrounding rock.
+    float caveFace = dot(N, normalize(vec3(-0.61, 0.66, 0.43)));
+    float key = smoothstep(-0.18, 0.18, caveFace) * mix(0.52, 1.0, smoothstep(0.22, 0.84, caveFace));
+    vec3 room = max(vec3(0.0), pl.caveLight * 1.36 - vec3(lkLuma(pl.caveLight) * 0.36));
+    // The world map includes the broad, overlapping reach of the great hearths.
+    // Roll it off so nearby dynamic lamps keep their higher value and local hue.
+    room = mix(room, vec3(lkLuma(room)), 0.22) / (1.0 + 1.45 * lkLuma(room));
+    vec3 caveFill = uCaveAmb * vec3(0.72, 0.88, 1.35);
+    under = a * (caveFill + room * (0.13 + key * 1.32));
+    #ifndef ALIVE
+      // Across level rock, broken pools of reflected light mark the floor under the lamps.
+      vec2 ledge = wp.xz + wp.y * vec2(0.47, 0.21);
+      float bounce = texture2D(uNoiseTex, ledge * vec2(0.078, 0.096)).g;
+      float poolLight = smoothstep(0.38, 0.58, bounce);
+      under *= mix(vec3(0.55, 0.70, 0.85), vec3(1.06), poolLight);
+    #endif
+    #ifdef ALIVE
+      under = a * (max(caveFill, vec3(0.16, 0.145, 0.15)) + mix(room, vec3(lkLuma(room)), 0.52) * (0.35 + key));
+    #endif
+  }
+#else
   vec3 under = mix(shadeA * (uCaveAmb * 1.5 + pl.caveLight * 0.27), a * (uCaveAmb * 0.9 + pl.caveLight * 1.12), k);
   under *= 1.0 - 0.18 * k * (1.0 - k) * 4.0;
   {
@@ -199,6 +271,7 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
     under *= 1.0 + 0.37 * lipL * lipGap * glow * glow * smoothstep(0.55, 0.9, N.y);
 #endif
   }
+#endif
   float lampK = clamp(lkLuma(lamps) * 1.4, 0.0, 1.0) * (1.0 - w);
   float lw;
   vec3 lampA = mix(a, lookPigment(albedo, wp, 1.0, lw), lampK);
@@ -211,13 +284,33 @@ vec3 lookShade(vec3 albedo, vec3 N, vec3 wp, Place pl, float shadowed, float rim
   // Under the hills a flame's light is a pool with an end: ochre on the stone close by, gone a few strides out,
   // and the slate left to itself past that. A lilac floor lit evenly to the walls is a fogged photograph.
   {
+#ifdef LOOK_CEL
+    lamps *= 1.0 + pl.under * 0.38;
+#else
     float ll = lkLuma(lamps);
     lamps = mix(lamps, vec3(ll) * vec3(1.5, 1.02, 0.42), 0.5 * pl.under);
     lamps *= mix(1.0, smoothstep(0.06, 0.62, ll) * 0.8, pl.under);
     lampA = mix(lampA, vec3(lkLuma(lampA)) * vec3(1.3, 1.0, 0.7), 0.6 * pl.under);
+#endif
   }
 #endif
   vec3 col = mix(over, under, pl.under) + lampA * lamps;
+#if defined(LOOK_CEL) && defined(SURFACE)
+  // Wet, level ground collects pools. Reflected sky breaks into expanding rings only inside the water.
+  if (uFog.w > 0.02 && N.y > 0.87) {
+    vec2 wetUV = wp.xz * vec2(0.16, 0.21);
+    float hollow = texture2D(uNoiseTex, wetUV * 0.29).b * 0.76 + texture2D(uNoiseTex, wetUV).g * 0.24;
+    float water = smoothstep(0.62, 0.67, hollow) * smoothstep(0.87, 0.985, N.y) * uFog.w;
+    vec2 cell = wp.xz * 1.3;
+    float seed = fract(sin(dot(floor(cell), vec2(12.9898, 78.233))) * 4375.85);
+    float phase = fract(uTime * (0.66 + seed * 0.42) + seed * 31.0);
+    vec2 center = 0.31 + vec2(seed, fract(seed * 37.8)) * 0.38;
+    float ring = 1.0 - smoothstep(0.007, 0.038, abs(length(fract(cell) - center) - phase * 0.31));
+    ring *= (1.0 - phase) * (1.0 - smoothstep(9.0, 30.0, distance(wp, uCamPos)));
+    vec3 reflected = mix(uSkyColor * vec3(0.26, 0.43, 0.48), uFogColor * 0.36, pow(1.0 - max(V.y, 0.0), 2.0));
+    col = mix(col * (1.0 - 0.13 * uFog.w), reflected + (uSkyColor + uSunColor * 0.14) * ring, water * (0.34 + 0.35 * (1.0 - max(V.y, 0.0))));
+  }
+#endif
   float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   float rimLit = smoothstep(-0.2, 0.5, dot(N, uSunDir)) * shadowed * (1.0 - pl.under);
   col += (uSunColor * rimLit * mix(0.5, 1.0, w) + pl.caveLight * pl.under * 0.5 + uSkyColor * 0.35 * (1.0 - pl.under)) * fres * rim * 0.5;
@@ -247,6 +340,10 @@ vec3 lookFog(vec3 col, vec3 wp, Place pl) {
   vec3 fc = lookHazeCol(mix(uFogColor, uFogSun, min(1.0, sunAmt * (0.35 + 0.65 * pl.wake) + sunWide * asleep * 0.75)), asleep);
   float uf = 1.0 - exp(-dist * 0.0085);
   vec3 ufc = uCaveFog + vec3(0.016, 0.02, 0.05) + pl.caveLight * 0.16;
+#ifdef LOOK_CEL
+  uf = 1.0 - exp(-dist * 0.010);
+  ufc = uCaveFog * vec3(0.64, 0.72, 1.0) + pl.caveLight * 0.055;
+#endif
   float wd = distance(wp.xz, uWave.xy);
   float wf = smoothstep(uWave.z - 46.0, uWave.z, wd) * (1.0 - smoothstep(uWave.z, uWave.z + 7.0, wd)) * uWave.w * (1.0 - pl.under);
   col += (uFogSun * 0.5 + col * 0.6) * wf;
@@ -281,6 +378,10 @@ export const LOOK_GRASS_BLADE = LOOK ? /* glsl */ `
       body = mix(body, body * vec3(1.32, 1.12, 0.58), smoothstep(0.58, 0.7, sw) * 0.55);
       body = mix(body, body * vec3(0.72, 0.8, 0.62), smoothstep(0.42, 0.3, sw) * 0.5);
     }
+    #ifdef LOOK_CEL
+      // Tall blades take a single light-catching fold while their roots stay grouped in cool tufts.
+      body = ground * mix(vec3(0.54, 0.82, 0.72), vec3(0.95, 1.01, 0.72), smoothstep(0.37, 0.66, hueP));
+    #endif
     vec3 deep = body * mix(vec3(0.6, 0.74, 0.68), vec3(0.36, 0.54, 0.5), clump);
     vec3 lit = body * vec3(1.55, 1.38, 0.8) + vec3(0.03, 0.03, 0.0);
     vec3 al = mix(mix(deep, body, smoothstep(0.0, 0.5, t)), lit, smoothstep(0.45, 1.0, t) * (0.35 + 0.65 * aBlade.y));
@@ -391,12 +492,20 @@ void main() {
   col *= mix(uTintShadow, uTintHigh, smoothstep(0.0, 0.7, l));
   // ---- the ink line, drawn in tones over the graded picture
   // the hand wobbles: the line is found a pixel or so off true, on a slow field
+#ifdef LOOK_CEL
+  vec2 uvw = vUv;
+#else
   vec2 uvw = vUv + (texture2D(uNoiseTex, q / 420.0).rg - 0.5) * 2.6 * ps * uView.xy;
+#endif
   vec4 sc = texture2D(tScene, uvw);
   float wc = invDepth(uvw);
   float z = uNearFar.x / wc;
   // about 1.5 css px far off, thicker on what is near
+#ifdef LOOK_CEL
+  float r = ps * mix(0.82, 1.75, clamp(7.0 / z, 0.0, 1.0));
+#else
   float r = ps * mix(1.25, 3.0, clamp(5.0 / z, 0.0, 1.0));
+#endif
   vec2 dx = vec2(r * uView.x, 0.0), dy = vec2(0.0, r * uView.y);
   float wl = invDepth(uvw - dx), wr = invDepth(uvw + dx), wd = invDepth(uvw - dy), wu = invDepth(uvw + dy);
   float lx = (wl + wr - 2.0 * wc) / wc, ly = (wd + wu - 2.0 * wc) / wc;
@@ -411,9 +520,13 @@ void main() {
   // distance) and a meadow becomes a field of grey stipple.
   float vn = min(min(texture2D(tScene, uvw - dx).a, texture2D(tScene, uvw + dx).a), min(texture2D(tScene, uvw - dy).a, texture2D(tScene, uvw + dy).a));
   float crease = smoothstep(0.6, 0.95, turn) * cont * (1.0 - smoothstep(110.0, 340.0, z)) * smoothstep(0.5, 0.9, vn);
+#ifdef LOOK_CEL
+  float line = max(sil, crease * 0.44) * mix(0.94, 0.12, smoothstep(31.0, 180.0, z));
+#else
   float line = max(sil, crease * 0.75);
   // the pen's pressure varies; far lines are paler; nothing is drawn on the veil or over a flame
   line *= clamp(0.72 + 0.5 * texture2D(uNoiseTex, q / 150.0).b, 0.0, 1.0) * mix(1.0, 0.55, smoothstep(50.0, 500.0, z));
+#endif
   float va = clamp(sc.a, 0.0, 1.0);
   line *= va * (1.0 - smoothstep(3.0, 6.0, max(sc.r, max(sc.g, sc.b))));
   // a warm dark ink, and never lighter than what it is drawn on (a night scene is darker than the ink)
@@ -423,8 +536,10 @@ void main() {
   float v = smoothstep(0.35, 1.05, length(vq));
   col *= 1.0 - v * uVignette * LK_VIG;
   // ---- paper: a warm sheet and its tooth, the pigment settling darker in the grain
+#ifndef LOOK_CEL
   float tooth = texture2D(uNoiseTex, q / 150.0).a * 0.55 + texture2D(uNoiseTex, q / 97.0).b * 0.45;
   col *= vec3(1.0, 0.985, 0.95) * (1.0 + (tooth - 0.5) * 0.11);
+#endif
   col = mix(col, uFlash.rgb, uFlash.a);
   col *= 1.0 - uFade;
   col = toSrgb(clamp(col, 0.0, 1.0));

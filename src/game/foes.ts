@@ -79,6 +79,8 @@ void main() {
   gl_FragColor = vec4(uCol * (1.0 + hot * 1.6), a * uA);
 }`;
 
+const BOSS_FALL_SECONDS = 2.4;
+const BOSS_FALL_POSE_SECONDS = 1.25;
 const DECAL_N = 12;
 function decalGeo(): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
@@ -405,9 +407,11 @@ export class Foes implements GameSystem {
       if (!dead && e.exposed && !this.lesson) { const l = lessonFromOpen(true, e.aggro, dist); if (l) { this.lesson = l; this.lessonT = LESSON_SECONDS; } }
       // spawn: up out of the ground; death: a squash, then a pop of leaves
       const sp = e.state === 'spawn' ? e.spawnT : 1;
+      const bossFall = e.tier === 'boss';
       let s = e.scale * c.size * (0.25 + 0.75 * (1 - (1 - sp) * (1 - sp)));
       if (dead) {
-        const big = e.tier === 'elite' || e.tier === 'boss', popAt = big ? 0.9 : 0.34;
+        const big = e.tier === 'elite' || bossFall;
+        const popAt = bossFall ? BOSS_FALL_SECONDS : big ? 0.9 : 0.34;
         if (e.deadT > popAt && !v.popped) {
           v.popped = true;
           const col = POP[fam] ?? 0xcfc7b0, y = e.y + e.height * 0.5;
@@ -431,7 +435,8 @@ export class Foes implements GameSystem {
       a.hit = e.sinceHit;
       const sy = Math.sin(e.yaw), cy = Math.cos(e.yaw);
       a.hitF = -(e.hitX * sy + e.hitZ * cy); a.hitS = -(e.hitX * cy - e.hitZ * sy);
-      a.dead = dead ? e.deadT : -1;
+      // Let the boss reach the ground, then hold the fallen pose before the burst.
+      a.dead = dead ? e.deadT * (bossFall ? 0.3 / BOSS_FALL_POSE_SECONDS : 1) : -1;
       a.exposed = !!e.exposed; a.aggro = e.aggro;
       // lunge, spent and next (combat/animhooks.ts): rule-side values the poses are drawn against (the toad's
       // swelling throat, Old Hush bowed and spent after his ring: art/creatures-a.ts).

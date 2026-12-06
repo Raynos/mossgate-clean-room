@@ -167,6 +167,18 @@ void main() {
       grass = mix(grass, flc, smoothstep(0.6, 0.66, dab) * bloom * 0.55 * (1.0 - 0.72 * shut) * smoothstep(22.0, 60.0, gd) * (1.0 - smoothstep(170.0, 300.0, gd)) * (1.0 - smoothstep(0.2, 0.34, slope)));
     }
   }
+#ifdef LOOK_CEL
+  // Broad colour masses carry the contours beyond playing distance. Keep small
+  // marks underfoot and let the tree silhouettes break the skyline.
+  float gdCel = distance(vWp, uCamPos);
+  float distantLand = smoothstep(24.0, 97.0, gdCel);
+  vec2 hills = mat2(0.8, -0.6, 0.6, 0.8) * vWp.xz;
+  float fieldWash = texture2D(uNoiseTex, hills * vec2(0.009, 0.021)).g;
+  vec3 pasture = biome.rgb * mix(vec3(0.26, 0.44, 0.37), vec3(0.80, 0.87, 0.58), smoothstep(0.33, 0.62, fieldWash));
+  grass = mix(grass, pasture, distantLand * 0.93);
+  rockAmt = smoothstep(0.24, 0.40, slope + (r3 - 0.5) * 0.12);
+  rock = mix(rock, mix(uRockB * vec3(0.76, 0.84, 0.92), uRockC, smoothstep(0.36, 0.66, r3)), distantLand * 0.84);
+#endif
   // turf sits on the ledges where the face lies back
   float ledge = smoothstep(0.7, 0.77, fr + (r3 - 0.5) * 0.6 + (r1 - 0.5) * 0.16) * smoothstep(0.7, 0.4, slope);
   rock = mix(rock, mix(uRockMoss, grass, 0.5) * (0.85 + n2 * 0.3), ledge * 0.9);
@@ -218,11 +230,26 @@ void main() {
     vec4 earth = texture2D(uEarthTex, uv);
     dirt = mix(dirt, earth.rgb * clamp(dot(dirt, vec3(0.3, 0.5, 0.2)) / 0.17, 0.55, 1.6), earth.a);
   }
+#ifdef LOOK_CEL
+  // A continuous warm track reads through the green country in the village aerial.
+  // Keep the surface of the crown lighter than its worn shoulders.
+  vec3 roadBed = dirt * vec3(1.36, 1.15, 0.91) + vec3(0.055, 0.032, 0.015);
+  dirt = mix(dirt, roadBed, smoothstep(0.32, 0.98, mask.r));
+  road *= 1.0 - smoothstep(248.0, 260.0, max(abs(vWp.x), abs(vWp.z)));
+#endif
   // by night a road out of the lamps' reach is indigo, not brown: the warmth on it is the lamps' own
   vec3 dirtN = mix(dirt, vec3(dot(dirt, vec3(0.3, 0.5, 0.2))) * vec3(0.7, 0.74, 1.08), uLamp.x * 0.6);
   vec3 albedo = mix(grass, dirtN, road * 0.94);
   albedo = mix(albedo, uMud * (0.8 + n2 * 0.5), smoothstep(0.25, 0.8, mask.g) * 0.85);
   albedo = mix(albedo, rock, rockAmt);
+#ifdef LOOK_CEL
+  float offMap = max(abs(vWp.x), abs(vWp.z)) - ${HALF.toFixed(1)};
+  // Map textures only describe the playable square. The ridges have their own
+  // upland grass, blue schist faces and sundried scree rather than extruded roads.
+  vec3 ridgeTurf = mix(vec3(0.095, 0.215, 0.13), vec3(0.32, 0.43, 0.22), smoothstep(0.27, 0.68, fieldWash));
+  vec3 schist = mix(vec3(0.13, 0.20, 0.24), vec3(0.38, 0.43, 0.40), smoothstep(-0.2, 0.65, dot(N, normalize(vec3(-0.74, 0.4, 0.3)))));
+  albedo = mix(albedo, mix(ridgeTurf, schist, smoothstep(0.10, 0.34, slope)), smoothstep(1.0, 75.0, offMap));
+#endif
   // how much pen lies on this fragment: laid over the finished colour, so sleeping paper is drawn on too
   float hInk = 0.0;
 #ifdef LOOK_INK
@@ -259,6 +286,9 @@ void main() {
     hs *= patchK * (1.0 - 0.5 * smoothstep(0.25, 0.65, dot(N, uSunDir)));
     // (and by night the pen is a third fainter, so a hatched hillside does not pull the eye off the lit road)
     hs *= 1.0 - 0.36 * uLamp.x;
+#ifdef LOOK_CEL
+    hs *= 0.25 * (1.0 - smoothstep(20.0, 72.0, hd));
+#endif
     vec2 an = abs(hn);
     for (int j = 0; j < 2; j++) {
       float S = j == 0 ? 1.0 : 0.25;
@@ -323,7 +353,21 @@ void main() {
     col *= mix(vec3(1.0), vec3(0.42, 0.48, 0.64), min(bsh * 1.25, 1.0));
   }
 #endif
+#ifdef LOOK_CEL
+  // A valley wall reflects the sky, but a sunward ridge still catches the key.
+  // Keep that relief as the playable landscape gives way to the distant ranges.
+  float foothills = smoothstep(12.0, 125.0, offMap) * smoothstep(0.15, 0.65, pl.wake);
+  float farLayer = smoothstep(160.0, 920.0, offMap);
+  float ridgeFace = dot(N, normalize(vec3(uSunDir.x, 0.39, uSunDir.z)));
+  float sunPlane = smoothstep(-0.17, 0.48, ridgeFace + (fieldWash - 0.5) * 0.22);
+  vec3 wooded = mix(vec3(0.030, 0.092, 0.071), vec3(0.16, 0.24, 0.088), sunPlane);
+  vec3 distant = mix(vec3(0.085, 0.14, 0.19), vec3(0.23, 0.29, 0.27), sunPlane);
+  vec3 ridgeLight = mix(wooded, distant, farLayer) * (uSkyColor * 0.76 + uSunColor * 0.43);
+  vec3 highCountry = mix(ridgeLight, lookHazeCol(uFogColor, 0.0), 0.04 + 0.20 * farLayer);
+  col = mix(applyFog(col, vWp, pl), highCountry, foothills);
+#else
   col = applyFog(col, vWp, pl);
+#endif
   // the pen goes on last, over the mist that lies on sleeping land: an unpainted hill is still a drawn one
   col = mix(col, col * vec3(0.4, 0.36, 0.46), hInk * mix(0.5, 1.0, pl.wake));
   gl_FragColor = vec4(col, 1.0);
@@ -404,7 +448,7 @@ export function buildTerrain(H: Heights, maps: Maps): THREE.Group {
 
 /** Scenery beyond the cube: hills rolling away into the haze. You can never go there. */
 function buildFarCountry(H: Heights, mat: THREE.Material): THREE.Mesh {
-  const rings = 26, segs = 128;
+  const rings = 44, segs = 192;
   const pos: number[] = [], nor: number[] = [], idx: number[] = [];
   const hAt = (x: number, z: number): number => {
     // distance outside the square
@@ -412,7 +456,15 @@ function buildFarCountry(H: Heights, mat: THREE.Material): THREE.Mesh {
     const out = Math.hypot(ex, ez);
     const cx = Math.max(-HALF, Math.min(HALF, x)), cz = Math.max(-HALF, Math.min(HALF, z));
     const edge = H.h(cx, cz);
-    const far = 232 + fbm(x * 0.0021, z * 0.0021, 4, 601) * 70 + ridged(x * 0.0016, z * 0.0016, 4, 611) * smoothstep(250, 900, out) * 230;
+    const angle = Math.atan2(z, x);
+    const crest = (at: number, width: number) => Math.max(0, 1 - Math.abs(out - at) / width);
+    const foothill = crest(133 + 37 * Math.sin(3 * angle + 1), 125);
+    const middle = crest(386 + 78 * Math.sin(5 * angle + 0.8), 170);
+    const range = crest(765 + 145 * Math.sin(3 * angle - 0.6), 305);
+    const fold = ridged(x * 0.0022, z * 0.0022, 4, 611);
+    const far = 182 + fbm(x * 0.003, z * 0.003, 4, 601) * 59
+      + foothill * (28 + fold * 53) + middle * (60 + fold * 109)
+      + range * (122 + fold * 131);
     const t = smoothstep(0, 140, out);
     return edge + (far - edge) * t;
   };

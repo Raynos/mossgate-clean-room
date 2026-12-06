@@ -86,7 +86,25 @@ void main() {
   col += uSunColor * sp * 0.25 * sh * sunVis * pl.wake * (1.0 - murk);
 
   float inkBank = 0.0;
-#ifdef LOOK_INK
+#ifdef LOOK_CEL
+  {
+    // A clear shelf falls into a deeper blue body. Reflected banks break up at the same scale as the wave.
+    float shelf = smoothstep(0.32, 0.75, depth + (a.r - 0.5) * 0.24);
+    vec3 pond = mix(uShallow * vec3(0.33, 0.80, 0.96), uDeep * vec3(0.78, 1.26, 1.54), shelf);
+    vec2 away = -V.xz / max(length(V.xz), 0.001);
+    float bankHeight = texture2D(uGroundTex, groundUv(vWp.xz + away * 7.0 + rip * 1.8)).r - vWp.y;
+    inkBank = smoothstep(0.10, 1.24, bankHeight) * (1.0 - smoothstep(0.25, 1.5, speed));
+    // The long coordinate is measured on the wave plane, so the dashes stay level while looking round.
+    vec2 sheet = vec2(atan(away.y, away.x) * 3.8197186, dot(vWp.xz - uCamPos.xz, away));
+    float ribbons = texture2D(uNoiseTex, sheet * vec2(1.0, 0.48) + rip * 0.14 + uTime * vec2(0.0, 0.009)).r;
+    float glimmer = smoothstep(0.55, 0.60, ribbons) * smoothstep(0.41, 0.56, a.r);
+    vec3 clearWater = pond * light * (1.0 - 0.37 * inkBank);
+    clearWater += skyRef * (0.11 + glimmer * 0.33 + 0.16 * fres) * (1.0 - 0.65 * inkBank);
+    vec3 lamps = pointLights(vWp, N) + texture2D(uLampTex, vWp.xz / 500.0 + 0.5).rgb * 2.0 * uLamp.x;
+    clearWater += lamps * (0.12 + glimmer * 0.84) + uSunColor * glint * sh * sunVis * 1.2;
+    col = mix(clearWater, col, max(murk, smoothstep(0.5, 1.8, speed)));
+  }
+#elif defined(LOOK_INK)
   {
     // Painted water. The wash is laid in rings that follow the depth, with pigment pooled at each ring's edge.
     float rings = depth * 2.2 + (a.g - 0.5) * 0.25;
