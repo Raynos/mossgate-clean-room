@@ -12,7 +12,10 @@ export interface KindDef {
   lodAt?: number;
   /** Beyond this the cell is hidden. */
   maxDist?: number;
-  shadow?: boolean;
+  /** Close-spaced groups can exchange detail over shorter distances. */
+  smallCells?: boolean;
+  /** Use the far geometry for the close shadow when the leaf detail is subpixel in the shadow map. */
+  shadow?: boolean | 'far';
 }
 
 interface Inst { x: number; y: number; z: number; ry: number; sx: number; sy: number; sz: number; tint: number; tilt?: number; tiltDir?: number; }
@@ -31,7 +34,8 @@ export class InstanceField {
   add(name: string, x: number, y: number, z: number, ry = 0, sx = 1, sy = sx, sz = sx, tint = 1, tilt = 0, tiltDir = 0): void {
     const m = this.pending.get(name);
     if (!m) throw new Error(`unknown instance kind ${name}`);
-    const key = Math.floor((x + 250) / CELL) * 64 + Math.floor((z + 250) / CELL);
+    const size = this.kinds.get(name)?.smallCells ? CELL / 4 : CELL;
+    const key = Math.floor((x + 250) / size) * 64 + Math.floor((z + 250) / size);
     let a = m.get(key);
     if (!a) m.set(key, (a = []));
     a.push({ x, y, z, ry, sx, sy, sz, tint, tilt, tiltDir });
@@ -75,7 +79,13 @@ export class InstanceField {
         };
         const a = mk(def.geo);
         const b = def.far ? mk(def.far) : undefined;
-        if (b) { b.im.visible = false; b.im.layers.disable(SHADOW_LAYER); }
+        if (b && def.shadow === 'far') {
+          a.im.layers.disable(SHADOW_LAYER);
+          b.im.layers.set(SHADOW_LAYER);
+        } else if (b) {
+          b.im.visible = false;
+          b.im.layers.disable(SHADOW_LAYER);
+        }
         this.cells.push({ near: a.im, far: b?.im, cx: a.cx, cy: a.cy, cz: a.cz, r: a.r, def });
       }
     }
@@ -90,7 +100,13 @@ export class InstanceField {
       if (d > max) { c.near.visible = false; if (c.far) c.far.visible = false; continue; }
       if (c.far) {
         const far = d > (c.def.lodAt ?? 120) * distScale;
-        c.near.visible = !far; c.far.visible = far;
+        c.near.visible = !far;
+        if (c.def.shadow === 'far') {
+          c.far.visible = true;
+          c.far.layers.set(far ? 0 : SHADOW_LAYER);
+        } else {
+          c.far.visible = far;
+        }
       } else c.near.visible = true;
     }
   }

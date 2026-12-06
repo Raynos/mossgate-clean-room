@@ -670,21 +670,21 @@ export function buildFlora(H: Heights): Flora {
   if (LOOK === 'cel') {
     const leaf = toon({ vertexColors: true, wind: 0.18, mottle: 0.16, dabs: true });
     field.define('hazel', { geo: hazelStool(true), far: hazelStool(false), mat: leaf,
-      lodAt: 32, maxDist: 190, shadow: true });
-    // Coppiced hazel follows the shoulders of the Hollow's western banks.
-    // Group the stools in fingers along the contour with open turf in between.
+      lodAt: 18, maxDist: 190, smallCells: true, shadow: 'far' });
+    // Outer shoulders collect woody growth while the hollow between them
+    // remains open grazing land. Leave the west lane's descending flower bank
+    // between the distant copse and the two small groups on the southern crest.
     const dice = mulberry32(690153);
     for (const [cx, cz, span, spread, bearing] of [
-      [-54,-29,12,4.8,-0.22], [-70,-20,11,4.7,-0.39],
-      [-43,-37,10,4.2,0.37], [-85,1,9.2,4.0,0.19],
-      [-97,-4,13,5.0,0.52], [-112,6,13,4.7,-0.13],
+      [-54, -34, 9, 3.6, -0.22], [-76, -31, 9, 3.2, -0.39],
+      [-93, -16, 8, 3.2, 0.19], [-116, 3, 9, 3.6, -0.13],
     ]) {
-      for (let i = 0; i < 32; i++) {
+      for (let i = 0; i < 21; i++) {
         const along = (dice() - 0.5) * 2, cross = (dice() - 0.5) * 2;
         if (along * along + cross * cross > 1) continue;
         const x = cx + Math.cos(bearing) * along * span - Math.sin(bearing) * cross * spread;
         const z = cz + Math.sin(bearing) * along * span + Math.cos(bearing) * cross * spread;
-        const size = 1.06 + dice() * 1.06;
+        const size = 0.86 + dice() * 0.74;
         if (inClearing(x, z, 1) || roadDist(x, z) < 4.7 + size || waterAt(H, x, z) > -1e8 ||
             trunks.some(t => Math.hypot(t.x - x, t.z - z) < 1.25 + size)) continue;
         const y = H.h(x, z) - 0.12;
