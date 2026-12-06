@@ -21,9 +21,10 @@
 // left is +x), z out of the cliff toward the pit (he faces +z), y up from the
 // quarry floor. `giantToWorld` maps it onto the map.
 import type { FireId } from '../data/roster';
-import { PropSet } from '../art/kit';
+import { hewnStone, PropSet } from '../art/kit';
 import { mulberry32 } from '../core/math';
 import { ZIPLINES, type ZipLine } from '../game/data/rigs';
+import { plantedBoot, yardOffcut } from './giantBoot';
 import { dressQuarry } from './giantQuarry';
 import {
   BOWL_FLAME_H, C_BRACE, chiselLines, FAINT, flameBowl, flight, hayCart, hayStack, HS, kerb, liftGear, littleTree, masonsMark, mossPatch, nest, net,
@@ -196,7 +197,7 @@ export function buildGiant(H: Heights): PropSet {
   const ps = new PropSet();
   const ground = (lx: number, lz: number) => { const [x, , z] = giantToWorld(lx, 0, lz); return H.h(x, z) - GIANT_ORIGIN.y; };
   ps.at(GIANT_ORIGIN.x, GIANT_ORIGIN.y, GIANT_ORIGIN.z, GIANT_YAW, 1, () => {
-    giantBody(ps);
+    giantBody(ps, ground);
     giantFace(ps);
     giantClimb(ps, ground);
     giantLife(ps);
@@ -210,16 +211,11 @@ const stone = (lumpy = 0.3, seed = 1) => ({ color: HS.lo, colorTop: HS.hi, flat:
 const warmStone = (lumpy = 0.3, seed = 1) => ({ color: HS.warm, colorTop: HS.hi, flat: true, lumpy, seed, speckle: 0.04 });
 const rough = (lumpy = 0.5, seed = 1) => ({ color: HS.roughLo, colorTop: HS.roughHi, flat: true, lumpy, seed, speckle: 0.07 });
 
-function giantBody(ps: PropSet): void {
+function giantBody(ps: PropSet, ground: (x: number, z: number) => number): void {
   const S = ps.stone;
 
   // ---- the left boot, planted on the floor
-  S.box(13.8, 1.4, 21, [16, 0.4, 7.6], { color: 0x7d7466, colorTop: 0x968b78, lumpy: 0.12, seed: 2 });
-  S.box(13, 7.6, 15, [16, 4.6, 4.5], warmStone(0.3, 3));
-  S.ico(1, 1, [16, 4.2, 12.3, 0, 0, 0, 6.5, 4.4, 5.6], warmStone(0.25, 4));
-  S.ico(1, 1, [16, 7.6, 7.6, 0, 0, 0, 6.3, 3.8, 6.4], stone(0.25, 5));
-  S.cyl(7.4, 7.1, 3.3, 10, [16, 9.3, 7.6], { color: HS.mid, colorTop: HS.hi, flat: true, lumpy: 0.2, seed: 6 });
-  for (let i = 0; i < 3; i++) S.box(11.6, 0.55, 1.1, [16, 8.5 + i * 0.2, 9.6 + i * 1.9, -0.5, 0, 0], { color: HS.roughLo, colorTop: HS.mid });
+  plantedBoot(ps, ground);
   ps.at(22.7, 4.6, 6, Math.PI / 2, 1, () => masonsMark(ps, 0, 1.6));
   ps.box(16, 4.5, 7.5, 6.5, 4.5, 10.5);
 
@@ -237,7 +233,7 @@ function giantBody(ps: PropSet): void {
   // ---- the right leg, kneeling: calf flat on the floor, heel up against the cliff
   S.box(12, 8.4, 15, [-3, 4.2, 4.2], stone(0.3, 12));
   S.box(10.4, 0.6, 9, [-3, 8.75, 3.6], { color: HS.mid, colorTop: HS.hi });
-  S.box(12.4, 12.5, 5, [-3, 6.25, -2.4], rough(0.4, 13));
+  hewnStone(S, -3, -.22, -2.4, 12.4, 12.72, 5, HS.roughLo, 0xc2b095);
   S.ico(1, 1, [-3, 7, 12.8, 0, 0, 0, 6.2, 6.6, 5.4], warmStone(0.3, 14));
   S.limb(-3, 9, 12.5, -3, 31, 3, 6.6, 7.2, 9, stone(0.3, 15));
   ps.box(-3, 4.5, 4.2, 6, 4.5, 7.5);
@@ -464,7 +460,7 @@ function giantClimb(ps: PropSet, ground: (x: number, z: number) => number): void
   for (let i = 0; i < 46; i++) {
     const a = r() * Math.PI * 2, d = Math.sqrt(r()) * (A_BOOTS.r + 1);
     const x = A_BOOTS.x + Math.cos(a) * d, z = A_BOOTS.z + Math.sin(a) * d;
-    S.box(1.3 + r() * 0.9, 0.16, 1.1 + r() * 0.8, [x, ground(x, z) + 0.03, z, 0, r() * 3, 0], { color: HS.roughLo, colorTop: HS.lo, lumpy: 0.03, seed: i });
+    yardOffcut(ps, ground, x, z, 1.3 + r() * .9, 1.1 + r() * .8, r() * 3, i);
   }
 
   // (a→b) the stair tower against the east wall: two stone flights, then scaffold
