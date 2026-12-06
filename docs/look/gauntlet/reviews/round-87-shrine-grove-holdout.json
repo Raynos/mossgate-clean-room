@@ -1,0 +1,100 @@
+{
+  "poseSource": "502cd3558c48dd1a1c3971343b4ea41005c94ab4",
+  "predecessorBundle": "index-_yMD4s7d.js",
+  "predecessorBundleSha256": "d4feade963ce86edea01d279ba7db97eb15b2a84eae5581f25758f6db92d23b7",
+  "target": "rain-at-the-shrine",
+  "seedCommitment": "3702efd4200da2a28de4db6f9110dba1eb45482ee7fd269b2cdbb123a4b45895",
+  "hour": 9.5,
+  "overcast": 1,
+  "drawCount": 16,
+  "posesPerCombinedStratum": 2,
+  "drawCountsByStratum": {
+    "wet-across-pond-grove/dense-desktop": 2,
+    "wet-across-pond-grove/dense-portrait": 2,
+    "wet-shelter-arch-hair-grove/dense-desktop": 2,
+    "wet-shelter-arch-hair-grove/dense-portrait": 2,
+    "wet-west-corridor-approach/dense-desktop": 2,
+    "wet-west-corridor-approach/dense-portrait": 2,
+    "wet-west-corridor-return/dense-desktop": 2,
+    "wet-west-corridor-return/dense-portrait": 2
+  },
+  "eligibleCountsByStratum": {
+    "wet-shelter-arch-hair-grove/dense-desktop": 5,
+    "wet-shelter-arch-hair-grove/dense-portrait": 5,
+    "wet-west-corridor-approach/dense-desktop": 5,
+    "wet-west-corridor-approach/dense-portrait": 5,
+    "wet-west-corridor-return/dense-desktop": 5,
+    "wet-west-corridor-return/dense-portrait": 5,
+    "wet-across-pond-grove/dense-desktop": 5,
+    "wet-across-pond-grove/dense-portrait": 5
+  },
+  "minimumEarlierOriginDistanceMetres": 0.75,
+  "closestEarlierOriginMetres": 0.762,
+  "earlierIndexCount": 124,
+  "earlierIndexManifestSha256": "46fef2c09db57bd731b535c1a746aa0be11eef142a15c9ec5e5666e761999116",
+  "sourceIndexes": {
+    "dense-desktop": "03684b6838b8b193c02de831ea6f24551913b921626fa32e79c79e5e3ba5101b",
+    "dense-portrait": "79bef441643970e92ea2a38105e3c6e7afea4b39e5fe04dd577cde11fb33f419"
+  },
+  "poolSha256": "4fa0338f8ba503f0506adf21ed72abc056ac7a5f5d53c96ab465b1dbcde57dc8",
+  "geometryScreenSha256": "067bf12a7ddff581aeadbef6e677a28e9e4aa826cc00735cde79470f5d18eefd",
+  "sealedDrawSha256": "8e64a91eb566db7ea729e27acc1e9b751332a3b3187169cf614b838fd66e05e8",
+  "lockedAt": "2026-12-06T14:35:58.534Z",
+  "registration": {
+    "seed": {
+      "file": "round-87-shrine-grove-seed.json",
+      "sha256": "34e7807f0e90b33b887693169ed62116fe9adfcf68bdc09b4f7aff3ceef5598c"
+    },
+    "signedShrineApproachLockSha256": "8c074cffb7ca29957b2d2bc290f14adc45e4e22c32db84de888ff57cad177730",
+    "measuredFocusGeographySha256": "5c10dcbca4c17b947d80461073f9ff827e396867173c66d9ba697be4d993212c",
+    "priorRouteExclusionsSha256": "e924062a2a24c2340ec8672443ab15c3ca4038bceb7969437a410e77d8c42842"
+  },
+  "fixture": {
+    "chapter": "main_long_stair",
+    "level": 19,
+    "mistfall": "done",
+    "litFireCount": 56,
+    "litFireSetSha256": "87f08c31322200275603b02304e12fabd15f779293d116bbedb074ad24c76e8f",
+    "physicsStepHz": 60,
+    "initialStoryBootTicks": 24,
+    "rainBeforeShelterTicks": 90,
+    "shelterTicks": 210,
+    "shelterSeconds": 3.5,
+    "actualRain": 1,
+    "fixtureDriverSha256": "f78adfd97974a2f9810bda0adf25ac404471a92abfa77f0bfebcb92cfa61a144",
+    "retakeDriverSha256": "e2b73fb5f0e9a66754a8890e359a71508d403416caea96eb9ab9781e4157ba7e",
+    "spatialSeed": 381725
+  },
+  "visibilityEvidence": {
+    "route": "Every foothold connects to a registered approach corridor or a legal shore approach through sampled standing support and production capsule sweeps. The camera sphere clears the boom.",
+    "foliage": "An opaque first-hit ray from each camera identifies physical foliage in the wet Shrine hillside and its approach.",
+    "close": "Close lenses also require the stone arch and exposed skinned head samples in the same frame during the native held-leaf pose.",
+    "wide": "Across-pond lenses also require a clear in-frame ray to production pond water.",
+    "scope": "Production clearances and CPU surface geometry witness the poses. Shader-displaced fine foliage and visual preference fall outside the geometry screen.",
+    "routeConnectionMetresByFocus": {
+      "wet-shelter-arch-hair-grove": [
+        1,
+        8
+      ],
+      "wet-west-corridor-approach": [
+        2,
+        9
+      ],
+      "wet-west-corridor-return": [
+        2,
+        9
+      ],
+      "wet-across-pond-grove": [
+        2,
+        15
+      ]
+    },
+    "witnessDriverSha256": "b95f9dd4ecd84705cbd2721cdeb171bf7d883d3abcd20e31f0f4fb91bced7d7d"
+  },
+  "separateControls": [
+    "Registered native Rain at the Shrine feature and trusted held-leaf interaction in desktop and portrait.",
+    "Registered ordinary wet Shrine approach, western approach and return in desktop and portrait.",
+    "Registered features/day-noon and golden/06-meadow-awake for clear established light.",
+    "Registered golden/05-meadow-asleep and zone/meadow-asleep for fresh-sleep color."
+  ]
+}
