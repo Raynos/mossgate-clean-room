@@ -1,0 +1,7 @@
+# Round 68 Meadow sunlit grove edges
+
+Both calibrated reviewers saw warm openings and continuous cooler ground at the original Meadow awake camera in both layouts. Codex failed the predecessor locally, while Opus saw the feature in both builds. Codex also passed both ordinary forward Fork frames in the candidate. Opus marked the west shade region unreadable in both builds at those actual walk positions. The shaded hillside merged into the trees on the actual desktop return, according to the calibrated Codex replacement. The noon and rain walks retained strict scene non-loss.
+
+All eight selected ordinary Fork cameras matched their original position, orientation and state. The physical comparison keeps the original raised Meadow frame separate from the actual route. Among the independently selected dry views, a close copse-floor portrait records a dual no-to-yes improvement. A new pasture-break desktop lost the cool green swath against the warm clearing for Codex. Several other lawful viewpoints physically obscure the relevant shade edge.
+
+Thirteen of fourteen named and fifteen of sixteen fresh views passed strict paired non-loss. All eight packets achieved dual calibration after one allowed replacement. M-13 remains open. No counted iteration credit. [Registration](round-68-registration.json) · [Concealed west pasture lock](round-68-holdout.json) · [Immediate before controls](round-68-immediate-before.json) · [Sealed evidence](round-68/capture-summary.json)
