@@ -50,6 +50,7 @@ const cells = Array.from({ length: 400 }, (_, index) => {
       z: -237.5 + 25 * row + 18 * (sample(key + ':z') - 0.5),
       heading: sample(key + ':heading') * Math.PI * 2,
       distance: 5.5 + 1.5 * sample(key + ':distance'),
+      pitch: (-18 + 27 * sample(key + ':pitch')) * Math.PI / 180,
     };
   });
   return { id, mode, alternatives: alternatives.filter(point =>
@@ -64,9 +65,8 @@ function screenCells(cells, supportAt, cameraClearance) {
   const admitted = [];
   for (const cell of cells) {
     for (const point of cell.alternatives) {
-      const { x, z, heading, distance } = point;
+      const { x, z, heading, distance, pitch } = point;
       const support = supportAt(x, z, false);
-      const focusY = support.floor + 1.2;
       const eyeX = x - Math.sin(heading) * distance;
       const eyeY = support.floor + 2.5;
       const eyeZ = z - Math.cos(heading) * distance;
@@ -74,11 +74,10 @@ function screenCells(cells, supportAt, cameraClearance) {
       if (reason) { reject(reason); continue; }
 
       camera.position.set(eyeX, eyeY, eyeZ);
-      camera.lookAt(x, focusY, z);
+      camera.lookAt(x, eyeY + distance * Math.tan(pitch), z);
       admitted.push({ id: cell.id, mode: cell.mode, x, z, floor: support.floor, layer: 'surface',
         poses: [{ position: camera.position.toArray(), quaternion: camera.quaternion.toArray(),
-          fov: cell.mode === 'dense-desktop' ? 56 : 79.01955844940153, heading,
-          pitch: Math.atan2(focusY - eyeY, distance), mode: 'boom' }] });
+          fov: cell.mode === 'dense-desktop' ? 56 : 79.01955844940153, heading, pitch, mode: 'boom' }] });
       break;
     }
   }
