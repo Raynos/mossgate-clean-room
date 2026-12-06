@@ -170,7 +170,12 @@ export function lamplighterFace(g: Geo, hy: number, skin: number,
     const fringeEdge = Math.min(0.125, 0.043 + 0.82 * Math.abs(x - 0.041),
       0.063 + 0.44 * Math.abs(x + 0.140), 0.055 + 0.60 * Math.abs(x - 0.177));
     const fringe = step(y, fringeEdge - 0.004, fringeEdge + 0.005);
-    const temple = step(cheekX, templeEdge(y) - 0.0012, templeEdge(y) + 0.0012);
+    // Keep the cast edge close to the fringe. Over the rounded brow it
+    // widens toward the ear and fades before reaching the blush.
+    const belowBrow = 1 - step(y, 0.014, 0.078);
+    const edge = templeEdge(y);
+    const temple = step(cheekX, edge - 0.0012, edge + 0.0012 + 0.032 * belowBrow)
+      * step(y + 0.42 * (cheekX - 0.145), -0.008, 0.069);
     const underCheek = step(cheekX - 1.24 * y, 0.287, 0.300) * (1 - step(y, -0.084, -0.054));
     const side = sidePlane(x, y);
     const cheek = gaussian((cheekX - 0.153) / 0.051, (y + 0.054) / 0.026);
