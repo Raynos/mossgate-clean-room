@@ -31,6 +31,16 @@ uniform vec4 uWind;
 uniform vec4 uWave;
 `;
 
+export const GROVE_LIGHT = /* glsl */ `
+float groveLight(vec2 xz, float transmission) {
+  vec2 edge = 250.0 - abs(xz);
+  float inside = smoothstep(0.0, 2.0, min(edge.x, edge.y));
+  float distanceFromPlayer = distance(xz, uPlayer.xz);
+  float strength = smoothstep(uShadow.z * 0.40, uShadow.w, distanceFromPlayer);
+  return mix(1.0, transmission, inside * strength * (1.0 - uFog.w * 0.80));
+}
+`;
+
 export const COMMON = /* glsl */ `
 vec2 worldUv(vec3 wp) { return wp.xz / 500.0 + 0.5; }
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
@@ -64,7 +74,7 @@ float sunShadow(vec3 wp, vec3 N) {
 }
 
 // How awake the land is here (0 = under the mist, 1 = morning), and whether this point is under the hills.
-struct Place { float wake; float under; vec3 caveLight; float hollow; float ground; };
+struct Place { float wake; float under; vec3 caveLight; float hollow; float ground; float canopyLight; };
 Place placeAt(vec3 wp) {
   vec2 uv = worldUv(wp);
   vec4 w = texture2D(uWorldTex, uv);
@@ -82,6 +92,7 @@ Place placeAt(vec3 wp) {
   p.caveLight = w.rgb * 2.0;
   p.hollow = h.b;
   p.ground = h.r;
+  p.canopyLight = h.a;
   return p;
 }
 

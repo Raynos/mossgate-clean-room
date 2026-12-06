@@ -5,7 +5,7 @@ import { fbm, mulberry32, ridged, smoothstep } from '../core/math';
 import { castShadow } from '../render/engine';
 import { G } from '../render/globals';
 import { LOOK } from '../render/look';
-import { COMMON, FOG, LIGHTING, UNIFORMS } from '../render/glsl';
+import { COMMON, FOG, GROVE_LIGHT, LIGHTING, UNIFORMS } from '../render/glsl';
 import { CELL, GRID_N, HOLE_A, HOLE_B, Heights } from './heights';
 import { BOG_WATER_Y, HALF, P, QUARRY_FLOOR_Y, ROADS, roadDist } from './layout';
 import type { Maps } from './maps';
@@ -34,6 +34,7 @@ varying vec3 vWp;
 varying vec3 vN;
 ${COMMON}
 ${LIGHTING}
+${GROVE_LIGHT}
 ${FOG}
 void main() {
   vec3 N = normalize(vN);
@@ -377,7 +378,18 @@ void main() {
   albedo += vec3(0.02, 0.035, 0.05) * (1.0 - pl.wake) * (1.0 - rockAmt);
 
   float sh = sunShadow(vWp, N);
+  #ifdef LOOK_CEL
+    sh = min(sh, groveLight(vWp.xz, pl.canopyLight));
+  #endif
   vec3 col = shade(albedo, N, vWp, pl, sh, 0.0, 0.0);
+#ifdef LOOK_CEL
+  // An open field reflects warm light between the heads of flowering grasses.
+  // Cast shade and the damp banks keep their separate, cooler value group.
+  float sunMeadow = pl.wake * (1.0 - uFog.w) * (1.0 - uLamp.x) * (1.0 - rockAmt) * (1.0 - road)
+    * smoothstep(0.64, 0.91, N.y) * (1.0 - mask.g) * smoothstep(0.32, 0.92, sh);
+  float swath = smoothstep(0.35, 0.63, fieldWash + 0.16 * (n2 - 0.5));
+  col += grass * vec3(0.59, 0.37, 0.075) * sunMeadow * (0.23 + 0.77 * swath);
+#endif
 #ifdef LOOK_INK
   {
     // whoever stands here lays a cool wash on the ground round their feet (the same one the grass takes)
@@ -417,11 +429,20 @@ void main() {
   // A valley wall reflects the sky, but a sunward ridge still catches the key.
   // Keep that relief as the playable landscape gives way to the distant ranges.
   float foothills = smoothstep(12.0, 125.0, offMap) * smoothstep(0.15, 0.65, pl.wake);
-  float farLayer = smoothstep(160.0, 920.0, offMap);
-  float ridgeFace = dot(N, normalize(vec3(uSunDir.x, 0.39, uSunDir.z)));
-  float sunPlane = smoothstep(-0.17, 0.48, ridgeFace + (fieldWash - 0.5) * 0.22);
-  vec3 wooded = mix(vec3(0.030, 0.092, 0.071), vec3(0.16, 0.24, 0.088), sunPlane);
-  vec3 distant = mix(vec3(0.085, 0.14, 0.19), vec3(0.23, 0.29, 0.27), sunPlane);
+  float farLayer = smoothstep(145.0, 760.0, offMap);
+  // The broad folds share the lighting of the playable hills. Retain some of
+  // the geometric face at a distance to describe where one shoulder turns
+  // into another, even when the atmospheric bands are close in value.
+  vec3 faceNormal = normalize(cross(dFdx(vWp), dFdy(vWp)));
+  if (dot(faceNormal, N) < 0.0) faceNormal = -faceNormal;
+  vec3 ridgeNormal = normalize(mix(N, faceNormal, 0.15));
+  float ridgeFace = dot(ridgeNormal, normalize(vec3(uSunDir.x, 0.34, uSunDir.z)));
+  float sunPlane = smoothstep(0.05, 0.41, ridgeFace + (fieldWash - 0.5) * 0.16);
+  float halfTone = smoothstep(-0.24, 0.13, ridgeFace);
+  vec3 wooded = mix(vec3(0.026, 0.080, 0.077), vec3(0.067, 0.164, 0.112), halfTone);
+  wooded = mix(wooded, vec3(0.217, 0.290, 0.108), sunPlane);
+  vec3 distant = mix(vec3(0.066, 0.121, 0.202), vec3(0.124, 0.227, 0.298), halfTone);
+  distant = mix(distant, vec3(0.222, 0.320, 0.293), sunPlane);
   // Tree belts follow the gullies and thin where the bare shoulders round
   // into sunlight. Their broken margins give scale to the outer ranges.
   vec2 contour = vWp.xz * 0.0013 + N.xz * 0.052;

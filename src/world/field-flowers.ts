@@ -1,5 +1,41 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../core/math';
+import { Geo } from '../art/geo';
+
+/** At field scale the pale flower face or upright purple raceme is still
+ * several pixels wide, while gaps between individual petals are subpixel. */
+export function distantFieldFlowers(spikes: boolean): THREE.BufferGeometry {
+  const geo = new Geo();
+  const count = spikes ? 4 : 7;
+  const random = mulberry32(spikes ? 823 : 412);
+  for (let i = 0; i < count; i++) {
+    const angle = i * 2.4, reach = 0.20 + random() * 0.43;
+    const x = Math.cos(angle) * reach, z = Math.sin(angle) * reach;
+    const h = (spikes ? 0.69 : 0.35) + random() * 0.37;
+    geo.limb(x * 0.16, 0.03, z * 0.16, x, h, z, 0.029, 0.014, 3, { color: 0x769340 });
+    if (spikes) {
+      geo.cyl(0.025, 0.14, 0.37, 4, [x, h * 0.64, z, 0.12, angle, 0.07],
+        { color: 0x945a9f, colorTop: 0xe2b6eb, sway: [0.22, 0.50] });
+    } else {
+      geo.quad(0.31, 0.29, [x, h, z, -1.35, angle, 0.14],
+        { color: 0xd2bd8b, colorTop: 0xfff2c8, sway: [0.30, 0.50] });
+    }
+  }
+  return geo.build();
+}
+
+/** Broken slate emerging through a turf bank. Flat, distinct faces give the
+ * warm lip and violet fracture plane different normals in real sunlight. */
+export function fieldStone(): THREE.BufferGeometry {
+  const g = new Geo();
+  g.ico(1, 0, [0, 0.12, 0, -0.18, 0.27, 0.12, 1.36, 0.63, 0.90],
+    { color: 0x686074, colorTop: 0xb4a58b, flat: true, lumpy: 0.15, seed: 913 });
+  g.ico(0.57, 0, [0.74, 0.05, 0.47, 0.14, 2.0, 0.17, 1.18, 0.67, 0.80],
+    { color: 0x726d79, colorTop: 0xb4a997, flat: true, lumpy: 0.17, seed: 214 });
+  g.ico(0.38, 0, [-1.01, 0.02, -0.40, 0.1, -1.0, 0.13, 1.04, 0.62, 0.88],
+    { color: 0x696778, colorTop: 0xaeac8c, flat: true });
+  return g.build();
+}
 
 /** A small perennial clump with one rooted crown. The sided petals and basal
  * leaves stay legible from an elevated camera after the fine grass fades. */

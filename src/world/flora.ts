@@ -8,7 +8,7 @@ import { toon } from '../render/toon';
 import { waterAt } from '../render/water';
 import { DRESSING_CLEARINGS } from './dressing-clearings';
 import { leafShelf } from './crown';
-import { fieldFlowers } from './field-flowers';
+import { distantFieldFlowers, fieldFlowers, fieldStone } from './field-flowers';
 import { Heights } from './heights';
 import { BOG_WATER_Y, P, roadDist, streamDist, zoneAt, type V2 } from './layout';
 
@@ -253,11 +253,14 @@ function buildHeather(seed: number): THREE.BufferGeometry {
 }
 
 // ------------------------------------------------------------------ scatter
-export interface Flora { field: InstanceField; trunks: TrunkCollider[]; }
+export interface CrownFootprint { x: number; y: number; z: number; radius: number; }
+export interface Flora { field: InstanceField; trunks: TrunkCollider[]; canopy: CrownFootprint[]; }
 
 export function buildFlora(H: Heights): Flora {
   const field = new InstanceField();
   const trunks: TrunkCollider[] = [];
+  const canopy: CrownFootprint[] = [];
+  const movedBirches: { trunk: TrunkCollider; x: number; z: number }[] = [];
   const rock = toon({ vertexColors: true, moss: 0.8, mossColor: 0x557f36, mottle: 0.5 });
   const low = toon({ vertexColors: true, wind: 0.1, noShadow: false });
 
@@ -281,17 +284,28 @@ export function buildFlora(H: Heights): Flora {
   field.define('toadstool', { geo: buildToadstool(9), mat: toon({ vertexColors: true }), maxDist: 80 });
   field.define('heather', { geo: buildHeather(10), mat: low, maxDist: 150 });
   const petals = toon({vertexColors:true,wind:0.13,side:THREE.DoubleSide});
-  field.define('oxeye', {geo:fieldFlowers(false),mat:petals,maxDist:110});
-  field.define('vetch', {geo:fieldFlowers(true),mat:petals,maxDist:105});
+  field.define('oxeye', { geo: fieldFlowers(false), far: distantFieldFlowers(false), lodAt: 38, mat: petals, maxDist: 125 });
+  field.define('vetch', { geo: fieldFlowers(true), far: distantFieldFlowers(true), lodAt: 42, mat: petals, maxDist: 120 });
+  field.define('field-slate', { geo: fieldStone(), mat: rock, shadow: true, maxDist: 140 });
 
   const r = mulberry32(20240);
   const tree = (kind: TreeKind, x: number, z: number, scale: number) => {
+    // The eastern fork looks back toward the Hollow pond. Keep its viewing
+    // gap open by planting the young birch out on the shoulder of the grove.
+    const fromX = x, fromZ = z;
+    const move = kind === 'birch' && Math.hypot(x - 24, z - 71) < 2;
+    if (move) { x += 6.6; z -= 4.8; }
     const y = H.h(x, z) - 0.15;
     const v = r() < 0.5 ? 0 : 1;
     const sy = scale * (0.9 + r() * 0.25);
     field.add(`${kind}${v}`, x, y, z, r() * 6.28, scale, sy, scale, 0.86 + r() * 0.28, (r() - 0.5) * 0.08, r() * 6.28);
     const tr = kind === 'oak' ? 0.62 : kind === 'willow' ? 0.45 : kind === 'pine' ? 0.28 : 0.2;
-    trunks.push({ x, y, z, r: tr * scale, h: 3.2 * sy });
+    // Preserve the seeded clearance check used by subsequent groves. Publish
+    // the collider at the planted root when all other placements are settled.
+    const trunk = { x: fromX, y, z: fromZ, r: tr * scale, h: 3.2 * sy };
+    trunks.push(trunk);
+    if (move) movedBirches.push({ trunk, x, z });
+    canopy.push({ x, y: y + crowns[kind][0] * sy, z, radius: crowns[kind][1] * scale });
   };
 
   // one pass over a jittered grid; each zone decides what, if anything, grows in a cell
@@ -357,16 +371,49 @@ export function buildFlora(H: Heights): Flora {
       if (zone !== 'meadow' && zone !== 'downs' && zone !== 'thicket') continue;
       const verge = roadDist(centerX, centerZ);
       const bloom = fbm(centerX * 0.034, centerZ * 0.034, 2, 819);
-      if (bloom < (verge > -1 && verge < 7 ? -0.13 : 0.2) || inClearing(centerX, centerZ)) continue;
+      if (bloom < (verge > -1 && verge < 9 ? -0.22 : 0.04) || inClearing(centerX, centerZ)) continue;
       const kind = zone === 'thicket' || meadowDice() < 0.28 ? 'vetch' : 'oxeye';
-      for (let j = 0; j < 4; j++) {
-        const x = centerX + (meadowDice() - 0.5) * 5,
-          z = centerZ + (meadowDice() - 0.5) * 3;
-        if (H.isHole(x, z) || H.slope(x, z) > 0.27 || roadDist(x, z) < 0.45 || waterAt(H, x, z) > -1e8) continue;
-        const s = 0.7 + meadowDice() * 0.64;
+      const bearing = meadowDice() * Math.PI, cos = Math.cos(bearing), sin = Math.sin(bearing);
+      const stony = zone !== 'thicket' && meadowDice() < 0.25;
+      for (let j = 0; j < 7; j++) {
+        const along = (meadowDice() - 0.5) * 7, across = (meadowDice() - 0.5) * 2.8;
+        const x = centerX + along * cos - across * sin, z = centerZ + along * sin + across * cos;
+        if (H.isHole(x, z) || H.slope(x, z) > 0.27 || roadDist(x, z) < 0.7 || waterAt(H, x, z) > -1e8 || inClearing(x, z)) continue;
+        if (j === 0 && stony) {
+          const width = 0.85 + meadowDice() * 0.88;
+          field.add('field-slate', x, H.h(x, z) - 0.12, z, bearing, width, 0.63 + meadowDice() * 0.31, width * 0.86);
+          continue;
+        }
+        const s = 0.95 + meadowDice() * 0.8;
         field.add(kind, x, H.h(x, z) - 0.045, z, meadowDice() * 6.28, s, s * (0.8 + meadowDice() * 0.4), s);
       }
     }
+  // Banks at the meadow entrance, the Downs lane and the woodland edge. Low
+  // outcrops pin each clump on the slope; the flowers follow the turf around
+  // its base rather than floating at the height of the middle of the patch.
+  const bankDice = mulberry32(82091);
+  for (const [cx, cz, span, heading] of [
+    [35, 40, 6.3, 0.71], [-7, 65, 5.2, -0.48], [19, 71, 4.0, 1.15],
+    [54, 85, 5.7, 2.53], [-21, 77, 5.1, 0.48], [-122, -106, 5.8, 1.84],
+    [84, -86, 6.6, -0.66], [96, -59, 5.4, 2.41], [-89, 78, 4.3, 0.14],
+  ]) {
+    const ca = Math.cos(heading), sa = Math.sin(heading);
+    for (let j = 0; j < 27; j++) {
+      const along = j === 0 ? 0 : (bankDice() * 2 - 1) * span;
+      const across = (bankDice() * 2 - 1) * (1 - 0.60 * Math.abs(along) / span) * 2.4;
+      const x = cx + ca * along - sa * across, z = cz + sa * along + ca * across;
+      if (roadDist(x, z) < 1.5 || H.slope(x, z) > 0.34 || H.isHole(x, z) || inClearing(x, z) || Number.isFinite(waterAt(H, x, z))) continue;
+      const y = H.h(x, z);
+      if (j === 0 || j === 10) {
+        const w = j === 0 ? 1.72 : 0.86;
+        field.add('field-slate', x, y - 0.08, z, heading, w, 0.97, w * 0.82);
+      } else {
+        const scale = 1.1 + 0.70 * bankDice();
+        const kind = j % 5 === 0 ? 'fern' : across + 0.25 * along < 0 ? 'vetch' : 'oxeye';
+        field.add(kind, x, y - 0.05, z, bankDice() * Math.PI * 2, scale);
+      }
+    }
+  }
   // Tidal shelves carry broad islands of reeds, with open channels between
   // them. Multiple heights form a shore that reads from the causeway and tor.
   const marshDice=mulberry32(11971);
@@ -392,6 +439,7 @@ export function buildFlora(H: Heights): Flora {
       const y = H.h(x, z) - 0.2;
       field.add(`hawthorn${v}`, x, y, z, turn, s, s * tall, s, tint, tilt, 0);
       trunks.push({ x, y, z, r: 0.2 * s, h: 3.2 * s * tall });
+      canopy.push({ x, y: y + crowns.hawthorn[0] * s * tall, z, radius: crowns.hawthorn[1] * s });
     }
   }
   // Three tiers of woodland above the shrine terrace, and field trees around the
@@ -426,7 +474,15 @@ export function buildFlora(H: Heights): Flora {
   // crowns visually join groups even when the individual trees are far apart.
   const scrub = new Geo();
   for (const [x,y,z,radius] of [[0,1.09,0,1.67],[-1.1,0.69,0.16,1.28],[0.95,0.60,0.32,1.26],[0.18,0.59,-0.93,1.24]]) {
-    leafShelf(scrub,x,y,z,radius,0.61,x+1.7,radius*180,0x225544,0x83ad4f,false);
+    const twigs = 3;
+    for (let j = 0; j < twigs; j++) {
+      const a = j * 2.4 + x, sx = x * 0.60 + Math.cos(a) * radius * 0.28;
+      const sz = z * 0.60 + Math.sin(a) * radius * 0.28;
+      const sy = y * (0.70 + j * 0.13);
+      scrub.limb(x * 0.18, -0.04, z * 0.18, sx, sy, sz, 0.066, 0.025, 4, { color: 0x675137 });
+      leafShelf(scrub, sx, sy, sz, radius * (0.41 + 0.04 * j), 0.79, a, Math.round(radius * 180) + j,
+        0x254f40, 0x86a742, false);
+    }
   }
   field.define('grove-scrub', {geo:scrub.build(), mat:low, maxDist:330});
   for (const [cx, cz, radius, count] of groves) {
@@ -438,9 +494,11 @@ export function buildFlora(H: Heights): Flora {
       const tall = size*(0.8+groveDice()*0.65), tint = 0.85+groveDice()*0.24;
       // Meadows have an open, flowering verge. Keep the dense woody skirt
       // inside woodland and leave the lanes readable at a walker's eye height.
-      const fork = cx===34 && cz===79;
-      const plant = fork && i%4 !== 0 ? (i%3 === 0 ? 'fern' : 'heather') : 'grove-scrub';
-      field.add(plant,x,H.h(x,z)-0.05,z,a,size,fork ? tall*0.56 : tall,size,tint);
+      const fork = cx === 34 && cz === 79;
+      const roadMargin = roadDist(x, z) < 7 + size;
+      const atVerge = fork || roadMargin;
+      const plant = atVerge && i % 4 !== 0 ? (i % 3 === 0 ? 'fern' : 'heather') : 'grove-scrub';
+      field.add(plant, x, H.h(x, z) - 0.05, z, a, size, atVerge ? tall * 0.56 : tall, size, tint);
     }
   }
   // The walls enclose a flat radius of 31.5 m. Between that and the outer
@@ -460,9 +518,13 @@ export function buildFlora(H: Heights): Flora {
     const wide = 1.45 + groveDice()*0.89;
     field.add('bush', x, H.h(x,z)-0.1, z, groveDice()*6.28, wide, wide*(0.9+groveDice()*0.6), wide, 0.69+groveDice()*0.21);
   }
+  for (const moved of movedBirches) {
+    moved.trunk.x = moved.x;
+    moved.trunk.z = moved.z;
+  }
   field.build();
   field.group.name = 'flora';
-  return { field, trunks };
+  return { field, trunks, canopy };
 }
 
 export type { V2 };

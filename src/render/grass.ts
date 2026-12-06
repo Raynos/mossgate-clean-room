@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../core/math';
 import { G } from './globals';
-import { UNIFORMS } from './glsl';
+import { GROVE_LIGHT, UNIFORMS } from './glsl';
 import { LOOK, LOOK_FLOWER, LOOK_GRASS_BLADE, LOOK_GRASS_FOG, LOOK_SURFACE, LOOK_VEIL_ALPHA } from './look';
 import { GRID_N, Heights } from '../world/heights';
 import { HALF } from '../world/layout';
@@ -48,6 +48,7 @@ attribute vec3 aOff;
 varying vec3 vCol;
 varying vec4 vFog;
 ${LOOK_SURFACE}
+${GROVE_LIGHT}
 vec2 groundUv(vec2 xz) { return (xz + 250.0) / 500.0 * (${(GRID_N - 1).toFixed(1)} / ${GRID_N.toFixed(1)}) + 0.5 / ${GRID_N.toFixed(1)}; }
 
 float shadowAt(vec3 wp) {
@@ -176,6 +177,9 @@ void main() {
   albedo = dewy(albedo, wake);
 
   float sh = shadowAt(vec3(base.x, gt.r + 0.25, base.y));
+  #ifdef LOOK_CEL
+    sh = min(sh, groveLight(base, ht.a));
+  #endif
   vec3 light = lightAt(wp, normalize(gn + vec3(0.0, 0.6, 0.0)), wake, sh);
   // light coming through the blades when you look toward the sun
   vec3 V = normalize(uCamPos - wp);
@@ -217,7 +221,11 @@ void main() {
   float dist = distance(base, uCenter);
   float fade = 1.0 - smoothstep(uPatch * 0.34, uPatch * 0.47, dist);
   // (a flower right under the lens folds away, as the blades do)
-  float size = mix(0.82, 1.40, seed) * mix(1.0, 1.56, heart) * fade * keep * smoothstep(0.7, 2.6, distance(vec3(base.x, gt.r, base.y), uCamPos));
+  float cameraDistance = distance(vec3(base.x, gt.r, base.y), uCamPos);
+  float size = mix(0.82, 1.36, seed) * mix(1.0, 1.47, heart) * fade * keep * smoothstep(0.9, 3.1, cameraDistance);
+  // The cream heads of a flat umbel present more area to the eye than a
+  // narrow raceme. Keep their scale restrained beside the walking camera.
+  size *= mix(1.0, 0.72 + 0.28 * smoothstep(5.0, 17.0, cameraDistance), 1.0 - step(1.5, aKind.x));
   if (size < 0.007) { gl_Position=vec4(2.0,2.0,2.0,1.0); return; }
   // and none grows through whoever stands there
   for (int i = 0; i < 8; i++) size *= 1.0 - 0.85 * uBodies[i].w * (1.0 - smoothstep(uBodies[i].z * 0.6, uBodies[i].z * 1.5, distance(base, uBodies[i].xy)));
@@ -258,6 +266,9 @@ void main() {
   albedo = mix(albedo, centre, aPart.z);
   albedo = mix(albedo, dewy(albedo, wake) * 0.85, 1.0 - open);
   float sh = shadowAt(vec3(base.x, gt.r + 0.3, base.y));
+  #ifdef LOOK_CEL
+    sh = min(sh, groveLight(base, ht.a));
+  #endif
   vec3 light = lightAt(wp, normalize(gn + vec3(0.0, 1.0, 0.0)), wake, sh);
   vCol = albedo * light * (1.0 + aPart.y * 0.15);${LOOK_FLOWER}
   // (a petal's own shade is deeper in hue as well as darker, as a second wash of the same pigment is)

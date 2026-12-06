@@ -28,6 +28,7 @@ import { Contact } from '../render/contact';
 import { LampMap, type LampSource } from '../world/lampmap';
 import { buildMaps, shadeGroveFloor, WorldMap, type Maps } from '../world/maps';
 import { LOOK } from '../render/look';
+import { GroveShadows } from '../world/grove-shadows';
 import { buildTerrain } from '../world/terrainMesh';
 
 export class World {
@@ -50,6 +51,7 @@ export class World {
   readonly trunks: TrunkCollider[];
   readonly spots = new Map<string, Spot>();
   private flora: ReturnType<typeof buildFlora>;
+  private groveShadows?: GroveShadows;
   private smokeSpots: Spot[] = [];
   private smokeT = 0;
   /** everything that only shows from under the hills (or down a hole) */
@@ -90,7 +92,10 @@ export class World {
     scene.add(water);
     this.flora = buildFlora(this.H);
     this.trunks = this.flora.trunks;
-    if (LOOK === 'cel') shadeGroveFloor(this.maps, this.trunks);
+    if (LOOK === 'cel') {
+      shadeGroveFloor(this.maps, this.trunks);
+      this.groveShadows = new GroveShadows(this.maps, this.H, this.flora.canopy);
+    }
     scene.add(this.flora.field.group);
 
     this.fires = new FireSystem(this.flames, this.particles, this.map, bus);
@@ -151,6 +156,7 @@ export class World {
   update(dt: number, cam: THREE.Camera, playerPos: THREE.Vector3): void {
     const c = cam.position;
     this.sky.update(dt);
+    this.groveShadows?.update(G.uSunDir.value);
     // gusts come and go
     const t = G.uTime.value;
     G.uWind.value.z = 0.75 + 0.35 * Math.sin(t * 0.21) + 0.2 * Math.sin(t * 0.53 + 1.3) + this.sky.overcast * 0.5;
