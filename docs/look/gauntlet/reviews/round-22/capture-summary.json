@@ -1,0 +1,876 @@
+{
+  "revisions": {
+    "prior": {
+      "head": "ffbe96e8c815fce7c4f73d470961844713bba23e",
+      "bundle": "index-DXoC2A2L.js",
+      "bundleSha256": "20530fb27ea4dbbb29b59bf46a47cd13964935f25b687ff45e61b3e1df34243a",
+      "sourceSha256": "d6cb2a69f06208f2f701ee2b0a6f8f658b4ede6ca7aa5b5c6d5a370140d6389a",
+      "toolingSha256": "65e8526f600b3ff7ef2ed6028aa2197ace8359d16c1c8514eae85494e6ca1e4b",
+      "identity": "clean commit archive",
+      "source": "source",
+      "selectors": [
+        "golden/06-meadow-awake",
+        "reachable/meadow-fork",
+        "reachable/meadow-fork-return",
+        "features/day-noon",
+        "features/day-dawn"
+      ],
+      "look": "cel",
+      "workers": 1,
+      "startedAt": "2026-12-06T06:11:11.556Z",
+      "cameraLock": {
+        "path": "camera-lock.json",
+        "sha256": "e1a0a1de7bb5be65fb5301d8166db49af954070231307c3e6d85005ddade9a7e"
+      },
+      "hud": "hidden",
+      "url": "http://127.0.0.1:55295",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T06:12:59.573Z"
+    },
+    "candidate": {
+      "head": "13693c7dde8c5d39b141424b291a26d476ee524c",
+      "bundle": "index-B3DmboZT.js",
+      "bundleSha256": "af1009ac31469bcfe2cfc2ed40d76c1831ac55e05086aed0cd6c3771f6910660",
+      "sourceSha256": "cf4b630ed08c488fba9678835f662acbc18ed1552018cacb1c78606f3c38539a",
+      "toolingSha256": "65e8526f600b3ff7ef2ed6028aa2197ace8359d16c1c8514eae85494e6ca1e4b",
+      "identity": "clean commit archive",
+      "source": "source",
+      "selectors": [
+        "golden/06-meadow-awake",
+        "reachable/meadow-fork",
+        "reachable/meadow-fork-return",
+        "features/day-noon",
+        "features/day-dawn"
+      ],
+      "look": "cel",
+      "workers": 1,
+      "startedAt": "2026-12-06T06:11:11.608Z",
+      "cameraLock": {
+        "path": "camera-lock.json",
+        "sha256": "e1a0a1de7bb5be65fb5301d8166db49af954070231307c3e6d85005ddade9a7e"
+      },
+      "hud": "hidden",
+      "url": "http://127.0.0.1:55296",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T06:13:02.128Z"
+    }
+  },
+  "frameManifestSha256": {
+    "prior": "039df9047ca3d77cee83f9c5ce2b2fca6726d5aacfa461cfbbc822c7bbb4910d",
+    "candidate": "665574bb1b0524ed0b6ad858a5428a7da61b9142ef00f115ece9ab3c530de5ff"
+  },
+  "served": "http://127.0.0.1:5418/assets/index-B3DmboZT.js",
+  "disposition": "Registered true route fails both, golden splits, 7/12 fresh strict non-loss and one historical value loss. No counted loop.",
+  "acceptedLoops": 0,
+  "calibratedPackets": 6,
+  "fresh": [
+    {
+      "scene": "dense-desktop/cell-11-05@51",
+      "nonLoss": false,
+      "silhouetteOrValueLoss": true,
+      "overall": [
+        "tie",
+        "prior"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-14-05@57",
+      "nonLoss": false,
+      "silhouetteOrValueLoss": true,
+      "overall": [
+        "prior",
+        "prior"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-11-15@55",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "candidate"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-12-14@10",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "candidate"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-14-05@14",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-14-07@56",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "candidate"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-13-03@14",
+      "nonLoss": false,
+      "silhouetteOrValueLoss": true,
+      "overall": [
+        "prior",
+        "candidate"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-13-03@28",
+      "nonLoss": false,
+      "silhouetteOrValueLoss": true,
+      "overall": [
+        "prior",
+        "candidate"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-13-03@44",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "candidate"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "borderline",
+        "borderline"
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-10-02@39",
+      "nonLoss": false,
+      "silhouetteOrValueLoss": true,
+      "overall": [
+        "prior",
+        "prior"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-portrait/cell-12-14@9",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "fail",
+        "fail"
+      ]
+    },
+    {
+      "scene": "dense-desktop/cell-09-06@67",
+      "nonLoss": true,
+      "silhouetteOrValueLoss": false,
+      "overall": [
+        "tie",
+        "tie"
+      ],
+      "features": [
+        null,
+        null
+      ],
+      "candidateParity": [
+        "borderline",
+        "fail"
+      ]
+    }
+  ],
+  "freshNonLoss": 7,
+  "freshSilhouetteOrValueLoss": 5,
+  "packets": {
+    "carryover/packet-001": {
+      "judges": {
+        "claude": {
+          "session": "529090fa-2a10-4b0b-b676-77a0da44e0b3",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": false
+        },
+        "codex": {
+          "session": "01a249fe-6375-7d01-9b64-f5baa88a10c3",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": true,
+      "comparisons": {
+        "dense-desktop/cell-12-02@6": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-19-18@62": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-19-07@43": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "outcomes": [
+        {
+          "scene": "dense-desktop/cell-19-18@62",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "tie"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-12-02@6",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-portrait/cell-19-07@43",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        }
+      ]
+    },
+    "fresh/packet-001": {
+      "judges": {
+        "claude": {
+          "session": "56209662-a3df-42fc-a4dc-b67862a135f5",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": false
+        },
+        "codex": {
+          "session": "01a249fe-5cad-7460-a2d2-eea5cad3511d",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": true,
+      "comparisons": {
+        "dense-desktop/cell-11-05@51": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-14-05@57": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-11-15@55": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-12-14@10": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "outcomes": [
+        {
+          "scene": "dense-desktop/cell-14-05@57",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "prior"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-12-14@10",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-11-05@51",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "tie",
+            "prior"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-portrait/cell-11-15@55",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        }
+      ]
+    },
+    "fresh/packet-002": {
+      "judges": {
+        "claude": {
+          "session": "8e89a9d4-577a-4bcf-a8c4-31a3dd6f0f93",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a249fe-5e0e-7b73-a96e-447994c845b4",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": true,
+      "comparisons": {
+        "dense-desktop/cell-14-05@14": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-14-07@56": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-13-03@14": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-13-03@28": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "outcomes": [
+        {
+          "scene": "dense-desktop/cell-14-07@56",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-portrait/cell-13-03@28",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-14-05@14",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "tie"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-13-03@14",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        }
+      ]
+    },
+    "fresh/packet-003": {
+      "judges": {
+        "claude": {
+          "session": "37b30194-1edd-4e6e-894f-03311e501fe1",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a249fe-5dea-7b82-831f-cbc50eabac85",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": true,
+      "comparisons": {
+        "dense-desktop/cell-13-03@44": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-10-02@39": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-portrait/cell-12-14@9": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "dense-desktop/cell-09-06@67": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "outcomes": [
+        {
+          "scene": "dense-portrait/cell-10-02@39",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "prior"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-09-06@67",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "tie"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "fail"
+          ]
+        },
+        {
+          "scene": "dense-desktop/cell-13-03@44",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "borderline"
+          ]
+        },
+        {
+          "scene": "dense-portrait/cell-12-14@9",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "tie"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        }
+      ]
+    },
+    "target/meadow-cool-hill": {
+      "judges": {
+        "claude": {
+          "session": "a7cb8bf6-9875-4019-8bd1-6cfbbc6caa2e",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": true
+        },
+        "codex": {
+          "session": "01a249fc-804f-7982-aa7b-15633ed27365",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": true,
+      "comparisons": {
+        "golden/06-meadow-awake@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "reachable/meadow-fork@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": true
+        }
+      },
+      "outcomes": [
+        {
+          "scene": "reachable/meadow-fork@d",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "candidate"
+          ],
+          "features": [
+            {
+              "prior": "no",
+              "candidate": "no"
+            },
+            {
+              "prior": "no",
+              "candidate": "no"
+            }
+          ],
+          "candidateParity": [
+            "fail",
+            "fail"
+          ]
+        },
+        {
+          "scene": "golden/06-meadow-awake@d",
+          "nonLoss": false,
+          "silhouetteOrValueLoss": true,
+          "overall": [
+            "prior",
+            "candidate"
+          ],
+          "features": [
+            {
+              "prior": "yes",
+              "candidate": "no"
+            },
+            {
+              "prior": "no",
+              "candidate": "yes"
+            }
+          ],
+          "candidateParity": [
+            "fail",
+            "borderline"
+          ]
+        }
+      ]
+    },
+    "target/return-and-rain": {
+      "judges": {
+        "claude": {
+          "session": "e1e642bf-8759-44c9-b9be-ffe2cfb74cfd",
+          "model": "claude-opus-5-5",
+          "calibrated": true,
+          "initialCalibration": false
+        },
+        "codex": {
+          "session": "01a249fc-9e94-7693-a74d-16747cdb442e",
+          "model": "gpt-6.2-astra",
+          "calibrated": true,
+          "initialCalibration": true
+        }
+      },
+      "paired": true,
+      "comparisons": {
+        "reachable/meadow-fork-return@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": true
+        },
+        "reachable/meadow-fork-return@p": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": true
+        },
+        "features/day-noon@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        },
+        "features/day-dawn@d": {
+          "matched": true,
+          "lockedTarget": true,
+          "reachable": false
+        }
+      },
+      "outcomes": [
+        {
+          "scene": "reachable/meadow-fork-return@p",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "borderline"
+          ]
+        },
+        {
+          "scene": "features/day-dawn@d",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "tie"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "fail"
+          ]
+        },
+        {
+          "scene": "reachable/meadow-fork-return@d",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "borderline",
+            "borderline"
+          ]
+        },
+        {
+          "scene": "features/day-noon@d",
+          "nonLoss": true,
+          "silhouetteOrValueLoss": false,
+          "overall": [
+            "tie",
+            "candidate"
+          ],
+          "features": [
+            null,
+            null
+          ],
+          "candidateParity": [
+            "pass",
+            "borderline"
+          ]
+        }
+      ]
+    }
+  }
+}
