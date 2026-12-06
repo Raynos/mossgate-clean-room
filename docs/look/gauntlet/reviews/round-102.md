@@ -1,0 +1,5 @@
+# R102 Shrine foxglove bells
+
+The playable shrine’s 20 existing flower stalks retain their roots and seed sequence. Each of the 120 flowers hangs outward from a stem and has a darker recessed throat and a folded lower rim. The existing batch submits 2,160 fewer garden triangles. The held-leaf scene and the trusted walk up the shrine retain their camera and player state in both layouts. All 16 concealed views matched the game state and camera. A repeated frozen portrait render synchronized the reflection counters before comparison. [Sealed views](round-102-shrine-foxglove-bells-holdout.json)
+
+Calibrated cleanroom Codex preferred the new flowers in all 16 comparisons. Two clear portraits crop the bell detail too closely for an independent flower judgment. The existing flower positions and shrine path remain usable. The model is integrated as a localized improvement. Opus 5.5 review and whole-zone acceptance remain pending. [Independent evidence](round-102-shrine-foxglove-bells-evidence.json)
