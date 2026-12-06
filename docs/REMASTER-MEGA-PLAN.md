@@ -1,5 +1,11 @@
 # Mossgate Hollow • whole-game Cel Adventure production plan
 
+## Current playable build
+
+The December 6 game includes the corrected lamplighter face, the reshaped western bank shrubs and the broken dawn reflections on Hollow Pond. The private atlas compares 114 current-game photographs with Fable R2, the goal-start capture and the approved Cel Adventure paintings. The western shrub pass matched 72,336 dry camera views and 10,201 footing probes. [Face](look/gauntlet/reviews/round-97.md) · [Western bank](look/gauntlet/reviews/round-101.md) · [Dawn pond](look/gauntlet/reviews/round-105.md) · [Live atlas](https://mossgate-hollow-remaster-atlas.raynos.chatgpt.site)
+
+The whole-zone acceptance ledger stands at zero of the required 20 loops. The latest curl and mantle studies have remaining pose checks. Opus 5.5 quota deferred the second review on the recent packets. [Open defects](look/gauntlet/open-defects.md) · [Curl review](look/gauntlet/reviews/round-103.md) · [Mantle review](look/gauntlet/reviews/round-106.md)
+
 ## Brief and baseline
 
 Ship the approved Cel Adventure art in the game launched by `pnpm dev`, from [src/main.ts](../src/main.ts). The play space is 500 × 500 m. The scope includes the whole surface, its outer horizon, the underground map, and every activity, cast member, piece of gear, first-person view, interface, effect, sound and transition the player can encounter. Use the existing fixed-seed world and save progression. Use the hash-locked Cel plates specified below as the art references. The source of truth for implementation is this checkout.
