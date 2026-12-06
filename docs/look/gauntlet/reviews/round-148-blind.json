@@ -1,0 +1,203 @@
+{
+  "round": 148,
+  "productionCommit": null,
+  "scope": "Does the bank feel composed and naturally rooted with readable terrain edges, an open crossing and a distinct wetland silhouette that fits the Cel landscape?",
+  "builds": {
+    "prior": {
+      "head": "6b36da6f287552cb8efbb1deeaf9bcd37c644be2",
+      "bundle": "index--57_yAOg.js",
+      "bundleSha256": "751946dab3c3445bbdb698eade96418b05c5cb3e62e83e47ac307b4742598e90",
+      "sourceSha256": "f841e4b106ca02176d930c49c43735e6ccef228c9c9e0fcececd761d3232b7cd",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:46:11.911Z"
+    },
+    "candidate": {
+      "head": "c69d59a0bd0269016a5b79d153743a43bf3cb2d1",
+      "bundle": "index-CoHv0Lbz.js",
+      "bundleSha256": "44fe2a17335d79da5932ec65d9d70edd250a4cf254161b77f9af544f3bbc1a40",
+      "sourceSha256": "58bad7a96ed636020fb2356db081dcfe8390666fe391d1ae7b22981342e95900",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:46:31.310Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-tarn-east-d",
+      "target": "11-leap-dusk.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "95804adcb938028f333a9ecd2329ac756387ab508e9ef2614aad62877b51f66f",
+        "candidate": "45643a50305b4c8d2dfc96b0f61ff5935bf905f4be74440eb5f65db180e8a29e"
+      }
+    },
+    {
+      "name": "reachable-tarn-west-d",
+      "target": "11-leap-dusk.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "524ecbfd7287f64b02284e783780c87df1f3c311622d55bed88929d0920acf2e",
+        "candidate": "ef9126b147a373815656ea1550fa9251f99790c81968a6d34b591faecf4754ee"
+      }
+    },
+    {
+      "name": "reachable-tarn-scree-d",
+      "target": "11-leap-dusk.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "47164d9d2f6e0c97c1f8e8e96336671c38e893e0c318c1d2b251edfdb47b9971",
+        "candidate": "377ebcbba3e7bab7e21d2c43aff267a23c71eaf4ed6c2acbc8d2b761684af791"
+      }
+    },
+    {
+      "name": "reachable-tarn-outward-d",
+      "target": "11-leap-dusk.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "a90d2793d902425485e580a1ccf0f6d2528f241f7167d13a54323f6d1d6a54d0",
+        "candidate": "928571eac9982ea33db3506fbcab20b157bf195b858615ed16b6768c3b52d027"
+      }
+    }
+  ],
+  "seedCommitment": "round-148-ridge-tarn-willow-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "6b8901b0f3fec523d9084ea4709050908a9549a4b97cfa74e29a11e935bb9952",
+  "codex": {
+    "session": "01a24ce6-8c97-7191-9408-b889092bf5ec",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-tarn-outward-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-tarn-west-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "prior"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "Missing distinct wetland silhouette at the near bank"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "reachable-tarn-scree-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "candidate",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "Missing distinct wetland silhouette at the near bank"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-tarn-east-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "candidate",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "Missing distinct wetland silhouette at the near bank"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

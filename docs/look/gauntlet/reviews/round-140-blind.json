@@ -1,0 +1,197 @@
+{
+  "round": 140,
+  "productionCommit": null,
+  "scope": "Does the open eye shape convey a warmer and more expressive anime gaze at this distance, with a coherent upper lash, eye outline and integrated iris? Which reads closest to the approved character?",
+  "builds": {
+    "prior": {
+      "head": "06423e1e16da41b4b449541c70be1c1fbd80129f",
+      "bundle": "index-BCoLHap8.js",
+      "bundleSha256": "ab03ad2b41594da13b60246b98d4dd918101eb54af594467635ef0ce1a6565f1",
+      "sourceSha256": "9c64b97280bbd0dc8eed9fef1d2ef937d80d18623a0931c89c9e18aa326f9cd7",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:42:57.132Z"
+    },
+    "candidate": {
+      "head": "07ae40a126721875bb9f745cba551811694cc3c4",
+      "bundle": "index-DKFfUp7P.js",
+      "bundleSha256": "3bc3d8b1ea0fdd54646218bef5c6f34ba877582b9e2f829506e95d992a90bb7f",
+      "sourceSha256": "51b1071960f019a020c8e26c29981ae66cfb678b97bf8fe30bcaeb4462e2a204",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:43:22.238Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "r97-front-desktop-1",
+      "target": "hero-lamplighter.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "6e42bb542eba2871a5eb820d218f86af7894bd391a99083c4da29ccb64b1e22e",
+        "candidate": "432be83754ef6985f35ab96ed2ba471ec97deb48d104195c9f62be3d741853b6"
+      }
+    },
+    {
+      "name": "r97-front-portrait-1",
+      "target": "hero-lamplighter.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "f844cf77f89120625fb73e0dbb70eaf46ee5a5b526305ab5dae58143c9972e53",
+        "candidate": "7d9272fd833053fa0c333c4f5766ea286879fe915c0556eff91f37d52eadd58f"
+      }
+    },
+    {
+      "name": "r97-wet-three-quarter-desktop-5",
+      "target": "rain-at-the-shrine.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "97ed3c9721bb4213b85f7da06a8654c8ee4148f9ab64dc994b18a7f3fee0bd74",
+        "candidate": "9fcd17141ce5d1a5783e986a17ce9c65cb1e18179eb9cd8d70e9b3082e8aecd4"
+      }
+    },
+    {
+      "name": "r97-wet-three-quarter-portrait-17",
+      "target": "rain-at-the-shrine.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "b0ffbce065806015bde20d852d708dc1ed9821595e6ce797731c76b4d0bfe28c",
+        "candidate": "b0185b56ec4f7ebc922ef72d6a67083d5588bfe077b7c1d929ce12bec58bf04c"
+      }
+    }
+  ],
+  "seedCommitment": "round-140-lamplighter-almond-lid-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "0b335d3aef3fcaaaa7a7e2d9d497990b7da6b439c5c52e596d964d1efdf4d5bd",
+  "codex": {
+    "session": "01a24ce2-9412-7b43-93aa-b6105d93b6df",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "r97-wet-three-quarter-desktop-5",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "r97-wet-three-quarter-portrait-17",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "yes",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "r97-front-portrait-1",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      },
+      {
+        "scene": "r97-front-desktop-1",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "no"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}

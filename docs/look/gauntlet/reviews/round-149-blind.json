@@ -1,0 +1,209 @@
+{
+  "round": 149,
+  "productionCommit": null,
+  "scope": "Does the stump and bracket-fungus grouping look like a naturally rooted piece of the clearing, at a scale suited to the trail and scenery?",
+  "builds": {
+    "prior": {
+      "head": "6b36da6f287552cb8efbb1deeaf9bcd37c644be2",
+      "bundle": "index--57_yAOg.js",
+      "bundleSha256": "751946dab3c3445bbdb698eade96418b05c5cb3e62e83e47ac307b4742598e90",
+      "sourceSha256": "f841e4b106ca02176d930c49c43735e6ccef228c9c9e0fcececd761d3232b7cd",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:46:11.911Z"
+    },
+    "candidate": {
+      "head": "896f6abfcacd9273645b9855b28f103168bd65a1",
+      "bundle": "index-DdiDfFpS.js",
+      "bundleSha256": "68a331f736c2ebaad3ea43901f6294bef6a64d9546d5c6146daa20ad5e787af3",
+      "sourceSha256": "e6d1bfb638a5fe2c675769e673b375134d806653892955c43e0f9ed70bb7a813",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:46:50.164Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "reachable-dell-east-verge-d",
+      "target": "07-canopy.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "d8ad1ba7ede161950e65f79c83a55fe06694d8babee9767932a122dccbab7220",
+        "candidate": "aa43c2d19f76e077b66cd4a322323d66879c7f7fef303835553838c35156eb0f"
+      }
+    },
+    {
+      "name": "reachable-dell-brazier-arrival-d",
+      "target": "07-canopy.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "d22fec11c57d6ac83fefc33cbcbf3784dc10d84ff1d6d31eea1bb27a0e13f72d",
+        "candidate": "2f9a3bd0c407e2b0e2671648010b7c5f9ac693b05558f258dac535cd7572ab9a"
+      }
+    },
+    {
+      "name": "reachable-dell-chest-return-d",
+      "target": "07-canopy.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "49d56407bcd012e9149176ebfe4d128992e74c444f93f9d139d5e08b3fe1d1aa",
+        "candidate": "23ce5d14510d73ecac1c6da7e430d51c2f9a94d6cdf85b92a9f6ad7627608697"
+      }
+    },
+    {
+      "name": "reachable-dell-upper-return-d",
+      "target": "07-canopy.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "887deff9f34d47a1c848dfdffa2f9250dd99419292bc613a6d06d87a87e99f8c",
+        "candidate": "982e9a805ebc13c8d10c7462fa522df6abe35c85d76730dbca41196e6b836868"
+      }
+    }
+  ],
+  "seedCommitment": "round-149-toadstool-dell-stump-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "5c0fd9dacf101269aac26c6cb5eabc410fa1ae712859641e20c8f75292f988bf",
+  "codex": {
+    "session": "01a24ce7-0957-7610-a1b5-cf2bb95d0d02",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "reachable-dell-east-verge-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [
+            "missing stump-and-fungus silhouette"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-dell-brazier-arrival-d",
+        "kind": "real",
+        "votes": {
+          "overall": "tie",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "tie"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "stump-and-fungus silhouette cannot be distinguished behind the brazier"
+          ],
+          "candidate": [
+            "stump-and-fungus silhouette cannot be distinguished behind the brazier"
+          ]
+        },
+        "feature": {
+          "prior": "unreadable",
+          "candidate": "unreadable"
+        }
+      },
+      {
+        "scene": "reachable-dell-upper-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "candidate",
+          "value": "candidate",
+          "materials": "candidate",
+          "grounding": "candidate",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [
+            "missing stump-and-fungus silhouette"
+          ],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "reachable-dell-chest-return-d",
+        "kind": "real",
+        "votes": {
+          "overall": "prior",
+          "silhouette": "prior",
+          "value": "tie",
+          "materials": "tie",
+          "grounding": "tie",
+          "readability": "prior"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "missing stump-and-fungus silhouette"
+          ],
+          "candidate": [
+            "stump silhouette largely hidden by the hands and cut off by the lower frame"
+          ]
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "unreadable"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false
+}
