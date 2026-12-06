@@ -10,12 +10,16 @@ const underground = options.includes('--cave');
 const elevated = options.includes('--elevated');
 const regionFlags = options.filter(argument => argument.startsWith('--region='));
 const region = regionFlags[0]?.slice('--region='.length).split(',').map(Number);
+const hourFlags = options.filter(argument => argument.startsWith('--hour='));
+const hourText = hourFlags[0]?.slice('--hour='.length);
+const hour = hourText === undefined ? 8 : Number(hourText);
 const additionalIndexes = options.filter(argument => !argument.startsWith('--'));
 if (!url || !/^[a-f0-9]{64}$/.test(bundleSha256 ?? '') || !/^[a-f0-9]{40}$/.test(commit ?? '') ||
     !commitmentPath || !destination || (underground && elevated) ||
     regionFlags.length > 1 || (region && (region.length !== 3 || !region.every(Number.isFinite) || region[2] <= 0)) ||
-    options.some(argument => argument.startsWith('--') && !['--cave', '--elevated', regionFlags[0]].includes(argument))) {
-  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave or --elevated] [--region=x,z,radius] [earlier index JSON ...]');
+    hourFlags.length > 1 || hourText === '' || !Number.isFinite(hour) || hour < 0 || hour >= 24 ||
+    options.some(argument => argument.startsWith('--') && !['--cave', '--elevated', regionFlags[0], hourFlags[0]].includes(argument))) {
+  throw Error('Expected <frozen predecessor URL> <bundle SHA-256> <commit> <seed commitment JSON> <new output directory> [--cave or --elevated] [--region=x,z,radius] [--hour=0–23.999] [earlier index JSON ...]');
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -127,14 +131,14 @@ for (const [mode, viewport] of modes) {
   mkdirSync(local);
   const records = eligible.filter(cell => cell.mode === mode).map(({ mode: _, ...record }) => record);
   const file = join(local, 'index.json');
-  save(file, { hour: 8, dryGroundScreen: true, environment: { viewport }, records });
+  save(file, { hour, dryGroundScreen: true, environment: { viewport }, records });
   sourceIndexes[mode] = hash(readFileSync(file));
   sourceDirectories[mode] = local;
 }
 const poolFile = join(directory, 'pool.json');
 save(poolFile, eligible.map(cell => ({ id: cell.mode + '/' + cell.id + '@0' })));
 save(join(directory, 'geometry-screen.json'), { poseSource: commit, predecessorBundleSha256: bundleSha256,
-  seedCommitment: commitment.sha256, sourceIndexes, sourceDirectories, poolFile, poolSha256: hash(readFileSync(poolFile)),
+  seedCommitment: commitment.sha256, hour, sourceIndexes, sourceDirectories, poolFile, poolSha256: hash(readFileSync(poolFile)),
   earlierIndexes, minimumEarlierOriginDistanceMetres: 0.75,
   poses: eligible.length, rejected: result.rejected, familiarSquares: !underground, familiarCaveStations: underground, newOrigins: true,
   ...(region ? { region: { center: region.slice(0, 2), radiusMetres: region[2] } } : {}),
