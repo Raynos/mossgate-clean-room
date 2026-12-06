@@ -40,13 +40,15 @@ export function pondRevetment(ps: PropSet, ground: Ground): void {
     if (Math.abs(m-Math.PI/2)<.155 || (m>2.17&&m<2.29) || (m>5.08&&m<5.22)) continue;
     const ra=wetBankRadius(ground,a), rb=wetBankRadius(ground,b);
     const sunk=.14*Math.max(0,Math.sin(m*3.2+1.0))**5;
-    const top=POND_Y+.39+r()*.13-sunk, toe=POND_Y-.075-r()*.07;
-    const outer=.31+r()*.16,inner=-.24-r()*.14;
+    // The last few stones taper down into the muddy jetty landing.
+    const landing = Math.max(0, 1 - Math.abs(m - Math.PI / 2) / .70);
+    const top=POND_Y+.39+r()*.13-sunk-.21*landing, toe=POND_Y-.075-r()*.07;
+    const outer=.31+r()*.16,inner=-.24-r()*.14+.21*landing;
     const row = (angle:number,radius:number,offset:number,y:number):Point => {
       const [x,z]=bankPoint(angle,radius+offset);return [x,y,z];
     };
     const l=row(a,ra,inner,top-.075),p=row(b,rb,inner,top-.075);
-    const ll=row(a,ra,inner+.065,top),pp=row(b,rb,inner+.065,top-.018+r()*.045);
+    const ll=row(a,ra,inner+.065+.07*landing,top),pp=row(b,rb,inner+.065,top-.018+r()*.045-.055*landing);
     const o=row(a,ra,outer,top+.014),q=row(b,rb,outer,top+.003);
     const footA=row(a,ra,inner+.055,toe),footB=row(b,rb,inner+.055,toe);
     const backA=row(a,ra,outer,toe),backB=row(b,rb,outer,toe);
