@@ -1,8 +1,11 @@
 // These routes enter through the game's keyboard and pointer handlers. Spawn
 // selects a road start and late save; the frame comes from normal movement
 // and chase-camera collision after traveling the recorded segment.
+const EAST_GATE_ROUTE = { start: [22.5, 3.7], stop: [15.3, 5.0], toward: [0, 7] };
+
 const REACHABLE_ROUTES = [
-  { id: 'reachable/hollow-east-gate', hour: 6.4, start: [22.5, 3.7], stop: [15.3, 5.0], toward: [0, 7], target: 'village-dawn' },
+  { ...EAST_GATE_ROUTE, id: 'reachable/hollow-east-gate', hour: 6.4, target: 'village-dawn' },
+  { ...EAST_GATE_ROUTE, id: 'reachable/hollow-east-gate-night', hour: 21, target: '04-hollow-night' },
   { id: 'reachable/hollow-pond-east', hour: 6.4, start: [14.9, 6.5], stop: [10.8, 6.7], toward: [-9, -10], target: 'village-dawn' },
   { id: 'reachable/hollow-ashby-road', hour: 6.4, start: [0.2, -31.4], stop: [0.2, -22.0], toward: [2, 7], target: 'village-dawn' },
   { id: 'reachable/meadow-fork', hour: 7.5, start: [7.8, 73.5], stop: [9.8, 83.1], toward: [-204, -204], target: 'meadow-awake' },
