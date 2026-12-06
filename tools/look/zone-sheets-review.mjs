@@ -20,7 +20,7 @@ const targets = new Map(lock.files.map(file => [file.plate, file]));
 const targetHashes = new Set(lock.files.map(file => file.sha256));
 const [command, directory, ...args] = process.argv.slice(2);
 if (!['plan', 'extend', 'run', 'audit', 'retake', 'retry-calibration'].includes(command) || !directory) {
-  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> [--exclude-origins=FILE] | extend <queue> <supplement> | run <queue directory> [--mode=MODE] [--through=PACKET] [--limit=N] [--exclude-origins=FILE] | audit <queue directory> | retake <queue directory> [--limit=N] | retry-calibration <queue directory> [--limit=N]');
+  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> [--exclude-origins=FILE] | extend <queue> <supplement> | run <queue directory> [--mode=MODE] [--through=PACKET] [--limit=N] [--exclude-origins=FILE] | audit <queue directory> | retake <queue directory> [--limit=N] [--spread] | retry-calibration <queue directory> [--limit=N]');
 }
 
 function selectedOrigins(options, name = '--exclude-origins=') {
@@ -329,6 +329,42 @@ async function retryCalibration(directory, args) {
   await run(directory, args, selected);
 }
 
+function spreadNative(report, pending, attempted, limit) {
+  const groups = new Map(report.modes.flatMap(mode => mode.cells.map(cell => {
+    const region = cell.layer === 'under' ? cell.id.replace(/-\d+-\d+$/, '') :
+      Math.floor(cell.x / 100) + ',' + Math.floor(cell.z / 100);
+    return [mode.mode + '/' + cell.id, cell.layer + ':' + region];
+  })));
+  const groupOf = request => groups.get(request.split('@')[0]);
+  const usage = new Map();
+  for (const request of attempted) {
+    const group = groupOf(request);
+    usage.set(group, (usage.get(group) ?? 0) + 1);
+  }
+  const pool = new Map();
+  for (const row of pending) {
+    const group = groupOf(row.request);
+    if (!group) throw Error('Native pose is outside the registered comparison: ' + row.request);
+    const groupRows = pool.get(group) ?? [];
+    groupRows.push(row);
+    pool.set(group, groupRows);
+  }
+  for (const [group, rows] of pool) {
+    rows.sort((a, b) => Number(b.status === 'incomplete visual review') - Number(a.status === 'incomplete visual review') ||
+      hash(group + a.request).localeCompare(hash(group + b.request)));
+  }
+  const selected = [];
+  while (pool.size && selected.length < limit) {
+    const group = [...pool.keys()].sort((a, b) => (usage.get(a) ?? 0) - (usage.get(b) ?? 0) ||
+      hash(a).localeCompare(hash(b)))[0];
+    const rows = pool.get(group);
+    selected.push(rows.shift().request);
+    if (!rows.length) pool.delete(group);
+    usage.set(group, (usage.get(group) ?? 0) + 1);
+  }
+  return selected;
+}
+
 async function retake(directory, args) {
   const queue = read(join(directory, 'sheet-queue.json'));
   const pending = read(join(directory, 'native-follow-up.json'));
@@ -337,21 +373,36 @@ async function retake(directory, args) {
   if (!pending.length) { console.log('No flagged native retakes'); return; }
   if (!queue.packets.length) throw Error('No committed packet inputs for this queue');
   const donePath = join(directory, 'native-attempts.json');
-  const done = existsSync(donePath) ? read(donePath) : [];
+  const activePath = join(directory, 'native-active.json');
+  const done = new Set(existsSync(donePath) ? read(donePath) : []);
   const reserved = selectedOrigins(args);
-  const selection = pending.map(row => row.request).filter(request => !done.includes(request) &&
-    !reserved.has(request.split('@')[0].split('/').at(-1))).slice(0, limit);
+  const withheld = request => reserved.has(request.split('@')[0].split('/').at(-1));
+  const available = pending.filter(row => !done.has(row.request) && !withheld(row.request));
+  const selection = existsSync(activePath) ? read(activePath) : args.includes('--spread')
+    ? spreadNative(read(join(queue.report, 'zone-report.json')), available, done, limit)
+    : available.slice(0, limit).map(row => row.request);
   if (!selection.length) { console.log('All flagged retakes have been attempted'); return; }
-  const committed = read(queue.packets[0].input);
+  if (selection.some(withheld)) throw Error('A native batch includes a newly reserved origin');
+  if (!existsSync(activePath)) save(activePath, selection, 'wx');
   const output = join(directory, 'native-' + hash(selection.join('\n')).slice(0, 10));
+  if (selection.every(pose => done.has(pose))) {
+    renameSync(activePath, join(output, 'completed-selection.json'));
+    return;
+  }
+  const committed = read(queue.packets[0].input);
   if (!existsSync(join(output, 'retakes.json'))) {
-    const { stdout } = await runFile(process.execPath, [join(root, 'tools/look/zone-retake.mjs'), queue.report, output, ...selection], { cwd: root });
+    const { stdout } = await runFile(process.execPath, [join(root, 'tools/look/zone-retake.mjs'), queue.report, output, ...selection],
+      { cwd: root, env: { ...process.env, ZONE_RETAKE_RESUME: '1' } });
     console.log(stdout.trim());
   }
   const { stdout } = await runFile(process.execPath, [join(root, 'tools/look/zone-packet.mjs'), queue.report, output,
     committed.seedCommitment, committed.seedFile, '--run'], { cwd: root });
   console.log(stdout.trim());
-  save(donePath, [...done, ...selection]);
+  for (const pose of selection) done.add(pose);
+  const pendingPath = donePath + '.pending';
+  save(pendingPath, [...done]);
+  renameSync(pendingPath, donePath);
+  renameSync(activePath, join(output, 'completed-selection.json'));
 }
 
 if (command === 'plan') await plan(resolve(directory), args[0] && resolve(args[0]), args[1], args[2], args.slice(3));

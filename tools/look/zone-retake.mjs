@@ -2,7 +2,7 @@
 // Render explicitly frozen spatial poses at native image size in two builds.
 // ZONE_RETAKE_SERIAL=1 keeps only one browser alive on a busy capture host.
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { preview } from 'vite';
 import { dryCameraClearance, seedBoot, startupTicks, supportAt } from './spatial-boot.mjs';
@@ -10,6 +10,11 @@ import { browserUrlAsync, closeSession, connect } from '../media/cdp.mjs';
 
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const save = (path, value) => {
+  const staging = path + '.pending-' + randomUUID();
+  writeFileSync(staging, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
+  renameSync(staging, path);
+};
 const [directory, destination, ...selection] = process.argv.slice(2);
 if (!directory || !destination || !selection.length) {
   throw Error('Usage: zone-retake.mjs <report directory or route build pair JSON> <new output> <origin[@frame] or route stem> ...');
@@ -27,7 +32,6 @@ const poseRun = routePair?.poseRun ?? cleanRuns?.prior;
 if (routeMode && read(join(poseRun, 'revision.json')).bundleSha256 !== report.revisions.prior.bundleSha256) {
   throw Error('Route pose run and predecessor game must use the same production bundle');
 }
-mkdirSync(output, { recursive: false });
 const indexes = new Map(report.modes.map(mode => {
   const bytes = readFileSync(join(mode.priorIndex, 'index.json'));
   if (hash(bytes) !== mode.priorSha256) throw Error('Predecessor survey index changed for ' + mode.mode);
@@ -40,7 +44,9 @@ if (!Number.isFinite(dollyMeters) || Math.abs(dollyMeters) > 10 || (routeMode &&
   throw Error('ZONE_RETAKE_DOLLY_METERS needs a finite spatial offset within 10 meters');
 }
 const liveBoot = process.env.ZONE_RETAKE_LIVE_BOOT === '1';
-
+const resume = process.env.ZONE_RETAKE_RESUME === '1';
+if (resume && liveBoot) throw Error('Only fixed-step retakes can resume from screenshots');
+mkdirSync(output, { recursive: resume });
 
 const jobs = selection.map(request => {
   if (routeMode) {
@@ -150,49 +156,64 @@ async function retakeRole(role) {
   const session = 'zone-retake-' + randomUUID();
   let page;
   try {
-    page = await connect(await browserUrlAsync(session));
     let viewport = '';
     let identity;
     const sequence = liveBoot ? jobs : jobs.flatMap(job => checkJobIds.has(job.id) ? [job, { ...job, repeat: true }] : [job]);
     for (const job of sequence) {
-      const next = job.width + 'x' + job.height;
-      if (!liveBoot || viewport !== next) {
-        if (viewport !== next) await page.viewport(job.width, job.height, 1);
-        const seed = Number.parseInt(hash('mossgate-spatial-v1:' + job.id).slice(0, 8), 16);
-        const registration = liveBoot ? null : await page.send('Page.addScriptToEvaluateOnNewDocument', {
-          source: '(' + seedBoot + ')(' + seed + ',' + startupTicks + ')',
-        });
-        try {
-          await page.open(address);
-          const ready = liveBoot ? 'window.__mg?.time>.3' : 'window.__spatialBoot?.().ticks===' + startupTicks;
-          await page.eval('new Promise(resolve=>{const id=setInterval(()=>{if(' + ready + '){clearInterval(id);resolve(true)}},100)})', 60000);
-        } finally {
-          if (registration) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: registration.identifier });
-        }
-        identity = await page.eval('(' + prepare + ')()');
-        if (identity.bundle !== revision.bundle) throw Error('Browser loaded a different game bundle');
-        if (!liveBoot && (identity.startup.seed !== seed || identity.startup.ticks !== startupTicks)) {
-          throw Error('Spatial boot did not use the registered seed and tick count');
-        }
-        viewport = next;
-      }
-      const { buffer, ...state } = await page.eval(`(${render})(${JSON.stringify(job)}, (${supportAt}), (${dryCameraClearance}))`, 60000);
-      const picture = Buffer.from(buffer, 'base64');
-      if (picture[0] !== 0xff || picture[1] !== 0xd8) throw Error('Renderer did not return a JPEG');
       const suffix = '-' + role + (job.repeat ? '-repeat' : '');
       const image = join(output, job.stem + suffix + '.jpg');
       const receipt = join(output, job.stem + suffix + '.json');
       const view = job.view ?? (job.entry.mode?.endsWith('-portrait') ? 'p' : 'd');
-      writeFileSync(image, picture);
-      writeFileSync(receipt, JSON.stringify({ id: (routeMode ? 'route-stress/' : 'spatial/') + job.id, view, width: job.width, height: job.height, hud: false,
-        cameraClass: routeMode ? 'frozen route stress lens' : 'frozen spatial lens', origin: job.entry.origin, frame: job.id.split('@').at(-1),
-        imageSha256: hash(picture), sourceRevision: revision.head, poseSource: job.poseSource ?? report.revisions.prior.head,
-        poseSha256: hash(JSON.stringify(job.pose)), ...(dollyMeters ? { dollyMeters, registeredPoseSha256: hash(JSON.stringify(job.basePose)) } : {}),
-        ...identity, ...state }, null, 2) + '\n');
+      const seed = Number.parseInt(hash('mossgate-spatial-v1:' + job.id).slice(0, 8), 16);
+      const expected = { id: (routeMode ? 'route-stress/' : 'spatial/') + job.id, view, width: job.width,
+        height: job.height, hud: false, cameraClass: routeMode ? 'frozen route stress lens' : 'frozen spatial lens',
+        origin: job.entry.origin, frame: job.id.split('@').at(-1), sourceRevision: revision.head,
+        poseSource: job.poseSource ?? report.revisions.prior.head, poseSha256: hash(JSON.stringify(job.pose)),
+        ...(dollyMeters ? { dollyMeters, registeredPoseSha256: hash(JSON.stringify(job.basePose)) } : {}) };
+      let state;
+      if (resume && existsSync(image) && existsSync(receipt)) {
+        state = read(receipt);
+        if (Object.entries(expected).some(([key, value]) => state[key] !== value) ||
+            state.bundle !== revision.bundle || state.startup?.seed !== seed || state.startup?.ticks !== startupTicks ||
+            state.hour !== job.hour || state.overcast !== job.overcast || state.imageSha256 !== hash(readFileSync(image))) {
+          throw Error('Existing native frame failed its identity check: ' + image);
+        }
+      } else {
+        for (const path of [image, receipt]) {
+          if (resume && existsSync(path)) renameSync(path, path + '.interrupted-' + randomUUID());
+        }
+        page ??= await connect(await browserUrlAsync(session));
+        const next = job.width + 'x' + job.height;
+        if (!liveBoot || viewport !== next) {
+          if (viewport !== next) await page.viewport(job.width, job.height, 1);
+          const registration = liveBoot ? null : await page.send('Page.addScriptToEvaluateOnNewDocument', {
+            source: '(' + seedBoot + ')(' + seed + ',' + startupTicks + ')',
+          });
+          try {
+            await page.open(address);
+            const ready = liveBoot ? 'window.__mg?.time>.3' : 'window.__spatialBoot?.().ticks===' + startupTicks;
+            await page.eval('new Promise(resolve=>{const id=setInterval(()=>{if(' + ready + '){clearInterval(id);resolve(true)}},100)})', 60000);
+          } finally {
+            if (registration) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: registration.identifier });
+          }
+          identity = await page.eval('(' + prepare + ')()');
+          if (identity.bundle !== revision.bundle) throw Error('Browser loaded a different game bundle');
+          if (!liveBoot && (identity.startup.seed !== seed || identity.startup.ticks !== startupTicks)) {
+            throw Error('Spatial boot did not use the registered seed and tick count');
+          }
+          viewport = next;
+        }
+        const { buffer, ...rendered } = await page.eval(`(${render})(${JSON.stringify(job)}, (${supportAt}), (${dryCameraClearance}))`, 60000);
+        const picture = Buffer.from(buffer, 'base64');
+        if (picture[0] !== 0xff || picture[1] !== 0xd8) throw Error('Renderer did not return a JPEG');
+        writeFileSync(image, picture, { flag: 'wx' });
+        state = { ...expected, imageSha256: hash(picture), ...identity, ...rendered };
+        save(receipt, state);
+      }
       if (job.repeat) {
         const original = results[job.id][role];
         const firstSha256 = read(original.receipt).imageSha256;
-        const repeatSha256 = hash(picture);
+        const repeatSha256 = state.imageSha256;
         (repeatControls[job.id] ??= {})[role] = { firstSha256, repeatSha256, match: firstSha256 === repeatSha256, image, receipt };
       } else {
         (results[job.id] ??= {})[role] = { image, receipt, inTerrain: state.inTerrain, wetOrigin: state.wetOrigin,
@@ -213,10 +234,10 @@ if (process.env.ZONE_RETAKE_SERIAL === '1') {
 }
 const orderedResults = Object.fromEntries(jobs.map(job => [job.id, results[job.id]]));
 if (!liveBoot) {
-  writeFileSync(join(output, 'reproducibility.json'), JSON.stringify(repeatControls, null, 2) + '\n');
+  save(join(output, 'reproducibility.json'), repeatControls);
   if (Object.values(repeatControls).some(roles => Object.values(roles).some(control => !control.match))) {
     throw Error('Same-build repeat rendered different pixels; keep the capture as diagnostic evidence and investigate boot drift');
   }
 }
-writeFileSync(join(output, 'retakes.json'), JSON.stringify({ cleanRuns: report.cleanRuns, entries: orderedResults }, null, 2) + '\n');
+save(join(output, 'retakes.json'), { cleanRuns: report.cleanRuns, entries: orderedResults });
 console.log(jobs.length + ' spatial poses retaken in both builds; visual inspection pending');
