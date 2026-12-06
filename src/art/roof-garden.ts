@@ -186,6 +186,7 @@ export function roofGarden(leaf: Geo, sod: Geo, length: number, seed: number, su
     bedSurface: Surface = surface, deepTurf = false) {
   roofShoulders(sod,length,seed,bedSurface,deepTurf);
   const rng = mulberry32(seed + 21811);
+  const sproutInterval = deepTurf ? 2 : 3;
   const fern: Paint = [0x28452f, 0x688642], moss: Paint = [0x476631, 0x96a941];
   const sedum: Paint = [0x648136, 0xb1b54a], sprout: Paint = [0x365936, 0x729844];
   const wax: Paint = [0x294c3b, 0x587c46];
@@ -280,7 +281,7 @@ export function roofGarden(leaf: Geo, sod: Geo, length: number, seed: number, su
         for(let j=0;j<4;j++) {
           const bearing=rng()*Math.PI*2, size=.13+.13*rng();
           trailingLeaf(anchor,side,Math.cos(bearing)*size,Math.sin(bearing)*size-.075,
-            .071+rng()*.035,tuft%2===0?sprout:fern);
+            .071+rng()*.035,tuft%sproutInterval===0?sprout:fern);
         }
         if(tuft%3===1) cushion(px,pa+.13,side,.20+rng()*.19,.10,.24,tuft%2?moss:fern);
       }
