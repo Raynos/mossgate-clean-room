@@ -14,3 +14,5 @@ The current ledger has zero accepted loops. Round 3 reviewed two clean builds at
 | Full playable route to the ending and controls | Tie the playthrough to the selected clean build, covering quest/state transitions and an ending save. Keep actual key and touch interactions and the registered completion receipts separate from art votes. A guide or map reveal proves only the actions recorded in that replay. |
 
 Physical mobile governor and endurance, UI usability and audio audition remain separate release evidence. Desktop results and mechanically valid targeted packets record findings while any first-loop dependency is open.
+
+At the four-unit cap, the 400 required cell sheets use at least 100 packet pairs before held-outs and native retakes. The 37 registered Round 4 layouts cover specific defect and roster checks inside that larger run.

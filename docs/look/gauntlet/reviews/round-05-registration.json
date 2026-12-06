@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "priorCommit": "975e7927eece6aae74ad14d3f92cc5e5bbc15a18",
+  "seedCommitment": "round-05-seed.json",
+  "heldOutPool": "round-05-holdout.json",
+  "defects": [
+    {
+      "id": "H-01",
+      "check": "Remove coarse square reflections while retaining visible sky/bank response, reeds and lily reading. Do not close without staged pond, human-height shore and actual glide finish evidence.",
+      "units": [
+        "zone/hollow-pond@d",
+        "features/day-dawn@d",
+        "reachable/hollow-pond-east@d",
+        "reachable/hollow-pond-east@p"
+      ]
+    },
+    {
+      "id": "H-02",
+      "check": "Preserve roof variations and gable/eave readability across both cottage and yard layouts.",
+      "units": [
+        "zone/hollow-inn@d",
+        "zone/hollow-inn@p",
+        "zone/hollow-yard@d",
+        "zone/hollow-yard@p"
+      ]
+    },
+    {
+      "id": "M-01",
+      "check": "Recover the distant beacon silhouette, keep the left fork and central crown separate, preserve the corrected player stopping pose.",
+      "units": [
+        "golden/06-meadow-awake@d",
+        "zone/meadow-awake@d",
+        "reachable/meadow-fork@d",
+        "reachable/meadow-east-branch@p"
+      ]
+    },
+    {
+      "id": "M-02",
+      "check": "Replace uniform flower markings with visibly grouped, distinct patches and preserve readable path-edge rock and grass silhouettes in bright and shaded views.",
+      "units": [
+        "golden/06-meadow-awake@d",
+        "zone/meadow-awake@d",
+        "reachable/meadow-fork@d",
+        "reachable/meadow-fork@p"
+      ]
+    },
+    {
+      "id": "S-01",
+      "check": "Recheck all four adverse original literal poses. Use the frozen Round4 transforms, not newly selected equivalent angles.",
+      "units": [
+        "dense-desktop/cell-04-12@32",
+        "dense-portrait/cell-09-03@66",
+        "dense-portrait/cell-16-05@39",
+        "dense-desktop/cell-08-10@54"
+      ]
+    },
+    {
+      "id": "S-02",
+      "check": "Check persistent clipping, terrain-seam and suspended foliage from the same poses and retain a separate reachable reproduction where possible.",
+      "units": [
+        "dense-desktop/cell-02-14@20",
+        "dense-desktop/cell-09-02@31",
+        "dense-portrait/cell-13-16@61",
+        "golden/07-canopy@d"
+      ]
+    },
+    {
+      "id": "U-02",
+      "check": "Check whether the Market upper-right sightline exposes an exterior sky or open ceiling and verify on a reachable look-around.",
+      "units": [
+        "golden/14-market@d",
+        "golden/14-market@p",
+        "zone/under-market@d"
+      ]
+    }
+  ]
+}
