@@ -2,7 +2,7 @@
 // Plan, resume and audit independent reviews of complete spatial cell sheets.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -19,8 +19,8 @@ const registry = verifyCameraTargets(root, lock);
 const targets = new Map(lock.files.map(file => [file.plate, file]));
 const targetHashes = new Set(lock.files.map(file => file.sha256));
 const [command, directory, ...args] = process.argv.slice(2);
-if (!['plan', 'run', 'audit', 'retake'].includes(command) || !directory) {
-  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> | run <queue directory> [--limit=N] | audit <queue directory> | retake <queue directory> [--limit=N]');
+if (!['plan', 'run', 'audit', 'retake', 'retry-calibration'].includes(command) || !directory) {
+  throw Error('Usage: zone-sheets-review.mjs plan <zone-report directory> <new output> <commitment> <seed> | run <queue directory> [--limit=N] | audit <queue directory> | retake <queue directory> [--limit=N] | retry-calibration <queue directory> [--limit=N]');
 }
 
 function sourceMatrix(mode, role) {
@@ -98,13 +98,14 @@ async function plan(reportDir, output, commitment, seed) {
 }
 
 const runFile = promisify(execFile);
-async function run(directory, args) {
+async function run(directory, args, selected) {
   const queue = read(join(directory, 'sheet-queue.json'));
   const capacity = Number(process.env.ZONE_SHEET_WORKERS ?? 2);
   if (![1, 2].includes(capacity)) throw Error('ZONE_SHEET_WORKERS must be 1 or 2');
   const limit = Number(args.find(arg => arg.startsWith('--limit='))?.split('=')[1] ?? queue.packets.length);
   if (!Number.isInteger(limit) || limit < 1) throw Error('Invalid packet limit');
-  const pending = queue.packets.filter(packet => !existsSync(join(directory, 'sealed', packet.id, 'receipt.json'))).slice(0, limit);
+  const pending = queue.packets.filter(packet => (!selected || selected.has(packet.id)) &&
+    !existsSync(join(directory, 'sealed', packet.id, 'receipt.json'))).slice(0, limit);
   await Promise.all(Array.from({ length: capacity }, async () => {
     for (let packet = pending.shift(); packet; packet = pending.shift()) {
       if (hash(readFileSync(packet.input)) !== packet.inputSha256) throw Error('Packet input changed: ' + packet.id);
@@ -199,6 +200,30 @@ function audit(directory) {
   if (stats.pending || stats.exactPosesAwaitingNativeReview) process.exitCode = 1;
 }
 
+async function retryCalibration(directory, args) {
+  const queue = read(join(directory, 'sheet-queue.json'));
+  const limit = Number(args.find(arg => arg.startsWith('--limit='))?.split('=')[1] ?? 1);
+  if (!Number.isInteger(limit) || limit < 1) throw Error('Invalid retry limit');
+  const selected = new Set();
+  for (const packet of queue.packets) {
+    if (selected.size >= limit) break;
+    const path = join(directory, 'sealed', packet.id);
+    if (!existsSync(join(path, 'receipt.json'))) continue;
+    const receipt = read(join(path, 'receipt.json'));
+    const verdict = verifyBlindReceipt(path, receipt, {
+      candidateRevision: queue.revisions.candidate, targetHashes, witnessRoot: root,
+    });
+    if (!verdict.witnessed || !verdict.buildEligible || Object.values(verdict.judges).every(judge => judge.calibrated)) continue;
+    const archive = join(directory, 'attempts', packet.id);
+    mkdirSync(archive, { recursive: true });
+    const attempt = hash(readFileSync(join(path, 'receipt.json'))).slice(0, 12);
+    renameSync(path, join(archive, attempt));
+    selected.add(packet.id);
+  }
+  if (!selected.size) { console.log('No sealed packets need a calibration retry'); return; }
+  await run(directory, args, selected);
+}
+
 async function retake(directory, args) {
   const queue = read(join(directory, 'sheet-queue.json'));
   const pending = read(join(directory, 'native-follow-up.json'));
@@ -225,4 +250,5 @@ async function retake(directory, args) {
 if (command === 'plan') await plan(resolve(directory), args[0] && resolve(args[0]), args[1], args[2]);
 else if (command === 'run') await run(resolve(directory), args);
 else if (command === 'retake') await retake(resolve(directory), args);
+else if (command === 'retry-calibration') await retryCalibration(resolve(directory), args);
 else audit(resolve(directory));

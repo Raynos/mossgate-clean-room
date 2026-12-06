@@ -52,10 +52,11 @@ node tools/look/zone-sheets-review.mjs plan /tmp/zone-comparison /tmp/cell-queue
   /tmp/review-commitment.json /tmp/private-seed
 ZONE_SHEET_WORKERS=2 node tools/look/zone-sheets-review.mjs run /tmp/cell-queue
 node tools/look/zone-sheets-review.mjs audit /tmp/cell-queue
+node tools/look/zone-sheets-review.mjs retry-calibration /tmp/cell-queue --limit=1
 node tools/look/zone-sheets-review.mjs retake /tmp/cell-queue --limit=12
 node tools/look/zone-report.mjs audit /tmp/zone-comparison
 ```
 
-The coordinator resumes at sealed packet boundaries. `--limit=N` limits a run to that number of pending packets. Use one coordinator per queue, with one or two concurrent packets. The audit checks camera matrices for every tile, validates independent calibration and counts full-sheet inspections separately from native follow-up comparisons. A regression reported on a sheet stays visible alongside the later native evidence.
+The coordinator resumes at sealed packet boundaries. `--limit=N` limits a run to that number of pending packets. Use one coordinator per queue, with one or two concurrent packets. A calibration retry archives the original sealed attempt and starts a new pair only for failed calibration. The audit checks camera matrices for every tile, validates independent calibration and counts full-sheet inspections separately from native follow-up comparisons. A regression reported on a sheet stays visible alongside the later native evidence.
 
 The first literal camera replay compared clean `2401707` and `975e7927` at 60,240 matched spatial poses. Its 1,328 source sheet pairs produce 332 calibrated packets. The staging included the inaccessible and wet origins. [Catalogue and playback completion](release-975e7927.json)
