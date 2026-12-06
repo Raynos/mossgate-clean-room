@@ -78,6 +78,7 @@ const jobs = selection.map(request => {
   }
   return { id: id + '@' + frame, stem: id.replace('/', '-') + '-' + frame, entry, site: { x: site.x, y: site.floor, z: site.z },
     dryGroundScreen: indexes.get(entry.mode).dryGroundScreen === true,
+    poseSource: mode.poseSource,
     pose, basePose, hour: mode.hour, overcast, width: mode.viewport[0] * multiplier, height: mode.viewport[1] * multiplier };
 });
 
@@ -185,7 +186,7 @@ async function retakeRole(role) {
       writeFileSync(image, picture);
       writeFileSync(receipt, JSON.stringify({ id: (routeMode ? 'route-stress/' : 'spatial/') + job.id, view, width: job.width, height: job.height, hud: false,
         cameraClass: routeMode ? 'frozen route stress lens' : 'frozen spatial lens', origin: job.entry.origin, frame: job.id.split('@').at(-1),
-        imageSha256: hash(picture), sourceRevision: revision.head, poseSource: report.revisions.prior.head,
+        imageSha256: hash(picture), sourceRevision: revision.head, poseSource: job.poseSource ?? report.revisions.prior.head,
         poseSha256: hash(JSON.stringify(job.pose)), ...(dollyMeters ? { dollyMeters, registeredPoseSha256: hash(JSON.stringify(job.basePose)) } : {}),
         ...identity, ...state }, null, 2) + '\n');
       if (job.repeat) {
