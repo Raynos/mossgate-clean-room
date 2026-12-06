@@ -41,6 +41,7 @@ export interface ToonOpts {
   strata?: number;
   /** Bedrock with mineral seams, or laid flags in excavated rooms. */
   caveShell?: boolean;
+  apertureBank?: boolean;
   /** Moving waterwheel timber, with a wetting line at world elevation. */
   wheelWaterLevel?: number;
 }
@@ -589,6 +590,7 @@ export function toon(o: ToonOpts = {}): ToonMaterial {
   if (o.moss) defines.MOSS = '';
   if (o.strata) defines.STRATA = '';
   if (o.caveShell) defines.CAVE_SHELL = '';
+  if (o.apertureBank) defines.APERTURE_BANK = '';
   if (o.grain && LOOK) defines.GRAIN = '';
   if (o.cracks && LOOK) defines.CRACKS = '';
   if (o.dabs && LOOK) defines.DABS = '';

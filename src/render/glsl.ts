@@ -79,20 +79,55 @@ vec3 caveBounce(vec3 wp, float floorHeight) {
   return texture(uCaveLightTex, vec3(worldUv(wp), (level + 0.5) / ${CAVE_LIGHT_LEVELS}.0)).rgb * 2.0;
 }
 
+// The terrain uses the diagonal joining (0,1) to (1,0) in every grid cell.
+float apertureTriangleExit(vec2 xz, vec2 direction) {
+  vec2 f = fract((xz + ${HALF}.0) / ${CELL});
+  vec2 d = direction / ${CELL};
+  float diagonal = d.x + d.y;
+  float boundary = 1e6;
+  if (f.x + f.y <= 1.0) {
+    if (d.x < -0.00001) boundary = min(boundary, -f.x / d.x);
+    if (d.y < -0.00001) boundary = min(boundary, -f.y / d.y);
+    if (diagonal > 0.00001) boundary = min(boundary, (1.0 - f.x - f.y) / diagonal);
+  } else {
+    if (d.x > 0.00001) boundary = min(boundary, (1.0 - f.x) / d.x);
+    if (d.y > 0.00001) boundary = min(boundary, (1.0 - f.y) / d.y);
+    if (diagonal < -0.00001) boundary = min(boundary, (1.0 - f.x - f.y) / diagonal);
+  }
+  return max(0.0, boundary);
+}
+
+float apertureRay(vec3 wp, vec3 direction) {
+  vec3 p = wp;
+  float traveled = 0.0;
+  for (int i = 0; i < 32; i++) {
+    float stepToEdge = apertureTriangleExit(p.xz, direction.xz);
+    // Heights vary linearly inside this triangle. Only the edge can hide its opening.
+    if (stepToEdge > 450.0) return 1.0;
+    vec3 edge = p + direction * stepToEdge;
+    vec4 lip = caveColumn(p.xz + direction.xz * max(0.0, stepToEdge - 0.003));
+    if (edge.y < lip.x - ${CAVE_SHELL_EPSILON}) return 0.0;
+    float clear = edge.y - lip.z;
+    traveled += stepToEdge;
+    p = edge + direction * 0.003;
+    vec4 column = caveColumn(p.xz);
+    if (column.w < 0.5) {
+      // Filter the light at the real rim, rather than stepping the whole fragment from day to cave.
+      float width = clamp(0.12 + 0.045 * traveled, 0.12, 0.85);
+      return smoothstep(-width, width, clear);
+    }
+    if (clear >= 0.0) return 1.0;
+  }
+  return 0.0;
+}
+
 float caveLightMask(vec3 wp, vec4 column, bool shell) {
   float top = mix(min(column.y, column.z), column.z, column.w);
   if (!shell && (column.y - column.x <= 0.6 || wp.y < column.x - ${CAVE_SHELL_EPSILON}
       || wp.y >= column.z || wp.y > top + ${CAVE_SHELL_EPSILON})) return 0.0;
   if (column.w < 0.5 || uSunDir.y < 0.03) return 1.0;
   if (wp.y >= column.z) return 0.0;
-  // Only admit direct daylight while the ray can leave through the cut in the terrain.
-  for (int i = 1; i <= 24; i++) {
-    vec3 p = wp + uSunDir * (float(i) * ${CELL} * 0.4);
-    vec4 aperture = caveColumn(p.xz);
-    if (aperture.w < 0.5 || p.y < aperture.x - ${CAVE_SHELL_EPSILON}) return 1.0;
-    if (p.y >= aperture.z) return 0.0;
-  }
-  return 1.0;
+  return 1.0 - apertureRay(wp, uSunDir);
 }
 `;
 
@@ -136,14 +171,26 @@ Place placeAt(vec3 wp) {
     p.under = 0.0;
     p.caveLight = vec3(0.0);
   #else
-    vec4 column = caveColumn(wp.xz);
-    #ifdef CAVE_SHELL
-      // The mesh includes the bank where floor and ceiling converge to a shared edge.
-      p.under = caveLightMask(wp, column, true);
+    vec3 samplePoint = wp;
+    vec2 skyward = normalize(vec2(uSunDir.x + 0.0001, uSunDir.z));
+    #ifdef APERTURE_BANK
+      // The cut wall lies exactly on the triangulated boundary. Its normal points into the opening.
+      skyward = vN.xz / max(length(vN.xz), 0.0001);
+      samplePoint.xz += skyward * 0.04;
+    #endif
+    vec4 column = caveColumn(samplePoint.xz);
+    #if defined(APERTURE_BANK) || defined(CAVE_SHELL)
+      // Mesh faces remain cave surfaces where the floor and ceiling converge.
+      p.under = caveLightMask(samplePoint, column, true);
     #else
-      p.under = caveLightMask(wp, column, false);
+      p.under = caveLightMask(samplePoint, column, false);
     #endif
     p.caveLight = p.under > 0.0 ? caveBounce(wp, column.x) : vec3(0.0);
+    if (p.under > 0.0 && column.w > 0.5 && wp.y < column.z) {
+      // A sky-facing ray can fill the shade even where the direct sun ray reaches a wall.
+      vec3 skyRay = normalize(vec3(skyward.x * 0.42, 1.0, skyward.y * 0.42));
+      p.caveLight += uSkyColor * apertureRay(samplePoint, skyRay) * 0.72;
+    }
   #endif
   p.hollow = h.b;
   p.ground = h.r;

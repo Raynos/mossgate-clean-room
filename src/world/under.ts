@@ -448,7 +448,7 @@ export class Under {
         geo.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
         geo.setIndex(idx);
         geo.computeVertexNormals();
-        const mesh = new THREE.Mesh(geo, toon({ vertexColors: true, flat: true, mottle: 0.6, strata: 0.55, side: THREE.DoubleSide }));
+        const mesh = new THREE.Mesh(geo, toon({ vertexColors: true, flat: true, apertureBank: true, mottle: 0.6, strata: 0.55, side: THREE.DoubleSide }));
         mesh.matrixAutoUpdate = false; mesh.frustumCulled = false;
         group.add(castShadow(mesh));
         colliders.push({ verts: new Float32Array(pos), idx: new Uint32Array(idx) });
