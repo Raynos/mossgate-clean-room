@@ -203,7 +203,58 @@ export function lamplighterFringe(g: Geo, hy: number, head: number) {
 
 // Each ring spans the tucked inner edge to the outside ridge. At the elbow
 // the inner edges almost meet while the outside cloth continues over them.
-export function foldedCap(g: Geo, hy: number, color: number, head: number, hat: number) {
+function foldedBrim(g: Geo, hy: number, color: number, head: number, underfoldColor: number): void {
+  // A turned welt follows the skull. Its rolled edge rises over the part and
+  // a shallow dart pinches the brim at the far temple.
+  const welt: number[] = [], faces: number[] = [], colors: number[] = [], sides = 30;
+  const gold = pigment(color), underfold = pigment(underfoldColor);
+  const sections = [
+    [0.231, 0.215, 0.148], [0.278, 0.247, 0.139], [0.288, 0.256, 0.153],
+    [0.279, 0.243, 0.178], [0.258, 0.228, 0.201], [0.233, 0.216, 0.224],
+  ];
+  for (const [row, [rx, rz, height]] of sections.entries()) {
+    const t = row / (sections.length - 1);
+    for (let i = 0; i < sides; i++) {
+      const a = i * Math.PI * 2 / sides, x = Math.cos(a), z = Math.sin(a);
+      const rearGather = Math.max(0, Math.cos(a + 1.69 - t * 0.35)) ** 10;
+      const temple = Math.max(0, Math.cos(a - 0.51 - t * 0.46)) ** 14;
+      const pinch = Math.max(0, Math.cos(a - 2.34 + t * 0.32)) ** 12;
+      const roll = Math.sin(Math.PI * t), breadth = 1 + (0.13 * temple - 0.13 * pinch - 0.09 * rearGather) * roll;
+      welt.push(x * rx * breadth + 0.005, hy + height + 0.072 * x + 0.015 * z
+        + (0.009 - t * 0.017) * Math.cos(3 * a)
+        + 0.035 * temple * (1 - t) - 0.025 * rearGather * (1 - t) + 0.022 * pinch * t,
+        z * rz * breadth + 0.002);
+      const turned = row === 0 ? 0.82 : row === 1 ? 0.43 : 0.09;
+      const c = gold.clone().lerp(underfold, Math.min(1, turned + roll * (0.55 * pinch + 0.46 * rearGather)));
+      colors.push(...c.toArray());
+      if (row) {
+        const lo = (row - 1) * sides + i, next = (row - 1) * sides + (i + 1) % sides;
+        faces.push(lo, lo + sides, next, next, lo + sides, next + sides);
+      }
+    }
+  }
+  // Close the turned-under lip against the hair and the top against the crown.
+  for (const row of [0, sections.length - 1]) {
+    const center = welt.length / 3;
+    welt.push(0.005, hy + sections[row][2], 0.002);
+    colors.push(...(row === 0 ? underfold : gold).toArray());
+    for (let i = 0; i < sides; i++) {
+      const a = row * sides + i, b = row * sides + (i + 1) % sides;
+      if (row === 0) faces.push(center, a, b);
+      else faces.push(center, b, a);
+    }
+  }
+  const brim = new THREE.BufferGeometry();
+  brim.setAttribute('position', new THREE.Float32BufferAttribute(welt, 3));
+  brim.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  brim.setIndex(faces);
+  brim.computeVertexNormals();
+  g.add(brim, { painted: true, bone: head });
+  brim.dispose();
+}
+
+export function foldedCap(g: Geo, hy: number, color: number, head: number, hat: number, underfoldColor: number): void {
+  foldedBrim(g, hy, color, head, underfoldColor);
   // inner x/y, outer x/y, centre z, front-to-back radius
   const rings = [
     [-0.182, 0.146, 0.190, 0.263, -0.009, 0.178],
