@@ -1,0 +1,27 @@
+{
+  "sealedAt": "2026-12-06T13:21:24.458Z",
+  "keyCommitment": "9f9b8c05e2f08987cdf4b783270ed3ef4943dee5776d477b16653803951de74b",
+  "packetSha256": "9a8587bbe6c068fc431c71597154d3719ac198d8231364a43f9b4154a592217c",
+  "logs": {
+    "claude.stdout": "db9f915f27a0cb3bf321aa11de3cdae00594f54c0235c8c885770abcbd9113e6",
+    "claude.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "codex.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "codex.stderr": "455b0bf0a82404bffbce5c56fa1563aedc59c45837ec10f1f81b88adb9c607c5"
+  },
+  "exits": {
+    "claude": {
+      "code": 0,
+      "signal": null
+    },
+    "codex": {
+      "code": 1,
+      "signal": null
+    }
+  },
+  "recovered": {
+    "sourceTranscript": "/tmp/mossgate-r78-results-fresh.log",
+    "transcriptSha256": "09a0060ffed79a50b48ccd622118fecc69c3d2eb53b83f0b3653a9b6e9602345",
+    "verifiedOriginalKeyCommitment": "9f9b8c05e2f08987cdf4b783270ed3ef4943dee5776d477b16653803951de74b",
+    "note": "The original run wrote its packet and key commitment before either review. The key was reconstructed and all original panel hashes match. The four raw output files came from the original coordinator. This seal records the recovery time."
+  }
+}
