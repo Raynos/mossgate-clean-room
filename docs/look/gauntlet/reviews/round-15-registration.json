@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "discoveryCommit": "4bd21ee8c0944e6a08faf783ac706d82498e73c5",
+  "seedCommitment": "round-15-seed.json",
+  "defect": {
+    "id": "S-03",
+    "scope": "Solid pointed crowns with painted meadow markings on trees outside the square as seen from inside the walkable edge.",
+    "binary": "In both locked corner views, three near silhouettes in the lower frame read as distinct trees with branching or overlapping rounded crowns. Neither a bare triangular outline nor turf streaks on the visible crown passes. Leaving the hillside empty also fails."
+  },
+  "nativeBefore": [
+    {
+      "id": "spatial/boundary-desktop/corner--248.4-248.4@22",
+      "width": 1440,
+      "height": 896,
+      "poseSha256": "e634fc4f03fcb879fd1cc382deb4af50ac38ad0a2c0652d01c570e688324ab00",
+      "imageSha256": "6ee6f02124a6c7c228ad697753890bc7a4bdee8252eb1f013a521c7fe3bc3f2a",
+      "position": [
+        -248.4,
+        300.42915185165407,
+        248.4
+      ],
+      "orientation": [
+        0,
+        0.8660254037844376,
+        0,
+        0.500000000000002
+      ],
+      "fov": 56,
+      "inTerrain": false,
+      "sourceRevision": "4bd21ee8c0944e6a08faf783ac706d82498e73c5"
+    },
+    {
+      "id": "spatial/boundary-portrait/corner--248.4-248.4@22",
+      "width": 400,
+      "height": 872,
+      "poseSha256": "d845faa7e440f7568a4262fe1c3769e4f9d2fd3161cfac6fd3cfd6784c58aea9",
+      "imageSha256": "114d368a7d7fbe9e93f4792b4992f6d73cd2fdabeb9b515bfe9722d0dbbdb0e3",
+      "position": [
+        -248.4,
+        300.42915185165407,
+        248.4
+      ],
+      "orientation": [
+        0,
+        0.8660254037844376,
+        0,
+        0.500000000000002
+      ],
+      "fov": 79.01955844940153,
+      "inTerrain": false,
+      "sourceRevision": "4bd21ee8c0944e6a08faf783ac706d82498e73c5"
+    }
+  ],
+  "rayIntersections": [
+    {
+      "at": [
+        0.57,
+        0.76
+      ],
+      "hits": [
+        [
+          "foothill-woods",
+          24.18,
+          [
+            -269.84,
+            294.03,
+            257.58
+          ],
+          -3.23
+        ],
+        [
+          "far-country",
+          363.29,
+          [
+            -570.45,
+            204.25,
+            386.29
+          ],
+          -93
+        ]
+      ]
+    },
+    {
+      "at": [
+        0.19,
+        0.83
+      ],
+      "hits": [
+        [
+          "foothill-woods",
+          27.96,
+          [
+            -262.59,
+            292.15,
+            271.03
+          ],
+          -5.11
+        ],
+        [
+          "far-country",
+          265.96,
+          [
+            -383.33,
+            221.66,
+            463.63
+          ],
+          -75.6
+        ]
+      ]
+    },
+    {
+      "at": [
+        0.264,
+        0.83
+      ],
+      "hits": [
+        [
+          "foothill-woods",
+          29.07,
+          [
+            -265.43,
+            291.43,
+            270.17
+          ],
+          -5.82
+        ],
+        [
+          "far-country",
+          283.5,
+          [
+            -414.5,
+            212.69,
+            460.74
+          ],
+          -84.56
+        ]
+      ]
+    },
+    {
+      "at": [
+        0.78,
+        0.66
+      ],
+      "hits": [
+        [
+          "far-country",
+          413.61,
+          [
+            -656,
+            237.68,
+            279.96
+          ],
+          -59.57
+        ],
+        [
+          "far-country",
+          663.28,
+          [
+            -902.05,
+            199.81,
+            299.01
+          ],
+          -97.45
+        ]
+      ]
+    }
+  ],
+  "target": "meadow-awake-target.png",
+  "targetSha256": "f1fd883782bb8b124e96a12e93dff679de41c84fda8a039902bde8588f75aa32",
+  "comparison": "Before judging, capture the immediate frozen predecessor and re-identify the reported defect at the two declared transforms. Use identical normal engine outputs for candidate.",
+  "controls": [
+    "Inward views and both other outward faces at walkable southern corners. The nearer foliage must remain tied to the terrain and distant belts must remain legible through atmospheric perspective.",
+    "Reachable meadow route and high-beacon golden on desktop and portrait in matched sun. Normal wet, sleeping and night paths retain their time and progress state.",
+    "Compare native resolution and rendering cost at the worst visible woodland angle and high country overlook. Report draw calls and triangles alongside timing.",
+    "Use the precommitted blind seed for concealed ordinary spatial non-loss comparisons on both layouts."
+  ]
+}
