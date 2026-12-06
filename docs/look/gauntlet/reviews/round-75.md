@@ -1,0 +1,5 @@
+# Round 75 wet hillside projection
+
+Both calibrated reviewers could read more coherent cross-slope texture in all four genuine western lane and turn views. Codex passed the new treatment in all four original shrine compositions. Opus still failed the local criterion at both wide views and desktop close, and marked the close portrait unreadable in both builds. The actual east approach also splits. Those original cameras and their results remain preserved.
+
+All twelve named frames passed strict paired scene non-loss. Eight of sixteen new wet slope views passed. The remaining eight draw an adverse vote at exact fixed native cameras, across nominally visible west, middle and steep terrain. All seven packets achieved dual calibration. The local terrain criterion remains unresolved at the original shrines and the fresh regression gate remains open. No counted iteration credit. [Registration](round-75-registration.json) · [Concealed terrain lock](round-75-holdout.json) · [Sealed evidence](round-75/capture-summary.json)

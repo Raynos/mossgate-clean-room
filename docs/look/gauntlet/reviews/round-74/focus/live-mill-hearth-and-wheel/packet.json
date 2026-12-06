@@ -1,0 +1,245 @@
+{
+  "seedCommitment": {
+    "sha256": "1b6120cb0d19928ce764376230dce5d18ec906a994f6e77542c36a98a6b1b81d",
+    "createdAt": "2026-12-06T10:19:28.912Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "ebdd5fe8624abaaf54dce2b8442fce95291acdeb"
+    }
+  },
+  "keyCommitment": "7a6c4b2374bf7f6e5368388f32fea26abfa381a1566e5419a0544704da06559a",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "mill-actual-hearth/reachable-mill-hearth-use-d",
+      "kind": "real"
+    },
+    {
+      "name": "mill-actual-hearth/reachable-mill-hearth-use-p",
+      "kind": "real"
+    },
+    {
+      "name": "mill-actual-hearth/reachable-mill-hearth-use-d",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "cd3f413c3d41ca4966619ff04fabfe26e2bb0706",
+        "bundle": "index-BQ0Tax61.js",
+        "bundleSha256": "bb8d105f8dda5e659b5b91faf7e01f9429e987d53f4bddfb784d2f3a76852204",
+        "sourceSha256": "d5c29dd1f184ab0f888b7234e7835854727136d2f104095b64d090d57b988f11",
+        "toolingSha256": "32e38cbee142cab76ccfc583b598c75d2e0bf1ef730473aabb9112c6321f1978",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "golden/16-mill-wheel",
+          "hud/boss-mill",
+          "reachable/sunken-mill-west-quay",
+          "reachable/sunken-mill-wheel-approach"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T10:37:10.422Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "aa74221440f8d40007d2c509c31d72f9cecbac843759bd517d9a271d126b997b"
+        },
+        "url": "http://127.0.0.1:53450",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T10:38:25.660Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "48d09a46013f874fd5182a41de7f417648086345",
+        "bundle": "index-DTSL_gY4.js",
+        "bundleSha256": "9551379feaa8e2d1e0fdf717c891dcf4fd55e07b0ade7973dc68889d30253e0c",
+        "sourceSha256": "d9fc43984fabb9ebb5b82d01712b0f4a249740e226251d0d098fac5b0e4d334e",
+        "toolingSha256": "32e38cbee142cab76ccfc583b598c75d2e0bf1ef730473aabb9112c6321f1978",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "golden/16-mill-wheel",
+          "hud/boss-mill",
+          "reachable/sunken-mill-west-quay",
+          "reachable/sunken-mill-wheel-approach"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T10:37:10.421Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "aa74221440f8d40007d2c509c31d72f9cecbac843759bd517d9a271d126b997b"
+        },
+        "url": "http://127.0.0.1:53451",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T10:38:25.349Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "mill-actual-hearth/reachable-mill-hearth-use-d": {
+      "prior": {
+        "sha256": "c83a3e76e3d2b6070c8ad8303af7542a00cdea8b57a74c1a13081a735fdde63c",
+        "raw": "{\n  \"id\": \"reachable/mill-hearth-use\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"position\": [\n    181.7000807870816,\n    123.70738037843306,\n    230.1979915788325\n  ],\n  \"orientation\": [\n    0.04357963001856808,\n    0.7057625775340066,\n    0.043579630018568086,\n    -0.7057625775340065\n  ],\n  \"calls\": 58,\n  \"triangles\": 195860,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"movement\": {\n      \"controls\": {\n        \"start\": [\n          183,\n          121.33994415283203,\n          229.5\n        ],\n        \"stop\": [\n          188.3,\n          229.5\n        ],\n        \"keyReleasedAt\": [\n          186.95989990234375,\n          121.33813598632813,\n          229.4998779296875\n        ],\n        \"walkFrames\": 46,\n        \"walkKey\": \"KeyW\"\n      },\n      \"clearance\": {\n        \"floorSamples\": 46,\n        \"invalidFloorSamples\": 0,\n        \"touchStickRelease\": false\n      }\n    },\n    \"prompt\": \"fire:drowned_wheel\",\n    \"key\": \"KeyE\",\n    \"before\": false,\n    \"after\": true,\n    \"rotated\": -0.7050000000000046,\n    \"wake\": -1.2600000000000051,\n    \"wheel\": -1.2600000000000051,\n    \"flag\": true,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_wheel_dark\",\n    \"level\": 11,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"drowned_wheel\",\n      \"hollow_shrine\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BQ0Tax61.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "0d4640c0614b56ddb27a5941326c2c5bd94b1c24317640efd5e21fd8c42dae79",
+        "raw": "{\n  \"id\": \"reachable/mill-hearth-use\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"position\": [\n    181.7000807870816,\n    123.70738037843306,\n    230.1979915788325\n  ],\n  \"orientation\": [\n    0.04357963001856808,\n    0.7057625775340066,\n    0.043579630018568086,\n    -0.7057625775340065\n  ],\n  \"calls\": 58,\n  \"triangles\": 204074,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"movement\": {\n      \"controls\": {\n        \"start\": [\n          183,\n          121.33994415283203,\n          229.5\n        ],\n        \"stop\": [\n          188.3,\n          229.5\n        ],\n        \"keyReleasedAt\": [\n          186.95989990234375,\n          121.33813598632813,\n          229.4998779296875\n        ],\n        \"walkFrames\": 46,\n        \"walkKey\": \"KeyW\"\n      },\n      \"clearance\": {\n        \"floorSamples\": 46,\n        \"invalidFloorSamples\": 0,\n        \"touchStickRelease\": false\n      }\n    },\n    \"prompt\": \"fire:drowned_wheel\",\n    \"key\": \"KeyE\",\n    \"before\": false,\n    \"after\": true,\n    \"rotated\": -0.7050000000000044,\n    \"wake\": -1.2600000000000051,\n    \"wheel\": -1.2600000000000051,\n    \"flag\": true,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_wheel_dark\",\n    \"level\": 11,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"drowned_wheel\",\n      \"hollow_shrine\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-DTSL_gY4.js\"\n}"
+      }
+    },
+    "mill-actual-hearth/reachable-mill-hearth-use-p": {
+      "prior": {
+        "sha256": "54427b5a33e2c994a39e75a06d8cfbceb7b9dc8e74a370877ddd2b65963f04a4",
+        "raw": "{\n  \"id\": \"reachable/mill-hearth-use\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    181.7692733429894,\n    125.22185142208917,\n    229.9984584711634\n  ],\n  \"orientation\": [\n    0.04354718973481303,\n    0.7057882433030249,\n    0.043550121207504115,\n    -0.7057407348483166\n  ],\n  \"calls\": 52,\n  \"triangles\": 190996,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"movement\": {\n      \"controls\": {\n        \"start\": [\n          183,\n          121.33994415283203,\n          229.5\n        ],\n        \"stop\": [\n          188.3,\n          229.5\n        ],\n        \"keyReleasedAt\": [\n          186.95989990234375,\n          121.33813598632813,\n          229.4998779296875\n        ],\n        \"walkFrames\": 46,\n        \"walkKey\": \"KeyW\"\n      },\n      \"clearance\": {\n        \"floorSamples\": 46,\n        \"invalidFloorSamples\": 0,\n        \"touchStickRelease\": true\n      }\n    },\n    \"prompt\": \"fire:drowned_wheel\",\n    \"key\": \"KeyE\",\n    \"before\": false,\n    \"after\": true,\n    \"rotated\": -0.7050000000000046,\n    \"wake\": -1.2600000000000053,\n    \"wheel\": -1.2600000000000053,\n    \"flag\": true,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_wheel_dark\",\n    \"level\": 11,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"drowned_wheel\",\n      \"hollow_shrine\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BQ0Tax61.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "aaf1f25629ff69c2247ce40de80299f7452dd9cfb237a5dfd5160b6bdab7f756",
+        "raw": "{\n  \"id\": \"reachable/mill-hearth-use\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    181.7692733429894,\n    125.22185142208917,\n    229.9984584711634\n  ],\n  \"orientation\": [\n    0.04354718973481303,\n    0.7057882433030249,\n    0.043550121207504115,\n    -0.7057407348483166\n  ],\n  \"calls\": 52,\n  \"triangles\": 199162,\n  \"cameraClass\": \"reachable\",\n  \"route\": {\n    \"movement\": {\n      \"controls\": {\n        \"start\": [\n          183,\n          121.33994415283203,\n          229.5\n        ],\n        \"stop\": [\n          188.3,\n          229.5\n        ],\n        \"keyReleasedAt\": [\n          186.95989990234375,\n          121.33813598632813,\n          229.4998779296875\n        ],\n        \"walkFrames\": 46,\n        \"walkKey\": \"KeyW\"\n      },\n      \"clearance\": {\n        \"floorSamples\": 46,\n        \"invalidFloorSamples\": 0,\n        \"touchStickRelease\": true\n      }\n    },\n    \"prompt\": \"fire:drowned_wheel\",\n    \"key\": \"KeyE\",\n    \"before\": false,\n    \"after\": true,\n    \"rotated\": -0.7050000000000047,\n    \"wake\": -1.2600000000000056,\n    \"wheel\": -1.2600000000000056,\n    \"flag\": true,\n    \"grounded\": true\n  },\n  \"story\": {\n    \"chapter\": \"main_wheel_dark\",\n    \"level\": 11,\n    \"mistfall\": \"before\",\n    \"fires\": [\n      \"drowned_wheel\",\n      \"hollow_shrine\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-DTSL_gY4.js\"\n}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "02",
+        "sha256": "e88578dcc560e39aac093f508e039dc7460f88a2cf4cc738947e8c9b929a9751"
+      },
+      {
+        "id": "03",
+        "sha256": "69946f860d3c9f1767cc215b78abcdd3cf9690599712dfe0580d0ef6916f5a49"
+      },
+      {
+        "id": "04",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "05",
+        "sha256": "b46f7e9ee599475336eb8c71a12c5d05d90108b0b4946546d70b0a1f11a6e0ad"
+      },
+      {
+        "id": "06",
+        "sha256": "86898cf6f2554b4dbc4ae756d8c2d476d5f753709ac8e66de408ab9dc303378d"
+      },
+      {
+        "id": "07",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "08",
+        "sha256": "69946f860d3c9f1767cc215b78abcdd3cf9690599712dfe0580d0ef6916f5a49"
+      },
+      {
+        "id": "09",
+        "sha256": "e88578dcc560e39aac093f508e039dc7460f88a2cf4cc738947e8c9b929a9751"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "12",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "13",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "14",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "15",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "02",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "03",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "04",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "05",
+        "sha256": "69946f860d3c9f1767cc215b78abcdd3cf9690599712dfe0580d0ef6916f5a49"
+      },
+      {
+        "id": "06",
+        "sha256": "e88578dcc560e39aac093f508e039dc7460f88a2cf4cc738947e8c9b929a9751"
+      },
+      {
+        "id": "07",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "08",
+        "sha256": "86898cf6f2554b4dbc4ae756d8c2d476d5f753709ac8e66de408ab9dc303378d"
+      },
+      {
+        "id": "09",
+        "sha256": "b46f7e9ee599475336eb8c71a12c5d05d90108b0b4946546d70b0a1f11a6e0ad"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "12",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "13",
+        "sha256": "513032b23a029412daa6729ad8a7090e56a9885ddc7415de890cc76dade347d5"
+      },
+      {
+        "id": "14",
+        "sha256": "e88578dcc560e39aac093f508e039dc7460f88a2cf4cc738947e8c9b929a9751"
+      },
+      {
+        "id": "15",
+        "sha256": "69946f860d3c9f1767cc215b78abcdd3cf9690599712dfe0580d0ef6916f5a49"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15.\nGroup 1: TARGET / reference 01. A is 02. B is 03. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 3: TARGET / reference 07. A is 08. B is 09. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 4: TARGET / reference 10. A is 11. B is 12. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 5: TARGET / reference 13. A is 14. B is 15. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15.\nGroup 1: TARGET / reference 01. A is 02. B is 03. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 2: TARGET / reference 04. A is 05. B is 06. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 3: TARGET / reference 07. A is 08. B is 09. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nGroup 4: TARGET / reference 10. A is 11. B is 12. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 5: TARGET / reference 13. A is 14. B is 15. The same reachable game camera is used for A and B. Compare their composition directly and use the reference for shared material, lighting and environmental traits.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}
