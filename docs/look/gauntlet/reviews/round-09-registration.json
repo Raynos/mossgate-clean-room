@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "priorCommit": "4ad60b2d774f49c84ed831e748615c10f597ee09",
+  "seedCommitment": "round-09-seed.json",
+  "heldOutPool": "round-09-holdout.json",
+  "defects": [
+    {
+      "id": "H-02",
+      "check": "Inspect wall and roof transitions, window and door recesses, planted margins and village massing from street height. Check actual neighboring facades under both dark and dawn lighting, including window falloff on walls and paths, against the locked village target."
+    },
+    {
+      "id": "H-01",
+      "check": "Inspect pond reflections, wet path surface, planted banks and material contact. Check whether water or foliage obscure walking space."
+    },
+    {
+      "id": "W-01",
+      "check": "Preserve the visible hero and companion through the ordinary rain approach and retain ground and path legibility under the staged shrine lens."
+    },
+    {
+      "id": "M-02",
+      "check": "Keep meadow fork direction, ground breaks and flower placement legible through normal walks. Compare nearby terrain and wider ridge transitions in separate frozen lenses."
+    },
+    {
+      "id": "S-02",
+      "check": "Use twelve preregistered hidden transforms with locked habitat references to detect unexpected obstruction, clipping or silhouette and value losses."
+    }
+  ],
+  "chunks": [
+    {
+      "id": "village-approach",
+      "units": [
+        "reachable/hollow-ashby-road@d",
+        "reachable/hollow-ashby-road@p",
+        "reachable/hollow-east-gate@d",
+        "reachable/hollow-east-gate@p"
+      ]
+    },
+    {
+      "id": "street-facades",
+      "units": [
+        "zone/hollow-inn@d",
+        "zone/hollow-pedlar@p",
+        "zone/hollow-stable@p",
+        "zone/hollow-yard@d"
+      ]
+    },
+    {
+      "id": "village-daylight",
+      "units": [
+        "features/day-dawn@d",
+        "features/day-noon@d",
+        "features/day-dusk@p",
+        "golden/04-hollow-night@d"
+      ]
+    },
+    {
+      "id": "window-light-and-garden",
+      "units": [
+        "zone/hollow-night@d",
+        "zone/hollow-night@p",
+        "golden/02-hollow-morning@d",
+        "zone/hollow-yard@p"
+      ]
+    },
+    {
+      "id": "wet-path-and-reflection",
+      "units": [
+        "reachable/hollow-pond-east@d",
+        "reachable/hollow-pond-east@p",
+        "zone/hollow-rain@d",
+        "zone/hollow-pond@p"
+      ]
+    },
+    {
+      "id": "wet-shrine-path",
+      "units": [
+        "reachable/shrine-rain-approach@d",
+        "reachable/shrine-rain-approach@p",
+        "zone/hollow-shrine@d",
+        "features/rain-at-the-shrine@p"
+      ]
+    },
+    {
+      "id": "walking-terrain",
+      "units": [
+        "reachable/meadow-fork@d",
+        "reachable/meadow-fork@p",
+        "reachable/meadow-east-branch@d",
+        "reachable/meadow-east-branch@p"
+      ]
+    },
+    {
+      "id": "terrain-transition",
+      "units": [
+        "zone/ridge-crag@d",
+        "zone/ridge-tarn@p",
+        "zone/meadow-ford@d",
+        "zone/thicket-dell@p"
+      ]
+    }
+  ]
+}
