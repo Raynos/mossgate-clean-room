@@ -1,0 +1,7 @@
+# Round 58 awake Sedgemere terrain and air
+
+Both calibrated reviewers passed the retained 11:00 Bog golden in desktop and portrait. The green headland rim, cool blue cliffs and open blue water separate across the basin. Both also passed the actual distant east-rim walk after an ordinary turn, and both lower Bog Stones views. Both original tower lenses hide the basin behind the foreground cliff. Opus passed their material separation. Codex marked the full basin criterion unreadable for each build while noting the stronger green ledge above cool rock.
+
+The wide Bog portrait has a signed material loss. Codex saw better far-bank edge light alongside yellow-gray shallows that merge with the cliff, and preferred the old blue water. At two genuinely new portrait cameras, both reviewers saw darker rock lose separated planes and place the path or flowers against a flatter blue mass. The actual willow near and far routes preserve their established physical walking input and camera locks. The regional A-17 condition stays open.
+
+Fifteen of sixteen named and ten of twelve new 11:00 offsets passed strict paired non-loss. All seven packets calibrated after one allowed replacement. The improved golden and ordinary views retain broader reference gaps. No counted iteration credit. [Registration](round-58-registration.json) · [Concealed origin lock](round-58-holdout.json) · [Sealed evidence](round-58/capture-summary.json)
