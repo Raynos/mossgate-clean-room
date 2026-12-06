@@ -1,0 +1,444 @@
+{
+  "version": 1,
+  "discoveryCommit": "f0484b51080d9388b41a5f542c9631ded2b93626",
+  "seedCommitment": "round-48-seed.json",
+  "defect": {
+    "id": "R-12-near-bedrock",
+    "scope": "When the actual camera faces the exposed slope at the northwest edge, native Holdout cell-00-01@10 and cell-00-02@0 are dominated by smooth yellow-grey planes. The original adjudicated R12 and current R45 both reproduce the loss. The current camera lies outside the ground. Thirty-one of 32 sample rays strike the playable terrain 1\u20135 m away, with height matching the world height function. These are visible rock surfaces a player can examine from either side of the ridge.",
+    "binary": "In both original near-wall views there is a readable direction to the weathered beds, with discontinuous mineral faces, cool recessed seams and pale sunlit lips at the scale of the rock. These marks stay attached while the player moves past the face. The same materials turn around the adjacent crag into a different grazing angle. The grass-covered uphill view retains separate turf, flowers and sky. The distant outline, ground contact and navigable slope keep their established shapes.",
+    "protection": [
+      "Verify exact camera positions and triangle intersections in the northwestern historical lenses, plus adjacent ordinary walk and opposite face when available. The near material must have a consistent physical scale, no visible UV seam, swimming, repeating tile wall or diagonal zebra stripes.",
+      "Preserve High Beacon and Meadow dawn horizon, Barrow and Tarn rock character, road and grass on gentler slopes, all physical footing and original terrain geometry. Check clear/rain, desktop and portrait and hardware timing."
+    ]
+  },
+  "targets": [
+    {
+      "path": "docs/look/targets/approved/10-high-beacon.webp",
+      "sha256": "aaf27d733dd1185184724ddff5219d547a235fe8a851b2054e506a6b62424ef9"
+    },
+    {
+      "path": "docs/look/targets/approved/09-giant.webp",
+      "sha256": "7ff173857684e7b4e610c924bf3e5313a6b44b806d091409aaaa76f701544650"
+    },
+    {
+      "path": "docs/look/targets/approved/06-meadow-awake.webp",
+      "sha256": "6a2d2237cefe08ac231b9e8939f16b7498834b3c8496b642bfcdd5a01ee1b0a8"
+    }
+  ],
+  "required": [
+    {
+      "id": "zone/ridge-crag-d",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/zone/ridge-crag-d.jpg",
+      "frameSha256": "42881f20ba0d6f86256ddd4830c3c0634d2e7475f2fffb578adcd9a40b97b770",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/zone/ridge-crag-d.json",
+      "receiptSha256": "8b6adc9e9640ce739118936284e7cf611478ab83d4d05ca9a93a50c15886d309",
+      "pose": {
+        "position": [
+          -22.91701997048841,
+          349.9879296875,
+          -73.81145174511346
+        ],
+        "orientation": [
+          -0.040803239239063316,
+          0.43451872621432547,
+          0.019710211407994675,
+          0.8995221396958122
+        ],
+        "fov": 48
+      },
+      "hour": 9.00025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-vgc9pyNd.js"
+    },
+    {
+      "id": "zone/ridge-crag-p",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/zone/ridge-crag-p.jpg",
+      "frameSha256": "6b6fa14761668d986b8a5b04890b6ea32a3c7febd6daeacc40f44994df329cdb",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/zone/ridge-crag-p.json",
+      "receiptSha256": "f63abd310895c75adb6c7f9d852ca64d372157efd3d15916f7790c7f6ccf8f2a",
+      "pose": {
+        "position": [
+          -22.91701997048841,
+          349.9879296875,
+          -73.81145174511346
+        ],
+        "orientation": [
+          -0.040803239239063316,
+          0.43451872621432547,
+          0.019710211407994675,
+          0.8995221396958122
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 9.00025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-vgc9pyNd.js"
+    },
+    {
+      "id": "zone/quarry-wide-d",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/zone/quarry-wide-d.jpg",
+      "frameSha256": "177329385195574037dcf555793a19993bb6524275848d285ad12df032a70b35",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/zone/quarry-wide-d.json",
+      "receiptSha256": "6ea85b5b0c34c852e56fb55f173f5cb2c30b5139fe6327e06f74b90b0a7c3b24",
+      "pose": {
+        "position": [
+          103.55677395436865,
+          282.178675179558,
+          -93.3064180566992
+        ],
+        "orientation": [
+          0.37183839715130695,
+          0.34941518548299433,
+          0.15353872804036975,
+          -0.8462098401398892
+        ],
+        "fov": 48
+      },
+      "hour": 9.00025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-vgc9pyNd.js"
+    },
+    {
+      "id": "zone/quarry-wide-p",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/zone/quarry-wide-p.jpg",
+      "frameSha256": "ba4c0fd5e5bddce94356e220302b5f960d054a33c1d45f74f8f72244d0601780",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/zone/quarry-wide-p.json",
+      "receiptSha256": "54dcd2c15ee32c1e921e66264d12df58fb4af44cdf4c698fee837613586982d4",
+      "pose": {
+        "position": [
+          103.55677395436865,
+          282.178675179558,
+          -93.3064180566992
+        ],
+        "orientation": [
+          0.37183839715130695,
+          0.34941518548299433,
+          0.15353872804036975,
+          -0.8462098401398892
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 9.00025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-vgc9pyNd.js"
+    }
+  ],
+  "guards": [
+    {
+      "id": "zone/ridge-high-beacon-d",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/zone/ridge-high-beacon-d.jpg",
+      "frameSha256": "bc13a8d18082c10acb95f3586e9965e98f190cf8af485ec25c1ca326ea2e3873",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/zone/ridge-high-beacon-d.json",
+      "receiptSha256": "75ada3e06fe4e8a7e7f8251ee55c950cc54d9b19cc7b311731fa17971b1e05f0",
+      "pose": {
+        "position": [
+          -153.7850736370334,
+          479,
+          -155.2305303456984
+        ],
+        "orientation": [
+          -0.013153988358790525,
+          0.38937862802997786,
+          0.0055614170774573556,
+          0.920967060900573
+        ],
+        "fov": 48
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "lens",
+      "bundle": "index-vgc9pyNd.js"
+    },
+    {
+      "id": "zone/ridge-high-beacon-p",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/zone/ridge-high-beacon-p.jpg",
+      "frameSha256": "9d786610504c3a651d430596f7d6a78d07dfa809a21d395509531a391e31a236",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/zone/ridge-high-beacon-p.json",
+      "receiptSha256": "f20a43340cbd0f99fae62e234fe7bbf350074f1b8e4a50df6497c9a4b9c414dd",
+      "pose": {
+        "position": [
+          -153.7850736370334,
+          479,
+          -155.2305303456984
+        ],
+        "orientation": [
+          -0.013153988358790525,
+          0.38937862802997786,
+          0.0055614170774573556,
+          0.920967060900573
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "lens",
+      "bundle": "index-vgc9pyNd.js"
+    },
+    {
+      "id": "reachable/tarn-east-bank-d",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/reachable/tarn-east-bank-d.jpg",
+      "frameSha256": "5c28b6c133cbb85c941ad3a35db33adbffe815ce466764a08491ac09ae5d40ca",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/reachable/tarn-east-bank-d.json",
+      "receiptSha256": "fb39b94dc6b133e97c63bd48979b3eec1ff7ffe7b545fc2839d5c29dabdfbee4",
+      "pose": {
+        "position": [
+          -96.76290307551461,
+          369.0898710134397,
+          -140.36617465317687
+        ],
+        "orientation": [
+          0.237519868247636,
+          -0.051027949495271355,
+          0.01249550441804418,
+          0.9699609904152188
+        ],
+        "fov": 56
+      },
+      "hour": 12.500256410256416,
+      "cameraClass": "reachable",
+      "bundle": "index-vgc9pyNd.js"
+    },
+    {
+      "id": "reachable/tarn-east-bank-p",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/reachable/tarn-east-bank-p.jpg",
+      "frameSha256": "78d22aa9f4bfa718e2bb5b4d1bb90ea70ce849dab930a50d78442f6dc1b8079b",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/reachable/tarn-east-bank-p.json",
+      "receiptSha256": "99ef0740f07c1e1601b6294a716b4b787197f8a0dff7acf1853e82bcf68882fe",
+      "pose": {
+        "position": [
+          -97.05380646405277,
+          369.08990547601974,
+          -139.4961380826624
+        ],
+        "orientation": [
+          0.23737626518232025,
+          -0.05088251219742095,
+          0.012451800610781398,
+          0.9700043460429038
+        ],
+        "fov": 78.86792296403722
+      },
+      "hour": 12.500256410256416,
+      "cameraClass": "reachable",
+      "bundle": "index-vgc9pyNd.js"
+    },
+    {
+      "id": "golden/06-meadow-awake-d",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/golden/06-meadow-awake-d.jpg",
+      "frameSha256": "c65e716e95771f799c4f70f7a9971d1cde6f40f4974e5fbad6ea81a386eaef3e",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/golden/06-meadow-awake-d.json",
+      "receiptSha256": "a7a0c9feff803519f4caa251dbde9085b29f80af5447e96bfa999dc64d943fa6",
+      "pose": {
+        "position": [
+          -0.9764310306396755,
+          261.8547302246094,
+          17.226910856609713
+        ],
+        "orientation": [
+          0.01768887200914319,
+          0.9708916865759397,
+          0.07581913416019155,
+          -0.22651246243853934
+        ],
+        "fov": 48
+      },
+      "hour": 7.50025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-vgc9pyNd.js"
+    },
+    {
+      "id": "golden/06-meadow-awake-p",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/golden/06-meadow-awake-p.jpg",
+      "frameSha256": "37db145c22236595649d4f6c1165731d7e2089d67b753d090f7705dd70af0926",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/golden/06-meadow-awake-p.json",
+      "receiptSha256": "0647021531e7c1e2d78cc71eef2152bacbd0e85c1e4f9e46c8ee4682d71ba6cf",
+      "pose": {
+        "position": [
+          -0.9764310306396737,
+          261.8547302246094,
+          17.226910856609713
+        ],
+        "orientation": [
+          0.01768887200914319,
+          0.9708916865759397,
+          0.07581913416019155,
+          -0.22651246243853934
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 7.50025641025641,
+      "cameraClass": "lens",
+      "bundle": "index-vgc9pyNd.js"
+    },
+    {
+      "id": "golden/10-high-beacon-d",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/golden/10-high-beacon-d.jpg",
+      "frameSha256": "8201735e795490aae74c9b5865ca8e435470496be168384197dbd02119ecf86f",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/golden/10-high-beacon-d.json",
+      "receiptSha256": "2d9e73cbb036b01868dda3977db37c99da7b9db535273894de050588ec8e12f3",
+      "pose": {
+        "position": [
+          -242.89087296526012,
+          494,
+          -242.89087296526012
+        ],
+        "orientation": [
+          0.03999489455249556,
+          0.9600014629287075,
+          0.1946019306386558,
+          -0.19730100906022724
+        ],
+        "fov": 48
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "lens",
+      "bundle": "index-vgc9pyNd.js"
+    },
+    {
+      "id": "golden/10-high-beacon-p",
+      "frame": "../mossgate-remaster-artifacts/round-48/discovery/golden/10-high-beacon-p.jpg",
+      "frameSha256": "1c747e49dcb34b4712d44b4f54b30fc3c337ab44f50df406783c51817d38a93e",
+      "receipt": "../mossgate-remaster-artifacts/round-48/discovery/golden/10-high-beacon-p.json",
+      "receiptSha256": "ea540f7ddb7aa830e35a1709fb760fea565e7466f9f308181da5e3fc62fa8628",
+      "pose": {
+        "position": [
+          -242.89087296526012,
+          507,
+          -242.89087296526012
+        ],
+        "orientation": [
+          0.08313526281558366,
+          0.9125712531671573,
+          0.23301769703479047,
+          -0.3255840733790744
+        ],
+        "fov": 85.23911996017173
+      },
+      "hour": 9.500256410256409,
+      "cameraClass": "lens",
+      "bundle": "index-vgc9pyNd.js"
+    }
+  ],
+  "immediatePredecessor": "Collect R47 against the original signed R12 near-wall locations, current R45 retakes and registered gameplay routes. The two local rock faces are required, and the grassy steep view is a guard.",
+  "historicalNearWall": [
+    {
+      "id": "dense-desktop-cell-00-01-10",
+      "required": true,
+      "prior": {
+        "receipt": "../mossgate-remaster-artifacts/round-48/historical-before/dense-desktop-cell-00-01-10-prior.json",
+        "frame": "../mossgate-remaster-artifacts/round-48/historical-before/dense-desktop-cell-00-01-10-prior.jpg",
+        "imageSha256": "e663e03ba5508b3311e8eadc89cc341ea06b1fdbb271f3a87f4cc72f49f2677b",
+        "revision": "ceea8e8709d30f809a3dd24e1214149ba4bc3e29",
+        "position": [
+          -210,
+          421.2894104003906,
+          -240
+        ],
+        "orientation": [
+          -0.08682408883346851,
+          0.8528685319524412,
+          0.15038373318044024,
+          0.49240387650610556
+        ],
+        "fov": 56
+      },
+      "candidate": {
+        "receipt": "../mossgate-remaster-artifacts/round-48/historical-before/dense-desktop-cell-00-01-10-candidate.json",
+        "frame": "../mossgate-remaster-artifacts/round-48/historical-before/dense-desktop-cell-00-01-10-candidate.jpg",
+        "imageSha256": "a09200b085d1bd0a014b7674333feef21da1a88e155e4228e2290679bdfcba40",
+        "revision": "f0484b51080d9388b41a5f542c9631ded2b93626",
+        "position": [
+          -210,
+          421.2894104003906,
+          -240
+        ],
+        "orientation": [
+          -0.08682408883346851,
+          0.8528685319524412,
+          0.15038373318044024,
+          0.49240387650610556
+        ],
+        "fov": 56
+      }
+    },
+    {
+      "id": "overview-cell-00-02-0",
+      "required": true,
+      "prior": {
+        "receipt": "../mossgate-remaster-artifacts/round-48/historical-before/overview-cell-00-02-0-prior.json",
+        "frame": "../mossgate-remaster-artifacts/round-48/historical-before/overview-cell-00-02-0-prior.jpg",
+        "imageSha256": "9023f604eab8d32f17ed419b6044bdec962d1dee2deb92c2f0b40c954a11204d",
+        "revision": "ceea8e8709d30f809a3dd24e1214149ba4bc3e29",
+        "position": [
+          -187.5,
+          415.1693769931793,
+          -237.5
+        ],
+        "orientation": [
+          0,
+          0.9987585269247986,
+          0.04981370188017101,
+          0
+        ],
+        "fov": 68
+      },
+      "candidate": {
+        "receipt": "../mossgate-remaster-artifacts/round-48/historical-before/overview-cell-00-02-0-candidate.json",
+        "frame": "../mossgate-remaster-artifacts/round-48/historical-before/overview-cell-00-02-0-candidate.jpg",
+        "imageSha256": "3f4f7250e8f498b451cda3710b59a943be0aaa46dcd6cce49dbdd89b02cf8465",
+        "revision": "f0484b51080d9388b41a5f542c9631ded2b93626",
+        "position": [
+          -187.5,
+          415.1693769931793,
+          -237.5
+        ],
+        "orientation": [
+          0,
+          0.9987585269247986,
+          0.04981370188017101,
+          0
+        ],
+        "fov": 68
+      }
+    },
+    {
+      "id": "dense-desktop-cell-00-00-13",
+      "required": false,
+      "prior": {
+        "receipt": "../mossgate-remaster-artifacts/round-48/historical-before/dense-desktop-cell-00-00-13-prior.json",
+        "frame": "../mossgate-remaster-artifacts/round-48/historical-before/dense-desktop-cell-00-00-13-prior.jpg",
+        "imageSha256": "20d029fa7bc8d2f74df11fcd039e75cbdd6e54ed4d0215e7f5ba0e16441d265b",
+        "revision": "ceea8e8709d30f809a3dd24e1214149ba4bc3e29",
+        "position": [
+          -237.5,
+          423.8092102050781,
+          -237.5
+        ],
+        "orientation": [
+          0,
+          0.9659258262890689,
+          0,
+          -0.25881904510251846
+        ],
+        "fov": 56
+      },
+      "candidate": {
+        "receipt": "../mossgate-remaster-artifacts/round-48/historical-before/dense-desktop-cell-00-00-13-candidate.json",
+        "frame": "../mossgate-remaster-artifacts/round-48/historical-before/dense-desktop-cell-00-00-13-candidate.jpg",
+        "imageSha256": "440219a97bfaecc5d292dffaa989b72eb741f37ad414415746709a25f22c4339",
+        "revision": "f0484b51080d9388b41a5f542c9631ded2b93626",
+        "position": [
+          -237.5,
+          423.8092102050781,
+          -237.5
+        ],
+        "orientation": [
+          0,
+          0.9659258262890689,
+          0,
+          -0.25881904510251846
+        ],
+        "fov": 56
+      }
+    }
+  ],
+  "terrainRayEvidence": "round-48-terrain-rays.json"
+}
