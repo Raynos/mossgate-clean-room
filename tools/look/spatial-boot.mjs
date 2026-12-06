@@ -1,6 +1,28 @@
 // Install before the real game loads so independent spatial captures start in the same living world.
 export const startupTicks = 24;
 
+// Probe support with the same radius as the production player capsule.
+export function supportAt(x, z, underground) {
+  const game = window.__mg;
+  const heights = game.world.H;
+  const physics = game.physics;
+  const ground = underground ? heights.floorAt(x, z) : heights.h(x, z);
+  const hole = underground ? !heights.caveOpen(x, z) : heights.isHole(x, z);
+  const water = game.world.waterAt(x, z, ground + 1);
+  if (hole) return { floor: ground, kind: 'opening' };
+  const start = ground + 1.65;
+  const radius = physics.capsuleR;
+  const fall = physics.sweep(x, start, z, 0, -1, 0, 3.3, radius);
+  const floor = start - fall - radius;
+  if (fall <= 0.001 || fall >= 3.3) return { floor: ground, kind: 'no clear ground' };
+  if (Number.isFinite(water) && water > floor + 0.5) return { floor, kind: 'water' };
+  if (underground && heights.ceilAt(x, z) - floor < 1.8) return { floor, kind: 'low ceiling' };
+  if (!physics.fitsPlayer(x, floor, z)) return { floor, kind: 'occupied' };
+  const height = (px, pz) => underground ? heights.floorAt(px, pz) : heights.h(px, pz);
+  const slope = Math.hypot(height(x + 0.4, z) - ground, height(x, z + 0.4) - ground);
+  return { floor, kind: slope > 0.46 ? 'steep' : 'walkable' };
+}
+
 export function seedBoot(seed, maxTicks) {
   let randomState = seed;
   const nextRandom = () => {

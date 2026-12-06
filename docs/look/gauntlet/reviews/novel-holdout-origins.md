@@ -1,0 +1,7 @@
+# New camera origins inside surveyed squares
+
+Rounds 25 and 26 retain their separate witnessed seeds and their registered historical controls. The earlier oversampled sets remain archived and keep their original classifications. Later concealed views can come from new literal positions within familiar 25-metre squares. A reused square is reported as such, even though its sampled origin and camera transform are new. [Round 25 seed](round-25-seed.json) · [Round 26 seed](round-26-seed.json)
+
+Before viewing the candidate, use `node tools/look/holdout-origins.mjs <frozen predecessor URL> <served JS SHA-256> <predecessor commit> <seed commitment JSON> <new output directory>` on that round's immediate official predecessor. The witnessed commitment deterministically proposes offsets, camera headings, distances and layouts. The production capsule and water geometry reject unsuitable ground, and a production sphere sweep rejects obstructed camera paths. The tool records the admitted transforms, index hashes and pool hash without creating or showing images.
+
+Lock that pool and use the corresponding private seed to select the concealed tranche. Retake the same literal origin, camera position, rotation and FOV in both frozen builds. Preserve the prior and candidate photographs, known pose repeats, source hashes, and original reviewer seals. Record a rejection at the comparison stage if the candidate changes whether a pose fits. Keep ordinary movement checks separate from the frozen camera evidence.

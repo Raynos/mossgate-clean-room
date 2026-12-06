@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createServer } from 'vite';
 import { browserUrlAsync, closeSession, connect } from '../media/cdp.mjs';
-import { seedBoot, startupTicks } from './spatial-boot.mjs';
+import { seedBoot, startupTicks, supportAt } from './spatial-boot.mjs';
 
 const [base, destination, number = '1'] = process.argv.slice(2);
 if (!base || !destination || !/^\d+$/.test(number)) throw new Error('Expected <URL> <new output directory> [iteration]');
@@ -64,27 +64,6 @@ function prepare() {
   const r=g.engine.renderer;
   return {bundle:new URL(document.querySelector('script[type="module"][src]').src).pathname,quality:g.engine.quality.name, startup:window.__spatialBoot(),
     viewport:[innerWidth,innerHeight],renderer:r.getContext().getParameter(r.getContext().VERSION)};
-}
-
-// The lower hemisphere of the real player capsule rests above a sloped
-// triangle. Its lowest point can be higher than the height directly below its
-// centre. Probe with that same radius before asking whether the body fits.
-function supportAt(x,z,underground) {
-  const g=window.__mg, H=g.world.H, ph=g.physics;
-  const ground=underground?H.floorAt(x,z):H.h(x,z);
-  const hole=underground?!H.caveOpen(x,z):H.isHole(x,z);
-  const water=g.world.waterAt(x,z,ground+1);
-  if(hole) return {floor:ground,kind:'opening'};
-  const start=ground+1.65, radius=ph.capsuleR;
-  const fall=ph.sweep(x,start,z,0,-1,0,3.3,radius);
-  const floor=start-fall-radius;
-  if(fall<=0.001||fall>=3.3) return {floor:ground,kind:'no clear ground'};
-  if(Number.isFinite(water)&&water>floor+0.5) return {floor,kind:'water'};
-  if(underground && H.ceilAt(x,z)-floor<1.8) return {floor,kind:'low ceiling'};
-  if(!ph.fitsPlayer(x,floor,z)) return {floor,kind:'occupied'};
-  const height=(px,pz)=>underground?H.floorAt(px,pz):H.h(px,pz);
-  const slope=Math.hypot(height(x+.4,z)-ground,height(x,z+.4)-ground);
-  return {floor,kind:slope>.46?'steep':'walkable'};
 }
 
 function probeLattice() {
