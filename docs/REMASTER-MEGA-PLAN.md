@@ -6,7 +6,7 @@ The December 6 game includes hanging shrine foxgloves, a flowering meadow fork, 
 
 A frozen build reproduced 72,336 dry camera transforms and 10,201 ground probes. A fresh save on that build completed all 13 chapters with no blocked walking legs. The private atlas compares game photographs with Fable R2, the goal-start capture and the approved paintings. Timestamps identify each photographed build. [Spatial sweep and playthrough](look/gauntlet/reviews/round-133.md) · [Live atlas](https://mossgate-hollow-remaster-atlas.raynos.chatgpt.site)
 
-The whole-zone acceptance ledger stands at zero of the required 20 loops. The lamplighter and Root Halls remain under active review, and current cottage materials still fall short of the approved art. Opus 5.5 quota deferred the second review on recent packets. [Open defects](look/gauntlet/open-defects.md) · [Lamplighter curl](look/gauntlet/reviews/round-122.md) · [Root Halls](look/gauntlet/reviews/round-136.md)
+The whole-zone acceptance ledger stands at zero of the required 20 loops. The lamplighter’s full blink now closes the painted eyes, with matched open poses. The larger expression, Root Halls materials and cottage finish remain under art review. Opus 5.5 quota deferred the second review on recent packets. [Open defects](look/gauntlet/open-defects.md) · [Lamplighter blink](look/gauntlet/reviews/round-151.md) · [Root Halls](look/gauntlet/reviews/round-136.md)
 
 ## Breadth pass priority
 

@@ -1,0 +1,1274 @@
+{
+  "round": 151,
+  "productionCommit": "b3af20e0",
+  "scope": "During the closed blink, which face has a coherent closed eyelid and a cleaner painted expression without a detached white strip or an eye that appears open? Judge at the native panel scale.",
+  "builds": {
+    "prior": {
+      "head": "2098f0a6ec514deae0739f531c60a407d6267995",
+      "bundle": "index-16BQmz-j.js",
+      "bundleSha256": "e2cba4e9465c980e7fc69b4da96dcad985e9afd45299e213d9233d0626f7a3a6",
+      "sourceSha256": "008ae76d33f335df2812e9ee3f949f1d3571001d971c314a90953ae8b8023c85",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:51:43.486Z"
+    },
+    "candidate": {
+      "head": "2ad15948bbf90f327b201b0d04883e74cd4771e5",
+      "bundle": "index-AYQOFSIQ.js",
+      "bundleSha256": "da7d8d33aba9a83b5bd254e38023d6398384b062d9c6fe968c00a0fa0ae97e9c",
+      "sourceSha256": "608115c8c41aa68c226db7a6e925ae84386e6ffc6dd47ad46ff9d0fe03b421d4",
+      "toolingSha256": "4bcc162a765cee489b3d81203c2416ee25a6ab2fe8603bfff51ba2a2522e8ed9",
+      "captureExit": 0,
+      "finishedAt": "2026-12-06T19:52:04.795Z"
+    }
+  },
+  "scenes": [
+    {
+      "name": "blink-desktop-0",
+      "target": "hero-lamplighter.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "ee8dfebdc71632ae519a907d760b765266501ba4884c4dd315ae64a4de9cab35",
+        "candidate": "0a5fa122ca8f5f70f4d8c1de2ac65148e3a9e3bc17126374f8ffcd06b7aa7904"
+      }
+    },
+    {
+      "name": "blink-desktop-3",
+      "target": "hero-lamplighter.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "d76564308e29fd2e166c833079318a8d5745dbf33661ff7e83f1b15af790d28f",
+        "candidate": "317a636750786412cd34e52ef8d51dcf22a1b82939f20f9062176870da78544e"
+      }
+    },
+    {
+      "name": "blink-portrait-0",
+      "target": "hero-lamplighter.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "0c29b58a56f338da380c4b1a81110f672bd2b9aae8f5a53efba76d99d7e56bf3",
+        "candidate": "75092c43c151f5c9094f60cce5b2c37deb372cc9861d504ed4c9fffbd23b7e87"
+      }
+    },
+    {
+      "name": "r97-blink-portrait-7",
+      "target": "hero-lamplighter.webp",
+      "match": {
+        "matched": true,
+        "lockedTarget": true,
+        "reachable": false
+      },
+      "imageSha256": {
+        "prior": "77c6e2bee8cd9cf3662f1c32c91d14a4842f664055582a2c0542de97d86ba752",
+        "candidate": "0bc63c12fccc679daeb66c47ae47c7eb717a0aed2b3e49a0b02f03e8b720266a"
+      }
+    }
+  ],
+  "seedCommitment": "round-151-lamplighter-blink-occlusion-seed.json",
+  "witnessed": true,
+  "cleanroom": "Codex",
+  "rawResponseSha256": "3a3b4aecd497d6b2d93d13f2ee82b45738f7441a775ce2ea64f7f778b52bb437",
+  "codex": {
+    "session": "01a24ceb-c6df-7463-aa0f-dbaaebcc7268",
+    "model": "gpt-6.2-astra",
+    "exit": {
+      "code": 0,
+      "signal": null
+    },
+    "real": [
+      {
+        "scene": "r97-blink-portrait-7",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "fail",
+          "candidate": "fail"
+        },
+        "blockers": {
+          "prior": [
+            "lower-leg silhouette lost behind foreground basket"
+          ],
+          "candidate": [
+            "lower-leg silhouette lost behind foreground basket"
+          ]
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "blink-desktop-0",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "blink-portrait-0",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      },
+      {
+        "scene": "blink-desktop-3",
+        "kind": "real",
+        "votes": {
+          "overall": "candidate",
+          "silhouette": "tie",
+          "value": "tie",
+          "materials": "candidate",
+          "grounding": "tie",
+          "readability": "candidate"
+        },
+        "parity": {
+          "prior": "borderline",
+          "candidate": "borderline"
+        },
+        "blockers": {
+          "prior": [],
+          "candidate": []
+        },
+        "feature": {
+          "prior": "no",
+          "candidate": "yes"
+        }
+      }
+    ],
+    "calibration": {
+      "tie": true,
+      "parity": true,
+      "duplicate": true
+    },
+    "calibrated": true
+  },
+  "claude": "Deferred at account quota",
+  "wholeZoneLookAcceptance": false,
+  "independentRuntimeAudit": {
+    "prior": {
+      "commit": "2098f0a6ec514deae0739f531c60a407d6267995",
+      "asset": "index-16BQmz-j.js",
+      "sha256": "e2cba4e9465c980e7fc69b4da96dcad985e9afd45299e213d9233d0626f7a3a6",
+      "receiptSha256": "127e9b1bcdb47fb87bf1f9e339c203e6fc98e0b8367a468f83a35ddf95f30262"
+    },
+    "candidate": {
+      "commit": "2ad15948bbf90f327b201b0d04883e74cd4771e5",
+      "asset": "index-AYQOFSIQ.js",
+      "sha256": "da7d8d33aba9a83b5bd254e38023d6398384b062d9c6fe968c00a0fa0ae97e9c",
+      "receiptSha256": "67d442415edde34133dbc66d83d5fe7b4a85ecb03a0a117466ca2d06d27d0add"
+    },
+    "sourceDelta": "src/art/human.ts",
+    "historicalClosed": 3,
+    "nearFarClosed": 4,
+    "zeroPaintedPlateaus": 7,
+    "byteIdenticalOpenFrames": 4,
+    "continuityLayouts": [
+      "desktop",
+      "portrait"
+    ],
+    "plateau": [
+      {
+        "id": "blink-desktop-0",
+        "kind": "blink",
+        "layout": "desktop",
+        "archival": true,
+        "pose": {
+          "yScale": 0.015000000000000013,
+          "shut": 1.0,
+          "socketScale": 0.020000000000000018
+        },
+        "priorImageSha256": "ee8dfebdc71632ae519a907d760b765266501ba4884c4dd315ae64a4de9cab35",
+        "candidateImageSha256": "0a5fa122ca8f5f70f4d8c1de2ac65148e3a9e3bc17126374f8ffcd06b7aa7904",
+        "opticSha256": "fb8539c84e4e5b57bcb9ee28ebbad546d244b5d02015d4f30d3b9c86d8d6533d",
+        "renderers": [
+          {
+            "frame": 13,
+            "calls": 807,
+            "triangles": 4358443,
+            "points": 13835,
+            "lines": 0
+          },
+          {
+            "frame": 13,
+            "calls": 807,
+            "triangles": 4358443,
+            "points": 13835,
+            "lines": 0
+          }
+        ],
+        "closure": [
+          {
+            "paintedPx2": 67.2755904718046,
+            "brightPx2": 10.324443905016144,
+            "irisLikePx2": 38.19041140493385,
+            "heightPx": 3.2232370705609696,
+            "eyeFirstHitFaces": 611,
+            "lidPx2": 100.47067412110313,
+            "lidFirstHitFaces": 136
+          },
+          {
+            "paintedPx2": 0,
+            "brightPx2": 0,
+            "irisLikePx2": 0,
+            "heightPx": 0,
+            "eyeFirstHitFaces": 0,
+            "lidPx2": 100.47067412110313,
+            "lidFirstHitFaces": 136
+          }
+        ]
+      },
+      {
+        "id": "blink-desktop-3",
+        "kind": "blink",
+        "layout": "desktop",
+        "archival": true,
+        "pose": {
+          "yScale": 0.015000000000000013,
+          "shut": 1.0,
+          "socketScale": 0.020000000000000018
+        },
+        "priorImageSha256": "d76564308e29fd2e166c833079318a8d5745dbf33661ff7e83f1b15af790d28f",
+        "candidateImageSha256": "317a636750786412cd34e52ef8d51dcf22a1b82939f20f9062176870da78544e",
+        "opticSha256": "b701323c7e6a21a126e9168c235321e487878d0b2e936faf44c7992b94d938cb",
+        "renderers": [
+          {
+            "frame": 26,
+            "calls": 911,
+            "triangles": 4406099,
+            "points": 13835,
+            "lines": 0
+          },
+          {
+            "frame": 26,
+            "calls": 911,
+            "triangles": 4406099,
+            "points": 13835,
+            "lines": 0
+          }
+        ],
+        "closure": [
+          {
+            "paintedPx2": 35.89822523766891,
+            "brightPx2": 5.540987097668358,
+            "irisLikePx2": 20.476968974232907,
+            "heightPx": 2.5811636456643328,
+            "eyeFirstHitFaces": 611,
+            "lidPx2": 64.10708738079282,
+            "lidFirstHitFaces": 136
+          },
+          {
+            "paintedPx2": 0,
+            "brightPx2": 0,
+            "irisLikePx2": 0,
+            "heightPx": 0,
+            "eyeFirstHitFaces": 0,
+            "lidPx2": 64.10708738079282,
+            "lidFirstHitFaces": 136
+          }
+        ]
+      },
+      {
+        "id": "r97-blink-desktop-5",
+        "kind": "blink",
+        "layout": "desktop",
+        "archival": false,
+        "pose": {
+          "yScale": 0.015000000000000013,
+          "shut": 1.0,
+          "socketScale": 0.020000000000000018
+        },
+        "priorImageSha256": "fe6a08471900d82bd4733fa957fa807a74bb9a69b68234310e6cc64e074d40ba",
+        "candidateImageSha256": "60853b2dcf8b0b725b6671145e6ea80c6d60fa879b1564e339541fb0b0c24e0b",
+        "opticSha256": "b294e615f4b416dab8d52a38a77b1f6dab51ff51c5cc56eab0e117071e137d25",
+        "renderers": [
+          {
+            "frame": 13,
+            "calls": 918,
+            "triangles": 4368527,
+            "points": 13835,
+            "lines": 0
+          },
+          {
+            "frame": 13,
+            "calls": 918,
+            "triangles": 4368527,
+            "points": 13835,
+            "lines": 0
+          }
+        ],
+        "closure": [
+          {
+            "paintedPx2": 22.246429293543795,
+            "brightPx2": 3.4488636994262363,
+            "irisLikePx2": 12.791051192435205,
+            "heightPx": 1.2618478214754418,
+            "eyeFirstHitFaces": 611,
+            "lidPx2": 51.09043474890107,
+            "lidFirstHitFaces": 136
+          },
+          {
+            "paintedPx2": 0,
+            "brightPx2": 0,
+            "irisLikePx2": 0,
+            "heightPx": 0,
+            "eyeFirstHitFaces": 0,
+            "lidPx2": 51.09043474890107,
+            "lidFirstHitFaces": 136
+          }
+        ]
+      },
+      {
+        "id": "r97-blink-desktop-5-far",
+        "kind": "blink",
+        "layout": "desktop",
+        "archival": false,
+        "pose": {
+          "yScale": 0.015000000000000013,
+          "shut": 1.0,
+          "socketScale": 0.020000000000000018
+        },
+        "priorImageSha256": "3739eb547467fa573be542ca2d66eb81351177dc332e296c7ae858e468b9425d",
+        "candidateImageSha256": "b9b1f716a751bb229ad2b9c1f0fd30a6b72786f160fe3d05f6913994409749e7",
+        "opticSha256": "750904a7c2caca684d1dabfd630ccf529eb87242d4e1e6ef48c9307e63268038",
+        "renderers": [
+          {
+            "frame": 26,
+            "calls": 906,
+            "triangles": 4346571,
+            "points": 13835,
+            "lines": 0
+          },
+          {
+            "frame": 26,
+            "calls": 906,
+            "triangles": 4346571,
+            "points": 13835,
+            "lines": 0
+          }
+        ],
+        "closure": [
+          {
+            "paintedPx2": 4.424647240618212,
+            "brightPx2": 0.6844812582370907,
+            "irisLikePx2": 2.523975370916842,
+            "heightPx": 0.954695512096464,
+            "eyeFirstHitFaces": 611,
+            "lidPx2": 7.7848629816968975,
+            "lidFirstHitFaces": 136
+          },
+          {
+            "paintedPx2": 0,
+            "brightPx2": 0,
+            "irisLikePx2": 0,
+            "heightPx": 0,
+            "eyeFirstHitFaces": 0,
+            "lidPx2": 7.7848629816968975,
+            "lidFirstHitFaces": 136
+          }
+        ]
+      },
+      {
+        "id": "blink-portrait-0",
+        "kind": "blink",
+        "layout": "portrait",
+        "archival": true,
+        "pose": {
+          "yScale": 0.015000000000000013,
+          "shut": 1.0,
+          "socketScale": 0.020000000000000018
+        },
+        "priorImageSha256": "0c29b58a56f338da380c4b1a81110f672bd2b9aae8f5a53efba76d99d7e56bf3",
+        "candidateImageSha256": "75092c43c151f5c9094f60cce5b2c37deb372cc9861d504ed4c9fffbd23b7e87",
+        "opticSha256": "6a9c2fd5765248d639d6485317bc91ced623f27da7ae7a2c2e2593f1bc75eb55",
+        "renderers": [
+          {
+            "frame": 13,
+            "calls": 659,
+            "triangles": 4010866,
+            "points": 13835,
+            "lines": 0
+          },
+          {
+            "frame": 13,
+            "calls": 659,
+            "triangles": 4010866,
+            "points": 13835,
+            "lines": 0
+          }
+        ],
+        "closure": [
+          {
+            "paintedPx2": 20.836471597534285,
+            "brightPx2": 3.2062358700373546,
+            "irisLikePx2": 11.968839244048695,
+            "heightPx": 1.2420555533389575,
+            "eyeFirstHitFaces": 611,
+            "lidPx2": 47.4732380058822,
+            "lidFirstHitFaces": 136
+          },
+          {
+            "paintedPx2": 0,
+            "brightPx2": 0,
+            "irisLikePx2": 0,
+            "heightPx": 0,
+            "eyeFirstHitFaces": 0,
+            "lidPx2": 47.4732380058822,
+            "lidFirstHitFaces": 136
+          }
+        ]
+      },
+      {
+        "id": "r97-blink-portrait-7",
+        "kind": "blink",
+        "layout": "portrait",
+        "archival": false,
+        "pose": {
+          "yScale": 0.015000000000000013,
+          "shut": 1.0,
+          "socketScale": 0.020000000000000018
+        },
+        "priorImageSha256": "77c6e2bee8cd9cf3662f1c32c91d14a4842f664055582a2c0542de97d86ba752",
+        "candidateImageSha256": "0bc63c12fccc679daeb66c47ae47c7eb717a0aed2b3e49a0b02f03e8b720266a",
+        "opticSha256": "ce613c337293aa67df989534ed1b27b11324526042d95809ad8a4f4f5f638383",
+        "renderers": [
+          {
+            "frame": 13,
+            "calls": 746,
+            "triangles": 4031830,
+            "points": 13835,
+            "lines": 0
+          },
+          {
+            "frame": 13,
+            "calls": 746,
+            "triangles": 4031830,
+            "points": 13835,
+            "lines": 0
+          }
+        ],
+        "closure": [
+          {
+            "paintedPx2": 33.774872321426145,
+            "brightPx2": 5.1963429060293755,
+            "irisLikePx2": 19.166453372657642,
+            "heightPx": 3.1120749376008234,
+            "eyeFirstHitFaces": 611,
+            "lidPx2": 49.31812638621822,
+            "lidFirstHitFaces": 136
+          },
+          {
+            "paintedPx2": 0,
+            "brightPx2": 0,
+            "irisLikePx2": 0,
+            "heightPx": 0,
+            "eyeFirstHitFaces": 0,
+            "lidPx2": 49.31812638621822,
+            "lidFirstHitFaces": 136
+          }
+        ]
+      },
+      {
+        "id": "r97-blink-portrait-7-far",
+        "kind": "blink",
+        "layout": "portrait",
+        "archival": false,
+        "pose": {
+          "yScale": 0.015000000000000013,
+          "shut": 1.0,
+          "socketScale": 0.020000000000000018
+        },
+        "priorImageSha256": "109df46d0a05776ffc81b46da23f0e73bec13b8aa2c0f2536b70b769a4f29575",
+        "candidateImageSha256": "bf471b2c06a9286d7f5a4ccee4d3264d4f5a3404ced0c38beb732dba27c9ab0c",
+        "opticSha256": "a6db7bec04b578168cf6e71c21aa538c9f07089a7842191308c53be32a062dca",
+        "renderers": [
+          {
+            "frame": 26,
+            "calls": 753,
+            "triangles": 4050712,
+            "points": 13835,
+            "lines": 0
+          },
+          {
+            "frame": 26,
+            "calls": 753,
+            "triangles": 4050712,
+            "points": 13835,
+            "lines": 0
+          }
+        ],
+        "closure": [
+          {
+            "paintedPx2": 5.608995855392234,
+            "brightPx2": 0.8643337954503999,
+            "irisLikePx2": 3.175414147266121,
+            "heightPx": 1.5163073414040014,
+            "eyeFirstHitFaces": 611,
+            "lidPx2": 7.10824822255989,
+            "lidFirstHitFaces": 136
+          },
+          {
+            "paintedPx2": 0,
+            "brightPx2": 0,
+            "irisLikePx2": 0,
+            "heightPx": 0,
+            "eyeFirstHitFaces": 0,
+            "lidPx2": 7.10824822255989,
+            "lidFirstHitFaces": 136
+          }
+        ]
+      }
+    ],
+    "openFrames": [
+      {
+        "id": "r97-front-desktop-1",
+        "kind": "front",
+        "layout": "desktop",
+        "archival": false,
+        "pose": {
+          "yScale": 1,
+          "shut": 0.0,
+          "socketScale": 1
+        },
+        "priorImageSha256": "e96b5333121aee7d098f21ea306d0c968b1908561a26a646e70f4dba983c408d",
+        "candidateImageSha256": "e96b5333121aee7d098f21ea306d0c968b1908561a26a646e70f4dba983c408d",
+        "opticSha256": "77a9b443e0b51f01d878da7fd7d4fb3517ecc55770cdea5ed879cb061390c12b",
+        "renderers": [
+          {
+            "frame": 13,
+            "calls": 686,
+            "triangles": 4245495,
+            "points": 13835,
+            "lines": 0
+          },
+          {
+            "frame": 13,
+            "calls": 686,
+            "triangles": 4245495,
+            "points": 13835,
+            "lines": 0
+          }
+        ]
+      },
+      {
+        "id": "r97-front-portrait-1",
+        "kind": "front",
+        "layout": "portrait",
+        "archival": false,
+        "pose": {
+          "yScale": 1,
+          "shut": 0.0,
+          "socketScale": 1
+        },
+        "priorImageSha256": "328e923245d043ece79c3b709bb778fc2ce045da9ad6d0a707fb88b3cb0fa1eb",
+        "candidateImageSha256": "328e923245d043ece79c3b709bb778fc2ce045da9ad6d0a707fb88b3cb0fa1eb",
+        "opticSha256": "47079f933a396fbdfe5ae2c47bef59c9c99a2ac6ca5e03497250abbda3f41bcf",
+        "renderers": [
+          {
+            "frame": 13,
+            "calls": 546,
+            "triangles": 3841389,
+            "points": 13835,
+            "lines": 0
+          },
+          {
+            "frame": 13,
+            "calls": 546,
+            "triangles": 3841389,
+            "points": 13835,
+            "lines": 0
+          }
+        ]
+      },
+      {
+        "id": "r97-wet-three-quarter-desktop-5",
+        "kind": "wet-three-quarter",
+        "layout": "desktop",
+        "archival": false,
+        "pose": {
+          "yScale": 1,
+          "shut": 0.0,
+          "socketScale": 1
+        },
+        "priorImageSha256": "9962ffb85d3fe1f4b0840c11eb777634254ef43a9b11bcb32da7839e97516021",
+        "candidateImageSha256": "9962ffb85d3fe1f4b0840c11eb777634254ef43a9b11bcb32da7839e97516021",
+        "opticSha256": "16a8547d1d89ee7299c8af38fd8968ec3cb4ef8c30252bbbc0570d2047c084f5",
+        "renderers": [
+          {
+            "frame": 136,
+            "calls": 627,
+            "triangles": 4016852,
+            "points": 13835,
+            "lines": 0
+          },
+          {
+            "frame": 136,
+            "calls": 627,
+            "triangles": 4016852,
+            "points": 13835,
+            "lines": 0
+          }
+        ]
+      },
+      {
+        "id": "r97-wet-three-quarter-portrait-17",
+        "kind": "wet-three-quarter",
+        "layout": "portrait",
+        "archival": false,
+        "pose": {
+          "yScale": 1,
+          "shut": 0.0,
+          "socketScale": 1
+        },
+        "priorImageSha256": "0f45112ce956b332e48a4c56bd31acb2d339cd17fe492d3740de63b325873e27",
+        "candidateImageSha256": "0f45112ce956b332e48a4c56bd31acb2d339cd17fe492d3740de63b325873e27",
+        "opticSha256": "a2023e076c32f11b13deb993119e7c60904cf327fea18ce2425297fad3f72a4c",
+        "renderers": [
+          {
+            "frame": 136,
+            "calls": 561,
+            "triangles": 3979995,
+            "points": 13835,
+            "lines": 0
+          },
+          {
+            "frame": 136,
+            "calls": 561,
+            "triangles": 3979995,
+            "points": 13835,
+            "lines": 0
+          }
+        ]
+      }
+    ],
+    "continuity": [
+      {
+        "layout": "desktop",
+        "samples": [
+          {
+            "phase": "opening",
+            "tick": 226,
+            "yScale": 0.015000000000000013,
+            "shut": 1.0,
+            "socketScale": 0.020000000000000018,
+            "coverage": [
+              {
+                "paintedPx2": 22.246429293543795,
+                "brightPx2": 3.4488636994262363,
+                "irisLikePx2": 12.791051192435205,
+                "heightPx": 1.2618478214754418,
+                "eyeFirstHitFaces": 611,
+                "lidPx2": 51.09043474890107,
+                "lidFirstHitFaces": 136
+              },
+              {
+                "paintedPx2": 0,
+                "brightPx2": 0,
+                "irisLikePx2": 0,
+                "heightPx": 0,
+                "eyeFirstHitFaces": 0,
+                "lidPx2": 51.09043474890107,
+                "lidFirstHitFaces": 136
+              }
+            ]
+          },
+          {
+            "phase": "opening",
+            "tick": 227,
+            "yScale": 0.015000000000000013,
+            "shut": 1.0,
+            "socketScale": 0.020000000000000018
+          },
+          {
+            "phase": "opening",
+            "tick": 228,
+            "yScale": 0.015000000000000013,
+            "shut": 1.0,
+            "socketScale": 0.020000000000000018,
+            "coverage": [
+              {
+                "paintedPx2": 22.448746932055762,
+                "brightPx2": 2.9267109580379946,
+                "irisLikePx2": 13.326504781107392,
+                "heightPx": 1.3020153071499863,
+                "eyeFirstHitFaces": 597,
+                "lidPx2": 51.28101878978948,
+                "lidFirstHitFaces": 136
+              },
+              {
+                "paintedPx2": 0,
+                "brightPx2": 0,
+                "irisLikePx2": 0,
+                "heightPx": 0,
+                "eyeFirstHitFaces": 0,
+                "lidPx2": 51.28101878978948,
+                "lidFirstHitFaces": 136
+              }
+            ]
+          },
+          {
+            "phase": "opening",
+            "tick": 229,
+            "yScale": 0.05457931854519715,
+            "shut": 0.9598179507155359,
+            "socketScale": 0.032933713995358826
+          },
+          {
+            "phase": "opening",
+            "tick": 230,
+            "yScale": 0.19851879945867879,
+            "shut": 0.8136864980114936,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 231,
+            "yScale": 0.40624964123158525,
+            "shut": 0.602792242404482,
+            "socketScale": 1,
+            "coverage": [
+              {
+                "paintedPx2": 422.8325553461055,
+                "brightPx2": 72.67995126852125,
+                "irisLikePx2": 223.008674161331,
+                "heightPx": 15.0425067519854,
+                "eyeFirstHitFaces": 640,
+                "lidPx2": 51.35565098679626,
+                "lidFirstHitFaces": 136
+              },
+              {
+                "paintedPx2": 422.8325553461055,
+                "brightPx2": 72.67995126852125,
+                "irisLikePx2": 223.008674161331,
+                "heightPx": 15.0425067519854,
+                "eyeFirstHitFaces": 640,
+                "lidPx2": 51.35565098679626,
+                "lidFirstHitFaces": 136
+              }
+            ]
+          },
+          {
+            "phase": "opening",
+            "tick": 232,
+            "yScale": 0.633608594038177,
+            "shut": 0.3719709705196172,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 233,
+            "yScale": 0.8364324080527235,
+            "shut": 0.16605846898200666,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 234,
+            "yScale": 0.9705578334494628,
+            "shut": 0.029890524416789056,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 235,
+            "yScale": 1,
+            "shut": 0.0,
+            "socketScale": 1,
+            "coverage": [
+              {
+                "paintedPx2": 1150.19928327474,
+                "brightPx2": 190.56125462675146,
+                "irisLikePx2": 644.6535405141219,
+                "heightPx": 36.8578989385087,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              },
+              {
+                "paintedPx2": 1150.19928327474,
+                "brightPx2": 190.56125462675146,
+                "irisLikePx2": 644.6535405141219,
+                "heightPx": 36.8578989385087,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              }
+            ]
+          },
+          {
+            "phase": "opening",
+            "tick": 236,
+            "yScale": 1,
+            "shut": 0.0,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 237,
+            "yScale": 1,
+            "shut": 0.0,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 238,
+            "yScale": 1,
+            "shut": 0.0,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 239,
+            "yScale": 1,
+            "shut": 0.0,
+            "socketScale": 1,
+            "coverage": [
+              {
+                "paintedPx2": 1151.3020320000678,
+                "brightPx2": 190.73940708341274,
+                "irisLikePx2": 645.2680917217685,
+                "heightPx": 36.87460887355468,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              },
+              {
+                "paintedPx2": 1151.3020320000678,
+                "brightPx2": 190.73940708341274,
+                "irisLikePx2": 645.2680917217685,
+                "heightPx": 36.87460887355468,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              }
+            ]
+          },
+          {
+            "phase": "closing",
+            "tick": 445,
+            "yScale": 0.9423595562794939,
+            "shut": 0.05851821697513314,
+            "socketScale": 1,
+            "coverage": [
+              {
+                "paintedPx2": 1254.2442225684727,
+                "brightPx2": 207.1398724994474,
+                "irisLikePx2": 702.8967086074927,
+                "heightPx": 34.74238379550832,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              },
+              {
+                "paintedPx2": 1254.2442225684727,
+                "brightPx2": 207.1398724994474,
+                "irisLikePx2": 702.8967086074927,
+                "heightPx": 34.74238379550832,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              }
+            ]
+          },
+          {
+            "phase": "closing",
+            "tick": 446,
+            "yScale": 0.6365143496849868,
+            "shut": 0.36902096478681545,
+            "socketScale": 1
+          },
+          {
+            "phase": "closing",
+            "tick": 447,
+            "yScale": 0.25759108487727467,
+            "shut": 0.7537146346423608,
+            "socketScale": 1
+          },
+          {
+            "phase": "closing",
+            "tick": 448,
+            "yScale": 0.024823936495124044,
+            "shut": 0.9900264604110416,
+            "socketScale": 0.020000000000000018
+          },
+          {
+            "phase": "closing",
+            "tick": 449,
+            "yScale": 0.015000000000000013,
+            "shut": 1.0,
+            "socketScale": 0.020000000000000018,
+            "coverage": [
+              {
+                "paintedPx2": 23.545671662738165,
+                "brightPx2": 3.6325853527167644,
+                "irisLikePx2": 13.59416444857878,
+                "heightPx": 1.024425451606362,
+                "eyeFirstHitFaces": 621,
+                "lidPx2": 59.54998850767187,
+                "lidFirstHitFaces": 136
+              },
+              {
+                "paintedPx2": 0,
+                "brightPx2": 0,
+                "irisLikePx2": 0,
+                "heightPx": 0,
+                "eyeFirstHitFaces": 0,
+                "lidPx2": 59.54998850767187,
+                "lidFirstHitFaces": 136
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "layout": "portrait",
+        "samples": [
+          {
+            "phase": "opening",
+            "tick": 226,
+            "yScale": 0.015000000000000013,
+            "shut": 1.0,
+            "socketScale": 0.020000000000000018,
+            "coverage": [
+              {
+                "paintedPx2": 33.774872321426145,
+                "brightPx2": 5.1963429060293755,
+                "irisLikePx2": 19.166453372657642,
+                "heightPx": 3.1120749376008234,
+                "eyeFirstHitFaces": 611,
+                "lidPx2": 49.31812638621822,
+                "lidFirstHitFaces": 136
+              },
+              {
+                "paintedPx2": 0,
+                "brightPx2": 0,
+                "irisLikePx2": 0,
+                "heightPx": 0,
+                "eyeFirstHitFaces": 0,
+                "lidPx2": 49.31812638621822,
+                "lidFirstHitFaces": 136
+              }
+            ]
+          },
+          {
+            "phase": "opening",
+            "tick": 227,
+            "yScale": 0.015000000000000013,
+            "shut": 1.0,
+            "socketScale": 0.020000000000000018
+          },
+          {
+            "phase": "opening",
+            "tick": 228,
+            "yScale": 0.015000000000000013,
+            "shut": 1.0,
+            "socketScale": 0.020000000000000018,
+            "coverage": [
+              {
+                "paintedPx2": 34.649469678552684,
+                "brightPx2": 5.238669804458082,
+                "irisLikePx2": 19.691570071638974,
+                "heightPx": 3.148473178134509,
+                "eyeFirstHitFaces": 626,
+                "lidPx2": 49.67871226757177,
+                "lidFirstHitFaces": 136
+              },
+              {
+                "paintedPx2": 0,
+                "brightPx2": 0,
+                "irisLikePx2": 0,
+                "heightPx": 0,
+                "eyeFirstHitFaces": 0,
+                "lidPx2": 49.67871226757177,
+                "lidFirstHitFaces": 136
+              }
+            ]
+          },
+          {
+            "phase": "opening",
+            "tick": 229,
+            "yScale": 0.05457931854519715,
+            "shut": 0.9598179507155359,
+            "socketScale": 0.032933713995358826
+          },
+          {
+            "phase": "opening",
+            "tick": 230,
+            "yScale": 0.19851879945867879,
+            "shut": 0.8136864980114936,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 231,
+            "yScale": 0.40624964123158525,
+            "shut": 0.602792242404482,
+            "socketScale": 1,
+            "coverage": [
+              {
+                "paintedPx2": 409.19827471608403,
+                "brightPx2": 70.52138144105109,
+                "irisLikePx2": 214.45426259166828,
+                "heightPx": 13.484955128926515,
+                "eyeFirstHitFaces": 638,
+                "lidPx2": 49.78024178693199,
+                "lidFirstHitFaces": 136
+              },
+              {
+                "paintedPx2": 409.19827471608403,
+                "brightPx2": 70.52138144105109,
+                "irisLikePx2": 214.45426259166828,
+                "heightPx": 13.484955128926515,
+                "eyeFirstHitFaces": 638,
+                "lidPx2": 49.78024178693199,
+                "lidFirstHitFaces": 136
+              }
+            ]
+          },
+          {
+            "phase": "opening",
+            "tick": 232,
+            "yScale": 0.633608594038177,
+            "shut": 0.3719709705196172,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 233,
+            "yScale": 0.8364324080527235,
+            "shut": 0.16605846898200666,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 234,
+            "yScale": 0.9705578334494628,
+            "shut": 0.029890524416789056,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 235,
+            "yScale": 1,
+            "shut": 0.0,
+            "socketScale": 1,
+            "coverage": [
+              {
+                "paintedPx2": 1102.248950215497,
+                "brightPx2": 181.33650668545383,
+                "irisLikePx2": 617.3767759396133,
+                "heightPx": 32.17431983291999,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              },
+              {
+                "paintedPx2": 1102.248950215497,
+                "brightPx2": 181.33650668545383,
+                "irisLikePx2": 617.3767759396133,
+                "heightPx": 32.17431983291999,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              }
+            ]
+          },
+          {
+            "phase": "opening",
+            "tick": 236,
+            "yScale": 1,
+            "shut": 0.0,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 237,
+            "yScale": 1,
+            "shut": 0.0,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 238,
+            "yScale": 1,
+            "shut": 0.0,
+            "socketScale": 1
+          },
+          {
+            "phase": "opening",
+            "tick": 239,
+            "yScale": 1,
+            "shut": 0.0,
+            "socketScale": 1,
+            "coverage": [
+              {
+                "paintedPx2": 1103.0573409414962,
+                "brightPx2": 181.46537368770703,
+                "irisLikePx2": 617.8265406636203,
+                "heightPx": 32.185558340829914,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              },
+              {
+                "paintedPx2": 1103.0573409414962,
+                "brightPx2": 181.46537368770703,
+                "irisLikePx2": 617.8265406636203,
+                "heightPx": 32.185558340829914,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              }
+            ]
+          },
+          {
+            "phase": "closing",
+            "tick": 445,
+            "yScale": 0.9423595562794939,
+            "shut": 0.05851821697513314,
+            "socketScale": 1,
+            "coverage": [
+              {
+                "paintedPx2": 1096.5679316950266,
+                "brightPx2": 180.0496356747334,
+                "irisLikePx2": 614.1509204056645,
+                "heightPx": 30.303196310034195,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              },
+              {
+                "paintedPx2": 1096.5679316950266,
+                "brightPx2": 180.0496356747334,
+                "irisLikePx2": 614.1509204056645,
+                "heightPx": 30.303196310034195,
+                "eyeFirstHitFaces": 704,
+                "lidPx2": 0,
+                "lidFirstHitFaces": 0
+              }
+            ]
+          },
+          {
+            "phase": "closing",
+            "tick": 446,
+            "yScale": 0.6365143496849868,
+            "shut": 0.36902096478681545,
+            "socketScale": 1
+          },
+          {
+            "phase": "closing",
+            "tick": 447,
+            "yScale": 0.25759108487727467,
+            "shut": 0.7537146346423608,
+            "socketScale": 1
+          },
+          {
+            "phase": "closing",
+            "tick": 448,
+            "yScale": 0.024823936495124044,
+            "shut": 0.9900264604110416,
+            "socketScale": 0.020000000000000018
+          },
+          {
+            "phase": "closing",
+            "tick": 449,
+            "yScale": 0.015000000000000013,
+            "shut": 1.0,
+            "socketScale": 0.020000000000000018,
+            "coverage": [
+              {
+                "paintedPx2": 33.6278746763599,
+                "brightPx2": 5.166728955195666,
+                "irisLikePx2": 19.105847775173455,
+                "heightPx": 2.512807832044871,
+                "eyeFirstHitFaces": 621,
+                "lidPx2": 52.31899289469795,
+                "lidFirstHitFaces": 136
+              },
+              {
+                "paintedPx2": 0,
+                "brightPx2": 0,
+                "irisLikePx2": 0,
+                "heightPx": 0,
+                "eyeFirstHitFaces": 0,
+                "lidPx2": 52.31899289469795,
+                "lidFirstHitFaces": 136
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "rendererDeltas": {
+      "calls": [
+        0,
+        0
+      ],
+      "triangles": [
+        0,
+        0
+      ],
+      "points": [
+        0,
+        0
+      ],
+      "lines": [
+        0,
+        0
+      ]
+    }
+  }
+}
