@@ -1,0 +1,257 @@
+{
+  "seedCommitment": {
+    "sha256": "7cf0720de6b7b4867b9faa7752411c9ae7a967899417195c114b0846b656e6d0",
+    "createdAt": "2026-12-06T06:11:50.322Z",
+    "witness": {
+      "ref": "refs/mossgate/review-commitments",
+      "commit": "aa0345add814df6ba07945774d5a4da5d3dfc168"
+    }
+  },
+  "keyCommitment": "1a942853730aa120375a83678749bb727ea9afc352f7a9d06b0b1b2cfe78b047",
+  "protocol": "target-first-ab",
+  "heldOutDraw": null,
+  "scenePlan": [
+    {
+      "name": "golden/14-market@d",
+      "kind": "real"
+    },
+    {
+      "name": "golden/14-market@p",
+      "kind": "real"
+    },
+    {
+      "name": "golden/14-market@p",
+      "kind": "duplicate"
+    },
+    {
+      "name": "calibration control",
+      "kind": "parity-control"
+    },
+    {
+      "name": "calibration control",
+      "kind": "tie-control"
+    }
+  ],
+  "builds": {
+    "prior": {
+      "revision": {
+        "head": "e91e1850071660a295874cc3ea26ecf223688673",
+        "bundle": "index-Cmp5Tp0c.js",
+        "bundleSha256": "5482e4c9fcd59780c66ead22e3acd54682d8c31cd93f96e7f6eae2712e8c6a3d",
+        "sourceSha256": "7d832c7d570bd5f80070ac8ca6ede6c585b53bc4d120bccdf6edb8b22f51a373",
+        "toolingSha256": "342f18b3e0d023b38bc624fbfe04238b0dc7554e9722c485e76dc0da9b4108ec",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "golden/14-market",
+          "golden/15-glowworms",
+          "golden/16-mill-wheel",
+          "golden/18-root-halls",
+          "zone/under-market",
+          "zone/under-market-hearth",
+          "reachable/lantern-market-stalls",
+          "reachable/lantern-market-wild-cap",
+          "reachable/lantern-market-drowned-passage"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T06:42:02.470Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "d0db757ee0b1353a64730469ef87b1324824f68446c89181a173a58799fcca1c"
+        },
+        "hud": "hidden",
+        "url": "http://127.0.0.1:53402",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T06:45:15.096Z"
+      },
+      "status": ""
+    },
+    "candidate": {
+      "revision": {
+        "head": "930b075205965109bc964d2b4508f6cecda2d4f1",
+        "bundle": "index-BTtlmRJS.js",
+        "bundleSha256": "a84bce318b5763530142269d4e2b60dce463ee9a0e56045d9e26018ae80562d8",
+        "sourceSha256": "08f2fed46122175fda6b10331520e095bc62034cb5d67790865d52fd6db56c07",
+        "toolingSha256": "342f18b3e0d023b38bc624fbfe04238b0dc7554e9722c485e76dc0da9b4108ec",
+        "identity": "clean commit archive",
+        "source": "source",
+        "selectors": [
+          "golden/14-market",
+          "golden/15-glowworms",
+          "golden/16-mill-wheel",
+          "golden/18-root-halls",
+          "zone/under-market",
+          "zone/under-market-hearth",
+          "reachable/lantern-market-stalls",
+          "reachable/lantern-market-wild-cap",
+          "reachable/lantern-market-drowned-passage"
+        ],
+        "look": "cel",
+        "workers": 1,
+        "startedAt": "2026-12-06T06:42:02.500Z",
+        "cameraLock": {
+          "path": "camera-lock.json",
+          "sha256": "d0db757ee0b1353a64730469ef87b1324824f68446c89181a173a58799fcca1c"
+        },
+        "hud": "hidden",
+        "url": "http://127.0.0.1:53403",
+        "captureExit": 0,
+        "finishedAt": "2026-12-06T06:45:15.512Z"
+      },
+      "status": ""
+    }
+  },
+  "captures": {
+    "golden/14-market@d": {
+      "prior": {
+        "sha256": "af62fa748e50af20e9e2d4a01e09dfc01ddc48b49bb731348ab415d2bf3b8c67",
+        "raw": "{\n  \"id\": \"golden/14-market\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"position\": [\n    -32.6756663046465,\n    152.49486343058462,\n    38.385570183609005\n  ],\n  \"orientation\": [\n    0.021800337916490158,\n    0.30056083581841275,\n    -0.006871951150646246,\n    0.9534887023589986\n  ],\n  \"calls\": 175,\n  \"triangles\": 802482,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-Cmp5Tp0c.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "669420282e4e015c468d072c95e731cbac7e59f5627fd3e68b908d7ae81242aa",
+        "raw": "{\n  \"id\": \"golden/14-market\",\n  \"view\": \"d\",\n  \"width\": 1440,\n  \"height\": 900,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 56,\n  \"position\": [\n    -32.6756663046465,\n    152.49486343058462,\n    38.385570183609005\n  ],\n  \"orientation\": [\n    0.021800337916490158,\n    0.30056083581841275,\n    -0.006871951150646246,\n    0.9534887023589986\n  ],\n  \"calls\": 175,\n  \"triangles\": 862260,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BTtlmRJS.js\"\n}"
+      }
+    },
+    "golden/14-market@p": {
+      "prior": {
+        "sha256": "e89f42966ed7b55dd1191cd594f438f84ee7c3d382e67e191a9a4740612397b1",
+        "raw": "{\n  \"id\": \"golden/14-market\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    -32.74623417574625,\n    154.68162476643155,\n    38.63350774196739\n  ],\n  \"orientation\": [\n    0.023840963601615722,\n    0.30054543996443606,\n    -0.007515201731378281,\n    0.9534398610893435\n  ],\n  \"calls\": 194,\n  \"triangles\": 848860,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-Cmp5Tp0c.js\"\n}"
+      },
+      "candidate": {
+        "sha256": "ccbad63cb30e9875e5dab15903792b7df34bfc44b63bfcc0d64ee158b78ad434",
+        "raw": "{\n  \"id\": \"golden/14-market\",\n  \"view\": \"p\",\n  \"width\": 402,\n  \"height\": 874,\n  \"tier\": \"med\",\n  \"scale\": 1,\n  \"hour\": 9.00025641025641,\n  \"overcast\": 0,\n  \"underground\": true,\n  \"fov\": 78.86792296403722,\n  \"position\": [\n    -32.74623417574625,\n    154.68162476643155,\n    38.63350774196739\n  ],\n  \"orientation\": [\n    0.023840963601615722,\n    0.30054543996443606,\n    -0.007515201731378281,\n    0.9534398610893435\n  ],\n  \"calls\": 194,\n  \"triangles\": 896090,\n  \"cameraClass\": \"staged-rig\",\n  \"story\": {\n    \"chapter\": \"main_long_stair\",\n    \"level\": 19,\n    \"mistfall\": \"done\",\n    \"fires\": [\n      \"barrow_gate\",\n      \"barrow_king\",\n      \"barrow_road1\",\n      \"barrow_road2\",\n      \"barrow_step1\",\n      \"barrow_step2\",\n      \"barrow_step3\",\n      \"beacon_bog\",\n      \"beacon_downs\",\n      \"beacon_quarry\",\n      \"beacon_ridge\",\n      \"bog_causeway\",\n      \"bog_mill\",\n      \"bog_reeds\",\n      \"bog_stones\",\n      \"cold_hearth\",\n      \"deep_stair1\",\n      \"deep_stair2\",\n      \"downs_barrow\",\n      \"downs_ninewicks\",\n      \"downs_tumble\",\n      \"downs_wall\",\n      \"drowned_hall\",\n      \"drowned_steps\",\n      \"drowned_wheel\",\n      \"giant_knee\",\n      \"giant_palm\",\n      \"giant_shoulder\",\n      \"glow_sky\",\n      \"glow_swings\",\n      \"glow_updraft\",\n      \"hollow_gate\",\n      \"hollow_pond\",\n      \"hollow_shrine\",\n      \"hush_rest\",\n      \"market_hearth\",\n      \"meadow_ford\",\n      \"meadow_green\",\n      \"meadow_mill\",\n      \"meadow_stile\",\n      \"quarry_boots\",\n      \"quarry_floor\",\n      \"quarry_rim\",\n      \"quarry_road\",\n      \"ridge_crag\",\n      \"ridge_pass\",\n      \"ridge_saddle\",\n      \"ridge_tarn\",\n      \"root_arch\",\n      \"root_fall\",\n      \"root_pool\",\n      \"thicket_canopy\",\n      \"thicket_dell\",\n      \"thicket_edge\",\n      \"thicket_oak\",\n      \"thornring\"\n    ]\n  },\n  \"hud\": false,\n  \"bundle\": \"index-BTtlmRJS.js\"\n}"
+      }
+    }
+  },
+  "panels": {
+    "claude": [
+      {
+        "id": "01",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "02",
+        "sha256": "e9d5139c886bbe53a19c48f45b2d08f9103e333c3478b1506df871d26127f7f9"
+      },
+      {
+        "id": "03",
+        "sha256": "9fdd26e997ceada3d264636636731a9b8e06c5564b9193c6fbd84c11df907eb5"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "08",
+        "sha256": "f52d864883c2ea18771fab390414615f9faff46288fb334613b831d1210b03f4"
+      },
+      {
+        "id": "09",
+        "sha256": "ee15133230cf1f780b8cc58568698898357ec43cf754d2a340eec5bc84171088"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "12",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "13",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "14",
+        "sha256": "f52d864883c2ea18771fab390414615f9faff46288fb334613b831d1210b03f4"
+      },
+      {
+        "id": "15",
+        "sha256": "ee15133230cf1f780b8cc58568698898357ec43cf754d2a340eec5bc84171088"
+      }
+    ],
+    "codex": [
+      {
+        "id": "01",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "02",
+        "sha256": "f52d864883c2ea18771fab390414615f9faff46288fb334613b831d1210b03f4"
+      },
+      {
+        "id": "03",
+        "sha256": "ee15133230cf1f780b8cc58568698898357ec43cf754d2a340eec5bc84171088"
+      },
+      {
+        "id": "04",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "05",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "06",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "07",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "08",
+        "sha256": "9fdd26e997ceada3d264636636731a9b8e06c5564b9193c6fbd84c11df907eb5"
+      },
+      {
+        "id": "09",
+        "sha256": "e9d5139c886bbe53a19c48f45b2d08f9103e333c3478b1506df871d26127f7f9"
+      },
+      {
+        "id": "10",
+        "sha256": "eb8a500e64090612ec189664dda04850e574790057946de9f7dd346235450326"
+      },
+      {
+        "id": "11",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "12",
+        "sha256": "16f688e4c820f54e125dc1a91b2f0561b540b4ee985abbb75290d29ee88d8a79"
+      },
+      {
+        "id": "13",
+        "sha256": "c0cfaaf13fc230462ad96e69cc2746b2d559c8d2acd907998d2e34295ed7a6dd"
+      },
+      {
+        "id": "14",
+        "sha256": "ee15133230cf1f780b8cc58568698898357ec43cf754d2a340eec5bc84171088"
+      },
+      {
+        "id": "15",
+        "sha256": "f52d864883c2ea18771fab390414615f9faff46288fb334613b831d1210b03f4"
+      }
+    ]
+  },
+  "prompts": {
+    "claude": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15.\nGroup 1: TARGET / reference 01. A is 02. B is 03. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: In the two native Market golden views, the nearest mature red market fungus has at least two small golden daughter caps physically joined to its upper surface, a shallow irregular rolled cap edge, and a continuous band of radial gills visible beneath. Small caps growing in mid-air, a crown painted with at-scale dots or an unchanged smooth angular outline fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: In the two native Market golden views, the nearest mature red market fungus has at least two small golden daughter caps physically joined to its upper surface, a shallow irregular rolled cap edge, and a continuous band of radial gills visible beneath. Small caps growing in mid-air, a crown painted with at-scale dots or an unchanged smooth angular outline fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 5: TARGET / reference 13. A is 14. B is 15. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: In the two native Market golden views, the nearest mature red market fungus has at least two small golden daughter caps physically joined to its upper surface, a shallow irregular rolled cap edge, and a continuous band of radial gills visible beneath. Small caps growing in mid-air, a crown painted with at-scale dots or an unchanged smooth angular outline fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group.",
+    "codex": "Review only the image pixels and this prompt. Do not use tools. Each group attaches TARGET first and its comparison images A and B second and third. Compare only A and B for preference. If A and B are identical, tie them on every criterion and give them the same parity. Target parity compares each of A and B to TARGET. Attached image IDs in order: 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15.\nGroup 1: TARGET / reference 01. A is 02. B is 03. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: In the two native Market golden views, the nearest mature red market fungus has at least two small golden daughter caps physically joined to its upper surface, a shallow irregular rolled cap edge, and a continuous band of radial gills visible beneath. Small caps growing in mid-air, a crown painted with at-scale dots or an unchanged smooth angular outline fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 2: TARGET / reference 04. A is 05. B is 06. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 3: TARGET / reference 07. A is 08. B is 09. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: In the two native Market golden views, the nearest mature red market fungus has at least two small golden daughter caps physically joined to its upper surface, a shallow irregular rolled cap edge, and a continuous band of radial gills visible beneath. Small caps growing in mid-air, a crown painted with at-scale dots or an unchanged smooth angular outline fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nGroup 4: TARGET / reference 10. A is 11. B is 12. Compare the composition and visual finish against the reference. A clear material, lighting, or composition gap keeps parity below pass.\nGroup 5: TARGET / reference 13. A is 14. B is 15. A and B use the same frozen diagnostic lens. Use the reference for shared material, lighting and environmental traits. Judge appearance and visible defects without inferring reachability. For A and B independently answer this visible-feature question: In the two native Market golden views, the nearest mature red market fungus has at least two small golden daughter caps physically joined to its upper surface, a shallow irregular rolled cap edge, and a continuous band of radial gills visible beneath. Small caps growing in mid-air, a crown painted with at-scale dots or an unchanged smooth angular outline fail. In the row add \"visibleFeature\" with both comparison panel IDs as keys and \"yes\", \"no\", or \"unreadable\" for each. Answer from the picture only, regardless of your relative preference or parity.\nJudge the visible finish of this original stylized 3D adventure. Treat framing, finish and parity separately. Use \"tie\" on a criterion when neither image is clearly preferable, and on overall when neither is clearly preferable. Follow each group’s comparison scope. A parity pass requires comparable finish on all visual traits that scope calls for. Use borderline or fail whenever you identify a clear shortfall on an applicable trait. Consider a visible sky leak, severe clipping, missing silhouette or its loss in the background, and impossible camera or gameplay appearance as blockers if evident. Do not infer builds, intent or traversability. Return only JSON {\"groups\":[{\"group\":1,\"overall\":\"02\",\"silhouette\":\"02\",\"value\":\"tie\",\"materials\":\"03\",\"grounding\":\"tie\",\"readability\":\"02\",\"parity\":{\"02\":\"borderline\",\"03\":\"fail\"},\"blockers\":{\"02\":[],\"03\":[\"visible clipping\"]},\"evidence\":\"brief concrete detail and largest gaps\"}]}. Each criterion or overall gives one of that group's two comparison panel numbers (strings) or \"tie\". Parity for each comparison is \"pass\", \"borderline\" or \"fail\". Report one row per group. If an image did not load say so in evidence and omit that group."
+  }
+}
