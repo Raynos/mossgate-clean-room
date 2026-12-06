@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "priorCommit": "4bd21ee8c0944e6a08faf783ac706d82498e73c5",
+  "seedCommitment": "round-12-seed.json",
+  "heldOutPool": "round-12-holdout.json",
+  "defect": {
+    "id": "C-01",
+    "scope": "Visible Old Hush final fall clips outside the portrait gameplay viewport after an actual finishing attack.",
+    "binary": "Pass only when the boss’s complete projected visible body silhouette stays within the portrait viewport for every rendered fall frame from death transition through the last visible pose. Require a 2 CSS pixel inset on all edges, a genuine production attack and HP-to-zero transition, and a visible uninterrupted fall with authored timing preserved.",
+    "protected": [
+      "Old Hush hat, head, torso, cloak and limbs through the live fall",
+      "Hero silhouette and availability of normal touch controls",
+      "Finishing-contact moment through first actual fade"
+    ],
+    "antiConfounds": [
+      "Same saved fight setup, actual finishing attack and initial gameplay camera",
+      "No harness-only camera hold or input shortcuts during the closing check",
+      "No shortened visible fall, actor hiding, HUD suppression or bypass of normal combat input to improve measured coverage"
+    ],
+    "before": {
+      "scene": "clips/boss-old-hush-fall-probe",
+      "viewportCss": [
+        402,
+        874
+      ],
+      "devicePixelRatio": 2,
+      "bundle": "index-Dwp4UpiJ.js",
+      "bundleSha256": "dd1220a658f9ae8e132ac2143b7eafaa465e1fa1df5997b8457b1fb2f305b76e",
+      "stage": {
+        "location": "Cold Hearth",
+        "heroXZ": [
+          84,
+          16
+        ],
+        "yawRadians": 0.9,
+        "bossAheadMeters": 3.4,
+        "explicitStagingHp": 1,
+        "realInput": [
+          {
+            "button": "attack",
+            "frame": 126,
+            "hp": 1
+          },
+          {
+            "button": "attack",
+            "frame": 158,
+            "hp": 1
+          }
+        ],
+        "death": {
+          "frame": 185,
+          "hp": 0,
+          "deadT": 0.02199999999999985,
+          "state": "dead",
+          "alive": true
+        }
+      },
+      "visibleFallFrames": [
+        177,
+        334
+      ],
+      "projectedVisibleFrames": 158,
+      "outsideViewport": 116,
+      "leftmostCss": -82.14080050249869,
+      "bottommostCss": 919.1634166393467,
+      "example": {
+        "nativeFrame": 121,
+        "globalFrame": 242,
+        "seconds": 2.0166666666666666,
+        "bossBounds": [
+          -12.60616718874814,
+          373.528114722851,
+          322.671191019756,
+          805.6504242366217
+        ],
+        "frameFile": "round-12-before/fall-frame-121.jpg",
+        "sha256": "d78c72ad39b5bb66bde3cdc345f676dc2a3f445f625bf3f30e99566f114d2a19"
+      },
+      "trace": {
+        "file": "round-12-before/fall-trace.json",
+        "sha256": "5ca40069f9e28cfdc3acfa2b22eab2f445135e1ac283ed4d38c3b52a16c47d88"
+      }
+    },
+    "target": {
+      "plate": "17-cold-hearth",
+      "path": "docs/look/targets/approved/17-cold-hearth.webp",
+      "sha256": "b8a1065fac5f5a5d2ab7e814eaf17c005e12e2917d0cb39cbf56a425386dcba0"
+    }
+  },
+  "controls": [
+    {
+      "id": "old-hush-moving-hit",
+      "fixture": "clips/boss-old-hush",
+      "layout": "p",
+      "check": "Keep live moving-hit subjects readable and preserve the actual attack and recovery beats with the existing touch HUD. The old R7 overlap is historical context; use the current same-build control."
+    },
+    {
+      "id": "bellwether-charge",
+      "fixture": "clips/elite",
+      "layout": "p",
+      "check": "Keep the hero and ram readable before, across and after the real dodge-and-charge sequence. Use natural encounter as separate actual input control."
+    },
+    {
+      "id": "current-standard-gates",
+      "check": "Keep the unchanged fresh general spatial non-loss and silhouette/value regression gates, concealed stratified motion comparison, paired calibrated reviews and matched whole-zone survey."
+    }
+  ]
+}
