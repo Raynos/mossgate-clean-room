@@ -358,9 +358,21 @@ export function buildArchery(ps: PropSet, H: Heights): void {
   for (let x = 65; x < 85; x += 0.9) W.box(0.85, 0.06, 0.16, [x, g(x, lz) + 0.02, lz], { color: 0xf2ead8 });
   for (const x of [64, 86]) {
     ps.at(x, g(x, lz + 0.8), lz + 0.8, 0, 1, () => {
-      for (const s of [-1, 1]) W.limb(s * 0.7, -0.2, 0, s * 0.7, 1.4, 0, 0.06, 0.05, 4, { color: C.timber });
-      W.limb(-0.8, 1.3, 0, 0.8, 1.3, 0, 0.05, 0.05, 4, { color: C.timberLight });
-      for (let k = 0; k < 4; k++) W.limb(-0.5 + k * 0.33, 0.05, 0.12, -0.45 + k * 0.33, 1.6, -0.05, 0.025, 0.02, 3, { color: 0x8a5a2a }); // longbows leaning
+      for (const side of [-1, 1]) {
+        W.limb(side * 0.72, -0.25, 0, side * 0.72, 1.42, 0, 0.10, 0.075, 5, { color: C.timber, colorTop: C.timberLight });
+      }
+      W.box(1.66, 0.14, 0.16, [0, 1.22, 0], { color: C.plankLight });
+      W.box(1.56, 0.14, 0.27, [0, 0.12, 0.10], { color: C.timber });
+      // Three strung staves rest heel-first on the rail. The horn tips fan out
+      // while their grips bear against the upper crosspiece.
+      for (let k = 0; k < 3; k++) {
+        const x = -0.49 + k * 0.43, lean = (k - 1) * 0.10;
+        W.sweep([[x, 0.18, 0.18, 0.024], [x + 0.18, 0.48, 0.17, 0.043],
+          [x + 0.30, 1.05, 0.14, 0.054], [x + 0.29 + lean, 1.38, 0.13, 0.042],
+          [x + 0.14 + lean, 1.84, 0.10, 0.032], [x + lean, 2.02, 0.08, 0.018]],
+          5, { color: 0x875635, colorTop: 0xd5a25a });
+        W.limb(x, 0.18, 0.18, x + lean, 2.02, 0.08, 0.014, 0.014, 3, { color: 0xf3dfae });
+      }
       basket(ps, 0, 0.5, 0, 0.9);
       for (let k = 0; k < 6; k++) W.limb(-0.08 + k * 0.03, 0.2, 0.5, -0.1 + k * 0.05, 0.8, 0.55, 0.01, 0.01, 3, { color: 0xe8d6a8 });
       ps.box(0, 0.7, 0, 0.8, 0.7, 0.2);
@@ -433,8 +445,16 @@ export function buildBoarRun(ps: PropSet, H: Heights): void {
       W.box(half * 2 + 0.8, 0.3, 0.3, [0, 4.3, 0], { color: C.timber });
       W.box(half * 1.6, 0.8, 0.08, [0, 3.65, 0.1], { color: C.clothGold, colorTop: 0xf3cf68 });
       // a carved boar's head over the middle
-      W.ico(0.45, 1, [0, 4.9, 0.1, 0, 0, 0, 1.2, 0.9, 1], { color: 0x6b4e34, colorTop: 0x8a6a48 });
-      for (const s of [-1, 1]) W.cone(0.08, 0.35, 5, [s * 0.25, 4.7, 0.5, -1.2, 0, s * -0.4], { color: 0xf2ead8 });
+      const oak = { color: 0x63402e, colorTop: 0xa4784e, flat: true };
+      W.ico(0.76, 1, [0, 4.86, 0.03, 0, 0, 0, 1.14, 0.82, 0.88], oak);
+      W.sweep([[0, 4.88, 0.28, 0.52], [0, 4.72, 0.65, 0.41], [0, 4.70, 1.0, 0.29]],
+        7, { color: 0x754d34, colorTop: 0xa77b55 });
+      for (const side of [-1, 1]) {
+        W.cone(0.25, 0.60, 4, [side * 0.46, 5.18, -0.05, -0.22, 0.58, -side * 0.43], oak);
+        W.sweep([[side * 0.31, 4.62, 0.64, 0.145], [side * 0.53, 4.55, 0.76, 0.125],
+          [side * 0.72, 4.67, 0.78, 0.086], [side * 0.77, 4.88, 0.73, 0.015]],
+          5, { color: 0xbd9158, colorTop: 0xf3d79e });
+      }
       bunting(ps, [-half, 4.1, 0.05], [half, 4.1, 0.05], 5101, 0.5);
     });
   }
