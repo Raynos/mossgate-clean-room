@@ -249,31 +249,51 @@ function buildReeds(seed: number): THREE.BufferGeometry {
   return g.build();
 }
 
-function buildFern(seed: number): THREE.BufferGeometry {
-  const g = new Geo();
-  const r = mulberry32(seed);
-  // A fern unrolls from its crown. Each frond has a raised midrib, opposing
-  // pinnae and a bending tip visible in silhouette beside the woodland path.
-  const pos: number[] = [];
-  for (let i = 0; i < 8; i++) {
-    const a = (i + r()*0.45) * Math.PI/4;
-    const dx = Math.cos(a), dz = Math.sin(a), length = 0.68 + r()*0.51;
-    const at = (t: number, side = 0, lift = 0): [number,number,number] => [
-      dx*t*length - dz*side, 0.05 + Math.sin(t*2.1)*length*0.66 + lift, dz*t*length + dx*side,
-    ];
-    for (let j = 0; j < 6; j++) {
-      const t = j/6, v = (j+1)/6, wing = 0.15 * Math.sin(Math.PI*(t+0.09));
+function buildFern(seed: number, distant = false): THREE.BufferGeometry {
+  const g = new Geo(), random = mulberry32(seed);
+  const pos: number[] = [], index: number[] = [];
+  for (let i = 0; i < 7; i++) {
+    const a = (i + random() * 0.44) * Math.PI * 2 / 7;
+    const dx = Math.cos(a), dz = Math.sin(a), length = 0.65 + random() * 0.46;
+    if (distant && i % 3 === 1) continue;
+    const tipLift = i % 3 === 0 ? 0.20 : 0;
+    // The rachis rises steeply from the root, arches, then falls at the tip.
+    function vertex(t: number, cross: number, lift: number) {
+      const height = 0.04 + (Math.sin(t * 2.72) * 0.55 + t * tipLift) * length;
+      pos.push(dx*t*length - dz*cross, height+lift, dz*t*length + dx*cross);
+      return pos.length/3 - 1;
+    }
+    const pairs = distant ? 4 : 6;
+    let stem = vertex(0,-0.009,0);
+    vertex(0,0.009,0);
+    for (let j = 0; j < pairs; j++) {
+      const t = 0.15 + j * 0.77 / pairs, end = t + 0.77 / pairs;
+      const next = vertex(end, -0.008*(1-t), 0);
+      vertex(end, 0.008*(1-t), 0);
+      index.push(stem,stem+1,next,stem+1,next+1,next);
+      stem = next;
+      const span = length * 0.185 * Math.sin((0.10 + t*0.87) * Math.PI);
       for (const side of [-1,1]) {
-        const base = at(t), edge = at(t+0.10, side*wing), tip = at(v);
-        if (side === 1) pos.push(...base,...edge,...tip);
-        else pos.push(...base,...tip,...edge);
+        const base = vertex(t,0,0);
+        const breadth = (distant ? 0.067 : 0.052) * (1-t*0.4);
+        vertex(t+0.04-breadth*0.5, side*span*0.56,0.007);
+        vertex(t+0.052,side*span*0.70,0.026);
+        vertex(t+0.05+breadth*0.5,side*span*0.61,-0.003);
+        vertex(t+0.10,side*span,-0.012);
+        const faces = [0,1,2, 0,2,3, 1,4,2, 2,4,3];
+        for(let k=0;k<faces.length;k+=3) {
+          index.push(base+faces[k],base+faces[side===1?k+1:k+2],base+faces[side===1?k+2:k+1]);
+        }
       }
     }
+    const tip = vertex(1.02,0,-0.023);
+    index.push(stem,stem+1,tip);
   }
   const fronds = new THREE.BufferGeometry();
-  fronds.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  fronds.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+  fronds.setIndex(index);
   fronds.computeVertexNormals();
-  g.add(fronds,{color:0x286947,colorTop:0x9ecb58,sway:[0,0.48]});
+  g.add(fronds,{color:0x396b49,colorTop:0x93b56b,sway:[0,0.45]});
   return g.build();
 }
 
@@ -334,7 +354,7 @@ export function buildFlora(H: Heights): Flora {
   field.define('bush', { geo: buildBush(5, false), far: farBush, lodAt: 52, mat: low, maxDist: 190, shadow: true });
   field.define('berry', { geo: buildBush(6, true), far: farBush, lodAt: 52, mat: low, maxDist: 190, shadow: true });
   field.define('reeds', { geo: buildReeds(7), mat: low, maxDist: 150 });
-  field.define('fern', { geo: buildFern(8), mat: low, maxDist: 120 });
+  field.define('fern', { geo: buildFern(8), far: buildFern(8, true), lodAt: 28, mat: low, maxDist: 120 });
   field.define('toadstool', { geo: buildToadstool(9), mat: toon({ vertexColors: true }), maxDist: 80 });
   field.define('heather', { geo: buildHeather(10), mat: low, maxDist: 150 });
   const petals = toon({vertexColors:true,wind:0.13,side:THREE.DoubleSide});

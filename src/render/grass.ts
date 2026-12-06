@@ -528,25 +528,28 @@ function flowerGeometry(species: number): THREE.BufferGeometry {
   // 2, the spike: bells hung round a spire, big at the foot and small at the tip, each a flared tube that looks out
   // and down, pale at its lip and deep at its throat; each closes to a bud where it hangs
   if (species === 2) {
-    const foot = 0.4, top = 0.78, bells = 7;
+    const foot = 0.4, top = 0.78, bells = 4;
     stem(2, top + 0.04);
     for (let i = 0; i < bells; i++) {
       const u = i / (bells - 1), y = foot + (top - foot) * u, k = 1 - u * 0.52, a = i * 2.4;
       const dx = Math.cos(a) * 0.64, dy = -0.77, dz = Math.sin(a) * 0.64, sx = -Math.sin(a), sz = Math.cos(a);
       // across the tube: s lies level, n is square to both and looks up and out
       const nx = -dy * sz, ny = dx * sz - dz * sx, nz = dy * sx;
-      // (lip: how much further the two lower corners of a ring hang than its upper one, the bell's lower lip)
-      const ring = (along: number, rad: number, petal: number, tones: [number, number, number], lip = 0): number => {
-        let first = -1;
-        for (let j = 0; j < 3; j++) {
-          const f = Math.PI / 2 + (j * Math.PI * 2) / 3, cs = Math.cos(f) * rad, sn = Math.sin(f) * rad, al = along + (j ? lip : 0);
-          const id = v(dx * al + sx * cs + nx * sn, y + dy * al + ny * sn, dz * al + sz * cs + nz * sn, 1, petal, 0, 2, y, tones[j]);
-          if (j === 0) first = id;
-        }
-        return first;
-      };
-      const b = ring(0.004, 0.014 * k, 0.8, [0.78, 0.5, 0.56]), m = ring(0.1 * k, 0.042 * k, 1, [1.12, 0.66, 0.84], 0.028 * k);
-      for (let j = 0; j < 3; j++) { const j2 = (j + 1) % 3; idx.push(b + j, m + j, m + j2, b + j, m + j2, b + j2); }
+      const point = (along: number, across: number, lift: number, tone: number) =>
+        v(dx * along + sx * across + nx * lift, y + dy * along + ny * lift,
+          dz * along + sz * across + nz * lift, 1, 1, 0, 2, y, tone);
+      const neck = point(0, 0, 0, 0.76), sides = 6;
+      for (let j = 0; j < sides; j++) {
+        const b = j * Math.PI * 2 / sides;
+        const lift = Math.sin(b), curl = j % 2 ? 0.94 : 1.06;
+        point((0.103 - lift * 0.016) * k * curl, Math.cos(b) * 0.049 * k,
+          lift * 0.051 * k, 0.95 + lift * 0.17);
+      }
+      const throat = point(0.049 * k, 0, 0, 0.39);
+      for (let j = 0; j < sides; j++) {
+        const left = neck + 1 + j, right = neck + 1 + (j + 1) % sides;
+        idx.push(neck, left, right, throat, right, left);
+      }
     }
     // two shut buds above the last bell
     for (let i = 0; i < 2; i++) {

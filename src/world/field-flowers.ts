@@ -2,28 +2,6 @@ import * as THREE from 'three';
 import { mulberry32 } from '../core/math';
 import { Geo } from '../art/geo';
 
-/** At field scale the pale flower face or upright purple raceme is still
- * several pixels wide, while gaps between individual petals are subpixel. */
-export function distantFieldFlowers(spikes: boolean): THREE.BufferGeometry {
-  const geo = new Geo();
-  const count = spikes ? 4 : 7;
-  const random = mulberry32(spikes ? 823 : 412);
-  for (let i = 0; i < count; i++) {
-    const angle = i * 2.4, reach = 0.20 + random() * 0.43;
-    const x = Math.cos(angle) * reach, z = Math.sin(angle) * reach;
-    const h = (spikes ? 0.69 : 0.35) + random() * 0.37;
-    geo.limb(x * 0.16, 0.03, z * 0.16, x, h, z, 0.029, 0.014, 3, { color: 0x769340 });
-    if (spikes) {
-      geo.cyl(0.025, 0.14, 0.37, 4, [x, h * 0.64, z, 0.12, angle, 0.07],
-        { color: 0x945a9f, colorTop: 0xe2b6eb, sway: [0.22, 0.50] });
-    } else {
-      geo.quad(0.31, 0.29, [x, h, z, -1.35, angle, 0.14],
-        { color: 0xd2bd8b, colorTop: 0xfff2c8, sway: [0.30, 0.50] });
-    }
-  }
-  return geo.build();
-}
-
 /** Broken slate emerging through a turf bank. Flat, distinct faces give the
  * warm lip and violet fracture plane different normals in real sunlight. */
 export function fieldStone(): THREE.BufferGeometry {
@@ -37,82 +15,133 @@ export function fieldStone(): THREE.BufferGeometry {
   return g.build();
 }
 
-/** A small perennial clump with one rooted crown. The sided petals and basal
- * leaves stay legible from an elevated camera after the fine grass fades. */
-export function fieldFlowers(spikes: boolean): THREE.BufferGeometry {
-  const pos: number[] = [],
-    colors: number[] = [],
-    sway: number[] = [],
-    index: number[] = [];
-  const ink = new THREE.Color(),
-    random = mulberry32(spikes ? 321 : 217);
-  const vertex = (x: number, y: number, z: number, color: number) => {
+/** Near and distant clumps share a seed, stem endpoints and crown silhouette. */
+export function fieldFlowers(spikes: boolean, distant = false): THREE.BufferGeometry {
+  const pos: number[] = [], colors: number[] = [], sway: number[] = [], index: number[] = [];
+  const ink = new THREE.Color(), random = mulberry32(spikes ? 321 : 217);
+  function vertex(x: number, y: number, z: number, color: number) {
     pos.push(x, y, z);
     ink.setHex(color, THREE.SRGBColorSpace);
     colors.push(ink.r, ink.g, ink.b);
     sway.push(Math.max(0, y) * 0.48);
     return sway.length - 1;
-  };
-  for (let i = 0; i < 9; i++) {
-    const a = i * 2.4,
-      x = Math.cos(a),
-      z = Math.sin(a),
-      length = 0.32 + random() * 0.45,
-      h = 0.11 + random() * 0.2;
-    const root = vertex(x * 0.08, 0, z * 0.08, 0x294b36);
-    vertex(x * length * 0.52 - z * 0.075, h, z * length * 0.52 + x * 0.075, 0x447345);
-    vertex(x * length * 0.55, h + 0.065, z * length * 0.55, 0x8ba94e);
-    vertex(x * length * 0.54 + z * 0.075, h - 0.012, z * length * 0.54 - x * 0.075, 0x51794a);
-    vertex(x * length, h * 0.82, z * length, 0x9db05b);
-    index.push(root, root + 1, root + 2, root + 2, root + 1, root + 4, root, root + 2, root + 3, root + 3, root + 2, root + 4);
   }
-  for (let j = 0; j < (spikes ? 4 : 7); j++) {
-    const a = j * 2.4 + random(),
-      reach = 0.18 + random() * 0.53,
-      x = Math.cos(a) * reach,
-      z = Math.sin(a) * reach;
-    const h = (spikes ? 0.72 : 0.34) + random() * 0.42;
-    for (const [dx, dz] of [
-      [0.013, 0],
-      [0, 0.013],
-    ]) {
-      const n = vertex(x * 0.16 - dx, 0, z * 0.16 - dz, 0x365a38);
-      vertex(x * 0.16 + dx, 0, z * 0.16 + dz, 0x365a38);
-      vertex(x, h, z, 0x91a255);
-      index.push(n, n + 1, n + 2);
+
+  // A raised vein runs from the crown to a drooping, rounded leaf tip.
+  // A second cross-section lets the margin bow away from the midrib.
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4, dx = Math.cos(a), dz = Math.sin(a);
+    const length = 0.31 + random() * 0.32, h = 0.10 + random() * 0.14;
+    if (distant) continue;
+    const leaf = (t: number, across: number, y: number, color: number) =>
+      vertex(dx * length * t - dz * across, y, dz * length * t + dx * across, color);
+    const base = leaf(0.08, 0, 0.02, 0x365741);
+    for (const [t, width, lift] of [[0.46, 0.065, h], [0.83, 0.043, h * 0.91]]) {
+      leaf(t, -width, lift - 0.027, 0x62824c);
+      leaf(t, 0, lift + 0.014, 0x869d5c);
+      leaf(t, width, lift - 0.015, 0x52764b);
+    }
+    const tip = leaf(1, 0.008, h * 0.68, 0x779253);
+    index.push(base,base+1,base+2,base,base+2,base+3,
+      base+1,base+4,base+2,base+4,base+5,base+2,base+2,base+5,base+3,base+5,base+6,base+3,
+      base+4,tip,base+5,base+5,tip,base+6);
+  }
+
+  function bell(x: number, y: number, z: number, bearing: number, r: number) {
+    const dx = Math.cos(bearing), dz = Math.sin(bearing);
+    // The tube points out and down. The lower lip flares; a recessed throat
+    // closes the back without covering the dark opening in frontal views.
+    const point = (along: number, across: number, lift: number, color: number) =>
+      vertex(x + dx * (along * 0.74 + lift * 0.67) - dz * across,
+        y - along * 0.67 + lift * 0.74,
+        z + dz * (along * 0.74 + lift * 0.67) + dx * across, color);
+    const n = distant ? 4 : 8;
+    const neck = point(0, 0, 0, 0xa47db0);
+    if (!distant) {
+      for (let j=0; j<n; j++) {
+        const a=2*Math.PI*j/n, cs=Math.cos(a), sn=Math.sin(a);
+        point(r*0.44, cs*r*0.46, sn*r*0.46, sn>0 ? 0xba93c6 : 0x805890);
+      }
+    }
+    const lip = neck + 1 + (distant ? 0 : n);
+    for (let j = 0; j < n; j++) {
+      const a = 2 * Math.PI * j / n;
+      const cs = Math.cos(a), sn = Math.sin(a);
+      const curl = j % 2 ? 0.94 : 1.08;
+      point(r * (0.95 - sn * 0.18) * curl, cs * r * 0.63, sn * r * 0.64,
+        sn > 0.1 ? 0xd0a6d9 : 0xb98bc5);
+    }
+    const throat = point(r * 0.43, 0, 0, 0x643f76);
+    for (let j = 0; j < n; j++) {
+      const a = lip + j, b = lip + (j + 1) % n;
+      if (distant) index.push(neck,a,b);
+      else index.push(neck,a-n,b-n,a-n,a,b,b-n,a-n,b);
+      index.push(throat,b,a);
+    }
+  }
+
+  const shoots = spikes ? 4 : 6;
+  for (let i = 0; i < shoots; i++) {
+    const a = i * 2.4 + random(), reach = 0.18 + random() * 0.48;
+    const x = Math.cos(a) * reach, z = Math.sin(a) * reach;
+    const h = (spikes ? 0.67 : 0.35) + random() * 0.38;
+    const root = pos.length / 3;
+    // A tapered triangular stalk retains width at the last bell in profile.
+    for (const t of [0, 1]) {
+      const thickness = t === 0 ? 0.016 : 0.010;
+      for (let j=0; j<3; j++) {
+        const angle = a + j*2*Math.PI/3;
+        vertex(x*(0.14+0.86*t) + Math.cos(angle)*thickness, h*t,
+          z*(0.14+0.86*t) + Math.sin(angle)*thickness, t ? 0x829057 : 0x557347);
+      }
+    }
+    for (let j=0; j<3; j++) {
+      const left=root+j, right=root+(j+1)%3;
+      index.push(left,left+3,right+3,left,right+3,right);
     }
     if (spikes) {
-      for (let k = 0; k < 6; k++) {
-        const s = 0.65 + k * 0.065,
-          b = k * 2.4 + a,
-          dx = Math.cos(b),
-          dz = Math.sin(b),
-          r = 0.125 - k * 0.011;
-        const cx = x * s,
-          cy = h * s,
-          cz = z * s;
-        const n = vertex(cx, cy + r * 0.32, cz, 0xbca4df);
-        vertex(cx + dx * r - dz * r * 0.52, cy - r * 0.15, cz + dz * r + dx * r * 0.52, 0xa383c7);
-        vertex(cx + dx * r * 1.14, cy - r * 0.87, cz + dz * r * 1.14, 0x885396);
-        vertex(cx + dx * r + dz * r * 0.52, cy - r * 0.17, cz + dz * r - dx * r * 0.52, 0xe3adeb);
-        index.push(n, n + 1, n + 2, n, n + 2, n + 3);
+      for (let k = 0; k < 4; k++) {
+        if (distant && k % 2 === 1) continue;
+        const t = 0.58 + k * 0.115;
+        bell(x * (0.14 + 0.86*t), h*t, z * (0.14 + 0.86*t),
+          a + k * 2.4, 0.129 - k * 0.013);
+      }
+      // A dry, ridged capsule remains on one spent stalk in each clump.
+      const spent = i === 2;
+      const bud = vertex(x,h+(spent ? 0.066 : 0.034),z,spent ? 0xb4a779 : 0xb4a7b1);
+      const foot = vertex(x,h-0.026,z,0x748152);
+      for (let j = 0; j < 5; j++) {
+        const b = a + j*2*Math.PI/5, w = spent ? 0.030 : 0.017;
+        vertex(x+w*Math.cos(b),h+0.009,z+w*Math.sin(b),
+          spent ? (j%2 ? 0xa29868 : 0x817849) : 0xa59a9b);
+      }
+      for (let j=0; j<5; j++) {
+        const left = foot+1+j, right = foot+1+(j+1)%5;
+        index.push(bud,left,right,foot,right,left);
       }
     } else {
-      const center = vertex(x, h + 0.018, z, 0xf6c446),
-        r = 0.11 + random() * 0.09;
-      const eye: number[] = [];
-      for (let k = 0; k < 7; k++) {
-        const b = (k * Math.PI * 2) / 7 + a,
-          dx = Math.cos(b),
-          dz = Math.sin(b);
-        const n = vertex(x + dx * r * 0.28, h, z + dz * r * 0.28, 0xcc9f36);
-        vertex(x + (dx * 0.82 - dz * 0.25) * r, h + 0.018 - dx * 0.037, z + (dz * 0.82 + dx * 0.25) * r, 0xf6ebca);
-        vertex(x + dx * r, h + 0.029 - dx * 0.041, z + dz * r, 0xfff7df);
-        vertex(x + (dx * 0.84 + dz * 0.24) * r, h + 0.018 - dx * 0.037, z + (dz * 0.84 - dx * 0.24) * r, 0xf0e4d6);
-        index.push(n, n + 1, n + 2, n, n + 2, n + 3);
-        eye.push(n);
+      const r = 0.116 + random()*0.048, petals = distant ? 5 : 7;
+      const center = vertex(x,h+0.027,z,0xd6a13d), eye: number[] = [];
+      for (let j=0;j<petals;j++) {
+        const b=a+j*2*Math.PI/petals, dx=Math.cos(b), dz=Math.sin(b);
+        const petal=(t:number,w:number,lift:number,color:number) =>
+          vertex(x+(dx*t-dz*w)*r,h+lift-t*dx*0.046,z+(dz*t+dx*w)*r,color);
+        const base=petal(0.27,0,0.012,0xe3bd63);
+        if (distant) {
+          petal(0.92,-0.32,0.021,0xffeed1);
+          petal(0.92,0.31,0.024,0xfff5df);
+          index.push(base,base+1,base+2);
+          eye.push(base);
+          continue;
+        }
+        petal(0.73,-0.21,0.013,0xeadfc7);
+        petal(0.97,-0.12,0.024,0xfff1da);
+        petal(0.98,0.11,0.026,0xfff7df);
+        petal(0.74,0.21,0.014,0xe9deca);
+        index.push(base,base+1,base+2,base,base+2,base+3,base,base+3,base+4);
+        eye.push(base);
       }
-      for (let k = 0; k < eye.length; k++) index.push(center, eye[k], eye[(k + 1) % eye.length]);
+      for(let j=0;j<petals;j++) index.push(center,eye[j],eye[(j+1)%petals]);
     }
   }
   const g = new THREE.BufferGeometry();
@@ -122,4 +151,8 @@ export function fieldFlowers(spikes: boolean): THREE.BufferGeometry {
   g.setIndex(index);
   g.computeVertexNormals();
   return g;
+}
+
+export function distantFieldFlowers(spikes: boolean): THREE.BufferGeometry {
+  return fieldFlowers(spikes, true);
 }
