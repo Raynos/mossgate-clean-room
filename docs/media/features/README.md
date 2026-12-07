@@ -36,7 +36,7 @@ Re-shoot: `node tools/media/shoot.mjs features/` (see `../README.md`). Captions 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The hero beside the Gate Brazier with the flame on his staff, the bowl burning, the stall and barrels by the gate.
+- **What:** The hero beside the Gate Brazier, its bowl just lit, "Gate Brazier lit. The morning spreads." in the log on desktop, the stall and cottages by the gate.
 - **Where:** The Hollow's south gate, the Gate Brazier left dark, a flame carried on the staff; act tapped beside it.
 - **Why:** Fires are the zone's whole idea: carry a flame and light the land awake (ZONE-DESCRIPTION.md, "Light wakes the land").
 
@@ -216,7 +216,7 @@ Re-shoot: `node tools/media/shoot.mjs features/` (see `../README.md`). Captions 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The walking hill up close: its mossy green back with trees on top and its long stone legs striding over the slope, a bush with hanging fronds at its feet and the Drift's hoops in the sky beyond.
+- **What:** The walking hill up close: its round mossy back with trees on top and its long mossy legs striding over the slope, a bush with hanging fronds at its feet and the Drift's hoops in the sky beyond.
 - **Where:** The east of the zone near (222, 68), 45 m from the hill spirit; every take starts it 185 m along its round, near (182, 48), so all three catch it at the same place. The lens is 16 m up, over the near slope.
 - **Why:** A spirit as big as a hill strides the east of the zone; climb on (src/game/happenings.ts).
 
