@@ -38,11 +38,12 @@
   };
 
   T.shots.push(
-    // the Hollow at first light, the lens drifting in over the pond
+    // the Hollow at first light, the lens drifting in over the pond from the north-east slope (the bearing of
+    // zone/hollow-from-above; the old south-east path flew into an oak crown planted on that slope)
     { name: 'hollow-dawn', hour: 6.6, dur: 4.5, async setup(M, A) {
       late(A); A.clear(); A.place(2, 30, Math.PI);
-      const gy = A.ground(0, 0);
-      move(M, [52, gy + 30, 50], [38, gy + 20, 36], [0, gy, 0], [-4, gy + 2, -6], 4.8, T.pick(50, 66));
+      const gy = A.ground(0, 0), b = 2.6, at = (d, up) => { const x = Math.sin(b) * d, z = 2 + Math.cos(b) * d; return [x, Math.max(A.ground(x, z), gy) + up, z]; };
+      move(M, at(76, 30), at(60, 22), [0, gy, 2], [-2, gy + 1, 0], 4.8, T.pick(50, 66));
       await M.secs(0.3);
     }, async action(M) { await M.secs(4.5); } },
     // a flame carried to the dark Gate Brazier
