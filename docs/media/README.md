@@ -43,15 +43,16 @@ caption says so and starts "Weak:".
 | [hud/](hud/README.md)           | The HUD in three layouts; every panel |
 | [combat/](combat/README.md)     | Weapons, every enemy kind, elites     |
 | [features/](features/README.md) | One showcase per system               |
+| [cast/](cast/README.md)         | The lamplighter, full figure          |
 | [clips/](clips/README.md)       | Gameplay videos, 10 s or less         |
 | [trailer/](trailer/README.md)   | Two trailers, landscape and portrait  |
 
-In all: 151 stills (zone 50, golden 18, HUD 26, combat 34, features
-23), each shot in portrait, landscape and desktop (453 takes), 17
-clips with their posters and 4 trailers, about 116 MB: stills 49 MB
-(zone 16, golden 5, HUD 8, combat 12, features 8), clips 24 MB and
-trailers 44 MB. All of it is from one build, `f985a3c` (see "How it
-was shot").
+In all: 153 stills (zone 50, golden 18, HUD 26, combat 34, features
+23, cast 2), each shot in portrait, landscape and desktop but one
+(457 takes), 17 clips with their posters and 4 trailers, about 126 MB:
+stills 56 MB (zone 18, golden 6, HUD 9, combat 13, features 9, cast
+1), clips 26 MB and trailers 45 MB. All of it is from one build,
+`7d734bd` (see "How it was shot").
 
 ## What is not here yet
 
@@ -83,6 +84,10 @@ was shot").
 ## Below the floor
 
 None. Every section is at or above its floor.
+
+## Single-view shots
+
+- `cast/character-sheet-plate`: The landscape plate is printed in every Character menu layout.
 
 ## Hooks added
 
@@ -124,19 +129,19 @@ layout. What the game had no switch for is done page-side in
 ## How it was shot
 
 Every section, stills, clips and trailers alike, is shot from one
-production build, `f985a3c`, on 2026-12-04, so every picture shows the
-same game. It has every look change of the V2 night: the moss on stone
-tops, the painted hides and cloth, the ford, the beacon towers, the
-bog's banks and its tall reed beds, the giant toadstools, the Great
-Barrow's cutting and its throat drawn from afar, the far tree crowns,
-lichen on standing stones, the rebuilt meadow flowers, the shut
-flowers and dark garland at night, the well-house's thatch, the new
-roots, the dry-brush edge where the woken paint meets the sleeping
-land, and the flare when a fire catches. It also has the boss balance,
-the arrow's newest routes (round the quarry's stair tower, the stile
-and the glide landings), the talk shot
-that frames the speaker from its first frame, and the camera at the
-well-house rope.
+production build, `7d734bd`, on 2026-12-07, so every picture shows the
+same game. It is the Cel Adventure look (`docs/CEL-ADVENTURE-PLAN.md`):
+broad cel light with sky-coloured shade, the paper-to-colour wake, the
+reshaped lamplighter (cap, hair, face, mantle and boots), turf roofs
+with dormers and hanging flowers, the masonry shrine and its foxgloves,
+the pond garden, the leaf and sprout spirit of the shelter scene, the
+grouped oak crowns and field flowers, the dark stone beacon towers,
+the giant's boots, the paved cave floors, the mill's iron and stone,
+and the Long Stair's landings. Every lens is the one the last library
+used; only the trailer's opening move was re-aimed (it flew into an
+oak crown on the south-east slope, so it now comes in from the
+north-east, the bearing of `zone/hollow-from-above`), and the two
+`cast/` studies of the lamplighter are new.
 
 - **Stills** are shot three times, once per layout, each with that
   layout's own HUD: 402x874 portrait and 874x402 landscape (both
@@ -209,4 +214,6 @@ what its caption says.
 
 Sizes: this folder is in git, so keep stills at phone resolution (JPEG
 q80), clips under about 3 MB each, trailers under 15 MB, and the whole
-folder under 120 MB.
+folder under 120 MB. At `7d734bd` it is about 126 MB without `v2/`:
+the cel look's denser detail makes each still about 15% bigger at the
+same quality, and two cast stills were added.
