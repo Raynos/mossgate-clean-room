@@ -40,9 +40,8 @@ hedge and roar effects on the cuts.
   its place; the edit is `tools/media/trailer/cuts.json`.
 - Why: a lamplighter wakes a sleeping land by lighting its fires,
   above the hills and under them (ZONE-DESCRIPTION.md).
-- Weak: the meadow shot is hazy and flat, the staff fight is small in
-  the frame, and in portrait the millrace shot passes under the mill
-  bridge's shadow for a moment.
+- Weak: the staff fight and the Bellwether's charge are small in the
+  frame, and the giant's shot is pale stone on pale stone.
 
 ![Poster, 30 s portrait](mossgate-30s-portrait-poster.jpg)
 
