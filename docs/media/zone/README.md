@@ -103,7 +103,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The Kettle and Wick's long turf-roofed front with red shutters, Dunmow the innkeeper outside, the hero on the grass by a lamp post.
+- **What:** The Kettle and Wick's turf roof with its two dormers and hanging flowers over the red shutters, Dunmow the innkeeper at the door, Rosalind Wick and Tuft by the brazier, the hero in the foxgloves in front.
 - **Where:** Mossgate Hollow, the inn at (-11.5, -17.6), north-west of the pond.
 - **Why:** The inn has a hearth to rest by and the trophy wall for bounties (ZONE-DESCRIPTION.md, "In the Hollow").
 
@@ -123,7 +123,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Bryony's stable under its rounded turf roof, Bryony and Fennick with quest marks over them, the hero walking up.
+- **What:** Bryony's stable under its rounded turf roof with Bryony and her quest mark at the door, Mabyn Cole and Marigold Quill on the grass, the hero walking up.
 - **Where:** Mossgate Hollow, the stable at (20, 11), east of the pond.
 - **Why:** The loaner boar for the Boar Run and a sty for the boar you win over (ZONE-DESCRIPTION.md, "In the Hollow").
 
@@ -313,7 +313,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Weak: the morning haze flattens it. The crag's stepped rock and grass ledges with a few pines, a hoop of the drift course above.
+- **What:** Weak: the pale rock and yellow grass flatten it. The crag's stepped rock and grass ledges with a few pines, the course's flags and a gate on a ledge partway up.
 - **Where:** Beacon Ridge, Hob's Crag at (-66, -108), north-west of the Hollow.
 - **Why:** A climbing crag of root holds and ledges with a lookout bench at the top (src/data/roster.ts, COURSES).
 
@@ -333,7 +333,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The tall white beacon tower on the summit, its fire burning, the sky around it.
+- **What:** The tall dark stone beacon tower on the summit, slit windows up its courses and its fire burning in the crown, the sky around it.
 - **Where:** Beacon Ridge, the High Beacon at (-204, -204), the zone's highest point, near the cube's top.
 - **Why:** Lighting it breaks the morning over the whole zone (ZONE-DESCRIPTION.md, "Morning breaks"; src/game/happenings.ts).
 
@@ -453,7 +453,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Elder Rootwhistle's tag over a root-pillar stall, lantern strings and purple and green caps, the hero on the sandy floor.
+- **What:** The hero by the Market Hearth's stacked timbers, its fire behind them, lantern strings over the stalls and purple and teal caps round the square.
 - **Where:** The Lantern Market, the Market Hearth at (-52, 18).
 - **Why:** The hearth whose fire is carried to the Glowworm Sky (src/sim/quests/content/main.ts).
 
@@ -463,7 +463,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The hero small under a roof of glowworm stars, a blue-capped toadstool and crystals round him.
+- **What:** The hero small beside the stem of a giant purple-capped toadstool, a roof of glowworm stars, blue caps and crystals round him.
 - **Where:** The Glowworm Caves, round (115, -100), under the quarry.
 - **Why:** A cave roof full of glowworms like stars (src/world/undergrowth.ts, the stars).
 
@@ -523,7 +523,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Tall carved stones and blue banners round the hall, a hanging ring of lights, the hero in the middle.
+- **What:** Tall carved stones with gold and blue banners round the hall, a hanging ring of candles, a fire in the floor, the hero by a banded pillar.
 - **Where:** The Barrow Roads, the King's Hall at (-140, 120), the Great Barrow's heart.
 - **Why:** Where the Sleeper King lies, the Great Barrow's boss (src/game/trials.ts).
 
@@ -533,7 +533,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The Long Stair's steps climbing into a dark tunnel, blue crystals and a blue toadstool beside them.
+- **What:** The Long Stair's steps climbing into a violet tunnel, tall crystals and small blue caps beside them.
 - **Where:** The Long Stair, from the well-house in the Hollow down to the Cold Hearth. The desktop take looks up less, so the hero clears the HUD.
 - **Why:** The deepest road, down to the cube's floor (src/world/under.ts, the stair tunnels).
 
@@ -543,7 +543,7 @@ Re-shoot: `node tools/media/shoot.mjs zone/` (see `../README.md`). Captions live
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The hero in a grey-blue cavern, low standing stones round the cold hearth behind him.
+- **What:** The hero in a grey-blue cavern, low standing stones round the hearth ahead of him; the hearth burns because the staged save has every fire lit.
 - **Where:** The Cold Hearth at (100, 32), the bottom of the zone.
 - **Why:** The first fire the hills ever had, long gone out, where the final boss sleeps (src/data/roster.ts, the story bible).
 
