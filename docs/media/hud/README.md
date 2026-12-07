@@ -119,7 +119,7 @@ Re-shoot: `node tools/media/shoot.mjs hud/` (see `../README.md`). Captions live 
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Wren in her purple hat framed above the talk box, her line ("Something under us is cross. We'll deal with it. Tea first.") and three choices under it; the hero's shoulder at the right on desktop and in landscape, where the box's top edge crosses her chin.
+- **What:** Wren in her purple hat framed above the talk box, her line ("Morning's back. I'm not taking it for granted ever again.") and three choices under it (Carry the Flame, The Long Stair, Farewell); the hero's shoulder and hat at the right on desktop and in landscape.
 - **Where:** Mossgate Hollow, the talk box open on Wren Tallow by the Pondside Brazier; late save. The lens is the game's own talk shot, not a held one.
 - **Why:** Folk talk in a box with choices: new quests, quests under way, farewell (src/ui/win-dialogue.ts); the camera leaves the hero's back and frames the speaker above the box from the first frame (src/game/talkcam.ts).
 
