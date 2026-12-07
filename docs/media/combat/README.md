@@ -237,7 +237,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** Road Bogles with their bronze blades on the hero in the King's Hall, a crowned figure in the hall behind; in portrait two are on him and a hit (a 75) lands, on desktop one stands at his right.
+- **What:** Road Bogles with their bronze blades on the hero in the King's Hall, the Sleeper King standing in the hall behind; on desktop two are on him over an orange strike line; in portrait and landscape one is at his side by the frame's lower edge, half under the buttons.
 - **Where:** The King's Hall on the Barrow Roads (-150, 118), under the downs. Spawned at their band, set on the hero. The portrait and landscape takes turn the lens a long way round and stand it back, so the bogles at the hero's side are in frame.
 - **Why:** The barrow road haunters.
 
@@ -357,7 +357,7 @@ Re-shoot: `node tools/media/shoot.mjs combat/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The Sleeper King, a crowned sheet ghost, over the hero on the hall floor with his orange sweep round them, his bar at the top; in the landscape take he stands at the hero's left, close to the lens, his blade raised.
+- **What:** The Sleeper King, a crowned sheet ghost, over the hero on the hall floor with his orange sweep round them, his bar at the top; in the landscape take he stands ahead of the hero at the end of his orange strike line.
 - **Where:** The King's Hall on the Barrow Roads (-150, 118), his own hall; spawned 9 m ahead and set on the hero, a boss at its own level. The landscape take looks along the hero's back from further out, so the king at his side stays in frame.
 - **Why:** The barrow's boss, level 18. Elites and bosses take the big bar.
 
