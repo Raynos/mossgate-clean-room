@@ -171,7 +171,7 @@ Re-shoot: `node tools/media/shoot.mjs golden/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** A roof of glowworm stars, a blue-capped toadstool and crystals round the hero.
+- **What:** A roof of glowworm stars, the stem of a giant purple-capped toadstool, blue caps and crystals round the hero.
 - **Where:** The boom behind the hero at (100, -104) in the Glowworm Caves, looking up.
 - **Why:** Glowing roots, glowworms and warm firelight under the hills (ZONE-DESCRIPTION.md, "Look").
 
@@ -191,7 +191,7 @@ Re-shoot: `node tools/media/shoot.mjs golden/` (see `../README.md`). Captions li
 
 (portrait 402x874; landscape 874x402; desktop 1440x900)
 
-- **What:** The cold hearth in its cavern, standing stones round it.
+- **What:** The hearth in its cavern, burning (the staged save has every fire lit), standing stones round it and the Long Stair's violet mouth behind.
 - **Where:** The boom behind the hero at (84, 16), at the bottom of the zone.
 - **Why:** Where the final boss sleeps (src/data/roster.ts, the story bible).
 
