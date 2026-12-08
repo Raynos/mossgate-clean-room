@@ -90,6 +90,12 @@ export class Sim implements QuestHost {
   /** Start over has wiped the save: nothing more is written until the page reloads. */
   private wiped = false;
   /**
+   * The save under SAVE_KEY is a newer build's (a higher version: several builds share one origin, and an older
+   * one may be cached). It is left alone: not loaded, not removed, never written over, and neither are its side
+   * slots (`newer` tells their writers). This session plays a fresh game that keeps nothing.
+   */
+  newer = false;
+  /**
    * The stamp of the world this session plays in (worldStamp, src/game/world-stamp.ts), set by the game
    * once the world is built. Every save carries it.
    */
@@ -580,6 +586,7 @@ export class Sim implements QuestHost {
     } catch {
       raw = null;
     }
+    if (raw !== null && newerSave(raw)) { this.newer = true; this.wiped = true; return false; }
     if (raw !== null && this.importJson(raw)) return true;
     // no save, or one we will not read: the side slots (the quest log's own, the trials', the Giant's,
     // the course splits) cannot stand alone
@@ -618,7 +625,8 @@ export class Sim implements QuestHost {
     this.where = null;
     this.savedWorld = null;
     this.wiped = true;
-    dropProgress(this.storage);
+    // (a newer build's save is not this one's to drop)
+    if (!this.newer) dropProgress(this.storage);
   }
 
   exportJson(): string {
@@ -810,4 +818,12 @@ export class Sim implements QuestHost {
   private toast(text: string, kind: GameEvents['toast']['kind'] = 'info'): void {
     this.bus.emit('toast', { text, kind });
   }
+}
+
+/** A save written by a newer build: an envelope whose version is a number above SAVE_VERSION. */
+export function newerSave(raw: string): boolean {
+  try {
+    const v = (JSON.parse(raw) as { v?: unknown } | null)?.v;
+    return typeof v === 'number' && v > SAVE_VERSION;
+  } catch { return false; }
 }

@@ -48,7 +48,11 @@ void AROUND;
 // its 60 degree west face, where nobody can walk; they now also cross the Tor path, which is cut into the slope
 // below the face, and the walker stops at the path's uphill bank as well as at the face. The way up is the path,
 // walked as a road above, docs/PLAYTHROUGH-R1.md, problem 22.)
-const CEILING = { roads: 19, places: 107, props: 38 };
+// (and 107 to 109, once more, when the walked world became the browser's, 2026-12-08: snagwalk.ts now lays the
+// giant thistles and the course posts the game grows after the world is built (placed.ts). A thistle stands on the
+// hilltop at (-130, 90) that the straight line from the Toadstool Dell to the Ninewicks fire crosses; the walker
+// stops at its stalk, as a hero walking that line blind would. It was always there: the test world now sees it.)
+const CEILING = { roads: 19, places: 109, props: 38 };
 
 let w: SnagWorld;
 const roadSnags: Snag[] = [];

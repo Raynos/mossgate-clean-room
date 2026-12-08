@@ -7,6 +7,7 @@
 // The look of the bar (a rope and Wren's lantern across the door) is the lead's: read `STAIR_BAR.barred` each frame.
 import type RAPIER from '@dimforge/rapier3d-compat';
 import { WELL } from '../world/under';
+import { stairBarBox } from './placed';
 import type { Game, GameSystem } from './game';
 
 /** The chapter that sends the hero down the Long Stair. */
@@ -56,7 +57,7 @@ export class StairBar implements GameSystem {
     STAIR_BAR.barred = !stairOpen(g.quests);
     const want = STAIR_BAR.barred && barSolid(p.x, p.y, p.z, this.ground);
     // (it closes behind a hero coming out only once they are a step clear of the doorway)
-    if (want && !this.body && !inDoorway(p.x, p.z)) this.body = g.physics.addBox(STAIR_DOOR.x - 0.1, this.ground + 1.4, STAIR_DOOR.z, 0.15, 1.7, STAIR_DOOR.half + 0.15);
+    if (want && !this.body && !inDoorway(p.x, p.z)) { const b = stairBarBox(STAIR_DOOR, this.ground); this.body = g.physics.addBox(b.x, b.y, b.z, b.hx, b.hy, b.hz); }
     else if (!want && this.body) { g.physics.remove(this.body); this.body = null; }
     // a hero held at the rope is seen from the yard, the door and the rope past him: with the view along the house's
     // front its boom ran into the doorway's bar and the lens closed in to a metre behind the hood

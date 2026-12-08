@@ -11,8 +11,7 @@ import { angleDelta, clamp, damp, lerp, TAU } from '../core/math';
 import type { LoopHandle } from '../audio/audio';
 import { castShadow } from '../render/engine';
 import { Shape } from '../render/fx';
-import { zoneAt } from '../world/layout';
-import { POI_AT } from './data/population';
+import { thistleSpots, thistleStalk } from './placed';
 import type { Game, GameSystem } from './game';
 import type { InteractHandle } from './interact';
 
@@ -75,24 +74,8 @@ export class Travel implements GameSystem {
   // ================================================================ thistles
   private plantThistles(): void {
     const g = this.g, H = g.world.H;
-    // hilltops: higher than everything 40 m around
-    const found: { x: number; z: number; p: number }[] = [];
-    for (let x = -230; x <= 230; x += 10) for (let z = -230; z <= 230; z += 10) {
-      const h = H.h(x, z);
-      if (h < g.world.waterAt(x, z) + 1 || zoneAt(x, z) === 'hollow') continue;
-      let ring = 0, top = true;
-      for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; const r1 = H.h(x + Math.cos(a) * 14, z + Math.sin(a) * 14), r2 = H.h(x + Math.cos(a) * 40, z + Math.sin(a) * 40); if (r1 > h + 0.3) top = false; ring += r2; }
-      if (top) found.push({ x, z, p: h - ring / 8 });
-    }
-    found.sort((a, b) => b.p - a.p);
-    const keep: { x: number; z: number }[] = [{ x: -148, z: -177 }, { x: -66, z: -110 }];
-    const far = (c: { x: number; z: number }, d: number) => keep.every((k) => Math.hypot(k.x - c.x, k.z - c.z) > d);
-    // one within a short walk of the Hollow, for the first lesson: on Thistle Hill, where Thistledown and Tusk points
-    const hill = POI_AT.thistle_hill;
-    const near = hill ? { x: hill[0], z: hill[1] } : found.find((c) => Math.hypot(c.x, c.z) < 135 && Math.hypot(c.x, c.z) > 45);
-    if (near) keep.push(near);
-    for (const c of found) { if (keep.length >= 20) break; if (c.p > 4 && far(c, 62)) keep.push(c); }
-    for (const c of keep) this.addPatch(c.x, H.h(c.x, c.z), c.z);
+    // hilltops: higher than everything 40 m around (placed.ts)
+    for (const c of thistleSpots(H, (x, z) => g.world.waterAt(x, z))) this.addPatch(c.x, H.h(c.x, c.z), c.z);
   }
 
   /** Grow a giant thistle here. */
@@ -105,7 +88,7 @@ export class Travel implements GameSystem {
     g.engine.scene.add(plant, head);
     const p: Patch = { x, y, z, yaw, plant, head, ripe: 1 };
     this.patches.push(p);
-    g.physics.addProps([{ type: 'cyl', x, y: y + 1, z, r: 0.16, hh: 1 }]);
+    g.physics.addProps([thistleStalk(x, y, z)]);
     // a hilltop thistle can grow at a beacon's foot (Sedge Tor's does): with a flame in hand, the cold fire is what you came for
     const fires = [...g.world.fires.all()].filter((f) => !f.under && Math.hypot(f.pos.x - x, f.pos.z - z) < 9);
     g.interact.add({
@@ -304,6 +287,16 @@ export class Travel implements GameSystem {
     this.boarIn = 0; this.boarOut = 30;
     b.anim.mode = 'idle';
     g.sfx('ui_equip'); g.sfx('boar_squeal', x, this.boarAt.y, z, 0.8);
+  }
+
+  /**
+   * Let go of the hero for the menu's Unstuck: off the boar (not the stable's loaner on a course: the course owns
+   * that ride), out of a glide. True if a ride ended.
+   */
+  release(): boolean {
+    if (this.riding && !this.loaner) { this.dismount(); return true; }
+    if (this.gliding) { this.endGlide('drop'); return true; }
+    return false;
   }
 
   /** A boar is out with you: ridden, coming to the whistle or waiting where you left him. */

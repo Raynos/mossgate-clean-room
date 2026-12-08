@@ -1,6 +1,7 @@
 // Rapier world: the land as a trimesh, props as boxes and cylinders, and a
 // kinematic character controller for the player.
 import RAPIER from '@dimforge/rapier3d-compat';
+import { insideMesh, lineClear, overlapsInto, type P3 } from './neverstuck';
 import type { Collider as PropCollider } from '../art/kit';
 import type { TrunkCollider } from '../world/flora';
 import { CELL, GRID_N, HOLE_A, HOLE_B, Heights } from '../world/heights';
@@ -14,6 +15,8 @@ export const GROUP_PROP = 0x0004; // dynamic toys: barrels, hay wheels, logs
 export const GROUP_SENSOR = 0x0008;
 const groups = (member: number, filter: number) => (member << 16) | filter;
 const IDENTITY = { x: 0, y: 0, z: 0, w: 1 };
+/** the feet ball (Physics.feetSunk): its radius and its centre over the feet */
+const FEET_R = 0.2, FEET_UP = 0.21;
 
 export class Physics {
   world!: RAPIER.World;
@@ -49,14 +52,64 @@ export class Physics {
       if (!(cut & HOLE_B)) idx.push(b, c, d);
     }
     const desc = RAPIER.ColliderDesc.trimesh(verts, new Uint32Array(idx)).setCollisionGroups(groups(GROUP_WORLD, 0xffff)).setFriction(0.9);
-    this.world.createCollider(desc);
+    this.surfaces.add(this.world.createCollider(desc).handle);
     // the edge of the world: four tall soft walls just inside the cube
     const wall = (x: number, z: number, hx: number, hz: number) => this.world.createCollider(RAPIER.ColliderDesc.cuboid(hx, 300, hz).setTranslation(x, 250, z).setCollisionGroups(groups(GROUP_WORLD, 0xffff)));
     wall(0, -HALF - 1, HALF + 4, 2); wall(0, HALF + 1, HALF + 4, 2); wall(-HALF - 1, 0, 2, HALF + 4); wall(HALF + 1, 0, 2, HALF + 4);
   }
 
-  addTrimesh(verts: Float32Array, idx: Uint32Array): RAPIER.Collider {
-    return this.world.createCollider(RAPIER.ColliderDesc.trimesh(verts, idx).setCollisionGroups(groups(GROUP_WORLD, 0xffff)).setFriction(0.9));
+  /**
+   * A trimesh. `surface`: a sheet of the land (the terrain, a cave's shell), open, with its own inside test
+   * (openground.ts inHill); anything else is a closed mesh whose inside insideMesh() looks for.
+   */
+  addTrimesh(verts: Float32Array, idx: Uint32Array, surface = true): RAPIER.Collider {
+    const c = this.world.createCollider(RAPIER.ColliderDesc.trimesh(verts, idx).setCollisionGroups(groups(GROUP_WORLD, 0xffff)).setFriction(0.9));
+    (surface ? this.surfaces : this.meshes).add(c.handle);
+    return c;
+  }
+
+  /** the land's open sheets (terrain, cave shells), by handle: never a volume to be inside of */
+  readonly surfaces = new Set<number>();
+  /** every other trimesh (a closed solid built as a mesh): Rapier sees only its skin (neverstuck.ts) */
+  readonly meshes = new Set<number>();
+  private notSurface = (c: RAPIER.Collider): boolean => !this.surfaces.has(c.handle);
+
+  /**
+   * The closed mesh (x, y, z) is inside, or null: ray-crossing parity per mesh (neverstuck.ts insideMesh). Rapier's
+   * overlap tests see only a trimesh's skin. The land's sheets are left out (inHill is their test). Free while
+   * the zone has no closed mesh, which today it has not: every prop is a box, a ramp or a cylinder.
+   */
+  insideMesh(x: number, y: number, z: number): RAPIER.Collider | null {
+    for (const h of this.meshes) if (!this.world.getCollider(h)) this.meshes.delete(h);
+    if (!this.meshes.size) return null;
+    return insideMesh(RAPIER, this.world, x, y, z, groups(GROUP_SENSOR, GROUP_WORLD | GROUP_PROP), this.notSurface);
+  }
+
+  private feet: RAPIER.Ball | null = null;
+  /**
+   * Feet sunk into something: a ball of 0.2 m, its bottom 1 cm over the feet. It sits inside the capsule's foot,
+   * so standing on anything (the controller keeps a 4 cm skin) it touches nothing; it catches feet sunk the
+   * few centimetres the capsule test (5 cm up) cannot see.
+   */
+  feetSunk(x: number, y: number, z: number): boolean {
+    this.feet ??= new RAPIER.Ball(FEET_R);
+    return !!this.world.intersectionWithShape({ x, y: y + FEET_UP, z }, IDENTITY, this.feet, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP_PLAYER, GROUP_WORLD | GROUP_PROP), this.playerCollider);
+  }
+
+  /** Add to `out` every solid the hero's body at (x, y, z) is in (capsule, feet ball): the rescue may pass those. */
+  embeddingOf(x: number, y: number, z: number, out = new Set<number>()): Set<number> {
+    const f = groups(GROUP_PLAYER, GROUP_WORLD | GROUP_PROP);
+    overlapsInto(RAPIER, this.world, x, y + FEET_UP, z, FEET_R, f, out);
+    for (const up of [0.3, 0.75, 1.2]) overlapsInto(RAPIER, this.world, x, y + up, z, this.capsuleR, f, out);
+    if (this.playerCollider) out.delete(this.playerCollider.handle);
+    const m = this.insideMesh(x, y + 0.9, z);
+    if (m) out.add(m.handle);
+    return out;
+  }
+
+  /** Nothing solid on the line from a to b but the colliders in `skip` (the ones the hero stands in). */
+  lineClear(a: P3, b: P3, skip: ReadonlySet<number>): boolean {
+    return lineClear(RAPIER, this.world, a, b, groups(GROUP_SENSOR, GROUP_WORLD | GROUP_PROP), skip);
   }
 
   addProps(list: PropCollider[]): void {

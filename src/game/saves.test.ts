@@ -87,8 +87,8 @@ describe('the save envelope', () => {
     expect(b.where).toEqual({ x: 10, y: 236, z: 20, yaw: 1 });
   });
 
-  it('a save of another version is dropped, key and all, never half-loaded', () => {
-    for (const v of [SAVE_VERSION - 1, SAVE_VERSION + 1, undefined, '2']) {
+  it('a save of an older version (or none) is dropped, key and all, never half-loaded', () => {
+    for (const v of [SAVE_VERSION - 1, 1, undefined, '2', '3']) {
       const { m, b } = saved((e) => { e.v = v; });
       m.setItem(QUESTS_KEY, '{}');
       expect(b.load()).toBe(false);
@@ -225,10 +225,19 @@ describe('the unstuck watch', () => {
     return why;
   };
 
-  it('standing on open ground is not stuck, and is kept as the last safe spot', () => {
+  it('standing on open ground is not stuck, and is kept as the last safe spot once walked off', () => {
     const watch = new StuckWatch(w);
     expect(run(watch, body(), 3)).toBeNull();
-    expect(watch.lastSafe).not.toBeNull();
+    // (not yet: a spot is kept only once the hero has walked off it, so a trap is never kept)
+    expect(watch.lastSafe).toBeNull();
+    const here = watch.pending!;
+    expect(here).not.toBeNull();
+    expect(run(watch, body({ pos: { x: 4, y: W.H.h(4, 21) + 0.05, z: 21 } }), 0.5)).toBeNull();
+    expect(watch.lastSafe).toEqual(here);
+    // put somewhere (a wake, a rescue): nothing is safe until walked again
+    watch.moved();
+    expect(watch.lastSafe).toBeNull();
+    expect(watch.pending).toBeNull();
   });
 
   it('buried in a solid, pushing or not, for half a second: freed to open ground', () => {
@@ -303,11 +312,20 @@ describe('the unstuck watch', () => {
   it('the last safe spot is never in a solid, under water or afloat', () => {
     const watch = new StuckWatch(w);
     run(watch, body(), 1);
+    run(watch, body({ pos: { x: 4, y: W.H.h(4, 21) + 0.05, z: 21 } }), 1);
     const safe = watch.lastSafe;
+    expect(safe).not.toBeNull();
     const trunk = W.props.find((p) => p.label.startsWith('tree trunk'))!.c as { x: number; y: number; z: number; hh: number };
-    run(watch, body({ pos: { x: trunk.x, y: trunk.y - trunk.hh + 0.1, z: trunk.z } }), 0.4);
-    run(watch, body({ swimming: true, pos: { x: 40, y: 230, z: 80 } }), 1);
-    expect(watch.lastSafe).toEqual(safe);
+    const inTrunk = { x: trunk.x, y: trunk.y - trunk.hh + 0.1, z: trunk.z }, afloat = { x: 40, y: 230, z: 80 };
+    run(watch, body({ pos: inTrunk }), 0.4);
+    run(watch, body({ swimming: true, pos: afloat }), 1);
+    run(watch, body({ pos: { x: 3, y: W.H.h(3, 21) + 0.05, z: 21 } }), 1);
+    for (const s of [watch.lastSafe, watch.pending]) {
+      if (!s) continue;
+      expect(s).not.toEqual(inTrunk);
+      expect(s).not.toEqual(afloat);
+      expect(openGround(w, s.x, s.y, s.z)).toBe(true);
+    }
   });
 });
 

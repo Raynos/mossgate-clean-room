@@ -20,6 +20,8 @@ import { SHAFTS, Under } from '../world/under';
 import { buildUndergrowth } from '../world/undergrowth';
 import { FIELD_NPCS } from './data/population';
 import { Physics, RAPIER } from './physics';
+import { allCourses, hedgeBoxes, stairBarBox, startPost, thistleSpots, thistleStalk } from './placed';
+import { STAIR_DOOR } from './stairbar';
 
 /** The game's own numbers (player.ts). */
 export const RUN = 5.7;
@@ -38,8 +40,15 @@ export interface SnagWorld {
   fires: { id: string; pos: { x: number; y: number; z: number }; under: boolean }[];
 }
 
-/** Build the land, the caves and every static collider, as World and Game do. */
-export async function buildSnagWorld(): Promise<SnagWorld> {
+/** What progress puts up for a while: the Long Stair's bar (barred until its chapter), a Thornring hedge (1 to 3, in a fight). */
+export interface SnagOpts { bar?: boolean; hedge?: number }
+
+/**
+ * Build the land, the caves and every static collider, as World and Game do, in game.ts's order: the world's
+ * props and trunks (the stamp is taken here), then what the systems place from placed.ts (the thistles, the
+ * course posts, the folk), then what progress puts up (`o`) and the shafts' lid and deck.
+ */
+export async function buildSnagWorld(o: SnagOpts = {}): Promise<SnagWorld> {
   const H = new Heights();
   H.bakeSurface();
   const U = new Under(H);
@@ -86,6 +95,18 @@ export async function buildSnagWorld(): Promise<SnagWorld> {
   ph.addTrunks(trunks);
   claim((i) => `tree trunk at ${trunks[i].x.toFixed(1)},${trunks[i].z.toFixed(1)}`);
   for (const t of trunks) props.push({ c: { type: 'cyl', x: t.x, y: t.y + t.h / 2, z: t.z, r: t.r, hh: t.h / 2 }, label: `tree trunk at ${t.x.toFixed(1)},${t.z.toFixed(1)}` });
+  // what the systems place once the world is built (travel.ts, courses.ts), from the same functions
+  const placed: [string, Collider[]][] = [
+    ['thistle', thistleSpots(H, (x, z) => waterAt(H, x, z)).map((c) => thistleStalk(c.x, H.h(c.x, c.z), c.z))],
+    ['course post', allCourses(H).map((c) => startPost(c.def, c.at).collider)],
+  ];
+  if (o.bar) placed.push(['stair bar', [stairBarBox(STAIR_DOOR, H.h(STAIR_DOOR.x - 1, STAIR_DOOR.z))]]);
+  if (o.hedge) placed.push(['hedge', hedgeBoxes(H, o.hedge)]);
+  for (const [name, list] of placed) {
+    ph.addProps(list);
+    claim((i) => `${name} #${i} at ${xz(list[i])}`);
+    for (const [i, c] of list.entries()) props.push({ c, label: `${name} #${i} at ${xz(c)}` });
+  }
   // what underhill.ts lays over its two shafts before the quests open them: the root lid over the Way Down
   // at the Great Oak, and the root lift's deck waiting at the top
   {

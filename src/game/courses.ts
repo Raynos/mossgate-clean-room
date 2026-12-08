@@ -24,6 +24,9 @@ import { underCourses, type UnderCourseDef } from './data/underpop';
 import type { Game, GameSystem } from './game';
 import type { InteractHandle, InteractPrompt } from './interact';
 import { isNewBest, resultLine } from './courseresult';
+import { settle } from './openground';
+import { startPost } from './placed';
+import { stuckWorld } from './resume';
 import type { Rigs } from './rigs';
 import { distToPath, fmtClock, fmtSplit, GateSeq, inGate, MEDAL_NAME, nextMedal, pathFractions, segHits, slidePos, targetPoints, type Medal } from './rigmath';
 
@@ -188,11 +191,10 @@ export class Courses implements GameSystem {
 
     // the start post, a step to the right of the mark, its chalk line across the start
     const post = buildStartPost();
-    const fx = Math.sin(facing), fz = Math.cos(facing);
-    const px = sx - fz * 1.6, pz = sz + fx * 1.6;
-    post.position.set(px, at(px, pz), pz); post.rotation.y = facing;
+    const sp = startPost(def, at);
+    post.position.set(sp.x, sp.y, sp.z); post.rotation.y = facing;
     g.engine.scene.add(post);
-    g.physics.addProps([{ type: 'cyl', x: px, y: post.position.y + 1.2, z: pz, r: 0.1, hh: 1.2 }]);
+    g.physics.addProps([sp.collider]);
     g.interact.add({
       id: `course:${id}`, x: sx, y: sy, z: sz, radius: 3.2, priority: 2, reachY: 3,
       prompt: () => this.postPrompt(course),
@@ -249,9 +251,11 @@ export class Courses implements GameSystem {
 
   // ================================================================ splits
   private loadSplits(): void {
+    if (this.g.sim.newer) return; // a newer build's splits: not this one's (sim.ts)
     try { const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SPLITS_KEY) : null; if (raw) this.stored = splitsOf(JSON.parse(raw)); } catch { this.stored = {}; }
   }
   private saveSplits(): void {
+    if (this.g.sim.newer) return;
     try { if (typeof localStorage !== 'undefined') localStorage.setItem(SPLITS_KEY, JSON.stringify(this.stored)); } catch { /* private mode: splits just won't keep */ }
   }
   /** Best splits for this course: the ones saved with the best run, else the best time shared out by distance. */
@@ -455,7 +459,10 @@ export class Courses implements GameSystem {
 
     if (this.phase === 'fade') {
       if (this.phaseT >= COURSE_TUNE.fadeTime && this.phaseT - dt < COURSE_TUNE.fadeTime) {
-        p.teleport(c.sx, c.sy + 0.05, c.sz, c.facing);
+        // (the course holds the body, so teleport does not settle it: the start goes through open ground here,
+        // the Canopy Walk's mark is under the foot of its ramp)
+        const s = settle(stuckWorld(g), c.sx, c.sy + 0.05, c.sz);
+        p.teleport(s.x, s.y, s.z, c.facing);
         g.cam.face(c.facing, -0.15);
       }
       if (this.phaseT >= COURSE_TUNE.fadeTime + 0.15) { g.hud.fade(false); this.countdown(); }

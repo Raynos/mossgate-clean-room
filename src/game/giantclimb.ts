@@ -77,6 +77,7 @@ export class GiantClimb implements GameSystem {
   }
 
   private load(): void {
+    if (this.g.sim.newer) return; // a newer build's progress: not this one's to read or clear (sim.ts)
     try {
       const fresh = this.g.sim.level() <= 1 && !this.g.sim.hasFlag('got_first_flame');
       const raw = fresh ? null : localStorage.getItem(KEY);
@@ -86,6 +87,7 @@ export class GiantClimb implements GameSystem {
   }
 
   private save(): void {
+    if (this.g.sim.newer) return;
     try { localStorage.setItem(KEY, JSON.stringify(this.saved)); } catch { /* private mode */ }
   }
 

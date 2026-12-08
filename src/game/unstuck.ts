@@ -1,19 +1,22 @@
 // The unstuck facility (docs/SAVES.md): the hero is never left stuck in the land.
 //
 // Every frame the watch (openground.ts StuckWatch) looks for a stuck state and, once it has
-// lasted, sets the hero down: buried in a solid, wedged, caught in a crease or held under
-// water -> the nearest open ground (out to 10 m), else the last safe spot, else the
-// respawn fire; out of the world or fallen through the land -> the last safe spot, else the
-// respawn fire; a NaN position -> the respawn fire. (player.ts keeps its own gentler rule
-// for a walker held two seconds against a post or a bank; this is the net under it.)
+// lasted, sets the hero down: buried in a solid, wedged, caught in a crease, held under
+// water or trapped (pushed and going nowhere, neverstuck.ts) -> the nearest open ground the
+// hero can reach (out to 10 m, never through a wall or a gate), else the last safe spot,
+// else the respawn fire; out of the world or fallen through the land -> the last safe
+// spot, else the respawn fire; a NaN position -> the respawn fire. A safe spot is used only
+// if it is still open ground. (player.ts keeps its own gentler rule for a walker held two
+// seconds against a post or a bank; this is the net under it.)
 //
 // The Unstuck button in the menu (win-menu.ts) asks for the same: the nearest open ground
-// with a clear way to it, then any; pressed again within a few seconds, or with nowhere
-// near to go, the respawn fire.
+// with a clear way to it, then any it can reach; pressed again within a few seconds, or
+// with nowhere near to go, the respawn fire. On the boar or a glide it lets go first; on a
+// lift, a rail, a course or in a scene it answers "Not now" (the ride would undo it).
 import type { Game, GameSystem } from './game';
-import { nearestOpenGround, StuckWatch, type Spot, type StuckWhy } from './openground';
+import { nearestOpenGround, openGround, StuckWatch, type Spot, type StuckWhy } from './openground';
 import { respawnSpot, stuckWorld } from './resume';
-import { FIGHT_RANGE } from './roadback';
+import { FIGHT_RANGE, RIDING } from './roadback';
 
 /** A second press within this many seconds goes to the fire. */
 export const AGAIN_SECS = 8;
@@ -26,12 +29,14 @@ const SAY: Record<StuckWhy, string> = {
   wedged: 'Out of the gap',
   crease: 'Out of the crease',
   drowned: 'Up out of the water',
+  trapped: 'Out of the snag',
 };
 
 export class Unstuck implements GameSystem {
   readonly watch: StuckWatch;
   private lastPress = -1e9;
   private clock = 0;
+  private placed = 0;
 
   constructor(private g: Game) {
     this.watch = new StuckWatch(stuckWorld(g));
@@ -41,9 +46,11 @@ export class Unstuck implements GameSystem {
     this.clock += real;
     const g = this.g, p = g.player;
     if (!p || dt <= 0) return;
+    // put somewhere by anything (a wake, a respawn, the road, a ride let go): nothing near here is safe yet
+    if (p.placed !== this.placed) { this.placed = p.placed; this.watch.moved(); }
     const why = this.watch.check(dt, {
       pos: p.pos, vel: p.vel, grounded: p.grounded, swimming: p.swimming, pushing: p.pushing,
-      held: !!p.override || p.frozen || !p.alive || g.paused,
+      held: !!p.override || p.frozen || !p.alive || g.paused, stick: p.stick, jump: p.jumped,
     });
     if (why) this.free(why);
   }
@@ -51,12 +58,18 @@ export class Unstuck implements GameSystem {
   /** Where the hero goes for a stuck state, by the rules above. */
   target(why: StuckWhy): { at: Spot & { yaw?: number }; how: 'near' | 'safe' | 'fire' } {
     const g = this.g, p = g.player.pos, w = stuckWorld(g);
-    if (why === 'buried' || why === 'wedged' || why === 'crease' || why === 'drowned') {
-      // (wedged or in a crease, the spot itself may test open: look round it, not at it)
-      const near = nearestOpenGround(w, p.x, p.y, p.z, { minR: why === 'buried' || why === 'drowned' ? 0 : 0.6 });
+    if (why === 'buried' || why === 'wedged' || why === 'crease' || why === 'drowned' || why === 'trapped') {
+      // (wedged, in a crease or trapped, the spot itself may test open: look round it, not at it; and only
+      // where the hero could get to, never through a wall or a gate)
+      const near = nearestOpenGround(w, p.x, p.y, p.z, { minR: why === 'buried' || why === 'drowned' ? 0 : 0.6, reach: true });
       if (near) return { at: near, how: 'near' };
+      // wedged in the air: back on the ground the hero last stood on
+      const back = this.watch.pending;
+      if (why === 'wedged' && back && openGround(w, back.x, back.y, back.z)) return { at: back, how: 'safe' };
     }
-    if (why !== 'nan' && this.watch.lastSafe) return { at: this.watch.lastSafe, how: 'safe' };
+    // (still open ground now: a lid that opened, a bar that closed since)
+    const safe = this.watch.lastSafe;
+    if (why !== 'nan' && safe && openGround(w, safe.x, safe.y, safe.z)) return { at: safe, how: 'safe' };
     return { at: respawnSpot(g), how: 'fire' };
   }
 
@@ -81,11 +94,15 @@ export class Unstuck implements GameSystem {
   press(): string | null {
     const g = this.g, p = g.player;
     if (!p.alive) return 'Not now.';
+    // a ride holds the body and would carry it straight back: the boar and the thistledown let go (and the hero
+    // is set down below); a lift, a rail, a course or a scene does not, so the menu says so instead of moving you
+    if (p.override) g.travel?.release();
+    if (p.override) return RIDING;
     const again = this.clock - this.lastPress < AGAIN_SECS;
     this.lastPress = this.clock;
     const w = stuckWorld(g), x = p.pos.x, y = p.pos.y, z = p.pos.z;
     const near = again ? null
-      : nearestOpenGround(w, x, y, z, { minR: 0.6, clear: true }) ?? nearestOpenGround(w, x, y, z, { minR: 0.6 });
+      : nearestOpenGround(w, x, y, z, { minR: 0.6, clear: true }) ?? nearestOpenGround(w, x, y, z, { minR: 0.6, reach: true });
     if (near) { this.put(near); return null; }
     if (again) {
       for (const e of g.foes.combat.enemies) {

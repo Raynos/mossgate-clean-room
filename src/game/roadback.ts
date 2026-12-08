@@ -8,6 +8,8 @@ import type { Game } from './game';
 
 /** Foes that have the hero in mind this close keep the road out of reach. */
 export const FIGHT_RANGE = 30;
+/** The menu's answer while a ride, a lift, a course or a scene holds the body and cannot let go of it. */
+export const RIDING = 'Not now: you are on a ride.';
 
 /** The nearest point on the middle of any road to (x, z), and the road's heading there. */
 export function nearestRoad(x: number, z: number): { x: number; z: number; yaw: number; d: number } {
@@ -24,6 +26,9 @@ export function nearestRoad(x: number, z: number): { x: number; z: number; yaw: 
 export function returnToRoad(g: Game): string | null {
   const p = g.player.pos;
   if (!g.player.alive) return 'Not now.';
+  // (a ride would carry the hero straight back: the boar and a glide let go, anything else says so, unstuck.ts)
+  if (g.player.override) g.travel?.release();
+  if (g.player.override) return RIDING;
   for (const e of g.foes.combat.enemies) {
     if (e.state !== 'dead' && e.aggro && Math.hypot(e.x - p.x, e.z - p.z) < FIGHT_RANGE) return 'Not in the middle of a fight.';
   }

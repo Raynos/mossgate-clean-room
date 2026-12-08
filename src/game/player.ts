@@ -16,6 +16,7 @@ import { CONTACT_HOLD, swingClock } from './combat/weight';
 import type { Hit, PlayerShot, PlayerStrike, PlayerTarget, ProjectileKind } from './combat/types';
 import type { Input } from './input';
 import type { Physics } from './physics';
+import { settle } from './openground';
 import { rollOverEdge } from './rolledge';
 import type { World } from './world';
 
@@ -90,6 +91,12 @@ export class Player {
   frozen = false;
   /** other systems (glide, ride) take the body over */
   override: ((dt: number) => void) | null = null;
+  /** the stick this frame in world space (0 when not free to move), and a jump pressed: the unstuck watch reads them */
+  readonly stick = { x: 0, z: 0 };
+  jumped = false;
+  /** counts every time the body is put somewhere (a teleport, a ride let go): the unstuck watch starts over */
+  placed = 0;
+  private wasHeld = false;
   /** extra speed multiplier from buffs */
   speedMult = 1;
 
@@ -206,7 +213,14 @@ export class Player {
   }
 
   // ------------------------------------------------------------ placement
+  /**
+   * Put the body at (x, y, z). Unless a ride or a scene holds it (they place it where they mean to), the spot goes
+   * through open ground first (openground.ts settle): a spot in a solid becomes the nearest open ground reachable
+   * from it. Every teleport, wake, respawn and mount goes through here (docs/SAVES.md).
+   */
   teleport(x: number, y: number, z: number, yaw = this.yaw): void {
+    if (!this.override) ({ x, y, z } = settle(this.stuckWorld(), x, y, z));
+    this.placed++;
     this.pos.set(x, y, z); this.vel.set(0, 0, 0); this.yaw = yaw;
     this.g.physics.teleportPlayer(x, y, z);
     this.rig.root.position.copy(this.pos); this.rig.snap();
@@ -238,6 +252,22 @@ export class Player {
     this.vel.set(0, 0, 0);
     if (this.drawn === 'ranged') { this.drawn = 'melee'; this.attach(); this.g.cam.wantFP = false; }
   }
+  private stuckWorld() {
+    const g = this.g;
+    return { ph: g.physics, H: g.world.H, water: (x: number, z: number, y: number) => g.world.waterAt(x, z, y) };
+  }
+
+  /** A ride, a glide or a scene let go of the body: if it left it in a solid, out onto open ground. */
+  private released(): void {
+    const s = settle(this.stuckWorld(), this.pos.x, this.pos.y, this.pos.z);
+    if (s.x === this.pos.x && s.y === this.pos.y && s.z === this.pos.z) return;
+    this.placed++;
+    this.pos.set(s.x, s.y, s.z); this.vel.set(0, 0, 0);
+    this.g.physics.teleportPlayer(s.x, s.y, s.z);
+    this.rig.root.position.copy(this.pos);
+    this.grounded = true;
+  }
+
   /** Back on our feet at a fire. */
   revive(x: number, y: number, z: number, yaw: number): void {
     this.state = 'normal'; this.anim.action = ''; this.safeT = 2.5;
@@ -253,6 +283,9 @@ export class Player {
     for (const k in this.skillCd) { const w = k as WeaponId; if ((this.skillCd[w]! -= dt) <= 0) delete this.skillCd[w]; }
     if (this.flame > 0) { this.flame -= dt; if (this.flame <= 0) { this.flame = 0; g.bus.emit('flameChanged', { lit: false, seconds: 0 }); g.world.particles.puff(this.ember.x, this.ember.y, this.ember.z, 4, 0x9aa0a8, 0.3, 0.4, 0.8); } }
 
+    this.stick.x = 0; this.stick.z = 0; this.jumped = false;
+    if (this.wasHeld && !this.override && this.alive) this.released();
+    this.wasHeld = !!this.override;
     if (this.override) { this.override(dt); this.finish(dt, fp); return; }
 
     // ---- what the player is asking for
@@ -265,6 +298,8 @@ export class Player {
       const m = Math.hypot(mx, mz) || 1; mx /= m; mz /= m;
     }
     this.pushing = want > 0.5 && this.state === 'normal';
+    if (this.state === 'normal') { this.stick.x = mx * want; this.stick.z = mz * want; }
+    this.jumped = free && inp.pressed('jump');
     // sprint: hold dodge after a roll, or just keep running flat out
     this.runT = want > 0.92 && this.grounded ? this.runT + dt : 0;
     this.sprinting = want > 0.6 && !fp && this.state === 'normal' && (inp.is('sprint') || (inp.is('dodge') && this.rollCd < 0.3) || this.runT > 1.6);

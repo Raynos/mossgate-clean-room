@@ -106,7 +106,8 @@ export class Things implements GameSystem {
     let storage: KeyValueStorage | null = null;
     try { storage = window.localStorage; } catch { storage = null; }
     const sim = g.sim;
-    this.store = new QuestStore(g.quests, storage, { get quests() { return sim.state.quests; }, set quests(v) { sim.state.quests = v; } });
+    // (a newer build's save holds the slot: this session keeps no quests, sim.ts newer)
+    this.store = new QuestStore(g.quests, sim.newer ? null : storage, { get quests() { return sim.state.quests; }, set quests(v) { sim.state.quests = v; } });
     this.store.boot();
     this.lastTracked = g.quests.tracked;
 

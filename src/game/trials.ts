@@ -22,7 +22,7 @@ import { CHESTS } from './data/population';
 import { UNDER_CHESTS } from './data/underpop';
 
 const KEY = TRIALS_KEY;
-const RING_R = [11, 18.5, 26.5];
+import { hedgeBoxes, RING_R } from './placed';
 
 interface Lair {
   elite: EliteId;
@@ -143,6 +143,7 @@ export class Trials implements GameSystem {
   }
 
   private load(): void {
+    if (this.g.sim.newer) return; // a newer build's progress: not this one's to read or clear (sim.ts)
     try {
       const fresh = this.g.sim.level() <= 1 && !this.g.sim.hasFlag('got_first_flame');
       const raw = fresh ? null : localStorage.getItem(KEY);
@@ -152,6 +153,7 @@ export class Trials implements GameSystem {
   }
 
   private save(): void {
+    if (this.g.sim.newer) return;
     try { localStorage.setItem(KEY, JSON.stringify(this.saved)); } catch { /* private mode */ }
   }
 
@@ -331,11 +333,7 @@ export class Trials implements GameSystem {
     g.cam.shake(0.45);
     g.hud.banner(['The first ring', 'The second ring', 'The last ring'][n - 1], 'The Thornring', 'Hold the flame through five waves', false);
     // the hedge is a wall while the fight lasts
-    const seg = Math.ceil((Math.PI * 2 * (R + 1.6)) / 2.6);
-    for (let i = 0; i < seg; i++) {
-      const a = (i / seg) * Math.PI * 2, x = cx + Math.cos(a) * (R + 1.6), z = cz + Math.sin(a) * (R + 1.6);
-      this.hedgeCols.push(g.physics.addBox(x, g.world.H.h(x, z) + 2.4, z, 0.5, 3.4, 1.5, -a));
-    }
+    for (const b of hedgeBoxes(g.world.H, n)) this.hedgeCols.push(g.physics.addBox(b.x, b.y, b.z, b.hx, b.hy, b.hz, b.ry));
     const enc = new Encounter(g.foes.combat, { waves: THORNRING_WAVES[n - 1], x: cx, y, z: cz, radius: R - 2.2, group: `thornring:${n}` });
     enc.events.on('waveStarted', (e) => {
       if (e.bark) g.hud.subtitle('', e.bark, 4.5);

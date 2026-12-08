@@ -17,6 +17,21 @@ import type { InteractPrompt } from './interact';
 import { bounceSpeed, landsOnCap, RailPath, rideStep, SWING, swingGrab, swingStep, swingVel, zipStep, ZIP_EASE, RIDE, type P3 } from './rigmath';
 
 /** Everything worth a tweak while playing. */
+/**
+ * Where the feet of a hero hanging from a rope at height `ropeY` go: `y`, unless the land or a solid (a ledge, a
+ * deck, a roof) stands between the rope and the feet: then on top of it. So a rope's end lets the hero go on
+ * the floor they land on, never inside it. (It was the surface's height only: a crag's rock ledge took the hero
+ * in, and a root under the hills put them up on the land over the cave.)
+ */
+export function zipFeet(ph: { raycast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, max: number): number }, H: { ground(x: number, y: number, z: number): number }, x: number, ropeY: number, y: number, z: number): number {
+  const top = ropeY - 0.2, reach = top - y;
+  if (reach > 0) {
+    const d = ph.raycast(x, top, z, 0, -1, 0, reach);
+    if (d > 1e-3 && d < reach) y = top - d + 0.05;
+  }
+  return Math.max(y, H.ground(x, ropeY, z) + 0.05);
+}
+
 export const RIG_TUNE = {
   /** feet to hands with the arms overhead (the 'glide' pose) */
   armsUp: 2.0,
@@ -328,8 +343,7 @@ export class Rigs implements GameSystem {
     const hang = TROLLEY_HANDS + RIG_TUNE.armsUp, th = this.zipSw.th;
     const wob = Math.sin(this.time * 1.7) * 0.05 * Math.min(1, this.zs.v / 4);
     let x = rx + fx * Math.sin(th) * hang * 0.6 - fz * wob, y = ry - Math.cos(th) * hang, z = rz + fz * Math.sin(th) * hang * 0.6 + fx * wob;
-    const gy = g.world.H.h(x, z);
-    if (y < gy + 0.05) y = gy + 0.05;
+    y = zipFeet(g.physics, g.world.H, x, ry, y, z);
     this.place(x, y, z, dt);
     p.yaw = dampAngle(p.yaw, Math.atan2(fx, fz), 10, dt);
     this.tilt = 0;

@@ -124,10 +124,11 @@ export function trustSpot(sim: { where: SavedSpot | null; savedWorld: string | n
 
 /**
  * The spot to keep in the save for a hero at `p`: here, if it is open ground and the body is the hero's own
- * (standing, or afloat with the body clear); otherwise the last safe spot; otherwise none (keep what was kept).
+ * (standing, or afloat with the body clear) and not going nowhere (`suspect`: pushed and not moving, a trap
+ * no test sees); otherwise the last safe spot; otherwise none (keep what was kept).
  */
-export function keepSpot(w: StuckWorld, p: { pos: Spot; grounded: boolean; swimming: boolean; held: boolean }, lastSafe: Spot | null): Spot | null {
-  const here = !p.held && (p.grounded || p.swimming) && openGround(w, p.pos.x, p.pos.y, p.pos.z, p.swimming);
+export function keepSpot(w: StuckWorld, p: { pos: Spot; grounded: boolean; swimming: boolean; held: boolean; suspect?: boolean }, lastSafe: Spot | null): Spot | null {
+  const here = !p.held && !p.suspect && (p.grounded || p.swimming) && openGround(w, p.pos.x, p.pos.y, p.pos.z, p.swimming);
   return here ? p.pos : lastSafe;
 }
 
@@ -218,7 +219,8 @@ export class Resume implements GameSystem {
   private save(): void {
     const g = this.g, p = g.player, sim = g.sim;
     if (!p.alive || g.title?.showing) return;
-    const spot = keepSpot(stuckWorld(g), { pos: p.pos, grounded: p.grounded, swimming: p.swimming, held: !!p.override }, g.unstuck?.watch.lastSafe ?? null);
+    const watch = g.unstuck?.watch;
+    const spot = keepSpot(stuckWorld(g), { pos: p.pos, grounded: p.grounded, swimming: p.swimming, held: !!p.override, suspect: watch?.suspect }, watch?.lastSafe ?? null);
     if (spot) sim.where = { x: +spot.x.toFixed(2), y: +spot.y.toFixed(2), z: +spot.z.toFixed(2), yaw: +p.yaw.toFixed(3) };
   }
 }
