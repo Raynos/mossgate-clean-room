@@ -9,6 +9,7 @@ import { BEACONS, ELITES, type DungeonId, type EliteId, type FireId, type FlagId
 import { Shape } from '../render/fx';
 import { G } from '../render/globals';
 import { EPILOGUE_DIALOGUE } from '../sim/quests';
+import { TRIALS_KEY } from '../sim/saves';
 import { toon } from '../render/toon';
 import { P } from '../world/layout';
 import { QUAY } from '../world/mill';
@@ -20,7 +21,7 @@ import { MORNING_SECS, morningTod } from './morning';
 import { CHESTS } from './data/population';
 import { UNDER_CHESTS } from './data/underpop';
 
-const KEY = 'mossgate.trials.v1';
+const KEY = TRIALS_KEY;
 const RING_R = [11, 18.5, 26.5];
 
 interface Lair {
@@ -145,7 +146,7 @@ export class Trials implements GameSystem {
     try {
       const fresh = this.g.sim.level() <= 1 && !this.g.sim.hasFlag('got_first_flame');
       const raw = fresh ? null : localStorage.getItem(KEY);
-      if (raw) { const s = JSON.parse(raw) as Saved; this.saved = { beaten: Array.isArray(s.beaten) ? s.beaten : [], rings: s.rings | 0, held: Array.isArray(s.held) ? s.held : [] }; }
+      if (raw) { const s = JSON.parse(raw) as Partial<Saved> | null; const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []); this.saved = { beaten: ids(s?.beaten) as Saved['beaten'], rings: Math.max(0, Math.min(3, (s?.rings ?? 0) | 0)), held: ids(s?.held) as NonNullable<Saved['held']> }; }
       else if (fresh) localStorage.removeItem(KEY);
     } catch { /* private mode: nothing is kept */ }
   }

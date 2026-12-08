@@ -17,7 +17,8 @@ import {
   xpForKill, xpToNext, zoneLevel, type DiscoveryKind, type PlayerStats,
 } from './rules';
 import { buildStock, canAfford, type ShopEntry } from './shop';
-import { migrate, newSave, SAVE_KEY, type Medal, type SaveData } from './state';
+import { dropProgress, parseSpot, type SavedSpot } from './saves';
+import { migrate, newSave, SAVE_KEY, SAVE_VERSION, type Medal, type SaveData } from './state';
 
 export interface KeyValueStorage {
   getItem(key: string): string | null;
@@ -86,6 +87,17 @@ export class Sim implements QuestHost {
   private regens: Regen[] = [];
   private buffs: Buff[] = [];
   private offs: (() => void)[] = [];
+  /** Start over has wiped the save: nothing more is written until the page reloads. */
+  private wiped = false;
+  /**
+   * The stamp of the world this session plays in (worldStamp, src/game/world-stamp.ts), set by the game
+   * once the world is built. Every save carries it.
+   */
+  world: string | null = null;
+  /** The stamp the loaded save was written in: its spot is only good in that same world. */
+  savedWorld: string | null = null;
+  /** The last open ground the hero stood on (src/game/resume.ts keeps it), saved with the progress. */
+  where: SavedSpot | null = null;
 
   readonly cheat = {
     setLevel: (n: number): void => {
@@ -547,7 +559,7 @@ export class Sim implements QuestHost {
   // ================================================================ save
   save(): void {
     this.sinceSave = 0;
-    if (!this.storage) return;
+    if (!this.storage || this.wiped) return;
     try {
       this.storage.setItem(SAVE_KEY, this.exportJson());
       this.bus.emit('saved', {});
@@ -556,7 +568,11 @@ export class Sim implements QuestHost {
     }
   }
 
-  /** Loads from storage. Returns false (keeping a fresh save) if nothing usable is stored. */
+  /**
+   * Loads from storage. Returns false (keeping a fresh save) if nothing usable is stored; a save that is
+   * there but not of this version (or not JSON) is dropped, with every side slot of its progress, so
+   * nothing is ever half-loaded.
+   */
   load(): boolean {
     let raw: string | null = null;
     try {
@@ -564,10 +580,14 @@ export class Sim implements QuestHost {
     } catch {
       raw = null;
     }
-    if (raw === null) return false;
-    return this.importJson(raw);
+    if (raw !== null && this.importJson(raw)) return true;
+    // no save, or one we will not read: the side slots (the quest log's own, the trials', the Giant's,
+    // the course splits) cannot stand alone
+    dropProgress(this.storage);
+    return false;
   }
 
+  /** Reads a save envelope ({ v, world, savedAt, ...progress, pos }). False, changing nothing, for any other version. */
   importJson(json: string): boolean {
     let parsed: unknown;
     try {
@@ -575,7 +595,12 @@ export class Sim implements QuestHost {
     } catch {
       return false;
     }
-    this.state = migrate(parsed);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return false;
+    const env = parsed as Record<string, unknown>;
+    if (env.v !== SAVE_VERSION) return false;
+    this.state = migrate(env);
+    this.savedWorld = typeof env.world === 'string' ? env.world : null;
+    this.where = parseSpot(env.pos);
     this.state.hp = Math.min(this.state.hp, this.stats().maxHp);
     this.dead = this.state.hp <= 0;
     if (this.dead) this.respawn();
@@ -584,20 +609,20 @@ export class Sim implements QuestHost {
     return true;
   }
 
+  /** Start over: a new game, and the save and its side slots gone. Nothing is written again this page. */
   reset(): void {
     this.state = newSave();
     this.dead = false;
     this.regens = [];
     this.buffs = [];
-    try {
-      this.storage?.removeItem(SAVE_KEY);
-    } catch {
-      // ignore
-    }
+    this.where = null;
+    this.savedWorld = null;
+    this.wiped = true;
+    dropProgress(this.storage);
   }
 
   exportJson(): string {
-    return JSON.stringify(this.state);
+    return JSON.stringify({ v: SAVE_VERSION, world: this.world, savedAt: Date.now(), ...this.state, pos: this.where });
   }
 
   /** Call every frame (or a few times a second) with seconds elapsed. */

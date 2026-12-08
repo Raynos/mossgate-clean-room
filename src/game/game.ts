@@ -18,7 +18,10 @@ import { Things } from './things';
 import { Courses } from './courses';
 import { Rigs } from './rigs';
 import { Travel } from './travel';
-import { Resume } from './resume';
+import { Resume, trustSpot } from './resume';
+import { nukeLegacySaves } from '../sim/saves';
+import { Unstuck } from './unstuck';
+import { worldStamp } from './world-stamp';
 import { Title } from './title';
 import { Trials } from './trials';
 import { GiantClimb } from './giantclimb';
@@ -30,13 +33,13 @@ import { StairRope } from './stairrope';
 import { Happenings } from './happenings';
 import { UnderHill } from './underhill';
 import { ViewModel } from './viewmodel';
-import { zoneAt } from '../world/layout';
+import { HALF, zoneAt } from '../world/layout';
 import { CameraRig } from './camera';
 import { FightCam } from './fightcam';
 import { TalkCam } from './talkcam';
 import type { Hit, PlayerShot, PlayerStrike } from './combat/types';
 import { Input } from './input';
-import { Physics } from './physics';
+import { GROUP_PLAYER, GROUP_WORLD, Physics } from './physics';
 import { Player, type PlayerHost } from './player';
 import { World } from './world';
 
@@ -78,6 +81,12 @@ export class Game implements PlayerHost {
   trials!: Trials;
   view!: ViewModel;
   zoo: { update(dt: number): void; list: unknown[] } | null = null;
+  /** the fingerprint of the solid world just built (world-stamp.ts, docs/SAVES.md) */
+  stamp = '';
+  /** the unstuck watch and its button (unstuck.ts) */
+  unstuck: Unstuck | null = null;
+  /** the title screen, while it is up */
+  title: Title | null = null;
   /** the other adventurers and the zone channel (src/game/life) */
   life: Life | null = null;
   /** gameplay seconds (stops in hitstop and pause) */
@@ -101,7 +110,13 @@ export class Game implements PlayerHost {
   private constructor(readonly canvas: HTMLCanvasElement, readonly ui: HTMLElement) {
     const touch = matchMedia('(pointer: coarse)').matches;
     this.engine = new Engine(canvas, touch ? QUALITY.med : QUALITY.high);
-    this.sim = new Sim({ bus: this.bus, storage: window.localStorage });
+    let storage: Storage | null = null;
+    try { storage = window.localStorage; } catch { storage = null; }
+    // the builds before the save fix kept raw positions and no world stamp: their saves go, once, before
+    // anything reads one (only this room's own keys; the settings stay)
+    const gone = nukeLegacySaves(storage);
+    if (gone.length) console.info(`saves: removed the old build's ${gone.join(', ')}`);
+    this.sim = new Sim({ bus: this.bus, storage });
     this.sim.load();
     this.quests = createQuestLog(this.sim);
     this.world = new World(this.engine, this.bus);
@@ -124,6 +139,12 @@ export class Game implements PlayerHost {
     for (const c of g.world.caveColliders) g.physics.addTrimesh(c.verts, c.idx);
     g.physics.addProps(g.world.colliders);
     g.physics.addTrunks(g.world.trunks);
+    // The world is built (every static collider the world and its props make): stamp it, before anything
+    // placed by progress (the root lid, the stair bar, the folk) and before the save's spot is trusted.
+    g.stamp = stampWorld(g);
+    g.sim.world = g.stamp;
+    const had = g.sim.where !== null;
+    if (!trustSpot(g.sim, g.stamp) && had) console.info(`saves: the save's spot was kept in world ${g.sim.savedWorld}, this is ${g.stamp}; waking by the respawn fire`);
     g.cam = new CameraRig(g.engine, g.physics);
     g.cam.cave = g.world.H;
     g.cam.water = (x, z, y) => g.world.waterAt(x, z, y);
@@ -159,7 +180,9 @@ export class Game implements PlayerHost {
     // fires that were burning when we last played
     for (const id of g.sim.state.litFires) g.world.fires.light(id, true);
     const resume = new Resume(g);
-    g.systems.push(resume, new Title(g, resume));
+    g.unstuck = new Unstuck(g);
+    g.title = new Title(g, resume);
+    g.systems.push(g.unstuck, resume, g.title);
     return g;
   }
 
@@ -259,4 +282,22 @@ export class Game implements PlayerHost {
     }
     return n;
   }
+}
+
+/**
+ * The world stamp of the world just built (docs/SAVES.md): every fixed collider (the land, the cave shells,
+ * every prop, every trunk), and the water that decides swimming, on the land and under it, sampled over
+ * the whole zone. The hero's own capsule is never part of it.
+ */
+export function stampWorld(g: Pick<Game, 'physics' | 'world'>): string {
+  const H = g.world.H, edge = { minX: -HALF, maxX: HALF, minZ: -HALF, maxZ: HALF, n: 96 };
+  return worldStamp(g.physics.world, {
+    // (a member of the player's group and not of the world's: a default-group collider is a member of every
+    // group, and is world)
+    skip: (c) => { const m = c.collisionGroups() >>> 16; return (m & GROUP_PLAYER) !== 0 && (m & GROUP_WORLD) === 0; },
+    fields: [
+      { ...edge, sample: (x, z) => g.world.waterAt(x, z) },
+      { ...edge, sample: (x, z) => g.world.waterAt(x, z, H.floorAt(x, z) + 0.5) },
+    ],
+  });
 }

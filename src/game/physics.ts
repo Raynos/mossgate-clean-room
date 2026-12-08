@@ -153,6 +153,19 @@ export class Physics {
     return !this.world.intersectionWithShape(at, IDENTITY, this.fitShape, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP_PLAYER, GROUP_WORLD | GROUP_PROP), this.playerCollider);
   }
 
+  /**
+   * Whether the ground under feet at (x, y, z), within `max` below, is part of the fixed world (not a lift deck,
+   * a raft or a rolling barrel). False with no ground there at all.
+   */
+  groundIsFixed(x: number, y: number, z: number, max = 1.2): boolean {
+    this.ray.origin.x = x; this.ray.origin.y = y + 0.3; this.ray.origin.z = z;
+    this.ray.dir.x = 0; this.ray.dir.y = -1; this.ray.dir.z = 0;
+    const hit = this.world.castRay(this.ray, max + 0.3, true, RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, groups(GROUP_SENSOR, GROUP_WORLD | GROUP_PROP));
+    if (!hit) return false;
+    const body = hit.collider.parent();
+    return !body || body.isFixed();
+  }
+
   teleportPlayer(x: number, y: number, z: number): void {
     const p = { x, y: y + this.capsuleHalf + this.capsuleR, z };
     this.playerBody.setTranslation(p, true);

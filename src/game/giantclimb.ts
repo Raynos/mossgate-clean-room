@@ -5,11 +5,12 @@
 // on the crown, beside the old beacon. No timers and no punishing tricks.
 import { GIANT, GIANT_FIRES, type GiantArena, type GiantArenaId } from '../world/giant';
 import type { EnemyId } from '../data/roster';
+import { GIANT_KEY } from '../sim/saves';
 import type { Enemy } from './combat/types';
 import type { Game, GameSystem } from './game';
 import { rigLock } from './rigs';
 
-const KEY = 'mossgate.giant.v1';
+const KEY = GIANT_KEY;
 interface Saved { reached: GiantArenaId[]; cleared: GiantArenaId[] }
 
 /** Who else stands guard on each landing, beside the wardens on their plinths. */
@@ -79,7 +80,7 @@ export class GiantClimb implements GameSystem {
     try {
       const fresh = this.g.sim.level() <= 1 && !this.g.sim.hasFlag('got_first_flame');
       const raw = fresh ? null : localStorage.getItem(KEY);
-      if (raw) { const s = JSON.parse(raw) as Saved; this.saved = { reached: Array.isArray(s.reached) ? s.reached : [], cleared: Array.isArray(s.cleared) ? s.cleared : [] }; }
+      if (raw) { const s = JSON.parse(raw) as Partial<Saved> | null; const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is GiantArenaId => typeof x === 'string') : []); this.saved = { reached: ids(s?.reached), cleared: ids(s?.cleared) }; }
       else if (fresh) localStorage.removeItem(KEY);
     } catch { /* private mode: nothing is kept */ }
   }

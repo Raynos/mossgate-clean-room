@@ -9,7 +9,7 @@ import { segDist } from '../core/math';
 import { waterAt } from '../render/water';
 import { buildDressing } from '../world/dressing';
 import { buildFlora } from '../world/flora';
-import { buildGiant } from '../world/giant';
+import { buildGiant, GIANT, GIANT_FIRES } from '../world/giant';
 import { Heights } from '../world/heights';
 import { buildHollow, HOLLOW_NPCS } from '../world/hollow';
 import { buildLandmarks } from '../world/landmarks';
@@ -27,11 +27,15 @@ const GRAV_UP = 24, GRAV_DOWN = 31, DT = 1 / 60;
 
 export interface SnagWorld {
   H: Heights;
+  /** the caves (their water, for the open-ground checks) */
+  U: Under;
   ph: Physics;
   /** what a collider is, by Rapier handle */
   label: Map<number, string>;
   /** every static prop collider, with its label, for the road scan */
   props: { c: Collider; label: string }[];
+  /** every fire, where its prop put it (world.ts addProps), for the wake-spot audit (src/game/saves.test.ts) */
+  fires: { id: string; pos: { x: number; y: number; z: number }; under: boolean }[];
 }
 
 /** Build the land, the caves and every static collider, as World and Game do. */
@@ -51,13 +55,22 @@ export async function buildSnagWorld(): Promise<SnagWorld> {
   ph.addTerrain(H); claim((i) => (i === 0 ? 'terrain' : 'world edge'));
   for (const c of cv.colliders) ph.addTrimesh(c.verts, c.idx);
   claim(() => 'cave rock');
+  const fires: SnagWorld['fires'] = [];
+  const keep = (ps: { colliders: Collider[]; spots: Map<string, { x: number; y: number; z: number }> }): Collider[] => {
+    for (const [k, s] of ps.spots) {
+      if (k.startsWith('fire:') && !k.startsWith('fire:ninewick')) fires.push({ id: k.slice(5), pos: { x: s.x, y: s.y, z: s.z }, under: false });
+      else if (k.startsWith('ufire:')) fires.push({ id: k.slice(6), pos: { x: s.x, y: s.y, z: s.z }, under: true });
+    }
+    return ps.colliders;
+  };
   const sets: [string, Collider[]][] = [
-    ['hollow', buildHollow(H).colliders], ['landmarks', buildLandmarks(H).colliders], ['dressing', buildDressing(H).colliders],
-    ['giant', buildGiant(H).colliders], ['stampede', buildStampedeWall(H).colliders], ['underfires', U.buildProps().colliders],
-    ['wellhouse', U.buildWellHouse().colliders],
+    ['hollow', keep(buildHollow(H))], ['landmarks', keep(buildLandmarks(H))], ['dressing', keep(buildDressing(H))],
+    ['giant', keep(buildGiant(H))], ['stampede', keep(buildStampedeWall(H))], ['underfires', keep(U.buildProps())],
+    ['wellhouse', keep(U.buildWellHouse())],
   ];
-  for (const [zone, ps] of buildUndergrowth(H, U).sets) sets.push([`under:${zone}`, ps.colliders]);
-  sets.push(['under:mill', buildSunkenMill(H).ps.colliders]);
+  GIANT_FIRES.forEach((id, i) => { const b = GIANT.braziers[i]; fires.push({ id, pos: { x: b.x, y: b.y, z: b.z }, under: false }); });
+  for (const [zone, ps] of buildUndergrowth(H, U).sets) sets.push([`under:${zone}`, keep(ps)]);
+  sets.push(['under:mill', keep(buildSunkenMill(H).ps)]);
   // folk stand where they stand (folk.ts): a body-sized post each
   const folk: Collider[] = [];
   for (const [, [x, z]] of [...Object.entries(HOLLOW_NPCS), ...Object.entries(FIELD_NPCS)] as [string, number[]][]) folk.push({ type: 'cyl', x, y: H.h(x, z) + 0.8, z, r: 0.3, hh: 0.8 });
@@ -86,7 +99,7 @@ export async function buildSnagWorld(): Promise<SnagWorld> {
   }
   ph.createPlayer(0, H.h(0, 0), 0);
   ph.step(DT);
-  return { H, ph, label, props };
+  return { H, U, ph, label, props, fires };
 }
 
 const xz = (c: Collider) => (c.type === 'ramp' ? `${c.ax.toFixed(1)},${c.az.toFixed(1)}` : `${c.x.toFixed(1)},${c.z.toFixed(1)}`);

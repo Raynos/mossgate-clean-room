@@ -9,10 +9,12 @@ import { PACK_TIERS } from './data/shops';
 import { WEAPON_TIER_MAX } from './data/weapons';
 import { KILN_MAX, basePlayerHp } from './rules';
 
-export const SAVE_VERSION = 1;
+import { SAVE_KEY, SAVE_VERSION } from './saves';
+
+// the key, the version and the envelope round this are in saves.ts and sim.ts (docs/SAVES.md)
+export { SAVE_KEY, SAVE_VERSION };
 /** No real pack comes near this many stacks; a save with more is junk past it. */
 export const PACK_STACKS_MAX = 500;
-export const SAVE_KEY = 'mossgate.save.v1';
 
 export type MistfallState = 'before' | 'active' | 'done';
 export type Quality = 'auto' | 'low' | 'med' | 'high';
@@ -171,7 +173,8 @@ const isZone = keyOf(ZONES);
 export function migrate(raw: unknown): SaveData {
   const s = newSave();
   if (!isRec(raw)) return s;
-  // Only version 1 exists so far; future versions upgrade step by step here.
+  // The version is checked before this (Sim.importJson drops any save of another version): this only
+  // makes sure every field of a save of this version is sound, and drops ids this build does not know.
 
   s.level = int(raw.level, 1, 1, MAX_LEVEL);
   s.xp = int(raw.xp, 0, 0);

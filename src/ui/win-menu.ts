@@ -116,8 +116,8 @@ export class MenuWin extends Win {
     return `<h5>Saving</h5><p class="wx-note">The game saves itself every half a minute, and whenever you put the phone down.</p>` +
       `<div class="wx-seg"><div class="btn" data-t="save">${WICON.save}Save now</div></div>` +
       (this.note ? `<p class="good wx-msg">${esc(this.note)}</p>` : '') +
-      `<h5 class="wx-gap">Stuck?</h5><p class="wx-note">If the hills have you wedged somewhere with no way on, this sets you down on the nearest road.</p>` +
-      `<div class="wx-seg"><div class="btn plain" data-t="road">Return to the road</div></div>` +
+      `<h5 class="wx-gap">Stuck?</h5><p class="wx-note">Unstuck sets you down on the nearest open ground; press it again to wake by your fire. Or take the nearest road.</p>` +
+      `<div class="wx-seg"><div class="btn plain" data-t="unstuck">Unstuck</div><div class="btn plain" data-t="road">Return to the road</div></div>` +
       (this.roadNote ? `<p class="bad wx-msg">${esc(this.roadNote)}</p>` : '') +
       `<h5 class="wx-gap">Start over</h5>${reset}` +
       `<h5 class="wx-gap">Thank you</h5><p class="wx-flav">Mossgate Hollow. Lit by three.js, held together with Rapier, written in Alegreya and Nunito, and grown slowly, like moss.</p>`;
@@ -217,6 +217,13 @@ export class MenuWin extends Win {
         location.reload();
         return;
       case 'keep': this.resetStep = 0; break;
+      case 'unstuck': {
+        // the nearest open ground, or a second press for the fire (src/game/unstuck.ts); the menu closes on the way
+        const why = this.g.unstuck ? this.g.unstuck.press() : 'Not now.';
+        this.roadNote = why ?? '';
+        if (why === null) { this.g.sfx('ui_equip'); this.host.close(); return 'quiet'; }
+        break;
+      }
       case 'road': {
         // the nearest road takes the hero back, unless a fight is on; the menu closes on the way
         const why = returnToRoad(this.g);

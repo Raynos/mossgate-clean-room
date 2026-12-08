@@ -16,6 +16,7 @@ import { COURSES, type CourseId, type NpcId } from '../data/roster';
 import { Shape } from '../render/fx';
 import { glow } from '../render/toon';
 import type { StingerId } from '../audio/audio';
+import { SPLITS_KEY } from '../sim/saves';
 import type { IconId } from '../ui/icons';
 import { TOAD_CAPS } from '../world/undergrowth';
 import { ARCHERY_SCORE, COURSE_PACE, COURSES_AT, type CourseDef } from './data/population';
@@ -82,10 +83,20 @@ interface Target {
   marker: THREE.Mesh;
 }
 
+/** Stored splits, as far as they are lists of finite times (anything else in the slot is dropped). */
+function splitsOf(v: unknown): Record<string, number[]> {
+  const out: Record<string, number[]> = {};
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return out;
+  for (const [k, list] of Object.entries(v)) {
+    if (Array.isArray(list) && list.every((n) => typeof n === 'number' && Number.isFinite(n))) out[k] = list as number[];
+  }
+  return out;
+}
+
 const PENTA = [0, 2, 4, 7, 9];
 const MEDAL_COL = [0xfff3d0, 0xd89a5a, 0xe8eef5, 0xffd23f];
 const MEDAL_STING: StingerId[] = ['discover', 'medal_bronze', 'medal_silver', 'medal_gold'];
-const SPLITS_KEY = 'mossgate.courseSplits.v1';
+
 const RING = 0xbff7ff, FINISH = 0xffd23f;
 
 const _c = new THREE.Color();
@@ -238,7 +249,7 @@ export class Courses implements GameSystem {
 
   // ================================================================ splits
   private loadSplits(): void {
-    try { const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SPLITS_KEY) : null; if (raw) this.stored = JSON.parse(raw) as Record<string, number[]>; } catch { this.stored = {}; }
+    try { const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(SPLITS_KEY) : null; if (raw) this.stored = splitsOf(JSON.parse(raw)); } catch { this.stored = {}; }
   }
   private saveSplits(): void {
     try { if (typeof localStorage !== 'undefined') localStorage.setItem(SPLITS_KEY, JSON.stringify(this.stored)); } catch { /* private mode: splits just won't keep */ }

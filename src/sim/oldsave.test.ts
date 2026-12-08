@@ -1,10 +1,13 @@
-// A save written by the build before the V2 night (874c8b5, 2026-12-02) must load into today's code and play
-// on: no snuffsStopped field, the Snuffer Hunt counted as bodies, the Drift asked level 7, chapters paid less.
+// Progress of the shape the build before the V2 night wrote (874c8b5, 2026-12-02) must load into today's code
+// and play on: no snuffsStopped field, the Snuffer Hunt counted as bodies, the Drift asked level 7, chapters
+// paid less. (Since the save fix, docs/SAVES.md, a save the old builds wrote under their own key is removed at
+// boot, and one without this version's envelope is dropped: so here the old progress comes in this version's
+// envelope, and what is tested is migrate()'s tolerance of an older field set, which every load goes through.)
 import { describe, expect, it } from 'vitest';
 import { QUESTS_KEY, QuestStore } from '../game/persist';
 import { MAIN_QUEST_IDS, createQuestLog } from './quests';
 import { Sim, type KeyValueStorage } from './sim';
-import { SAVE_KEY } from './state';
+import { SAVE_KEY, SAVE_VERSION } from './state';
 
 class Mem implements KeyValueStorage {
   map = new Map<string, string>();
@@ -38,7 +41,7 @@ const DONE = MAIN_QUEST_IDS.slice(0, MAIN_QUEST_IDS.indexOf('main_wheel_dark'));
 
 function boot(save: Record<string, unknown>, slot?: unknown): { sim: Sim; log: ReturnType<typeof createQuestLog> } {
   const storage = new Mem();
-  storage.setItem(SAVE_KEY, JSON.stringify(save));
+  storage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VERSION, world: null, ...save }));
   if (slot !== undefined) storage.setItem(QUESTS_KEY, JSON.stringify(slot));
   const sim = new Sim({ storage });
   expect(sim.load()).toBe(true);

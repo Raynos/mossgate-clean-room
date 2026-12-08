@@ -1,8 +1,10 @@
 // Small save helpers for the world layer: the quest log's own save slot, and
 // a debounce so bursts of events write once. Pure: no DOM, storage is handed in.
+import { QUESTS_KEY } from '../sim/saves';
 import type { KeyValueStorage } from '../sim/sim';
 
-export const QUESTS_KEY = 'mossgate.quests.v1';
+// the quest log's own slot: part of the save's progress, dropped with it (src/sim/saves.ts)
+export { QUESTS_KEY };
 
 export function readJson(storage: KeyValueStorage | null | undefined, key: string): unknown {
   if (!storage) return undefined;

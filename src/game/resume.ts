@@ -1,11 +1,15 @@
-// Where you left off. The save keeps what you have and what you have done; this
-// keeps where you stood, so coming back wakes you by the nearest lit fire to it
-// and not at the far end of the map in the Hollow.
+// Where you left off. The save keeps what you have and what you have done, and
+// the last open ground you stood on (sim.where, docs/SAVES.md), so coming back
+// wakes you by the nearest lit fire to it and not at the far end of the map in
+// the Hollow. A spot saved in another world (the save's world stamp is not this
+// build's) is forgotten at boot (game.ts), and you wake by your respawn fire.
+// Wherever you wake, it is open ground (openground.ts).
 import { FIRES, type FireId } from '../data/roster';
 import { wakeFire } from './combat/hush';
+import type { Fire } from '../world/fires';
 import type { Game, GameSystem } from './game';
-
-const KEY = 'mossgate.where.v1';
+import type { SavedSpot } from '../sim/saves';
+import { nearestOpenGround, openGround, type Spot, type StuckWorld } from './openground';
 
 export interface WakePoint { x: number; y: number; z: number; yaw: number; fire: string }
 
@@ -68,8 +72,8 @@ export function layerFireFor<F extends WakeFire>(fires: Iterable<F>, curId: stri
  * stands on, nor the rock behind it), clear overhead and in plain sight of the flame. Looks first toward
  * `toward`, then round the fire and a little further out.
  */
-export function spotBy(g: Game, f: { pos: { x: number; y: number; z: number }; under: boolean }, toward?: { x: number; z: number }): { x: number; y: number; z: number } {
-  const ph = g.physics, H = g.world.H, fx = f.pos.x, fy = f.pos.y, fz = f.pos.z;
+export function spotBy(g: Pick<Game, 'physics' | 'world'>, f: { pos: { x: number; y: number; z: number }; under: boolean }, toward?: { x: number; z: number }): { x: number; y: number; z: number } {
+  const ph = g.physics, H = g.world.H, fx = f.pos.x, fy = f.pos.y, fz = f.pos.z, w = stuckWorld(g);
   const a0 = toward && Math.hypot(toward.x - fx, toward.z - fz) > 3 ? Math.atan2(toward.x - fx, toward.z - fz) : Math.PI / 4;
   const found: { x: number; y: number; z: number }[] = [];
   // a fire on the land (or a cave floor) wants you on that land too, not up on the wall beside it; one on a tower or a ledge has only its deck
@@ -90,13 +94,53 @@ export function spotBy(g: Game, f: { pos: { x: number; y: number; z: number }; u
       if (ph.raycast(x, y + 0.3, z, 0, 1, 0, 1.9) < 1.9) continue;
       const lx = x - (fx + sx * 0.9), ly = y + 1.2 - (fy + 1), lz = z - (fz + sz * 0.9), ll = Math.hypot(lx, ly, lz);
       if (ph.raycast(fx + sx * 0.9, fy + 1, fz + sz * 0.9, lx / ll, ly / ll, lz / ll, ll) < ll - 0.05) continue;
+      // and the whole body clear: not a shoulder in the hearth's stone or the bank behind (the audit found 63
+      // of 728 wake spots with the capsule a few centimetres into a hearth, a bowl's plinth or a slope)
+      if (!ph.fitsPlayer(x, y + 0.3, z)) continue;
       found.push({ x, y: y + 0.3, z });
     }
   }
   // the fire's own footing is the highest ground round it; anything lower is down a bank
   let top = -Infinity;
   for (const c of found) top = Math.max(top, c.y);
-  return found.find((c) => onLand || c.y > top - 0.7) ?? { x: fx + 1.6, y: fy + 0.5, z: fz + 1.6 };
+  // dry ground first; a fire in the Drowned Places may have only water round it, and you wake afloat
+  const pick = (cs: typeof found) => cs.find((c) => onLand || c.y > top - 0.7);
+  const dry = pick(found.filter((c) => openGround(w, c.x, c.y, c.z))) ?? pick(found);
+  if (dry) return dry;
+  // nothing at the fire's foot: the nearest open ground to it, dry before wet
+  const near = nearestOpenGround(w, fx, fy - 1, fz, { minR: 1.5 }) ?? nearestOpenGround(w, fx, fy - 1, fz, { minR: 1.5, swim: true });
+  return near ?? { x: fx + 1.6, y: fy + 0.5, z: fz + 1.6 };
+}
+
+/**
+ * Trust the loaded save's spot only in the world it was written in: with any other stamp (a remaster moved
+ * the land under it) the spot is forgotten, the progress stays, and the hero wakes by the respawn fire.
+ * True if the spot was kept.
+ */
+export function trustSpot(sim: { where: SavedSpot | null; savedWorld: string | null }, stamp: string): boolean {
+  if (sim.where && sim.savedWorld !== stamp) sim.where = null;
+  return sim.where !== null;
+}
+
+/**
+ * The spot to keep in the save for a hero at `p`: here, if it is open ground and the body is the hero's own
+ * (standing, or afloat with the body clear); otherwise the last safe spot; otherwise none (keep what was kept).
+ */
+export function keepSpot(w: StuckWorld, p: { pos: Spot; grounded: boolean; swimming: boolean; held: boolean }, lastSafe: Spot | null): Spot | null {
+  const here = !p.held && (p.grounded || p.swimming) && openGround(w, p.pos.x, p.pos.y, p.pos.z, p.swimming);
+  return here ? p.pos : lastSafe;
+}
+
+/** The open-ground view of a running game (openground.ts). */
+export function stuckWorld(g: Pick<Game, 'physics' | 'world'>): StuckWorld {
+  return { ph: g.physics, H: g.world.H, water: (x, z, y) => g.world.waterAt(x, z, y) };
+}
+
+/** Where the hero wakes by the respawn fire (as after a fall), or the Hollow's start if it has none. */
+export function respawnSpot(g: Game): { x: number; y: number; z: number; yaw: number } {
+  const f = g.world.fires.fires.get(g.sim.respawnFire());
+  const by = f ? spotBy(g, f) : null;
+  return by ? { ...by, yaw: clearYaw(g, by, Math.PI) } : { x: 3, y: g.world.H.h(3, 21) + 0.05, z: 21, yaw: Math.PI };
 }
 
 /** The facing nearest `want` that leaves the camera room behind you (not a cliff or a wall in the lens). */
@@ -112,23 +156,29 @@ export class Resume implements GameSystem {
   private t = 3;
 
   constructor(private g: Game) {
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { this.save(); g.sim.save(); } });
   }
 
-  /** The lit fire nearest where the last session ended, or null to start in the Hollow as ever. */
+  /**
+   * The lit fire nearest where the last session ended; with no spot kept (none saved, or saved in another
+   * world), the respawn fire if it burns; or null to start in the Hollow as ever.
+   */
   point(): WakePoint | null {
     const g = this.g;
-    let at: number[] | null = null;
-    try {
-      // a new game has nowhere to go back to
-      if (!g.sim.hasFlag('got_first_flame')) { localStorage.removeItem(KEY); return null; }
-      const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-      if (Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number' && Number.isFinite(n))) at = v as number[];
-    } catch { /* private mode: nothing was kept */ }
-    if (!at) return null;
-    const [x, y, z] = at as [number, number, number];
-    const under = g.world.caves.isUnder(x, y + 0.5, z);
-    const best = wakeFireFor(g.world.fires.all(), x, y, z, under);
+    // a new game has nowhere to go back to
+    if (!g.sim.hasFlag('got_first_flame')) return null;
+    const at = g.sim.where;
+    let best: Fire | null;
+    let x: number, z: number;
+    if (at) {
+      x = at.x; z = at.z;
+      const under = g.world.caves.isUnder(at.x, at.y + 0.5, at.z);
+      best = wakeFireFor(g.world.fires.all(), at.x, at.y, at.z, under);
+    } else {
+      const f = g.world.fires.fires.get(g.sim.respawnFire());
+      best = f && f.lit ? f : null;
+      x = best?.pos.x ?? 0; z = best?.pos.z ?? 0;
+    }
     if (!best) return null;
     const p = g.player.pos;
     // already home: no need to move anyone
@@ -160,12 +210,15 @@ export class Resume implements GameSystem {
     this.save();
   }
 
+  /**
+   * Keep where you stand in the save (sim.where), only ever open ground: standing on it, or afloat in the
+   * Drowned Places with the body clear (they are mostly water, the Sunken Mill all of it). Riding the boar,
+   * gliding, on a lift or anywhere else, it is the last safe spot the unstuck watch kept, or what was kept.
+   */
   private save(): void {
-    const p = this.g.player;
-    // a ride on the boar holds the hero (an override) the whole way: it is still where you are
-    const riding = !!this.g.travel?.riding;
-    // (and swimming counts as being somewhere: the Drowned Places are mostly water, the Sunken Mill all of it)
-    if (!p.alive || !(p.grounded || p.swimming) || (p.override && !riding)) return;
-    try { localStorage.setItem(KEY, JSON.stringify([+p.pos.x.toFixed(1), +p.pos.y.toFixed(1), +p.pos.z.toFixed(1)])); } catch { /* private mode */ }
+    const g = this.g, p = g.player, sim = g.sim;
+    if (!p.alive || g.title?.showing) return;
+    const spot = keepSpot(stuckWorld(g), { pos: p.pos, grounded: p.grounded, swimming: p.swimming, held: !!p.override }, g.unstuck?.watch.lastSafe ?? null);
+    if (spot) sim.where = { x: +spot.x.toFixed(2), y: +spot.y.toFixed(2), z: +spot.z.toFixed(2), yaw: +p.yaw.toFixed(3) };
   }
 }

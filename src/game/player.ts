@@ -105,7 +105,7 @@ export class Player {
   airT = 0;
   private runT = 0;
   /** walking on with the stick and getting nowhere: where it started, and for how long */
-  private pushing = false; private heldX = 0; private heldZ = 0; private heldT = 0;
+  pushing = false; private heldX = 0; private heldZ = 0; private heldT = 0;
   private stepPhase = 0;
   private busyT = 0; private busyDur = 1; private busyAt = 0; private busyCb: (() => void) | null = null;
   private deadT = 0;
