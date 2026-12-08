@@ -1,66 +1,108 @@
 # Trailers
 
-Two cuts, 30 s and 15 s, each in landscape (1920x1080) and portrait
-(1080x1920), H.264 at 30 fps with AAC sound at -16 LUFS. Every shot is
-the game itself with the HUD off, recorded frame by frame on the fixed
-clock; the edit is cut to a 120 bpm grid, and the sound is the game's
-own generative score, stingers and effect recipes rendered offline
-through its own mix (`tools/media/trailer/audio.ts`, from `src/audio`).
-The last ten beats are the title card over a lens drifting in over the
-Hollow. Staging is the same as the stills: a late save is written by
-script, foes are spawned, the hero cannot die, lenses are held.
+Three trailers, each in landscape (1920x1080) and portrait
+(1080x1920), H.264 at 30 fps with AAC sound at -16 LUFS:
 
-| File                                                     | Length |
-|----------------------------------------------------------|--------|
-| [mossgate-30s.mp4](mossgate-30s.mp4)                     | 30 s   |
-| [mossgate-30s-portrait.mp4](mossgate-30s-portrait.mp4)   | 30 s   |
-| [mossgate-15s.mp4](mossgate-15s.mp4)                     | 15 s   |
-| [mossgate-15s-portrait.mp4](mossgate-15s-portrait.mp4)   | 15 s   |
+- **Mossgate Hollow** (45 s): the main trailer.
+- **The world** (30 s): above the hills, then under them.
+- **The action** (30 s): Mistfall, the weapons, the elites and the
+  bosses.
 
-## The 30 s cut
+Every shot is the game itself with the HUD off, recorded frame by frame
+on the fixed clock from a production build of `7d9ed0c7`. Each edit is
+cut to a 120 bpm grid. The sound is the game's own generative score,
+stingers and effect recipes, rendered offline through its own mix
+(`tools/media/trailer/audio.ts`, from `src/audio`). The lines over the
+footage are drawn in the game's title type (`trailer/titles.mjs`), and
+the card at the end is the game's own logo over a lens drifting in
+over the Hollow. Staging is the same as the stills: a save is written
+by script, foes are spawned, the hero cannot die, lenses are held.
 
-![Poster, 30 s](mossgate-30s-poster.jpg)
+| File                                                               | Length |
+|--------------------------------------------------------------------|--------|
+| [mossgate-main-45s.mp4](mossgate-main-45s.mp4)                     | 45 s   |
+| [mossgate-main-45s-portrait.mp4](mossgate-main-45s-portrait.mp4)   | 45 s   |
+| [mossgate-world-30s.mp4](mossgate-world-30s.mp4)                   | 30 s   |
+| [mossgate-world-30s-portrait.mp4](mossgate-world-30s-portrait.mp4) | 30 s   |
+| [mossgate-action-30s.mp4](mossgate-action-30s.mp4)                 | 30 s   |
+| [mossgate-action-30s-portrait.mp4](mossgate-action-30s-portrait.mp4) | 30 s |
 
-The Hollow from the air, a flame carried to the dark Gate Brazier and
-the bowl catching, Dewfall Meadow awake, a glide off Beacon Ridge
-through the drift's hoops, a staff fight with the Burning Arc, the
-boar at a gallop, the Millrace barrel down the white water, the
-Unfinished Giant in the quarry, the glowworm sky under the hills, the
-Bellwether's charge, the Thornring's hedge, Old Hush at the Cold
-Hearth, and the High Beacon as the morning breaks; then the card. The
-score runs the explore theme, then combat from the Bellwether, then
-the hub theme under the Morning Breaks stinger, with the game's own
-brazier, thistle, staff, boar, barrel, giant, glowworm, ram, roll,
-hedge and roar effects on the cuts.
+## The main trailer, 45 s
 
-- What: the zone in the order a player meets it, the Hollow and its
-  fires first, then the hills, then the world under them, then the
-  fights and the morning.
-- Where: every shot is a scene in `tools/media/trailer/shots.js` with
-  its place; the edit is `tools/media/trailer/cuts.json`.
-- Why: a lamplighter wakes a sleeping land by lighting its fires,
-  above the hills and under them (ZONE-DESCRIPTION.md).
-- Weak: the staff fight and the Bellwether's charge are small in the
-  frame, and the giant's shot is pale stone on pale stone.
+![Poster, main](mossgate-main-45s-poster.jpg)
 
-![Poster, 30 s portrait](mossgate-30s-portrait-poster.jpg)
+Made from the zone's one idea: a lamplighter wakes a sleeping land by
+lighting its fires (ZONE-DESCRIPTION.md). It opens on the Hollow and
+Dewfall Meadow on a new save, washed out under the mist ("The hills
+are asleep."). Then the first flame: the hero touches it to the
+Pondside Brazier and the colour rolls out from the fire over the Hollow
+while the lens rises to watch it spread ("Every flame you light… wakes
+them up."). Next comes the land awake, fast: the glide through the
+drift's hoops, the boar at a gallop, the Millrace barrel, the Walking
+Hill. Then the way down: the Great Oak's roots part and the hero falls
+into the root halls. The glowworm sky follows, then the Lantern Market
+and the wheel in the dark. The fights ("Fight for the flame."): the
+Burning Arc, the greatsword's heavy on two rams, the Bellwether's
+charge dodged, the Moonmother, the Thornring's hedge, Old Hush. Last,
+Morning Breaks over a land still asleep: the High Beacon is lit and one
+great light walks out from it over the whole zone, field by field
+("Bring back the morning."). Then the card.
 
-## The 15 s cut
+The score goes from the mist theme to explore at the first flame,
+combat at the fights, the boss theme for Old Hush, and the hub theme
+under the Morning Breaks stinger, with the game's own effects on the
+cuts.
 
-![Poster, 15 s](mossgate-15s-poster.jpg)
+![Poster, main portrait](mossgate-main-45s-portrait-poster.jpg)
 
-The Hollow from the air, the glide off the ridge, the staff fight, the
-Bellwether's charge and the High Beacon as the morning breaks, then
-the card.
+## The world, 30 s
 
-![Poster, 15 s portrait](mossgate-15s-portrait-poster.jpg)
+![Poster, world](mossgate-world-30s-poster.jpg)
+
+"A hollow full of folk.": the Hollow from the slope and its yard past
+the pedlar's cart. "Wild hills all around it.": Dewfall Meadow, the
+thicket's oldest oaks, the bog and Sedge Tor, the Unfinished Giant, the
+High Beacon over the zone, the Thornring's stones, the Walking Hill,
+the glide. "And a whole land beneath.": the way down, the Lantern
+Market, the glowworm sky, the root halls, the sunken mill's wheel.
+Then a day turning over the Hollow, the lamps coming on round the pond,
+and the card. The score is the hub theme, then explore, then the land
+under the hills, then the hub again.
+
+![Poster, world portrait](mossgate-world-30s-portrait-poster.jpg)
+
+## The action, 30 s
+
+![Poster, action](mossgate-action-30s-poster.jpg)
+
+Mistfall at noon ("The mist is coming back."), the hooded snuffers and
+their thornhounds coming for the flame, then the weapons ("Hold the
+flame."): the staff and the Burning Arc, the bronze greatsword, the
+woodsman's axe, the ember sling in first person. Then the elites: the
+Bellwether, the Thornring's waves, the Stormcaller on the ridge, the
+Moonmother under the hills. Then the bosses ("Light the last fire."):
+the Foreman, the Sleeper King, the Thorn Queen and Old Hush. Last, the
+High Beacon's light rolling out over the zone, and the card. The score
+is the mist, combat, the boss theme from the Foreman, and the hub theme
+under the Morning Breaks stinger.
+
+![Poster, action portrait](mossgate-action-30s-portrait-poster.jpg)
+
+## Weak
+
+- The giant (world, 2 beats) is still pale stone on pale stone, even
+  in the late light.
+- The Thornring's hedge is half hidden behind its standing stones.
+- The longbow is not in the action cut: the first-person bow never
+  found the gale crow in frame.
 
 ## Re-cutting
 
 See "Re-shooting it" in `../README.md`, step 4. The shots are recorded
-once per aspect; `cuts.json` takes frames from each by beat, so a
-re-cut needs no new recording. Run `trailer/render.mjs` from the
-scratch build copy with Vite's cache pointed outside `node_modules`
-(it is a symlink to the repo's). `cut.mjs` keeps a JPEG copy of the
-card beside its PNGs (`card-l-jpg`, `card-p-jpg`); delete those after
-re-recording the card, or the old card is cut in.
+once per aspect, and `cuts.json` takes frames from each by beat, so a
+re-cut needs no new recording. `titles.mjs` draws each edit's lines
+into the frames folder, and `cut.mjs` lays them over their beats. The
+soundtrack renders from the repo (`render.mjs`, its own Vite server on
+port 5232 by default). `cut.mjs` keeps a JPEG copy of the card beside
+its PNGs (`card-l-jpg`, `card-p-jpg`): delete those after re-recording
+the card, or the old card is cut in.

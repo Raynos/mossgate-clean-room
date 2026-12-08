@@ -45,14 +45,15 @@ caption says so and starts "Weak:".
 | [features/](features/README.md) | One showcase per system               |
 | [cast/](cast/README.md)         | The lamplighter, full figure          |
 | [clips/](clips/README.md)       | Gameplay videos, 10 s or less         |
-| [trailer/](trailer/README.md)   | Two trailers, landscape and portrait  |
+| [trailer/](trailer/README.md)   | Three trailers, two aspects each      |
 
 In all: 153 stills (zone 50, golden 18, HUD 26, combat 34, features
 23, cast 2), each shot in portrait, landscape and desktop but one
-(457 takes), 17 clips with their posters and 4 trailers, about 126 MB:
+(457 takes), 17 clips with their posters and 6 trailers, about 180 MB:
 stills 56 MB (zone 18, golden 6, HUD 9, combat 13, features 9, cast
-1), clips 26 MB and trailers 45 MB. All of it is from one build,
-`7d734bd` (see "How it was shot").
+1), clips 26 MB and trailers 100 MB. The stills and clips are from one
+build, `7d734bd` (see "How it was shot"); the trailers are from
+`7d9ed0c7`, which changed saves only.
 
 ## What is not here yet
 
@@ -159,7 +160,8 @@ north-east, the bearing of `zone/hollow-from-above`), and the two
   (no HUD), cut by `tools/media/trailer/cut.mjs` from
   `tools/media/trailer/cuts.json`, with a soundtrack rendered offline
   from the game's own audio engine (`src/audio`) by
-  `tools/media/trailer/audio.ts`.
+  `tools/media/trailer/audio.ts`, and lines in the game's title type
+  drawn by `tools/media/trailer/titles.mjs` laid over their beats.
 - Every shot starts from a fresh save with `?media` and the phone
   quality tier, a seeded RNG, and the title skipped unless the shot is
   of the title. Most stage the scene directly (teleport, set the hour
@@ -197,6 +199,7 @@ node tools/media/trailer/shoot.mjs p all
 node tools/media/trailer/shoot.mjs l --frames "$TMPDIR/media-frames" card
 node tools/media/trailer/shoot.mjs p --frames "$TMPDIR/media-frames" card
 node tools/media/trailer/render.mjs
+node tools/media/trailer/titles.mjs "$TMPDIR/media-frames"
 node tools/media/trailer/cut.mjs "$TMPDIR/media-frames" docs/media/trailer
 
 # 5. check, then clean up
@@ -213,7 +216,9 @@ frame, a clipped hero, debug overlays, or a frame that does not show
 what its caption says.
 
 Sizes: this folder is in git, so keep stills at phone resolution (JPEG
-q80), clips under about 3 MB each, trailers under 15 MB, and the whole
-folder under 120 MB. At `7d734bd` it is about 126 MB without `v2/`:
+q80), clips under about 3 MB each, trailers under 22 MB, and the whole
+folder under 120 MB. At `7d734bd` it was about 126 MB without `v2/`:
 the cel look's denser detail makes each still about 15% bigger at the
-same quality, and two cast stills were added.
+same quality, and two cast stills were added. The three trailers of
+2026-12-08 (45, 30 and 30 s, both aspects, at the kit's 3.5 Mbps) took
+it to about 180 MB; Jake chose full quality over a smaller encode.
