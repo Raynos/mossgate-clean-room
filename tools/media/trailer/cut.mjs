@@ -4,8 +4,10 @@
 //   node tools/media/trailer/cut.mjs <frames dir> <out dir> [30 15] [--aspect l|p]
 //
 // <frames dir> holds <shot>-l / <shot>-p (trailer/shoot.mjs), card-l / card-p
-// (shoot.mjs card) and trailer-<edit>.wav (render.mjs; without it the cut is
-// silent). Writes <name>-<edit>s.mp4 (landscape 1920x1080) and
+// (shoot.mjs card), trailer-<edit>.wav (render.mjs; without it the cut is
+// silent) and, for an edit with `titles`, titles/<edit>-<i>-<l|p>.png
+// (titles.mjs), each laid over its beats with a short fade. Writes
+// <name>-<edit>s.mp4 (landscape 1920x1080) and
 // <name>-<edit>s-portrait.mp4 (1080x1920): H.264 High, yuv420p, 30 fps,
 // AAC 160k at -16 LUFS, faststart, capped near 3.5 Mbps to stay under about
 // 15 MB for 30 s. Then a poster JPEG per file (<file>-poster.jpg, at the
@@ -62,6 +64,25 @@ for (const eid of EDITS) {
     }
     const want = Math.round(e.beats * PER_BEAT);
     if (seq.length !== want) throw new Error(`${eid} ${asp}: ${seq.length} frames, want ${want}`);
+    // titles (titles.mjs): each transparent PNG is laid over its own frames, faded in and out, and those
+    // frames replace the plain ones in the list. (Laying them over in the one encode, as time-shifted
+    // looped inputs, stalled ffmpeg's input queues.)
+    for (const [i, t] of (e.titles || []).entries()) {
+      const png = join(FR, 'titles', `${eid}-${i}-${asp}.png`);
+      if (!existsSync(png)) throw new Error(`${eid} ${asp}: no title overlay ${png} (run titles.mjs)`);
+      const a = Math.round(t.at * PER_BEAT), n = Math.min(seq.length - a, Math.round(t.beats * PER_BEAT));
+      const d = n / FPS, f = Math.min(0.35, d / 4), dir = join(work, `title-${eid}-${asp}-${i}`), part = dir + '.txt';
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(part, seq.slice(a, a + n).map((p) => `file '${p}'\nduration ${(1 / FPS).toFixed(6)}\n`).join('') + `file '${seq[a + n - 1]}'\n`);
+      ff('-f', 'concat', '-safe', '0', '-i', part, '-loop', '1', '-framerate', String(FPS), '-t', d.toFixed(3), '-i', png,
+        '-filter_complex', `[0:v]settb=1/${FPS},setpts=N[b0];[1:v]settb=1/${FPS},setpts=N[t0];[t0][b0]scale2ref[t][b];[t]format=rgba,fade=t=in:st=0:d=${f.toFixed(3)}:alpha=1,fade=t=out:st=${(d - f).toFixed(3)}:d=${f.toFixed(3)}:alpha=1[tt];[b][tt]overlay=shortest=1:format=auto`,
+        '-fps_mode', 'passthrough', '-frames:v', String(n), '-q:v', '1', '-qmin', '1', '-start_number', '0', join(dir, '%05d.jpg'));
+      for (let k = 0; k < n; k++) {
+        const fk = join(dir, String(k).padStart(5, '0') + '.jpg');
+        if (!existsSync(fk)) throw new Error(`${eid} ${asp}: title ${i} made ${k} of ${n} frames`);
+        seq[a + k] = fk;
+      }
+    }
     const lst = join(work, `${eid}-${asp}.txt`);
     writeFileSync(lst, seq.map((p) => `file '${p}'\nduration ${(1 / FPS).toFixed(6)}\n`).join('') + `file '${seq[seq.length - 1]}'\n`);
     const size = asp === 'l' ? '1920:1080' : '1080:1920';

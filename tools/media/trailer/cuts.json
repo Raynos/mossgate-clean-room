@@ -1,265 +1,173 @@
 {
-  "about": "The trailer edits as data, read by trailer/cut.mjs and trailer/audio.ts. bpm is the soundtrack's tempo; every length is in beats. A shot takes `beats` beats of frames from recorded shot `shot` starting at frame `in`, in the landscape or portrait take; `pin` overrides `in` for the portrait take. `card: true` is the title card. `music` lists score states by the beat they start on; `cues` are the game's own sound effects by beat (`stinger:<id>` for a stinger).",
+  "about": "The trailer edits as data, read by trailer/cut.mjs, trailer/titles.mjs and trailer/audio.ts. bpm is the soundtrack's tempo; every length is in beats. A shot takes `beats` beats of frames from recorded shot `shot` starting at frame `in`, in the landscape or portrait take; `pin` overrides `in` for the portrait take. `card: true` is the title card. `titles` are lines laid over the footage from beat `at` for `beats` beats (titles.mjs draws them). `music` lists score states by the beat they start on; `cues` are the game's own sound effects by beat (`stinger:<id>` for a stinger).",
   "fps": 30,
   "bpm": 120,
   "name": "mossgate",
   "edits": {
-    "30": {
-      "beats": 60,
+    "main-45": {
+      "beats": 90,
       "shots": [
-        {
-          "shot": "hollow-dawn",
-          "in": 60,
-          "beats": 5
-        },
-        {
-          "shot": "light-brazier",
-          "in": 20,
-          "beats": 4
-        },
-        {
-          "shot": "meadow",
-          "in": 40,
-          "beats": 3
-        },
-        {
-          "shot": "glide",
-          "in": 15,
-          "beats": 4
-        },
-        {
-          "shot": "staff-fight",
-          "in": 0,
-          "beats": 4
-        },
-        {
-          "shot": "boar",
-          "in": 0,
-          "beats": 4
-        },
-        {
-          "shot": "millrace",
-          "in": 55,
-          "beats": 4
-        },
-        {
-          "shot": "giant",
-          "in": 60,
-          "beats": 4
-        },
-        {
-          "shot": "glowworms",
-          "in": 30,
-          "beats": 4
-        },
-        {
-          "shot": "elite",
-          "in": 0,
-          "beats": 4
-        },
-        {
-          "shot": "thornring",
-          "in": 75,
-          "beats": 3
-        },
-        {
-          "shot": "old-hush",
-          "in": 30,
-          "beats": 3
-        },
-        {
-          "shot": "morning",
-          "in": 30,
-          "beats": 4
-        },
-        {
-          "card": true,
-          "beats": 10
-        }
+        { "shot": "asleep-hollow", "in": 0, "beats": 6 },
+        { "shot": "asleep-meadow", "in": 20, "beats": 4 },
+        { "shot": "first-flame", "in": 12, "beats": 10 },
+        { "shot": "glide", "in": 15, "beats": 3 },
+        { "shot": "boar", "in": 0, "beats": 3 },
+        { "shot": "millrace", "in": 55, "beats": 3 },
+        { "shot": "walking-hill", "in": 30, "beats": 4 },
+        { "shot": "way-down", "in": 15, "beats": 3 },
+        { "shot": "glowworms", "in": 60, "beats": 3 },
+        { "shot": "market", "in": 30, "beats": 3 },
+        { "shot": "mill-wheel", "in": 40, "beats": 2 },
+        { "shot": "burning-arc", "in": 10, "beats": 3 },
+        { "shot": "greatsword", "in": 0, "beats": 3 },
+        { "shot": "elite", "in": 20, "beats": 3 },
+        { "shot": "moonmother", "in": 20, "beats": 3 },
+        { "shot": "thornring", "in": 30, "beats": 3 },
+        { "shot": "old-hush", "in": 20, "beats": 3 },
+        { "shot": "morning-wakes", "in": 30, "beats": 18 },
+        { "card": true, "beats": 10 }
+      ],
+      "titles": [
+        { "at": 0.6, "beats": 4.6, "text": "The hills are asleep." },
+        { "at": 6.4, "beats": 3.4, "text": "Every flame you light…" },
+        { "at": 14, "beats": 4.6, "text": "…wakes them up." },
+        { "at": 44, "beats": 3.6, "text": "Fight for the flame.", "place": "low" },
+        { "at": 63, "beats": 5, "text": "Bring back the morning." }
       ],
       "music": [
-        {
-          "at": 0,
-          "state": "explore"
-        },
-        {
-          "at": 36,
-          "state": "combat"
-        },
-        {
-          "at": 46,
-          "state": "hub"
-        }
+        { "at": 0, "state": "mist" },
+        { "at": 12, "state": "explore" },
+        { "at": 44, "state": "combat" },
+        { "at": 56, "state": "boss" },
+        { "at": 62, "state": "hub" }
       ],
       "cues": [
-        {
-          "at": 6.1,
-          "sfx": "brazier_light"
-        },
-        {
-          "at": 6.1,
-          "sfx": "fire_ignite",
-          "gain": 0.7
-        },
-        {
-          "at": 12.2,
-          "sfx": "thistle_grab",
-          "gain": 0.8
-        },
-        {
-          "at": 16.6,
-          "sfx": "swing_staff"
-        },
-        {
-          "at": 17.4,
-          "sfx": "hit_soft"
-        },
-        {
-          "at": 18.2,
-          "sfx": "swing_staff"
-        },
-        {
-          "at": 18.9,
-          "sfx": "ember_burst"
-        },
-        {
-          "at": 20.2,
-          "sfx": "boar_charge"
-        },
-        {
-          "at": 24.3,
-          "sfx": "barrel_bump"
-        },
-        {
-          "at": 28.3,
-          "sfx": "giant_step",
-          "gain": 0.8
-        },
-        {
-          "at": 32.3,
-          "sfx": "glowworm_swirl"
-        },
-        {
-          "at": 36.2,
-          "sfx": "ram_bleat"
-        },
-        {
-          "at": 37.6,
-          "sfx": "roll"
-        },
-        {
-          "at": 38.6,
-          "sfx": "hit_crit"
-        },
-        {
-          "at": 40.2,
-          "sfx": "root_part"
-        },
-        {
-          "at": 43.3,
-          "sfx": "boss_roar",
-          "gain": 0.8
-        },
-        {
-          "at": 44.4,
-          "sfx": "hit_crit"
-        },
-        {
-          "at": 46.2,
-          "sfx": "stinger:morning_breaks"
-        },
-        {
-          "at": 50.1,
-          "sfx": "beacon_light",
-          "gain": 0.7
-        }
+        { "at": 11.0, "sfx": "brazier_light" },
+        { "at": 11.0, "sfx": "fire_ignite", "gain": 0.7 },
+        { "at": 12.4, "sfx": "stinger:discover" },
+        { "at": 20.2, "sfx": "thistle_grab", "gain": 0.8 },
+        { "at": 23.2, "sfx": "boar_charge" },
+        { "at": 27.0, "sfx": "barrel_bump" },
+        { "at": 29.6, "sfx": "giant_step", "gain": 0.8 },
+        { "at": 31.6, "sfx": "giant_step", "gain": 0.7 },
+        { "at": 33.2, "sfx": "root_part" },
+        { "at": 36.4, "sfx": "glowworm_swirl" },
+        { "at": 44.6, "sfx": "swing_staff" },
+        { "at": 45.0, "sfx": "ember_burst" },
+        { "at": 47.4, "sfx": "swing_heavy" },
+        { "at": 48.0, "sfx": "hit_crit" },
+        { "at": 50.2, "sfx": "ram_bleat" },
+        { "at": 51.0, "sfx": "roll" },
+        { "at": 52.2, "sfx": "hit_crit" },
+        { "at": 56.2, "sfx": "ring_warn", "gain": 0.8 },
+        { "at": 59.2, "sfx": "boss_roar", "gain": 0.8 },
+        { "at": 60.6, "sfx": "hit_crit" },
+        { "at": 62.3, "sfx": "beacon_light", "gain": 0.8 },
+        { "at": 63.0, "sfx": "stinger:morning_breaks" }
+      ],
+      "poster": 85
+    },
+    "world-30": {
+      "beats": 60,
+      "shots": [
+        { "shot": "hollow-dawn", "in": 0, "beats": 5 },
+        { "shot": "hollow-yard", "in": 0, "beats": 3 },
+        { "shot": "meadow", "in": 30, "beats": 3 },
+        { "shot": "canopy", "in": 30, "beats": 3 },
+        { "shot": "bog", "in": 30, "beats": 3 },
+        { "shot": "giant", "in": 60, "beats": 2 },
+        { "shot": "high-beacon", "in": 80, "beats": 3 },
+        { "shot": "thornring-stones", "in": 30, "beats": 3 },
+        { "shot": "walking-hill", "in": 40, "beats": 3 },
+        { "shot": "glide", "in": 40, "beats": 3 },
+        { "shot": "way-down", "in": 15, "beats": 3 },
+        { "shot": "market", "in": 20, "beats": 3 },
+        { "shot": "glowworms", "in": 70, "beats": 3 },
+        { "shot": "root-halls", "in": 40, "beats": 2 },
+        { "shot": "mill-wheel", "in": 30, "beats": 3 },
+        { "shot": "day-turns", "in": 60, "beats": 5 },
+        { "card": true, "beats": 10 }
+      ],
+      "titles": [
+        { "at": 0.6, "beats": 4.2, "text": "A hollow full of folk." },
+        { "at": 8.4, "beats": 4.2, "text": "Wild hills all around it." },
+        { "at": 31.4, "beats": 4.4, "text": "And a whole land beneath." }
+      ],
+      "music": [
+        { "at": 0, "state": "hub" },
+        { "at": 8, "state": "explore" },
+        { "at": 31, "state": "under" },
+        { "at": 45, "state": "hub" }
+      ],
+      "cues": [
+        { "at": 25.4, "sfx": "giant_step", "gain": 0.8 },
+        { "at": 28.2, "sfx": "thistle_grab", "gain": 0.8 },
+        { "at": 31.2, "sfx": "root_part" },
+        { "at": 37.4, "sfx": "glowworm_swirl" },
+        { "at": 37.6, "sfx": "stinger:discover" }
       ],
       "poster": 55
     },
-    "15": {
-      "beats": 30,
+    "action-30": {
+      "beats": 60,
       "shots": [
-        {
-          "shot": "hollow-dawn",
-          "in": 60,
-          "beats": 4
-        },
-        {
-          "shot": "glide",
-          "in": 15,
-          "beats": 4
-        },
-        {
-          "shot": "staff-fight",
-          "in": 0,
-          "beats": 4
-        },
-        {
-          "shot": "elite",
-          "in": 0,
-          "beats": 4
-        },
-        {
-          "shot": "morning",
-          "in": 30,
-          "beats": 4
-        },
-        {
-          "card": true,
-          "beats": 10
-        }
+        { "shot": "mistfall", "in": 30, "beats": 4 },
+        { "shot": "snuffers", "in": 20, "beats": 3 },
+        { "shot": "staff-fight", "in": 10, "beats": 3 },
+        { "shot": "burning-arc", "in": 10, "beats": 3 },
+        { "shot": "greatsword", "in": 0, "beats": 3 },
+        { "shot": "axe", "in": 10, "beats": 2 },
+        { "shot": "sling", "in": 15, "beats": 2 },
+        { "shot": "elite", "in": 20, "beats": 3 },
+        { "shot": "thornring", "in": 30, "beats": 3 },
+        { "shot": "stormcaller", "in": 20, "beats": 3 },
+        { "shot": "moonmother", "in": 20, "beats": 3 },
+        { "shot": "foreman", "in": 25, "beats": 2 },
+        { "shot": "sleeper-king", "in": 25, "beats": 2 },
+        { "shot": "thorn-queen", "in": 25, "beats": 2 },
+        { "shot": "old-hush", "in": 15, "beats": 4 },
+        { "shot": "morning-wakes", "in": 180, "beats": 8 },
+        { "card": true, "beats": 10 }
+      ],
+      "titles": [
+        { "at": 0.4, "beats": 3.4, "text": "The mist is coming back." },
+        { "at": 7.2, "beats": 3.4, "text": "Hold the flame.", "place": "low" },
+        { "at": 32.2, "beats": 3.4, "text": "Light the last fire.", "place": "low" }
       ],
       "music": [
-        {
-          "at": 0,
-          "state": "explore"
-        },
-        {
-          "at": 8,
-          "state": "combat"
-        },
-        {
-          "at": 16,
-          "state": "hub"
-        }
+        { "at": 0, "state": "mist" },
+        { "at": 4, "state": "combat" },
+        { "at": 32, "state": "boss" },
+        { "at": 42, "state": "hub" }
       ],
       "cues": [
-        {
-          "at": 4.2,
-          "sfx": "thistle_grab",
-          "gain": 0.8
-        },
-        {
-          "at": 8.6,
-          "sfx": "swing_staff"
-        },
-        {
-          "at": 9.4,
-          "sfx": "hit_soft"
-        },
-        {
-          "at": 10.9,
-          "sfx": "ember_burst"
-        },
-        {
-          "at": 12.2,
-          "sfx": "ram_bleat"
-        },
-        {
-          "at": 14.6,
-          "sfx": "hit_crit"
-        },
-        {
-          "at": 16.2,
-          "sfx": "stinger:morning_breaks"
-        },
-        {
-          "at": 20.1,
-          "sfx": "beacon_light",
-          "gain": 0.7
-        }
+        { "at": 0.2, "sfx": "stinger:mistfall" },
+        { "at": 4.2, "sfx": "snuffer_hiss" },
+        { "at": 5.0, "sfx": "swing_staff" },
+        { "at": 5.6, "sfx": "hit_soft" },
+        { "at": 7.6, "sfx": "swing_staff" },
+        { "at": 8.2, "sfx": "hit_soft" },
+        { "at": 10.6, "sfx": "ember_burst" },
+        { "at": 13.4, "sfx": "swing_heavy" },
+        { "at": 14.0, "sfx": "hit_crit" },
+        { "at": 16.4, "sfx": "swing_light" },
+        { "at": 16.9, "sfx": "hit_wood" },
+        { "at": 18.3, "sfx": "sling_throw" },
+        { "at": 18.9, "sfx": "ember_burst" },
+        { "at": 20.3, "sfx": "ram_bleat" },
+        { "at": 21.0, "sfx": "roll" },
+        { "at": 22.0, "sfx": "hit_crit" },
+        { "at": 23.3, "sfx": "ring_warn", "gain": 0.8 },
+        { "at": 26.3, "sfx": "crow_caw" },
+        { "at": 32.0, "sfx": "stinger:boss_intro" },
+        { "at": 32.3, "sfx": "golem_stomp" },
+        { "at": 34.4, "sfx": "boss_roar", "gain": 0.7 },
+        { "at": 38.4, "sfx": "boss_roar", "gain": 0.8 },
+        { "at": 39.6, "sfx": "hit_crit" },
+        { "at": 42.1, "sfx": "beacon_light", "gain": 0.8 },
+        { "at": 42.4, "sfx": "stinger:morning_breaks" }
       ],
-      "poster": 25
+      "poster": 55
     }
   }
 }

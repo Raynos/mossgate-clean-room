@@ -23,17 +23,22 @@
         if (A.trailer.hud) A.trailer.hud(false);
         await A.trailer.cardScene(M, A);
         const css = document.createElement('style');
-        css.textContent = '.tcard{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;font-family:system-ui,sans-serif;color:#fff;text-align:center}'
-          + ' .tcard .tc-title{font-size:clamp(44px,11vw,120px);font-weight:900;letter-spacing:.04em;text-shadow:0 4px 18px #000a;animation:tc-in .5s cubic-bezier(.2,1.4,.4,1) both}'
-          + ' .tcard .tc-sub{font-size:clamp(14px,2.4vw,24px);font-weight:700;letter-spacing:.2em;text-transform:uppercase;opacity:.9;animation:tc-fade .8s .3s both}'
-          + ' .tcard .tc-end{font-size:clamp(12px,1.9vw,17px);font-weight:800;letter-spacing:.3em;text-transform:uppercase;animation:tc-fade .8s .6s both}'
-          + ' .tcard .tc-flash{position:absolute;inset:0;background:#fff;animation:tc-flash .5s ease-out both}'
-          + ' @keyframes tc-flash{0%{opacity:1}100%{opacity:0}}'
-          + ' @keyframes tc-in{0%{transform:scale(1.35);opacity:0}35%{opacity:1}100%{transform:scale(1);opacity:1}}'
-          + ' @keyframes tc-fade{0%{opacity:0}100%{opacity:.95}}';
+        // styled like the game's own title (index.html .b-logo): the gold spaced kicker, the italic serif
+        // name with its warm glow, the gold rule, the line under it
+        css.textContent = '.tcard{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff4d6;background:radial-gradient(ellipse at 50% 50%,rgba(8,10,6,.45),rgba(8,10,6,.12) 60%,rgba(8,10,6,0) 85%)}'
+          + ' .tcard .tc-sub{font:800 clamp(13px,1.9vw,22px) Nunito,system-ui,sans-serif;letter-spacing:.42em;text-transform:uppercase;color:#ffd978;text-shadow:0 2px 8px rgba(10,8,4,.9);animation:tc-fade .8s .1s both}'
+          + ' .tcard .tc-title{margin-top:1.4vh;font:italic 800 clamp(48px,9.6vw,132px)/.95 Alegreya,Georgia,serif;color:#fff4d6;text-shadow:0 5px 12px rgba(20,12,6,.85),0 0 60px rgba(255,190,90,.5);animation:tc-in .7s cubic-bezier(.2,1.3,.4,1) both}'
+          + ' .tcard .tc-rule{width:min(46vw,560px);height:3px;margin:2.4vh auto 0;background:linear-gradient(90deg,transparent,#ffd978,transparent);animation:tc-grow .9s .35s both}'
+          + ' .tcard .tc-end{margin-top:2.2vh;font:italic 600 clamp(16px,2.3vw,30px) Alegreya,Georgia,serif;color:#fff4d6;text-shadow:0 2px 8px #000,0 0 20px rgba(0,0,0,.6);animation:tc-fade .8s .7s both}'
+          + ' .tcard .tc-flash{position:absolute;inset:0;background:#fff8e6;animation:tc-flash .6s ease-out both}'
+          + ' @media (orientation:portrait){.tcard .tc-title{font-size:15vw}.tcard .tc-sub{font-size:3.3vw}.tcard .tc-end{font-size:4.6vw}.tcard .tc-rule{width:70vw}}'
+          + ' @keyframes tc-flash{0%{opacity:.9}100%{opacity:0}}'
+          + ' @keyframes tc-in{0%{transform:scale(1.18);opacity:0;filter:blur(6px)}40%{opacity:1}100%{transform:scale(1);opacity:1;filter:blur(0)}}'
+          + ' @keyframes tc-grow{0%{transform:scaleX(0);opacity:0}100%{transform:scaleX(1);opacity:1}}'
+          + ' @keyframes tc-fade{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}';
         document.head.appendChild(css);
         const root = document.createElement('div'); root.className = 'tcard';
-        root.innerHTML = `<div class="tc-title">${esc(W.title)}</div><div class="tc-sub">${esc(W.sub)}</div><div class="tc-end">${esc(W.end)}</div><div class="tc-flash"></div>`;
+        root.innerHTML = `<div class="tc-sub">${esc(W.sub)}</div><div class="tc-title">${esc(W.title)}</div><div class="tc-rule"></div><div class="tc-end">${esc(W.end)}</div><div class="tc-flash"></div>`;
         document.body.appendChild(root);
         await M.secs(0.5);
         H.freeze();

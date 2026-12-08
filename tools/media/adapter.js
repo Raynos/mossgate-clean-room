@@ -461,7 +461,7 @@ window.MEDIA_ADAPTER = {
       const A = window.MEDIA_ADAPTER, g = A.g;
       if (g) { A.cameraFree(); A.stick(null); }
     },
-    card: { title: 'MOSSGATE HOLLOW', sub: 'A lamplighter’s morning in the hills', end: 'Light the fires. Wake the land.' },
+    card: { title: 'Mossgate Hollow', sub: 'A lamplighter’s morning', end: 'Light the fires. Wake the land.' },
     async cardScene(M, A) {
       A.story({ chapter: 'end', level: 20 });
       A.clear();

@@ -407,6 +407,13 @@ failed += await runPool({
 const shotWall = Date.now() - T0;
 await Promise.all(encodes);
 if (audio) await audio;
+if (trailer && !failed && has('trailer/titles.mjs') && /"titles"\s*:/.test(readFileSync(join(HERE, 'trailer/cuts.json'), 'utf8'))) {
+  // the edits' title overlays (trailer/titles.mjs), in one browser after the pool has closed its own
+  await new Promise((ok) => {
+    const c = spawn(process.execPath, [join(HERE, 'trailer/titles.mjs'), FRAMES], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, MEDIA_SESSION: SESSION + '-titles' } });
+    c.on('close', (code) => { if (code) { console.error('FAILED trailer/titles.mjs, exit', code); failed++; } ok(); });
+  });
+}
 if (trailer && !failed) {
   // one cut at the end, from every recorded shot
   // (the two aspects cut side by side: separate files, separate frame lists)
