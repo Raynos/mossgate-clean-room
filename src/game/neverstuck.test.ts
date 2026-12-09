@@ -141,13 +141,17 @@ describe('the no-progress watch', () => {
     });
   });
 
-  it('frees a hero under a lid by a dead jump', () => {
+  it('frees a hero under a lid by opposite dead pushes (a dead jump alone is never a trap)', () => {
     const at = flatSpot(), n = 9, R = 0.5;
     const cage = Array.from({ length: n }, (_, i) => post(at.x + Math.sin((i / n) * 6.283) * R, at.y + 1.2, at.z + Math.cos((i / n) * 6.283) * R, 0.09, 1.3));
     cage.push(box(at.x, at.y + 1.6 + 0.15, at.z, 1, 0.1, 1));
     withSolids(cage, () => {
       const watch = new StuckWatch(w);
-      const r = drive(watch, at, 4, () => [0, 1], (t) => t > 0.5 && t < 0.52);
+      // one way and a jump that rises nothing under the lid: a wall, not a trap
+      const one = drive(new StuckWatch(w), at, 4, () => [0, 1], (t) => t > 0.5 && t < 0.52);
+      expect(one.why).toBe(null);
+      // then the stick swings back the other way: a trap
+      const r = drive(watch, at, 4, (t) => (t < 1 ? [0, 1] : [0, -1]), (t) => t > 0.5 && t < 0.52);
       expect(r.why).toBe('trapped');
     });
   });

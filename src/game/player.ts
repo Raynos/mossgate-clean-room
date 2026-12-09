@@ -91,7 +91,7 @@ export class Player {
   frozen = false;
   /** other systems (glide, ride) take the body over */
   override: ((dt: number) => void) | null = null;
-  /** the stick this frame in world space (0 when not free to move), and a jump pressed: the unstuck watch reads them */
+  /** the stick this frame in world space (0 when not free to move), and a jump that really started (jump speed given, never a refused press): the unstuck watch reads them */
   readonly stick = { x: 0, z: 0 };
   jumped = false;
   /** counts every time the body is put somewhere (a teleport, a ride let go): the unstuck watch starts over */
@@ -299,7 +299,7 @@ export class Player {
     }
     this.pushing = want > 0.5 && this.state === 'normal';
     if (this.state === 'normal') { this.stick.x = mx * want; this.stick.z = mz * want; }
-    this.jumped = free && inp.pressed('jump');
+    this.jumped = false;
     // sprint: hold dodge after a roll, or just keep running flat out
     this.runT = want > 0.92 && this.grounded ? this.runT + dt : 0;
     this.sprinting = want > 0.6 && !fp && this.state === 'normal' && (inp.is('sprint') || (inp.is('dodge') && this.rollCd < 0.3) || this.runT > 1.6);
@@ -368,7 +368,7 @@ export class Player {
     this.coyote = this.grounded ? 0.12 : this.coyote - dt;
     this.jumpBuf = free && inp.pressed('jump') ? 0.14 : this.jumpBuf - dt;
     if (this.jumpBuf > 0 && this.coyote > 0 && (this.state === 'normal' || (this.state === 'attack' && this.canCancel()))) {
-      this.vel.y = JUMP * (1 - this.inWater * 0.3); this.grounded = false; this.coyote = 0; this.jumpBuf = 0;
+      this.vel.y = JUMP * (1 - this.inWater * 0.3); this.grounded = false; this.coyote = 0; this.jumpBuf = 0; this.jumped = true;
       if (this.atk) { this.atk = null; this.state = 'normal'; this.anim.action = ''; }
       g.sfx('jump', this.pos.x, this.pos.y, this.pos.z, 0.6);
       g.world.particles.puff(this.pos.x, this.pos.y + 0.1, this.pos.z, 4, 0xd8d2bc, 0.35, 0.35, 0.3);
@@ -377,7 +377,7 @@ export class Player {
       // deep water holds you up, and gravity has no say in it; a plunge is braked hard, and a kick sends you clean out onto a bank
       if (!this.swimming && this.vel.y < -4) this.splash(wy, Math.min(1, -this.vel.y / 14));
       if (this.jumpBuf > 0 && this.vel.y < 1.5 && depth < 1.5 && (this.state === 'normal' || this.state === 'attack')) {
-        this.vel.y = JUMP * 1.1; this.jumpBuf = 0; this.grounded = false;
+        this.vel.y = JUMP * 1.1; this.jumpBuf = 0; this.grounded = false; this.jumped = true;
         this.splash(wy, 0.55);
       } else if (this.vel.y < 6) this.vel.y = damp(this.vel.y, clamp((depth - 1.04) * 6, -2.5, 3.2), this.vel.y < -3 ? 6 : 10, dt);
       else this.vel.y -= GRAV_UP * dt;
