@@ -1,6 +1,7 @@
 # Trailers
 
-Three trailers, each in landscape (1920x1080) and portrait
+A polished 30 s trailer (landscape only, below), and three earlier ones,
+each in landscape (1920x1080) and portrait
 (1080x1920), H.264 at 30 fps with AAC sound at -16 LUFS:
 
 - **Mossgate Hollow** (45 s): the main trailer.
@@ -20,12 +21,25 @@ by script, foes are spawned, the hero cannot die, lenses are held.
 
 | File                                                               | Length |
 |--------------------------------------------------------------------|--------|
+| [mossgate-trailer-30s.mp4](mossgate-trailer-30s.mp4)               | 30 s   |
 | [mossgate-main-45s.mp4](mossgate-main-45s.mp4)                     | 45 s   |
 | [mossgate-main-45s-portrait.mp4](mossgate-main-45s-portrait.mp4)   | 45 s   |
 | [mossgate-world-30s.mp4](mossgate-world-30s.mp4)                   | 30 s   |
 | [mossgate-world-30s-portrait.mp4](mossgate-world-30s-portrait.mp4) | 30 s   |
 | [mossgate-action-30s.mp4](mossgate-action-30s.mp4)                 | 30 s   |
 | [mossgate-action-30s-portrait.mp4](mossgate-action-30s-portrait.mp4) | 30 s |
+
+## The polished trailer, 30 s
+
+![Poster, polished trailer](mossgate-trailer-30s-poster.jpg)
+
+The one to show first. Made 2026-12-18 from a build of `354d83a7`, about
+11 Mbps and -14 LUFS, with no lines over the footage: the Hollow from
+the air, the beacon, the market under the hills and the Walking Hill;
+then the boar, thistledown, the first brazier, the barrel, rain, night,
+the Nine Wicks, the greatsword and the glowworm sky; then the stampede,
+the Thorn Queen, Old Hush and the morning. Its storyboard and its check
+against the bar are in [TRAILER-30.md](TRAILER-30.md).
 
 ## The main trailer, 45 s
 
@@ -97,6 +111,11 @@ under the Morning Breaks stinger.
   found the gale crow in frame.
 
 ## Re-cutting
+
+The polished trailer adds a sound-design layer after the cut:
+`render.mjs trailer-30`, `cut.mjs <frames> <out> trailer-30 --aspect l`,
+then `polish.mjs` with `design-30.json` and `--lufs -15.3` (its limiters
+land about 1.4 dB over the figure asked for), then `review.mjs`.
 
 See "Re-shooting it" in `../README.md`, step 4. The shots are recorded
 once per aspect, and `cuts.json` takes frames from each by beat, so a

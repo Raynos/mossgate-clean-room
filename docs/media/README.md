@@ -45,15 +45,16 @@ caption says so and starts "Weak:".
 | [features/](features/README.md) | One showcase per system               |
 | [cast/](cast/README.md)         | The lamplighter, full figure          |
 | [clips/](clips/README.md)       | Gameplay videos, 10 s or less         |
-| [trailer/](trailer/README.md)   | Three trailers, two aspects each      |
+| [trailer/](trailer/README.md)   | Four trailers                         |
 
 In all: 153 stills (zone 50, golden 18, HUD 26, combat 34, features
 23, cast 2), each shot in portrait, landscape and desktop but one
-(457 takes), 17 clips with their posters and 6 trailers, about 180 MB:
+(457 takes), 17 clips with their posters and 7 trailers, about 225 MB:
 stills 56 MB (zone 18, golden 6, HUD 9, combat 13, features 9, cast
-1), clips 26 MB and trailers 100 MB. The stills and clips are from one
+1), clips 26 MB and trailers 143 MB. The stills and clips are from one
 build, `7d734bd` (see "How it was shot"); the trailers are from
-`7d9ed0c7`, which changed saves only.
+`7d9ed0c7`, which changed saves only, and the polished 30 s one is from
+`354d83a7`.
 
 ## What is not here yet
 
@@ -221,4 +222,6 @@ folder under 120 MB. At `7d734bd` it was about 126 MB without `v2/`:
 the cel look's denser detail makes each still about 15% bigger at the
 same quality, and two cast stills were added. The three trailers of
 2026-12-08 (45, 30 and 30 s, both aspects, at the kit's 3.5 Mbps) took
-it to about 180 MB; Jake chose full quality over a smaller encode.
+it to about 180 MB; Jake chose full quality over a smaller encode. The
+polished 30 s trailer of 2026-12-18 is 43 MB at about 11 Mbps, with its
+own 45 MB limit in `tools/media/floors.json` (`maxMBFor`).
