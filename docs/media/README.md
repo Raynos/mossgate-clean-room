@@ -45,16 +45,15 @@ caption says so and starts "Weak:".
 | [features/](features/README.md) | One showcase per system               |
 | [cast/](cast/README.md)         | The lamplighter, full figure          |
 | [clips/](clips/README.md)       | Gameplay videos, 10 s or less         |
-| [trailer/](trailer/README.md)   | Four trailers                         |
+| [trailer/](trailer/README.md)   | The 30 s trailer, with sound          |
 
 In all: 153 stills (zone 50, golden 18, HUD 26, combat 34, features
 23, cast 2), each shot in portrait, landscape and desktop but one
-(457 takes), 17 clips with their posters and 7 trailers, about 225 MB:
-stills 56 MB (zone 18, golden 6, HUD 9, combat 13, features 9, cast
-1), clips 26 MB and trailers 143 MB. The stills and clips are from one
-build, `7d734bd` (see "How it was shot"); the trailers are from
-`7d9ed0c7`, which changed saves only, and the polished 30 s one is from
-`354d83a7`.
+(457 takes), 17 clips with their posters, and one trailer in three files
+(the master, a web copy and a silent loop), about 156 MB: stills 56 MB
+(zone 18, golden 6, HUD 9, combat 13, features 9, cast 1), clips 26 MB
+and the trailer 74 MB. The stills and clips are from one build,
+`7d734bd`, and the trailer from `68d32952` (see "How it was shot").
 
 ## What is not here yet
 
@@ -80,7 +79,7 @@ build, `7d734bd` (see "How it was shot"); the trailers are from
   the captions say where each band lives in play.
 - No death screen: falling in a fight returns the hero to a fire
   without a screen of its own, so there is nothing to show.
-- Sound in the clips: clips are silent by spec. The trailers carry the
+- Sound in the clips: clips are silent by spec. The trailer carries the
   game's own score and effects, rendered offline.
 
 ## Below the floor
@@ -130,19 +129,17 @@ layout. What the game had no switch for is done page-side in
 
 ## How it was shot
 
-Every section, stills, clips and trailers alike, is shot from one
-production build, `7d734bd`, on 2026-12-07, so every picture shows the
-same game. It is the Cel Adventure look (`docs/CEL-ADVENTURE-PLAN.md`):
-broad cel light with sky-coloured shade, the paper-to-colour wake, the
-reshaped lamplighter (cap, hair, face, mantle and boots), turf roofs
-with dormers and hanging flowers, the masonry shrine and its foxgloves,
-the pond garden, the leaf and sprout spirit of the shelter scene, the
-grouped oak crowns and field flowers, the dark stone beacon towers,
-the giant's boots, the paved cave floors, the mill's iron and stone,
-and the Long Stair's landings. Every lens is the one the last library
-used; only the trailer's opening move was re-aimed (it flew into an
-oak crown on the south-east slope, so it now comes in from the
-north-east, the bearing of `zone/hollow-from-above`), and the two
+The stills and clips are all shot from one production build, `7d734bd`,
+on 2026-12-07, so every picture shows the same game. The trailer was
+shot the same way from `68d32952` on 2026-12-18. It is the Cel
+Adventure look (`docs/CEL-ADVENTURE-PLAN.md`): broad cel light with
+sky-coloured shade, the paper-to-colour wake, the reshaped lamplighter
+(cap, hair, face, mantle and boots), turf roofs with dormers and
+hanging flowers, the masonry shrine and its foxgloves, the pond garden,
+the leaf and sprout spirit of the shelter scene, the grouped oak crowns
+and field flowers, the dark stone beacon towers, the giant's boots, the
+paved cave floors, the mill's iron and stone, and the Long Stair's
+landings. Every lens is the one the last library used, and the two
 `cast/` studies of the lamplighter are new.
 
 - **Stills** are shot three times, once per layout, each with that
@@ -157,12 +154,11 @@ north-east, the bearing of `zone/hollow-from-above`), and the two
   simulation frames, takes a screenshot and thaws it, and ffmpeg
   assembles the frames at 30 fps (libx264, CRF 28, `+faststart`, no
   audio). CSS animations are paused with the game between frames.
-- **Trailers** are recorded the same way from the game canvas only
-  (no HUD), cut by `tools/media/trailer/cut.mjs` from
-  `tools/media/trailer/cuts.json`, with a soundtrack rendered offline
-  from the game's own audio engine (`src/audio`) by
-  `tools/media/trailer/audio.ts`, and lines in the game's title type
-  drawn by `tools/media/trailer/titles.mjs` laid over their beats.
+- **The trailer** is recorded the same way at 1920x1080 with the HUD
+  off, cut on a 120 bpm grid, scored offline from the game's own audio
+  engine (`tools/media/trailer/audio.ts`, from `src/audio`), and
+  mastered over a layer of booms, risers and hits
+  (`tools/media/trailer/design-30.json`).
 - Every shot starts from a fresh save with `?media` and the phone
   quality tier, a seeded RNG, and the title skipped unless the shot is
   of the title. Most stage the scene directly (teleport, set the hour
@@ -217,11 +213,7 @@ frame, a clipped hero, debug overlays, or a frame that does not show
 what its caption says.
 
 Sizes: this folder is in git, so keep stills at phone resolution (JPEG
-q80), clips under about 3 MB each, trailers under 22 MB, and the whole
-folder under 120 MB. At `7d734bd` it was about 126 MB without `v2/`:
-the cel look's denser detail makes each still about 15% bigger at the
-same quality, and two cast stills were added. The three trailers of
-2026-12-08 (45, 30 and 30 s, both aspects, at the kit's 3.5 Mbps) took
-it to about 180 MB; Jake chose full quality over a smaller encode. The
-polished 30 s trailer of 2026-12-18 is 43 MB at about 11 Mbps, with its
-own 45 MB limit in `tools/media/floors.json` (`maxMBFor`).
+q80), clips under about 3 MB each, and the whole folder, without `v2/`,
+under 160 MB. The trailer runs at about 11 Mbps so leaves and mist never
+block. `tools/media/floors.json` (`trailers.files`) caps the master at
+45 MB, the web copy at 24 MB and the loop at 8 MB.
