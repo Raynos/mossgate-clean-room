@@ -3,7 +3,7 @@
 `mossgate-trailer-30s.mp4`: 1920x1080, 30 fps, about 11 Mbps, 43 MB,
 -14 LUFS. Made 2026-12-18 against the shared trailer bar (B1-B30, the
 thirty points a polished trailer is held to). Shot from a production
-build of `354d83a7`. The edit is `trailer-30` in
+build of `68d32952`. The edit is `trailer-30` in
 `tools/media/trailer/cuts.json`, its shots are the `t30-*` scenes in
 `tools/media/trailer/shots.js`, the card is the adapter's `thirty`, and
 the sound-design layer is `tools/media/trailer/design-30.json`.
@@ -22,6 +22,21 @@ The second cut, the same day, after a blind review gave the first 7 of 10:
 - Every frame of the footage shown once: the encode used to drop one
   frame in six and repeat its neighbour.
 - The greatsword without its flame, and the beacon's flame whole.
+
+The third cut, the same day, after a second blind review gave 7 again:
+
+- Drawn at the full 1920x1080. The first two cuts were recorded at
+  1680x945, the game's phone tier, and enlarged (`fullSize()` in the
+  adapter).
+- The hero sits in the barrel and tips with it, hands on the rim
+  (`inBarrel()` in shots.js).
+- The Thorn Queen charges in and the staff stops her; both bosses' steps
+  now match the ground they cover (`staged()`).
+- The boar gallops, with a stride as long as its speed asks for
+  (`gallop()`).
+- The hoops' hanging streamers drawn up, the fire rings laid flat on the
+  turf, a bigger burst on the ram, and the stampede framed lower. The
+  herd still reaches the second wall in its last few frames.
 
 ## What the room is proud of (B26)
 
@@ -89,8 +104,8 @@ Ticked: in the cut and readable on screen. 19 of 26 are in (73%).
 
 14. 20.0, **t30-stampede**. The herd clears the wall, the hero riding
     among them. Boom.
-15. 22.0, **t30-thornqueen**. The burning staff across her muzzle
-    (22.5).
+15. 22.0, **t30-thornqueen**. She charges in from the right and the
+    burning staff stops her (22.5).
 16. 23.0, **t30-hush**. The burning staff into Old Hush's robe, and he
     buckles (23.5).
 17. 24.0, **t30-morning**. The hero at the lit beacon as the morning
