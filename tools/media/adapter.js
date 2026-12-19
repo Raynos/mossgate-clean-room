@@ -68,6 +68,19 @@ window.MEDIA_ADAPTER = {
 
   get g() { return window.__mg; },
 
+  /** The phone tier draws 1.75 pixels a point, 1680x945 on the trailer's page, which the cut then enlarges: draw the
+   *  full 1920x1080, with the high tier's edges and reach. Not setQuality(): it makes a new shadow map, which is not
+   *  drawn into deep underground, and the cave and everyone's light go with it. */
+  fullSize() {
+    const e = this.g.engine;
+    e.quality = { ...e.quality, dprCap: 2, msaa: 4, drawDistance: 1 };
+    // the new targets draw their ids from Math.random, which the take has seeded: let them, and every foe's next
+    // choice changes, so they get numbers of their own
+    const seeded = Math.random;
+    Math.random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+    try { e.resize(); } finally { Math.random = seeded; }
+  },
+
   /** Read the staged camera, environment and total renderer work for this exact still. */
   receipt() {
     const { engine, world, quests, sim, hud } = this.g;
@@ -508,6 +521,7 @@ window.MEDIA_ADAPTER = {
       },
     },
     async cardScene(M, A) {
+      A.fullSize();
       A.story({ chapter: 'end', level: 20 });
       A.clear();
       A.place(2, 30, Math.PI);

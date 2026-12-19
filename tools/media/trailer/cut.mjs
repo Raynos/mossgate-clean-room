@@ -64,7 +64,9 @@ for (const eid of EDITS) {
         // `card: true` is card-<aspect>; `card: '<variant>'` is card-<variant>-<aspect> (adapter.trailer.cards)
         const dir = (s.card === true ? 'card' : 'card-' + s.card) + '-' + asp;
         const src = join(FR, dir), dst = join(FR, dir + '-jpg');
-        if (!existsSync(dst) || readdirSync(dst).length < readdirSync(src).length) {
+        // again when the card was shot again: the count alone kept the old card in the cut
+        const when = (d) => statSync(join(d, readdirSync(d).filter((f) => /^\d/.test(f)).sort().pop())).mtimeMs;
+        if (!existsSync(dst) || readdirSync(dst).length < readdirSync(src).length || when(dst) < when(src)) {
           mkdirSync(dst, { recursive: true });
           ff('-i', join(src, '%05d.png'), '-q:v', '1', '-qmin', '1', '-start_number', '0', join(dst, '%05d.jpg'));
         }

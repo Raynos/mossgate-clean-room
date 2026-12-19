@@ -401,6 +401,28 @@
       if (life && life.bodies) for (const b of life.bodies.values()) { const q = b.rig.root.position; if (near(q.x, q.z)) b.rig.root.visible = false; }
     });
   };
+  /** the hoops' hanging streamers, which read as posts that stop in mid-air, drawn up into the hoop */
+  const trimRibbons = (A, id) => {
+    const gates = A.g.courses.byId.get(id).gates || A.g.courses.byId.get(id).def.gates, pts = [], V = A.g.player.pos.constructor, v = new V(); let n = 0;
+    for (const q of gates) if (q.y > 0.01) pts.push([q.x, A.ground(q.x, q.z) + q.y, q.z, q.r]);
+    A.g.engine.scene.traverse((m) => {
+      const pos = m.isMesh && !m.isSkinnedMesh && !m.isInstancedMesh && m.geometry.attributes.position; if (!pos) return;
+      m.updateWorldMatrix(true, false); let hit = false;
+      if (m.geometry.boundingSphere === null) m.geometry.computeBoundingSphere();
+      const bs = m.geometry.boundingSphere.clone().applyMatrix4(m.matrixWorld);
+      for (const [x, y, z, r] of pts) {
+        if (Math.hypot(bs.center.x - x, bs.center.y - y, bs.center.z - z) > bs.radius + r + 6) continue;
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+          const h = Math.hypot(v.x - x, v.z - z), dy = v.y - y;
+          if (h > r * 0.75 || dy > -r * 0.8 || dy < -r - 5 || Math.hypot(h, dy) < r + 0.42) continue;
+          v.y = y - Math.sqrt(r * r - h * h); v.applyMatrix4(m.matrixWorld.clone().invert()); pos.setXYZ(i, v.x, v.y, v.z); hit = true; n++;
+        }
+      }
+      if (hit) pos.needsUpdate = true;
+    });
+    T.note('ribbons ' + n);
+  };
   /** the shot owns the lens: a scene the game plays (shelter, morning, stampede) may not move it */
   const ownLens = (A) => { const cam = A.g.cam; cam.cineMove = () => {}; cam.cineEnd = () => {}; };
 
@@ -459,43 +481,65 @@
   };
   /** staged foes last the shot: hit, flinching and fighting back, but never dead before the cut */
   const tough = (foes, k = 8) => { for (const e of foes) { e.maxHp *= k; e.hp = e.maxHp; } };
-  /** foes keep their ground: they swing, flinch and strike back, but stay within r metres of where they stand,
-   *  facing him, so every blow of a string meets something in frame and nobody circles behind the lens; they give ground
-   *  when he steps in closer than gap, so he never stands inside them */
-  const stand = (A, foes, r = 0.35, gap = 1.6) => {
-    const home = foes.map((e) => [e.x, e.z]);
-    every(() => {
-      const P = A.g.player.pos;
-      foes.forEach((e, i) => {
-        const dx = e.x - home[i][0], dz = e.z - home[i][1], d = Math.hypot(dx, dz);
-        if (d > r) { e.x = home[i][0] + dx / d * r; e.z = home[i][1] + dz / d * r; }
-        const px = e.x - P.x, pz = e.z - P.z, pd = Math.hypot(px, pz) || 1;
-        if (pd < gap) { e.x = P.x + px / pd * gap; e.z = P.z + pz / pd * gap; }
-        e.yaw = ang(e.x, e.z, P.x, P.z);
-      });
-    });
-  };
   /**
    * The blow lands when the weapon does: the game strikes at a fixed point of the swing, from metres away, so here
    * the strike waits until the weapon's flame is within `r` metres of foe e's middle, and the flash, the flinch and
-   * the sparks fall on the frame the two meet, and it rocks the foe `knock` metres back. The blow then rests `rest` frames where it bit, and the rest of the
-   * swing, which would turn his back to the lens, is left out. Every swing is the first of the string.
+   * the sparks fall on the frame the two meet. The wind-up, which shows his face, is held `wind` frames first; the
+   * blow then leans `rest` frames where it bit, and the rest of the swing, which would turn his back to the lens, is
+   * left out. Every swing is the first of the string. Returns { start, hit }, the frames the two fell on.
    */
-  const blow = (A, e, { r = 1.2, rest = 14, knock = 0.2 } = {}) => {
-    const P = A.g.player; let atk = null, at = -1, near = 9, hit = -1;
+  const blow = (A, e, { r = 1.2, wind = 0, rest = 14 } = {}) => {
+    const P = A.g.player, b = { start: -1, hit: -1, wind }; let atk = null, at = -1, near = 9;
     every(() => {
-      if (hit >= 0) { const k = knock * Math.min(1, (H.frame - hit) / 6), dx = e.x - P.pos.x, dz = e.z - P.pos.z, d = Math.hypot(dx, dz) || 1; e.x += dx / d * k; e.z += dz / d * k; }
       const a = P.atk;
-      if (a !== atk) { if (atk && at < 0) T.note('missed by ' + near.toFixed(2)); atk = a; at = -1; near = 9; }
+      if (a !== atk) { if (atk && at < 0) T.note('missed by ' + near.toFixed(2)); atk = a; at = -1; near = 9; if (a) b.start = H.frame; }
       P.combo = 0;
       if (!a || a.hold) return;
       if (at >= 0) {
-        if (H.frame - at > rest) { P.atk = null; P.state = 'normal'; P.anim.action = ''; } else a.t = a.hitT;
+        if (H.frame - at > rest) { P.atk = null; P.state = 'normal'; P.anim.action = ''; } else a.t = a.hitT + a.dur * 0.05 * k01(at, rest / 60);
         return;
       }
+      if (H.frame - b.start < wind) { a.t = Math.min(a.t, 0.16 * a.dur); a.at = [2]; return; }
       const d = Math.hypot(P.ember.x - e.x, P.ember.z - e.z); near = Math.min(near, d);
-      if (d < r && a.t / a.dur > 0.2) { at = hit = H.frame; a.hitT = a.t; a.at = [0]; T.note('blow at ' + H.frame + ' d ' + d.toFixed(2) + ' hero ' + Math.hypot(P.pos.x - e.x, P.pos.z - e.z).toFixed(2) + ' r ' + e.radius.toFixed(2)); } else a.at = [2];
+      if (d < r && a.t / a.dur > 0.2) { at = b.hit = H.frame; a.hitT = a.t; a.at = [0]; T.note('blow ' + (H.frame - b.start - wind) + ' after the wind-up, d ' + d.toFixed(2)); } else a.at = [2];
     });
+    return b;
+  };
+  /**
+   * A foe where the shot wants it, its legs true to the ground: path() gives [x, z] each frame, and the foe is drawn
+   * there with its gait run at the speed it really covers (a foe merely held in place runs on the spot, since the
+   * game's rules still drive it). `stride` is radians of gait a metre; `pose(a)` may set the rest of its animation.
+   */
+  const staged = (A, e, path, { stride, pose } = {}) => {
+    const P = A.g.player.pos, c = A.g.foes.views.get(e.uid).c, upd = c.update.bind(c); let last = null;
+    c.update = (dt) => {
+      const [x, z] = path(), a = c.anim;
+      const v = last && dt > 1e-5 ? Math.min(14, Math.hypot(x - last[0], z - last[1]) / (1 / 60)) : 0;
+      if (!last || H.frame !== last[2]) last = [x, z, H.frame];
+      e.x = x; e.z = z; e.yaw = ang(x, z, P.x, P.z);
+      c.group.position.x = x; c.group.position.z = z; c.group.rotation.y = e.yaw;
+      a.speed = v;
+      if (stride) a.phase -= v * dt * (c.family.stride - stride);
+      if (pose) pose(a);
+      upd(dt);
+    };
+  };
+  /**
+   * The boars at a long gallop: the game's gait runs 2.3 radians a metre, quicker at a charge than a trailer's 30
+   * frames a second can draw (the legs seem to shuffle on the spot). Here a stride covers 4.6 m, and between strides
+   * the boar stretches out and leaves the ground, its rider with it.
+   */
+  const gallop = (A) => {
+    const b0 = A.g.travel.boar, proto = Object.getPrototypeOf(b0), upd = proto.update, root = A.g.player.rig.root;
+    b0.update = function (dt) {
+      const a = this.anim, keep = a.air, vy = a.vy, run = Math.max(0, Math.min(1, (a.speed - 5) / 4)), x = a.phase - 2.25, up = Math.max(0, Math.cos(x)) * run;
+      a.phase -= a.speed * dt * (2.3 - 1.37);
+      if (keep < 0.3) a.vy = -7 * Math.sin(x);
+      a.air = Math.max(keep, 0.95 * up);
+      upd.call(this, dt);
+      a.air = keep; a.vy = vy;
+      if (keep < 0.3) { this.group.position.y += 0.32 * up; if (A.g.travel.riding) root.position.y += 0.32 * up; }
+    };
   };
   /** the hero fights from where he stands: no step or lunge carries him, or his foe, out of the frame */
   const planted = (A) => {
@@ -504,6 +548,32 @@
   };
   /** foes swing and lunge at him but their blows pass: no red marks of his own across the one he lands */
   const untouched = (A) => { const t = A.g.player.target; every(() => { A.g.player.safeT = 1; t.invulnerable = true; }); };
+  /**
+   * He sits in the barrel as one body with it: chest deep, a hand on the rim either side, tilting as it tilts (the
+   * game keeps him upright while the barrel tips, so the wall cuts through him). The barrel tips a few degrees, its
+   * pennant behind him, and a floor above the waterline keeps the river from showing inside.
+   */
+  const inBarrel = (A) => {
+    const R = A.g.rigs, P = A.g.player, rig = P.rig, upd = R.update.bind(R), app = rig.apply.bind(rig), I = (n) => rig.index(n);
+    const V = P.pos.constructor, Q = rig.root.quaternion.constructor, off = new V(), q = new Q();
+    const body = R.rail.body, wood = body.children.find((m) => m.geometry && m.geometry.attributes.color) || body.children[0];
+    const floor = wood.clone(); floor.geometry = wood.geometry.clone(); body.add(floor);
+    { const g = floor.geometry, pos = g.attributes.position, C = [0.5, 0.46, 0.36]; // the same wood, pressed flat into a disc
+      for (let i = 0; i < pos.count; i++) { const r = Math.hypot(pos.getX(i), pos.getZ(i)) || 1, k = Math.min(1, 0.47 / r); pos.setXYZ(i, pos.getX(i) * k, 0.6, pos.getZ(i) * k); }
+      pos.needsUpdate = true; }
+    rig.apply = (dt, rate) => {
+      for (const [n, sd] of [['armL', 1], ['armR', -1]]) rig.set(I(n), -0.55, 0, 1.15 * sd, 1);
+      for (const [n, sd] of [['foreL', 1], ['foreR', -1]]) rig.set(I(n), -0.5, 0, -0.5 * sd, 1);
+      app(dt, rate);
+    };
+    every(() => { R.spin = 0.12 * Math.sin(H.frame / 30); R.pitch = Math.max(-0.16, Math.min(0.16, R.pitch)); });
+    R.update = (...a) => {
+      upd(...a);
+      const root = R.rail && R.rail.root; if (!root) return;
+      q.copy(root.quaternion); off.set(0, 0.2, 0).applyQuaternion(q);
+      rig.root.quaternion.copy(q); rig.root.position.copy(root.position).add(off);
+    };
+  };
   /** the game cuts away what stands between the lens and the hero, in his shape; a ride he sits in stays whole */
   const noPeek = (A) => { const v = A.g.player.rig.mat.uniforms.uPlayer.value, set = v.set.bind(v); v.set = (x, y, z, w) => set(x, y - 500, z, w); };
   /** the hero at (x, z) facing (tx, tz), unhurtable, foes [kind, ahead, side, opts] in his frame, facing him */
@@ -532,7 +602,7 @@
     every(() => { if (cam.cine > 0.5) { eng.getWorldDirection(d); cam.yaw = Math.atan2(d.x, d.z); } });
   };
   /** every t30 shot: the world's HUD off first, the boom along the lens */
-  const S = (o) => ({ ...o, async setup(M, A, T2, c) { A.clean(true); boomAlong(A); await o.setup(M, A, T2, c); A.hideClutter(); } });
+  const S = (o) => ({ ...o, async setup(M, A, T2, c) { A.clean(true); boomAlong(A); await o.setup(M, A, T2, c); A.fullSize(); A.hideClutter(); } });
 
   T.shots.push(
     // ------------------------------------------------------------- act 1: the world
@@ -579,8 +649,8 @@
       late(A, { flags: ['boar_tamed'] }); A.clear();
       const yaw = -0.46;
       A.place(40, 90, yaw); A.g.travel.mount(false);
-      run(A, yaw); A.hold('sprint', true); await M.secs(1.2);
-      heroCam(M, A, { yaw, follow: true, k: 0.3, az: [0.5, 0.34], d: [7.5, 6.5], h: 1.3, lookUp: 1.1, ahead: 1, secs: 4, fov: 50 });
+      gallop(A); run(A, yaw); A.hold('sprint', true); await M.secs(1.2);
+      heroCam(M, A, { yaw, follow: true, k: 0.3, az: [1.1, 0.8], d: [7, 6.2], h: 1.1, lookUp: 1.2, ahead: 0.9, secs: 4, fov: 50 });
       await M.secs(0.2);
     }, async after(M, A) { A.stick(null); A.hold('sprint', false); } }),
     // off Beacon Ridge on a thistledown head, the little spirits drifting beside: the lens ahead, looking back
@@ -588,7 +658,7 @@
       late(A); A.clear();
       const yaw = Math.atan2(24, 16), [x, z] = ahead(-132, -162, yaw, 3);
       A.place(x, z, yaw, A.ground(x, z) + 50); A.g.travel.holding = true; A.g.travel.startGlide();
-      run(A, yaw); await M.secs(2.2);
+      run(A, yaw); trimRibbons(A, 'drift'); await M.secs(2.2);
       heroCam(M, A, { yaw, follow: true, k: 0.35, az: [0.55, 0.3], d: [7, 6], h: [0.6, 0.2], lookUp: 0.6, secs: 4, fov: 52 });
       await M.secs(0.2);
     }, async after(M, A) { A.stick(null); } }),
@@ -607,18 +677,18 @@
       late(A, { melee: 'staff', unlit: ['downs_ninewicks'] }); A.clear();
       const [cx, cz] = A.P.nine_wicks, yaw = 0.6, b = yaw + 0.5, hx = cx + Math.sin(b) * 1.6, hz = cz + Math.cos(b) * 1.6;
       A.place(hx, hz, yaw); A.g.player.takeFlame(); face(A, yaw);
-      const gy = A.ground(hx, hz);
+      const gy = A.ground(hx, hz), fx = A.g.world.particles, shape = 3;
+      fx.ring = (x, y, z, color, size, life, glow) => fx.emit({ x, y, z, life, size: size * 0.2, sizeEnd: size * 0.9, color, glow, shape, additive: true, flat: true }); // laid flat: upright, the turf cuts them off
       orbit(M, [hx, gy + 0.9, hz], { b: [b - 0.1, b + 0.2], d: [5.8, 4.8], h: [2.7, 2.1], lookUp: 0.35, secs: 3.4, fov: 64 });
       await M.secs(0.4);
     }, async action(M, A) { await M.secs(0.4); await A.tap('skill', M, 4); await M.secs(1); T.note('wicks lit ' + A.g.world.fires.isLit('downs_ninewicks')); await M.secs(1); } }),
     // the Millrace: in the barrel down the white water, the lens ahead and beside
     S({ name: 't30-millrace', hour: 10, dur: 3, async setup(M, A) {
       late(A); A.clear(); noPeek(A);
-      const c = A.g.courses.byId.get('millrace'), R = A.g.rigs;
+      const c = A.g.courses.byId.get('millrace'), R = A.g.rigs, P = A.g.player;
       A.place(c.sx, c.sz, c.facing ?? 0); M.cam({ yaw: c.facing ?? 0, pitch: -0.15, zoom: 1.2 });
       await M.frames(4); A.g.courses.start('millrace'); await M.secs(3.6); A.stick({ x: 0, y: 1 });
-      // the barrel turned so its pennant flies behind him, not across his face
-      every(() => { R.spin = 0.25 * Math.sin(H.frame / 30); });
+      inBarrel(A);
       await M.secs(3.4);
       heroCam(M, A, { yaw: 0.25, follow: true, k: 0.16, az: [0.12, -0.2], d: [6.2, 5.6], h: [1.2, 1.6], side: [1.5, -1.3], lookUp: [0.7, 0.35], secs: 3, fov: 50 });
       await M.secs(0.2);
@@ -627,6 +697,8 @@
     S({ name: 't30-greatsword', hour: 17.4, dur: 3, async setup(M, A) {
       const f = await fight(M, A, -100, -130, -100 + Math.sin(0.5) * 5, -130 + Math.cos(0.5) * 5, [['torram', 2.6, -0.6], ['torram', 3.2, -1.8]], { melee: 'greatsword' });
       tough(f.foes, 10); untouched(A); face(A, f.yaw);
+      const strike = A.g.strike.bind(A.g), fx = A.g.world.particles;
+      A.g.strike = (o) => { const hits = strike(o); if (hits.length) { const t = hits[0].enemy, [bx, bz] = ahead(t.x, t.z, ang(t.x, t.z, o.x, o.z), 1.0), h = { x: bx, y: t.y + 0.85, z: bz }; fx.burst(h.x, h.y + 0.1, h.z, 4.2, 0xfff4d6, 0.3); fx.flash(h.x, h.y, h.z, 0xffe2a0, 3, 0.18, 3); fx.sparks(h.x, h.y, h.z, 26, 0xffd98a, 8, 0.2); } return hits; };
       heroCam(M, A, { yaw: f.yaw, az: [-1.1, -0.95], d: [6, 5.4], h: 1.5, ahead: 1.8, side: 0.8, lookUp: 1, secs: 3.4, fov: 52, ground: (x, z) => A.ground(x, z), groundUp: 1.2 });
       await M.secs(0.3);
     }, async action(M, A) { await M.secs(0.2); A.hold('heavy', true); await M.secs(0.6); A.hold('heavy', false); await M.secs(0.9); await taps(M, A, 2, 14); } }),
@@ -676,24 +748,36 @@
       T.note('herd ' + hap.herdState + ' u ' + hap.herdU.toFixed(1) + ' wall ' + hap.wallU.toFixed(1) + ' hero x ' + A.g.player.pos.x.toFixed(1));
       const W = { x: -96, z: 202 }, cx = W.x + 12, cz = W.z + 15, gy = A.ground(cx, cz), f0 = H.frame;
       M.cam({ pos: () => { const e = glide(k01(f0, 4.4)); return [cx + 2 * e, gy + 2.2 + 0.6 * e, cz + 1 * e]; },
-        at: () => { const u = Math.max(hap.wallU - 9, Math.min(hap.wallU + 8, hap.herdU)), q = hap.runAt(u, new V()); return [q.x, A.ground(q.x, q.z) + 2.2, q.z]; }, fov: 44 });
+        at: () => { const u = Math.max(hap.wallU - 9, Math.min(hap.wallU + 8, hap.herdU)), q = hap.runAt(u, new V()); return [q.x, A.ground(q.x, q.z) - 0.2, q.z]; }, fov: 37 });
       await M.secs(0.1);
     }, async after(M, A) { A.stick(null); } }),
     // the Thorn Queen at the heart of the Thornring, its standing stones round them
-    S({ name: 't30-thornqueen', hour: 10.5, dur: 2.5, async setup(M, A) {
-      const [cx, cz] = A.P.thornring;
-      const f = await fight(M, A, cx + 4.4, cz + 2.4, cx + 8.4, cz - 2.1, [[{ elite: 'thornqueen' }, 3.1, 0, { level: 20 }]], { flame: true, level: 20 });
-      tough(f.foes, 8); stand(A, f.foes, 0.2, 2.9); untouched(A); planted(A); blow(A, f.foes[0], { r: 1.75 }); face(A, f.yaw);
-      heroCam(M, A, { yaw: f.yaw, az: [1.05, 0.85], d: [6.2, 5.7], h: 1.4, ahead: 2, lookUp: 1.35, secs: 2.6, fov: 54 });
-      await M.secs(0.6);
-    }, async action(M, A) { await M.secs(0.4); for (let i = 0; i < 3; i++) { await A.tap('attack', M, 4); await M.secs(0.75); } } }),
+    S({ name: 't30-thornqueen', hour: 10.5, dur: 2, async setup(M, A) {
+      const [cx, cz] = A.P.thornring, V = 8.5, STOP = 3.25, SWING = 8;
+      const f = await fight(M, A, cx + 4.4, cz + 2.4, cx + 8.4, cz - 2.1, [[{ elite: 'thornqueen' }, 7, 0, { level: 20 }]], { flame: true, level: 20 });
+      const e = f.foes[0], P = A.g.player.pos, at = (d) => ahead(P.x, P.z, f.yaw, d);
+      tough(f.foes, 8); untouched(A); planted(A); face(A, f.yaw);
+      // she charges in, and the staff stops her: the swing is let go so the two arrive together
+      const b = blow(A, e, { r: 1.8, wind: 40, rest: 60 });
+      const left = () => (b.start < 0 ? b.wind + SWING : b.start + b.wind + SWING - H.frame);
+      staged(A, e, () => at(b.hit >= 0 ? STOP + 0.55 * (1 - Math.exp(-(H.frame - b.hit) / 7)) : STOP + Math.max(0, left()) * V / 60), { stride: 1.5, pose: (a) => {
+        const n = left();
+        a.stage = 0; a.state = 'chase';
+        if (b.hit >= 0) { if (H.frame - b.hit < 40) a.state = 'stagger'; } else if (n < 16) { a.stage = 1; a.anim = 'bite'; a.t = 1 - Math.max(0, n) / 16; }
+      } });
+      heroCam(M, A, { yaw: f.yaw, az: [1.0, 0.92], d: [6.3, 5.9], h: 1.4, ahead: [2.3, 2.1], lookUp: 1.35, secs: 2, fov: 54 });
+      await M.secs(0.5);
+    }, async action(M, A) { await A.tap('attack', M, 4); await M.secs(2); } }),
     // Old Hush, the last snuffer, at the Cold Hearth, face to face with the lamplighter
-    S({ name: 't30-hush', dur: 2.5, async setup(M, A) {
-      const f = await fight(M, A, 84, 16, 84 + Math.sin(0.9) * 6, 16 + Math.cos(0.9) * 6, [[{ elite: 'oldhush' }, 3.4, 0, { level: 20 }]], { under: true, flame: true, level: 20 });
-      tough(f.foes, 8); stand(A, f.foes, 0.2, 3.2); untouched(A); planted(A); blow(A, f.foes[0], { r: 1.95 }); face(A, f.yaw);
-      heroCam(M, A, { yaw: f.yaw, az: [1.1, 0.95], d: [6.7, 6.1], h: 1.1, ahead: 1.9, lookUp: 2, secs: 2.6, fov: 60 });
-      await M.secs(0.6);
-    }, async action(M, A) { await M.secs(0.4); for (let i = 0; i < 3; i++) { await A.tap('attack', M, 4); await M.secs(0.75); } } }),
+    S({ name: 't30-hush', dur: 2, async setup(M, A) {
+      const f = await fight(M, A, 84, 16, 84 + Math.sin(0.9) * 6, 16 + Math.cos(0.9) * 6, [[{ elite: 'oldhush' }, 3.6, 0, { level: 20 }]], { under: true, flame: true, level: 20 });
+      const e = f.foes[0], P = A.g.player.pos;
+      tough(f.foes, 8); untouched(A); planted(A); face(A, f.yaw);
+      const b = blow(A, e, { r: 1.95, wind: 24, rest: 60 });
+      staged(A, e, () => ahead(P.x, P.z, f.yaw, 3.59 + (b.hit >= 0 ? 0.4 * (1 - Math.exp(-(H.frame - b.hit) / 5)) : 0)));
+      heroCam(M, A, { yaw: f.yaw, az: [1.1, 0.95], d: [6.7, 6.1], h: 1.1, ahead: 1.9, lookUp: 2, secs: 2, fov: 60 });
+      await M.secs(0.5);
+    }, async action(M, A) { await A.tap('attack', M, 4); await M.secs(2); } }),
     // Morning Breaks: the High Beacon lit and the morning walking out from it over the whole sleeping zone; the
     // hero on the beacon's top by the burning bowl, three-quarter to the lens, the land below him waking
     S({ name: 't30-morning', hour: 6.3, dur: 4, async setup(M, A) {
