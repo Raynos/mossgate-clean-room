@@ -126,6 +126,7 @@ window.MEDIA_ADAPTER = {
     this._rain = null;
     this._stick = null;
     this._fov = null;
+    this._clean = false;
     this.patch();
     g.audio.unlock && g.audio.unlock();
     // natural camps stay out of the frame unless an item asks for them
@@ -157,6 +158,11 @@ window.MEDIA_ADAPTER = {
       dmg(amount);
       if (S.state.hp < max * 0.85) S.state.hp = max * 0.85;
     };
+    // god('full'), the polished trailer only: a blow that lands on the hero does not knock him about either (no
+    // flinch, no red flash on his body), so a staged fight reads as his; the foe's swing, its sound and the hit
+    // mark on the ground still play
+    const P = g.player, hurt = P.hurt.bind(P);
+    P.hurt = (...a) => { if (A._god !== 'full') hurt(...a); };
     // camera shake only when an item asks for it
     const shake = g.cam.shake.bind(g.cam);
     g.cam.shake = (k) => { if (A._shake) shake(k); };
@@ -186,7 +192,28 @@ window.MEDIA_ADAPTER = {
       const i = A._timers.findIndex((t) => t.id === id);
       if (i >= 0) A._timers.splice(i, 1); else realCT(id);
     };
+    // a clean world (A.clean, the polished trailer only): what the game draws into the world as a HUD is drawn
+    // but never seen. The warnings on the ground (src/game/foes.ts, the decals: circles, cones, lines, rings,
+    // waves and clouds) are set visible in Foes.update, so they are hidden right after it; a course's next-gate
+    // ring and its beam of light (src/game/courses.ts) are guidance, not the course, so they go too.
+    const foes = g.foes, fupd = foes.update.bind(foes);
+    foes.update = (...a) => {
+      fupd(...a);
+      if (!A._clean) return;
+      for (const d of foes.decals || []) d.mesh.visible = false;
+    };
+    const crs = g.courses, cupd = crs.update.bind(crs);
+    crs.update = (...a) => {
+      cupd(...a);
+      if (!A._clean) return;
+      for (const k of ['ringNext', 'ringAfter', 'beamNext', 'beamAfter']) if (crs[k]) crs[k].visible = false;
+      for (const t of crs.targets || []) if (t.marker) t.marker.visible = false;
+    };
   },
+
+  _clean: false,
+  /** the world without its HUD (ground warnings, course guidance) for the polished trailer; off for stills */
+  clean(on = true) { this._clean = on; },
 
   /** p portrait touch, l landscape touch, d desktop mouse: the HUD reads the window (and ?hud=desktop) */
   layout(view) {
@@ -266,6 +293,7 @@ window.MEDIA_ADAPTER = {
     }
   },
 
+  /** true: health never falls below 85%; 'full': and no flinch on a blow (trailer) */
   god(on = true) { this._god = on; },
 
   // ----------------------------------------------------------- places
@@ -462,6 +490,16 @@ window.MEDIA_ADAPTER = {
       if (g) { A.cameraFree(); A.stick(null); }
     },
     card: { title: 'Mossgate Hollow', sub: 'A lamplighter’s morning', end: 'Light the fires. Wake the land.' },
+    // the polished 30 s trailer's card: no white flash (it reads as a flat white frame), and the line under the
+    // name larger and darker-edged, so it reads over the bright Hollow
+    cards: {
+      thirty: {
+        flash: false, hour: 17.4,
+        css: ' .tcard{background:radial-gradient(ellipse at 50% 50%,rgba(8,10,6,.55),rgba(8,10,6,.2) 55%,rgba(8,10,6,0) 85%)}'
+          + ' .tcard .tc-end{font-size:clamp(20px,2.9vw,40px);text-shadow:0 2px 6px #000,0 0 18px rgba(0,0,0,.85),0 0 40px rgba(0,0,0,.5)}'
+          + ' .tcard .tc-sub{text-shadow:0 2px 6px #000,0 0 16px rgba(0,0,0,.8)}',
+      },
+    },
     async cardScene(M, A) {
       A.story({ chapter: 'end', level: 20 });
       A.clear();
