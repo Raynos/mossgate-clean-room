@@ -475,6 +475,37 @@
       });
     });
   };
+  /**
+   * The blow lands when the weapon does: the game strikes at a fixed point of the swing, from metres away, so here
+   * the strike waits until the weapon's flame is within `r` metres of foe e's middle, and the flash, the flinch and
+   * the sparks fall on the frame the two meet, and it rocks the foe `knock` metres back. The blow then rests `rest` frames where it bit, and the rest of the
+   * swing, which would turn his back to the lens, is left out. Every swing is the first of the string.
+   */
+  const blow = (A, e, { r = 1.2, rest = 14, knock = 0.2 } = {}) => {
+    const P = A.g.player; let atk = null, at = -1, near = 9, hit = -1;
+    every(() => {
+      if (hit >= 0) { const k = knock * Math.min(1, (H.frame - hit) / 6), dx = e.x - P.pos.x, dz = e.z - P.pos.z, d = Math.hypot(dx, dz) || 1; e.x += dx / d * k; e.z += dz / d * k; }
+      const a = P.atk;
+      if (a !== atk) { if (atk && at < 0) T.note('missed by ' + near.toFixed(2)); atk = a; at = -1; near = 9; }
+      P.combo = 0;
+      if (!a || a.hold) return;
+      if (at >= 0) {
+        if (H.frame - at > rest) { P.atk = null; P.state = 'normal'; P.anim.action = ''; } else a.t = a.hitT;
+        return;
+      }
+      const d = Math.hypot(P.ember.x - e.x, P.ember.z - e.z); near = Math.min(near, d);
+      if (d < r && a.t / a.dur > 0.2) { at = hit = H.frame; a.hitT = a.t; a.at = [0]; T.note('blow at ' + H.frame + ' d ' + d.toFixed(2) + ' hero ' + Math.hypot(P.pos.x - e.x, P.pos.z - e.z).toFixed(2) + ' r ' + e.radius.toFixed(2)); } else a.at = [2];
+    });
+  };
+  /** the hero fights from where he stands: no step or lunge carries him, or his foe, out of the frame */
+  const planted = (A) => {
+    const P = A.g.player, x = P.pos.x, z = P.pos.z;
+    every(() => { if (P.atk) P.atk.lunge = 0; P.vel.x = 0; P.vel.z = 0; P.pos.x = x; P.pos.z = z; });
+  };
+  /** foes swing and lunge at him but their blows pass: no red marks of his own across the one he lands */
+  const untouched = (A) => { const t = A.g.player.target; every(() => { A.g.player.safeT = 1; t.invulnerable = true; }); };
+  /** the game cuts away what stands between the lens and the hero, in his shape; a ride he sits in stays whole */
+  const noPeek = (A) => { const v = A.g.player.rig.mat.uniforms.uPlayer.value, set = v.set.bind(v); v.set = (x, y, z, w) => set(x, y - 500, z, w); };
   /** the hero at (x, z) facing (tx, tz), unhurtable, foes [kind, ahead, side, opts] in his frame, facing him */
   const fight = async (M, A, x, z, tx, tz, foes, o = {}) => {
     late(A, { melee: o.melee ?? 'staff', level: o.level ?? 19 });
@@ -518,7 +549,7 @@
       late(A); A.clear();
       const f = A.g.world.fires.fires.get('beacon_ridge').pos; A.place(f.x + 6, f.z + 8, 0.8);
       T.note('beacon bowl ' + [f.x, f.y, f.z].map((v) => v.toFixed(1)).join(','));
-      orbit(M, [f.x, f.y - 6, f.z], { b: [3.0, 2.35], d: [30, 26], h: [4, 9], lookUp: [-2, -4], secs: 4, fov: 52 });
+      orbit(M, [f.x, f.y - 6, f.z], { b: [3.0, 2.35], d: [30, 26], h: [4, 9], lookUp: [1, -0.6], secs: 4, fov: 52 });
       await M.secs(0.2);
     } }),
     // the Lantern Market in its root hall under the hills, every lantern lit
@@ -581,18 +612,21 @@
       await M.secs(0.4);
     }, async action(M, A) { await M.secs(0.4); await A.tap('skill', M, 4); await M.secs(1); T.note('wicks lit ' + A.g.world.fires.isLit('downs_ninewicks')); await M.secs(1); } }),
     // the Millrace: in the barrel down the white water, the lens ahead and beside
-    S({ name: 't30-millrace', hour: 10, dur: 3.5, async setup(M, A) {
-      late(A); A.clear();
-      const c = A.g.courses.byId.get('millrace');
+    S({ name: 't30-millrace', hour: 10, dur: 3, async setup(M, A) {
+      late(A); A.clear(); noPeek(A);
+      const c = A.g.courses.byId.get('millrace'), R = A.g.rigs;
       A.place(c.sx, c.sz, c.facing ?? 0); M.cam({ yaw: c.facing ?? 0, pitch: -0.15, zoom: 1.2 });
-      await M.frames(4); A.g.courses.start('millrace'); await M.secs(3.6); A.stick({ x: 0, y: 1 }); await M.secs(1.2);
-      heroCam(M, A, { follow: true, followYaw: true, ky: 0.06, k: 0.3, az: [0.55, 0.4], d: 6.5, h: 2.6, lookUp: 0.6, ahead: 1, secs: 4, fov: 54 });
+      await M.frames(4); A.g.courses.start('millrace'); await M.secs(3.6); A.stick({ x: 0, y: 1 });
+      // the barrel turned so its pennant flies behind him, not across his face
+      every(() => { R.spin = 0.25 * Math.sin(H.frame / 30); });
+      await M.secs(3.4);
+      heroCam(M, A, { yaw: 0.25, follow: true, k: 0.16, az: [0.12, -0.2], d: [6.2, 5.6], h: [1.2, 1.6], side: [1.5, -1.3], lookUp: [0.7, 0.35], secs: 3, fov: 50 });
       await M.secs(0.2);
     }, async after(M, A) { A.stick(null); } }),
     // the bronze greatsword's heavy on two rams in the quarry at sunset
     S({ name: 't30-greatsword', hour: 17.4, dur: 3, async setup(M, A) {
-      const f = await fight(M, A, -100, -130, -100 + Math.sin(0.5) * 5, -130 + Math.cos(0.5) * 5, [['torram', 2.6, -0.6], ['torram', 3.2, -1.8]], { melee: 'greatsword', flame: true });
-      tough(f.foes, 10); face(A, f.yaw);
+      const f = await fight(M, A, -100, -130, -100 + Math.sin(0.5) * 5, -130 + Math.cos(0.5) * 5, [['torram', 2.6, -0.6], ['torram', 3.2, -1.8]], { melee: 'greatsword' });
+      tough(f.foes, 10); untouched(A); face(A, f.yaw);
       heroCam(M, A, { yaw: f.yaw, az: [-1.1, -0.95], d: [6, 5.4], h: 1.5, ahead: 1.8, side: 0.8, lookUp: 1, secs: 3.4, fov: 52, ground: (x, z) => A.ground(x, z), groundUp: 1.2 });
       await M.secs(0.3);
     }, async action(M, A) { await M.secs(0.2); A.hold('heavy', true); await M.secs(0.6); A.hold('heavy', false); await M.secs(0.9); await taps(M, A, 2, 14); } }),
@@ -646,20 +680,20 @@
       await M.secs(0.1);
     }, async after(M, A) { A.stick(null); } }),
     // the Thorn Queen at the heart of the Thornring, its standing stones round them
-    S({ name: 't30-thornqueen', hour: 10.5, dur: 3, async setup(M, A) {
+    S({ name: 't30-thornqueen', hour: 10.5, dur: 2.5, async setup(M, A) {
       const [cx, cz] = A.P.thornring;
-      const f = await fight(M, A, cx + 3.5, cz + 3.5, cx + 7.5, cz - 1, [[{ elite: 'thornqueen' }, 3.9, 0, { level: 20 }]], { flame: true, level: 20 });
-      tough(f.foes, 3); stand(A, f.foes, 0.4, 3.3); face(A, f.yaw);
-      heroCam(M, A, { yaw: f.yaw, follow: true, k: 0.06, az: [1.25, 1.05], d: [6.8, 6.2], h: 1.4, ahead: 1.9, lookUp: 1.4, secs: 3.4, fov: 54 });
-      await M.secs(0.2);
-    }, async action(M, A) { await taps(M, A, 6, 12, 2); } }),
+      const f = await fight(M, A, cx + 4.4, cz + 2.4, cx + 8.4, cz - 2.1, [[{ elite: 'thornqueen' }, 3.1, 0, { level: 20 }]], { flame: true, level: 20 });
+      tough(f.foes, 8); stand(A, f.foes, 0.2, 2.9); untouched(A); planted(A); blow(A, f.foes[0], { r: 1.75 }); face(A, f.yaw);
+      heroCam(M, A, { yaw: f.yaw, az: [1.05, 0.85], d: [6.2, 5.7], h: 1.4, ahead: 2, lookUp: 1.35, secs: 2.6, fov: 54 });
+      await M.secs(0.6);
+    }, async action(M, A) { await M.secs(0.4); for (let i = 0; i < 3; i++) { await A.tap('attack', M, 4); await M.secs(0.75); } } }),
     // Old Hush, the last snuffer, at the Cold Hearth, face to face with the lamplighter
-    S({ name: 't30-hush', dur: 3, async setup(M, A) {
-      const f = await fight(M, A, 84, 16, 84 + Math.sin(0.9) * 6, 16 + Math.cos(0.9) * 6, [[{ elite: 'oldhush' }, 3.6, 0, { level: 20 }]], { under: true, flame: true, level: 20 });
-      tough(f.foes, 3); stand(A, f.foes, 0.4, 2.7); await M.secs(0.5); face(A, f.yaw);
-      heroCam(M, A, { yaw: f.yaw, follow: true, k: 0.06, az: [1.2, 0.95], d: [7, 6], h: 1.1, ahead: 1.7, lookUp: 2.1, secs: 3.4, fov: 56 });
-      await M.secs(0.2);
-    }, async action(M, A) { await taps(M, A, 6, 12, 2); } }),
+    S({ name: 't30-hush', dur: 2.5, async setup(M, A) {
+      const f = await fight(M, A, 84, 16, 84 + Math.sin(0.9) * 6, 16 + Math.cos(0.9) * 6, [[{ elite: 'oldhush' }, 3.4, 0, { level: 20 }]], { under: true, flame: true, level: 20 });
+      tough(f.foes, 8); stand(A, f.foes, 0.2, 3.2); untouched(A); planted(A); blow(A, f.foes[0], { r: 1.95 }); face(A, f.yaw);
+      heroCam(M, A, { yaw: f.yaw, az: [1.1, 0.95], d: [6.7, 6.1], h: 1.1, ahead: 1.9, lookUp: 2, secs: 2.6, fov: 60 });
+      await M.secs(0.6);
+    }, async action(M, A) { await M.secs(0.4); for (let i = 0; i < 3; i++) { await A.tap('attack', M, 4); await M.secs(0.75); } } }),
     // Morning Breaks: the High Beacon lit and the morning walking out from it over the whole sleeping zone; the
     // hero on the beacon's top by the burning bowl, three-quarter to the lens, the land below him waking
     S({ name: 't30-morning', hour: 6.3, dur: 4, async setup(M, A) {

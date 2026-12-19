@@ -196,6 +196,13 @@ window.MEDIA_ADAPTER = {
     // but never seen. The warnings on the ground (src/game/foes.ts, the decals: circles, cones, lines, rings,
     // waves and clouds) are set visible in Foes.update, so they are hidden right after it; a course's next-gate
     // ring and its beam of light (src/game/courses.ts) are guidance, not the course, so they go too.
+    // a struck body keeps its own colours: a hit is a breath of light (0.09 of white, which the eye reads as a third, for 2-3 frames), and the windup's
+    // and the burning's tints are left out, which on a burning boss come faster than they fade
+    const rigP = Object.getPrototypeOf(g.player.rig), flash = rigP.hitFlash;
+    rigP.hitFlash = function (r, gg, b, strength = 1, rate = 8) {
+      if (!A._clean) return flash.call(this, r, gg, b, strength, rate);
+      if (strength >= 0.9) flash.call(this, r, gg, b, 0.09, 1);
+    };
     const foes = g.foes, fupd = foes.update.bind(foes);
     foes.update = (...a) => {
       fupd(...a);

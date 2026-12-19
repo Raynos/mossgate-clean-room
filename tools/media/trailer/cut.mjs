@@ -43,6 +43,10 @@ function framesOf(dir, start, n) {
   return files.slice(start, start + n).map((f) => join(d, f));
 }
 
+// One frame in a concat list. The framerate option matters: without it the demuxer stamps each JPEG at
+// 25 fps, and the 30 fps encode then drops one frame in six and shows its neighbour twice.
+const entry = (p) => `file '${p}'\noption framerate ${FPS}\nduration ${(1 / FPS).toFixed(6)}\n`;
+
 for (const eid of EDITS) {
   const e = cuts.edits[eid];
   if (!e) throw new Error('no edit ' + eid + ' in cuts.json');
@@ -82,7 +86,7 @@ for (const eid of EDITS) {
       const a = Math.round(t.at * PER_BEAT), n = Math.min(seq.length - a, Math.round(t.beats * PER_BEAT));
       const d = n / FPS, f = Math.min(0.35, d / 4), dir = join(work, `title-${eid}-${asp}-${i}`), part = dir + '.txt';
       mkdirSync(dir, { recursive: true });
-      writeFileSync(part, seq.slice(a, a + n).map((p) => `file '${p}'\nduration ${(1 / FPS).toFixed(6)}\n`).join('') + `file '${seq[a + n - 1]}'\n`);
+      writeFileSync(part, seq.slice(a, a + n).map((p) => entry(p)).join('') + `file '${seq[a + n - 1]}'\n`);
       ff('-f', 'concat', '-safe', '0', '-i', part, '-loop', '1', '-framerate', String(FPS), '-t', d.toFixed(3), '-i', png,
         '-filter_complex', `[0:v]settb=1/${FPS},setpts=N[b0];[1:v]settb=1/${FPS},setpts=N[t0];[t0][b0]scale2ref[t][b];[t]format=rgba,fade=t=in:st=0:d=${f.toFixed(3)}:alpha=1,fade=t=out:st=${(d - f).toFixed(3)}:d=${f.toFixed(3)}:alpha=1[tt];[b][tt]overlay=shortest=1:format=auto`,
         '-fps_mode', 'passthrough', '-frames:v', String(n), '-q:v', '1', '-qmin', '1', '-start_number', '0', join(dir, '%05d.jpg'));
@@ -93,7 +97,7 @@ for (const eid of EDITS) {
       }
     }
     const lst = join(work, `${eid}-${asp}.txt`);
-    writeFileSync(lst, seq.map((p) => `file '${p}'\nduration ${(1 / FPS).toFixed(6)}\n`).join('') + `file '${seq[seq.length - 1]}'\n`);
+    writeFileSync(lst, seq.map((p) => entry(p)).join('') + `file '${seq[seq.length - 1]}'\n`);
     const size = asp === 'l' ? '1920:1080' : '1080:1920';
     const base = (e.file || `${cuts.name || 'trailer'}-${eid}s`) + (asp === 'l' ? '' : '-portrait');
     const out = join(OUT, base + '.mp4'), wav = join(FR, `trailer-${eid}.wav`), dur = seq.length / FPS;
