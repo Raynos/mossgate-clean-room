@@ -190,14 +190,12 @@ node tools/media/shoot.mjs clips           # every clip
 # 3. captions: edit shots.js / clips.js after looking, then
 node tools/media/readme.mjs
 
-# 4. trailers: record both aspects, the card, the sound, then cut
-node tools/media/trailer/shoot.mjs l all
-node tools/media/trailer/shoot.mjs p all
-node tools/media/trailer/shoot.mjs l --frames "$TMPDIR/media-frames" card
-node tools/media/trailer/shoot.mjs p --frames "$TMPDIR/media-frames" card
-node tools/media/trailer/render.mjs
-node tools/media/trailer/titles.mjs "$TMPDIR/media-frames"
-node tools/media/trailer/cut.mjs "$TMPDIR/media-frames" docs/media/trailer
+# 4. the trailer, all of it: records its 17 shots and the card, then the
+#    score, the cut, the sound design, the review, the web copy and loop
+AUDIO_PORT=5232 node tools/media/shoot.mjs --url http://127.0.0.1:5211 \
+  --workers 2 trailer
+#    again from the same frames, after a change to the edit or the sound
+node tools/media/trailer/make.mjs --from "$TMPDIR/media-frames"
 
 # 5. check, then clean up
 node tools/media/check.mjs
@@ -205,8 +203,12 @@ kill %1; rm -rf "$TMPDIR/media-build" "$TMPDIR/media-frames"
 ```
 
 Shoot no more than about 40 ids in one run; the browser stalls on
-longer runs. Run the soundtrack render from the scratch copy (it starts
-a Vite dev server at the repo root).
+longer runs.
+
+The trailer's files change only when its review passes; its strips are
+in `tmp/trailer-make/review`. Add `--out tmp/try` to step 4 to try it
+away from this folder. The score is rendered by a Vite server that
+`render.mjs` starts at the repo root on `AUDIO_PORT`.
 
 Judge every picture before committing it: reject a black or loading
 frame, a clipped hero, debug overlays, or a frame that does not show

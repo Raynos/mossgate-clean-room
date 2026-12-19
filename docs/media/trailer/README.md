@@ -23,8 +23,11 @@ score.
 Watch [the master](mossgate-trailer-30s.mp4), [the web
 copy](mossgate-trailer-30s-web.mp4) or [the
 loop](mossgate-trailer-30s-loop.mp4). All are H.264 High at 30 fps.
-The loop is the first 26 s, the shots before the title card, so it crops
-cleanly on a tall screen.
+The loop is the shots before the title card, so it crops cleanly on a
+tall screen. It stops at 25.97 s, one frame short of 26: this master has
+899 frames, and its card comes up one frame early. `cut.mjs` no longer
+drops that frame, so a remake has all 900, with the card at 26 s and a
+loop of 26 s.
 
 - What: 17 shots and a card in three acts: the world (the Hollow, the
   High Beacon, the Lantern Market, the Walking Hill), the play (the
@@ -43,3 +46,18 @@ cleanly on a tall screen.
   layer of booms, risers and hits. Staging is the same as the stills: a
   save is written by script, foes are spawned, the hero cannot die,
   lenses are held.
+
+## Remaking it
+
+One command, with `serve.mjs` running on a build ("Re-shooting it" in
+`../README.md`):
+
+```sh
+node tools/media/shoot.mjs trailer
+```
+
+It records the shots and the card, renders the score, cuts, masters and
+reviews, and replaces the four files here only when the review passes.
+After a change to the edit or the sound alone, `trailer/make.mjs --from
+<frames>` does the same from frames already recorded, in one to two
+minutes.
