@@ -115,7 +115,9 @@ under the Morning Breaks stinger.
 The polished trailer adds a sound-design layer after the cut:
 `render.mjs trailer-30`, `cut.mjs <frames> <out> trailer-30 --aspect l`,
 then `polish.mjs` with `design-30.json` and `--lufs -15.3` (its limiters
-land about 1.4 dB over the figure asked for), then `review.mjs`.
+land about 1.4 dB over the figure asked for), then `levels.mjs` with the
+same design file (it rides the level and sets -14 LUFS), then
+`review.mjs`.
 
 See "Re-shooting it" in `../README.md`, step 4. The shots are recorded
 once per aspect, and `cuts.json` takes frames from each by beat, so a

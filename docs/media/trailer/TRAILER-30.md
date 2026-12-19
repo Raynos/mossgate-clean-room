@@ -8,6 +8,21 @@ build of `354d83a7`. The edit is `trailer-30` in
 `tools/media/trailer/shots.js`, the card is the adapter's `thirty`, and
 the sound-design layer is `tools/media/trailer/design-30.json`.
 
+The second cut, the same day, after a blind review gave the first 7 of 10:
+
+- Both boss fights restaged. The blow now waits for the staff to reach
+  the body (`blow()` in shots.js), the hero keeps his ground
+  (`planted()`), and a struck body keeps its own colours instead of
+  washing to cream (`hitFlash` in the adapter, in capture only).
+- The barrel shot from ahead and in the sun, over the weir and down to
+  the splash, half a second longer. The half second came from the idle
+  end of the Nine Wicks.
+- The score pinned to the cut's 120 bpm and carried through the play
+  act, with no fade between states (`steps` in cuts.json).
+- Every frame of the footage shown once: the encode used to drop one
+  frame in six and repeat its neighbour.
+- The greatsword without its flame, and the beacon's flame whole.
+
 ## What the room is proud of (B26)
 
 Ticked: in the cut and readable on screen. 19 of 26 are in (73%).
@@ -61,11 +76,12 @@ Ticked: in the cut and readable on screen. 19 of 26 are in (73%).
 6. 9.5, **t30-glide**. On thistledown among the spirits and the hoops.
 7. 11.0, **t30-wake**. He lights the Pondside Brazier (11.5) and the
    colour rolls out over the mist.
-8. 12.5, **t30-millrace**. The barrel, to the lip of the weir.
-9. 13.5, **t30-rain**. Under one leaf with a small wet spirit.
-10. 15.0, **t30-night**. Running the gate road with the flame.
-11. 16.0, **t30-wicks**. One sweep of the staff and nine bowls catch
-    (16.5).
+8. 12.5, **t30-millrace**. The barrel, over the weir and down; the
+   splash at 13.5.
+9. 14.0, **t30-rain**. Under one leaf with a small wet spirit.
+10. 15.5, **t30-night**. Running the gate road with the flame.
+11. 16.5, **t30-wicks**. One sweep of the staff and nine bowls catch
+    (17.0).
 12. 17.5, **t30-greatsword**. The heavy comes down on a ram (18.0).
 13. 18.5, **t30-glowworms**. He lifts his flame and the roof takes off.
 
@@ -75,7 +91,8 @@ Ticked: in the cut and readable on screen. 19 of 26 are in (73%).
     among them. Boom.
 15. 22.0, **t30-thornqueen**. The burning staff across her muzzle
     (22.5).
-16. 23.0, **t30-hush**. Two blows on Old Hush (23.0, 23.5).
+16. 23.0, **t30-hush**. The burning staff into Old Hush's robe, and he
+    buckles (23.5).
 17. 24.0, **t30-morning**. The hero at the lit beacon as the morning
     walks out over the land.
 
@@ -91,8 +108,8 @@ measurement and against the cue list, not by ear.
 | Line | State | Note                                                   |
 |------|-------|--------------------------------------------------------|
 | B1   | pass  | 1920x1080, 30 fps, H.264 High, 30.0 s                  |
-| B2   | pass  | 11.2 Mbps, 43 MB                                       |
-| B3   | pass  | see `review.mjs`; no drop-out                          |
+| B2   | pass  | 11.3 Mbps, 43 MB                                       |
+| B3   | pass  | -14 LUFS, -2.4 dBTP; no drop-out, no frame repeated    |
 | B4   | pass  | frame 0 is the Hollow in full colour                   |
 | B5   | pass  | no flat frame                                          |
 | B6   | pass  | no freeze; shots 1.0-2.5 s                             |
@@ -102,7 +119,7 @@ measurement and against the cue list, not by ear.
 | B10  | pass  |                                                        |
 | B11  | pass  | 4 contacts read at full size, each on a beat           |
 | B12  | pass  | ground warnings and course rings off (`clean()`)       |
-| B13  | nit   | a thorn branch enters the right edge at 22.9 s         |
+| B13  | pass  |                                                        |
 | B14  | pass  | none seen                                              |
 | B15  | pass  |                                                        |
 | B16  | pass  | the Hollow opens and closes; the beacon returns lit    |
@@ -112,7 +129,7 @@ measurement and against the cue list, not by ear.
 | B20  | nit   | the ram fight stands on a plain, shaded slope          |
 | B21  | pass  |                                                        |
 | B22  | pass  | cuts on the grid, blows on beats                       |
-| B23  | nit   | the greatsword opens on 0.3 s of wind-up               |
+| B23  | nit   | the greatsword opens on a short wind-up                |
 | B24  | pass  | no lines besides the card                              |
 | B25  | pass  |                                                        |
 | B26  | short | 73%, under the bar's 80%: see the list above           |
