@@ -8,45 +8,43 @@ writing.
 
 1. Jumping east of Maeve falls into the Long Stair: 200 jumps stay above
    ground.
-2. Packs swarm: one attacker to level 3, then two, near and far
-   together.
-3. Snuffed fire wakes you at the pond: wake by the nearest reachable
-   lit fire, 7 of 7.
+2. Snuffed fire wakes you at the pond: wake by the nearest burning fire
+   you can walk to.
+3. Packs swarm: one attacker at levels 1–2, then two, near and far
+   together, every band.
 4. Toads on timed courses, Burrbeard on the road: neither attacks
    uninvited.
-5. Pip praises a zero run: his line and hand-in match the score.
-6. Arrow fails at Marigold's wall, the mill and the quarry floor: 9 of 9
-   blind walks arrive.
-7. A dead flame isn't explained: the prompt says so and names the
-   nearest fire.
+5. Pip praises a zero run: his line and the hand-in match the score.
+6. Dead flame unexplained, arrow lost at Marigold's wall, mill and
+   quarry floor: 12 of 12 walks arrive.
 
 ## Borrow
 
-1. **A lens that keeps its subject.** Hero and foe both whole in frame,
-   never inside stone; thumb drags win. Reframe the last meadow brazier,
-   Burrbeard's exit and Old Hush's defeat. Done: eight filmed fights,
-   portrait and landscape, show both in 90% of frames.
-2. **A sky under the hills, and no blank wall.** Seven different roofs
-   of root, stone and glowworm that wake in colour when a fire is lit.
-   Uneven floors, a lit Toadstool Drop, ledges on pale cliffs. Done: no
-   bare patch over 4 m square, a stranger names all seven roofs, memory
-   no higher.
-3. **One honest climb.** Five danger colours that read on a phone, grey
-   "!" turning yellow, 60% of experience from fights, Old Hush beaten in
-   four minutes without kiln work. Done: one unaided touch run, new save
-   to ending card, through a reload, a death and a lost boss fight.
-4. **Folk you'd know by their shadow.** Twelve people with their own
-   build, face, real hands and a tool they use. Done: a stranger matches
-   ten of twelve black outlines.
-5. **A boar worth whistling for.** Bigger, bristling, with walk, trot
-   and charge (players only reached 7 m/s: find out why). Three seed
-   spirits with faces. Done: 100 m in under 8 seconds on the phone
-   layout, and paces told apart from stills.
+1. **One honest climb.** Danger colours and grey "!" readable on a
+   phone, half of all experience from fights, a rest fire before each
+   deep boss. Done: one unaided run on the phone layout, new save to
+   Keep playing, through a death and a reload, with no fall or rescue.
+2. **A lens that keeps the fight.** Hero and striking foe both in frame,
+   never inside stone; thumbs win. Reframe the Ford brazier, Burrbeard's
+   exit and Old Hush's fall. Done: 24 filmed fights show the striker 90%
+   of the time.
+3. **Painted all the way round.** Dress the quarry, bog, Ford, sluice
+   and high slopes. Give Root Halls, Long Stair, Cold Hearth and
+   Toadstool Drop their own floor and roof. Done: full turns at 27
+   off-road spots, never over a quarter in one flat tone, no more draw
+   calls.
+4. **Folk you'd know by their shadow.** Wren, Teasel, Marigold, Maeve,
+   Fennick, Ashby, Bryony and Pip: own build, face, fingers and job.
+   Done: a player names six of eight hatless black outlines.
+5. **A boar worth whistling for.** Players only reached 7 m/s: find out
+   why. Bigger, bristling, with walk, trot and charge; three seed
+   spirits with faces. Done: 100 m of flat road under nine seconds
+   trotting, seven charging; gaits told apart in stills.
 
 ## Not this round
 
-Phone frame rate (needs a real iPhone), rain and night, daily rounds,
-gear slots, loading art.
+Real-iPhone checks, Old Hush's health, rainy nights, gear slots, chat,
+shared foe bodies.
 
 ## Projected
 
