@@ -22,12 +22,14 @@ writing.
 
 1. **One honest climb.** Danger colours and grey "!" readable on a
    phone, half of all experience from fights, a rest fire before each
-   deep boss. Done: one unaided run on the phone layout, new save to
-   Keep playing, through a death and a reload, with no fall or rescue.
+   deep boss. Done: one unaided phone-layout run, new save to Keep
+   playing, through a death, no fall or rescue; six reloads, mid-fight
+   too, return to the same fight or talk with nothing lost.
 2. **A lens that keeps the fight.** Hero and striking foe both in frame,
-   never inside stone; thumbs win. Reframe the Ford brazier, Burrbeard's
-   exit and Old Hush's fall. Done: 24 filmed fights show the striker 90%
-   of the time.
+   never inside stone; thumbs win. One word on the striker (Roll, Step
+   aside, Break it) flares when to press. Reframe the Ford brazier,
+   Burrbeard's exit and Old Hush's fall. Done: 24 filmed fights show the
+   striker 90% of the time.
 3. **Painted all the way round.** Dress the quarry, bog, Ford, sluice
    and high slopes. Give Root Halls, Long Stair, Cold Hearth and
    Toadstool Drop their own floor and roof. Done: full turns at 27
